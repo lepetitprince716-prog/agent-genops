@@ -1,8 +1,6 @@
-.picture.papered { width: 100cqw; height: 100%; align-self: stretch; --here: var(--text); --quiet: var(--soft); --focus: var(--blue) }
-.picture.papered::before, .picture.papered > .paper, body:has(.papered) .lamp { display: none }
-.beyond-tool { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100% }
-.beyond-tool .head { justify-content: flex-end }
-.table-top { position: relative; min-height: 0; overflow: clip; overflow-clip-margin: 64px; touch-action: none; user-select: none; -webkit-user-select: none }
+.picture.papered { width: 100cqw; height: 100%; align-self: stretch }
+.picture.papered::before, .picture.papered > .paper { display: none }
+.table-top { position: relative; height: 100%; overflow: clip; overflow-clip-margin: 64px; touch-action: none; user-select: none; -webkit-user-select: none }
 .more-paper { position: absolute; background: #FBFAF5; box-shadow: var(--halo); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
 .more-paper > img { position: absolute; max-width: none; object-fit: fill; transition: inherit; cursor: grab }
 .more-paper.offered > img { cursor: default }
@@ -42,7 +40,6 @@
 .choosing .farther { position: relative; width: 30px; height: 22px }
 .choosing .farther::after { content: ''; position: absolute; inset: 4px 7px; background: currentColor }
 .choosing .slip { min-height: 0 }
-.choosing > .slip, .choosing > .shapes, .choosing > .start { grid-column: 1 / -1 }
 
 .view.grows > img { filter: none; scale: none }
 .view.grows { background: #FBFAF5 }

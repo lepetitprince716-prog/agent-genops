@@ -3,6 +3,7 @@ import { ask, say } from '../server.js'
 import { desk, drawnFromWords, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { button } from '../finish/beside.js'
+import { drawPens } from '../pens.js'
 import { circling } from '../grade/circling.js'
 import { begun } from '../begun.js'
 
@@ -39,13 +40,14 @@ export function liftingOver(version, name, width, card, away) {
   const lifted = h('div', { class: 'lifted' }), pencil = circling(version.width, version.height, drawn => { if (drawn) circled(drawn) })
   pencil.element.setAttribute('aria-label', say('apart.circle'))
   const view = h('div', { class: 'view lifting' }, h('img', { src: address, alt: version.idea, draggable: 'false' }), lifted, pencil.element)
-  const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('span', { class: 'line quiet' }, say('apart.circle')), h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))), view)
+  const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('span', { class: 'line quiet' }, say('apart.circle'))), view)
   const beside = h('div', { class: 'choosing apart' })
   const on = () => things.filter(thing => thing.on)
 
   const keep = () => looking || work.keep(things.map(({ on, mine, ...thing }) => ({ ...told(thing), on, mine })))
   function draw() {
     keep()
+    queueMicrotask(() => drawPens())
     view.classList.toggle('looks', looking)
     const above = things.filter(thing => thing.on).reverse()
     lifted.replaceChildren(...above.map(({ cover }) => h('div', { class: 'thing' }, h('img', { src: address, alt: '', draggable: 'false', style: `mask-image: url("${cover}"); -webkit-mask-image: url("${cover}")` }))),
@@ -54,12 +56,12 @@ export function liftingOver(version, name, width, card, away) {
       looking && h('p', { class: 'line quiet', role: 'status' }, say('apart.looking')),
       trouble && h('p', { class: 'line', role: 'status' }, trouble),
       things.length > 0 && h('ol', { class: 'things', 'aria-label': say('apart.order') }, ...things.map(row)),
-      h('div', { class: 'start' }, h('span', { class: 'quiet' }, things.length > 1 ? say('apart.order') : ''), button(say('apart.go'), start, looking || !on().length, { fetch }))].filter(Boolean))
+      h('div', { class: 'foot' }, h('span', { class: 'quiet' }, things.length > 1 ? say('apart.order') : ''), button(say('apart.go'), start, looking || !on().length, { fetch }))].filter(Boolean))
   }
 
   const row = thing => h('li', { class: thing.on ? '' : 'off' },
     h('button', { type: 'button', class: 'face', 'aria-pressed': String(thing.on), 'aria-label': thing.name, onclick: () => { thing.on = !thing.on; draw() } }, h('img', { src: address, alt: '', style: shown(thing) })),
-    h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); keep(); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } }))
+    h('span', { class: 'named', 'data-pen': 'ring' }, h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); keep(); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } })))
 
   /** The thing itself, as large as its small window lets it be. */
   function shown({ box: [left, top, right, bottom], cover }) {

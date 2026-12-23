@@ -77,5 +77,5 @@ export function rowOver(version, name, width, card, away) {
   // an address made of a file lives only as long as the page
   const lasting = ({ given, src, seconds, mine }) => ({ given, seconds, mine, src: given.file ? inside(given.file, 'input') : src })
   choosing = choices(card, made, { work: { had: work.had, keep: ({ its }) => work.keep({ its, row: row.map(lasting) }) }, hint: say('clip.row_hint'), more: () => [tray], own: () => ({ poses: poses() }), pictures: () => row.map(({ src }) => src), ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true) })
-  return { beside: choosing.place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: () => back(away) })), strip) }
+  return { beside: choosing.place, picture: h('div', { class: 'parts' }, strip), leave: () => back(away) }
 }

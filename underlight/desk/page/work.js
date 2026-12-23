@@ -11,10 +11,11 @@ import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
 import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, waitsForModel, writes } from './taking.js'
 import { toolOn } from './hand.js'
-import { besideSlip } from './table.js'
+import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
+import { choice, heading } from './tool/tool.js'
 import { named } from './names.js'
-import { chooseWay, wayFor } from './tracing.js'
+import { chooseWay, chosenWay, wayFor } from './tracing.js'
 import { choicesOf, elsewhere, pick, pickedFor } from './moved/moved.js'
 import { called, castOf, drawsAgain, inIt, settingsOf } from './cast/cast.js'
 import { solidOf } from './turntable/mount.js'
@@ -165,7 +166,7 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', leads(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = 1
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
@@ -195,7 +196,7 @@ view(() => {
   const theirs = kind === 'rest' ? called() : null
   before.hidden = kind !== 'hand' && kind !== 'tool' && !theirs
   if (theirs || kind === 'hand' && drawsAgain(card)) castOf()
-  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : [])
 
   const since = turnedSince(begun === version ? begun : null), stand = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? '')
   // under a cursor no word changes by itself
@@ -240,14 +241,14 @@ view(() => {
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && begun && tune(), button()])
   const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
   anewPlace.hidden = !anew
   fill(anewPlace, anew && [spoken()], () => anew ? [act('pen', say('desk.draw_new'), { onclick: drawNew })] : [])
 
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
-  foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  foot.hidden = !['rest', 'hand'].includes(kind)
+  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [shows.next ? null : version ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
@@ -280,9 +281,8 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { desk.hand = desk.kind = ''; show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
-  if (kind === 'hand') return [h('h2', {}, card.name), h('div', { class: 'acts' }, fetches && lackAct(), act('back', say('desk.never_mind'), { onclick: away }))]
-  if (tool === 'slipOn' && kind === 'tool') return h('h2', {}, say('desk.title.inside'))
-  if (kind === 'tool') return h('h2', {}, cardOf(tool)?.name ?? say('desk.save'))
+  if (kind === 'hand') return [...heading(card.name, away, say, fetches && lackAct()).children]
+  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
@@ -302,9 +302,9 @@ function taken(card, version) {
     h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : version?.picture && waitsForModel(card) && known(`card.${card.id}.waits`) ? say(`card.${card.id}.waits`) : card.line),
     !drawsAgain(card) && (!version?.picture || !doing && !writes(card)) && h('div', { class: `large ${version?.picture ? 'where-room' : ''}` }, pair(card)),
     ...(version?.picture || drawsAgain(card)) && !doing ? choicesOf(card) : [],
-    drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name)),
+    drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name), Boolean(pickedFor(card).shape)),
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
-    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => chooseWay(one.id) }, named(one.name)))),
+    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => choice(named(one.name), { chosen: one.id === desk.kind, yours: chosenWay() === one.id, onclick: () => chooseWay(one.id) }))),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
   ]
 }
@@ -314,9 +314,9 @@ const later = () => [h('p', { class: 'line' }, say('desk.when_ready')), h('butto
 const SHAPE = { wide: [28, 19], square: [20, 20], tall: [15, 21] }
 
 /** The three shapes. Every other size is a number of one's own. */
-function shapes(shape = presets().find(preset => preset.id === 'shape'), now = shape && wordOf(shape), choose = name => set(shape.stands_for[name])) {
+function shapes(shape = presets().find(preset => preset.id === 'shape'), now = shape && wordOf(shape), choose = name => set(shape.stands_for[name]), yours = 'width' in desk.touched) {
   if (!shape) return h('span')
-  return h('div', { class: 'shapes', role: 'radiogroup', 'aria-label': shape.name }, ...Object.entries(SHAPE).filter(([name]) => name in shape.options).map(([name, [width, height]]) => h('label', { class: 'opt', 'data-pen': 'ring' },
+  return h('div', { class: 'shapes', role: 'radiogroup', 'aria-label': shape.name }, ...Object.entries(SHAPE).filter(([name]) => name in shape.options).map(([name, [width, height]]) => h('label', { class: `opt ${yours ? 'yours' : ''}`, 'data-pen': 'ring' },
     h('input', { type: 'radio', name: 'shape', value: name, checked: name === now, onchange: () => choose(name) }), h('i', { style: `width:${width}px;height:${height}px` }), h('span', {}, shape.options[name]))))
 }
 

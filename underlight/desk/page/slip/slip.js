@@ -1,59 +1,52 @@
 import { Marked } from './marked.js'
-import { inTwo } from '../names.js'
+import { named } from '../names.js'
 import { slim } from '../knobs/slim.js'
+import { h } from '../dom.js'
+import { choice, look, penned } from '../tool/tool.js'
 
-const css = new URL('slip.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href, apart_css = new URL('apart.css', import.meta.url).href
+const css = new URL('apart.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const icons = {
   pencil: '<path d="M4 20l1.2-5L16 4.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
   eraser: '<path d="M9 19.5l-4.7-4.7a2 2 0 0 1 0-2.8l7.7-7.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12.5 19.5z"/><path d="M8.5 7.8l7.7 7.7M9 19.5h11"/>',
-  away: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/>'
 }
 
 /**
- * A slip of yellow tracing paper on a picture. Returns an element to put where the picture was.
+ * Tracing paper on a picture. Returns an element to put where the picture was, and as its `words` a second one for the sheet beside it: what is written and chosen, and the button.
+ * The marks are yellow and the rest of the picture goes dark.
  *
  * `say(key)` gives a text of this folder. `ways` is a promise of the models that can do it: `[{ id, name, time, fetch, denoise, stands }]`,
  * where `stands` is true for the one taken when nobody chooses, and `fetch` is the size of what has to be downloaded first. `done({ drawing, words, model, denoise })` gets a PNG as a data
  * address, solid where the person marked, what they wrote, and the model and the denoise, or nothing where they left it alone;
  * `gone` when what is marked shall only be taken away.
- * `away()` is called when they take the slip off again. `begun` holds what is not sent yet: `had` from the last time, `keep(work)` whenever it changes.
- *
- * With `apart` only the tools stay on the picture. What is written and chosen lies in a second element, `words` of the one returned,
- * for the sheet beside it; the marks are yellow and the rest of the picture goes dark.
+ * `away()` is called for Escape; the sheet beside it has the way out in its first line. `begun` holds what is not sent yet: `had` from the last time, `keep(work)` whenever it changes.
  */
-export function slip({ picture, words = '', say, ways, done, away, apart = false, begun = { had: null, keep() {} } }) {
+export function slip({ picture, words = '', say, ways, done, away, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${apart ? apart_css : css}">
-    <form class="paper">
-      <div class="tools" role="toolbar">
-        ${['pencil', 'eraser', 'undo'].map(tool => `<button type="button" id="${tool}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[tool]}</svg><span></span></button>`).join('')}
-        <button type="button" id="away"><svg viewBox="0 0 24 24" aria-hidden="true">${icons.away}</svg><span></span></button>
-      </div>
-      <div class="stage" tabindex="0" role="application">
-        <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
-      </div>
-      <div class="line"><input id="words" autocomplete="off" maxlength="400"><button type="button" id="gone"></button><button id="done"></button></div>
-      <div class="ways" role="group" hidden></div>
+    ${look}<link rel="stylesheet" href="${css}">
+    <div class="tools" role="toolbar"></div>
+    <div class="stage" tabindex="0" role="application">
+      <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
+    </div>`
+  const sign = tool => document.createRange().createContextualFragment(`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[tool]}</svg>`)
+  root.querySelector('.tools').append(...['pencil', 'eraser'].map(tool => choice(say(`slip.${tool}`), { id: tool, onclick: () => choose(tool) }, sign(tool))), h('button', { type: 'button', id: 'undo', class: 'act' }, sign('undo'), h('span', {}, say('slip.undo'))))
+  host.words = document.createElement('div')
+  const beside = host.words.attachShadow({ mode: 'open' })
+  beside.innerHTML = `
+    ${look}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
+    <form class="beside">
+      <label class="slip"><textarea id="words" rows="1" maxlength="400"></textarea></label>
+      <div class="several" role="group" hidden></div>
       <div class="turns" hidden></div>
+      <div class="foot"><button type="button" id="gone" class="key low"></button><button id="done" class="key"></button></div>
     </form>`
-  const roots = [root]
-  if (apart) {
-    host.words = document.createElement('div')
-    const beside = host.words.attachShadow({ mode: 'open' }), form = document.createElement('form')
-    form.className = 'beside'
-    form.append(...['.line', '.ways', '.turns'].map(part => root.querySelector(part)))
-    beside.append(...[knobs, apart_css].map(href => Object.assign(document.createElement('link'), { rel: 'stylesheet', href })), form)
-    roots.push(beside)
-  }
+  const roots = [root, beside]
+  for (const one of roots) penned(one)
   const $$ = id => roots.flatMap(one => [...one.querySelectorAll(id)]), $ = id => $$(id)[0]
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
-  for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
-  $('#away span').textContent = say('slip.away')
   const press = (id, words, way, only = '') => $(id).replaceChildren(...[['span', words], ['small', way?.fetch ? say('desk.get_first', { size: way.fetch }) : only]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })))
-  if (apart) stage.style.setProperty('--shape', 'var(--ratio)')
   $('.first span').textContent = say('slip.first')
   stage.setAttribute('aria-label', say('slip.stage'))
   written.placeholder = say('slip.words')
@@ -65,7 +58,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
     if (begun.had) { marked.strokes = begun.had.strokes; marked.fill() }
-    if (!apart) stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
+    stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
     new ResizeObserver(paint).observe(stage)
     refresh()
   }
@@ -83,6 +76,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     $('#done').disabled = !marked?.any || !written.value.trim()
     $('#gone').disabled = !marked?.any
     $('#gone').hidden = Boolean(written.value.trim())
+    $('.slip').classList.toggle('empty', !written.value)
     $('.first').hidden = Boolean(marked?.strokes.length)
     if (!due) due = requestAnimationFrame(() => { due = 0; paint() })
     keep()
@@ -98,7 +92,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     canvas.width = Math.round(width * devicePixelRatio)
     canvas.height = Math.round(height * devicePixelRatio)
     const you = getComputedStyle(host).getPropertyValue('--you').trim() || '#FFD84A'
-    marked.show(canvas, ...(apart ? [marked.strokes.length ? 'rgb(6 16 20 / .7)' : 'transparent', you, .009] : [you]))
+    marked.show(canvas, marked.strokes.length ? 'rgb(6 16 20 / .7)' : 'transparent', you, .009)
   }
 
   const at = event => {
@@ -152,20 +146,18 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   function showWays() {
     press('#done', say('slip.done'), taken())
     press('#gone', say('slip.gone'), [taken(), ...offered].find(other => other?.takes_away), say('slip.whole'))
-    $('.ways').hidden = offered.length < 2
+    $('.several').hidden = offered.length < 2
     $('.turns').hidden = !taken()?.denoise
-    for (const button of $$('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
+    for (const button of $$('.several button')) {
+      button.setAttribute('aria-pressed', button.value === taken()?.id)
+      button.classList.toggle('yours', Boolean(way))
+    }
   }
 
   Promise.resolve(ways).then(known => {
     offered = known ?? []
-    $('.ways').setAttribute('aria-label', say('slip.ways'))
-    $('.ways').replaceChildren(...offered.map(({ id, name, time }) => {
-      const button = Object.assign(document.createElement('button'), { type: 'button', value: id, onclick: () => { way = id; showWays(); keep() } })
-      const { wish, behind } = inTwo(name)
-      button.append(...[wish, [behind, time].filter(Boolean).join('  ')].map(text => Object.assign(document.createElement('span'), { textContent: text })))
-      return button
-    }))
+    $('.several').setAttribute('aria-label', say('slip.ways'))
+    $('.several').replaceChildren(...offered.map(({ id, name, time }) => choice([...named(name), time && h('small', {}, time)], { value: id, onclick: () => { way = id; showWays(); keep() } })))
     showWays()
   })
 
@@ -174,13 +166,11 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     refresh()
   }
 
-  $('#pencil').onclick = () => choose('pencil')
-  $('#eraser').onclick = () => choose('eraser')
   $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
-  $('#away').onclick = () => away()
   written.oninput = refresh
+  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('form').requestSubmit() } }
   const finish = (words, given = {}) => marked?.any && words && done({ drawing: marked.drawing(), words, model: way, denoise: taken()?.denoise ? denoise : null, ...given })
-  for (const form of $$('form')) form.onsubmit = event => {
+  $('form').onsubmit = event => {
     event.preventDefault()
     finish(written.value.trim())
   }

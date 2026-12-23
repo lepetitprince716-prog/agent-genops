@@ -9,6 +9,10 @@ const element = (tag, given = {}, ...inside) => {
   return made
 }
 
+/** One of several, ringed by hand. Its name lies on yellow from the moment the person takes one. */
+export const choice = (...inside) => { const made = element('label', { className: 'opt' }, ...inside); made.dataset.pen = 'ring'; return made }
+export const mine = ({ target }) => target.closest('[role=radiogroup]').classList.add('yours')
+
 /**
  * What one wants to hold, how large, and who prints it. Returns the element with the choices and `scene`, the print in its true size beside a
  * door or a pencil. `turn(place)` is called when something else is wanted, `show(seen)` takes what `show_save` answered.
@@ -34,7 +38,7 @@ export function paper({ things, say, language, turn }) {
     return field
   }
 
-  const radio = (group, value, checked, act, ...inside) => element('label', {}, element('input', { type: 'radio', name: group, value, checked, onchange: act }), ...inside)
+  const radio = (group, value, checked, act, ...inside) => choice(element('input', { type: 'radio', name: group, value, checked, onchange: event => { mine(event); act() } }), ...inside)
   const said = () => `${place}${way === 'press' ? '' : ` ${way}`}`
   const ask = () => turn(said())
 

@@ -2,6 +2,7 @@ import { h } from '../dom.js'
 import { known, say } from '../server.js'
 import { desk, nameOf, onlyWords, pictureAt, show, top } from '../state.js'
 import { drawWith, putOnTop } from '../actions.js'
+import { choice } from '../tool/tool.js'
 import { act } from '../sign.js'
 import { icon } from '../icons.js'
 import { best } from '../wish.js'
@@ -86,7 +87,7 @@ export function told(version) {
   const card = cardOf(version), setting = card?.settings.find(setting => setting.id === 'may_change')
   return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), setting && allowed(setting, version.settings.may_change, may => {
     if (may !== version.settings.may_change && version === top()) drawWith(card, { idea: version.idea, settings: { may_change: may } })
-  }, false), act('undo', say('moved.back'), { onclick: () => putOnTop(version.source) }))
+  }, false, version.touched?.includes('may_change')), act('undo', say('moved.back'), { onclick: () => putOnTop(version.source) }))
 }
 
 const picked = {}
@@ -104,7 +105,7 @@ export const choicesOf = card => [
   drawsAgain(card) && castOf(),
   otherwise(card, elsewhere(card)),
   ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for && setting.id !== 'may_change').map(setting =>
-    allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id))),
+    allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id), true, setting.id in pickedFor(card))),
   Object.values(card.takes).includes('example') && example(card)
 ]
 
@@ -128,5 +129,5 @@ function choose(card) {
   file.click()
 }
 
-const allowed = (setting, now, choose, named = true) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, named && h('span', { class: 'quiet' }, setting.name),
-  ...Object.entries(setting.options).map(([id, words]) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now), onclick: () => choose(id) }, words)))
+const allowed = (setting, now, choose, named = true, yours = false) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, named && h('span', { class: 'quiet' }, setting.name),
+  ...Object.entries(setting.options).map(([id, words]) => choice(words, { chosen: id === now, yours, onclick: () => choose(id) })))

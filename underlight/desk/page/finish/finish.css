@@ -1,6 +1,5 @@
 .parts .head { justify-content: space-between }
 .parts .head .opt { height: 34px; min-width: 0; padding: 2px 14px; justify-content: center }
-.parts .away { margin-inline-start: auto }
 .marking { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none }
 .rings { position: absolute; inset: 0 }
 .spot { position: absolute; border-radius: 46%; min-width: 18px; min-height: 18px; cursor: grab; outline-offset: 5px }
@@ -20,14 +19,11 @@
 .choosing .opt:disabled { opacity: .5 }
 .choosing .knob { max-width: 560px }
 .half { min-width: 0; max-width: 560px }
-.start { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.start .key { margin-inline-start: auto }
 .first-this { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px }
 .first-this .act { font-weight: 500; text-decoration: underline; text-underline-offset: 4px }
 @media (min-width: 561px) and (max-width: 1100px) {
   .choosing { grid-template-columns: 1fr 1fr; column-gap: 32px }
-  .choosing > :not(.half, .start) { grid-column: 1 / 3 }
-  .choosing > .start { grid-column: 2; align-self: end }
+  .choosing > :not(.half) { grid-column: 1 / 3 }
 }
 .sizes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 17px; line-height: 27px; font-variant-numeric: tabular-nums }
 .sizes > :not(:last-child) { white-space: nowrap }

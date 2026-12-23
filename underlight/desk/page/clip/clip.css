@@ -34,7 +34,6 @@
 .ways-of .several:first-child { margin-inline-start: -14px }
 .ways-of .several:first-child .opt[aria-pressed=true] { margin-inline: 14px 0 }
 .moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
-.moves .may.yours .opt[aria-pressed=true] { background: var(--yours); color: var(--you-ink); border-radius: 3px }
 .moves .may > .quiet { margin-inline-end: 6px }
 .moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline-start: auto }
 .moves .goes-round input { width: 18px; height: 18px; accent-color: var(--ink) }
@@ -67,11 +66,9 @@
 .tray img { height: 84px; width: auto; max-width: 140px; object-fit: cover; border-radius: 3px }
 .tray .bring { height: 84px; width: 104px; padding: 6px; text-align: center; font-size: 14px; line-height: 19px; background: var(--slip-empty); color: var(--slip-empty-ink); display: grid; place-items: center }
 
-.keeps .opt { flex-direction: row; gap: 10px }
 .kept-as { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 2px 28px }
-.kept-as label { align-content: start; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; padding: 6px 0; cursor: pointer }
-.kept-as input { width: 18px; height: 18px; accent-color: var(--ink); align-self: center }
-.kept-as .quiet { grid-column: 2 }
+.kept-as label { display: flex; align-items: baseline; gap: 0 12px; padding: 2px 0; cursor: pointer }
+.kept-as .opt { flex: none; height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 
 @media (min-width: 1101px) {
   .moves { gap: 8px }
@@ -95,4 +92,3 @@
   .moves .may { flex-wrap: wrap }
   .row-of { flex-wrap: wrap }
 }
-.moves .start .key { margin-inline-start: auto }

@@ -1,4 +1,5 @@
-import { paper } from './paper.js'
+import { choice, mine, paper } from './paper.js'
+import { heading, look as hand, penned } from '../tool/tool.js'
 
 const sheet = new URL('saving.css', import.meta.url).href
 const element = (tag, given = {}, ...inside) => {
@@ -12,23 +13,25 @@ const between = value => Math.min(1, Math.max(0, value))
  * Where a finished picture goes. Returns an element to put where the picture was.
  *
  * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does: at once with the places when no place is given, later with what one place does to the picture. `keep({ place, folder })` what `save_as` does; no answer means that
- * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away.
+ * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away. `name` is what it is called on the envelope.
  * With `printing` only what can be held in the hand is offered, with the print in its true size beside it.
  */
-export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say, language, printing = false }) {
+export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name, say, language, printing = false }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${sheet}">
+    ${hand}<link rel="stylesheet" href="${sheet}">
     <form class="bench">
       <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i></div></div>
       <div class="told" role="status"><p></p><button type="button" id="enlarge" hidden></button></div>
       <div class="places" role="radiogroup"></div>
       <label class="folder"><span></span><input spellcheck="false" autocomplete="off"></label>
-      <div class="last"><button type="button" id="away"></button><p class="kept" role="status"></p><button type="button" id="reveal" hidden></button><button id="keep"></button></div>
+      <div class="foot"><p class="kept" role="status"></p><button type="button" id="reveal" hidden></button><button id="keep" class="key"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
-  for (const id of ['away', 'keep', 'reveal', 'enlarge']) $(`#${id}`).textContent = say(`saving.${id}`)
+  for (const id of ['keep', 'reveal', 'enlarge']) $(`#${id}`).textContent = say(`saving.${id}`)
+  $('.bench').prepend(heading(name, away, say))
+  penned(root)
   $('.folder span').textContent = say('saving.folder')
   $('.places').setAttribute('aria-label', say('saving.where'))
   $('.view').setAttribute('aria-label', say('saving.move'))
@@ -114,7 +117,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     shape.style.aspectRatio = wide ? `${wide} / ${high}` : String(ratio)
     if (kind === 'paper') shape.style.height = `${{ a4: 58, a3: 76 }[id] ?? 96}%`
     shape.classList.toggle('lying', wide ? wide > high : ratio > 1)
-    return element('label', {}, element('input', { type: 'radio', name: 'place', value: id, onchange: () => turn(id) }), element('span', { className: 'shape' }, shape), element('span', {}, say(`export.place.${id}`)))
+    return choice(element('input', { type: 'radio', name: 'place', value: id, onchange: event => { mine(event); turn(id) } }), element('span', { className: 'shape' }, shape), element('span', {}, say(`export.place.${id}`)))
   }
 
   function kept(file = '') {
@@ -153,7 +156,6 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     event.preventDefault()
     turn(now.place, now.at.map((share, side) => between(share + step[side] * 0.05)))
   })
-  $('#away').onclick = away
   $('#enlarge').onclick = async () => {
     $('#enlarge').disabled = true
     host.classList.add('busy')

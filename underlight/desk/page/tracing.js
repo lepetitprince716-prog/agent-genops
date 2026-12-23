@@ -11,12 +11,18 @@ export function wayFor(card, kinds, version) {
   if (offered.name !== name && desk.kind === offered.way) desk.kind = ''
   if (kinds.some(({ id }) => id === desk.kind)) return desk.kind
   if (card === linesCard() && !(name in looksLike)) learn(name, version)
+  pressed = ''
   offered = { name, way: kinds.length > 1 ? looksLike[name] || kinds[0].id : '' }
   return offered.way
 }
 
+let pressed = ''
+/** The way somebody pressed, not the one that lay ready. */
+export const chosenWay = () => pressed === desk.kind ? pressed : ''
+
 export function chooseWay(way) {
   offered = {}
+  pressed = way
   desk.kind = way
   show()
 }

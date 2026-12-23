@@ -2,7 +2,7 @@ import { h } from '../dom.js'
 import { say } from '../server.js'
 import { desk, filmOf, nameOf, pictureAt } from '../state.js'
 import { act as ask, sendOrKeep } from '../actions.js'
-import { act } from '../sign.js'
+import { choice } from '../tool/tool.js'
 import { back, choices } from './choices.js'
 import { address } from './film.js'
 import { begun } from '../begun.js'
@@ -12,7 +12,7 @@ export function movesOver(version, name, width, card, away) {
   const made = filmOf(version) && version.card === card.id ? version : null, start = made && desk.sheet.versions.find(({ id }) => id === made.source)
   // a clip from words has no first picture on the sheet, so one can only go on from its end
   const work = begun('movesOn', name)
-  let last = work.had?.own.last ?? Boolean(filmOf(version) && !made)
+  let { last, picked } = work.had?.own ?? { last: Boolean(filmOf(version) && !made), picked: false }
   const its = start ?? version, still = wide => pictureAt(nameOf(desk.sheet.id, its.id), its.picture, wide)
   const image = h('img', { alt: version.idea, src: still(width) })
   const end = filmOf(version) && h('video', { src: address(filmOf(version).file), muted: true, playsinline: true, preload: 'auto', 'aria-label': version.idea, onloadedmetadata: () => { end.currentTime = end.duration - .5 / (filmOf(version).facts.rate ?? 16) } })
@@ -24,11 +24,11 @@ export function movesOver(version, name, width, card, away) {
     return canvas.toDataURL('image/png')
   }
   const beside = redraw => end && h('div', { class: 'several may', role: 'group', 'aria-label': say('clip.from') }, h('span', { class: 'quiet' }, say('clip.from')), ...[made && [false, 'clip.from.start'], [true, 'clip.from.end']].filter(Boolean).map(([end, words]) =>
-    h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(end === last), onclick: () => { last = end; show(); redraw() } }, say(words))))
+    choice(say(words), { chosen: end === last, yours: picked, onclick: () => { last = end; picked = true; show(); redraw() } })))
 
-  const { place } = choices(card, made, { work: { had: work.had, keep: ({ its }) => work.keep({ its, own: { last } }) }, hint: say('clip.hint'), beside, pictures: () => [last ? ending() : still()], async go(given) {
+  const { place } = choices(card, made, { work: { had: work.had, keep: ({ its }) => work.keep({ its, own: { last, picked } }) }, hint: say('clip.hint'), beside, pictures: () => [last ? ending() : still()], async go(given) {
     if (last && !await ask('keep_frame', { sheet: desk.sheet.id, version: version.id, at: 'last' })) return null
     return sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true)
   } })
-  return { beside: place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: () => back(away) })), view) }
+  return { beside: place, picture: h('div', { class: 'parts' }, view), leave: () => back(away) }
 }

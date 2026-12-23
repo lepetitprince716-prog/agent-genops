@@ -5,6 +5,7 @@ import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
 import { begun } from '../begun.js'
+import { choice } from '../tool/tool.js'
 import { button, takes } from '../finish/beside.js'
 import { isAny, moved, none, pulled, ratios, shaped, shapeOf, SIDES, sizeWith } from './papers.js'
 
@@ -35,7 +36,6 @@ export function beyondOver(version, name, width, card, away) {
   const tag = h('p', { class: 'measure', role: 'status' })
   const sheet = h('div', { class: 'more-paper' }, image, ...grips, tag)
   const field = h('div', { class: 'table-top' }, sheet)
-  const picture = h('div', { class: 'beyond-tool' }, h('div', { class: 'head' }, h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))), field)
   const beside = h('div', { class: 'choosing' })
   const text = h('textarea', { rows: 1, maxlength: 600, placeholder: say('beyond.what'), 'aria-label': say('beyond.what'), oninput: event => { words = event.target.value; keep(); slip.classList.toggle('empty', !words) },
     onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (ready()) start() } } })
@@ -124,7 +124,7 @@ export function beyondOver(version, name, width, card, away) {
 
   const option = its => {
     const ratio = its.either && size[1] > size[0] ? 1 / its.ratio : its.ratio, side = Math.sqrt(340 * ratio)
-    return h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(touched && !isStep() && shape === its.id), onclick: () => take(its) }, h('i', { style: `width:${side}px;height:${side / ratio}px` }), h('span', {}, say(`beyond.shape.${its.id}`)))
+    return choice(say(`beyond.shape.${its.id}`), { chosen: touched && !isStep() && shape === its.id, yours: touched, onclick: () => take(its) }, h('i', { style: `width:${side}px;height:${side / ratio}px` }))
   }
 
   /** Once more on every side, as far as the first time. */
@@ -135,19 +135,19 @@ export function beyondOver(version, name, width, card, away) {
     settle()
   }
   const isStep = () => !touched || SIDES.every(side => paper[side] && paper[side] / known.paper[side] === paper.left / known.paper.left)
-  const back = () => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(isStep()), onclick: stepBack }, h('i', { class: 'farther' }), h('span', {}, say('beyond.step_back')))
+  const back = () => choice(say('beyond.step_back'), { chosen: isStep(), yours: touched, onclick: stepBack }, h('i', { class: 'farther' }))
 
   function draw() {
     if (known) keep()
     fit()
-    queueMicrotask(drawPens)
+    queueMicrotask(() => drawPens())
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('beyond.looking')))
     if (!slip.isConnected) beside.replaceChildren(slip, options, start_)
     options.replaceChildren(back(), ...known.shapes.filter(one => one.outside).map(option))
     start_.replaceChildren(...[known.clear && h('p', { class: 'line quiet' }, say('beyond.clear')), touched && act('undo', say('beyond.again'), { onclick: () => { touched = false; paper = none(); draw() } }), h('span', { class: 'quiet' }, takes(its())), button(say('desk.draw'), start, !ready(), its())].filter(Boolean))
   }
   const settle = () => { draw(); if (ready()) time() }
-  const options = h('div', { class: 'several shapes', role: 'group', 'aria-label': say('beyond.shapes') }), start_ = h('div', { class: 'start' })
+  const options = h('div', { class: 'several shapes', role: 'group', 'aria-label': say('beyond.shapes') }), start_ = h('div', { class: 'foot' })
   const its = () => known.ways.find(({ stands }) => stands)
 
   /** The more paper, the more rings: the time is asked for again whenever the hand rests. */
@@ -169,7 +169,7 @@ export function beyondOver(version, name, width, card, away) {
     if (desk.next.trim()) { words = text.value = desk.next.trim(); slip.classList.remove('empty') }
     draw()
   })
-  return { picture, beside }
+  return { picture: field, beside }
 }
 
 const before = version => desk.sheet.versions.find(other => other.id === version?.source && other.picture)

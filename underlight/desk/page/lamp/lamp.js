@@ -1,5 +1,6 @@
 import { Lit, readForms } from './shade.js'
 import { slim as ruler } from '../knobs/slim.js'
+import { heading, look as hand, penned } from '../tool/tool.js'
 
 const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
@@ -14,13 +15,13 @@ const REACH = [-0.3, 1.3]
  * puts the lamp away. `shine({ lamps, background })` gives the address of a lit picture, for a browser that cannot draw it.
  * `letter(wish)` answers what the person's AI has to know, `answered(text)` the lamps in what it wrote back; without them nothing is said of an AI.
  * `begun` holds what is not kept yet: `had` from the last time, `keep(work)` whenever it changes.
- * `keep({ lamps, background })` is called with what the person wants to stay, `away()` when they put the lamp back.
+ * `keep({ lamps, background })` is called with what the person wants to stay, `away()` when they put the lamp back. `name` is what the lamp is called on the envelope.
  */
-export function lamp({ shape, take, shine, keep, away, say, letter, answered, begun = { had: null, keep() {} } }) {
+export function lamp({ shape, take, shine, keep, away, name, say, letter, answered, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
+    ${hand}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <form class="bench">
       <div class="stage" tabindex="0" role="application">
         <canvas></canvas><img alt="" hidden draggable="false">
@@ -29,17 +30,17 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered, be
       </div>
       <div class="hand">
         <div class="lamps">
-          <label class="which"><input type="radio" name="which" value="0" checked><span></span></label><label class="which" hidden><input type="radio" name="which" value="1"><span></span></label>
+          <label class="which opt" data-pen="ring"><input type="radio" name="which" value="0" checked><span></span></label><label class="which opt" data-pen="ring" hidden><input type="radio" name="which" value="1"><span></span></label>
           <button type="button" id="second"></button><button type="button" id="off" hidden></button>
-          <button type="button" id="before"></button><button type="button" id="away"></button>
+          <button type="button" id="before"></button>
         </div>
         <div class="turned">
           <div class="rulers"></div>
-          <div class="last"><label class="far"><input type="checkbox" id="background"><span></span></label><button type="button" id="ai"></button><button id="keep"></button></div>
+          <div class="foot"><label class="far"><input type="checkbox" id="background"><span></span></label><button type="button" id="ai"></button><button id="keep" class="key"></button></div>
         </div>
         <div class="asked" hidden>
-          <label></label><textarea id="wish" class="slip" rows="2"></textarea><textarea id="answer" rows="2" hidden></textarea>
-          <div class="last"><button type="button" id="copy"></button><button type="button" id="back"></button></div>
+          <label class="asks"></label><label class="slip"><textarea id="wish" rows="2"></textarea></label><textarea id="answer" rows="2" hidden></textarea>
+          <div class="foot"><button type="button" id="back"></button><button type="button" id="copy" class="key"></button></div>
         </div>
       </div>
     </form>`
@@ -47,8 +48,10 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered, be
   const stage = $('.stage'), canvas = $('canvas'), still = $('img'), glyphs = $$('.lamp'), told = $('.told')
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('lamp.stage'))
-  for (const [id, key] of [['#off', 'off'], ['#ai', 'ai'], ['#copy', 'copy'], ['#back', 'by_myself'], ['#before', 'before'], ['#away', 'away'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
+  for (const [id, key] of [['#off', 'off'], ['#ai', 'ai'], ['#copy', 'copy'], ['#back', 'by_myself'], ['#before', 'before'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
   $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
+  $('.bench').prepend(heading(name, () => away(), say))
+  penned(root)
   $('#second').textContent = `+ ${say('lamp.two')}`
   $('#ai').hidden = !letter
   glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))
@@ -265,11 +268,11 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered, be
     $('.hand').classList.toggle('asking', Boolean(step))
     $('.turned').inert = Boolean(step)
     $('.asked').hidden = !step
-    $('#wish').hidden = step === 'answer'
+    $('.slip').hidden = step === 'answer'
     $('#answer').hidden = step === 'wish'
     $('#copy').hidden = step !== 'wish'
-    if (step) $('.asked label').textContent = say(`lamp.${words ?? step}`)
-    $('.asked label').htmlFor = step || 'wish'
+    if (step) $('.asks').textContent = say(`lamp.${words ?? step}`)
+    $('.asks').htmlFor = step || 'wish'
     $(step ? `#${step}` : '#ai').focus()
   }
   $('#ai').onclick = () => turnToAi('wish')
@@ -288,7 +291,7 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered, be
     if (!text.trim()) return
     const found = await answered(text)
     if (gone || text !== $('#answer').value) return
-    if (!found) { $('.asked label').textContent = say('lamp.no_lamps'); return }
+    if (!found) { $('.asks').textContent = say('lamp.no_lamps'); return }
     lamps = found.lamps.map(one => ({ ...one }))
     given = found.lamps
     $('#background').checked = found.background
@@ -300,7 +303,6 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered, be
     turnToAi('')
     $('#keep').focus()
   }
-  $('#away').onclick = () => away()
   $('#keep').disabled = true
   $('form').onsubmit = event => {
     event.preventDefault()

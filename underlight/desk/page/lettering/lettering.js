@@ -1,4 +1,5 @@
 import { slim as ruler } from '../knobs/slim.js'
+import { choice, heading, look, penned } from '../tool/tool.js'
 import { compose, retold, reworded } from './compose.js'
 import { show } from './draw.js'
 import { HERE, HERE_VOICES, css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
@@ -19,24 +20,26 @@ const element = (tag, given = {}, ...inside) => {
  *
  * `take()` answers what the operation `take_letters` does, with `picture`, the address of the picture without words. No answer puts
  * everything away. Posters stand at once in a typeface of this computer. Only when the person asks for more of them, `fetchFonts(script, told)`
- * gets those of a script and tells the share that is here, and the ids of those that are; it answers false when they did not all come. `keep({ words, shown })` is called with the poster the person wants, `away()` when they want none.
+ * gets those of a script and tells the share that is here, and the ids of those that are; it answers false when they did not all come. `keep({ words, shown })` is called with the poster the person wants, `away()` when they want none. `name` is what this is called on the envelope.
  * `begun` holds what is not made yet: `had` from the last time, `keep(work)` whenever it changes.
  */
-export function lettering({ language, take, fetchFonts, keep, away, say, size, begun = { had: null, keep() {} } }) {
+export function lettering({ language, take, fetchFonts, keep, away, name, say, size, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${sheet}">
+    ${look}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${sheet}">
     <form class="bench">
       <div class="slip"></div>
       <p class="told" role="status"></p>
       <div class="wall"></div>
       <div class="stage" hidden><div class="poster"></div></div>
       <div class="hand" hidden></div>
-      <div class="last"><button type="button" id="away"></button><button type="button" id="back" hidden></button><button type="button" id="faces" hidden></button><button type="button" id="more" hidden></button><button id="done" hidden></button></div>
+      <div class="foot"><button type="button" id="back" hidden></button><button type="button" id="faces" hidden></button><button type="button" id="more" hidden></button><button id="done" class="key" hidden></button></div>
     </form>`
   const $ = id => root.querySelector(id)
-  for (const id of ['away', 'back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
+  $('.bench').prepend(heading(name, () => { gone = true; away() }, say))
+  penned(root)
+  for (const id of ['back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
 
   let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], from = 0, one = null, base = null, before = null, byHand = false, voiceByHand = false, chosen = -1, gone = false, turn = 0, heard = () => {}
   const fetching = new Map()
@@ -302,7 +305,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size, b
     inks.setAttribute('role', 'group')
     inks.setAttribute('aria-label', say('lettering.ink'))
     inks.append(...known.map(ink => {
-      const drop = element('button', { type: 'button', onclick: () => { Object.assign(one.blocks[at()], { ink, inkByHand: true }); settled(); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
+      const drop = choice([], { class: 'swatch', onclick: () => { Object.assign(one.blocks[at()], { ink, inkByHand: true }); settled(); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
       drop.style.setProperty('--ink-here', ink)
       drop.setAttribute('aria-label', `${say('lettering.ink')} ${ink}`)
       drop.setAttribute('aria-pressed', ink === block.ink)
@@ -326,7 +329,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size, b
       const spoken = all().filter(name => stackOf(name, one.script).some(face => face.voice === name && face.scripts.includes(one.script)))
       type.replaceChildren(...spoken.map(name => {
         const stack = stackOf(name, one.script)
-        const button = element('button', { type: 'button', textContent: sample, onclick: () => voice(name) })
+        const button = choice(sample, { yours: voiceByHand, onclick: () => voice(name) })
         Object.assign(button.style, { fontFamily: css(stack), fontWeight: weightOf(stack) })
         button.setAttribute('aria-label', say(`lettering.voice.${name}`))
         button.setAttribute('aria-pressed', name === one.voice)
@@ -335,7 +338,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size, b
     }
     sampled()
     heard = () => { shown = ''; sampled() }
-    $('.hand').replaceChildren(typed, type, inks, scale.element, way)
+    $('.hand').replaceChildren(element('label', { className: 'slip' }, typed), type, inks, scale.element, way)
     stand()
     if (focus) typed.focus({ preventScroll: true })
   }
@@ -378,10 +381,9 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size, b
     stand()
   }
 
-  $('#away').onclick = () => { gone = true; away() }
   $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; keepBegun(); for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
   $('#more').onclick = () => { from = from + 3 < found.length ? from + 3 : 0; lay() }
-  root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('#away').click() })
+  root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('.away').click() })
   $('form').onsubmit = event => {
     event.preventDefault()
     if (!one) return

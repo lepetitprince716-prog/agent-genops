@@ -5,6 +5,7 @@ import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
 import { begun } from '../begun.js'
+import { choice } from '../tool/tool.js'
 import { button, ruler, strengthOf, styled, takes, ways } from './beside.js'
 
 styled()
@@ -35,9 +36,9 @@ export function partsOver(version, name, width, card, away) {
   const work = begun('partsOn', name), bare = withoutWords(version)
   let places = [], found = null, adds = 'face', way = null, much = null, last = null
   const rings = h('div', { class: 'rings' })
-  const tools = Object.fromEntries(KINDS.map(kind => [kind, h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', onclick: () => { adds = kind; draw() } }, h('span', {}, say(`parts.mark.${kind}`)))]))
+  const tools = Object.fromEntries(KINDS.map(kind => [kind, choice(say(`parts.mark.${kind}`), { onclick: () => { adds = kind; draw() } })]))
   const view = h('div', { class: 'view marking' }, h('img', { src: pictureAt(bare === version ? name : nameOf(desk.sheet.id, bare.id), bare.picture, width), alt: version.idea, draggable: 'false' }), rings)
-  const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('div', { class: 'acts several' }, ...Object.values(tools)), h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))), view)
+  const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('div', { class: 'acts several' }, ...Object.values(tools))), view)
   const beside = h('div', { class: 'choosing' }), circle = desk.cards.find(({ id }) => id === desk.circle)
 
   const chosen = () => places.filter(place => place.on)
@@ -46,7 +47,7 @@ export function partsOver(version, name, width, card, away) {
   const keep = () => found && work.keep({ places, way, much })
   function draw() {
     keep()
-    queueMicrotask(drawPens)
+    queueMicrotask(() => drawPens())
     for (const kind of KINDS) tools[kind].setAttribute('aria-pressed', kind === adds)
     const focused = [...rings.children].indexOf(document.activeElement)
     rings.replaceChildren(...places.map(ring))
@@ -56,15 +57,14 @@ export function partsOver(version, name, width, card, away) {
     beside.replaceChildren(
       h('div', { class: 'several', role: 'group', 'aria-label': card.name }, ...KINDS.map(all)),
       ...[its?.id === 'clear' && chosen().some(({ large }) => large) && h('p', { class: 'line quiet' }, say('parts.large')), !places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'first-this' }, h('span', {}, say('parts.hands')), circle && h('button', { type: 'button', class: 'act', onclick: () => take(circle.id) }, circle.name)),
-        ways(found.ways, its, id => { way = id; much = null; draw() }),
+        ways(found.ways, its, id => { way = id; much = null; draw() }, Boolean(way)),
         dial && ruler(dial, much, value => { much = value; keep() }, draw)].filter(Boolean),
-      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length, its)))
+      h('div', { class: 'foot' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length, its)))
   }
 
   function all(kind) {
     const its = places.filter(({ part }) => part === kind), on = its.filter(place => place.on).length
-    return h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', disabled: !its.length, 'aria-pressed': String(on > 0), onclick: () => { for (const place of its) Object.assign(place, { on: !on, mine: true }); draw() } },
-      say(`parts.count.${kind}`, { on, count: its.length }))
+    return choice(say(`parts.count.${kind}`, { on, count: its.length }), { disabled: !its.length, chosen: on > 0, yours: its.some(({ mine }) => mine), onclick: () => { for (const place of its) Object.assign(place, { on: !on, mine: true }); draw() } })
   }
 
   function ring(place, number) {

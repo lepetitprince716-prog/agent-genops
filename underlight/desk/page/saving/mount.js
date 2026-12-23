@@ -2,7 +2,7 @@ import { act, sendOrKeep } from '../actions.js'
 import { ask, say, spoken } from '../server.js'
 import { desk, nameOf, show } from '../state.js'
 import { begun } from '../begun.js'
-import { take } from '../taking.js'
+import { cardOf, take } from '../taking.js'
 import { saving } from './saving.js'
 
 function put(on) {
@@ -21,7 +21,7 @@ export function savingOver(version, picture) {
     return seen?.only_places && had && (seen.places ?? []).concat(seen.things ?? []).some(({ id }) => id === had.place) ? { ...seen, place: had.place } : seen
   }
   return saving({
-    picture, ratio: version.width / version.height || 1, say, language: spoken(), away: () => put(''), printing: desk.entry === 'to_print',
+    picture, ratio: version.width / version.height || 1, say, language: spoken(), away: () => put(''), name: cardOf('savingOn')?.name ?? say('desk.save'), printing: desk.entry === 'to_print',
     look,
     keep: given => act('save_as', { ...which, ...given }),
     reveal: file => act('show_saved', { file }),

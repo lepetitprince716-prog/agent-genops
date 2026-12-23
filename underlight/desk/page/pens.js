@@ -42,12 +42,12 @@ const DRAWN = {
   }
 }
 
-const known = new WeakMap(), grown = new ResizeObserver(() => drawPens())
+const known = new WeakMap(), grown = new ResizeObserver(sized => new Set(sized.map(({ target }) => target.getRootNode())).forEach(root => root.isConnected && drawPens(root)))
 
-/** An element with `data-pen` is drawn over, again only when its size or its facts change. `data-facts` is JSON for the pen that needs more than a size. */
-export function drawPens() {
+/** An element with `data-pen` is drawn over, again only when its size or its facts change. `data-facts` is JSON for the pen that needs more than a size. A tool with a root of its own calls `penned` once. */
+export function drawPens(root = document) {
   let seed = 11
-  for (const place of document.querySelectorAll('[data-pen]')) {
+  for (const place of root.querySelectorAll('[data-pen]')) {
     const { pen, facts = '{}' } = place.dataset, width = place.offsetWidth, height = place.offsetHeight, key = `${pen} ${width} ${height} ${facts}`
     seed += 17
     if (!known.has(place)) { known.set(place, ''); grown.observe(place) }
@@ -58,6 +58,14 @@ export function drawPens() {
   }
 }
 
-document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+const ROUGH = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="lead" filterUnits="userSpaceOnUse" x="-20" y="-20" width="2600" height="1600"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
-<filter id="wax" filterUnits="userSpaceOnUse" x="-20" y="-20" width="2600" height="1600"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.5" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs></svg>`)
+<filter id="wax" filterUnits="userSpaceOnUse" x="-20" y="-20" width="2600" height="1600"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.5" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs></svg>`
+document.body.insertAdjacentHTML('afterbegin', ROUGH)
+
+/** What is chosen inside a root of its own gets its ring there too, whenever it is laid. */
+export function penned(root) {
+  root.append(document.createRange().createContextualFragment(ROUGH))
+  new MutationObserver(() => drawPens(root)).observe(root, { childList: true, subtree: true })
+  drawPens(root)
+}

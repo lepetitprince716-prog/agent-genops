@@ -68,10 +68,11 @@ To take a thing away and keep what lies behind it:
 
 ```js
 import { slip } from './slip/slip.js'
-place.append(slip({ picture, words, say, ways, done: ({ drawing, words, model, denoise }) => …, away: () => … }))
+const laid = slip({ picture, words, say, ways, done: ({ drawing, words, model, denoise }) => …, away: () => … })
+place.append(laid, laid.words)
 ```
 
-`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `gone` is true when the person pressed the button that only takes away: then the words come from `gone` of the model in `card.json`, because a filler has to hear what lies behind a thing and not its name. A model without `gone` is not asked to; one that has it takes its place. `ways` is what `ways_to_change` answers. `model` and `denoise` are null while the person leaves them alone, so that an AI that writes the words may still choose them. `slip/try.html?sheet=<id>` shows it alone.
+`laid` is the picture with its pencil, `laid.words` what is written and chosen, for the sheet beside it. The colours are those of `room.css`, the hand of `tool/`. `drawing` goes to `mark_drawn`, which answers with the mark for `make`. `gone` is true when the person pressed the button that only takes away: then the words come from `gone` of the model in `card.json`, because a filler has to hear what lies behind a thing and not its name. A model without `gone` is not asked to; one that has it takes its place. `ways` is what `ways_to_change` answers. `model` and `denoise` are null while the person leaves them alone, so that an AI that writes the words may still choose them. `slip/try.html?sheet=<id>` shows it alone.
 
 ## What bites
 

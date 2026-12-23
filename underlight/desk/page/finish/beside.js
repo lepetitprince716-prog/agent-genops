@@ -1,5 +1,6 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
+import { choice } from '../tool/tool.js'
 import { named } from '../names.js'
 import { ruler as oneRuler } from '../knobs/ruler.js'
 
@@ -10,8 +11,8 @@ export function styled() {
 }
 
 /** The models that can do it, as choices circled by hand. */
-export const ways = (known, now, choose) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
-  h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now?.id), onclick: () => choose(id) }, named(name))))
+export const ways = (known, now, choose, yours) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
+  choice(named(name), { chosen: id === now?.id, yours, onclick: () => choose(id) })))
 
 /** The one number that says how much changes with this model: a setting of the card, or a dial of the model. */
 export function strengthOf(card, way) {

@@ -2,20 +2,19 @@
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
-.bench { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 10px; height: 100% }
+.bench { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: 10px; height: 100% }
 .bench > * { grid-column: 1 }
-.slip { grid-row: 1 }
-.told { grid-row: 2 }
-.wall, .stage { grid-row: 3; container-type: size }
-.hand { grid-row: 4 }
-.last { grid-row: 5 }
-.slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2px 14px; padding: 8px 12px 12px; background: var(--you, #FFD84A); border-radius: 3px; box-shadow: 0 1px 2px rgb(60 44 0 / .3) }
+.bench > .slip { grid-row: 2 }
+.told { grid-row: 3 }
+.wall, .stage { grid-row: 4; container-type: size }
+.hand { grid-row: 5 }
+.foot { grid-row: 6 }
+.bench > .slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2px 14px; padding: 8px 12px 12px }
 /* yellow is only what somebody wrote */
-.slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4) }
-textarea { width: 100%; font: 16px/1.4 var(--body, system-ui, sans-serif); color: #B0241F; background: none; border: 0; border-bottom: 2px solid rgb(58 44 0 / .3); padding: 9px 2px 5px; resize: none; field-sizing: content; min-height: 42px; max-height: 7lh; outline: 0 }
-textarea:focus { border-bottom-color: #3A2C00 }
-textarea::placeholder { color: color-mix(in srgb, var(--you-ink, #3A2C00) 88%, transparent); opacity: 1 }
-.slip .title { font-size: 22px; font-weight: 600; line-height: 1.3 }
+.bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4) }
+.bench > .slip textarea { font: 16px/1.4 var(--body, system-ui, sans-serif); border-bottom: 2px solid rgb(58 44 0 / .3); padding: 9px 2px 5px; margin: 0; min-height: 42px }
+.bench > .slip textarea:focus { border-bottom-color: var(--you-ink) }
+.bench > .slip .title { font-size: 22px; font-weight: 600; line-height: 1.3 }
 
 .told { min-height: 0; color: var(--quiet, var(--ink-soft, #4B5E65)); padding: 0 2px }
 .told:empty { display: none }
@@ -42,26 +41,20 @@ textarea::placeholder { color: color-mix(in srgb, var(--you-ink, #3A2C00) 88%, t
 .letters:focus-visible .mark { box-shadow: 0 0 0 4px var(--pencil, #2F6FD6) }
 
 .hand { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center }
-.hand textarea { flex: 1 0 100%; background: var(--you, #FFD84A); border: 0; border-radius: 3px; padding: 9px 12px; font-size: 18px; font-weight: 600 }
-.hand textarea:focus { box-shadow: inset 0 -2px #3A2C00 }
+.hand .slip { flex: 1 0 100% }
 .type { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1 0 100% }
-.type button { flex: 1 0 auto; font-size: 26px; line-height: 1; min-height: 48px; padding: 0 12px; background: none; color: inherit; white-space: nowrap }
+.type .opt { flex: 1 0 auto; justify-content: center; font-size: 26px; line-height: 1; height: 48px; min-width: 0; padding: 0 12px; color: inherit }
+.type .opt span { padding-block: 5px }
 .inks { display: flex; gap: 2px }
 .ruler { flex: 1 1 200px }
-.inks button { width: 40px; min-height: 40px; padding: 8px; background: none; border-radius: 50% }
-.inks button::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
-.inks button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 5px var(--ink, #1F2D33) }
-.inks.yours button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 6px var(--you, #FFD84A), 0 0 0 7px rgb(58 44 0 / .5) }
+.inks .opt { width: 40px; min-width: 0; height: 40px; padding: 8px; justify-content: center }
+.inks .opt span { display: none }
+.inks .opt::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
 
-button { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
-.type button:hover, .inks button:hover, .last button:hover, .turn:hover { background: #C9DDD7; color: var(--ink, #1F2D33) }
-.type button[aria-pressed=true] { background: #C9DDD7; color: var(--ink, #1F2D33) }
-.type.yours button[aria-pressed=true] { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-.last { display: flex; gap: 8px }
-.last { flex-wrap: wrap }
-#more, #done { margin-inline-start: auto }
-#done { min-height: 44px; padding: 0 26px; background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600 }
-#done:hover { background: #34484F }
+:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
+:where(.foot button:not(.key), .turn):hover { background: #C9DDD7; color: var(--ink, #1F2D33) }
+.foot { flex-wrap: wrap; justify-content: flex-start }
+#more { margin-inline-start: auto }
 button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 4em; align-items: center; column-gap: 8px; min-height: 40px }
@@ -72,10 +65,9 @@ button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset
 .ruler input { width: 100%; min-height: 32px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
 
 @container (max-width: 520px) {
-  .slip { grid-template-columns: 1fr }
+  .bench > .slip { grid-template-columns: 1fr }
   .inks { flex: 1 0 100% }
   .type { display: grid; grid-template-columns: repeat(4, 1fr) }
-  .type button { font-size: 23px; min-height: 44px; padding: 0 }
-  #done { flex: 1 }
+  .type .opt { font-size: 23px; height: 44px; padding: 0 }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none } }

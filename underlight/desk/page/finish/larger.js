@@ -28,8 +28,7 @@ function sizes(from, to, instead) {
 
 /** What enlarging will give, before it is done: the size after it, the sheet it fills, and the time. */
 export function largerOver(version, name, width, card, away) {
-  const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))),
-    h('div', { class: 'view' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea })))
+  const picture = h('div', { class: 'parts' }, h('div', { class: 'view' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea })))
   const beside = h('div', { class: 'choosing' }), setting = card.settings.find(({ id }) => id === 'scale')
   const faces = desk.cards.find(({ takes }) => Object.values(takes).includes('places'))
   const work = begun('largerOn', name), keep = () => work.keep({ way, scale, much })
@@ -37,14 +36,14 @@ export function largerOver(version, name, width, card, away) {
 
   function draw() {
     keep()
-    queueMicrotask(drawPens)
+    queueMicrotask(() => drawPens())
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('parts.looking')))
     const times = scale ?? setting.default, its = taken(), size = [known.width, known.height].map(side => Math.round(side * times)), sharp = strengthOf(card, its)
     const most = Math.sqrt(known.most / known.width / known.height), tooLarge = times > most
     beside.replaceChildren(
       sizes([known.width, known.height], size, tooLarge && say('larger.too_large')),
-      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value; keep() }, draw), sharp && ruler(sharp, much, value => { much = value; keep() }, draw)].filter(Boolean),
-      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge, its)))
+      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }, Boolean(way)), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value; keep() }, draw), sharp && ruler(sharp, much, value => { much = value; keep() }, draw)].filter(Boolean),
+      h('div', { class: 'foot' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge, its)))
   }
 
   const taken = () => known.ways.find(({ id, stands }) => way ? id === way : stands)

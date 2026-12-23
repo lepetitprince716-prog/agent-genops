@@ -34,7 +34,7 @@ class Slips(unittest.TestCase):
 
     def seen(self, script, **files):
         """What `script` finds out in a page of 700 by 800."""
-        parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for folder in ("lettering", "saving", "knobs") for path in (PAGE / folder).glob("*.*") if path.suffix in (".js", ".css") and path.name != "mount.js"}
+        parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for path in [*(PAGE / name for name in ("dom.js", "sign.js", "icons.js", "pens.js")), *(path for folder in ("lettering", "saving", "knobs", "tool") for path in (PAGE / folder).glob("*.*"))] if path.suffix in (".js", ".css") and path.name != "mount.js"}
         html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
         # The browser's folder is cleared in the background, and on a busy computer after this test. TemporaryDirectory of Python 3.10 never gives up on it.
         folder = tempfile.mkdtemp()

@@ -132,7 +132,7 @@ addEventListener('keydown', event => {
 setInterval(() => { if (Object.keys(desk.progress).length) show() }, 1000)
 
 view(() => requestAnimationFrame(() => { drawPens(); relight() }))
-addEventListener('resize', drawPens)
+addEventListener('resize', () => drawPens())
 document.fonts.ready.then(show)
 
 await open()

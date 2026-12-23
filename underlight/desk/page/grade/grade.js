@@ -6,6 +6,7 @@ import { act } from '../sign.js'
 import { icon } from '../icons.js'
 import { drawPens } from '../pens.js'
 import { slim } from '../knobs/slim.js'
+import { choice } from '../tool/tool.js'
 import { line } from '../moved/moved.js'
 import { address } from '../clip/film.js'
 import { Graded, RULERS, TONES, rests } from './rule.js'
@@ -29,7 +30,7 @@ export function gradeOver(version, name, width, card, away) {
   const canvas = h('canvas', { role: 'img', 'aria-label': say('grade.stage') }), view = h('div', { class: 'view over grading' }), beside = h('div', { class: 'grades' })
   const stageActs = h('div', { class: 'acts' })
   let first = null, known = null, said = { ...REST }, start = { ...REST }, painter = null, thumbs = null, source = null
-  let place = '', onlyThere = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false, ready = false
+  let place = '', onlyThere = false, picked = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false, ready = false, mine = false
   const work = begun('gradeOn', name)
 
   const strip = tones(), wheels = discs(say, change => { Object.assign(said, change); turned() })
@@ -74,7 +75,7 @@ export function gradeOver(version, name, width, card, away) {
   const row = h('div', { class: 'looks', role: 'group', 'aria-label': say('card.grade.look') })
 
   function pressed() {
-    for (const button of row.querySelectorAll('.look[data-id]')) button.setAttribute('aria-pressed', String(!cube && same(said, button.its)))
+    for (const button of row.querySelectorAll('.look[data-id]')) button.setAttribute('aria-pressed', String(!cube && same(said, button.its))), button.classList.toggle('yours', mine)
     for (const button of row.querySelectorAll('.look[data-id=as_was]')) button.setAttribute('aria-pressed', String(rests(said) && !cube))
     key.disabled = rests(said) && !cube && !known?.graded
     more.replaceChildren(...further())
@@ -86,7 +87,7 @@ export function gradeOver(version, name, width, card, away) {
     row.classList.toggle('lending', lending)
     row.replaceChildren(...lending ? lenders() : [
       ...choices().map(one => {
-        const button = h('button', { type: 'button', class: 'look', 'data-id': one.id, onclick: () => { if (one.id === 'as_was') cube = null, painter?.cube(null); put(one.said) } }, thumb(one.said), h('span', { 'data-pen': 'ring' }, one.name))
+        const button = h('button', { type: 'button', class: 'look', 'data-id': one.id, onclick: () => { mine = true; if (one.id === 'as_was') cube = null, painter?.cube(null); put(one.said) } }, thumb(one.said), h('span', { 'data-pen': 'ring' }, one.name))
         button.its = one.said
         return button
       }),
@@ -100,7 +101,7 @@ export function gradeOver(version, name, width, card, away) {
     const others = [...desk.sheet.versions.filter(other => other.picture && other.id !== first && other.id !== version.id && other.card !== card.id).map(other => ({ sheet: desk.sheet.id, version: other.id, file: other.picture })), ...desk.sheets.filter(other => other.picture && other.id !== desk.sheet.id).map(other => ({ sheet: other.id, version: other.picture, file: other.file }))].slice(0, LENDERS)
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { if (file.files[0]) lendFile(file.files[0]) } })
     return [
-      h('button', { type: 'button', class: 'look pick', onclick: () => { lending = false; lie() } }, h('i', {}, icon('back')), h('span', {}, say('desk.never_mind'))),
+      h('button', { type: 'button', class: 'look pick yours', 'aria-pressed': 'true', onclick: () => { lending = false; lie() } }, h('i', {}, icon('pictures')), h('span', { 'data-pen': 'ring' }, say('grade.like.pick'))),
       h('button', { type: 'button', class: 'look pick', onclick: () => file.click() }, h('i', {}, icon('file')), h('span', {}, say('grade.like.file')), file),
       ...others.map(other => h('button', { type: 'button', class: 'look lender', 'aria-label': desk.sheets.find(({ id }) => id === other.sheet)?.title ?? '', onclick: () => lend({ sheet: other.sheet, version: other.version }) }, h('img', { alt: '', loading: 'lazy', src: pictureAt(nameOf(other.sheet, other.version), other.file, 320) })))
     ]
@@ -137,13 +138,12 @@ export function gradeOver(version, name, width, card, away) {
     turned()
   }
 
-  const more = h('div', { class: 'acts further' }), lastRow = h('div', { class: 'last-row' })
-  const ring = (words, on, go) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(on), onclick: go }, words)
+  const more = h('div', { class: 'acts further' }), lastRow = h('div', { class: 'foot last-row' })
   function further() {
     much.set(amount, 1)
     if (circle) return [act('undo', say('slip.undo'), { onclick: () => circle.undo(), disabled: !circle.any }), act('check', say('grade.place.done'), { onclick: () => around(false) })]
     return [
-      place && h('div', { class: 'several' }, ring(say('grade.place.keeps'), !onlyThere, () => where(false)), ring(say('grade.place.only'), onlyThere, () => where(true))),
+      place && h('div', { class: 'several' }, ...['keeps', 'only'].map((words, only) => choice(say(`grade.place.${words}`), { chosen: Boolean(only) === onlyThere, yours: picked, onclick: () => { picked = true; where(Boolean(only)) } }))),
       place ? act('close', say('grade.place.off'), { onclick: () => { place = ''; painter?.place(null); turned() } }) : !filmOf(version) && act('circle', say('grade.place'), { onclick: () => around(true) }),
       cube ? h('div', { class: 'table' }, much.element, act('close', say('grade.cube.off'), { onclick: () => { cube = null; painter?.cube(null); turned() } })) : act('file', say('grade.cube'), { onclick: () => file.click() }),
       saved ? desk.offers.has('show_saved') && act('check', say('grade.saved'), { onclick: () => must('show_saved', { file: saved }) }) : !(rests(said) && !cube) && act('save', say('grade.cube.save'), { onclick: keepCube })
@@ -242,6 +242,7 @@ export function gradeOver(version, name, width, card, away) {
     beside.style.setProperty('--shape', Math.min(Math.max(wide / high, .8), 1.5))
     const had = work.had ?? { said: known.graded ? known.said : known.tidy, place: known.place, onlyThere: known.only_there, cube: known.cube, amount: known.cube_amount }
     lent = had.lent ?? null
+    mine = picked = Boolean(work.had)
     put(had.said, had.start)
     lie()
     if (had.cube) layTable(await must('show_cube', { cube: had.cube }), had.amount)
@@ -255,7 +256,7 @@ export function gradeOver(version, name, width, card, away) {
   beside.append(row, h('div', { class: 'by-hand' }, h('div', { class: 'numbers-of' }, rulers.map(({ element }) => element)), h('div', { class: 'three' }, strip.element, h('div', { class: 'discs' }, wheels.elements))), lastRow, file)
   new ResizeObserver(() => painter && strip.show(canvas)).observe(strip.element)
   begin()
-  return { beside, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, stageActs, act('back', say('desk.never_mind'), { class: 'away', onclick: () => { close(); away() } })), view) }
+  return { beside, picture: h('div', { class: 'parts' }, filmOf(version) && h('div', { class: 'head' }, stageActs), view), leave: () => { close(); away() } }
 }
 
 async function loaded(src) {

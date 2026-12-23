@@ -69,7 +69,7 @@ view(() => {
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
-  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
+  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
   if (tool !== 'five' && drawing(version) && stage.querySelector('.run')) follow(version)
 })
@@ -87,8 +87,10 @@ function withTool(tool, version, name) {
   const over = {
     staged, five: () => strip(version),
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
-    partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))), paperOn: () => besides(beyondOver(version, name, widest(), cardOf(tool), () => hold('paperOn', ''))),
-    ...Object.fromEntries(Object.entries({ gradeOn: gradeOver, movesOn: movesOver, rowOn: rowOver, apartOn: liftingOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
+    ...Object.fromEntries(Object.entries({ partsOn: partsOver, largerOn: largerOver, paperOn: beyondOver, gradeOn: gradeOver, movesOn: movesOver, rowOn: rowOver, apartOn: liftingOver, keepsOn: keepOver }).map(([its, over]) => [its, () => {
+      const laid = over(version, name, widest(), cardOf(tool), () => hold(its, ''))
+      return besides(laid, laid.leave ?? (() => hold(its, '')))
+    }])),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
   if (liesBeside(tool)) return h('section', { class: `sheet picture on-top ${tool === 'paperOn' ? 'papered' : 'slipped'}` }, over[tool](), paper())
@@ -154,24 +156,29 @@ function seen(version, name) {
 const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
 
 export let besideSlip = null
+let put = null
+/** The way out of the tool that lies beside the picture. */
+export const leave = () => put?.()
 const slipOver = (version, name) => {
   const laid = slip({
-    begun: begun('slipOn', name), apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
+    begun: begun('slipOn', name), picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
   })
   besideSlip = laid.words
+  put = () => hold('slipOn', '')
   return laid
 }
 
 /** What a tool shows beside the picture lies on the sheet with the words. */
-function besides({ picture, beside }) {
+function besides({ picture, beside }, away) {
   besideSlip = beside
+  put = away
   return picture
 }
 
 function lampOver(version, name) {
   let unlit = version.id
   return lamp({
-    begun: begun('lampOn', name), shape: version.width / version.height, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
+    begun: begun('lampOn', name), shape: version.width / version.height, name: cardOf('lampOn').name, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
     async take(wait) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null
