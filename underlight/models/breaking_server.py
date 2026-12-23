@@ -15,6 +15,7 @@ class BreakingServer:
         self.broken: dict[str, int] = {}
         self.gate = threading.Event()
         self.gate.set()
+        self.closing = threading.Event()
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -47,6 +48,7 @@ class BreakingServer:
 
     def close(self) -> None:
         self.gate.set()
+        self.closing.set()
         self.server.shutdown()
         self.server.server_close()
 
@@ -56,6 +58,15 @@ class BreakingServer:
         start = int(asked.removeprefix("bytes=").split("-")[0]) if asked else 0
         self.log.append(f"{way} from {start}")
         body, status = self.body, 206 if asked else 200
+        if way == "circle":
+            to.send_response(302)
+            to.send_header("Location", "/circle")
+            to.send_header("Content-Length", "0")
+            return to.end_headers()
+        if way == "page":
+            return self._short(to, 200, b" <script>location.reload()</script>", "application/octet-stream", told=False)
+        if way == "last_byte":
+            body = body[:-1] + bytes([body[-1] ^ 1])
         if way == "gone":
             return self._short(to, 404, b"")
         if way == "login":
@@ -64,7 +75,7 @@ class BreakingServer:
             body = bytes(len(body))
         if way == "another_file":
             body = body[: len(body) // 2]
-        if way == "no_resume":
+        if way in ("no_resume", "whole_again"):
             start, status = 0, 200
         to.send_response(status)
         if status == 206:
@@ -87,7 +98,15 @@ class BreakingServer:
             end = start + 1000
         if way == "falls_silent":
             end = start + 1000
-        for at in range(start, end, 65536):
+        if way == "crawls":
+            for at in range(start, end, 2000):
+                to.wfile.write(body[at:at + 2000])
+                if self.closing.wait(0.05):
+                    return
+        if way == "silent":
+            self.closing.wait(60)
+            return
+        for at in range(start if way != "crawls" else end, end, 65536):
             self.gate.wait()
             to.wfile.write(body[at:min(end, at + 65536)])
         if way == "falls_silent":
@@ -96,9 +115,13 @@ class BreakingServer:
             to.close_connection = True
             self.log.append(f"{way} hung up at {end}")
 
-    def _short(self, to: BaseHTTPRequestHandler, status: int, body: bytes, kind: str = "text/plain") -> None:
+    def _short(self, to: BaseHTTPRequestHandler, status: int, body: bytes, kind: str = "text/plain", told: bool = True) -> None:
         to.send_response(status)
         to.send_header("Content-Type", kind)
-        to.send_header("Content-Length", str(len(body)))
+        if told:
+            to.send_header("Content-Length", str(len(body)))
+        else:
+            to.send_header("Connection", "close")
+            to.close_connection = True
         to.end_headers()
         to.wfile.write(body)

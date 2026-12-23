@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Iterator
 from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, requests, settings, tasks
+from ..models import told_size
 from ..setup import starting
 from . import at_start, drawing, fitting, sets, standing, storing, theirs
 from .offers import Offer, offer, offers, this_python, wheels
@@ -61,7 +63,7 @@ def add_pack(
         return Answer({"pack": chosen.name, "state": "here", "waits_for_restart": state["next"] != state["now"]})
     instead_of = [copy.folder.name for copy in theirs.copies_of(call, chosen)]
     new = sets.with_pack(call, sets.wanted(state), chosen, instead_of)
-    task = tasks.start(call, "fit_pack", lambda progress: _fit(call, chosen, new, progress, anyway), total=len(_STEPS), unit="steps", pack=chosen.id, doing=call.say("packs.doing.fetch", pack=chosen.name))
+    task = tasks.start(call, "fit_pack", lambda progress: _fit(call, chosen, new, progress, anyway), total=len(_STEPS), unit="steps", pack=chosen.id, doing=call.say("packs.doing.fetch", pack=chosen.name, done=told_size(0), total=told_size(_bytes(call, chosen))))
     return Answer({"task": task.id, "pack": chosen.name}, Next("wait", {"id": task.id}, call.say("packs.next.wait")))
 
 
@@ -73,12 +75,20 @@ def _one_at_a_time() -> None:
 
 def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progress, anyway: bool) -> dict[str, Any]:
     home = sets.home(call)
-    fetched, size = 0, max(_bytes(call, chosen), 1)
+    fetched, size, told, place = 0, max(_bytes(call, chosen), 1), 0.0, ""
 
     def arrived(block: int) -> None:
-        nonlocal fetched
+        nonlocal fetched, told
         fetched += block
-        progress.at(min(fetched / size, 1))
+        if fetched < size and time.monotonic() - told < 0.5:
+            return progress.ask()
+        told = time.monotonic()
+        doing = call.say("packs.doing.fetch", pack=chosen.name, done=told_size(fetched), total=told_size(size))
+        progress.at(min(fetched / size, 1), doing=call.say("hub.nearer", name=doing, place=place) if place else doing)
+
+    def moved(host: str) -> None:
+        nonlocal place
+        place = host
 
     def step(name: str) -> None:
         nonlocal reached
@@ -89,9 +99,9 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
     if standing.ask(home, chosen) and not standing.stands(home, chosen):
         raise Trouble("pack_flagged", Repair("list_packs"), pack=chosen.name)
     try:
-        storing.keep_pack(home, chosen, arrived)
+        storing.keep_pack(home, chosen, arrived, moved)
         for wheel in _missing(home, new, chosen):
-            storing.keep_wheel(home, wheel, chosen, arrived)
+            storing.keep_wheel(home, wheel, chosen, arrived, moved)
     except OSError as error:
         if error.errno == 28:
             raise Trouble("pack_no_space", pack=chosen.name) from None

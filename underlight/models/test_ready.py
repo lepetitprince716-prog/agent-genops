@@ -12,12 +12,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from underlight.hub import operations, requests, tasks, texts
+from underlight.hub import nearest, operations, requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.machine import Computer
 from underlight.models import model_list as lists
-from underlight.models import as_comfy_names, check_model_files, choosing, fetch, first_start, folders, missing, names_in_comfy, ready, suits, why
+from underlight.models import fetch as fetching
+from underlight.models import as_comfy_names, check_model_files, choosing, first_start, folders, missing, names_in_comfy, ready, suits, why
 from underlight.models.breaking_server import BreakingServer
 
 BODY = random.Random(7).randbytes(3_000_000)
@@ -44,9 +45,8 @@ class Bench(unittest.TestCase):
             mock.patch.object(folders, "model_folders", lambda: self.elsewhere),
             mock.patch.object(folders, "downloads_folder", lambda: self.downloads),
             mock.patch.object(choosing, "computer", lambda: self.computer),
-            mock.patch.object(fetch, "_worked_last", ""),
-            mock.patch.object(fetch, "PAUSES", (0.01,)),
-            mock.patch.object(fetch, "SILENCE", 5),  # a busy computer answers late
+            mock.patch.dict(nearest._known, clear=True),
+            mock.patch.dict(nearest.NUMBERS, pauses=[0.01], silence=5),  # a busy computer answers late
             mock.patch.object(ready, "SPARE", 0),
         ):
             patch.start()
@@ -110,7 +110,7 @@ class Downloads(Bench):
     def test_a_part_that_continues_wrongly_is_not_trusted(self):
         self.listing("elsewhere", "good")
         self.target.parent.mkdir(parents=True)
-        fetch.part_of(self.target).write_bytes(BODY[:1000])
+        nearest.part_of(self.target).write_bytes(BODY[:1000])
         self.assertEqual(self.get().state, "done")
         self.assertHere()
         self.assertEqual(self.server.log, ["elsewhere from 1000", "good from 1000"])
@@ -122,11 +122,10 @@ class Downloads(Bench):
 
     def test_second_source_takes_over(self):
         for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer", "wrong_then_breaks", "elsewhere"):
-            with self.subTest(bad), mock.patch.object(fetch, "SILENCE", 3 if bad == "falls_silent" else 15):
+            with self.subTest(bad), mock.patch.dict(nearest.NUMBERS, silence=3 if bad == "falls_silent" else 15):
                 self.listing(bad, "good")
                 self.target.parent.mkdir(parents=True, exist_ok=True)
                 self.target.unlink(missing_ok=True)
-                fetch._worked_last = ""
                 task = self.get()
                 self.assertEqual((task.state, task.trouble), ("done", None))
                 self.assertHere()
@@ -136,14 +135,14 @@ class Downloads(Bench):
         task = self.get()
         self.assertEqual((task.state, task.trouble["code"]), ("failed", "download_damaged"))
         self.assertFalse(self.target.exists())
-        self.assertEqual(fetch.part_of(self.target).stat().st_size, 0)
+        self.assertEqual(nearest.part_of(self.target).stat().st_size, 0)
 
     def test_what_arrived_is_kept_and_used_after_a_restart(self):
         self.listing("always_breaks")
         task = self.get()
         self.assertEqual(task.trouble["code"], "download_stopped")
         self.assertEqual(task.trouble["repairs"][0]["with"], {"model": "small"})
-        kept = fetch.part_of(self.target).stat().st_size
+        kept = nearest.part_of(self.target).stat().st_size
         self.assertGreater(kept, 0)
         self.server.log.clear()
         self.listing("good")
@@ -158,7 +157,7 @@ class Downloads(Bench):
         with mock.patch.object(tasks, "_tasks", {}), mock.patch.object(ready, "_going", {}):  # ComfyUI was started again
             left = ready.broken_off(self.call)[0]
             self.assertEqual((left.state, left.trouble["repairs"][0]["do"], left.trouble["repairs"][0]["with"]), ("failed", "get_ready", {"model": "small"}))
-            self.assertEqual(left.done, fetch.part_of(self.target).stat().st_size)
+            self.assertEqual(left.done, nearest.part_of(self.target).stat().st_size)
             self.listing("good")
             with mock.patch.object(ready._Pace, "at", autospec=True, return_value=0.0) as pace:
                 self.get()
@@ -178,7 +177,7 @@ class Downloads(Bench):
         file = self.listing("good")
         self.use([file], [self.bundle("small", "file"), self.bundle("other", "file")])
         self.server.gate.clear()
-        fetch.SILENCE = 10
+        nearest.NUMBERS["silence"] = 10
         first, again, other = (self.do("get_ready", model=name)["result"]["task"] for name in ("small", "small", "other"))
         self.assertEqual(first, again)
         self.assertNotEqual(first, other)
@@ -190,7 +189,7 @@ class Downloads(Bench):
     def test_another_program_waits_for_the_part(self):
         self.listing("good")
         self.target.parent.mkdir(parents=True)
-        with fetch._held(fetch.part_of(self.target), lambda: None):
+        with nearest.held(nearest.part_of(self.target), lambda: None):
             answer = self.do("get_ready", model="small")
             self.assertEqual(tasks.wait(answer["result"]["task"], 1).state, "running")
             self.assertEqual(self.server.log, [])
@@ -553,7 +552,7 @@ class FirstStart(Bench):
 
         def fetch_once_asked(*given):
             asked.wait(20)
-            return fetch.fetch(*given)
+            return fetching.fetch(*given)
 
         telling = mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None)
         with telling, mock.patch.object(ready, "fetch", fetch_once_asked):

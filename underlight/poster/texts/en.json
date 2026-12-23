@@ -3,7 +3,7 @@
  "trouble.browser_missing": "The letters are drawn by Microsoft Edge or Google Chrome, and neither is on this computer. With one of them installed it works at once.",
  "trouble.fonts_on_the_way": "The typefaces for these words are on their way: {done} of {total}.",
  "trouble.fonts_on_the_way.wait": "Wait for them",
- "trouble.fonts_unreachable": "{name} could not be fetched from {host}. What has arrived is kept.",
+ "trouble.fonts_unreachable": "{name} could not be fetched from any place. What has arrived is kept. Try again later, or load it with your browser and put it into {folder}: {address}",
  "trouble.fonts_unreachable.get_fonts": "Try again",
  "trouble.poster_unclear": "The poster could not be read: {detail}.",
  "trouble.unknown_poster": "There is no number {given} here. {version} shows {count} posters.",

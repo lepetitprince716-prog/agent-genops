@@ -127,7 +127,7 @@
  "trouble.login_needed.get_ready": "我下載好了",
  "trouble.model_needs_room": "{name} 需要 {needed} 空間，{folder} 只剩 {free}。先清出空間，再繼續。",
  "trouble.model_needs_room.get_ready": "清好了，繼續",
- "trouble.download_stopped": "{name} 下載到 {done}（共 {total}）時斷線了，已經下載好的都留著。",
+ "trouble.download_stopped": "{name} 下載到 {done}（共 {total}）時斷線了，其他地方現在也抓不到。已經下載的都留著。晚點再接著下載，或用瀏覽器下載 {file}，放進 {folder}：{address}",
  "trouble.download_stopped.get_ready": "接著下載",
  "trouble.download_stopped.get_instead": "換個來源，用慢一點的那個",
  "trouble.download_damaged": "每個來源下載的 {name} 都是壞的，所以沒有保留。",

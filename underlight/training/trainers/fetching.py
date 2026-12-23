@@ -1,84 +1,64 @@
 from __future__ import annotations
 
 import hashlib
-import io
-import time
-import urllib.error
-import urllib.request
 import zipfile
-from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from ...hub import Repair, Trouble
-
-_CHUNK = 1 << 20
-_TRIES = 4
+from ...hub import Call, Repair, Trouble, nearest, tasks
 
 
-def fetch(url: str, target: Path, size: int, sha256: str, at: Callable[[int], None]) -> None:
-    """Download into `target`, going on where an earlier try ended. A file that is not the pinned one never gets its name."""
-    if target.is_file() and target.stat().st_size == size:
-        at(size)
-        return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    part = target.with_name(target.name + ".part")
-    for attempt in range(_TRIES):
+class Fetching:
+    """Brings one pinned file after another and tells how far all of them are."""
+
+    def __init__(self, call: Call, name: str, progress: tasks.Progress) -> None:
+        self.call, self.name, self.progress = call, name, progress
+        self.past = self.here = 0
+        self._say("training.fetching")
+
+    def file(self, pin: dict[str, Any], target: Path, proof: nearest.Proof | None = None) -> None:
+        def report(done: int, _doing: str) -> None:
+            self.here = self.past + done
+            self.progress.at(self.here)
+
         try:
-            _more(url, part, size, at)
-            break
-        except (urllib.error.URLError, OSError) as error:
-            if attempt == _TRIES - 1:
-                raise Trouble("training_download_failed", Repair("check_computer"), file=target.name, detail=str(getattr(error, "reason", error))[:200]) from error
-            time.sleep(2**attempt)
-    if part.stat().st_size != size or _sum(part) != sha256:
-        part.replace(part.with_suffix(".wrong"))
-        raise Trouble("training_download_changed", file=target.name)
-    part.replace(target)
+            nearest.fetch([place for address in places(pin) for place in nearest.also(address)], target, pin["bytes"], proof or pin["sha256"], report, lambda host: self._say("hub.nearer", place=host))
+        except nearest.Stopped as stopped:
+            code = "training_download_changed" if stopped.damaged else "training_download_failed"
+            raise Trouble(code, Repair("get_trainer", {"name": self.name}), file=target.name, address=pin["url"], folder=str(target.parent)) from None
+        self.past = self.here = self.past + pin["bytes"]
+        self.progress.at(self.past)
+
+    def source(self, pin: dict[str, Any], packed: Path, target: Path) -> None:
+        """Program text as a zip. The host may pack it differently one day, so its contents are pinned and not the zip."""
+        self.file(pin, packed, lambda path: _digest(path) == pin["digest"])
+        for name, content in _files(packed).items():
+            path = target / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+
+    def all_here(self) -> None:
+        self._say("training.putting_together")
+
+    def _say(self, key: str, **facts: str) -> None:
+        self.progress.at(self.here, said={"text": key, "name": self.name, **facts}, doing=self.call.say(key, name=self.name, **facts))
 
 
-def _more(url: str, part: Path, size: int, at: Callable[[int], None]) -> None:
-    have = part.stat().st_size if part.exists() else 0
-    if have >= size:
-        return
-    request = urllib.request.Request(url, headers={"User-Agent": "underlight", **({"Range": f"bytes={have}-"} if have else {})})
-    with urllib.request.urlopen(request, timeout=60) as answer:
-        goes_on = answer.status == 206
-        have = have if goes_on else 0
-        with open(part, "ab" if goes_on else "wb") as out:
-            while chunk := answer.read(_CHUNK):
-                out.write(chunk)
-                have += len(chunk)
-                at(have)
-    if have < size:
-        raise OSError("the connection ended early")
+def places(pin: dict[str, Any]) -> list[str]:
+    return [address for address in (pin.get("own"), pin["url"], *pin.get("also", ())) if address]
 
 
-def _sum(path: Path) -> str:
-    total = hashlib.sha256()
-    with open(path, "rb") as file:
-        while chunk := file.read(_CHUNK * 8):
-            total.update(chunk)
-    return total.hexdigest()
+def _files(packed: Path) -> dict[str, bytes]:
+    with zipfile.ZipFile(packed) as opened:
+        return {entry.filename.split("/", 1)[1]: opened.read(entry) for entry in opened.infolist() if not entry.is_dir()}
 
 
-def fetch_source(url: str, target: Path, digest: str) -> None:
-    """Program text as a zip. The host may pack it differently one day, so its contents are pinned and not the zip."""
-    for attempt in range(_TRIES):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "underlight"}), timeout=60) as answer:
-                packed = zipfile.ZipFile(io.BytesIO(answer.read()))
-            break
-        except (urllib.error.URLError, OSError, zipfile.BadZipFile) as error:
-            if attempt == _TRIES - 1:
-                raise Trouble("training_download_failed", Repair("check_computer"), file=target.parent.name, detail=str(getattr(error, "reason", error))[:200]) from error
-            time.sleep(2**attempt)
-    files = {entry.filename.split("/", 1)[1]: packed.read(entry) for entry in packed.infolist() if not entry.is_dir()}
+def _digest(packed: Path) -> str:
+    try:
+        files = _files(packed)
+    except (zipfile.BadZipFile, IndexError, OSError, ValueError):
+        return ""
     total = hashlib.sha256()
     for name in sorted(files):
         total.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
-    if total.hexdigest() != digest:
-        raise Trouble("training_download_changed", file=target.parent.name)
-    for name, content in files.items():
-        path = target / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
+    return total.hexdigest()

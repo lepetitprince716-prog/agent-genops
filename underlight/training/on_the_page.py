@@ -204,13 +204,19 @@ def _busy(job: state.Training) -> dict[str, Any] | None:
     task = checking.copying(job.id) or describing.describing(job.id) or comparing.drawing(job.id)
     fetching = next((task for task in tasks.recent() if task.kind in ("training_trainer", "download") and task.state == "running"), None)
     task = task or (fetching if job.stage in ("describe", "train") else None)
-    return task and {"kind": task.kind, "task": task.id, "done": task.done, "total": task.total}
+    return task and {"kind": task.kind, "task": task.id, "done": task.done, "total": task.total, "said": task.facts.get("said")}
 
 
 def _went_wrong(job: state.Training) -> dict[str, Any] | None:
-    """What the last work on this training ended with. How the trainer ended stands in the run."""
-    last = next((task for task in tasks.recent() if task.facts.get("training") == job.id and task.kind != "training"), None)
+    """What the last work on this training ended with, or the last download it waits for. How the trainer ended stands in the run."""
+    last = next((task for task in tasks.recent() if task.kind != "training" and (task.facts.get("training") == job.id or _fetches_for(job, task))), None)
     return last.trouble if last and last.state == "failed" else None
+
+
+def _fetches_for(job: state.Training, task: tasks.Task) -> bool:
+    if task.kind == "training_trainer":
+        return task.facts["name"] in (job.recipe["trainer"], "describer")
+    return task.kind == "download" and job.recipe["bundle"] in task.facts.get("models", ())
 
 
 def _picture(call: Call, job: state.Training, picture: state.Picture) -> dict[str, Any]:
@@ -254,7 +260,7 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
     if card.practising():
         return {"needs": [], "trouble": None, "say": call.say("training.page.before.rehearsal", minutes=max(1, round(steps * float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) / 60)))}
     if not trainers.is_installed(call, recipe.trainer):
-        needs.append({"do": "get_trainer", "with": {"name": recipe.trainer}, "bytes": trainers.download_bytes(trainers.wanted(recipe.trainer))})
+        needs.append({"do": "get_trainer", "with": {"name": recipe.trainer}, "bytes": trainers.download_bytes(call, trainers.wanted(recipe.trainer))})
     if recipe.bundle and (absent := missing(call, recipe.bundle)):
         needs.append({"do": "get_ready", "with": {"model": recipe.bundle}, "bytes": sum(file["bytes"] for file in absent)})
     seconds, own = running.seconds_per_step(call, recipe, size)

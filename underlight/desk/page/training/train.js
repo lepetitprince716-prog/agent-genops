@@ -1,10 +1,12 @@
 import { fill, h } from '../dom.js'
-import { say, spoken, told } from '../server.js'
+import { say, sentences, spoken, told } from '../server.js'
+import { size } from '../tasks.js'
 import { act, kept, pictureAt, school, show } from './state.js'
 import { main, paper, quiet, sheet } from './parts.js'
 import { recipe } from './recipe.js'
 
 const GOING = ['starting', 'training', 'waiting']
+const TOLD = ['hub.nearer', 'training.putting_together']
 
 export const edge = data => ({ fact: data.run ? say(`training.page.run.${data.run.state}`, { minutes: Math.max(1, Math.round(data.run.seconds_left / 60)) }) : '', pictures: (data.run?.samples ?? []).slice(0, 1).concat((data.run?.samples ?? []).slice(1).slice(-1)).map(sample => sampleAt(data, sample)) })
 
@@ -36,7 +38,7 @@ export function draw(place, data) {
 }
 
 function saying({ run, before, stage }, fetching) {
-  if (fetching) return say('training.page.fetching', { done: gigabytes(fetching.done), total: gigabytes(fetching.total) })
+  if (fetching) return sentences(TOLD.includes(fetching.said?.text) && say(fetching.said.text, fetching.said), say('training.page.fetching', { done: size(fetching.done), total: size(fetching.total) }))
   if (school.busy === 'train_run' && run && GOING.includes(run.state)) return say('training.page.saving')
   if (run?.state === 'failed') return told(run.trouble).say
   if (run) return run.say

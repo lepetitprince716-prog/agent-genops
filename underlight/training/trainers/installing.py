@@ -8,22 +8,25 @@ import time
 import zipfile
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import unquote
 
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..files import write_json
-from . import HERE, download_bytes, environment, home, is_installed, pins, python_of, wanted
-from .fetching import fetch, fetch_source
+from . import HERE, download_bytes, environment, home, is_installed, lender, link, pins, python_of, wanted, wheels
+from .fetching import Fetching
 
 _LONGEST_INSIDE = 145
 _LONGEST_PATH = 259
 _TRIES = 3
+_ARRIVING = "arriving"
+"""Below the folder of all trainers: what is only needed until the trainer is put together."""
 
 
 def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
     pin = wanted(name)
-    return {"name": name, "download": _gigabytes(download_bytes(pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin["licence"]}
+    return {"name": name, "download": _gigabytes(download_bytes(call, pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin["licence"]}
 
 
 @operation(writes=True, asks=_asks)
@@ -39,7 +42,7 @@ def get_trainer(
     running = _fetching(name)
     if running is None:
         root = _place_for(call, folder, pin)
-        running = tasks.start(call, "training_trainer", lambda progress: _install(root, name, pin, progress), total=download_bytes(pin), name=name)
+        running = tasks.start(call, "training_trainer", lambda progress: _install(call, root, name, pin, progress), total=download_bytes(call, pin), name=name)
     return Answer({"name": name, "task": running.id}, Next("wait", {"id": running.id}, call.say("training.next.fetching")))
 
 
@@ -53,7 +56,7 @@ def remove_trainer(call: Call, name: Annotated[str, "sd-scripts, moss-thin-core 
     if folder.is_dir():
         _to_bin(folder)
     if not any(is_installed(call, other) for other in pins()["trainers"]):
-        for shared in ("cache", "python"):
+        for shared in ("cache", "python", "uv", _ARRIVING):
             if (home(call) / shared).is_dir():
                 _to_bin(home(call) / shared)
     return Answer({"name": name, "installed": False})
@@ -78,62 +81,79 @@ def _place_for(call: Call, folder: str, pin: dict[str, Any]) -> Path:
     if os.name == "nt" and "source" in pin and len(str(root)) + _LONGEST_INSIDE > _LONGEST_PATH:
         raise Trouble("training_path_too_long", length=len(str(root)), most=_LONGEST_PATH - _LONGEST_INSIDE)
     above = next(parent for parent in (root, *root.parents) if parent.exists())
-    if shutil.disk_usage(above).free < _disk_bytes(pin) + 2e9:
-        raise Trouble("training_disk_full", needs=_gigabytes(_disk_bytes(pin) + int(2e9)))
+    if shutil.disk_usage(above).free < (needs := _disk_bytes(pin) + pin.get("packages_bytes", 0) + int(2e9)):
+        raise Trouble("training_disk_full", needs=_gigabytes(needs))
     root.mkdir(parents=True, exist_ok=True)
     if folder:
         settings.change(call, "training", trainers_folder=str(root))
     return root
 
 
-def _install(root: Path, name: str, pin: dict[str, Any], progress: tasks.Progress) -> dict[str, Any]:
-    folder, before = root / name, 0
-    for file in pin["files"]:
-        fetch(file["url"], folder / file["to"], file["bytes"], file["sha256"], lambda have: progress.at(before + have))
-        before += file["bytes"]
+def _install(call: Call, root: Path, name: str, pin: dict[str, Any], progress: tasks.Progress) -> dict[str, Any]:
+    folder, arriving = root / name, root / _ARRIVING
+    fetching = Fetching(call, name, progress)
     if "source" in pin:
-        fetch_source(pin["source"]["url"], folder / "source", pin["source"]["digest"])
-        before += pin["source"]["bytes"]
-        progress.at(before)
-        _make_python(root, folder, pin, lambda share: progress.at(before + share * pin["packages_bytes"]))
+        fetching.source(pin["source"], arriving / f"{name}.zip", folder / "source")
+    for file in pin["files"]:
+        fetching.file(file, folder / file["to"])
+    if "source" in pin:
+        _make_python(call, root, folder, pin, fetching)
     write_json(folder / "installed.json", {"name": name, "version": pin["version"]})
     return {"name": name, "folder": str(folder)}
 
 
-def _make_python(root: Path, folder: Path, pin: dict[str, Any], at: Any) -> None:
-    uv = _uv(root)
-    began = _size(root / "cache")
-    share = lambda: at(min(0.99, max(0, _size(root / "cache") - began) / max(1, pin["disk_bytes"])))
+def _make_python(call: Call, root: Path, folder: Path, pin: dict[str, Any], fetching: Fetching) -> None:
+    python, arriving = pins()["python"], root / _ARRIVING
+    uv = _uv(root, fetching)
+    release, file = (unquote(part) for part in python["url"].split("/")[-2:])
+    fetching.file(python, arriving / "python" / release / file)
+    lent = lender(call, pin)
+    for file, wheel in {} if lent else wheels().items():
+        fetching.file(wheel, arriving / "wheels" / file)
+    fetching.all_here()
     if not python_of(folder).exists():
-        _run(folder, [str(uv), "venv", "--no-project", "--python", pins()["python"], "--managed-python", str(folder / "env")], share)
-    indexes = [word for place in pins()["indexes"] for word in ("--index", place)]
-    words = [str(uv), "pip", "install", "--no-config", "--python", str(python_of(folder)), "--require-hashes", "--no-deps", "--only-binary", ":all:", "--index-strategy", "unsafe-best-match", *indexes, "-r", str(HERE / pin["packages"])]
+        _run(folder, [str(uv), "venv", "--no-project", "--python", python["version"], "--managed-python", str(folder / "env")], fetching.progress.ask)
+    if lent:
+        shutil.copytree(_packages(lent), _packages(folder), copy_function=lambda here, there: link(Path(here), Path(there)), dirs_exist_ok=True)
+    else:
+        _unpack(uv, folder, arriving / "wheels", HERE / pin["packages"], fetching.progress.ask)
+    _run(folder, [str(python_of(folder)), "-c", "import torch, safetensors, transformers"], fetching.progress.ask)
+    shutil.rmtree(arriving, ignore_errors=True)
+
+
+def _unpack(uv: Path, folder: Path, there: Path, packages: Path, tick: Any) -> None:
+    words = [str(uv), "pip", "install", "--no-config", "--offline", "--no-index", "--find-links", str(there), "--python", str(python_of(folder)), "--require-hashes", "--no-deps", "--only-binary", ":all:", "-r", str(packages)]
     for attempt in range(_TRIES):
         try:
-            _run(folder, words, share)
-            break
+            return _run(folder, words, tick)
         except Trouble:
-            # A virus scanner may hold a fresh file while it is renamed. What was fetched stays, so trying again is quick.
+            # A virus scanner may hold a fresh file while it is renamed.
             if attempt == _TRIES - 1:
                 raise
             time.sleep(3)
-    _run(folder, [str(python_of(folder)), "-c", "import torch, safetensors, transformers"], share)
 
 
-def _uv(root: Path) -> Path:
-    uv = root / "uv" / ("uv.exe" if os.name == "nt" else "uv")
-    if not uv.exists():
-        pin = pins()["uv"]
-        packed = root / "uv" / "uv.zip"
-        fetch(pin["url"], packed, pin["bytes"], pin["sha256"], lambda have: None)
-        with zipfile.ZipFile(packed) as opened:
-            opened.extract("uv.exe", uv.parent)
+def _packages(folder: Path) -> Path:
+    return folder / "env" / "Lib" / "site-packages"
+
+
+def _uv(root: Path, fetching: Fetching) -> Path:
+    pin, uv = pins()["uv"], root / "uv" / "uv.exe"
+    packed = root / _ARRIVING / "uv.whl"
+    if uv.exists():
+        fetching.past += pin["bytes"]
+        return uv
+    fetching.file(pin, packed)
+    uv.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(packed) as opened, open(uv.with_suffix(".new"), "wb") as out:
+        shutil.copyfileobj(opened.open(pin["inside"]), out)
+    uv.with_suffix(".new").replace(uv)
     return uv
 
 
 def _run(folder: Path, words: list[str], tick: Any) -> None:
     root = folder.parent
-    known = environment(UV_CACHE_DIR=str(root / "cache"), UV_PYTHON_INSTALL_DIR=str(root / "python"), UV_PYTHON_INSTALL_BIN="0", UV_PYTHON_INSTALL_REGISTRY="0", UV_NO_PROGRESS="1", HF_HUB_OFFLINE="1")
+    known = environment(UV_CACHE_DIR=str(root / "cache"), UV_PYTHON_INSTALL_DIR=str(root / "python"), UV_PYTHON_INSTALL_MIRROR=(root / _ARRIVING / "python").as_uri(), UV_PYTHON_INSTALL_BIN="0", UV_PYTHON_INSTALL_REGISTRY="0", UV_NO_PROGRESS="1", HF_HUB_OFFLINE="1")
     process = subprocess.Popen(words, cwd=root, env=known, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     said: list[str] = []
     reader = threading.Thread(target=lambda: said.extend(process.stdout), daemon=True)
@@ -150,17 +170,6 @@ def _run(folder: Path, words: list[str], tick: Any) -> None:
         log.writelines(said)
     if process.returncode:
         raise Trouble("training_install_failed", Repair("get_trainer", {"name": folder.name}), detail=" ".join(line.strip() for line in said[-4:])[:400])
-
-
-def _size(folder: Path) -> int:
-    total = 0
-    for base, _, names in os.walk(folder):
-        for name in names:
-            try:
-                total += os.stat(os.path.join(base, name)).st_size
-            except OSError:
-                pass
-    return total
 
 
 def _to_bin(path: Path) -> None:

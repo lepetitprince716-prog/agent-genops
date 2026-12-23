@@ -3020,6 +3020,12 @@
      "repo": "deepghs/anime_face_detection",
      "path": "face_detect_v1.4_s/model.onnx",
      "revision": "784dc4c0bb692351ddcdbe6131a050b17d3025d5"
+    },
+    {
+     "host": "modelscope",
+     "repo": "deepghs/anime_face_detection",
+     "path": "face_detect_v1.4_s/model.onnx",
+     "revision": "master"
     }
    ]
   },
@@ -3035,6 +3041,12 @@
      "repo": "deepghs/anime_hand_detection",
      "path": "hand_detect_v1.0_s/model.onnx",
      "revision": "dba2c5bec15fcee9ac4909b244a84e8783cf46a2"
+    },
+    {
+     "host": "modelscope",
+     "repo": "deepghs/anime_hand_detection",
+     "path": "hand_detect_v1.0_s/model.onnx",
+     "revision": "master"
     }
    ]
   },
@@ -3050,6 +3062,12 @@
      "repo": "deepghs/anime_eye_detection",
      "path": "eye_detect_v1.0_n/model.onnx",
      "revision": "ba69e3ee3b0b23e7c948994e182f06cd46e534f1"
+    },
+    {
+     "host": "modelscope",
+     "repo": "deepghs/anime_eye_detection",
+     "path": "eye_detect_v1.0_n/model.onnx",
+     "revision": "master"
     }
    ]
   },
@@ -3080,6 +3098,12 @@
      "repo": "deepghs/anime_real_cls",
      "path": "mobilenetv3_v1.4_dist/model.onnx",
      "revision": "097a6c1e9e62866a435810c883a45a7cb2c7077d"
+    },
+    {
+     "host": "modelscope",
+     "repo": "deepghs/anime_real_cls",
+     "path": "mobilenetv3_v1.4_dist/model.onnx",
+     "revision": "master"
     }
    ]
   }

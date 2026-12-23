@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal, Protocol
 
 from ...hub import Call, Repair, Trouble, settings
-from ..files import read_json
+from ..files import link, read_json
 
 HERE = Path(__file__).parent
 PRACTICE = HERE.parent / "practice"
@@ -98,14 +98,27 @@ def wanted(name: str) -> dict[str, Any]:
     return known[name]
 
 
-def download_bytes(pin: dict[str, Any]) -> int:
-    return sum(file["bytes"] for file in pin["files"]) + pin.get("packages_bytes", 0) + pin.get("source", {}).get("bytes", 0)
+@lru_cache(maxsize=None)
+def wheels() -> dict[str, dict[str, Any]]:
+    return json.loads((HERE / "wheels.json").read_text(encoding="utf-8"))
+
+
+def lender(call: Call, pin: dict[str, Any]) -> Path | None:
+    """The folder of a trainer that is here already and runs with the same packages."""
+    return next((home(call) / name for name, other in pins()["trainers"].items() if other is not pin and other["packages"] == pin.get("packages") and is_installed(call, name)), None)
+
+
+def download_bytes(call: Call, pin: dict[str, Any]) -> int:
+    own = sum(file["bytes"] for file in pin["files"])
+    if "source" not in pin:
+        return own
+    return own + pin["source"]["bytes"] + pins()["uv"]["bytes"] + pins()["python"]["bytes"] + (0 if lender(call, pin) else pin["packages_bytes"])
 
 
 def needed(call: Call, name: str) -> Path:
     """The folder of this trainer, or the offer to fetch it."""
     if not is_installed(call, name):
-        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name, size=f"{download_bytes(wanted(name)) / 1e9:.1f}")
+        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name, size=f"{download_bytes(call, wanted(name)) / 1e9:.1f}")
     return home(call) / name
 
 

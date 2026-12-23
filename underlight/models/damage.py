@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Call
+from ..hub.nearest import hash_of
 from ..machine import shown
 from .model_list import catalogue
-from .fetch import hash_of
 from .folders import index
 
 Damage = Literal["cut_short", "wrong_size", "unreadable", "wrong_hash"]

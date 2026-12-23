@@ -11,11 +11,12 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, settings, tasks, texts
+from ..hub.nearest import Stopped, part_of
 from ..machine import shown, summary
 from . import kept
-from .model_list import bundle, called, catalogue, files
+from .model_list import bundle, called, catalogue, files, link
 from .choosing import RUNS, fit, fit_said
-from .fetch import Stopped, fetch, part_of, take_over
+from .fetch import fetch, take_over
 from .folders import elsewhere, free, home, index, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
@@ -233,7 +234,8 @@ def broken_off(call: Call) -> list[tasks.Task]:
     done = total - sum(file["bytes"] for file in absent.values()) + came
     first = next(name for name in begun if missing(call, name))
     other = (Repair("get_instead", {"model": first}),) if bundle(first).get("instead") else ()
-    trouble = Trouble("download_stopped", Repair("get_ready", {"model": first}), *other, name=called(first), done=told_size(done), total=told_size(total))
+    file = missing(call, first)[0]
+    trouble = Trouble("download_stopped", Repair("get_ready", {"model": first}), *other, name=called(first), done=told_size(done), total=told_size(total), **_by_hand(file, home(call, file["folder"])))
     return [tasks.Task("broken-off", "download", {"models": begun}, "failed", done, total, trouble=trouble.told(call.language))]
 
 
@@ -296,20 +298,25 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
         owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
-        name = _name(call, owner)
+        name, place = _name(call, owner), ""
+
+        def moved(host: str) -> None:
+            nonlocal place
+            place = host
 
         def report(done: int, doing: str) -> None:
             speed = pace.at(past + done) if doing == "download" else 0
-            if pace.due(doing, done == item.file["bytes"]):
+            key, facts = ("hub.nearer", {"place": place}) if place and doing == "download" else (f"models.doing.{doing}", {})
+            if pace.due(key + place, done == item.file["bytes"]):
                 seconds = round((total - past - done) / speed) if speed else None
-                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), said={"text": f"models.doing.{doing}", "name": called(owner)}, name=name, model=owner, file=item.file["name"],
+                progress.at(past + done, total, doing=call.say(key, name=name, **facts), said={"text": key, "name": called(owner), **facts}, name=name, model=owner, file=item.file["name"],
                             speed=round(speed), seconds_left=seconds, arrived=list(arrived))
             else:
                 progress.ask()
 
         report(0 if item.lying else item.arrived, "check" if item.lying else "download")
         began = time.monotonic()
-        if aside := _bring(call, owner, called(owner), item, report):
+        if aside := _bring(call, owner, called(owner), item, report, moved):
             damaged.append(kept.said(call, aside, item.target.name))
         if not item.lying:
             _remember_speed(call, item.file["bytes"] - item.arrived, time.monotonic() - began)
@@ -323,7 +330,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     return {"models": wanted, **({"say": " ".join(damaged)} if damaged else {})}
 
 
-def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any) -> Path | None:
+def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any, moved: Any) -> Path | None:
     """Returns where the damaged file lies that was there before."""
     aside = None
     again = Repair("get_ready", {"model": owner})
@@ -333,16 +340,20 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
             aside = _set_aside(call, name, item.target, again)
         if item.lying and take_over(item.file, item.lying, item.target, report):
             return aside
-        fetch(item.file, item.target, report)
+        fetch(item.file, item.target, report, moved)
         return aside
     except Stopped as stopped:
         if stopped.damaged:
             raise Trouble("download_damaged", again, *other, name=name) from None
-        raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"])) from None
+        raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"]), **_by_hand(item.file, item.target.parent)) from None
     except OSError as error:
         if error.errno == errno.ENOSPC:
             raise _full(name, item.file, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
         raise
+
+
+def _by_hand(file: dict[str, Any], folder: Path) -> dict[str, str]:
+    return {"file": file["name"], "address": link(file["sources"][0]), "folder": shown(folder)}
 
 
 def _set_aside(call: Call, name: str, target: Path, again: Repair) -> Path | None:

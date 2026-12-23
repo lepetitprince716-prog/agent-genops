@@ -2,7 +2,7 @@ from . import first_start
 from .model_list import bundle, called, catalogue, files, styles
 from .choosing import RUNS, fit, fit_told, offered, standing_in, suits, why
 from .damage import check_model_files
-from .fetch import Stopped as DownloadStopped
+from ..hub.nearest import Stopped as DownloadStopped
 from .fetch import fetch as fetch_file
 from .folders import as_comfy_names, index, listed_now, missing, names_in_comfy, to_fetch
 from .kept import only_the_newest

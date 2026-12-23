@@ -3,7 +3,7 @@
  "trouble.browser_missing": "글자는 Microsoft Edge나 Google Chrome이 그리는데, 이 컴퓨터에는 둘 다 없습니다. 하나만 설치하면 바로 됩니다.",
  "trouble.fonts_on_the_way": "이 글자에 쓸 글꼴을 받는 중입니다. {total} 중 {done}까지 왔습니다.",
  "trouble.fonts_on_the_way.wait": "다 올 때까지 기다리기",
- "trouble.fonts_unreachable": "{host}에서 “{name}” 글꼴을 받지 못했습니다. 받은 만큼은 그대로 있습니다.",
+ "trouble.fonts_unreachable": "{name}을(를) 어디에서도 받지 못했습니다. 받은 만큼은 남아 있습니다. 나중에 다시 시도하거나, 브라우저로 내려받아 {folder}에 넣어 주세요: {address}",
  "trouble.fonts_unreachable.get_fonts": "다시 시도",
  "trouble.poster_unclear": "포스터 내용을 읽을 수 없습니다: {detail}.",
  "trouble.unknown_poster": "{given}번 포스터는 없습니다. {version}에는 {count}장이 있습니다.",

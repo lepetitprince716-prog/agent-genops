@@ -54,11 +54,21 @@ def _begin(call: Call, script: str) -> tasks.Task:
 
 
 def _work(call: Call, script: str, wanted: list[Face], progress: tasks.Progress) -> dict[str, Any]:
-    past = 0
+    past = here = 0
+
+    def arrived(done: int, _doing: str) -> None:
+        nonlocal here
+        here = past + done
+        progress.at(here)
+
+    def moved(host: str) -> None:
+        progress.at(here, said={"text": "hub.nearer", "name": {"text": "poster.fetching"}, "place": host}, doing=call.say("hub.nearer", name=call.say("poster.fetching"), place=host))
+
     for face in wanted:
+        target = face.path(folder(call))
         try:
-            fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, face.path(folder(call)), lambda done, _doing: progress.at(past + done))
+            fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, moved)
         except DownloadStopped:
-            raise Trouble("fonts_unreachable", Repair("get_fonts", {"script": script}), name=face.name, host="github.com") from None
+            raise Trouble("fonts_unreachable", Repair("get_fonts", {"script": script}), name=face.name, address=face.sources[0]["url"], folder=str(target.parent)) from None
         past += face.bytes
     return {"script": script}

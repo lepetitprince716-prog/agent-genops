@@ -55,6 +55,21 @@ class Page(Home):
         self.assertEqual((self.shown(job)["kept"], self.shown(job)["stage"]), (3, "describe"))
         self.assertFalse(list((state.home(self.page) / choosing.INCOMING).rglob("*.png")))
 
+    def test_a_download_that_failed_is_told_on_the_training_that_waits_for_it(self):
+        job = self.dropped(drawing(1), drawing(2))
+
+        def fail(progress):
+            raise Trouble("training_download_failed", file="sd-scripts.zip", address="https://example.org/x.zip", folder="D:/there")
+
+        for kind, facts in (("training_trainer", {"name": job.recipe["trainer"]}), ("download", {"models": ["other", job.recipe["bundle"]]})):
+            tasks.wait(tasks.start(self.page, kind, fail, **facts).id, 10)
+            told = self.shown(job)["trouble"]
+            self.assertIn("https://example.org/x.zip", told["say"])
+            tasks.wait(tasks.start(self.page, kind, lambda progress: None, **facts).id, 10)
+            self.assertIsNone(self.shown(job)["trouble"], "a later try that went well ends it")
+        tasks.wait(tasks.start(self.page, "training_trainer", fail, name="another").id, 10)
+        self.assertIsNone(self.shown(job)["trouble"])
+
     def test_only_what_the_page_handed_over_is_taken(self):
         with self.assertRaises(Trouble):
             on_the_page.train_dropped(self.page, "../../pictures", "x")

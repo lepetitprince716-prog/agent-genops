@@ -1,0 +1,30 @@
+{
+ "decent": 2000000,
+ "listen": 5,
+ "trial": 8,
+ "enough": 8000000,
+ "worth": 10,
+ "better": 1.5,
+ "again": 60,
+ "remember": 1800,
+ "silence": 30,
+ "crawl": 2000,
+ "crawl_for": 60,
+ "longest": 172800,
+ "tries": 4,
+ "pauses": [1, 3, 8],
+ "small": 64000000,
+ "large": 200000000,
+ "give_way": 60,
+ "places": [
+  {"for": "https://files.pythonhosted.org/", "also": ["https://repo.huaweicloud.com/repository/pypi/", "https://mirrors.aliyun.com/pypi/"]},
+  {"for": "https://files.pythonhosted.org/packages/", "also": ["https://mirror.sjtu.edu.cn/pypi-packages/"]},
+  {"for": "https://download.pytorch.org/whl/", "also": ["https://mirror.sjtu.edu.cn/pytorch-wheels/", "https://mirrors.aliyun.com/pytorch-wheels/"]},
+  {"for": "https://github.com/astral-sh/python-build-standalone/releases/download/", "also": ["https://registry.npmmirror.com/-/binary/python-build-standalone/"]},
+  {"for": "https://huggingface.co/", "also": ["https://hf-mirror.com/"]},
+  {"for": "https://raw.githubusercontent.com/{owner}/{repository}/{commit}/", "also": ["https://cdn.jsdelivr.net/gh/{owner}/{repository}@{commit}/", "https://gcore.jsdelivr.net/gh/{owner}/{repository}@{commit}/", "https://cdn.jsdmirror.com/gh/{owner}/{repository}@{commit}/"]},
+  {"for": "https://raw.githubusercontent.com/", "also": ["https://gh-proxy.org/https://raw.githubusercontent.com/"]},
+  {"for": "https://codeload.github.com/", "also": ["https://gh-proxy.org/https://codeload.github.com/", "https://gh-proxy.com/https://codeload.github.com/"]},
+  {"for": "https://github.com/", "also": ["https://gh-proxy.org/https://github.com/", "https://gh-proxy.com/https://github.com/"]}
+ ]
+}

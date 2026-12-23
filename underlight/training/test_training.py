@@ -1,6 +1,9 @@
+import hashlib
+import io
 import json
 import os
 import struct
+import zipfile
 import sys
 import tempfile
 import threading
@@ -14,13 +17,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.hub import places, tasks, texts
+from underlight.hub import nearest, places, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
+from underlight.models.breaking_server import BreakingServer
 from underlight.training import card, comparing, dressing, imaging, keeping, looking_over, recipes, running, standing, state, trainers, words
 from underlight.training.files import Lock
-from underlight.training.trainers import Plan, fetching, sd_scripts
+from underlight.training.trainers import Plan, fetching, installing, sd_scripts
 
 HERE = Path(__file__).parent
 
@@ -212,13 +216,84 @@ class Trainer(Home):
         self.assertEqual((told[1]["resume"], told[1]["skip_until_initial_step"], told[1]["vae"]), ("C:/a b/state", True, "C:/模型 a/v.safetensors"))
         self.assertEqual(first.words[1], "anima_train_network.py")
 
-    def test_a_changed_download_never_gets_its_name(self):
-        target = self.base / "file.bin"
-        target.with_name("file.bin.part").write_bytes(b"other")
-        with self.assertRaises(Trouble) as raised:
-            fetching.fetch("https://example.invalid/", target, 5, "0" * 64, lambda have: None)
-        self.assertEqual(raised.exception.code, "training_download_changed")
-        self.assertFalse(target.exists())
+
+
+class Fetched(Home):
+    """A trainer of two small files, its program text as a zip and one wheel, from servers that misbehave."""
+
+    def setUp(self):
+        super().setUp()
+        for patch in (mock.patch.dict(nearest._known, clear=True), mock.patch.dict(nearest.NUMBERS, pauses=[0.01], tries=2)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as box:
+            box.writestr("sd-88ff/train.py", "print()")
+        self.packed = packed.getvalue()
+        self.pin = {"packages": "python-3.12.txt", "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)], "packages_bytes": 7000,
+                    "source": {"url": self.serve(self.packed), "own": "", "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
+        self.pins = {"trainers": {"small": self.pin}, "describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": self.file("20251007/p%2B1.tar.gz", b"python" * 10, version="3.12")}
+        self.wheel = self.file("torch.whl", bytes(7000))
+        self.ran = []
+        for patch in (mock.patch.object(trainers, "pins", lambda: self.pins), mock.patch.object(installing, "pins", lambda: self.pins), mock.patch.object(installing, "wheels", lambda: {"torch.whl": self.wheel}), mock.patch.object(installing, "_run", self.run_)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def uv(self) -> bytes:
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as box:
+            box.writestr("uv.exe", "uv")
+        return packed.getvalue()
+
+    def serve(self, body: bytes, way: str = "good") -> str:
+        server = BreakingServer(body)
+        self.addCleanup(server.close)
+        return server.link(way)
+
+    def file(self, to: str, body: bytes, **more) -> dict:
+        return {"url": self.serve(body, "good") + "/" + to if "/" in to else self.serve(body), "to": to, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(), **more}
+
+    def run_(self, folder, words, tick):
+        self.ran.append(words)
+        if "install" in words:
+            self.assertEqual([path.name for path in Path(words[words.index("--find-links") + 1]).iterdir()], ["torch.whl"])
+            (folder / "env" / "Lib" / "site-packages").mkdir(parents=True)
+            (folder / "env" / "Lib" / "site-packages" / "torch.py").write_text("")
+
+    def get(self, name="small") -> tasks.Task:
+        return tasks.wait(installing.get_trainer(self.call, name).result["task"], 60)
+
+    def test_all_of_it_arrives_through_one_loader_and_uv_asks_nobody(self):
+        seen = []
+        with mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task["done"])):
+            task = self.get()
+        self.assertEqual((task.state, task.trouble), ("done", None))
+        self.assertEqual(seen, sorted(seen))
+        self.assertTrue(set(seen) >= {len(self.packed)}, "the zip of the trainer is counted too")
+        self.assertTrue((trainers.home(self.call) / "small" / "source" / "train.py").is_file())
+        install, = [words for words in self.ran if "install" in words]
+        self.assertTrue({"--offline", "--no-index", "--require-hashes"} <= set(install))
+        self.assertFalse((trainers.home(self.call) / "arriving").exists())
+
+    def test_the_second_trainer_borrows_the_packages(self):
+        self.get()
+        self.pins["trainers"]["other"] = {**self.pin}
+        self.wheel["url"] = "https://example.invalid/"
+        self.assertLess(trainers.download_bytes(self.call, self.pins["trainers"]["other"]), trainers.download_bytes(self.call, self.pin | {"packages": "x"}))
+        self.assertEqual(self.get("other").state, "done")
+        self.assertTrue((trainers.home(self.call) / "other" / "env" / "Lib" / "site-packages" / "torch.py").is_file())
+
+    def test_what_did_not_arrive_is_named_with_its_address_and_a_folder(self):
+        for way, code in (("always_breaks", "training_download_failed"), ("last_byte", "training_download_changed")):
+            self.wheel["url"] = self.serve(bytes(7000), way)
+            task = self.get()
+            self.assertEqual((task.trouble["code"], task.trouble["repairs"][0]["do"]), (code, "get_trainer"))
+            for part in ("torch.whl", self.wheel["url"], str(trainers.home(self.call) / "arriving" / "wheels")):
+                self.assertIn(part, task.trouble["say"])
+        folder = trainers.home(self.call) / "arriving" / "wheels"
+        (folder / "torch (1).whl").write_bytes(bytes(7000))
+        with mock.patch.object(installing, "_run"):
+            self.assertEqual(self.get().state, "done", "the file from the browser is taken")
 
 
 class Kept(Home):

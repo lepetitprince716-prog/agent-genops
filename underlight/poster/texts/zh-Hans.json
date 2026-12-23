@@ -3,7 +3,7 @@
  "trouble.browser_missing": "字要靠 Microsoft Edge 或 Google Chrome 来画，这台电脑上两个都没有。装上一个就能用。",
  "trouble.fonts_on_the_way": "这些字要用的字体还在下载：{total} 里到了 {done}。",
  "trouble.fonts_on_the_way.wait": "等它们到齐",
- "trouble.fonts_unreachable": "没能从 {host} 取到“{name}”。已经下好的都留着。",
+ "trouble.fonts_unreachable": "“{name}”从哪儿都没能下载下来。已经下好的都留着。过会儿再试，或者用浏览器下载，放进 {folder}：{address}",
  "trouble.fonts_unreachable.get_fonts": "再试一次",
  "trouble.poster_unclear": "这张海报的内容读不懂：{detail}。",
  "trouble.unknown_poster": "这里没有第 {given} 张。{version} 里有 {count} 张海报。",

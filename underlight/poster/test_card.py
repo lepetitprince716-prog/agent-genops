@@ -116,7 +116,7 @@ class Getting(unittest.TestCase):
         self.call = Call("en", "chat", places.Places(places.PACK, self.root, self.root / "user", self.root, self.root, {}), None, patience=15)
 
     def test_the_typefaces_of_one_script_are_fetched_and_no_others(self):
-        def fetch(file, target, report):
+        def fetch(file, target, report, moved):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("wb") as out:
                 out.truncate(file["bytes"])
