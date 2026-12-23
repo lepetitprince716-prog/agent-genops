@@ -41,7 +41,7 @@
  "desk.when_ready": "모델이 도착하면 바로 그려요.",
  "desk.stopped": "다 그리기 전에 멈췄어요.",
  "desk.picture_gone": "이 그림은 이제 출력 폴더에 없어요.",
- "desk.closed": "ComfyUI가 닫혀 있어요. 다시 켜면 이 페이지도 그대로 이어져요.",
+ "desk.closed": "ComfyUI가 닫혀 있어요. 바탕 화면의 Underlight를 열거나 평소처럼 ComfyUI를 켜면 이 페이지도 그대로 이어져요.",
  "desk.of": "{total} 중 {done}",
  "desk.comma": ". ",
  "desk.like.drawing": "일러스트",

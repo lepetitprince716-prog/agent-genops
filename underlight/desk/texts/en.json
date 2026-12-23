@@ -41,7 +41,7 @@
  "desk.when_ready": "This will be drawn as soon as the model is here.",
  "desk.stopped": "Stopped before it was finished.",
  "desk.picture_gone": "This picture is no longer in the output folder.",
- "desk.closed": "ComfyUI is closed. Start it again and this page carries on by itself.",
+ "desk.closed": "ComfyUI is closed. Open Underlight from the desktop, or ComfyUI the way you always do, and this page carries on by itself.",
  "desk.of": "{done} of {total}",
  "desk.comma": ". ",
  "desk.like.drawing": "a drawing",

@@ -301,12 +301,14 @@ class _Pace:
 
     def at(self, done: int) -> float:
         now = time.monotonic()
+        if self._seen and self._seen[0][1] == done:
+            self._seen.clear()  # waiting for the first byte says nothing about the speed
         if not self._seen or now - self._seen[-1][0] > 0.05:
             self._seen.append((now, done))
         while now - self._seen[0][0] > 10:
             self._seen.popleft()
         then, had = self._seen[0]
-        return max(0.0, (done - had) / (now - then)) if now - then > 1 else 0.0
+        return max(0.0, (done - had) / (now - then)) if now - then > 3 else 0.0
 
     def due(self, doing: str, last: bool) -> bool:
         now = time.monotonic()

@@ -46,7 +46,7 @@ class Bench(unittest.TestCase):
             mock.patch.object(choosing, "computer", lambda: self.computer),
             mock.patch.object(fetch, "_worked_last", ""),
             mock.patch.object(fetch, "PAUSES", (0.01,)),
-            mock.patch.object(fetch, "SILENCE", 0.3),
+            mock.patch.object(fetch, "SILENCE", 5),  # a busy computer answers late
             mock.patch.object(ready, "SPARE", 0),
         ):
             patch.start()
@@ -114,7 +114,7 @@ class Downloads(Bench):
 
     def test_second_source_takes_over(self):
         for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer", "wrong_then_breaks", "elsewhere"):
-            with self.subTest(bad):
+            with self.subTest(bad), mock.patch.object(fetch, "SILENCE", 0.5 if bad == "falls_silent" else 5):
                 self.listing(bad, "good")
                 self.target.parent.mkdir(parents=True, exist_ok=True)
                 self.target.unlink(missing_ok=True)
@@ -284,6 +284,20 @@ class OtherComfyUI(Bench):
         self.assertEqual(self.get().state, "done")
         self.assertHere()
         self.assertEqual(self.server.log, ["good from 0"])
+
+
+class HowLong(unittest.TestCase):
+    def test_a_slow_connection_does_not_become_days(self):
+        clock = [100.0]
+        with mock.patch.object(ready.time, "monotonic", lambda: clock[0]):
+            pace = ready._Pace()
+            self.assertEqual(pace.at(0), 0)
+            clock[0] += 8  # the server takes its time to answer
+            self.assertEqual(pace.at(0), 0)
+            clock[0] += 0.1
+            self.assertEqual(pace.at(1000), 0)
+            clock[0] += 3.9
+            self.assertAlmostEqual(pace.at(20_000_000), 5_000_000, delta=100_000)
 
 
 class Folders(Bench):

@@ -8,8 +8,8 @@
  "setup.next.back_soon": "ComfyUI 正在重新啟動，大約半分鐘。",
  "setup.back": "ComfyUI 又開著了，接著做剛才的事吧。",
  "setup.next.open_again": "想用的時候隨時可以再開。",
- "setup.start.wait": "Underlight 啟動中，大約半分鐘後畫桌會在瀏覽器裡開啟。",
- "setup.start.longer": "還在啟動。第一次可能需要幾分鐘。",
+ "setup.start.wait": "Underlight 啟動中。畫桌會在瀏覽器裡開啟，通常半分鐘左右。",
+ "setup.start.longer": "還在啟動。第一次，或電腦正忙的時候，可能需要幾分鐘。",
  "setup.start.repair": "按 Enter 鍵：{what}",
  "setup.start.close": "按 Enter 鍵關閉。",
  "setup.step.look": "正在查看這台電腦",
@@ -88,6 +88,7 @@
  "trouble.restart_first.open_desk": "我關好了，啟動吧",
  "setup.renew": "換成新的",
  "setup.start.first": "可能需要幾分鐘，好了畫桌會在瀏覽器裡開啟。",
+ "setup.start.still": "已經 {n} 分鐘，還在繼續。ComfyUI 第一次要讀很多檔案，之後會快得多。",
  "setup.stopped": "沒有成功",
  "setup.start.done": "關閉"
 }

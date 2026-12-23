@@ -8,8 +8,8 @@
  "setup.next.back_soon": "ComfyUI を起動し直しています。30 秒ほどかかります。",
  "setup.back": "ComfyUI がまた動いています。さっきの続きをどうぞ。",
  "setup.next.open_again": "使いたいときに、いつでもまた開けます。",
- "setup.start.wait": "Underlight を起動しています。30 秒ほどで、ブラウザーに机が開きます。",
- "setup.start.longer": "まだ起動中です。初回は数分かかることがあります。",
+ "setup.start.wait": "Underlight を起動しています。ふつうは 30 秒ほどで、ブラウザーに机が開きます。",
+ "setup.start.longer": "まだ起動中です。初回や、パソコンが忙しいときは数分かかることがあります。",
  "setup.start.repair": "Enter キーを押す：{what}",
  "setup.start.close": "Enter キーを押すと閉じます。",
  "setup.step.look": "このパソコンを確認しています",
@@ -88,6 +88,7 @@
  "trouble.restart_first.open_desk": "閉じたので、起動する",
  "setup.renew": "新しいものに替える",
  "setup.start.first": "数分かかることがあります。終わると、ブラウザーに机が開きます。",
+ "setup.start.still": "{n} 分たちましたが、続いています。ComfyUI は初回だけ多くのファイルを読みます。次からは速くなります。",
  "setup.stopped": "うまくいきませんでした",
  "setup.start.done": "閉じる"
 }

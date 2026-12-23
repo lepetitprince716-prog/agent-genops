@@ -8,8 +8,8 @@
  "setup.next.back_soon": "ComfyUI is starting again. This takes about half a minute.",
  "setup.back": "ComfyUI is running again. Go on with what you were doing.",
  "setup.next.open_again": "Opens it again whenever you like.",
- "setup.start.wait": "Underlight is starting. The desk opens in your browser in about half a minute.",
- "setup.start.longer": "Still starting. The first time can take a few minutes.",
+ "setup.start.wait": "Underlight is starting. The desk opens in your browser, often within half a minute.",
+ "setup.start.longer": "Still starting. The first time, or while the computer is busy, it can take a few minutes.",
  "setup.start.repair": "Press Enter: {what}",
  "setup.start.close": "Press Enter to close.",
  "setup.step.look": "Looking at your computer",
@@ -88,6 +88,7 @@
  "trouble.restart_first.open_desk": "I closed it, start it",
  "setup.renew": "Renew it",
  "setup.start.first": "This can take a few minutes. The desk then opens in your browser.",
+ "setup.start.still": "{n} min so far, and still going. ComfyUI reads many files the first time; later it is quicker.",
  "setup.stopped": "This did not work",
  "setup.start.done": "Close"
 }

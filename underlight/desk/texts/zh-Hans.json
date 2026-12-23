@@ -41,7 +41,7 @@
  "desk.when_ready": "模型一到，就画这一张。",
  "desk.stopped": "没画完就停下了。",
  "desk.picture_gone": "这张图已经不在输出文件夹里了。",
- "desk.closed": "ComfyUI 关了。再打开它，这一页会自己接着用。",
+ "desk.closed": "ComfyUI 关了。双击桌面上的 Underlight，或者照平时的方式打开 ComfyUI，这一页会自己接着用。",
  "desk.of": "{total} 里的 {done}",
  "desk.comma": "，",
  "desk.like.drawing": "动漫插画",

@@ -8,8 +8,8 @@
  "setup.next.back_soon": "ComfyUI를 다시 켜는 중입니다. 30초쯤 걸립니다.",
  "setup.back": "ComfyUI가 다시 켜졌습니다. 하던 일을 이어서 하시면 됩니다.",
  "setup.next.open_again": "쓰고 싶을 때 언제든 다시 열 수 있습니다.",
- "setup.start.wait": "Underlight를 켜는 중입니다. 30초쯤 뒤에 브라우저에서 책상이 열립니다.",
- "setup.start.longer": "아직 켜는 중입니다. 처음에는 몇 분 걸릴 수 있습니다.",
+ "setup.start.wait": "Underlight를 켜는 중입니다. 보통 30초쯤이면 브라우저에서 책상이 열립니다.",
+ "setup.start.longer": "아직 켜는 중입니다. 처음이거나 컴퓨터가 바쁠 때는 몇 분 걸릴 수 있습니다.",
  "setup.start.repair": "Enter 키를 누르세요: {what}",
  "setup.start.close": "Enter 키를 누르면 닫힙니다.",
  "setup.step.look": "컴퓨터를 살펴보는 중입니다",
@@ -88,6 +88,7 @@
  "trouble.restart_first.open_desk": "닫았으니 켜 주세요",
  "setup.renew": "새것으로 바꾸기",
  "setup.start.first": "몇 분 걸릴 수 있습니다. 끝나면 브라우저에서 책상이 열립니다.",
+ "setup.start.still": "{n}분째 계속하고 있습니다. ComfyUI는 처음에 많은 파일을 읽습니다. 다음부터는 훨씬 빠릅니다.",
  "setup.stopped": "잘 되지 않았습니다",
  "setup.start.done": "닫기"
 }

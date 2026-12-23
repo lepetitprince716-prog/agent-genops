@@ -39,7 +39,7 @@ view(() => {
   }))
   for (const task of shown.filter(task => task.state === 'running')) {
     const row = document.getElementById(task.id)
-    const left = task.facts.seconds_left ?? secondsLeft(task)
+    const left = 'seconds_left' in task.facts ? task.facts.seconds_left : secondsLeft(task)
     row.querySelector('.name').textContent = name(task)
     row.querySelector('.line').style.setProperty('--share', task.total ? task.done / task.total : 0)
     row.querySelector('.how-far').textContent = [task.unit === 'bytes' && task.total ? say('desk.of', { done: size(task.done), total: size(task.total) }) : '', left > 0 ? timeLeft(left) : ''].filter(Boolean).join(say('desk.comma'))

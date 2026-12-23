@@ -41,7 +41,7 @@
  "desk.when_ready": "モデルが届いたら、すぐに描きはじめます。",
  "desk.stopped": "途中で止めました。",
  "desk.picture_gone": "この絵は出力フォルダーに見つかりません。",
- "desk.closed": "ComfyUI が閉じています。もう一度起動すると、このページはそのまま続きます。",
+ "desk.closed": "ComfyUI が閉じています。デスクトップの Underlight か、いつもの方法で ComfyUI を開くと、このページはそのまま続きます。",
  "desk.of": "{total} のうち {done}",
  "desk.comma": "、",
  "desk.like.drawing": "イラスト",

@@ -16,6 +16,8 @@ $Chosen = 'new'
 $Page = 'look'
 $Now = $null
 $Work = $null
+$Step = ''
+$StepBegan = [DateTime]::Now
 $Asked = ''         # the words given to underlight.ps1 for the work that runs
 
 function Start-Work([string]$Words) {
@@ -24,6 +26,7 @@ function Start-Work([string]$Words) {
     $start = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'underlight.ps1')`" $Words $HandedOn -Language $script:Language -Report `"$ReportFile`""
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
     $script:Work = [Diagnostics.Process]::Start($start)
+    $script:Step = ''
     $Clock.Start()
 }
 
@@ -67,6 +70,16 @@ function Set-Button($Button, [string]$Words) {
     if ($Words) { $Button.Visibility = 'Visible' } else { $Button.Visibility = 'Collapsed' }
 }
 
+# Nobody can say how long these steps take. What moves is not taken for stuck.
+function Show-Alive {
+    $TheTrack.Visibility = 'Visible'
+    $wide = $TheTrack.ActualWidth / 5
+    $TheBar.Width = [math]::Max(8, $wide)
+    $turn = ([DateTime]::Now.TimeOfDay.TotalSeconds % 4) / 2
+    if ($turn -gt 1) { $turn = 2 - $turn }
+    $TheBar.Margin = "$([int](($TheTrack.ActualWidth - $wide) * $turn)),0,0,0"
+}
+
 function Show-Page {
     $Window.FontFamily = $Fonts[$script:Language]
     $Window.Language = [Windows.Markup.XmlLanguage]::GetLanguage($script:Language)
@@ -75,7 +88,7 @@ function Show-Page {
     $TheMore.Text = ''; $TheText.Text = ''
     $main = ''; $second = ''; $aside = ''
     switch ($script:Page) {
-        'look' { $TheTitle.Text = Say 'setup.step.look' }
+        'look' { $TheTitle.Text = Say 'setup.step.look'; Show-Alive }
         'where' {
             $TheTitle.Text = Say 'setup.where'
             $TheChoices.Visibility = 'Visible'; $TheWords.Visibility = 'Collapsed'
@@ -87,14 +100,21 @@ function Show-Page {
             $step = "$($script:Now.step)"
             if (-not $step) { $step = 'look' } elseif ($step -eq 'end') { $step = 'settle' }
             $TheTitle.Text = Say "setup.step.$step"
+            if ($step -ne $script:Step) { $script:Step = $step; $script:StepBegan = [DateTime]::Now }
             if ($step -in 'fetch', 'check', 'unpack') {
                 $TheTrack.Visibility = 'Visible'
+                $TheBar.Margin = '0'
                 $TheBar.Width = [math]::Max(8, $TheTrack.ActualWidth * [double]$script:Now.share)
                 if ($script:Now.left -ge 60) { $TheText.Text = Say 'setup.minutes' @{ n = [math]::Ceiling($script:Now.left / 60) } } elseif ($script:Now.left -ge 0) { $TheText.Text = Say 'setup.soon' }
                 $TheText.Text = "$($script:Now.amount)  $($TheText.Text)".Trim()
                 $TheMore.Text = Say 'setup.pause'
             }
-            if ($step -eq 'start') { $TheText.Text = Say 'setup.start.first' }
+            else { Show-Alive }
+            if ($step -eq 'start') {
+                $TheText.Text = Say 'setup.start.first'
+                $minutes = [math]::Floor(([DateTime]::Now - $script:StepBegan).TotalMinutes)
+                if ($minutes) { $TheMore.Text = Say 'setup.start.still' @{ n = $minutes } }
+            }
         }
         'done' {
             $made = $script:Now.done
@@ -188,10 +208,10 @@ $TheAside.Add_Click({
 })
 
 $Clock = New-Object Windows.Threading.DispatcherTimer
-$Clock.Interval = [TimeSpan]::FromMilliseconds(300)
+$Clock.Interval = [TimeSpan]::FromMilliseconds(120)
 $Clock.Add_Tick({
     $ended = $Work.HasExited
-    try { $script:Now = Read-Json $ReportFile } catch { if (-not $ended) { return } }
+    try { $script:Now = Read-Json $ReportFile } catch { }
     if ($ended) {
         $Clock.Stop()
         if (-not $script:Now -or $script:Now.step -ne 'end') { $script:Now = [pscustomobject]@{ step = 'end'; done = $null; trouble = [pscustomobject]@{ code = 'unknown'; say = (Say 'setup.trouble.unknown' @{ detail = "PowerShell $($Work.ExitCode)" }); link = ''; link_says = '' } } }

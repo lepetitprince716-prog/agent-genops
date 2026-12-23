@@ -41,7 +41,7 @@
  "desk.when_ready": "模型一到，就畫這一張。",
  "desk.stopped": "沒畫完就停下了。",
  "desk.picture_gone": "這張圖已經不在輸出資料夾裡了。",
- "desk.closed": "ComfyUI 關掉了。再打開它，這一頁會自己接下去。",
+ "desk.closed": "ComfyUI 關掉了。按兩下桌面上的 Underlight，或照平常的方式開啟 ComfyUI，這一頁會自己接下去。",
  "desk.of": "{total} 中的 {done}",
  "desk.comma": "，",
  "desk.like.drawing": "動漫插畫",
