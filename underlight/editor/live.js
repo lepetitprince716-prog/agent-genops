@@ -112,7 +112,7 @@ function show(answered) {
   if (!isKept() || table.news().sheet !== current().sheet) return
   const { turned, outside } = table.news(), laid = facts()
   if (table.news().version && table.news().version !== current().version) return
-  const model = turned.model?.to ?? laid.document.extra.underlight.choice
+  const model = turned.model?.to ?? laid.drew_with
   const dressed = ['styles', 'base'].some(name => turned[name] && !same(bare(turned[name].to), bare(current().settings[name])))
   const undressed = laid.dressed && !turned.styles && !turned.base
   if (model !== current().choice || !same(outside, laid.outside) || dressed || undressed) return soon(relay)

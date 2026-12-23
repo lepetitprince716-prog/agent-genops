@@ -18,7 +18,7 @@ export function valueOf(name) {
   const version = own(), since = turnedSince(version)
   if (name in since) return since[name].to
   const tested = [...dials(), ...switches().map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
-  const goesAlong = version && (version.choice === model() || ['width', 'height'].includes(name))
+  const goesAlong = version && (version.choice === model() || ['width', 'height', 'seed'].includes(name))
   return (goesAlong ? version.given_back?.[name] ?? version.settings[name] : undefined) ?? tested
 }
 

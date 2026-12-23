@@ -94,7 +94,7 @@ globalThis.answer = (name, { sheet, version, model = 'anima', settings = {}, wor
   const free = { ...VALUES[model], ...top.given_back }, now = { ...free, ...settings }
   const underlight = { sheet, version, choice: model, settings: now, recipe: { bind: Object.fromEntries(['prompt', ...Object.keys(now)].map(each => [each, [`draw.${each}`]])) } }
   const touched = [...top.touched, ...Object.keys(settings).filter(each => settings[each] !== free[each])]
-  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', on_top: true, turned: {}, turns: 1, outside: null, dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
+  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', on_top: true, drew_with: 'anima', turned: {}, turns: 1, outside: null, dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
 }
 globalThis.shown = () => app.graph
 const live = await import('./live.js'), opens = async (...given) => { await sheet.open(...given); await sheet.dress(); globalThis.stand([], 'open') }
