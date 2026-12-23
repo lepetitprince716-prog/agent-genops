@@ -17,10 +17,12 @@ from ..models import DownloadStopped, fetch_file
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
 PROFILE = "coated_fogra39"
-ENLARGE = "enlarge"
+ENLARGE, FACES = "enlarge", "face_and_hands"
 _BLEED_ALSO = 1.02
 _SMOOTH_DPI = 200
 _ROUGH_EDGE = 7
+_WHOLE = 0.98
+"""A sliver along the edge is no cut that anybody has to hear of."""
 _LOSS = 12
 """What a part of the picture costs that leaves out all it is about, in the coin of `compose.js`."""
 _LANGUAGES = {"hans": "zh-Hans", "hant": "zh-Hant", "ja": "ja", "ko": "ko"}
@@ -41,8 +43,10 @@ def save_as(
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
     """Save one file where the person finds it, cut and prepared for its place. Never replaces a file."""
+    from ..cards import on_top
+
     paper = sheets.read(call, sheet)
-    wanted = paper.version(version)
+    wanted = paper.version(version) if version else on_top(paper)
     clip = None if number else clip_of(call, wanted)
     goes = _known("mine" if clip and place in CLIPS else place)
     source = clip or path_of(call, paper.id, wanted.id, number)
@@ -66,8 +70,24 @@ def save_as(
     settings.change(call, "saving", **{"clip" if clip else "place": place}, **({"folder": str(target)} if folder else {}))
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
-    following = Next("make", bigger, call.say("export.next.bigger")) if bigger else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
+    following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
     return Answer({"file": str(saved), **told}, following if call.door == "chat" else None)
+
+
+def _bigger(call: Call, paper: sheets.Sheet, version: sheets.Version, given: dict[str, Any]) -> Next:
+    if small := _small_faces(call, paper.id, version.id):
+        return Next("make", {**given, "card": FACES}, call.say("export.next.faces_first", count=small))
+    return Next("make", given, call.say("export.next.bigger"))
+
+
+def _small_faces(call: Call, sheet: str, version: str) -> int:
+    from ..cards import shelf
+
+    if FACES not in shelf.cards():
+        return 0
+    from ..finish import small_faces
+
+    return small_faces(call, sheet, version)
 
 
 @operation(doors=("page",), writes=True)
@@ -99,7 +119,7 @@ def show_save(
     if at:
         _keep_place(call, _key(paper, wanted, number, goes), at)
     picture, layout = _laid_out(call, paper, wanted, number, goes)
-    return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, **_seen(call, picture, layout, goes)})
+    return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, "left": round(layout.left(), 2), **_seen(call, picture, layout, goes)})
 
 
 @operation(doors=("page",), writes=True)
@@ -342,17 +362,32 @@ def _part(picture: Any, part: tuple[float, float, float, float]) -> Any:
 _Box = tuple[float, float, float, float]
 
 
-def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], papered: _Box, aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
-    """The words on the best of the parts that may go out, or on coloured paper beside or below the picture. `chosen` says that the person picked the part."""
+def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], papered: Mapping[_Box, float], aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
+    """The words on the best of the parts that may go out, or on coloured paper beside or below the picture. `chosen` says that the person picked the part.
+    A poster that stands on paper already keeps its colour, and the picture stays whole on it."""
     from .cut import LYING
 
     asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
     parts = [(window, (0.0, 0.0), _LOSS * lost) for window, lost in windows.items()]
-    tall = 1000 * (papered[3] - papered[1]) * picture.shape[0] / ((papered[2] - papered[0]) * picture.shape[1])
-    sheet = (tall * aspect, tall) if aspect > LYING else (1000, 1000 / aspect)
-    if not chosen and sheet[0] * sheet[1] > 1.14 * 1000 * tall:
-        parts.append((papered, sheet, 0.0))
-    return _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], tuple(parts))
+    on_paper = []
+    for part, lost in papered.items() if not chosen else ():
+        tall = 1000 * (part[3] - part[1]) * picture.shape[0] / ((part[2] - part[0]) * picture.shape[1])
+        beside, below = (tall * aspect, tall), (1000, 1000 / aspect)
+        fits = [sheet for sheet in ((beside, below) if aspect > LYING else (below, beside)) if sheet[0] * sheet[1] > 1.14 * 1000 * tall]
+        if fits and (composition["paper"] or fits[0] == (beside if aspect > LYING else below)):
+            on_paper.append((part, fits[0], _LOSS * lost))
+    kept = [one for one in on_paper if one[2] == 0] if composition["paper"] else []
+    for tries in filter(None, (kept[:1], parts + on_paper)):
+        found = _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], composition["paper"], tuple(tries))
+        if found:
+            return found[0], _with_its_inks(found[1], composition)
+    return None
+
+
+def _with_its_inks(made: dict[str, Any], was: Mapping[str, Any]) -> dict[str, Any]:
+    """On the same paper every line keeps its colour too."""
+    inks = {block["role"]: block["ink"] for block in was["blocks"]} if was["paper"] and made["paper"] == was["paper"] else {}
+    return {**made, "blocks": [{**block, "ink": inks.get(block["role"], block["ink"])} for block in made["blocks"]]}
 
 
 class _Kept:
@@ -369,7 +404,7 @@ class _Kept:
 
 
 @lru_cache(maxsize=16)
-def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, parts: tuple[tuple[_Box, tuple[float, float], float], ...]) -> tuple[_Box, dict[str, Any]] | None:
+def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, paper: str, parts: tuple[tuple[_Box, tuple[float, float], float], ...]) -> tuple[_Box, dict[str, Any]] | None:
     import numpy as np
     from PIL import Image
 
@@ -386,7 +421,7 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
         box = [share * figure.size[n % 2] for n, share in enumerate(part)]
         own = np.asarray(figure.resize((seen.shape[1], seen.shape[0]), Image.Resampling.BILINEAR, box=box))
         tries.append({"scene": read_scene(seen, figure=own), "sheet": sheet if sheet[0] else None, "like": look, "cost": cost})
-    found = propose_for(tries, words, fonts, voice=voice, language=_LANGUAGES.get(script, "en"))
+    found = propose_for(tries, words, fonts, voice=voice, paper=paper, language=_LANGUAGES.get(script, "en"))
     return (parts[found[0]][0], read([found[1]])[0]) if found else None
 
 
@@ -458,8 +493,7 @@ def _seen(call: Call, picture: Any, layout: Any, goes: Place) -> dict[str, Any]:
     full = whole(picture.shape[1], picture.shape[0], layout.composition)
     inside = not layout.set_anew and all(a >= b - 1 if n < 2 else a <= b + 1 for n, (a, b) in enumerate(zip(layout.frame, full.frame)))
     shown = replace(full, picture=layout.picture) if inside else layout
-    share = 1100 / max(shown.size)
-    small = _flat(call, picture, shown, (max(1, round(shown.size[0] * share)), max(1, round(shown.size[1] * share))))
+    small = _view(call, picture, shown)
     printed = goes.kind == "paper" and goes.way == "press" and (profile := _profile(call, 6)) is not None
     if printed:
         small = _as_printed(small, profile)
@@ -469,6 +503,27 @@ def _seen(call: Call, picture: Any, layout: Any, goes: Place) -> dict[str, Any]:
         "picture": "data:image/jpeg;base64," + base64.b64encode(_jpeg(small, 88)).decode(), "printed": printed, "at": layout.at, "room": layout.room,
         "window": [left / wide, top / high, (right - left) / wide, (bottom - top) / high] if inside else None,
     }
+
+
+def _view(call: Call, picture: Any, layout: Any) -> Any:
+    share = 1100 / max(layout.size)
+    return _flat(call, picture, layout, (max(1, round(layout.size[0] * share)), max(1, round(layout.size[1] * share))))
+
+
+def _for_an_ai(call: Call, picture: Any, layout: Any) -> str:
+    """Where an AI can see what was saved, when it is not simply the picture it knows. Nothing while ComfyUI is closed."""
+    try:
+        import folder_paths
+    except ImportError:
+        return ""
+    import hashlib
+
+    body = _jpeg(_view(call, picture, layout), 88)
+    folder = Path(folder_paths.get_temp_directory())
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"underlight-saved-{hashlib.sha256(body).hexdigest()[:12]}.jpg"
+    (folder / name).write_bytes(body)
+    return f"/view?filename={name}&type=temp"
 
 
 def _as_printed(picture: Any, profile: Path) -> Any:
@@ -497,9 +552,15 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         return own.suffix, own.read_bytes(), {}
     picture, layout = _laid_out(call, paper, version, number, goes)
     told = _sharp(goes, picture, layout)
-    facts = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}
+    facts: dict[str, Any] = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}
     if layout.set_anew:
         facts["words"] = "set again for this shape"
+        if (was := _composition(version, number)) and was["paper"] != layout.paper:
+            facts["paper"] = f"{layout.paper or 'none'} under the words instead of {was['paper'] or 'none'}"
+    if layout.left() < _WHOLE:
+        facts["cut"] = f"{layout.left():.0%} of the picture is on it"
+    if call.door != "page" and (layout.set_anew or "cut" in facts) and (view := _for_an_ai(call, picture, layout)):
+        facts |= {"you_see": "what was saved", "pictures": [{"path": view}]}
     if told["soft"]:
         facts["soft"] = f"needs {told['times']} times as many pixels" + (f"; sharp up to {told['sharp_cm'][0]} x {told['sharp_cm'][1]} cm" if goes.kind == "paper" else "")
     if goes.kind == "screen":

@@ -10,7 +10,7 @@ from ..hub import Answer, Call, Next, Repair, Trouble, events, jobs, operation, 
 from ..hub.pictures import path_of
 from ..models import index, missing, size_to_fetch, suits
 from ..poster import CARD as LETTERING
-from ..poster import getting
+from ..poster import before_letters, getting
 from . import broken
 from .broken import Damaged
 
@@ -23,7 +23,8 @@ if TYPE_CHECKING:
 CARD, ENLARGE = "face_and_hands", "enlarge"
 MOST_PIXELS = 70_000_000
 """A picture of this size takes 2 GB of the computer's memory while it is worked on."""
-SMALL_FACE = 90
+SMALL_FACE, LARGE_FACE = 90, 170
+"""Pixels across. Of 20 faces below 100 clear made 18 better, of 12 from 170 on it made 7 better, 3 were the same and 2 worse."""
 """Pixels across. A smaller one has no more than a few for each eye, and enlarging makes up the rest."""
 _FRAMES = {"face": (255, 216, 74), "hand": (90, 220, 255), "eye": (255, 140, 200)}
 _one_at_a_time = threading.Lock()
@@ -38,20 +39,27 @@ def find_parts(
     """Find the faces and hands of a picture, numbered from left to right, before they are made clear or drawn anew. Look at them, and leave out what is good already."""
     paper = sheets.read(call, sheet)
     found = paper.version(version) if version else on_top(paper)
-    picture = _opened(call, paper.id, found.id)
+    picture = _opened(call, paper.id, before_letters(paper, found).id)
     seen = _seen(call, picture)
     from . import places
 
     chosen = [place for place in seen if place.part == "face"]
     told = {
         "sheet": paper.id, "version": found.id,
-        "places": [{"number": number, **place.told(), "pixels": round((place.box[2] - place.box[0]) * picture.width)} for number, place in enumerate(seen, 1)],
+        "places": [_told(number, place, picture.width) for number, place in enumerate(seen, 1)],
         "ways": ways_of(call, CARD, "", picture.size),
     }
     if call.door == "page":
         return Answer(told)
+    if large := [str(place["number"]) for place in told["places"] if "large" in place]:
+        told["large"] = call.say("finish.large", numbers=", ".join(large))
     told |= {"you_see": call.say("finish.you_see" if seen else "finish.none"), "pictures": [{"path": _shown(picture, seen)}]}
     return Answer(told, Next("make", {"card": CARD, "sheet": paper.id, "settings": {"picture": found.id, "places": [place.told() for place in chosen or seen]}}, call.say("finish.next.make")) if seen else None)
+
+
+def _told(number: int, place: Place, width: int) -> dict[str, Any]:
+    pixels = round((place.box[2] - place.box[0]) * width)
+    return {"number": number, **place.told(), "pixels": pixels, **({"large": True} if place.part == "face" and pixels >= LARGE_FACE else {})}
 
 
 def _in_words(call: Call, given: Any) -> str:
@@ -88,6 +96,24 @@ def _places(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     return Taken({name: [place.told() for place in chosen]}, {name: places.written(chosen)})
 
 
+@kind("beneath")
+def _beneath(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """The picture on top. Of a poster it is the one under the words, and what is kept is the poster, so that its words are set anew on what comes out."""
+    whole = paper.version(str(given)) if given else on_top(paper)
+    bare = before_letters(paper, whole)
+    if whole.card != LETTERING:
+        return Taken({name: whole.id}, {name: loadable(call, paper.id, whole.id)}, whole.id, (whole.width, whole.height))
+    if not given and bare.card == CARD and bare.source:  # another try begins where the last one did
+        bare = paper.version(bare.source)
+    _can_be_set(call, whole)
+    return Taken({name: whole.id}, {name: loadable(call, paper.id, bare.id)}, bare.id, (bare.width, bare.height))
+
+
+def _can_be_set(call: Call, poster: sheets.Version) -> None:
+    for one in poster.settings["poster"]["shown"]:
+        getting.here(call, one["script"], {block["voice"] for block in one["blocks"]})
+
+
 @kind("larger")
 def _larger(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """A picture to enlarge: the version on top, or the one that was enlarged when it lies there already.
@@ -96,18 +122,18 @@ def _larger(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     while version.card in (ENLARGE, LETTERING) and version.source:
         poster = poster or (version if version.card == LETTERING else None)
         version = paper.version(version.source)
-    for one in poster.settings["poster"]["shown"] if poster else ():
-        getting.here(call, one["script"], {block["voice"] for block in one["blocks"]})
+    if poster:
+        _can_be_set(call, poster)
     if version.width * version.height * 4 > MOST_PIXELS:
         raise Trouble("large_enough", size=f"{version.width} x {version.height}")
     return Taken({name: (poster or version).id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_material(call, paper.id, version.id))
 
 
 def _poster_of(call: Call, sheet: str, version: str) -> sheets.Version | None:
-    """The poster that this larger picture was made for."""
+    """The poster that this picture was made larger or clearer for."""
     paper = sheets.read(call, sheet)
-    large = paper.version(version)
-    poster = next((other for other in paper.versions if other.id == large.settings.get("picture")), None) if large.card == ENLARGE else None
+    made = paper.version(version)
+    poster = next((other for other in paper.versions if other.id == made.settings.get("picture")), None) if made.card in (ENLARGE, CARD) else None
     return poster if poster and poster.card == LETTERING else None
 
 
@@ -118,7 +144,7 @@ def sets_letters_again(call: Call, sheet: str, version: str) -> bool:
 
 @jobs.after
 def set_letters_again(call: Call, sheet: str, version: str) -> None:
-    """Letters are drawn from their outlines at any size, so a larger poster is as sharp as a small one, and its words can still be changed."""
+    """Letters are drawn from their outlines and never mended or enlarged as a picture. So they are sharp at any size, and can still be changed."""
     if (poster := _poster_of(call, sheet, version)) is None:
         return
     try:
@@ -152,6 +178,8 @@ def _seen(call: Call, picture: Image.Image) -> list[Place]:
 
     lying = networks(call)
     if len(lying) < len(parts.NAMES):
+        if broken_one := next((name for name in parts.NAMES if name not in lying and broken.put_aside(call, name)), ""):
+            raise broken.told(call, broken_one)
         card = shelf.card(CARD)
         choice = suits(call, card.choices)
         raise not_here(call, choice, missing(call, choice.model))
@@ -176,7 +204,7 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     paper = sheets.read(call, sheet)
     taken = _larger(call, paper, "picture", version)
     faces = _faces(call, paper, taken.source)
-    small = 0 if _cleared(paper, taken.source) else sum((place.box[2] - place.box[0]) * taken.size[0] < SMALL_FACE for place in faces)
+    small = _small(paper, paper.version(taken.source), faces)
     largest = max(faces, key=lambda place: place.box[2] - place.box[0], default=None)
     whole = paper.version(taken.kept["picture"])
     return Answer({
@@ -197,6 +225,22 @@ def _faces(call: Call, paper: sheets.Sheet, version: str) -> list[Place]:
         return [place for place in _seen(call, _opened(call, paper.id, version)) if place.part == "face"]
     except Trouble:  # the networks are not here yet, and enlarging can do without
         return []
+
+
+def small_faces(call: Call, sheet: str, version: str) -> int:
+    """How many faces of this version are too small to be enlarged as they are. None are, once they were made clear, or while what finds them is not here."""
+    paper = sheets.read(call, sheet)
+    bare = before_letters(paper, paper.version(version))
+    while bare.card == ENLARGE and bare.source:
+        bare = before_letters(paper, paper.version(bare.source))
+    try:
+        return _small(paper, bare, _faces(call, paper, bare.id))
+    except ImportError:  # without torch nothing is enlarged here either
+        return 0
+
+
+def _small(paper: sheets.Sheet, version: sheets.Version, faces: list[Place]) -> int:
+    return 0 if _cleared(paper, version.id) else sum((place.box[2] - place.box[0]) * version.width < SMALL_FACE for place in faces)
 
 
 def _cleared(paper: sheets.Sheet, version: str) -> bool:

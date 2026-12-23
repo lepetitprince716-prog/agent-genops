@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any
 
 from ..cards import Taken, kind, loadable, on_top
@@ -9,10 +9,10 @@ from ..hub import Answer, Call, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 from . import compositions, getting
 from .browser import BrowserNotFound
-from .faces import faces, script_of, voices
+from .faces import OF_THIS_COMPUTER, faces, script_of, voices
 
 CARD = "lettering"
-_ASKED = ("words", "look", "voice", "keep_clear", "pick", "version", "shown")
+_ASKED = ("words", "look", "voice", "keep_clear", "pick", "version", "shown", "anew")
 
 
 def before_letters(paper: sheets.Sheet, version: sheets.Version) -> sheets.Version:
@@ -46,8 +46,8 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         raise Trouble("poster_unclear", detail=f"{unknown[0]} is none of {', '.join(_ASKED)}")
     if given.get("shown"):
         poster = {"words": str(given.get("words", ""))[:2000], "shown": compositions.read(given["shown"])}
-    elif given.get("pick"):
-        poster = _picked(paper, given)
+    elif kept := _kept(paper, given):
+        poster = kept if given.get("words", kept["words"]) == kept["words"] else _reworded(call, paper, given, kept["shown"][0])
     else:
         poster = _proposed(call, paper, given)
     script = poster["shown"][0]["script"]
@@ -56,37 +56,61 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells={"more_typefaces": call.say("poster.more", script=script, size=size)} if size else {})
 
 
-def _picked(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any]:
+def _kept(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The poster that stays: the one that is picked, or the only one there is, unless another look or another typeface is wanted."""
     version = paper.version(str(given["version"])) if given.get("version") else on_top(paper)
     shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
+    if not given.get("pick"):
+        stays = len(shown) == 1 and not given.get("anew") and all(given.get(name) in (None, "", shown[0][name]) for name in ("look", "voice"))
+        words = str(given.get("words", "")).strip()
+        return version.settings["poster"] if stays and words and words != version.settings["poster"]["words"] else None
     number = given["pick"]
     if not isinstance(number, int) or not 1 <= number <= len(shown):
         raise Trouble("unknown_poster", given=number, count=len(shown), version=version.id)
     return {"words": version.settings["poster"]["words"], "shown": [shown[number - 1]]}
 
 
+def _reworded(call: Call, paper: sheets.Sheet, given: Mapping[str, Any], was: Mapping[str, Any]) -> dict[str, Any]:
+    from .setting import reword
+
+    words = str(given["words"]).strip()[:2000]
+    found = _set(call, words, lambda: reword(_bare(call, paper, given), was, words, getting.folder(call), keep_clear=_boxes(given.get("keep_clear")), language=call.language))
+    return {"words": words, "shown": compositions.read([found])}
+
+
+def _bare(call: Call, paper: sheets.Sheet, given: Mapping[str, Any]) -> Any:
+    version = before_letters(paper, paper.version(str(given["version"])) if given.get("version") else on_top(paper))
+    return _shares(path_of(call, paper.id, version.id))
+
+
+def _set(call: Call, words: str, ask: Callable[[], Any]) -> Any:
+    from .setting import NoTypeface
+
+    try:
+        found = ask()
+    except BrowserNotFound:
+        raise Trouble("browser_missing") from None
+    except NoTypeface:
+        raise getting.wanted(call, script_of(words, call.language)) from None
+    if not found:
+        raise Trouble("words_too_long", longest=max(words.splitlines(), key=len)[:60])
+    return found
+
+
 def _proposed(call: Call, paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any]:
     words = str(given.get("words", "")).strip()[:2000]
     if not words:
         raise Trouble("words_missing", Repair("list_cards", {"card": CARD}))
-    for name, known in (("look", compositions.LOOKS), ("voice", voices())):
+    for name, known in (("look", compositions.LOOKS), ("voice", (*voices(), OF_THIS_COMPUTER[0]))):
         if given.get(name) and given[name] not in known:
             raise Trouble("not_a_choice", argument=name, given=given[name], choices=", ".join(known))
     script = script_of(words, call.language)
     if given.get("voice"):
         getting.here(call, script, [given["voice"]])
-    version = before_letters(paper, paper.version(str(given["version"])) if given.get("version") else on_top(paper))
-    picture = _shares(path_of(call, paper.id, version.id))
-    from .setting import NoTypeface, propose
+    from .setting import propose
 
-    try:
-        shown = propose(picture, words, getting.folder(call), keep_clear=_boxes(given.get("keep_clear")), look=given.get("look", ""), voice=given.get("voice", ""), language=call.language)
-    except BrowserNotFound:
-        raise Trouble("browser_missing") from None
-    except NoTypeface:
-        raise getting.wanted(call, script) from None
-    if not shown:
-        raise Trouble("words_too_long", longest=max(words.splitlines(), key=len)[:60])
+    keep_clear, picture = _boxes(given.get("keep_clear")), _bare(call, paper, given)
+    shown = _set(call, words, lambda: propose(picture, words, getting.folder(call), keep_clear=keep_clear, look=given.get("look", ""), voice=given.get("voice", ""), language=call.language))
     return {"words": words, "shown": compositions.read(shown)}
 
 

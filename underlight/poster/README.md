@@ -23,7 +23,7 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 
 ## New words on a poster that is there
 
-`reworded` in `compose.js` keeps every line where it is while that is good. If a line would lie on another, on the figure or over the edge, or if the script changes, the same look is made anew. Lines the person has put somewhere themselves only get smaller.
+`reworded` in `compose.js` keeps every line where it is while that is good. If a line would lie on another, on the figure or over the edge, or if the script changes, the same look is made anew. Lines the person has put somewhere themselves only get smaller. A chat that sends other words alone gets this too: look, voice, paper and colours stay, and `anew` asks for three fresh ones.
 
 ## What bites
 

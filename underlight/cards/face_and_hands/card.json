@@ -4,7 +4,7 @@
  "place": 5,
  "takes": {
   "idea": "words",
-  "picture": "picture",
+  "picture": "beneath",
   "places": "places"
  },
  "gives": "picture",

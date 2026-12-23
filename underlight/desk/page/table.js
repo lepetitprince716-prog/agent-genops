@@ -15,7 +15,7 @@ import { setUp, staged, stageOf } from './stage/mount.js'
 import { solidOf, solidOn } from './turntable/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
 import { isStill, still } from './cast/cast.js'
-import { partsOver } from './finish/parts.js'
+import { partsOver, withoutWords } from './finish/parts.js'
 import { grown, isLarger, largerOver, magnified } from './finish/larger.js'
 import { beyondOver, grownOver, grownRatio, grownTold, growing, isGrown } from './beyond/beyond.js'
 import { gradeOver } from './grade/grade.js'
@@ -54,7 +54,8 @@ view(() => {
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
   const wall = !tool && !coming && isWall(version), picking = wall && modeOf(version)
-  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const bare = tool === 'partsOn' ? withoutWords(version) : version
+  const ratio = wall ? WIDE : bare !== version ? bare.width / bare.height : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)

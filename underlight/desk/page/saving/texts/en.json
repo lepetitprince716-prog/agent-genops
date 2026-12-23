@@ -14,6 +14,7 @@
  "saving.soft_screen": "The picture has fewer pixels than this, so it looks a little soft.",
  "saving.sharp": "Sharp at this size.",
  "saving.set_anew": "The words are set again for this shape.",
+ "saving.left": "{share} % of the picture is on it, the rest is cut away.",
  "saving.printed": "The colours are shown as the press prints them.",
  "saving.kept": "Saved: {name}",
  "saving.stop": ".",

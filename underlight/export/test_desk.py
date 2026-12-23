@@ -162,6 +162,56 @@ class Leaving(Table):
         self.assertLess(pixels[70:210, 70:425].max(), 60)
         self.assertGreater(((pixels[..., 0] > 130) & (pixels[..., 1] < 60)).sum(), 20000)
 
+    def on_paper(self, width=900, height=600):
+        tall = round(1000 * height / width, 2)
+        composition = {**poster(tall=tall, canvas=[1000, tall + 560], paper="#4350a6", blocks=((60, tall + 60, 940, tall + 300), (60, tall + 400, 500, tall + 480))), "look": "sheet"}
+        for block in composition["blocks"]:
+            block["ink"] = "#fdeff0"
+        return composition, self.lettered(composition, drawing(width, height, at=(width - 60, 300)))[0]
+
+    def test_a_poster_on_paper_keeps_its_colour_and_its_whole_picture_in_another_shape(self):
+        composition, sheet = self.on_paper()
+        def best(tries, words, fonts, *, paper, **_):
+            asked.append((tries, paper))
+            wide, high = tries[0]["sheet"]
+            return 0, {**composition, "canvas": [wide, high], "paper": paper or "#c02c50", "blocks": [{**block, "ink": "#101010"} for block in composition["blocks"]]}
+        for place in ("a3", "story", "banner"):
+            asked = []
+            desk._anew.cache_clear()
+            with self.subTest(place), mock.patch("underlight.poster.setting.propose_for", side_effect=best), mock.patch.object(desk, "_reach", return_value=(60, 700, 940, 1100)), mock.patch.object(desk, "_flat", wraps=desk._flat) as laid, mock.patch("underlight.poster.compositions.read", side_effect=lambda given: given):
+                _, told = self.saved(sheet, place)
+                self.assertEqual((len(asked[0][0]), asked[0][1]), (1, "#4350a6"))
+                self.assertNotIn("cut", told)
+                self.assertNotIn("paper", told)
+                if laid.called:
+                    layout = laid.call_args.args[2]
+                    self.assertEqual({block["ink"] for block in layout.composition["blocks"]}, {"#fdeff0"})
+
+    def test_a_chat_hears_and_sees_what_a_new_shape_did(self):
+        composition, sheet = self.on_paper()
+        temp = self.call.places.output.parent / "temp"
+        anew = {**poster(tall=1000, blocks=((60, 60, 400, 200),)), "paper": "#c02c50", "canvas": [1000, 1414], "tall": 1111}
+        with mock.patch.dict("sys.modules", {"folder_paths": mock.Mock(get_temp_directory=lambda: str(temp))}), mock.patch.object(desk, "_set_anew", return_value=((0.2, 0, 0.8, 1), anew)), mock.patch.object(desk, "_reach", return_value=(60, 700, 940, 1100)):
+            _, told = self.saved(sheet, "a3")
+        self.assertEqual(told["paper"], "#c02c50 under the words instead of #4350a6")
+        self.assertEqual(told["cut"], "60% of the picture is on it")
+        self.assertTrue((temp / told["pictures"][0]["path"].partition("filename=")[2].partition("&")[0]).is_file())
+        self.assertNotIn("pictures", self.saved(self.drawn(drawing(2480, 3508)), "a4")[1])
+
+    def test_a_try_that_failed_is_not_what_is_saved(self):
+        sheet = self.drawn(drawing())
+        good = sheets.read(self.call, sheet).version()
+        sheets.add(self.call, sheet, **{name: getattr(good, name) for name in ("card", "choice", "idea", "prompt", "settings")}, source=good.id)
+        sheets.change(self.call, sheet, sheets.read(self.call, sheet).now, state="failed")
+        self.assertEqual(Path(self.saved(sheet, "web")[0]).suffix, ".jpg")
+
+    def test_small_faces_come_before_a_larger_picture(self):
+        sheet = self.drawn(drawing())
+        with mock.patch.object(desk, "_small_faces", return_value=5):
+            following = self.do("save_as", sheet=sheet, place="a4")["next"]
+            self.assertEqual((following["do"], following["with"]["card"]), ("make", "face_and_hands"))
+            self.assertIn("5", following["say"])
+
     def test_a_poster_that_cannot_be_set_anew_gets_more_paper(self):
         sheet, _ = self.lettered(poster(blocks=((60, 40, 940, 200), (60, 1300, 500, 1400))))
         with mock.patch.object(desk, "_set_anew", return_value=None):
@@ -328,8 +378,16 @@ class Cutting(unittest.TestCase):
         for aspect, share in ((3.0, 1.86), (0.5, 0.5 / 0.62)):
             asked = []
             cut(whole(900, 600, words), aspect, np.ones((20, 30)), ink=[(60, 40, 940, 640)], set_anew=lambda windows, papered: asked.append(papered))
-            left, top, right, bottom = asked[0]
+            whole_one, (left, top, right, bottom) = asked[0]
+            self.assertEqual(whole_one, (0, 0, 1, 1))
             self.assertAlmostEqual((right - left) * 1.5 / (bottom - top), share, delta=0.01)
+
+    def test_a_part_that_leaves_something_out_says_how_much(self):
+        words = {**poster(tall=667, blocks=((60, 40, 940, 200), (60, 500, 500, 640))), "canvas": [1000, 667]}
+        weight, asked = np.full((20, 30), 1e-5), []
+        weight[8:14, [2, 27]] = 1
+        cut(whole(900, 600, words), 0.707, weight, ink=[(60, 40, 940, 640)], set_anew=lambda windows, papered: asked.append(papered))
+        self.assertEqual([round(lost, 1) for lost in asked[0].values()], [0, 0.5])
 
     def test_a_banner_never_shows_the_paper_of_a_poster_without_its_picture(self):
         composition = poster(tall=600, paper="#ff0000", canvas=[1000, 900], blocks=((60, 660, 940, 860),))

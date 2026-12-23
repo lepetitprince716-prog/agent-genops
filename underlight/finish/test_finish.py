@@ -22,7 +22,7 @@ from underlight.hub import jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import PACK, Places
 from underlight.hub.troubles import Trouble
-from underlight.models import catalogue, missing, suits
+from underlight.models import catalogue, missing, suits, told_size
 from underlight.poster import before_letters, compositions
 
 try:
@@ -313,6 +313,50 @@ class Desk(unittest.TestCase):
         self.assertEqual([one["look"] for one in again.settings["poster"]["shown"]], ["wall", "tower", "open"])
         self.assertEqual(worn.settings["poster"], again.settings["poster"])
 
+    def test_faces_of_a_poster_are_made_clear_under_its_letters_and_the_same_are_set_on_it_anew(self):
+        worn = self.lettered()
+        for door, given in ((self.chat, {}), (self.page, {"settings": {"picture": worn.id, "places": [FACE]}})):
+            with self.subTest(door.door):
+                sheets.update(self.page, self.sheet, lambda paper: sheets.on_top(paper, worn.id))
+                clear = self.make(desk.CARD, door, **given)
+                self.assertEqual((clear.source, clear.settings["picture"]), ("v1", worn.id))
+                self.assertIn("brought", self.sent("LoadImage")["image"], "the letters are no part of what is mended")
+                follows, made = self.drawn(clear, (600, 400))
+                self.assertTrue(follows)
+                self.assertEqual((made.card, made.source, made.settings["poster"]), ("lettering", clear.id, worn.settings["poster"]))
+        again = self.make(desk.CARD, settings={"detail": 0.4})
+        self.assertEqual(again.source, "v1", "another try begins with the picture as it was")
+
+    def test_a_try_that_failed_on_a_poster_leaves_the_poster_on_top(self):
+        worn = self.lettered()
+        clear = self.make(desk.CARD)
+        sheets.change(self.page, self.sheet, clear.id, state="failed")
+        self.assertEqual(self.make(desk.ENLARGE).settings["picture"], worn.id)
+
+    def test_a_large_face_is_told_apart_because_it_is_often_clear_already(self):
+        sheets.change(self.page, self.sheet, "v1", width=1200)
+        self.seen = [FACE, {"part": "face", "box": [0.6, 0.2, 0.7, 0.4]}, {"part": "hand", "box": [0.1, 0.5, 0.5, 0.9]}]
+        with mock.patch.object(desk, "_opened", return_value=Image.new("RGB", (1200, 800))):
+            page, chat = (desk.find_parts(who).result for who in (self.page, self.chat))
+        for told in (page, chat):
+            self.assertEqual([one.get("large", False) for one in told["places"]], [True, False, False])
+        self.assertIn("1", chat["large"])
+
+    def test_faces_are_looked_for_in_the_picture_under_the_letters(self):
+        worn = self.lettered()
+        sheets.change(self.page, self.sheet, worn.id, picture=f"{worn.id}.png")
+        Image.new("RGB", (600, 700)).save(self.root / "output" / f"{worn.id}.png")
+        with mock.patch.object(desk, "_seen", side_effect=lambda call, picture: self.assertEqual(picture.size, (600, 400)) or places.read(self.seen)):
+            told = desk.find_parts(self.chat)
+        self.assertEqual((told.result["version"], told.next.given["settings"]["picture"]), (worn.id, worn.id))
+
+    def test_others_can_ask_how_many_faces_are_too_small_to_grow(self):
+        self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]
+        worn = self.lettered()
+        self.assertEqual(desk.small_faces(self.chat, self.sheet, worn.id), 1)
+        _, made = self.drawn(self.make(desk.CARD), (600, 400))
+        self.assertEqual(desk.small_faces(self.chat, self.sheet, made.id), 0)
+
     def test_a_picture_without_letters_stays_alone_when_it_has_grown(self):
         self.lettered()
         large = self.make(desk.ENLARGE, settings={"picture": "v1"})
@@ -422,6 +466,22 @@ class Broken(unittest.TestCase):
             self.assertIn(parts.MANNER, [file["name"] for file in missing(self.at(door), told["repairs"][0]["with"]["model"])], "the way out has something to fetch")
             self.assertTrue([*self.lying.glob(f"{parts.MANNER}.damaged*")], "it is kept")
             self.fill()
+
+    def test_it_is_still_damaged_when_somebody_asks_again_and_the_way_out_is_the_one_for_faces(self):
+        first, again, page = self.refused("chat"), self.refused("chat"), self.refused("page")
+        for told in (first, again, page):
+            self.assertEqual((told["code"], told["facts"]["name"], told["repairs"][0]["with"]["model"]), ("network_damaged", parts.MANNER, "clear-faces"))
+        self.assertEqual(len([*self.lying.glob("*.damaged*")]), 1)
+        with mock.patch.object(desk, "_colours", return_value=np.zeros((4, 4, 3), np.float32)), mock.patch.object(parts, "find", side_effect=Damaged(self.lying / parts.NAMES[0])):
+            self.fill()
+            small = self.refused("page")
+            name = small["facts"]["name"]
+            with mock.patch("underlight.finish.broken.to_fetch", return_value={"clear-faces": 0}):  # a whole one lies elsewhere on this computer
+                near = self.refused("page")
+        size = next(file["bytes"] for file in catalogue()["files"].values() if file["name"] == name)
+        for told in (small, near):
+            self.assertEqual(told["facts"]["size"], told_size(size))
+        self.assertEqual((told_size(232589), told_size(0)), ("0.2 MB", "0 MB"))
 
     def test_every_network_says_it(self):
         for name in parts.NAMES:

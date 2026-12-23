@@ -54,11 +54,20 @@ def propose(
         return _spoken(page.evaluate(READY))["compositions"]
 
 
+def reword(
+    picture: np.ndarray, composition: Composition, words: str, fonts: Path, *, keep_clear: Sequence[Box] = (), language: str = "", timeout: float = 60, work_dir: Path | None = None,
+) -> dict[str, Any] | None:
+    """The same poster with other words: its look, its typeface and its paper stay, and so does the place of every line as long as that is good. None when they do not fit."""
+    asked = {"was": dict(composition), "scene": read_scene(picture, keep_clear), "words": words, "voices": voices(), "language": language}
+    with _asked(asked, (1000, 1000), fonts, {}, timeout, work_dir) as page:
+        return next(iter(_spoken(page.evaluate(READY))["compositions"]), None)
+
+
 def propose_for(
-    tries: Sequence[Mapping[str, Any]], words: Mapping[str, str], fonts: Path, *, voice: str = "", language: str = "", timeout: float = 60, work_dir: Path | None = None,
+    tries: Sequence[Mapping[str, Any]], words: Mapping[str, str], fonts: Path, *, voice: str = "", paper: str = "", language: str = "", timeout: float = 60, work_dir: Path | None = None,
 ) -> tuple[int, dict[str, Any]] | None:
-    """The best poster among several parts of a picture, each `{scene, like, sheet}` as `ranked` in `compose.js` takes them with a `cost` of its own, and the number of its part."""
-    asked = {"tries": list(tries), "words": words, "voices": voices(), "voice": voice, "language": language}
+    """The best poster among several parts of a picture, each `{scene, like, sheet}` as `ranked` in `compose.js` takes them with a `cost` of its own, and the number of its part. `paper` is the colour of the paper beside or below it, when that is settled."""
+    asked = {"tries": list(tries), "words": words, "voices": voices(), "voice": voice, "paper": paper, "language": language}
     with _asked(asked, (1000, 1000), fonts, {}, timeout, work_dir) as page:
         found = _spoken(page.evaluate(READY))["best"]
     return (found["part"], found["composition"]) if found else None

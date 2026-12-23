@@ -96,10 +96,11 @@ def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: d
 
 
 def on_top(paper: sheets.Sheet) -> sheets.Version:
-    """The version on top, or the one that a failed try started from."""
+    """The version on top, or the one that a failed try started from. That is the poster itself when the picture under its words was to be changed."""
     version = paper.version()
     while version.state in ("failed", "stopped") and version.source:
-        version = paper.version(version.source)
+        begun = version.settings.get("picture")
+        version = next((other for other in paper.versions if other.id == begun), None) or paper.version(version.source)
     return version
 
 

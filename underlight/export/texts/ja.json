@@ -13,6 +13,7 @@
  "export.layer.picture": "絵",
  "export.layer.before": "変更前（{version}）",
  "export.next.bigger": "先に大きくする",
+ "export.next.faces_first": "小さすぎて拡大してもぼやける顔が {count} つあります。先に顔をはっきりさせてから、大きくします。",
  "export.fetching": "印刷機の色の表",
  "trouble.colours_unreachable": "印刷機の色の表を {host} から取得できませんでした。これがないと、紙の上で色がどう出るかわかりません。",
  "trouble.colours_unreachable.save_as": "もう一度試す",

@@ -1,4 +1,4 @@
-import { broken, isTall, pieces, scriptOf } from './words.js'
+import { ROLES, broken, isTall, pieces, scriptOf } from './words.js'
 import { HERE, capOf, isPlain, measure, plainOf, stackOf } from './type.js'
 import { Ground } from './ground.js'
 
@@ -17,14 +17,14 @@ const cross = lists => Object.entries(lists).reduce((all, [key, values]) => all.
 
 export const compose = given => ranked(given).map(({ cost, ...composition }) => composition)
 
-/** With `sheet`, a width and a height, the words stand on paper that fills it below the picture or to its right. `bare` keeps it to the picture. `like` is a look that is rather kept. */
-export function ranked({ scene, words, voices, language = '', look = '', voice = '', count = 3, sheet = null, bare = false, like = '' }) {
+/** With `sheet`, a width and a height, the words stand on paper that fills it below the picture or to its right. `bare` keeps it to the picture. `like` is a look that is rather kept, `paper` the colour of a paper that somebody has chosen. */
+export function ranked({ scene, words, voices, language = '', look = '', voice = '', count = 3, sheet = null, bare = false, like = '', paper = '' }) {
   if (!words.title) return []
   const script = scriptOf(Object.values(words).join(''), language)
   const speaks = name => stackOf(name, script).some(face => face.voice === name && (script === 'latin' || face.scripts.includes(script)))
   const all = (voice ? [voice] : Object.keys(voices)).filter(name => voices[name].mood || voice).filter(name => voice || speaks(name))
   const wanted = all.length > 1 ? all.filter(name => name !== HERE) : all
-  const page = { scene, words, script, voices, sheet, u: Math.sqrt(W * scene.tall) / 100 }
+  const page = { scene, words, script, voices, sheet, paper, u: Math.sqrt(W * scene.tall) / 100 }
   const found = []
   for (const name of sheet ? ['sheet'] : look ? [look] : looks.filter(name => !bare || name !== 'sheet')) {
     if (name === 'behind' && !scene.grid.cutout) continue
@@ -294,14 +294,14 @@ const BUILDERS = {
   sheet(page) {
     const { scene, u } = page, m = 5 * u, found = [], beside = page.sheet?.[0] > W, given = page.sheet && (beside ? page.sheet[1] : page.sheet[1] - scene.tall)
     const left = beside ? W + m : m, right = (beside ? page.sheet[0] : W) - m, from = beside ? 0 : scene.tall
-    const papers = [...scene.inks.own.filter(one => one.strength > 0.09).slice(0, 2).map(one => one.ink), scene.inks.dark, scene.inks.paper]
+    const papers = page.paper ? [page.paper] : [...scene.inks.own.filter(one => one.strength > 0.09).slice(0, 2).map(one => one.ink), scene.inks.dark, scene.inks.paper]
     for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48] : [1]) {
       const set = titled(page, count), wide = (right - left) * s
       const title = page.weight > 0.6 ? justified(page, set, wide, 40 * u, 1.4 * u) : stacked(page, set, Math.min(wide / Math.max(...set.lines.map(line => line.long)), 26 * u), 'left', page.script === 'latin' ? set.cap + 0.24 : 1.12)
       const least = Math.min(...title.block.rows.map(row => row.size)), most = Math.max(...title.block.rows.map(row => row.size))
       const [across, under] = columns(page, { left, right, wide: right - left }), facts = beside && under || across
       const needed = title.high + (facts.high ? facts.high + 4 * u : 0) + 2 * m, tall = given || needed
-      if (needed > tall || tall > scene.tall * 1.05 || least < 6 * u) continue
+      if (needed > tall || !given && tall > scene.tall * 1.05 || least < 6 * u) continue
       papers.forEach((paper, place) => {
         const ground = new Ground(scene, { paper, canvas: beside ? page.sheet : [W, from + tall] })
         found.push({ ground, cost: 1.9 + place * 0.12 + set.lonely + shrunk(least, 12 * u) + (most > 2.6 * least ? 0.6 : 0) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall, blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
@@ -407,15 +407,28 @@ export function reworded(page, was, { number, words, voice = was.voice, byHand }
   if (!other && !was.blocks[number].apart && judged(page, same) <= most) return same
   if (!byHand && all.title) {
     const speaks = stackOf(voice, script).some(face => face.voice === voice && face.scripts.includes(script))
-    const [again] = ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look: was.look, voice: speaks ? voice : '', count: 1 })
+    const [again] = ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look: was.look, paper: was.paper, voice: speaks ? voice : '', count: 1 })
     if (again) return withInks(again, was)
   }
   return [1, 0.85, 0.72, 0.6, 0.5, 0.4, 0.3].map(like).reduce((best, one) => judged(page, one) < judged(page, best) - 0.5 ? one : best)
 }
 
+/** The same poster with other words for several of its lines. A line it did not have needs a place, so the same look is made anew for it. */
+export function saying(page, was, words) {
+  const has = role => was.blocks.some(block => block.role === role), said = role => words[role] ?? ''
+  if (ROLES.some(role => said(role) && !has(role))) {
+    const [again] = ranked({ ...page, words: Object.fromEntries(ROLES.map(role => [role, said(role)])), look: was.look, paper: was.paper, voice: was.voice, count: 1 })
+    return again ? withInks(again, was) : null
+  }
+  return ROLES.reduce((poster, role) => {
+    const number = poster.blocks.findIndex(block => block.role === role)
+    return number < 0 || poster.blocks[number].words === said(role) ? poster : reworded(page, poster, { number, words: said(role) })
+  }, was)
+}
+
 const withInks = ({ cost, ...again }, was) => ({ ...again, blocks: again.blocks.map(block => {
   const before = was.blocks.find(one => one.role === block.role)
-  return before?.inkByHand ? { ...block, ink: before.ink, inkByHand: true } : block
+  return before?.inkByHand ? { ...block, ink: before.ink, inkByHand: true } : before && was.paper && was.paper === again.paper ? { ...block, ink: before.ink } : block
 }) })
 
 /** New words in the same place: as large as before where they fit, broken anew, held at the edge they were aligned to. */

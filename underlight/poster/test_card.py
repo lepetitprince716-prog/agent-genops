@@ -75,6 +75,30 @@ class Card(unittest.TestCase):
         self.assertEqual((letters["words"], json.loads(letters["poster"])["shown"][0]["voice"]), (WORDS, "tin"))
         self.assertEqual(next(node["inputs"]["image"] for node in graph.values() if node["class_type"] == "LoadImage"), f"underlight/brought-{self.sheet}.png [output]")
 
+    def test_other_words_on_the_poster_that_was_kept_change_nothing_else(self):
+        later = WORDS.replace("Friday", "Saturday")
+        said = {**poster("tower", "tin"), "paper": "#4350a6"}
+        reword = self.patch(setting, "reword", return_value=said)
+        three = self.finish(self.make(words=WORDS))
+        self.proposed.reset_mock()
+        with self.subTest("one of three, with other words at once"):
+            made = self.make(pick=2, words=later)
+            self.assertEqual((made.settings["poster"]["words"], len(made.settings["poster"]["shown"])), (later, 1))
+            self.assertEqual(reword.call_args.args[1]["look"], "tower")
+        self.finish(self.make(pick=2, version=three.id))
+        for day, more in (("Saturday", {}), ("Sunday", {"look": "tower"}), ("Monday", {"look": "tower", "voice": "tin"})):
+            with self.subTest(more):
+                made = self.make(words=WORDS.replace("Friday", day), **more)
+                self.assertEqual((made.settings["poster"]["shown"], made.source), (compositions.read([said]), "v1"))
+        self.assertEqual(self.proposed.call_count, 0)
+        for more in ({"anew": True}, {"look": "open"}):
+            with self.subTest(more):
+                self.assertEqual(len(self.make(words=later, **more).settings["poster"]["shown"]), 3)
+
+    def test_the_voice_a_poster_tells_can_be_named(self):
+        self.make(words=WORDS, voice="here")
+        self.assertEqual(self.proposed.call_args.kwargs["voice"], "here")
+
     def test_what_cannot_be_done_is_told_with_a_way_out(self):
         self.assertEqual(self.refused().repairs[0].do, "list_cards")
         self.finish(self.make(words=WORDS))

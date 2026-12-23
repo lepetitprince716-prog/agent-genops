@@ -566,6 +566,18 @@ class Page(unittest.TestCase):
                     self.fail(f"{path.name} imports {place}, which is not there")
         self.assertGreater(asked, 60)
 
+    def test_words_on_a_slip_can_be_read_while_the_sheet_is_dark(self):
+        """A question takes the lamp away from the sheet. So words follow the colour of the sheet, and only what has a light ground of its own keeps dark ink."""
+        for name in ("saving", "lettering"):
+            rules = re.findall(r"([^{}]+)\{([^{}]*)\}", (self.PAGE / name / f"{name}.css").read_text(encoding="utf-8"))
+            self.assertRegex(dict((where.strip(), what) for where, what in rules)[":host"], r"(?<!-)color: var\(--here", name)
+            for where, what in rules:
+                ground, ink = re.search(r"background: (none|#[C-F]\w[C-F]\w[C-F]\w)", what), re.search(r"(?<!-)\bcolor: ([^;}]+)", what)
+                if ground and ground[1] == "none" and re.search(r"\.type button|\.name|input", where):
+                    self.assertEqual(ink and ink[1].strip(), "inherit", f"{name}: {where.strip()}")
+                elif ground and re.search(r"button|label|input|\.turn", where) and ground[1] != "none" and not where.strip().startswith("button:"):
+                    self.assertIn("ink", ink[1] if ink else "", f"{name}: {where.strip()}")
+
     def test_what_one_script_calls_of_another_is_imported(self):
         """A name that is called and stands nowhere else in a script was neither imported nor made there."""
         scripts = {path: re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S) for path in self.PAGE.rglob("*.js")}

@@ -105,7 +105,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     return [
       prints ? say(`saving.gets.${now.way}`, { size: prints.measured(now)[0], inches: prints.measured(now)[1] }) : `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
       soft && (unit === 'mm' ? say('saving.soft_paper', { far: number(now.clear_m) }) : say('saving.soft_screen')),
-      soft && unit === 'mm' && lettered && say('saving.sharp_words'), !soft && say('saving.sharp'), anew && say('saving.set_anew'), printed && say('saving.printed')
+      soft && unit === 'mm' && lettered && say('saving.sharp_words'), !soft && say('saving.sharp'), anew && say('saving.set_anew'), anew && now.left < 0.98 && say('saving.left', { share: number(now.left * 100) }), printed && say('saving.printed')
     ].filter(Boolean)
   }
 
@@ -154,7 +154,13 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     turn(now.place, now.at.map((share, side) => between(share + step[side] * 0.05)))
   })
   $('#away').onclick = away
-  $('#enlarge').onclick = () => enlarge(now.enlarge)
+  $('#enlarge').onclick = async () => {
+    $('#enlarge').disabled = true
+    host.classList.add('busy')
+    await enlarge(now.enlarge)
+    host.classList.remove('busy')
+    $('#enlarge').disabled = false
+  }
   $('form').onsubmit = async event => {
     event.preventDefault()
     if (!now) return

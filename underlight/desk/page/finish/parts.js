@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, drawnFromWords, pictureAt } from '../state.js'
+import { desk, drawnFromWords, nameOf, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
@@ -20,17 +20,23 @@ function moved([left, top, right, bottom], x, y) {
   return [left + across, top + down, right + across, bottom + down]
 }
 
+/** Words of ours are set again afterwards, so the places are chosen on the picture under them. */
+export function withoutWords(version) {
+  const source = version.card === desk.lettering && desk.sheet.versions.find(other => other.id === version.source)
+  return source ? withoutWords(source) : version
+}
+
 /**
  * Faces and hands that were found, numbered on the picture. A touch takes one or leaves it, a pull moves it or, at its knob, makes it larger. Where nothing is, both mark another.
  * A ring keeps its number.
  * `beside` is what lies on the sheet with the words: how many of which, by which model, how much is redrawn.
  */
 export function partsOver(version, name, width, card, away) {
-  const work = begun('partsOn', name + version.picture)
+  const work = begun('partsOn', name + version.picture), bare = withoutWords(version)
   let places = [], found = null, adds = 'face', way = null, much = null, last = null
   const rings = h('div', { class: 'rings' })
   const tools = Object.fromEntries(KINDS.map(kind => [kind, h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', onclick: () => { adds = kind; draw() } }, h('span', {}, say(`parts.mark.${kind}`)))]))
-  const view = h('div', { class: 'view marking' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea, draggable: 'false' }), rings)
+  const view = h('div', { class: 'view marking' }, h('img', { src: pictureAt(bare === version ? name : nameOf(desk.sheet.id, bare.id), bare.picture, width), alt: version.idea, draggable: 'false' }), rings)
   const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('div', { class: 'acts several' }, ...Object.values(tools)), h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))), view)
   const beside = h('div', { class: 'choosing' }), circle = desk.cards.find(({ id }) => id === desk.circle)
 
@@ -49,7 +55,7 @@ export function partsOver(version, name, width, card, away) {
     const its = taken(), dial = strengthOf(card, its)
     beside.replaceChildren(
       h('div', { class: 'several', role: 'group', 'aria-label': card.name }, ...KINDS.map(all)),
-      ...[!places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'first-this' }, h('span', {}, say('parts.hands')), circle && h('button', { type: 'button', class: 'act', onclick: () => take(circle.id) }, circle.name)),
+      ...[its?.id === 'clear' && chosen().some(({ large }) => large) && h('p', { class: 'line quiet' }, say('parts.large')), !places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'first-this' }, h('span', {}, say('parts.hands')), circle && h('button', { type: 'button', class: 'act', onclick: () => take(circle.id) }, circle.name)),
         ways(found.ways, its, id => { way = id; much = null; draw() }),
         dial && ruler(dial, much, value => { much = value; keep() }, draw)].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length, its)))
@@ -128,7 +134,7 @@ export function partsOver(version, name, width, card, away) {
   } }, true)
 
   draw()
-  ask('find_parts', { sheet: desk.sheet.id, version: version.id }).then(async answer => {
+  ask('find_parts', { sheet: desk.sheet.id, version: bare.id }).then(async answer => {
     if (!answer.ok) { await act('find_parts', { sheet: desk.sheet.id, version: version.id }); return away() }
     found = answer.result
     places = work.had ? [...work.had.places, ...places] : [...found.places.map(place => ({ ...place, on: place.part === 'face' })), ...places]

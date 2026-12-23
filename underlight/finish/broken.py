@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from ..cards import shelf
 from ..hub import Call, Repair, Trouble, jobs
 from ..models import catalogue, index, missing, only_the_newest, to_fetch, told_download
 
@@ -22,11 +23,21 @@ def trouble(call: Call, path: Path) -> Trouble:
         only_the_newest(call, aside, path.name)
     except OSError:  # somebody holds it open, or put it aside a moment ago
         pass
-    file = next(id for id, file in catalogue()["files"].items() if file["name"] == path.name)
-    holding = [id for id, bundle in catalogue()["bundles"].items() if file in bundle["files"]]
-    left = to_fetch(call, holding, index(call, {catalogue()["files"][one]["folder"] for id in holding for one in catalogue()["bundles"][id]["files"]}))
-    model = min(holding, key=lambda id: sum(one["bytes"] for one in missing(call, id)))
-    return Trouble("network_damaged", Repair("get_ready", {"model": model}), name=path.name, size=told_download(call, left[model]))
+    return told(call, path.name)
+
+
+def put_aside(call: Call, name: str) -> bool:
+    """Whether this file was found damaged before and has not come again since."""
+    return any(True for folder in call.places.models.get("detection", ()) for _ in Path(folder).glob(f"{name}.damaged*"))
+
+
+def told(call: Call, name: str) -> Trouble:
+    file = next(file for file in catalogue()["files"].values() if file["name"] == name)
+    holding = [id for id, bundle in catalogue()["bundles"].items() if any(catalogue()["files"][one] is file for one in bundle["files"])]
+    ours = [choice.model for choice in shelf.card("face_and_hands").choices if choice.model in holding] or holding
+    model = min(ours, key=lambda id: sum(one["bytes"] for one in missing(call, id)))
+    left = to_fetch(call, [model], index(call, {catalogue()["files"][one]["folder"] for one in catalogue()["bundles"][model]["files"]}))
+    return Trouble("network_damaged", Repair("get_ready", {"model": model}), name=name, size=told_download(call, max(left[model], file["bytes"])))
 
 
 @jobs.explains

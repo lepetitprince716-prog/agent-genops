@@ -42,6 +42,12 @@ class Layout:
     def size(self) -> tuple[float, float]:
         return self.frame[2] - self.frame[0], self.frame[3] - self.frame[1]
 
+    def left(self) -> float:
+        """How much of the picture can still be seen."""
+        seen = self.seen or self.picture
+        across, down = (max(0, min(seen[side + 2], self.frame[side + 2]) - max(seen[side], self.frame[side])) / (self.picture[side + 2] - self.picture[side]) for side in (0, 1))
+        return across * down
+
     def share(self) -> float:
         """How much of the picture's width one frame is wide."""
         return self.size[0] / (self.picture[2] - self.picture[0])
@@ -57,9 +63,9 @@ def whole(width: int, height: int, composition: Mapping[str, Any] | None = None)
 
 def cut(
     layout: Layout, aspect: float, weight: np.ndarray, *, ink: Sequence[Box] = (), at: tuple[float, float] | None = None,
-    set_anew: Callable[[Mapping[Box, float], Box], tuple[Box, Mapping[str, Any]] | None] = lambda windows, papered: None, spare_paper: str = "#ffffff", printed: Box = (0, 0, 1, 1),
+    set_anew: Callable[[Mapping[Box, float], Mapping[Box, float]], tuple[Box, Mapping[str, Any]] | None] = lambda windows, papered: None, spare_paper: str = "#ffffff", printed: Box = (0, 0, 1, 1),
 ) -> Layout:
-    """The frame of this shape. Words are never cut: they stay inside, or get more paper, or are set again by `set_anew(windows, papered)`, which says which of them it took. `papered` is a part that leaves room for paper below or beside it. For each window it is told how much it loses of what the picture is about.
+    """The frame of this shape. Words are never cut: they stay inside, or get more paper, or are set again by `set_anew(windows, papered)`, which says which of them it took. `papered` are parts that leave room for paper below or beside them, the whole picture first. For each of them it is told how much it loses of what the picture is about.
 
     `printed` is the part inside the bare edge of a print. Nobody wants that edge on two sides only, so a cut that takes it off somewhere takes it off everywhere.
     The windows and `printed` are shares of the picture. `weight` is a grid over the picture that says what it is about. `at` is where the person put the frame, from 0 to 1 along both sides.
@@ -101,8 +107,9 @@ def cut(
     windows = {window: lost for window, (_, lost) in parts.items()}
     w, h = inside[2] - inside[0], inside[3] - inside[1]
     w, h = (w, min(h, w / (aspect * BESIDE))) if aspect > LYING else (min(w, h * aspect / BESIDE), h)
-    papered = _placed(bare, w, h, weight, (inside[0], inside[2] - w), (inside[1], inside[3] - h), None)
-    if found := set_anew(windows, in_shares(papered)):
+    smaller = _placed(bare, w, h, weight, (inside[0], inside[2] - w), (inside[1], inside[3] - h), None)
+    papered = {in_shares(inside): 0.0, in_shares(smaller): max(0.0, 1 - _caught(bare, smaller, weight) / max(_caught(bare, inside, weight), 1e-6))}
+    if found := set_anew(windows, papered):
         window, composition = found
         full_wide = 1000 / (window[2] - window[0])
         full_high = full_wide * picture_h / picture_w

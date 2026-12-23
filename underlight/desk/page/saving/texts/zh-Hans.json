@@ -14,6 +14,7 @@
  "saving.soft_screen": "图的像素比这少，看上去会有点糊。",
  "saving.sharp": "这个大小很清楚。",
  "saving.set_anew": "字按这个形状重新排过。",
+ "saving.left": "图裁掉了一部分，留下 {share}%。",
  "saving.printed": "颜色已经是印出来的样子。",
  "saving.kept": "存好了：{name}",
  "saving.stop": "。",

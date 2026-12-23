@@ -13,7 +13,7 @@ from unittest import mock
 
 import numpy as np
 
-from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, missing_letters, propose, read_scene, render, render_pdf, speaking, voices
+from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
 
 CONCERT = "title: Night Concert\nline: Three trumpets and a piano\nwhen: Friday, 8 pm\nwhere: Kulturhaus"
 CHINESE = "title: 夜行列车\nline: 末班车之后，城市才开始说话\nwhen: 5月16日 19:30\nwhere: 上海西岸"
@@ -238,6 +238,20 @@ class LetteringTest(unittest.TestCase):
             self.assertEqual(({one["voice"] for one in found}, bool(found)), ({"here"}, True), voice)
         title, *_ = letters(found[0], nowhere, 1.0, work_dir=self.work)
         self.assertGreater(title.cover.max(), 250)
+
+    def test_other_words_leave_the_look_the_paper_and_the_colours(self) -> None:
+        picture, _ = poster_picture(480, 720)
+        for look in ("sheet", "wall"):
+            was = self.propose(picture, CONCERT, look=look, count=1)[0]
+            was["paper"] = was["paper"] and "#4350a6"
+            for words in (CONCERT.replace("Friday, 8 pm", "Saturday, 9 pm"), CONCERT.replace("Friday, 8 pm", "Saturday the 25th of September, in the evening, at half past nine"), CONCERT.rpartition("\n")[0], CONCERT + "\nby: Marlene"):
+                with self.subTest(look=look, words=words):
+                    made = reword(picture, was, words, self.fonts, work_dir=self.work)
+                    self.assertEqual((made["look"], made["voice"], made["paper"]), (was["look"], was["voice"], was["paper"]))
+                    self.assertEqual({block["role"]: block["words"] for block in made["blocks"]}, dict(line.split(": ", 1) for line in words.splitlines()))
+            made = reword(picture, was, CONCERT.replace("Friday", "Sunday"), self.fonts, work_dir=self.work)
+            kept = lambda one: [block for block in one["blocks"] if block["role"] != "when"]
+            self.assertEqual(kept(made), kept(was), "every other line stands where it stood")
 
     def test_a_place_somebody_named_stays_clear(self) -> None:
         picture = np.full((600, 400, 3), 0.9, np.float32)

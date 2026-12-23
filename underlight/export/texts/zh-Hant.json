@@ -13,6 +13,7 @@
  "export.layer.picture": "圖",
  "export.layer.before": "修改之前（{version}）",
  "export.next.bigger": "先放大",
+ "export.next.faces_first": "有 {count} 張臉太小，放大了也糊。先修清楚，再放大。",
  "export.fetching": "印刷機的色彩表",
  "trouble.colours_unreachable": "印刷機的色彩表沒能從 {host} 取得。少了它，就無法知道顏色印在紙上會是什麼樣子。",
  "trouble.colours_unreachable.save_as": "再試一次",

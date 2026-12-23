@@ -13,6 +13,7 @@
  "export.layer.picture": "Picture",
  "export.layer.before": "Before ({version})",
  "export.next.bigger": "Make it bigger first",
+ "export.next.faces_first": "Faces too small to grow well: {count}. Make them clear first, then make the picture bigger.",
  "export.fetching": "Colours of the printing press",
  "trouble.colours_unreachable": "The table with the colours of the printing press did not arrive from {host}. Without it nobody can tell how the colours come out on paper.",
  "trouble.colours_unreachable.save_as": "Try again",

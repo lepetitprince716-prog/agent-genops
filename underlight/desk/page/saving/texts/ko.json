@@ -14,6 +14,7 @@
  "saving.soft_screen": "그림의 픽셀이 이보다 적어서 조금 흐려 보여요.",
  "saving.sharp": "이 크기에서 또렷해요.",
  "saving.set_anew": "글자를 이 모양에 맞춰 다시 짰어요.",
+ "saving.left": "그림 일부가 잘려 {share}%만 들어가요.",
  "saving.printed": "색은 인쇄했을 때의 모습이에요.",
  "saving.kept": "저장했어요: {name}",
  "saving.stop": ".",

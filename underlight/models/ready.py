@@ -81,7 +81,7 @@ def plan(call: Call, wanted: list[str]) -> Plan:
 
 def told_size(size: float) -> str:
     """How large a download is, for the person and the AI. Without it an AI makes one up."""
-    return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
+    return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB" if size >= 1e6 or not size else f"{max(size / 1e6, 0.1):.1f} MB"
 
 
 def size_to_fetch(call: Call, model: str) -> str:

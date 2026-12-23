@@ -14,6 +14,7 @@
  "saving.soft_screen": "絵の画素がこれより少ないので、少しぼやけて見えます。",
  "saving.sharp": "この大きさでくっきり見えます。",
  "saving.set_anew": "文字はこの形に合わせて組み直しました。",
+ "saving.left": "絵は一部が切れて、{share}% が入ります。",
  "saving.printed": "色は印刷したときの見え方です。",
  "saving.kept": "保存しました：{name}",
  "saving.stop": "。",

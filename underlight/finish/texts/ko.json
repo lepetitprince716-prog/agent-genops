@@ -1,5 +1,6 @@
 {
  "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear mends no wrong hand; redraw seldom does, and it may take a finger away.",
+ "finish.large": "Large faces: {numbers}. They are often clear already. Clear can still change eyes, lashes and freckles a little, so leave them out unless they look soft.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
  "finish.next.make": "고른 곳을 또렷하게 해요. 같은 사람 그대로예요.",
  "finish.done_one": "한 곳을 고쳤어요. 나머지는 그대로예요.",

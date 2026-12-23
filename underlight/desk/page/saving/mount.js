@@ -1,7 +1,8 @@
 import { act, sendOrKeep } from '../actions.js'
-import { say, spoken } from '../server.js'
+import { ask, say, spoken } from '../server.js'
 import { desk, nameOf, show } from '../state.js'
 import { begun } from '../begun.js'
+import { take } from '../taking.js'
 import { saving } from './saving.js'
 
 function put(on) {
@@ -25,7 +26,8 @@ export function savingOver(version, picture) {
     keep: given => act('save_as', { ...which, ...given }),
     reveal: file => act('show_saved', { file }),
     async enlarge(card) {
-      const back = desk.entry
+      const back = desk.entry, ways = await ask('ways_to_enlarge', which)
+      if (ways.result?.small_faces) return take(card) // there it is told, with the way to mend them first
       await sendOrKeep('draw', { idea: version.idea, card, sheet: desk.sheet.id, settings: { picture: version.id } })
       if (back && !desk.trouble) desk.hand = back
     }

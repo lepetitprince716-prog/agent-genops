@@ -9,7 +9,7 @@
 | `nodes.py` | the nodes |
 | `skin.py`, `asked.py` | the last step of every card that draws a face anew: `keep.skin_back` with the faces and hands of the picture before, unless the wish names light, make-up, sunburn, a mask or somebody else |
 | `asked.json` | the words for that, one pattern for each language. A wish in another language is taken as unread, and only a shift of up to 8 counts as a mistake |
-| `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again |
+| `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again, also when somebody asks a second time |
 | `larger.py` | an enlarged picture in the numbers of its file: 8 or 16 bits, transparency, colour profile |
 | `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |
 | `desk.py` | what the cards take, and what a person and an AI see before anything is drawn |
@@ -52,9 +52,10 @@ A photo is searched by the network for photos alone, because the one for drawing
 ## What bites
 
 - In a drawing whose faces and hands are large and clear already, SeedVR2 smooths paper, strokes and freckles away: five of the nine that came out worse. `keep_finer` of `Put them all back` leaves the picture's own pixels wherever they hold more fine detail than the piece. It does nothing to a place under 70 pixels, where the fine detail is the edge of the pixels.
+- A large face is often clear already, and then the model still changes a little: a ring in the iris, darker lashes, fewer freckles. Of the faces from 170 pixels on 7 of 12 came out better, below 100 it was 18 of 20. So the page and a chat say it beside a large one (`LARGE_FACE`).
 - Three things it still does: broken teeth in a small open mouth, another expression on a drawn face under 40 pixels (a wink opened with each of five seeds), and a stray bit of finger where hands lie over each other (gone with each of four other seeds). A piece of half a megapixel gave better teeth and worse faces, strings and glasses, so it stays at one.
 - A picture is enlarged from the version before it was enlarged, never twice.
-- Words that were set on a picture do not grow with it. The picture under them is enlarged, the version keeps the poster as its `picture`, and when it is finished `set_letters_again` sets the same words on it. So there are two new versions: the large picture and the large poster. `jobs.follows` holds whoever waits between the two.
-- Faces and hands come before enlarging. A small wrong face becomes a large wrong face.
+- Words that were set on a picture do not grow with it, and no model may touch them. The picture under them is enlarged, or its faces and hands are made clear, the version keeps the poster as its `picture`, and when it is finished `set_letters_again` sets the same words on it. So there are two new versions: the picture that was changed and its poster. `jobs.follows` holds whoever waits between the two.
+- Faces and hands come before enlarging. A small wrong face becomes a large wrong face. `small_faces` tells other parts how many there are, so that saving for paper proposes them first.
 - ComfyUI's own Lanczos goes through eight bits; `Bring to size` does not.
 - A chat program and a terminal load the pack without ComfyUI. A part whose steps they should know has to stand in `underlight/__init__.py`, not only in `nodes.py`.
