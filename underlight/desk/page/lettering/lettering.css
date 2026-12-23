@@ -80,6 +80,7 @@ button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset
 
 @container (max-width: 520px) {
   .slip { grid-template-columns: 1fr }
+  .inks { flex: 1 0 100% }
   .type { display: grid; grid-template-columns: repeat(4, 1fr) }
   .type button { font-size: 23px; min-height: 44px; padding: 0 }
   #done { flex: 1 }

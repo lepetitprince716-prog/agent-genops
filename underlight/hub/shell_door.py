@@ -23,7 +23,7 @@ def main(words: list[str]) -> int:
     if wants_help and (op := next((op for op in operations.offered("shell") if op.name == words[0]), None)):
         print(f"{_usage(op)}\n    {op.about}")
         for name, field in op.schema["properties"].items():
-            print(f"    --{name}  {field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
+            print(f"    --{name}  {'(JSON) ' if field.get('type') in ('object', 'array') else ''}{field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
         return 0
     given, wrong = _given(words[1:])
     if wrong:
