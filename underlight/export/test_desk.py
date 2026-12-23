@@ -175,13 +175,13 @@ class Leaving(Table):
         told = self.seen(small, "a4")
         self.assertTrue(told["soft"])
         self.assertAlmostEqual(told["sharp_cm"][1] / told["sharp_cm"][0], 297 / 210, delta=0.02)
-        self.assertEqual(told["enlarge"], "")
+        with mock.patch.object(desk, "_can_enlarge", return_value=False):
+            self.assertEqual(self.seen(small, "a4")["enlarge"], "")
         self.assertFalse(self.seen(large, "a4")["soft"])
         self.assertEqual(self.seen(large, "b2")["sharp_paper"], "a3")
-        with mock.patch.object(desk, "_can_enlarge", return_value=True):
-            answer = self.do("save_as", sheet=small, place="a4")
-            self.assertEqual((answer["next"]["do"], answer["next"]["with"]["card"]), ("make", "enlarge"))
-            self.assertEqual(self.seen(small, "a4")["enlarge"], "enlarge")
+        answer = self.do("save_as", sheet=small, place="a4")
+        self.assertEqual((answer["next"]["do"], answer["next"]["with"]["card"]), ("make", "enlarge"))
+        self.assertEqual(told["enlarge"], "enlarge")
 
     def test_the_page_for_the_print_shop(self):
         sheet, _ = self.lettered(poster(tall=1500, blocks=((60, 700, 940, 900), (60, 960, 400, 980))))
