@@ -8,7 +8,7 @@ import winreg
 from ctypes import wintypes
 from pathlib import Path
 
-from .host import Adapter, Folders, Host, MemoryNumbers, Process
+from .host import Adapter, Folders, Host, MemoryNumbers, Process, moved_to
 
 _HIVES = {"HKLM": winreg.HKEY_LOCAL_MACHINE, "HKCU": winreg.HKEY_CURRENT_USER}
 
@@ -48,7 +48,8 @@ class WindowsHost(Host):
         buffer = ctypes.create_unicode_buffer(260)
         kernel32.GetSystemDirectoryW(buffer, 260)
         system32 = Path(buffer.value)
-        home = _known_folder("5E6C858F-0E22-4760-9AFE-EA3317B67173")
+        # AI programs look for their settings below USERPROFILE, which can differ from the folder that Windows has on record.
+        home = moved_to("USERPROFILE") or _known_folder("5E6C858F-0E22-4760-9AFE-EA3317B67173")
 
         def folder(guid: str, fallback: Path) -> Path:
             try:
@@ -75,6 +76,8 @@ class WindowsHost(Host):
                 folder("0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8", drive / "ProgramData" / "Microsoft" / "Windows" / "Start Menu" / "Programs"),
             ),
             system32=system32,
+            claude_config=moved_to("CLAUDE_CONFIG_DIR"),
+            codex_home=moved_to("CODEX_HOME"),
         )
 
     def reg_values(self, hive: str, key: str) -> dict[str, object] | None:

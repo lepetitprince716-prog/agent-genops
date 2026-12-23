@@ -35,6 +35,9 @@ def _expand(pattern: str, host: Host, install: Path | None = None) -> list[Path]
     folders = host.folders
     roots = {
         "{home}": [folders.home],
+        "{claude_file}": [folders.claude_config or folders.home],
+        "{claude}": [folders.claude_config or folders.home / ".claude"],
+        "{codex}": [folders.codex_home or folders.home / ".codex"],
         "{appdata}": [folders.appdata],
         "{localappdata}": [folders.localappdata],
         "{programfiles}": list(folders.program_files),

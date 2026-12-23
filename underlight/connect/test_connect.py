@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,8 @@ from underlight.connect import disconnect_every, jsonc, keeping, operations, pro
 from underlight.connect.programs import AiProgram
 from underlight.hub import Trouble, places
 from underlight.hub.call import Call
-from underlight.machine.host import Folders, Host
+from underlight.machine.clients import ai_clients
+from underlight.machine.host import Folders, Host, this_host
 
 SAMPLES = Path(__file__).with_name("samples")
 SERVER = {"command": r"E:\My Pictures\画桌 1号\python_embeded\python.exe", "args": ["-s", r"E:\My Pictures\画桌 1号\cli.py", "mcp"]}
@@ -48,6 +50,22 @@ class Bench(unittest.TestCase):
         program.file.parent.mkdir(parents=True, exist_ok=True)
         program.file.write_bytes(raw)
         return program, raw
+
+
+class SettingsElsewhere(unittest.TestCase):
+    """Claude Code and Codex go where these variables point. An entry anywhere else is never read, and changes settings that are not meant."""
+
+    def test_settings_are_looked_for_where_the_person_moved_them(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home, claude, codex = (Path(folder, name) for name in ("home", "claude", "codex"))
+            moved = {"USERPROFILE": str(home), "HOME": str(home), "CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex)}
+            with mock.patch.dict(os.environ, moved):
+                host = this_host()
+            found = {client.id: client for client in ai_clients(host, [])}
+            self.assertEqual(Path(found["claude_code"].mcp_config.path), claude / ".claude.json")
+            self.assertEqual(Path(found["claude_code"].skills_folder.path), claude / "skills")
+            self.assertEqual(Path(found["codex"].mcp_config.path), codex / "config.toml")
+            self.assertEqual(Path(found["cursor"].mcp_config.path), home / ".cursor/mcp.json")
 
 
 class EveryProgram(Bench):

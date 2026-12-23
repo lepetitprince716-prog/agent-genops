@@ -20,6 +20,13 @@ class Folders:
     downloads: Path
     start_menus: tuple[Path, ...]
     system32: Path
+    claude_config: Path | None = None  # where the person moved these programs' settings to, if they did
+    codex_home: Path | None = None
+
+
+def moved_to(variable: str) -> Path | None:
+    value = os.environ.get(variable, "").strip()
+    return Path(value) if value and Path(value).is_absolute() else None
 
 
 @dataclass(frozen=True)
@@ -133,6 +140,8 @@ class PosixHost(Host):
             downloads=home / "Downloads",
             start_menus=(),
             system32=Path("/usr/bin"),
+            claude_config=moved_to("CLAUDE_CONFIG_DIR"),
+            codex_home=moved_to("CODEX_HOME"),
         )
 
     def nvidia_smi(self) -> str | None:
