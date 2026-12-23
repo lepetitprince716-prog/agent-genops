@@ -4,8 +4,11 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from underlight.cards import shelf
+from underlight.machine import Computer
+from underlight.models import choosing
 
 PAGE = Path(__file__).parents[1] / "desk" / "page"
 STAGE = """
@@ -23,7 +26,8 @@ const seen = place => place.inside.map(({ dial, held }) => [dial.id, dial.step, 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
 class Rulers(unittest.TestCase):
     def played(self, scene):
-        card = shelf.card("picture_to_lines")
+        with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+            card = shelf.card("picture_to_lines")
         numbers = [{"id": control.id, "kind": "number", "default": control.default, "step": 0.05} for control in card.controls if control.kind == "number"]
         with tempfile.TemporaryDirectory() as folder:
             for script in PAGE.glob("*.js"):
