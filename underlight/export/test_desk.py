@@ -284,10 +284,25 @@ class Cutting(unittest.TestCase):
         whole_picture = np.zeros((300, 300, 3), np.uint8)
         whole_picture[200:] = 255
         words = poster(tall=1500, blocks=((60, 60, 940, 200), (60, 1300, 940, 1450)))
-        layout = cut(whole(300, 300, {**words, "tall": 1000, "canvas": [1000, 1000]}), 0.5, np.ones((10, 10)), ink=[(20, 60, 980, 200)], set_anew=lambda windows, uncut: ((0, 0, 1, 2 / 3), {**composition, "tall": 667}))
+        layout = cut(whole(300, 300, {**words, "tall": 1000, "canvas": [1000, 1000]}), 0.5, np.ones((10, 10)), ink=[(20, 60, 980, 200)], set_anew=lambda windows, papered: ((0, 0, 1, 2 / 3), {**composition, "tall": 667}))
         seen, _, _ = ground(whole_picture, layout)
         self.assertEqual(tuple(seen[190, 150]), (0, 0, 0))
         self.assertEqual(tuple(seen[210, 150]), (255, 0, 0))
+
+    def test_a_full_picture_gets_paper_beside_it_or_below_it(self):
+        words = {**poster(tall=667, blocks=((60, 40, 940, 200), (60, 500, 500, 640))), "canvas": [1000, 667]}
+        for aspect, share in ((3.0, 1.86), (0.5, 0.5 / 0.62)):
+            asked = []
+            cut(whole(900, 600, words), aspect, np.ones((20, 30)), ink=[(60, 40, 940, 640)], set_anew=lambda windows, papered: asked.append(papered))
+            left, top, right, bottom = asked[0]
+            self.assertAlmostEqual((right - left) * 1.5 / (bottom - top), share, delta=0.01)
+
+    def test_a_banner_never_shows_the_paper_of_a_poster_without_its_picture(self):
+        composition = poster(tall=600, paper="#ff0000", canvas=[1000, 900], blocks=((60, 660, 940, 860),))
+        asked = []
+        layout = cut(whole(500, 300, composition), 3.0, np.ones((10, 10)), ink=[(60, 660, 940, 860)], set_anew=lambda *given: asked.append(given))
+        self.assertTrue(asked)
+        self.assertLess(layout.frame[1], layout.picture[3])
 
     def test_every_place_is_known(self):
         self.assertEqual(list(places())[: len(SHOWN)], list(SHOWN))

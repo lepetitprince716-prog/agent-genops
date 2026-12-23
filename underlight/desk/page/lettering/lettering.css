@@ -61,7 +61,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: 6px; min-heigh
 #done:hover { background: #34484F }
 button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 
-.ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 3.2em; align-items: center; column-gap: 8px; min-height: 40px }
+.ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 4em; align-items: center; column-gap: 8px; min-height: 40px }
 .line { display: flex; align-items: center }
 .track { flex: 1 }
 .name { min-height: 32px; padding: 0 8px; background: none; font-weight: 600; white-space: nowrap }
@@ -80,8 +80,8 @@ button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset
 
 @container (max-width: 520px) {
   .slip { grid-template-columns: 1fr }
-  .type { flex-wrap: wrap }
-  .type button { flex: 1 0 30%; font-size: 23px; min-height: 44px }
+  .type { display: grid; grid-template-columns: repeat(4, 1fr) }
+  .type button { font-size: 23px; min-height: 44px; padding: 0 }
   #done { flex: 1 }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none } }

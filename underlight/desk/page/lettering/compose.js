@@ -17,15 +17,15 @@ const cross = lists => Object.entries(lists).reduce((all, [key, values]) => all.
 
 export const compose = given => ranked(given).map(({ cost, ...composition }) => composition)
 
-/** With `high`, the whole sheet gets this height and the picture hangs at its top. `bare` keeps it to the picture. `like` is a look that is rather kept. */
-export function ranked({ scene, words, voices, language = '', look = '', voice = '', count = 3, high = 0, bare = false, like = '' }) {
+/** With `sheet`, a width and a height, the words stand on paper that fills it below the picture or to its right. `bare` keeps it to the picture. `like` is a look that is rather kept. */
+export function ranked({ scene, words, voices, language = '', look = '', voice = '', count = 3, sheet = null, bare = false, like = '' }) {
   if (!words.title) return []
   const script = scriptOf(Object.values(words).join(''), language)
   const speaks = name => stackOf(name, script).some(face => face.voice === name && (script === 'latin' || face.scripts.includes(script)))
   const wanted = (voice ? [voice] : Object.keys(voices)).filter(name => voices[name].mood || voice).filter(name => voice || speaks(name))
-  const page = { scene, words, script, voices, high, u: Math.sqrt(W * scene.tall) / 100 }
+  const page = { scene, words, script, voices, sheet, u: Math.sqrt(W * scene.tall) / 100 }
   const found = []
-  for (const name of high ? ['sheet'] : look ? [look] : looks.filter(name => !bare || name !== 'sheet')) {
+  for (const name of sheet ? ['sheet'] : look ? [look] : looks.filter(name => !bare || name !== 'sheet')) {
     if (name === 'behind' && !scene.grid.cutout) continue
     const fit = LOOKS[name].filter(one => wanted.includes(one))
     const ranked = (fit.length ? fit : wanted).map((one, place) => ({ one, cost: unlike(voices[one].mood, scene.mood) + place * 0.12 })).sort((a, b) => a.cost - b.cost)
@@ -203,7 +203,7 @@ const BUILDERS = {
         const title = justified(page, set, area.wide * s, 46 * page.u, page.script === 'latin' ? 1.5 * page.u : 0.6 * page.u)
         const least = Math.min(...title.block.rows.map(row => row.size)), most = Math.max(...title.block.rows.map(row => row.size))
         if (title.high > area.high * 0.7 || least < 6 * page.u) continue
-        const [first, ...others] = columns(page, area, set)
+        const [first, ...others] = columns(page, area)
         for (const step of range(7, n => n / 6)) for (const facts of [first, ...others]) for (const above of facts.high ? [false, true] : [false]) {
           const free = area.high - title.high - facts.high - 3 * page.u
           if (free < 0) continue
@@ -291,18 +291,19 @@ const BUILDERS = {
 
   /** The picture stays whole, and a strip of coloured paper beside it carries the words. */
   sheet(page) {
-    const { scene, u, high } = page, m = 5 * u, found = [], strip = high - scene.tall
+    const { scene, u } = page, m = 5 * u, found = [], beside = page.sheet?.[0] > W, given = page.sheet && (beside ? page.sheet[1] : page.sheet[1] - scene.tall)
+    const left = beside ? W + m : m, right = (beside ? page.sheet[0] : W) - m, from = beside ? 0 : scene.tall
     const papers = [...scene.inks.own.filter(one => one.strength > 0.09).slice(0, 2).map(one => one.ink), scene.inks.dark, scene.inks.paper]
-    for (const count of counts(page).filter(count => count < 4)) for (const s of high ? [1, 0.8, 0.62, 0.48] : [1]) {
-      const set = titled(page, count), wide = (W - 2 * m) * s
+    for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48] : [1]) {
+      const set = titled(page, count), wide = (right - left) * s
       const title = page.weight > 0.6 ? justified(page, set, wide, 40 * u, 1.4 * u) : stacked(page, set, Math.min(wide / Math.max(...set.lines.map(line => line.long)), 26 * u), 'left', page.script === 'latin' ? set.cap + 0.24 : 1.12)
       const least = Math.min(...title.block.rows.map(row => row.size)), most = Math.max(...title.block.rows.map(row => row.size))
-      const facts = columns(page, { left: m, right: W - m, wide: W - 2 * m }, set)[0]
-      const needed = title.high + (facts.high ? facts.high + 4 * u : 0) + 2 * m, tall = high ? strip : needed
+      const [across, under] = columns(page, { left, right, wide: right - left }), facts = beside && under || across
+      const needed = title.high + (facts.high ? facts.high + 4 * u : 0) + 2 * m, tall = given || needed
       if (needed > tall || tall > scene.tall * 1.05 || least < 6 * u) continue
       papers.forEach((paper, place) => {
-        const ground = new Ground(scene, { paper, canvas: [W, scene.tall + tall] })
-        found.push({ ground, cost: 1.9 + place * 0.12 + set.lonely + shrunk(least, 12 * u) + (most > 2.6 * least ? 0.6 : 0) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall, blocks: [moved(title, m, scene.tall + m), ...facts.at(scene.tall + tall - m - facts.high)] })
+        const ground = new Ground(scene, { paper, canvas: beside ? page.sheet : [W, from + tall] })
+        found.push({ ground, cost: 1.9 + place * 0.12 + set.lonely + shrunk(least, 12 * u) + (most > 2.6 * least ? 0.6 : 0) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall, blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
       })
     }
     return found

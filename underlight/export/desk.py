@@ -21,7 +21,7 @@ ENLARGE = "enlarge"
 _BLEED_ALSO = 1.02
 _SMOOTH_DPI = 200
 _ROUGH_EDGE = 7
-_LOSS = 8
+_LOSS = 12
 """What a part of the picture costs that leaves out all it is about, in the coin of `compose.js`."""
 _LANGUAGES = {"hans": "zh-Hans", "hant": "zh-Hant", "ja": "ja", "ko": "ko"}
 _ONE_METRE = 0.0254 * 60 * 180 / math.pi
@@ -220,7 +220,7 @@ def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: 
     ink = _ink(call, composition, picture) if composition else []
     return picture, cut(
         layout, wide / high, about.weight, ink=ink, at=tuple(at) if at else None, spare_paper=about.paper, printed=about.printed,
-        set_anew=lambda windows, uncut: _set_anew(call, picture, composition, windows, uncut, wide / high, chosen=bool(at)),
+        set_anew=lambda windows, papered: _set_anew(call, picture, composition, windows, papered, wide / high, chosen=bool(at)),
     )
 
 
@@ -320,13 +320,16 @@ def _part(picture: Any, part: tuple[float, float, float, float]) -> Any:
 _Box = tuple[float, float, float, float]
 
 
-def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], uncut: _Box, aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
-    """The words on the best of the parts that may go out, or below the uncut picture where the shape leaves room for that. `chosen` says that the person picked the part."""
+def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], papered: _Box, aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
+    """The words on the best of the parts that may go out, or on coloured paper beside or below the picture. `chosen` says that the person picked the part."""
+    from .cut import LYING
+
     asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
-    parts = [(window, 0.0, _LOSS * lost) for window, lost in windows.items()]
-    tall = 1000 * (uncut[3] - uncut[1]) * picture.shape[0] / ((uncut[2] - uncut[0]) * picture.shape[1])
-    if not chosen and 0.16 * tall < 1000 / aspect - tall < 1.05 * tall:
-        parts.append((uncut, 1000 / aspect, 0.0))
+    parts = [(window, (0.0, 0.0), _LOSS * lost) for window, lost in windows.items()]
+    tall = 1000 * (papered[3] - papered[1]) * picture.shape[0] / ((papered[2] - papered[0]) * picture.shape[1])
+    sheet = (tall * aspect, tall) if aspect > LYING else (1000, 1000 / aspect)
+    if not chosen and sheet[0] * sheet[1] > 1.14 * 1000 * tall:
+        parts.append((papered, sheet, 0.0))
     return _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], tuple(parts))
 
 
@@ -344,7 +347,7 @@ class _Kept:
 
 
 @lru_cache(maxsize=16)
-def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, parts: tuple[tuple[_Box, float, float], ...]) -> tuple[_Box, dict[str, Any]] | None:
+def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, parts: tuple[tuple[_Box, tuple[float, float], float], ...]) -> tuple[_Box, dict[str, Any]] | None:
     import numpy as np
     from PIL import Image
 
@@ -356,11 +359,11 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
     for role, said in json.loads(asked):
         words[role] = f"{words[role]}\n{said}" if words[role] else said
     figure, small, tries = Image.fromarray(_about(picture.array).figure.astype(np.float32)), _small(picture.array, 1600), []
-    for part, high, cost in parts:
+    for part, sheet, cost in parts:
         seen = _part(small, part).astype(np.float32) / 255
         box = [share * figure.size[n % 2] for n, share in enumerate(part)]
         own = np.asarray(figure.resize((seen.shape[1], seen.shape[0]), Image.Resampling.BILINEAR, box=box))
-        tries.append({"scene": read_scene(seen, figure=own), "high": high, "like": look, "cost": cost})
+        tries.append({"scene": read_scene(seen, figure=own), "sheet": sheet if sheet[0] else None, "like": look, "cost": cost})
     found = propose_for(tries, words, fonts, voice=voice, language=_LANGUAGES.get(script, "en"))
     return (parts[found[0]][0], read([found[1]])[0]) if found else None
 

@@ -9,10 +9,14 @@ import numpy as np
 from PIL import Image
 
 Box = tuple[float, float, float, float]
-LOSES = 0.6
+LOSES = 0.7
 """Where words have to be set anew, the frame may go so far that only this much is left of it."""
-WIDER = 1.5
+WIDER = 1.12
 """A poster on paper of its own gets more of it before its words are set anew."""
+BESIDE = 0.62
+"""Where the words get coloured paper of their own, the picture takes this much of the sheet."""
+LYING = 1.2
+"""From this shape on that paper lies beside the picture, below it on all others."""
 STAYS = 0.93
 """Words may keep their places when the frame around them still holds this much of what the picture is about."""
 
@@ -53,12 +57,12 @@ def whole(width: int, height: int, composition: Mapping[str, Any] | None = None)
 
 def cut(
     layout: Layout, aspect: float, weight: np.ndarray, *, ink: Sequence[Box] = (), at: tuple[float, float] | None = None,
-    set_anew: Callable[[Mapping[Box, float], Box], tuple[Box, Mapping[str, Any]] | None] = lambda windows, whole: None, spare_paper: str = "#ffffff", printed: Box = (0, 0, 1, 1),
+    set_anew: Callable[[Mapping[Box, float], Box], tuple[Box, Mapping[str, Any]] | None] = lambda windows, papered: None, spare_paper: str = "#ffffff", printed: Box = (0, 0, 1, 1),
 ) -> Layout:
-    """The frame of this shape. Words are never cut: they stay inside, or get more paper, or are set again by `set_anew(windows, whole)`, which says which of them it took. For each window it is told how much it loses of what the picture is about.
+    """The frame of this shape. Words are never cut: they stay inside, or get more paper, or are set again by `set_anew(windows, papered)`, which says which of them it took. `papered` is a part that leaves room for paper below or beside it. For each window it is told how much it loses of what the picture is about.
 
     `printed` is the part inside the bare edge of a print. Nobody wants that edge on two sides only, so a cut that takes it off somewhere takes it off everywhere.
-    The windows, the whole and `printed` are shares of the picture. `weight` is a grid over the picture that says what it is about. `at` is where the person put the frame, from 0 to 1 along both sides.
+    The windows and `printed` are shares of the picture. `weight` is a grid over the picture that says what it is about. `at` is where the person put the frame, from 0 to 1 along both sides.
     """
     left, top, right, bottom = layout.frame
     picture_w, picture_h = layout.picture[2] - layout.picture[0], layout.picture[3] - layout.picture[1]
@@ -81,7 +85,7 @@ def cut(
     if along[0] <= along[1] + 1e-6 and down[0] <= down[1] + 1e-6:
         room_x, room_y = (max(along[0], left), min(along[1], right - w)), (max(down[0], top), min(down[1], bottom - h))
         frame, freely = _placed(layout, w, h, weight, room_x, room_y, at), _placed(layout, w, h, weight, (left, right - w), (top, bottom - h), None)
-        if layout.paper or _caught(layout, frame, weight) >= STAYS * _caught(layout, freely, weight):
+        if _caught(layout, frame, weight) >= STAYS * _caught(layout, freely, weight):
             return _resting(layout, frame, room_x, room_y)
     full_w = max(wide, high * aspect)
     full_h = full_w / aspect
@@ -94,8 +98,11 @@ def cut(
     part = _placed(bare, part_w, part_w / aspect, weight, room_x, room_y, at)
     in_shares = lambda box: tuple((side - layout.picture[n % 2]) / (picture_w, picture_h)[n % 2] for n, side in enumerate(box))
     parts = {in_shares(box): (box, lost) for box, lost in ({part: 0.0} if at else _others(bare, part, weight, room_x, room_y)).items()}
-    windows, uncut = {window: lost for window, (_, lost) in parts.items()}, in_shares(inside)
-    if found := set_anew(windows, uncut):
+    windows = {window: lost for window, (_, lost) in parts.items()}
+    w, h = inside[2] - inside[0], inside[3] - inside[1]
+    w, h = (w, min(h, w / (aspect * BESIDE))) if aspect > LYING else (min(w, h * aspect / BESIDE), h)
+    papered = _placed(bare, w, h, weight, (inside[0], inside[2] - w), (inside[1], inside[3] - h), None)
+    if found := set_anew(windows, in_shares(papered)):
         window, composition = found
         full_wide = 1000 / (window[2] - window[0])
         full_high = full_wide * picture_h / picture_w
@@ -200,11 +207,12 @@ def ground(picture: np.ndarray, layout: Layout, size: tuple[int, int] | None = N
     if layout.seen and layout.paper:
         left, top, right, bottom = (f(side, round((edge_ - layout.frame[n % 2]) * scale)) for n, (f, side, edge_) in enumerate(zip((max, max, min, min), (left, top, right, bottom), layout.seen)))
     source = (left - x) * width / pic_w, (top - y) * height / pic_h, (right - x) * width / pic_w, (bottom - y) * height / pic_h
-    seen = _read(picture, source, (right - left, bottom - top))
+    seen = _read(picture, source, (right - left, bottom - top)) if right > left and bottom > top else np.empty((0, 0, picture.shape[2]), np.uint8)
     if layout.paper:
         sheet = np.empty((out_h, out_w, picture.shape[2]), np.uint8)
         sheet[:] = [*(int(layout.paper[at:at + 2], 16) for at in (1, 3, 5)), 255][: picture.shape[2]]
-        sheet[top:bottom, left:right] = seen
+        if seen.size:
+            sheet[top:bottom, left:right] = seen
         seen, left, top, right, bottom = sheet, 0, 0, out_w, out_h
     gaps = ((top + edge, out_h + edge - bottom), (left + edge, out_w + edge - right), (0, 0))
     return (np.pad(seen, gaps, mode="symmetric") if any(map(sum, gaps)) else seen), scale, edge

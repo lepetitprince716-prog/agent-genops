@@ -13,7 +13,7 @@ async function propose() {
   const faces = needed(words, voices, asked.language)
   await Promise.all(faces.map(load))
   if (!asked.tries) return { words, compositions: compose({ ...asked, words }) }
-  const found = asked.tries.flatMap((one, part) => ranked({ ...asked, ...one, words, bare: !one.high, count: 1 }).map(({ cost, ...composition }) => ({ part, cost: cost + one.cost, composition })))
+  const found = asked.tries.flatMap((one, part) => ranked({ ...asked, ...one, words, bare: !one.sheet, count: 1 }).map(({ cost, ...composition }) => ({ part, cost: cost + one.cost, composition })))
   return { best: found.sort((a, b) => a.cost - b.cost)[0] ?? null }
 }
 

@@ -39,7 +39,7 @@ export class Ground {
         if (box[0] < 4 || box[1] < 4 || box[2] > wide - 4 || box[3] > high - 4) cost += 40
         for (const other of all) if (Math.min(box[2], other.box[2]) - Math.max(box[0], other.box[0]) > -air && Math.min(box[3], other.box[3]) - Math.max(box[1], other.box[1]) > -(title || other.block.role === 'title' ? air : 4) && other.block !== block) cost += 40
         all.push({ box, block })
-        if (box[1] >= tall) continue
+        if (box[1] >= tall || box[0] >= 1000) continue
         const share = (box[2] - box[0]) * (box[3] - box[1]) / total * (title ? 1 : 0.7), cells = this.cells(box)
         if (this.behind && title) {
           const covered = this.mean(sums.cutout, cells)
@@ -63,7 +63,7 @@ export class Ground {
     const value = luminance(ink), { grid, tall } = this.scene, found = []
     let worst = Infinity
     for (const box of boxes) {
-      if (box[1] >= tall) { worst = Math.min(worst, ratio(value, luminance(this.paper))); continue }
+      if (box[1] >= tall || box[0] >= 1000) { worst = Math.min(worst, ratio(value, luminance(this.paper))); continue }
       const [x0, y0, x1, y1] = this.cells(box), own = []
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const cell = y * grid.columns + x

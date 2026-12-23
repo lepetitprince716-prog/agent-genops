@@ -259,7 +259,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
       sampled()
       stand()
     })
-    const scale = ruler({ name: say('lettering.size'), back: say('lettering.back_to_ours'), low: 9, high: 270, digits: 0, turned: value => { if (one.blocks[at()].rows.length) { resized(one.blocks[at()], value / POINTS); placed(); stand() } } })
+    const scale = ruler({ name: say('lettering.size'), back: say('lettering.back_to_ours'), low: 9, high: 270, digits: 0, unit: 'pt', turned: value => { if (one.blocks[at()].rows.length) { resized(one.blocks[at()], value / POINTS); placed(); stand() } } })
     const sized = () => { const points = biggest(one.blocks[at()]) * POINTS; scale.set(points, points) }
     sized()
     const block = one.blocks[number]
