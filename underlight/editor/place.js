@@ -219,7 +219,10 @@ export function layAgain() {
 }
 
 export function letGo() {
-  page.querySelectorAll('.lg-node[data-ul-laid]').forEach(element => delete element.dataset.ulLaid)
+  page.querySelectorAll('.lg-node[data-ul-laid]').forEach(element => {
+    delete element.dataset.ulLaid
+    element.style.removeProperty('--ul-more')
+  })
 }
 
 for (const event of ['click', 'input']) {

@@ -27,6 +27,7 @@ export function own(node, name, element, { head = false, grow = false, over = fa
 function away(node, widget) {
   watched.unobserve(widget.element)
   if (node.widgets?.includes(widget)) node.removeWidget(widget)
+  layAgain()
 }
 
 /** A control in the head would make ComfyUI give a sheet with a picture 232 px more, so these places are ours and are hung back when ComfyUI draws the sheet anew. */
