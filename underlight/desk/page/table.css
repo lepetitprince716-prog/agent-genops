@@ -17,7 +17,9 @@
 .run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
 .told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; background: var(--lit); --on: 1; text-wrap: balance }
 .told-so .key.low { color: inherit }
+/* the message lies over the strip where the picture before is compared, for there is nothing to compare */
 .stayed-on .told-so { position: absolute; inset: auto 0 0; height: auto; max-height: 100%; gap: 12px; padding: 16px 6% 14px }
+.picture:has(.knob-pair:not(.knob-whole)) .stayed-on { overflow: visible; z-index: 1; & .told-so { bottom: -44px; border-radius: 0 0 3px 3px } }
 
 /* nothing drawn yet */
 .blank { --sheet: var(--draw-far); --text: var(--draw-ink); --soft: var(--draw-ink) }
