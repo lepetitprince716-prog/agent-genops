@@ -4,5 +4,6 @@
  ],
  "make": {
   "idea": "This boat in lines"
- }
+ },
+ "page": [["press", "#work .key"]]
 }

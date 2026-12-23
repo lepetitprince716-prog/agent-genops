@@ -9,5 +9,6 @@
    "place": "a3",
    "folder": "{folder}"
   }
- ]
+ ],
+ "page": [["press", "label:has([value=a3])"], ["press", "#keep"]]
 }

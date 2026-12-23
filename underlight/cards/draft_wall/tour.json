@@ -5,5 +5,6 @@
   "settings": {
    "count": 4
   }
- }
+ },
+ "page": [["type", "#words"], ["press", "#work .key"]]
 }

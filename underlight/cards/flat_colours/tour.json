@@ -6,5 +6,6 @@
  "make": {
   "idea": "Her dress red, his shirt light blue",
   "prompt": "An old couple dances in a kitchen. The woman's dress is red, her hair is white. The man's shirt is light blue, his trousers are dark brown, his hair is grey. The table is light wood, the lamp is yellow, the wall is cream."
- }
+ },
+ "page": [["type", "#idea"], ["press", "#go"]]
 }

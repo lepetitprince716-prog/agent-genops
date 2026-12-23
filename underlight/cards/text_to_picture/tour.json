@@ -2,5 +2,6 @@
  "make": {
   "idea": "A lighthouse in a wheat field",
   "prompt": "A tall white lighthouse with one red band stands alone in the middle of a golden wheat field, far from any sea. Low view from between the stalks, late sun from the left, a dark blue storm sky behind."
- }
+ },
+ "page": [["type", "#words"], ["press", "#work .key"]]
 }

@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ...hub import jobs, places
+from ...hub import jobs, places, sheets
 from ...hub.call import Call
 from ...hub.comfy import Comfy, Refused
 
@@ -37,6 +37,7 @@ class Desk:
         self.call = Call("en", "page", start.places, self.comfy)
         self._mine = out / "sheets.json"
         self.mine: set[str] = set(json.loads(self._mine.read_text("utf-8"))) if self._mine.is_file() else set()
+        self._definitions: dict[str, Any] = {}
         self._most, self._ends = 0.0, threading.Event()
         device = (self.comfy.get("/system_stats").get("devices") or [{}])[0]
         self._has_card = device.get("type", "cpu") != "cpu"
@@ -49,6 +50,11 @@ class Desk:
             raise Failed(answer["trouble"])
         return answer["result"]
 
+    def definitions(self) -> dict[str, Any]:
+        """Every node ComfyUI knows, asked for once."""
+        self._definitions = self._definitions or self.comfy.get("/object_info", timeout=60)
+        return self._definitions
+
     def cards(self) -> list[dict[str, Any]]:
         return [card for card in self.do("open_page", language="en")["cards"] if card["id"] != "own"]
 
@@ -60,6 +66,14 @@ class Desk:
         self.mine.add(sheet)
         self._mine.write_text(json.dumps(sorted(self.mine)), encoding="utf-8")
         return sheet
+
+    def twin(self, sheet: str) -> str:
+        """A second sheet with the same things on it, for another door."""
+        folder, id = self.places.data / "sheets", sheets.free_name(self.call)
+        self.keep_apart(id)
+        same = json.loads((folder / f"{sheet}.json").read_text("utf-8"))
+        places.write(folder / f"{id}.json", json.dumps({**same, "id": id}, ensure_ascii=False))
+        return id
 
     def heed(self) -> None:
         """Go on only while nobody else draws."""

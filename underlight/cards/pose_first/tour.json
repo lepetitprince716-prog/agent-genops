@@ -47,5 +47,6 @@
  "make": {
   "idea": "A dancer, right leg high, seen from below",
   "prompt": "1girl, solo, a dancer in a red dress kicks her right leg high beside her head, seen from below, full body, barefoot, an empty stage with a dark blue curtain, one bright light from above."
- }
+ },
+ "page": [["type", "#words"], ["press", "#draw"]]
 }

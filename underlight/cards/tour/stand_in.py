@@ -8,6 +8,7 @@ from pathlib import Path
 
 import folder_paths
 import numpy as np
+import torch
 from PIL import Image, ImageChops, ImageDraw
 from server import PromptServer
 
@@ -49,6 +50,43 @@ class UnderlightStandIn:
         return {"ui": told}
 
 
+class UnderlightStandInSight:
+    """What the page asks for before anything is drawn: how deep a picture is, and what stands out in it."""
+
+    CATEGORY = "trial"
+    FUNCTION = "look"
+    RETURN_TYPES = ("*",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"kind": ("STRING",)}, "optional": {"image": ("IMAGE",)}}
+
+    def look(self, kind, image=None):
+        if kind == "network":
+            return (self,)
+        high, wide = image.shape[1:3]
+        return ({"depth": torch.linspace(0, 1, high)[None, :, None].expand(1, high, wide).clone()},)
+
+    def encode_image(self, image):
+        high, wide = image.shape[1:3]
+        middle = torch.zeros(1, high, wide)
+        middle[:, high // 4 : high * 3 // 4, wide // 4 : wide * 3 // 4] = 1
+        return middle
+
+
+_SIGHT = {"DA3Inference": "depth", "LoadBackgroundRemovalModel": "network"}
+
+
+def _sees(graph):
+    def standing_in(node):
+        if node["class_type"] not in _SIGHT:
+            return node
+        kind = _SIGHT[node["class_type"]]
+        return {"class_type": "UnderlightStandInSight", "inputs": {"kind": kind, **({"image": node["inputs"]["image"]} if kind == "depth" else {})}}
+
+    return {id: standing_in(node) for id, node in graph.items()}
+
+
 def _picture(width, height, says):
     across, down = np.meshgrid(np.linspace(60, 200, width), np.linspace(40, 180, height))
     picture = Image.fromarray(np.stack([across, down, np.full_like(across, 120)], 2).astype(np.uint8))
@@ -83,6 +121,8 @@ def _stands_in(note):
 def _put(item):
     number, prompt_id, graph, extra, ends, *rest = item
     note = (((extra.get("extra_pnginfo") or {}).get("workflow") or {}).get("extra") or {}).get("underlight") or {}
+    if not note:
+        graph = _sees(graph)
     if card := _stands_in(note):
         settings, says = note.get("settings", {}), f"{card.id}\n{note['choice']}"
         kind = {"clip": "clip", "model": "model"}.get(card.gives, "picture")
@@ -95,4 +135,4 @@ def _put(item):
 
 _queue = PromptServer.instance.prompt_queue
 _queue_put, _queue.put = _queue.put, _put
-NODE_CLASS_MAPPINGS = {"UnderlightStandIn": UnderlightStandIn}
+NODE_CLASS_MAPPINGS = {"UnderlightStandIn": UnderlightStandIn, "UnderlightStandInSight": UnderlightStandInSight}

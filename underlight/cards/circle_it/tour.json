@@ -21,5 +21,6 @@
  "make": {
   "idea": "A bowl of cherries instead of the biscuits",
   "prompt": "A white bowl full of dark red cherries stands on the table."
- }
+ },
+ "page": [["circle", ".stage canvas", [0.24, 0.48, 0.82, 0.75]], ["type", "#words"], ["press", "#done"]]
 }

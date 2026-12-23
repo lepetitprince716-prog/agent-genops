@@ -9,5 +9,6 @@
    "faces": 20000,
    "detail": 1024
   }
- }
+ },
+ "page": [["press", "#work .key"]]
 }

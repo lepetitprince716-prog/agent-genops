@@ -18,5 +18,6 @@
     }
    ]
   }
- }
+ },
+ "page": [["press", "#work .tray [aria-label]:not(.bring):nth-of-type(3)"], ["type", "#work [name=moves]"], ["press", "#work .key"]]
 }

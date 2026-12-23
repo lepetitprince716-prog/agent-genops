@@ -19,5 +19,6 @@
  ],
  "make": {
   "idea": "Let the little fox walk"
- }
+ },
+ "page": [["press", "#work .key"]]
 }

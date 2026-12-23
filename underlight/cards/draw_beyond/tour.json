@@ -14,5 +14,6 @@
     ]
    }
   }
- }
+ },
+ "page": [["press", ".beside [data-shape=phone], #work .opt:nth-of-type(5)"], ["type", "#work textarea"], ["press", "#work .key"]]
 }

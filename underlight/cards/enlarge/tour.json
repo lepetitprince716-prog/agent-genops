@@ -7,5 +7,6 @@
   "settings": {
    "scale": 2
   }
- }
+ },
+ "page": [["press", "#work .key"]]
 }

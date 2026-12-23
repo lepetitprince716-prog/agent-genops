@@ -9,5 +9,6 @@
    "seconds": 2,
    "size": "480p"
   }
- }
+ },
+ "page": [["type", "#work [name=moves]"], ["press", "#work .key"]]
 }

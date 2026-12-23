@@ -17,5 +17,6 @@
     ]
    }
   }
- }
+ },
+ "page": [["type", "textarea.title"], ["press", ".card"], ["press", "#done"]]
 }

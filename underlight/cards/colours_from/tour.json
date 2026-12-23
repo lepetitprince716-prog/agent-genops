@@ -9,5 +9,6 @@
   "settings": {
    "like": "{second}"
   }
- }
+ },
+ "page": [["press", ".beside .mine button"], ["press", ".beside .go"]]
 }

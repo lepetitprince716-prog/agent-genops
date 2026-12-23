@@ -16,5 +16,6 @@
     }
    ]
   }
- }
+ },
+ "page": [["drag", "button.lamp", [0.1, 0.5]], ["press", "#keep"]]
 }

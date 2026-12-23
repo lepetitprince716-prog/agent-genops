@@ -9,5 +9,6 @@
    "contrast": 0.12,
    "saturation": 0.2
   }
- }
+ },
+ "page": [["press", ".look[data-id=afternoon]"], ["press", "#work .key"]]
 }
