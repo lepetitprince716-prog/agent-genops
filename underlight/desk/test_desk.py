@@ -374,6 +374,15 @@ class Page(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_every_script_can_be_read(self):
+        """Two changes that each were fine can meet in a script no browser takes, and then the page stays empty."""
+        scripts = [str(path) for folder in (self.PAGE, self.PAGE.parents[1] / "editor") for path in folder.rglob("*.js")]
+        self.assertGreater(len(scripts), 100)
+        code = "const { SourceTextModule } = require('node:vm'), { readFileSync } = require('node:fs'); for (const file of JSON.parse(readFileSync(0, 'utf8'))) try { new SourceTextModule(readFileSync(file, 'utf8')) } catch (error) { console.log(file, String(error)) }"
+        done = subprocess.run(["node", "--experimental-vm-modules", "--no-warnings", "-e", code], input=json.dumps(scripts), capture_output=True, text=True, timeout=60)
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))
+
     def test_every_message_has_one_who_hears_it(self):
         """The page keeps one listener for each kind; a second one would take the word from the first without a sound."""
         heard = re.findall(r"^\s*hear\('(\w+)'", "\n".join(script.read_text(encoding="utf-8") for script in self.PAGE.rglob("*.js") if script.parent.name != "training"), re.M)
