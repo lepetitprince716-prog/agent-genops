@@ -48,6 +48,14 @@ class Ways(unittest.TestCase):
         self.assertFalse(self.way(box(0, 0, 100, 100), box(300, 400, 500, 600))["plain"])
         self.assertIsNone(self.way(box(0, 0, 300, 300), box(100, 100, 400, 400)))
 
+    def test_a_curve_goes_around_a_corner_when_the_gutter_is_narrow(self):
+        one, other = box(0, 1200, 560, 1700), box(580, 0, 1500, 700)
+        its = self.way(one, other)
+        self.assertLess(its["x"], 560)
+        self.assertEqual((its["y"], its["x"] + its["end"][0]), (1190, 570))
+        self.assertTrue(0 < its["y"] + its["end"][1] < 700)
+        self.assertTrue(self.ask(f"traced(way({json.dumps(one)}, {json.dumps(other)}))").startswith(f"M{its['x']} 1190C"))
+
     def test_a_sheet_in_between_is_seen(self):
         one, between, other = box(0, 0, 100, 400), box(200, 0, 300, 400), box(400, 0, 500, 400)
         boxes = json.dumps([["1", one], ["2", between], ["3", other]])

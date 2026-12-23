@@ -1,5 +1,5 @@
 /** How an arrow lies between two sheets, `{ left, top, right, bottom, edges }`. `edges` is how far the stack under a sheet looks out at its right and below. */
-const AWAY = 10, SHORTEST = 12, CORNER = 24
+const AWAY = 10, SHORTEST = 12, CORNER = 24, NARROW = 120, INSET = 90
 const TURNED = { right: [0, 1, 0], down: [90, 0, 1], left: [180, -1, 0], up: [-90, 0, -1] }
 const middle = (low, high) => (low + high) / 2
 
@@ -27,17 +27,26 @@ function straight(to, x, y, gap) {
 }
 
 function curved(from, to) {
-  const back = to.right <= from.left, x = back ? from.left - AWAY : from.right + from.edges + AWAY, y = middle(from.top, from.bottom)
-  const wide = (back ? to.right + to.edges + AWAY : to.left - AWAY) - x, high = middle(to.top, to.bottom) - y, side = back ? -1 : 1
+  const back = to.right <= from.left, side = back ? -1 : 1
+  let x = back ? from.left - AWAY : from.right + from.edges + AWAY, y = middle(from.top, from.bottom)
+  let wide = (back ? to.right + to.edges + AWAY : to.left - AWAY) - x, high = middle(to.top, to.bottom) - y, bend = [wide / 2, 0, wide / 2, high]
+  if (!back && wide < NARROW) {
+    const over = from.bottom <= to.top + SHORTEST
+    x = from.right - Math.min(INSET, (from.right - from.left) / 2)
+    y = over ? from.bottom + from.edges + AWAY : from.top - AWAY
+    wide = to.left - AWAY - x
+    high = (over ? to.top + Math.min(INSET, (to.bottom - to.top) / 2) : to.bottom - Math.min(INSET, (to.bottom - to.top) / 2)) - y
+    bend = [0, high * .7, wide * .3, high]
+  }
   return {
-    x, y, end: [wide, high], turn: 0, plain: false,
-    shaft: `M0 0C${wide / 2} 0 ${wide / 2} ${high} ${wide} ${high}`, head: `M${wide - side * 10.5} ${high - 9}L${wide} ${high}L${wide - side * 9.5} ${high + 9.5}`,
+    x, y, end: [wide, high], bend, turn: 0, plain: false,
+    shaft: `M0 0C${bend} ${wide} ${high}`, head: `M${wide - side * 10.5} ${high - 9}L${wide} ${high}L${wide - side * 9.5} ${high + 9.5}`,
   }
 }
 
 /** The same way without its head, where it lies on the table. */
-export const traced = ({ x, y, end: [wide, high], plain }) =>
-  plain ? `M${x} ${y}L${x + wide} ${y + high}` : `M${x} ${y}C${x + wide / 2} ${y} ${x + wide / 2} ${y + high} ${x + wide} ${y + high}`
+export const traced = ({ x, y, end: [wide, high], plain, bend }) =>
+  plain ? `M${x} ${y}L${x + wide} ${y + high}` : `M${x} ${y}C${x + bend[0]} ${y + bend[1]} ${x + bend[2]} ${y + bend[3]} ${x + wide} ${y + high}`
 
 /** Whether no other sheet lies in the way. */
 export const clear = ({ x, y, end: [wide, high] }, boxes, but) => ![...boxes].some(([id, box]) => !but.includes(id)

@@ -14,7 +14,7 @@ const worn = () => page.hasAttribute('data-underlight-sheet')
 /** What is known of the last run of each file in front: the picture of every step, and what lay on the sheet before. */
 const runs = new WeakMap()
 function runOf(graph) {
-  if (!runs.has(graph)) runs.set(graph, { drawing: false, steps: new Map(), heard: '', was: '', before: undefined, line: null })
+  if (!runs.has(graph)) runs.set(graph, { drawing: false, turn: 0, steps: new Map(), heard: '', was: '', before: undefined, line: null })
   return runs.get(graph)
 }
 
@@ -176,7 +176,7 @@ left.className = 'ul-left'
 const inWords = seconds => seconds > 90 ? say('editor.minutes_left', { n: Math.ceil(seconds / 60) }) : say('editor.seconds_left', { n: seconds })
 
 function begin(run) {
-  Object.assign(run, { drawing: true, heard: '', line: null, was: addressOf(picturesOf(givesOf(sheets())?.element)[0]) || run.was })
+  Object.assign(run, { drawing: true, turn: run.turn + 1, heard: '', line: null, was: addressOf(picturesOf(givesOf(sheets())?.element)[0]) || run.was })
   run.steps.clear()
   for (const { node } of sheets()) if (isInner(node.graph) && papers.has(node)) vanish(papers.get(node))
   lineArt().then(line => { run.line = line })
@@ -184,6 +184,7 @@ function begin(run) {
 
 function keep(list, step) {
   list.push(step)
+  list.sort((one, other) => one.share - other.share)
   if (list.length <= KEPT) return
   let least = 1
   for (let i = 1; i < list.length - 1; i++) if (list[i + 1].share - list[i - 1].share < list[least + 1].share - list[least - 1].share) least = i
@@ -192,12 +193,13 @@ function keep(list, step) {
 
 async function take(graph, run, { preview, at, share }) {
   run.heard = preview
+  const { turn } = run
   try {
     const picture = await (await fetch(preview)).blob(), image = await createImageBitmap(picture)
-    if (!run.drawing || run.heard !== preview) return
+    if (run.turn !== turn) return
     if (!run.steps.has(at)) run.steps.set(at, [])
     keep(run.steps.get(at), { share, picture })
-    const place = graph === front() && worn() && placeFor(at)
+    const place = run.drawing && run.heard === preview && graph === front() && worn() && placeFor(at)
     if (!place) return
     const its = paperOn(place)
     lay(its, image.width / image.height)
