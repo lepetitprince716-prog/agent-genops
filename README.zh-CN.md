@@ -25,7 +25,7 @@
 - 内存 16 GB 起，有些模型要 24 或 32 GB。
 - 装 ComfyUI 时要空出 15 GB，装完占 4.6 GB。模型另算：最小的一套 Anima Turbo 是 5.6 GB，MOSS-Image 是 13 GB。
 
-所有数字都是在一块 RTX 5080 上测的：Anima Turbo 一张图约 2 秒，Krea 2 Turbo 约 5 秒。更小的显卡只在这块卡上限制显存模拟过，没有用真卡试。Mac、AMD 显卡和 Linux 还没试过。
+所有数字都是在一块 RTX 5080 上测的：Anima Turbo 一张图约 2 秒，MOSS-Image Turbo 约 3 秒，Krea 2 Turbo 约 5 秒。更小的显卡只在这块卡上限制显存模拟过，没有用真卡试。Mac、AMD 显卡和 Linux 还没试过。
 
 ## 现在能做什么
 

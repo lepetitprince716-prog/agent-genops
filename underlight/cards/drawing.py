@@ -77,7 +77,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
         return Answer({"drawn": False, "writing": choice.advice, **now}, Next("make", {**asked, "model": choice.id, "prompt": "..."}, call.say("cards.next.write")))
-    _readable(call, " ".join([words, *(str(set_to[control.id]) for control in chosen.own_controls(choice) if control.above and control.id in set_to and control.acts(set_to))]), chosen, choice, {name: given[name] for name in ("idea", "card", "settings", "sheet")})
+    _readable(call, words, chosen, choice, {name: given[name] for name in ("idea", "card", "settings", "sheet")})
     if choice.model and (absent := missing(call, choice.model)):
         _runs(call, words, chosen, choice, given)
         raise not_here(choice, absent, *_with_what_is_here(call, chosen, choice, given))

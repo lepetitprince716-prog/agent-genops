@@ -16,12 +16,12 @@ Length: 30 to 120 words. With fewer, the model fills the rest from habit, differ
 - Two people: one sentence for each, left and right named.
 
 Ignored here:
-- a negative prompt. The fast version draws without one, so write what should be there;
-- weights such as `(word:1.4)`. Say in words how large or how strong;
-- `masterpiece`, `best quality`, `score_9`. Same seed, with and without: another arrangement, no better drawing.
+- a negative prompt. In twelve tries, also with a higher `cfg`, it took the named thing away twice. Write what should be there;
+- weights such as `(word:1.4)`; say in words how large or how strong. `masterpiece`, `best quality` and `score_9` only arrange the same seed anew, no better drawn.
 
-What to turn (two pictures, one seed each, every value looked at):
+What to turn (every value looked at):
 - `steps`: 4 is hazy and soft, 8 is even, 12 gives harder lines and drops of light, 16 and more turns shadows black. `sampler`: euler_ancestral or er_sde for another pose and view with the same words; dpmpp_2m and res_multistep look alike, with firmer lines.
+- `cfg`: 1 is where it was made to draw. Up to 2 colours get louder and shadows deeper, night turns blue, the figure smaller; every step then takes twice as long. `shift`: 3 is even, 1 brushy and torn with much small detail, 5 smooth and quiet. Turn it when the talk is about brushwork.
 
 What cost us pictures:
 - "my cat" is a girl with cat ears. `no humans, a black and white cat asleep on the windowsill` is a cat.

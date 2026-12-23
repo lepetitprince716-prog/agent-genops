@@ -68,14 +68,17 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 - In this order the page and the editor show them, so put first what changes the picture most.
 - The tested value is the one that stands in the graph. It is written nowhere else. Where a value goes says `_sheet.bind`.
 - `tried` are the values somebody has looked at. Any other word ComfyUI knows for this input works too.
-- What a graph does not follow has no dial. A model made for CFG 1 has no `cfg`; a sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
+- What a graph does not follow has no dial. A model made for CFG 1 has a `cfg` only where somebody saw what it does above 1. ComfyUI leaves the second reading out at 1, so it costs nothing until it is turned, and `timing.py` counts a step twice above it. A sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
+- `"inside": true` keeps a dial off the outside of a card until an AI or the person asks for it by name.
 - A number is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
 
-A control whose `options` hold values, such as `shape` or `pace`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it. What is kept with a version are always the values.
+A control whose `options` hold values, such as `shape`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it; two controls of one name give two models their own values for the same word. What is kept with a version are always the values. A word that was taken away stays in the choice under `once`, so that older sheets keep what they were drawn with.
+
+`"above": ["cfg", 1]` shows a control only while that dial stands above that value. `negative` of MOSS-Image Turbo is one: at CFG 1 nobody reads it. An AI that sends it anyway is told so (`without_effect`).
 
 Who turns a dial: the AI for each picture, until the person does. From then on the person holds it (`touched`), and an AI that sends another value gets the trouble `person_holds` instead of a picture, unless it names the setting in `asked_for`. `give_back` lets go of it, on every card the sheet went through: what was drawn stays as it is and may be turned again, and the answer names the tested value beside it. The page and the editor also take back what was turned and never drawn. There, back to the tested value is a wish of its own: the dot on the ruler.
 
-A new version keeps the values of the one before it as long as the model is the same. With another model, from every door, the size goes along, and what the person holds if that model has it; everything else starts from its tested value. The seed stays while anything else changes; when nothing does, it is another try with a new one.
+A new version keeps the values of the one before it as long as the model is the same. With another model, from every door, the size goes along, as the same shape in the new model's own size when nobody set it, and what the person holds if that model has it; everything else starts from its tested value. The seed stays while anything else changes; when nothing does, it is another try with a new one.
 
 `try_values` draws up to five values of one setting as one job and one version. What is the same in all of them is in the graph once. Each piece of the version carries its value in `facts`, arrives when it is ready, and keeps its number when the drawing ends early.
 

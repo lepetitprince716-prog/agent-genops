@@ -26,9 +26,6 @@
    "shift": [
     "shift.shift"
    ],
-   "negative": [
-    "nothing.text"
-   ],
    "seed": [
     "draw.seed"
    ]
@@ -146,10 +143,6 @@
      {
       "control": "cfg",
       "label": "dial.cfg"
-     },
-     {
-      "control": "negative",
-      "label": "negative"
      },
      {
       "control": "steps",

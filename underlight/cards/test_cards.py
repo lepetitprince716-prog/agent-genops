@@ -58,15 +58,14 @@ class Graphs(unittest.TestCase):
             self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice(model)), CARD.settings({}, CARD.choice(model)))
 
     def test_what_should_not_be_there_is_asked_for_only_where_it_is_read(self):
-        for name in ("anima", "moss-turbo"):
-            step = CARD.choice(name)
-            for cfg, shown in ((1, False), (1.5, True)):
-                settings = CARD.settings({"cfg": cfg, "negative": "hats"}, step)
-                self.assertEqual(CARD.graph(step, settings)["nothing"]["inputs"]["text"], "hats")
-                show = laying._laid_out(CARD, step, None, settings)["cards"]["draw"]["show"]
-                self.assertEqual("negative" in [each["control"] for each in show], shown, f"{name} {cfg}")
-            self.assertNotIn("negative", CARD.settings({"negative": ""}, step))
-        for name in ("moss", "krea2"):
+        step = CARD.choice("moss-turbo")
+        for cfg, shown in ((1, False), (1.5, True)):
+            settings = CARD.settings({"cfg": cfg, "negative": "hats"}, step)
+            self.assertEqual(CARD.graph(step, settings)["nothing"]["inputs"]["text"], "hats")
+            show = laying._laid_out(CARD, step, None, settings)["cards"]["draw"]["show"]
+            self.assertEqual("negative" in [each["control"] for each in show], shown, cfg)
+        self.assertNotIn("negative", CARD.settings({"negative": ""}, step))
+        for name in ("anima", "moss", "krea2"):
             with self.assertRaises(Trouble) as caught:
                 CARD.settings({"negative": "hats"}, CARD.choice(name))
             self.assertEqual(caught.exception.code, "dial_not_here")

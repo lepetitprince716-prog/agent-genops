@@ -72,7 +72,6 @@
    "kind": "words",
    "default": "",
    "only_for": [
-    "anima",
     "moss-turbo"
    ],
    "above": [

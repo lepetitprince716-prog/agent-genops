@@ -293,16 +293,15 @@ class Turning(GoingOn):
         self.assertEqual(sheets.read(self.page).version().settings["width"], 1200)
 
     def test_what_should_not_be_there_says_when_it_does_nothing(self):
-        for model in ("anima", "moss-turbo"):
-            sheet = self.first(model=model)
-            told = self.make(sheet=sheet, settings={"negative": "boats"})
-            self.assertEqual(told["without_effect"], {"negative": "needs cfg above 1"})
-            told = self.make(sheet=sheet, settings={"cfg": 1.5})
-            self.assertNotIn("without_effect", told)
-            seed = self.top(sheet).settings["seed"]
-            self.assertEqual(self.top(sheet).settings["negative"], "boats")
-            self.make(sheet=sheet, settings={"negative": ""})
-            self.assertEqual(("negative" in self.top(sheet).settings, self.top(sheet).settings["seed"]), (False, seed))
+        sheet = self.first(model="moss-turbo")
+        told = self.make(sheet=sheet, settings={"negative": "boats"})
+        self.assertEqual(told["without_effect"], {"negative": "needs cfg above 1"})
+        told = self.make(sheet=sheet, settings={"cfg": 1.5})
+        self.assertNotIn("without_effect", told)
+        seed = self.top(sheet).settings["seed"]
+        self.assertEqual(self.top(sheet).settings["negative"], "boats")
+        self.make(sheet=sheet, settings={"negative": ""})
+        self.assertEqual(("negative" in self.top(sheet).settings, self.top(sheet).settings["seed"]), (False, seed))
 
     def test_words_written_for_one_moss_go_on_with_the_other(self):
         sheet = self.first()
@@ -604,9 +603,9 @@ class BeforeTheFastModel(Earlier):
         self.assertEqual((top.choice, top.settings["steps"], top.settings["width"]), ("moss", 15, 1216))
         self.assertIn("moss_image_base_int8_convrot.safetensors", [node["inputs"].get("unet_name") for node in self.started.call_args.args[1].values()])
         page, sheet, _ = self.lay("anima")
-        drawing.make(self.call("chat"), sheet=sheet, settings={"cfg": 1.4, "negative": "snow"})
+        drawing.make(self.call("chat"), sheet=sheet, settings={"cfg": 1.4})
         top = sheets.read(page, sheet).version()
-        self.assertEqual({name: top.settings[name] for name in ("cfg", "shift", "steps", "negative", "seed")}, {"cfg": 1.4, "shift": 3, "steps": 10, "negative": "snow", "seed": 7})
+        self.assertEqual({name: top.settings[name] for name in ("cfg", "shift", "steps", "seed")}, {"cfg": 1.4, "shift": 3, "steps": 10, "seed": 7})
 
     def test_one_that_was_rebuilt_by_hand_opens_as_it_was_built(self):
         page, sheet, its = self.lay("anima")

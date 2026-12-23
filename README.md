@@ -25,7 +25,7 @@ It asks you where to put things, and again before each model it downloads.
 - 16 GB of main memory. Some models want 24 or 32.
 - 15 GB free for ComfyUI while it is set up; it keeps 4.6. The smallest set to start with, Anima Turbo, is another 5.6 GB, and MOSS-Image is 13.
 
-Everything was measured on an RTX 5080, where a picture takes about 2 seconds with Anima Turbo and 5 with Krea 2 Turbo. Smaller cards were only imitated there, by holding memory back. Macs, AMD cards and Linux have not been tried.
+Everything was measured on an RTX 5080, where a picture takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo and 5 with Krea 2 Turbo. Smaller cards were only imitated there, by holding memory back. Macs, AMD cards and Linux have not been tried.
 
 ## What you can do today
 

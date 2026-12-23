@@ -18,10 +18,12 @@ Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy`
 
 ## Add a model
 
-1. Add its files to `files`: ComfyUI's folder kind, the plain file name, size, SHA-256, and up to two sources. A file behind a login gets `login`, the page where the person signs in.
+1. Add its files to `files`: ComfyUI's folder kind, the plain file name, size, SHA-256, and up to two sources. A Civitai source names its `version`, and its `file` when the version holds several. A file behind a login gets `login`, the page where the person signs in.
 2. Add an entry to `bundles` (a model with all it needs) or `styles` (a LoRA or a set of words for one `base`). Styles without files are words only.
    - `offer`: `yes`; `marked` when it needs a login, newer ComfyUI or special terms; `reserve` keeps it out of the lists people see.
+   - `instead`: another model that does the same work and comes from elsewhere. Who has that one is not made to load this one, and a download that breaks off offers it (`get_instead`). It stands in until this one arrives.
    - `needs`: `memory_gb` is the least that works, below `easy_memory_gb` the person is told to close other programs.
+   - `page`: where the terms of this one style stand, when they differ from page to page.
 3. Add `models.for.<id>` to all five files in `texts/`, and `models.terms.<id>` if the licence is new.
 4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <file id>`. The second asks every source for the size and hash without downloading.
 
