@@ -153,10 +153,10 @@
 @media (max-width: 560px) {
   :is(.taken:not(.rest), .circling):not(.dials, .connect, .tall) {
     & .stage { flex: 0 1 auto; height: calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head)) }
+    &.taken .stage { height: calc((100vw - 2 * var(--side-gap)) / var(--ratio)) }
     & .words { flex: 1 0 auto; margin-top: 0 }
     & .words > :is(.foot, .say) { margin-top: auto }
   }
-  .taken:not(.rest, .tall) .stage { height: calc((100vw - 2 * var(--side-gap)) / var(--ratio)) }
 }
 
 .five .knob-five-title { font-family: Marker, var(--body); font-weight: 400 }

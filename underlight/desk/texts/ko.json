@@ -125,7 +125,7 @@
  "desk.use_paper": "종이만 쓰기",
  "desk.arriving": "책상에 놓는 중",
  "desk.lack.where": "{folder}에 저장, 남은 공간 {free}",
- "desk.lack.show": "저장 위치",
+ "desk.lack.show": "받을 위치",
  "desk.lack.have": "이미 있어요",
  "desk.lack.put": "아직 못 찾았어요. {files} 파일을 다운로드 폴더나 {folder}에 넣고 다시 눌러 주세요.",
  "desk.ai.any": "다른 AI",

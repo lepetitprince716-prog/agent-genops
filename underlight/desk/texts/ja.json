@@ -125,7 +125,7 @@
  "desk.use_paper": "紙だけを使う",
  "desk.arriving": "机に置いています",
  "desk.lack.where": "保存先は {folder}、空きは {free}",
- "desk.lack.show": "保存先",
+ "desk.lack.show": "ダウンロード先",
  "desk.lack.have": "もう持っている",
  "desk.lack.put": "まだ見つかりません。{files} を「ダウンロード」か {folder} に入れて、もう一度押してください。",
  "desk.ai.any": "ほかの AI",

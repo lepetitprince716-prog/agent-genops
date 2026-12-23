@@ -125,7 +125,7 @@
  "desk.use_paper": "Use the paper only",
  "desk.arriving": "Putting it on the desk",
  "desk.lack.where": "Goes to {folder}. {free} free there.",
- "desk.lack.show": "Where does it go",
+ "desk.lack.show": "Download folder",
  "desk.lack.have": "I have it already",
  "desk.lack.put": "Not found yet. Put {files} into Downloads or {folder} and press again.",
  "desk.ai.any": "Another one",

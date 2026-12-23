@@ -25,15 +25,18 @@ export function lacking(model) {
 
 export const lackKey = lack => lack && [lack.model, lack.bytes, lack.free, looked === lack.model, open]
 
-/** The button says how much is missing. Here stands where it goes, for who asks, and the way for somebody who has the file already. */
+/** The button says how much is missing. Where it goes is told to who asks. */
+export const lackAct = () => act('file', say('desk.lack.show'), { 'aria-expanded': String(open), onclick: () => { open = !open; show() } })
+
+/** Where it goes, and the way for somebody who has the file already. */
 export function lackRow(lack, given) {
   const put = looked === lack.model
-  return h('div', { class: 'lack' },
-    h('div', { class: 'acts' }, act('file', say('desk.lack.show'), { 'aria-expanded': String(open), onclick: () => { open = !open; show() } }), act('check', say('desk.lack.have'), { onclick: async () => {
+  return open && h('div', { class: 'lack' },
+    h('p', { class: 'quiet', role: 'status' }, put ? say('desk.lack.put', { files: lack.files.join(', '), folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free })),
+    act('check', say('desk.lack.have'), { onclick: async () => {
       const now = await learn(lack.model)
       if (now.files.length && now.bytes) { looked = lack.model; return show() }
       looked = ''
       fetchFirst(lack.model, given())
-    } })),
-    (open || put) && h('p', { class: 'quiet', role: 'status' }, put ? say('desk.lack.put', { files: lack.files.join(', '), folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free })))
+    } }))
 }

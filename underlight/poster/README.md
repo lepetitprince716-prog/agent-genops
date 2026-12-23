@@ -15,7 +15,7 @@ A **composition** is plain data: every line with its size and the place of its b
 
 ## A new voice
 
-Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License, and nothing from the fonts installed on a computer.
+Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License. What is installed on a computer is used there and never copied.
 
 ## A new look
 
@@ -27,6 +27,6 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 
 ## What bites
 
-- No font lies in the pack. They are 0.1 to 18 MB each and are fetched when somebody first writes in a script. Until then `propose` uses the voices that are there, and without any it raises.
+- No font lies in the pack. They are 0.1 to 18 MB each. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. For an AI they are fetched when it first writes in a script: `propose` uses the voices that are there, and without any it raises.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.

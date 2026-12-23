@@ -35,6 +35,9 @@ body {
   background: radial-gradient(ellipse 1050px 820px at var(--lamp-x, 50%) var(--lamp-y, 45%), var(--glow) 0, var(--ground) 62%, var(--rim) 150%) fixed;
 }
 body.opening > * { visibility: hidden }
+/* a computer that is busy takes a while to answer */
+body.opening::after { content: 'Underlight Sketchiii'; position: fixed; inset: 0; display: grid; place-content: center; font: 27px/32px Marker, var(--body); opacity: 0; animation: comes .6s .9s forwards }
+@keyframes comes { to { opacity: 1 } }
 button, select, textarea, input { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
 button:disabled { cursor: default; opacity: .55 }
@@ -101,7 +104,7 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
   #bar { gap: 10px }
   #bar h1 { font-size: 18px }
   #bar > .act:not(.only, .ai, .mine) svg { display: none }
-  #bar .mine span { display: none }
+  #bar .mine svg, #bar h1 span { display: none }
   #bar .act { min-width: 0 }
   #bar .act span { overflow: hidden; text-overflow: ellipsis }
   :lang(en) #bar { gap: 8px }

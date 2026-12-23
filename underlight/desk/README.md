@@ -19,7 +19,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/own.js`, `colours/drop.js` | a picture of one's own: on its way, lifted out of its photo, and what it can become |
 | `page/guest.js` | the AI at the table: who it is, what it does, what it asks |
 | `page/english.js` | whose the English words are, and once that an AI writes better |
-| `page/lack.js` | a model that is not here yet |
+| `page/lack.js`, `names.js` | a model that is not here yet; what a choice does for the person, and the name of the model small behind it |
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
@@ -41,6 +41,10 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - `kind` in `work.js` names what the words sheet shows now, and `press()` what its button does. A new state is one value of `kind`.
 - The newest version and all it came from are the main line of the way; the rest lies at its side. `did()` in `way.js` finds the words for a step.
 - A button appears only while the server offers its operation (`desk.offers`).
+- A button that begins with a download says so itself, in a second line: `first` in `press()`, or the `way` given to `button()` in `finish/beside.js`. Then one press does both, with `sendOrKeep(name, given, true)`.
+- The name of a model is `what it does for the person (Name, what else has to be known)`. The part in brackets stands small behind it.
+- A tool that waits for its model has a second sentence, `card.<id>.waits`, for what will be there afterwards. The first sentence would tell people to use what does not lie there yet.
+- `draw` with `anything` is for somebody without an idea, and with `gone` for a marked place that shall only be emptied. The words for both come from the card.
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
 - A card with a `page` brings a module. The desk keeps its sheet, its rulers and its one button, and asks the module: `press()` what the button says and does, `about()` and `paper()` as `{ key, make }` what stands below the prompt and in the place of the picture, and where it likes `written()` for the prompt as it will be sent, `ratio()`, `bring(file)` for a file it was waiting for, `answers(question)` for a question its button answers. It imports the desk's own modules by their address, such as `/underlight/page/state.js`, and gets the same ones.
 - Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`, `desk.envelope.*`, the name of a card) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use, and `letters.txt` beside it for the test. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
@@ -49,7 +53,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 
 - `top()` is nothing while a picture of one's own is on its way (`desk.bringing`), and what lies on the table is the person's own file.
 - A prompt that was changed by hand keeps the name of the AI that wrote it, and `wrote` holds its words. The editor does the same.
-- `lacks` counts whole files of a bundle. What really has to be fetched says `what_is_missing`: files elsewhere on this computer cost nothing.
+- `lacks` counts whole files of a bundle and says whether a model is here. `fetch` is what really has to be downloaded: files elsewhere on this computer cost nothing.
 - An AI that does the same thing again is not told of twice within a minute, so an answer takes its line in the bar away.
 - Troubles are stored in the language they happened in. `told()` in `server.js` words them again. A fact that is itself a text, such as the name of a style, has to travel as `{"text": key}`, or it stays behind in the old language.
 - What is laid on a slip lives only in the page, so the slip keeps its language until it is taken off.
@@ -57,6 +61,8 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - A version that is drawn again keeps its name, so its file is part of the picture's address. Use `pictureAt`.
 - A changed place belongs to the words of the picture it was changed on: `drawnFromWords`.
 - Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it.
+- An example in an empty field begins with "For example" and is paler than what somebody writes, or it is taken for words that are there already. A button is never live on an example alone.
+- Envelopes may move their pictures under the pointer, never their words: people aim at them.
 - Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
 - `#stage` has a size container, so `cqh` inside a tool means the room for the picture. `--high-enough` tells the lamp and the colours how high it may be.
 - Firefox has no `field-sizing`; `fit()` in `work.js` does it there.
