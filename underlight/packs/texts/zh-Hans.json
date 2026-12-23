@@ -1,4 +1,5 @@
 {
+ "packs.about": "节点包是别人给 ComfyUI 做的扩展，装上就多一样本事。这里的每一个都和 Underlight 一起试过，随时可以撤回。",
  "packs.does.anima-ref-adapter": "给 Anima 一张角色图，再说说新场景：发型、眼睛和衣服保持不变，姿势和地点按你说的来。",
  "packs.terms.anima-ref-adapter": "免费使用。画出来的图可以卖，它用的模型文件不能卖。",
  "packs.does.nkd-vfx-tools": "在画好的图上放几盏灯，拖一拖，明暗马上跟着变，不用重画。还能虚化远处或近处。",

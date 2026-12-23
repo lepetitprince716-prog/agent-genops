@@ -1,4 +1,5 @@
 {
+ "packs.about": "節點套件是別人替 ComfyUI 做的擴充，加上就多一項本領。這裡的每一個都和 Underlight 一起試過，隨時可以復原。",
  "packs.does.anima-ref-adapter": "給 Anima 一張角色圖，再描述新的場景：髮型、眼睛和服裝維持不變，姿勢和地點照你說的來。",
  "packs.terms.anima-ref-adapter": "免費使用。畫出來的圖可以販售，它使用的模型檔不能販售。",
  "packs.does.nkd-vfx-tools": "在畫好的圖上放幾盞燈，拖曳燈的位置，明暗立刻跟著變，不必重畫。也能讓遠處或近處變模糊。",

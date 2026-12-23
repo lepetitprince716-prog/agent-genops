@@ -1,4 +1,5 @@
 {
+ "packs.about": "Node packs are add-ons for ComfyUI that other people made. Each one here was tried with Underlight, and it can be taken out again at any time.",
  "packs.does.anima-ref-adapter": "Give Anima one picture of a character and describe a new scene: hair, eyes and clothes stay, pose and place follow your words.",
  "packs.terms.anima-ref-adapter": "Free to use. You may sell the pictures, not the model file it loads.",
  "packs.does.nkd-vfx-tools": "Put lamps on a finished picture and drag them: light and shade change at once, without drawing it again. It also blurs what is far or near.",

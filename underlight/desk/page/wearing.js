@@ -3,6 +3,7 @@ import { say } from './server.js'
 import { desk, drawnFromWords, show, top } from './state.js'
 import { lift } from './actions.js'
 import { openDrawers } from './drawers/drawers.js'
+import { packs } from './packs.js'
 
 const worn = name => desk.touched[name] ?? drawnFromWords(top())?.settings[name]
 
@@ -24,8 +25,8 @@ function change(settings, model) {
   queueMicrotask(() => document.querySelector('.wears')?.scrollIntoView({ block: 'nearest' }))
 }
 
-export const drawers = on => openDrawers({
-  on, sheet: desk.sheet?.id, model: desk.model, styles: worn('styles') ?? [],
+export const drawers = (on, said = '') => openDrawers({
+  on, said, packs, sheet: desk.sheet?.id, model: desk.model, styles: worn('styles') ?? [],
   wear: styles => change({ styles }),
   drawWith: ({ model, base, styles = [] }) => change({ base, styles }, model),
   lay: ({ sheet }) => lift(sheet)

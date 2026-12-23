@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
-from underlight.hub import jobs, operations, pictures, places, requests, sheets, tasks, texts
+from underlight.hub import jobs, operations, pictures, places, requests, sheets, table, tasks, texts
 from underlight.hub.call import Answer, Call
 from underlight.hub.troubles import Repair, Trouble
 
@@ -94,6 +94,13 @@ class Operations(Bench):
         page = Call("en", "page", self.call.places, self.call.comfy)
         self.assertEqual(operations.run("fetch", {"size": 9}, page)["result"]["size"], 9)
         self.assertEqual(operations.run("fetch", {"size": 2}, self.call)["result"]["size"], 2)
+
+    def test_after_a_no_the_ai_is_told_not_to_ask_again(self):
+        asked = operations.run("fetch", {"size": 9}, self.call)["result"]["asked"]
+        requests.answer(asked, False, self.fail)
+        told = table.wait(self.call, asked).result
+        self.assertEqual(told["person_said"], "no")
+        self.assertIn("Do not ask again", told["say"])
 
     def test_a_question_is_settled_once(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]["asked"]

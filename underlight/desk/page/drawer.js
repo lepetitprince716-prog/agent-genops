@@ -3,11 +3,11 @@ import { ask, say, sentences, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
 import { act } from './actions.js'
 import { size } from './tasks.js'
-import { packs } from './packs.js'
+import { drawers } from './wearing.js'
 
 const drawer = $('drawer')
-const ASKS = { models: 'list_models', computer: 'check_computer', ai: 'list_ai', packs: 'list_packs' }
-const INSIDE = { models, computer, ai, packs: found => [done && h('p', {}, done), ...packs(found, tell)] }
+const ASKS = { models: 'list_models', computer: 'check_computer', ai: 'list_ai' }
+const INSIDE = { models, computer, ai }
 
 let opened = ''
 let found = null
@@ -20,21 +20,16 @@ function wonder(program) {
   show()
 }
 
-export async function openDrawer(name, said = '') {
+export async function openDrawer(name) {
+  if (name === 'packs') return drawers('pack')
   opened = name
   found = null
   asked = ''
-  done = said
+  done = ''
   desk.trouble = null
   if (!drawer.open) drawer.showModal()
   show()
   await look()
-}
-
-export function lookAgain(name) {
-  if (opened !== name) return
-  done = ''
-  look()
 }
 
 async function look() {
@@ -105,13 +100,6 @@ function ai({ programs, lines }) {
       program.then && h('p', {}, program.then)))),
     h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))
   ]
-}
-
-/** As `doing`, and what came of it stays to be read. */
-async function tell(name, given) {
-  const answer = await act(name, given)
-  done = answer?.say ?? ''
-  if (opened) await look()
 }
 
 async function copy(text, button) {

@@ -2,16 +2,22 @@ import { h } from '../dom.js'
 import { ask, offered, say, speak, spoken, told } from '../server.js'
 import { tiles } from './tiles.js'
 import { about } from './about.js'
-import { packs, putAway } from './lists.js'
+import { putAway } from './lists.js'
 
 const NAMES = ['style', 'base', 'picture', 'pack']
 const PAGE = 60
 let host = null
+let again = null
+
+/** What the open drawer shows is old, if it is this one. */
+export const lookAgain = on => again?.(on)
 
 /**
  * Open the drawers. `on`: which one first. `sheet`, `model`: what the person has in hand. `styles`: what it wears, as `{ name, strength }`.
  *
  * `language`: when the page around does not speak one yet.
+ *
+ * `packs(found, { act, close })`: lays out node packs; without it there is no drawer for them. `said`: a sentence to begin with.
  *
  * What the person decides comes back through the functions given: `wear(styles)`, `drawWith({ model, base, styles })`, `lay({ sheet, version })`.
  * For a node, `choose({ file, strength })` is given instead, and only the drawer `on` is shown, with `shelf` only what lies in that folder.
@@ -35,9 +41,10 @@ function lettering() {
 
 function drawer(host, given, offers) {
   const from = document.activeElement
-  const names = given.choose ? [given.on] : NAMES.filter(name => name !== 'pack' || offers.has('list_packs'))
+  const names = given.choose ? [given.on] : NAMES.filter(name => name !== 'pack' || (given.packs && offers.has('list_packs')))
   const state = { on: given.on ?? 'style', words: '', items: [], total: 0, unread: 0, hand: {}, one: null, styles: [...given.styles], tellAi: false }
   let asked = 0, timer = 0
+  const mine = again = on => { if (on === state.on) load() }
 
   const nav = h('nav', {})
   const search = h('input', { type: 'search', autocomplete: 'off', spellcheck: false, oninput: () => { clearTimeout(timer); timer = setTimeout(() => { state.words = search.value.trim(); begin() }, 160) } })
@@ -54,6 +61,7 @@ function drawer(host, given, offers) {
   function end() {
     clearTimeout(timer)
     asked = -1
+    if (again === mine) again = null
     host.remove()
     from?.focus?.()
   }
@@ -78,7 +86,7 @@ function drawer(host, given, offers) {
     const answer = state.on === 'pack' ? await ask('list_packs', { find: state.words }) : await ask('open_drawer', { what: state.on, words: state.words, after, ...(state.on === 'picture' ? {} : inHand()) })
     if (turn !== asked) return
     if (!answer.ok) return void place.replaceChildren(wrong(answer.trouble))
-    if (state.on === 'pack') return void packs(place, answer.result, act)
+    if (state.on === 'pack') return void place.replaceChildren(given.packs(answer.result, { act, close: () => dialog.close() }))
     const { items, total, unread, hand, tell_ai } = answer.result
     const kept = after ? [...state.items.slice(0, after), ...items] : items
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
@@ -155,7 +163,7 @@ function drawer(host, given, offers) {
       return note(null, say('drawers.back.done', { name: answer.result.back }))
     }
     begin()
-    if (answer.next) note(null, answer.next.say)
+    if (answer.result.say || answer.next) note(null, answer.result.say || answer.next.say)
   }
 
   async function away() {
@@ -179,5 +187,6 @@ function drawer(host, given, offers) {
 
   dialog.showModal()
   begin()
+  if (given.said) note(null, given.said)
   search.focus()
 }

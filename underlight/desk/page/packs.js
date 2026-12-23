@@ -1,46 +1,41 @@
 import { h } from './dom.js'
 import { hear, say } from './server.js'
 import { desk, view } from './state.js'
-import { lookAgain, openDrawer } from './drawer.js'
+import { lookAgain } from './drawers/drawers.js'
+import { drawers } from './wearing.js'
 
 const BUTTON = { offered: 'add', newer: 'renew', here: 'take_back' }
 const trying = new Set()
 
-/** What the drawer shows: packs to add first, then what is known about the person's own. */
-export function packs({ packs, yours, news, after_restart, can_restart }, doing) {
+/** What the drawer of node packs shows: what waits for a restart and what is known about the person's own first, then the packs to add. */
+export function packs({ packs, yours, news, after_restart, can_restart }, { act, close }) {
   const busy = Object.values(desk.tasks).some(task => task.kind === 'fit_pack' && task.state === 'running')
   const known = yours.filter(pack => pack.say)
-  return [
-    ...news.map(one => h('p', {}, one.say)),
-    after_restart && h('div', { class: 'wrong' },
+  // The trial goes on beside the table, where every task is seen and can be stopped.
+  const press = pack => pack.state === 'here' ? act('take_back_pack', { pack: pack.id }) : act('add_pack', { pack: pack.id }, close)
+  return h('ul', { class: 'list' },
+    h('li', {}, h('p', {}, say('packs.about')), ...news.map(one => h('p', {}, one.say))),
+    after_restart && h('li', { role: 'status' },
       h('p', {}, after_restart.length ? say('packs.waits', { packs: after_restart.join(', ') }) : say('packs.waits_without')),
-      can_restart && h('button', { type: 'button', onclick: () => doing('restart_comfyui', {}) }, say('packs.restart_now'))),
-    known.length > 0 && h('ul', {}, ...known.map(pack => h('li', {}, h('h3', {}, pack.folder), h('p', {}, pack.say)))),
-    h('ul', {}, ...packs.map(pack => h('li', {},
+      can_restart && h('button', { type: 'button', onclick: () => act('restart_comfyui', {}, close) }, say('packs.restart_now'))),
+    ...known.map(pack => h('li', {}, h('h3', {}, pack.folder), h('p', {}, pack.say))),
+    ...packs.map(pack => h('li', {},
       h('h3', {}, pack.name),
       h('p', {}, pack.does),
-      h('p', { class: 'state' }, [pack.state === 'here' ? say(pack.runs ? 'packs.here' : 'packs.here_soon') : pack.terms, pack.state === 'yours' && say('packs.yours'), pack.state === 'withdrawn' && say('packs.withdrawn')].filter(Boolean).join(' ')),
-      BUTTON[pack.state] && h('button', { type: 'button', disabled: busy, onclick: () => press(pack, doing) }, say(`packs.button.${BUTTON[pack.state]}`, { size: say('packs.megabytes', { number: pack.megabytes }), version: pack.version })))))
-  ]
-}
-
-async function press(pack, doing) {
-  if (pack.state === 'here') return doing('take_back_pack', { pack: pack.id })
-  await doing('add_pack', { pack: pack.id })
-  // The trial goes on beside the table, where every task is seen and can be stopped.
-  if (!desk.trouble) document.getElementById('drawer').close()
+      h('p', { class: 'soft' }, [pack.state === 'here' ? say(pack.runs ? 'packs.here' : 'packs.here_soon') : pack.terms, pack.state === 'yours' && say('packs.yours'), pack.state === 'withdrawn' && say('packs.withdrawn')].filter(Boolean).join(' ')),
+      BUTTON[pack.state] && h('button', { type: 'button', disabled: busy, onclick: () => press(pack) }, say(`packs.button.${BUTTON[pack.state]}`, { size: say('packs.megabytes', { number: pack.megabytes }), version: pack.version })))))
 }
 
 /** ComfyUI came back, or the packs of this start are settled: what the open drawer says is old. */
 let away = false
-hear('packs', () => lookAgain('packs'))
+hear('packs', () => lookAgain('pack'))
 
 view(() => {
-  if (away && !desk.closed) lookAgain('packs')
+  if (away && !desk.closed) lookAgain('pack')
   away = desk.closed
   for (const task of Object.values(desk.tasks)) {
     if (task.kind !== 'fit_pack') continue
     if (task.state === 'running') trying.add(task.id)
-    else if (trying.delete(task.id) && task.state === 'done') openDrawer('packs', task.result.say)
+    else if (trying.delete(task.id) && task.state === 'done') drawers('pack', task.result.say)
   }
 })
