@@ -26,5 +26,8 @@
  "editor.save": "保存",
  "editor.saved": "ファイルを見る",
  "editor.circle": "一か所だけ直す",
- "editor.steps": "{count} ステップ"
+ "editor.steps": "{count} ステップ",
+ "editor.seconds_left": "あと {n} 秒",
+ "editor.minutes_left": "あと {n} 分",
+ "editor.the_one_before": "ひとつ前の絵"
 }

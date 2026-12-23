@@ -26,5 +26,8 @@
  "editor.save": "儲存",
  "editor.saved": "看檔案",
  "editor.circle": "圈一處改",
- "editor.steps": "{count} 步"
+ "editor.steps": "{count} 步",
+ "editor.seconds_left": "還要 {n} 秒",
+ "editor.minutes_left": "還要 {n} 分鐘",
+ "editor.the_one_before": "前一張"
 }

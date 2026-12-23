@@ -1,0 +1,41 @@
+:root { --ul-wax: var(--ul-picture); --ul-run: #2F6FE0; }
+:root[data-underlight=lit] { --ul-run: #1F5FCB; }
+
+.ul-arrows { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1000000; }
+.ul-arrows.under { z-index: 0; }
+.ul-arrows g { filter: url(#ul-wax); }
+.ul-arrows path { fill: none; stroke: var(--ul-line); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ul-arrows .lit { stroke: color-mix(in oklab, var(--ul-line) 45%, #fff); stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; opacity: 0; transition: stroke-dashoffset .24s cubic-bezier(.3, 0, .4, 1), opacity 0s .24s; }
+.ul-arrows [data-lit] .lit { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .24s cubic-bezier(.3, 0, .4, 1); }
+:root[data-underlight=lit] .ul-arrows .lit { stroke: var(--ul-line); stroke-width: 7; }
+
+/* Dots, and outside their names too, come out on the sheet pointed at and everywhere while a line is pulled. */
+:root[data-ul-arrows] .lg-node :is([data-part=slot-dot], .lg-slot [data-part=slot-label]) { transition: opacity .12s; }
+:root[data-ul-arrows]:not([data-ul-pulling]) .lg-node:not(:hover) [data-part=slot-dot] { opacity: 0; }
+:root[data-ul-arrows]:not([data-ul-pulling], [data-ul-inside]) .lg-node:not(:hover) .lg-slot [data-part=slot-label] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-arrows .lit, .lg-node [data-part] { transition: none !important; }
+}
+
+:root[data-underlight-sheet] .lg-node[data-ul-shown-elsewhere] :is([data-media-region], [data-testid=node-progress-fill]) { display: none; }
+
+/* The picture that comes up, over the place where the finished one will lie. */
+.ul-developing { position: absolute; z-index: 20; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .24s cubic-bezier(.3, 0, .4, 1), visibility 0s .24s; }
+.ul-developing:is([data-shown], [data-before]) { opacity: 1; visibility: visible; transition: opacity .24s cubic-bezier(.3, 0, .4, 1); }
+.ul-developing[data-covers] { background: var(--ul-paper, var(--ul-sheet)); }
+.ul-developing .view { position: absolute; }
+.ul-developing .view[data-inked] { background: #fff; }
+.ul-developing :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ul-developing .line { z-index: 3; transition: opacity .25s linear; }
+.ul-developing .before { z-index: 5; object-fit: contain; background: var(--ul-sheet); display: none; }
+.ul-developing[data-before] .before { display: block; }
+.ul-developing .run { position: absolute; z-index: 4; left: 0; right: 0; top: -7px; height: 13px; opacity: 0; clip-path: inset(0 calc((1 - var(--ul-at, 0)) * 100%) 0 0 round 0 5px 5px 0); transition: clip-path .25s linear, opacity .24s; }
+.ul-developing[data-runs] .run { opacity: 1; }
+.ul-developing .run svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ul-developing .run path { fill: none; stroke: var(--ul-run); stroke-width: 9; stroke-linecap: round; filter: url(#ul-wax-long); }
+.ul-left { font: 500 15px/28px var(--font-inter), sans-serif; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-developing, .ul-developing * { transition: none !important; }
+}

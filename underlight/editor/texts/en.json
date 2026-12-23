@@ -26,5 +26,8 @@
  "editor.save": "Save",
  "editor.saved": "Show the file",
  "editor.circle": "Change one place",
- "editor.steps": "{count} steps"
+ "editor.steps": "{count} steps",
+ "editor.seconds_left": "{n} s to go",
+ "editor.minutes_left": "{n} min to go",
+ "editor.the_one_before": "The one before"
 }

@@ -3,6 +3,8 @@ import { api } from '/scripts/api.js'
 
 export const markOf = graph => (graph?.rootGraph ?? graph)?.extra?.underlight
 export const front = () => app.canvas?.graph?.rootGraph ?? app.canvas?.graph
+/** Whether this is the inner graph of a sheet and not the outermost one. */
+export const isInner = graph => graph?.isRootGraph === false
 export const elementOf = node => document.querySelector(`[data-testid=transform-pane] .lg-node[data-node-id="${node.id}"]`)
 
 const MAKES = /^(Save|Preview)(Image|Video|Animated|WEBM|Audio)/
@@ -16,7 +18,7 @@ function cardOf(node) {
 
 /** What a sheet is for. A card of the recipe may say it itself with "role". */
 function roleOf(node) {
-  const card = node.subgraph || !node.graph.isSubgraph ? cardOf(node) : null
+  const card = node.subgraph || !isInner(node.graph) ? cardOf(node) : null
   if (card?.role) return card.role
   if (card?.picture || MAKES.test(node.type)) return 'gives'
   if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'
@@ -70,7 +72,7 @@ export function label() {
   // ComfyUI takes the element of one file for the node of the same number in the next.
   for (const element of document.querySelectorAll('[data-ul-role]')) if (!all.has(element)) delete element.dataset.ulRole
   for (const [element, role] of all) if (element) element.dataset.ulRole = role
-  const inner = app.canvas.graph?.isSubgraph && markOf(front())
+  const inner = isInner(app.canvas.graph) && markOf(front())
   if (inner) page.dataset.ulInside = app.canvas.graph.name
   else delete page.dataset.ulInside
 }

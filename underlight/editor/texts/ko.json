@@ -26,5 +26,8 @@
  "editor.save": "저장",
  "editor.saved": "파일 보기",
  "editor.circle": "한 곳만 고치기",
- "editor.steps": "{count}스텝"
+ "editor.steps": "{count}스텝",
+ "editor.seconds_left": "{n}초 남음",
+ "editor.minutes_left": "{n}분 남음",
+ "editor.the_one_before": "이전 그림"
 }

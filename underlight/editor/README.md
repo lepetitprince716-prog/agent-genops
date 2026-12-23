@@ -14,6 +14,8 @@
 | `place.js` | measures the sheets, lays them by the plan, and keeps the file's own places out of it |
 | `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
 | `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
+| `arrows.js`, `ways.js`, `drawing.css` | one arrow between two sheets instead of ComfyUI's lines, and dots only where one points or pulls |
+| `developing.js`, `drawing.css` | the picture that comes up on its sheet, the pencil line over it, the seconds, and the picture before |
 | `look.js`, `palette.js`, `skins.js` | the look: dark room, lit table |
 | `paper.css`, `quiet.css`, `hand.css` | the sheets, ComfyUI's own bars, what one writes and presses |
 | `drawing-paper.js`, `pencil.js` | the ruled paper where a picture will come, and a pencil line for anybody |
@@ -43,6 +45,10 @@ A script of yours takes what it needs from these three and never asks ComfyUI it
 
 - `own(node, name, element, { head, grow, over })`: puts an element on a sheet, below what is there, with `grow` in all the height that is left, with `head` at the right of the title, with `over` over the whole sheet below its head, where it takes no room and lets clicks through. It returns a function that takes it away. Call it in `standing`: calling it again with the same element does nothing, and a file that was undone or opened again has new nodes.
 
+`developing.js`
+
+- `steps()`: the small pictures of the last run of the sheet in front, `Map(path of the node, [{ share, picture }])`, at most twenty for each node. `picture` is a Blob: make an address of it when you show it, and give that back.
+
 ```js
 import { app } from '/scripts/app.js'
 import { own } from './own.js'
@@ -58,7 +64,7 @@ standing(sheets => {
 })
 ```
 
-For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (960 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`. All five are gone when a file of somebody else is in front.
+For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (960 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
 
 ### Colours on a sheet
 
@@ -86,6 +92,11 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 | `litegraph:set-graph` | `standing` is not called when one goes in or out |
 | `[data-testid=transform-pane]`, `#graph-canvas` | sheets are seen settling |
 | `api.queuePrompt`, replaced while a file of ours is in front | a run started here is known only from the desk, without `at` |
+| `canvas.drawConnections`, `canvas.links_render_mode` | ComfyUI's own lines and dots |
+| `asSerialisable()` of a graph, to know its hidden links | a click may find a line nobody sees |
+| `canvas.linkConnector.isConnecting` | dots stay hidden while a line is pulled, except on the sheet pointed at |
+| `[data-part=slot-dot]`, `[data-part=slot-label]` | dots and names are always seen |
+| `[data-media-region]`, `.image-preview` | the picture comes up a little beside the place of the finished one, and ComfyUI's small one stands on the sheet that draws as well |
 | `.lg-node[data-node-id]` | no roles, no lamp, no heads |
 | `data-part` of `node-frame`, `node-body`, `node-header-row`, `node-title`, `node-collapse-button` | the look is not worn at all, or the title loses its lettering and its margin |
 | `data-part=node-slots`, `slot-label`, `.image-preview` | the picture keeps ComfyUI's margin and the names of the dots |
@@ -105,6 +116,10 @@ The outermost sheets are laid for the window each time it changes, at 100 %, and
 - **The file never learns of the window.** `onSerialize` writes the places back that were in the file. When the person drags, pulls or adds a sheet, what they see becomes the file's places, marked with `extra.underlight.places.wide`. What they arrange beside a chat is kept in `places.pane` and does not move the wide places. Undo takes both back.
 - **The view stays theirs.** Somebody who has zoomed or moved the table keeps that until they open another sheet or the window changes between wide and narrow.
 - **Inside a sheet** nothing is laid. The level is shown whole, at full size at most.
+
+### Arrows
+
+They lie between sheets, outside and wherever an inner graph holds sheets or names its pairs in `extra.underlight.arrows`. Between ComfyUI's own nodes, and on a level where somebody bent a line by hand, ComfyUI's lines stay. Its button that hides lines hides the arrows too. Another pack that draws over `drawConnections` after us wins: from the next change of level on, our arrows are gone and ComfyUI's lines and dots are back.
 
 ## The ruler
 
