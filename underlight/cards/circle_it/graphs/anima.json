@@ -122,9 +122,10 @@
       "names": {
        "picture": "picture",
        "mark": "place",
-       "cut.IMAGE": "cut",
-       "cut.MASK": "place",
+       "cut.piece": "cut",
+       "cut.place": "place",
        "UNDERLIGHT_CUT": "where",
+       "VAE": "vae",
        "place.LATENT": "start"
       }
      },
@@ -194,7 +195,8 @@
        "LATENT": "undeveloped",
        "samples": "undeveloped",
        "cut": "where",
-       "back.IMAGE": "result"
+       "vae": "vae",
+       "back.picture": "result"
       }
      }
     },
