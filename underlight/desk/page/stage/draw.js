@@ -43,7 +43,7 @@ void main() {
   if (floorHere < .5 && dot(look, way) > 0.) look = -look;
   float far = dot(way, ahead);
   if (floorHere > .5 && far > 60.) discard;
-  float lamplit = bare > .5 ? 1. : open(at + look * .012);
+  float lamplit = bare > .5 ? 1. : open(at + look * max(.012, REACH / length(vec3(toLamp[0][0], toLamp[1][0], toLamp[2][0]))));
   vec3 own = vec3(mix(.8, .62, floorHere)), dyed = own;
   if (painted > .5) { dyed = texture(dye, spot).rgb; own = pow(dyed, vec3(1.6)); if (bumpy > .5) look = creased(look); }
   vec3 shown = stageLight(look, lamplit, floorHere, far, abs(dot(look, normalize(way))), own);
@@ -54,7 +54,7 @@ void main() {
   }
   float rim = 1. - abs(dot(look, normalize(way)));
   colour = vec4(mix(shown, vec3(1., .847, .29), picked * (.16 + .7 * rim * rim)), 1.);
-}`.replace('SPREAD', (1.6 / SHADOW).toFixed(6))
+}`.replace('SPREAD', (1.6 / SHADOW).toFixed(6)).replace('REACH', (5.2 / SHADOW).toFixed(6))
 const DARK = `#version 300 es
 precision mediump float; void main() {}`
 

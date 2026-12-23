@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { act, fetchFirst, lift, sendOrKeep } from '../actions.js'
-import { ask, hear, say } from '../server.js'
+import { ask, say } from '../server.js'
 import { desk, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
 import { size } from '../tasks.js'
@@ -105,10 +105,14 @@ view(async () => {
 
 /** A stage that an AI sets up while nothing is in the hand stands on the table at once. */
 const IN_HAND = ['open', 'hand', 'turning', 'connecting', 'bringing', 'unsent', 'sending', 'firstStart'], JUST_NOW = 20000
-hear('sheet', async ({ sheet: its }) => {
+let coming = false
+export async function standsNew(its) {
   const newest = its.versions.at(-1)
   if (element || !isBare(newest) || newest.touched.includes('stage') || Date.now() - Date.parse(newest.made_at) > JUST_NOW) return
   if (document.body.classList.contains('tooled') || IN_HAND.some(name => desk[name])) return
+  if (coming) return
+  coming = true
   await lift(its.id)
-  if (!element && desk.sheet?.id === its.id) await setUp(its.id, newest.id)
-})
+  if (!element) await setUp(its.id, newest.id)
+  coming = false
+}

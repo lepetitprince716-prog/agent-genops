@@ -13,6 +13,8 @@ from . import blending, posing, scene
 from .scene import Stage
 
 CARD = "set_the_stage"
+_SLOWER = {"moss": "moss-turbo"}
+"""Twins of a quicker model. An AI and the editor can name them; the page has room for what one chooses between."""
 STARTS = {"things": [{"name": "figure 1", "shape": "figure", "pose": "at_ease", "turn": 15}], "camera": {"looks_at": "figure 1", "shows": "whole", "from": 0, "height": 1.2}}
 
 
@@ -84,11 +86,12 @@ def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stag
     drew = holding.before(paper, card) if paper else None
     choice = drew.choice if drew else suits(call, card.choices)
     tested = card.settings({}, choice)["strength"]
+    ids = {one.id for one in card.choices}
     return Answer({
         "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
-        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
+        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices if _SLOWER.get(one.id) not in ids or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
         "idea": drew.version.idea if drew else paper.version().idea if paper and paper.now else "",
         "prompt": drew.version.prompt if drew and drew.version.written_by else "", "written_by": drew.version.written_by if drew else "",
     })

@@ -159,6 +159,12 @@ class PicturesTest(unittest.TestCase):
         self.assertGreater(left.any(-1).mean(), 0.9)
 
 
+    def test_a_wide_wall_lit_from_the_side_has_no_stripes(self) -> None:
+        stage = scene.read({"size": [608, 416], "things": [{"name": "train", "shape": "box", "size": [9, 2.8, 1.4]}], "camera": {"at": [-3, 9], "height": 1.4, "looks_at": [0, 1.4, 0.7], "lens": 60}, "lamp": {"comes_from": 65, "height": 20}})
+        middle = pictures.grey(stage)[150:260, 200:400, 0].astype(float)
+        self.assertLess(np.abs(np.diff(middle, axis=1)).max(), 3)
+
+
 class PhotoTest(unittest.TestCase):
     def test_a_pose_is_found_again_in_its_own_picture(self) -> None:
         for name, around, most in (("at_ease", 0, 0.24), ("reach_up", -60, 0.2), ("run", 35, 0.2), ("sit", -60, 0.3), ("talk", 160, 0.24)):
@@ -250,6 +256,12 @@ class DeskTest(unittest.TestCase):
             with self.subTest(lamp):
                 told = desk.set_stage(self.chat, {"things": room, "lamp": lamp}).result["say_in_prompt"]
                 self.assertEqual("through a window" in told, said, told)
+
+    def test_the_page_offers_the_quick_twin_and_keeps_the_slow_one_that_drew(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        self.assertEqual([one["id"] for one in desk.open_stage(self.page, made["sheet"]).result["models"]], ["anima", "moss-turbo"])
+        sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="moss", source="v1", state="done", settings={"stage": made["stage"]})
+        self.assertIn("moss", [one["id"] for one in desk.open_stage(self.page, made["sheet"]).result["models"]])
 
     def test_a_pose_from_a_picture_goes_onto_the_stage(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result

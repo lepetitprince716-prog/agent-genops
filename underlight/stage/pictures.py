@@ -89,7 +89,7 @@ def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarra
     way = lamp_way(stage)
     strong = stage.lamp.strength
     turned = np.clip((looks * way).sum(-1), 0, 1)
-    open_sky = _unshadowed(points, faces, whose, place + looks * 0.012, way) if len(points) else 1.0
+    open_sky = _unshadowed(points, faces, whose, place, looks, way) if len(points) else 1.0
     from_above = 0.5 + 0.5 * looks[..., 1]
     ground = 0.2 + 0.16 * (1 - strong)
     light = ground * (0.55 + 0.75 * from_above) + (0.35 + 0.65 * strong) * turned * open_sky
@@ -108,7 +108,7 @@ def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarra
     return np.where(dyed, shown * air[..., None] + sky * (1 - air[..., None]), grey[..., None]).astype(np.float32)
 
 
-def _unshadowed(points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, way: np.ndarray) -> np.ndarray:
+def _unshadowed(points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, looks: np.ndarray, way: np.ndarray) -> np.ndarray:
     """How much of the lamp reaches each place. The lamp is as far away as the sun, so one picture from its side tells."""
     right = np.cross((0, 1, 0), way)
     right /= np.linalg.norm(right) or 1
@@ -119,10 +119,13 @@ def _unshadowed(points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place:
     scale = _SHADOWS / 2 / reach
     from_lamp = (turned - middle) * (1, 1, -1)
     shade = -seen(from_lamp, turned, faces, whose, _SHADOWS, _SHADOWS, scale, flat=True).near
+    blur = max(0.018 * scale, 0.8)
+    # further off the skin on a wide stage, where one point of this picture is larger, or a wall lit from the side throws stripes on itself
+    place = place + looks * max(0.012, (blur + 0.75) / scale)
     at = (place.reshape(-1, 3) @ frame.T - middle).astype(np.float32)
     known = np.isfinite(at).all(1) & (np.abs(at[:, :2]) < reach * 0.995).all(1)
     x, y = at[known, 0] * scale + _SHADOWS / 2 - 0.5, _SHADOWS / 2 - 0.5 - at[known, 1] * scale
-    blur, free = max(0.018 * scale, 0.8), np.zeros(known.sum(), np.float32)
+    free = np.zeros(known.sum(), np.float32)
     steps = [(np.cos(a) * r, np.sin(a) * r) for r, count, shift in ((0.35, 3, 0), (1.0, 6, 0.5)) for a in (np.arange(count) + shift) * 2 * np.pi / count]
     for across, down in steps:
         column = np.clip((x + across * blur).round().astype(np.int32), 0, _SHADOWS - 1)

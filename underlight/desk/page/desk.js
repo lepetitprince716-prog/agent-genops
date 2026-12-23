@@ -16,6 +16,7 @@ import './training/mount.js'
 import './workshop/mount.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
+import { standsNew } from './stage/mount.js'
 
 async function open() {
   const asked = new URLSearchParams(location.search).get('language')
@@ -86,6 +87,7 @@ hear('sheet', ({ sheet }) => {
   if (sheet.id === desk.sheet?.id) lay(sheet)
   else if (begun && !desk.unsent && !desk.sending && !toolOn()) lay(sheet)
   else if (!known || newest?.state === 'done') show()
+  standsNew(sheet)
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
 hear('progress', ({ sheet, version, share, doing }) => {
