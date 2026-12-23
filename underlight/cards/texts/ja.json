@@ -1,6 +1,7 @@
 {
  "cards.next.read": "書く前にカードを一枚読んでください。",
  "cards.next.make": "モデルが読みやすい書き方でことばを書いて、描きます。",
+ "cards.next.make_without_words": "このカードにプロンプトは要りません。idea には本人の言葉を、ほかは設定に入れます。",
  "cards.next.wait": "描いています。",
  "trouble.unknown_card": "{given} というカードはありません。近いもの：{nearest}。",
  "trouble.unknown_model": "ここで使えるモデルに {given} はありません。近いもの：{nearest}。",

@@ -1,6 +1,7 @@
 {
  "cards.next.read": "写词之前先读一张卡。",
  "cards.next.make": "照这个模型读得懂的方式写词，然后画。",
+ "cards.next.make_without_words": "这张卡不用写提示词：idea 填本人说的话，其余都在设置里。",
  "cards.next.wait": "正在画。",
  "trouble.unknown_card": "没有叫 {given} 的卡。最接近的：{nearest}。",
  "trouble.unknown_model": "这里没有叫 {given} 的模型。最接近的：{nearest}。",

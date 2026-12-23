@@ -16,7 +16,8 @@ _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]
 def list_cards(call: Call, card: Annotated[str, "One card's id, to read all about it, also how each of its models wants to be written to."] = "") -> Answer:
     """Start here for pictures with Underlight or ComfyUI, on the person's own computer: list what can be done, or read one card. Pick the card that fits; read it before you write for it."""
     if card:
-        return Answer(shelf.told(call, shelf.card(card)), Next("make", {"card": card}, call.say("cards.next.make")))
+        wanted = shelf.card(card)
+        return Answer(shelf.told(call, wanted), Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
     found = [{key: told[key] for key in ("id", "envelope", "name", "line")} for told in (shelf.told(call, c) for c in shelf.cards().values())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 

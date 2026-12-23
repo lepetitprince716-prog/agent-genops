@@ -1,6 +1,7 @@
 {
  "cards.next.read": "Read a card before you write for it.",
  "cards.next.make": "Write the words the way the model reads them, then draw.",
+ "cards.next.make_without_words": "This card writes no words for a model: idea is what the person said, everything else stands in its settings.",
  "cards.next.wait": "It is being drawn.",
  "trouble.unknown_card": "There is no card called {given}. Closest: {nearest}.",
  "trouble.unknown_model": "There is no model called {given} for this. Closest: {nearest}.",

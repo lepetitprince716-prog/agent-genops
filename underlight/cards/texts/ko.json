@@ -1,6 +1,7 @@
 {
  "cards.next.read": "글을 쓰기 전에 카드 하나를 읽으세요.",
  "cards.next.make": "모델이 읽는 방식으로 글을 쓴 다음 그립니다.",
+ "cards.next.make_without_words": "이 카드에는 프롬프트가 필요 없습니다. idea에는 본인이 한 말을, 나머지는 설정에 넣으세요.",
  "cards.next.wait": "그리는 중입니다.",
  "trouble.unknown_card": "{given}라는 카드가 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_model": "여기서 쓸 수 있는 모델 중에 {given}은(는) 없습니다. 가장 가까운 것: {nearest}.",

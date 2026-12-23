@@ -1,6 +1,7 @@
 {
  "cards.next.read": "寫提示詞之前先讀一張卡。",
  "cards.next.make": "照這個模型讀得懂的方式寫，然後畫。",
+ "cards.next.make_without_words": "這張卡不用寫提示詞：idea 填本人說的話，其餘都在設定裡。",
  "cards.next.wait": "正在畫。",
  "trouble.unknown_card": "沒有叫 {given} 的卡。最接近的：{nearest}。",
  "trouble.unknown_model": "這裡沒有叫 {given} 的模型。最接近的：{nearest}。",

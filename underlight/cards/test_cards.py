@@ -121,6 +121,17 @@ class Desk(unittest.TestCase):
         return Call("en", door, places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), self.comfy)
 
 
+class Listing(Desk):
+    def test_only_a_card_that_has_words_for_a_model_asks_for_them(self):
+        said = {card: drawing.list_cards(self.call("chat"), card).next.say for card in ("text_to_picture", "light", "lettering")}
+        self.assertIn("Write the words", said["text_to_picture"])
+        self.assertEqual({"Write the words" in said[card] for card in ("light", "lettering")}, {False})
+
+    def test_a_short_list_names_what_each_card_gives(self):
+        found = drawing.list_cards(self.call("chat")).result["cards"]
+        self.assertEqual(found[0], {"id": "text_to_picture", "envelope": "draw", "name": "New picture", "line": "Write a line, get the picture."})
+
+
 class Making(Desk):
     def test_an_ai_that_sends_no_words_gets_the_writing_card_and_nothing_is_drawn(self):
         answer = drawing.make(self.call("chat"), "a cat", model="moss")
