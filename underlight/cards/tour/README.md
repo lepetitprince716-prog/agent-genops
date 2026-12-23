@@ -38,3 +38,5 @@ Do it after you changed a card, updated ComfyUI or put in another graphics card.
 ## Without a graphics card
 
 `stand_in.py`, copied to `custom_nodes/zz_stand_in/__init__.py` of a ComfyUI for tests, lets ComfyUI check every graph and then lays a plain picture where a model would draw. Such lines carry `stood_in` and give no seconds.
+
+`test_doors.py` compares the same without a graphics card, models or a browser, for every card with every model: the job of the chat, of the page and of the editor. What a door sends otherwise on purpose stands there under `OTHERWISE` with its reason.

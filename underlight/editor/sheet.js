@@ -72,17 +72,24 @@ function findStrengths() {
 export const worn = () => strengths().map(([field], place) => ({ ...settled().styles[place], ...field && { strength: field.value } }))
 
 /** The settings that stand on the sheet as fields. A sheet from before the dials has words for them instead. */
-const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => fields(name).length)
+const onSheet = () => [...new Set([...(facts()?.dials ?? []), ...Object.keys(facts()?.own ?? {}), 'shape', 'how_much', 'seed'])].filter(name => fields(name).length)
+
+/** A choice of the card is known by its option, and the graph may have another word for it. */
+export const wordFor = (name, value) => facts()?.own?.[name]?.[value] ?? value
+export const valueOf = name => {
+  const { value } = fields(name)[0]
+  return Object.entries(facts()?.own?.[name] ?? {}).find(([, word]) => word === value)?.[0] ?? value
+}
 
 /** What one may write beside the prompt and did not, such as what should not be there. No version speaks of it as long as it is empty. */
-export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in settled()) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
+export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in settled()) && !facts()?.stands_for?.includes(name) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
 
 function values() {
   const settings = { ...settled() }
-  for (const name of onSheet()) settings[name] = fields(name)[0].value
+  for (const name of onSheet()) settings[name] = valueOf(name)
   for (const name of Object.keys(unwritten())) if (fields(name)[0].value) settings[name] = fields(name)[0].value
   if (settings.styles?.length) settings.styles = worn()
-  return { words: widget('prompt')?.widget.value ?? '', model: current().choice, settings }
+  return { words: widget('prompt')?.widget.value ?? facts()?.words ?? '', model: current().choice, settings }
 }
 
 /** What the server says about the version in front. */
@@ -142,7 +149,7 @@ function addChoices(mark) {
 /** Turn dials from outside, as if the person had. */
 export function put(settings) {
   for (const [name, value] of Object.entries(settings)) {
-    for (const its of fields(name)) its.value = value
+    for (const its of fields(name)) its.value = wordFor(name, value)
   }
   app.canvas.setDirty(true, true)
   refresh()

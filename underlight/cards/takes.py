@@ -25,8 +25,8 @@ class Taken:
 
     @property
     def stands_for(self) -> list[str]:
-        """What the sheet keeps under a name of its own, such as a version, while the graph holds its file."""
-        return [name for name, kept in self.kept.items() if self.values.get(name, kept) != kept]
+        """What stands in the graph for something the sheet keeps in another way, such as the file of a version or a row of poses. It is no setting."""
+        return [name for name, value in self.values.items() if name not in self.kept or self.kept[name] != value]
 
 
 Kind = Callable[[Call, Any, str, Any], Taken]

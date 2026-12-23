@@ -41,6 +41,8 @@ export const current = () => mark
 export const facts = () => known
 export const keep = next => { known = next }
 export const fields = name => name === 'prompt' ? [field] : []
+export const valueOf = name => fields(name)[0].value
+export const wordFor = (name, value) => value
 export const widget = () => undefined
 export const unwritten = () => ({})
 export const strengths = () => []

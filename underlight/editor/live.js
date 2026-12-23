@@ -3,7 +3,7 @@ import { api } from '/scripts/api.js'
 import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
 import { showPicture } from './moment.js'
-import { current, facts, fields, keep, open, refresh, strengths, unwritten, widget, worn } from './sheet.js'
+import { current, facts, fields, keep, open, refresh, strengths, unwritten, valueOf, widget, wordFor, worn } from './sheet.js'
 import { front, quietly, standing } from './table.js'
 
 const PERSON = 'person', WORDS = ['idea', 'prompt'], TYPED = 700, LOOK = 250
@@ -35,7 +35,7 @@ const isKept = () => Boolean(current()?.version && facts()?.on_top) && current()
 const names = () => [...Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && !facts()?.stands_for?.includes(name) && plain(current().settings[name]) && fields(name).length), ...Object.keys(unwritten())]
 
 function onCanvas() {
-  const mark = current(), now = Object.fromEntries(names().map(name => [name, fields(name)[0].value]))
+  const mark = current(), now = Object.fromEntries(names().map(name => [name, valueOf(name)]))
   const prompt = String(fields('prompt')[0]?.value ?? '')
   if (mark.settings.styles?.length) now.styles = worn()
   return { ...now, prompt, idea: mark.idea ?? prompt }
@@ -43,7 +43,7 @@ function onCanvas() {
 
 function set(name, value) {
   if (name === 'styles') return strengths().forEach((its, place) => its.forEach(field => value[place]?.name === current().settings.styles[place].name && turnField(field, value[place].strength)))
-  for (const field of fields(name)) turnField(field, value)
+  for (const field of fields(name)) turnField(field, wordFor(name, value))
 }
 
 function turnField(field, value) {

@@ -1,7 +1,6 @@
 """A second node pack for a desk without a graphics card, copied to `custom_nodes/zz_stand_in/__init__.py`. ComfyUI checks every graph as ever;
 once it is in the queue, what a model would draw is a plain picture of the right kind and size. Cards without a model draw themselves."""
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -114,8 +113,7 @@ def _block(glb):
 
 def _stands_in(note):
     card = _part("cards.shelf").cards().get(note.get("card", ""))
-    # Elsewhere than on Windows no browser sets the letters.
-    return card and (card.choice(note["choice"]).model or card.id == "lettering" and os.name != "nt") and card
+    return card and card.choice(note["choice"]).model and card
 
 
 def _put(item):

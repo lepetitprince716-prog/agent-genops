@@ -56,6 +56,7 @@ def lay_sheet(
         "lead": choice.lead, "on_top": drawn.id == paper.now, "drew_with": drawn.choice, "turned": drawn.turned, "turns": paper.turns, "outside": paper.outside,
         "dials": [dial.id for dial in choice.dials],
         "stands_for": thing.stands_for,
+        "own": {control.id: {option: values[control.id] for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind in ("choice", "number", "switch")},
         "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
     })
 
