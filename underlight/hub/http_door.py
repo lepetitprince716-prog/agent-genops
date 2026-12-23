@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 from aiohttp import web
 
 from . import jobs, operations, pictures, places, requests, texts
-from .call import Call, Door
+from .call import Call, Door, Talk
 from .comfy import Comfy
 from .troubles import Trouble
 from .watcher import watch
@@ -44,7 +44,7 @@ def open_door(server: Any) -> None:
             patience = min(max(float(request.headers.get("X-Underlight-Patience", 45)), 0), 45)
         except ValueError:
             patience = 45
-        return Call(texts.nearest(language), _DOORS.get(request.headers.get("X-Underlight-Door"), "page"), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40])
+        return Call(texts.nearest(language), _DOORS.get(request.headers.get("X-Underlight-Door"), "page"), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")))
 
     async def off_the_loop(act: Callable[..., Any], *given: Any) -> Any:
         return await asyncio.get_running_loop().run_in_executor(_hands, act, *given)

@@ -77,6 +77,8 @@ Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `
 
 A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it, `touched` lists what the person set by hand. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
 
+An empty sheet id means the last one. For the page and the terminal that is the newest on the desk. A conversation has its own, which its own process remembers (`Call.talk`), until the person changes another on the page or in the editor (`sheets.in_hand`).
+
 A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
 
 ## Drawing

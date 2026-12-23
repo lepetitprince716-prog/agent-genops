@@ -14,8 +14,8 @@ from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
-from underlight.hub.call import Answer, Call, Next
-from underlight.hub.client import plain
+from underlight.hub.call import Answer, Call, Next, Talk
+from underlight.hub.client import Desk, plain
 from underlight.hub.troubles import Repair, Trouble
 
 PACK = places.PACK
@@ -280,6 +280,29 @@ class Sheets(Bench):
         sheets.add(self.call, first.id, card="c", choice="m")
         self.assertEqual(sheets.read(self.call).id, first.id)
         self.assertNotEqual(first.id, second.id)
+
+    def test_each_conversation_has_its_own_last_sheet_until_the_person_takes_another(self):
+        mine, theirs, other = (sheets.new(replace(self.call, door="chat"), name).id for name in ("mine", "theirs", "other"))
+        now = time.monotonic()
+        me, them, new = (replace(self.call, door="chat", talk=talk) for talk in (Talk(mine, now), Talk(theirs, now), Talk()))
+        with mock.patch.object(sheets, "_by_hand", Talk()):
+            sheets.add(them, other, card="c", choice="m")
+            self.assertEqual([sheets.read(call).id for call in (me, them, new)], [mine, theirs, other])
+            sheets.add(replace(self.call, door="page"), other, card="c", choice="m")
+            self.assertEqual([sheets.read(call).id for call in (me, them, new)], [other] * 3)
+            self.assertEqual(sheets.read(replace(me, talk=Talk(mine, time.monotonic() + 1))).id, mine)
+        self.assertEqual(sheets.read(replace(me, talk=Talk("gone", time.monotonic() + 1))).id, other)
+
+    def test_a_conversation_tells_the_desk_which_sheet_it_was_on(self):
+        desk, told = Desk("chat"), []
+        comfy = mock.Mock(post=lambda path, given, timeout, headers: told.append(headers) or {"ok": True, "result": {"sheet": "abcd"}, "next": None})
+        with mock.patch.object(Desk, "running", return_value=comfy):
+            [desk.do("look", {}) for _ in range(2)]
+        self.assertNotIn("X-Underlight-Talk", told[0])
+        heard = Talk.heard(told[1]["X-Underlight-Talk"])
+        self.assertEqual(heard.sheet, "abcd")
+        self.assertAlmostEqual(heard.at, time.monotonic(), delta=5)
+        self.assertEqual([Talk.heard(told) for told in ("", "../x 1", "abcd soon")], [Talk()] * 3)
 
     def test_readers_and_writers_do_not_get_in_each_others_way(self):
         paper = sheets.new(self.call, "a fox")

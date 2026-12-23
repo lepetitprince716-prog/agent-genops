@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -9,6 +10,26 @@ from .places import Places
 from .troubles import Repair, Trouble
 
 Door = Literal["chat", "page", "shell"]
+
+
+@dataclass(frozen=True)
+class Talk:
+    """The sheet somebody worked on last, and at what time of this process."""
+
+    sheet: str = ""
+    at: float = 0
+
+    def told(self) -> str:
+        """How long ago it was, because the clocks of two processes do not start together."""
+        return f"{self.sheet} {time.monotonic() - self.at:.3f}"
+
+    @classmethod
+    def heard(cls, told: str) -> Talk:
+        sheet, _, ago = told.partition(" ")
+        try:
+            return cls(sheet, time.monotonic() - max(float(ago), 0)) if sheet.isalnum() else cls()
+        except ValueError:
+            return cls()
 
 
 @dataclass(frozen=True)
@@ -22,6 +43,7 @@ class Call:
     agreed: bool = False
     patience: float = 45
     ai: str = ""
+    talk: Talk = Talk()
 
     def say(self, key: str, **facts: object) -> str:
         return texts.say(self.language, key, **facts)

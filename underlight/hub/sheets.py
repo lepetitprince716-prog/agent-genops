@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
@@ -11,7 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from . import events, places, texts
-from .call import Call
+from .call import Call, Talk
 from .troubles import Trouble
 
 State = Literal["waiting", "drawing", "done", "failed", "stopped"]
@@ -24,6 +25,7 @@ _KINDS: dict[Kind, tuple[str, ...]] = {
     "sound": (".wav", ".mp3", ".flac", ".opus", ".ogg"),
 }
 _lock = threading.RLock()
+_by_hand = Talk()
 
 
 @dataclass(frozen=True)
@@ -158,14 +160,30 @@ def free_name(call: Call, wanted: str = "") -> str:
 def read(call: Call, sheet: str = "") -> Sheet:
     """The sheet with this id, or the one last worked on."""
     if not sheet:
-        found = recent(call, 1)
-        if not found:
-            raise Trouble("desk_is_empty")
-        return found[0]
+        return _last(call)
     path = _folder(call) / f"{sheet}.json"
     if not sheet.isalnum() or not path.is_file():
         raise Trouble("unknown_sheet", given=sheet, known=", ".join(s.title if call.door == "page" else f"{s.id} ({s.title})" for s in recent(call, 5)) or "-")
     return _open(path)
+
+
+def _last(call: Call) -> Sheet:
+    """Several conversations may go on at once. Each has its own last sheet, until the person takes another in hand."""
+    if call.talk.sheet:
+        try:
+            return read(call, max(call.talk, _by_hand, key=lambda talk: talk.at).sheet)
+        except Trouble:
+            pass
+    found = recent(call, 1)
+    if not found:
+        raise Trouble("desk_is_empty")
+    return found[0]
+
+
+def in_hand(sheet: str) -> None:
+    """The person works on this sheet now, on the page or in the editor."""
+    global _by_hand
+    _by_hand = Talk(sheet, time.monotonic())
 
 
 def recent(call: Call, limit: int = 50) -> list[Sheet]:
@@ -231,4 +249,6 @@ def _keep(call: Call, sheet: Sheet) -> Sheet:
     sheet = replace(sheet, changed_at=stamp())
     places.write(_folder(call) / f"{sheet.id}.json", json.dumps(sheet.told(), ensure_ascii=False, indent=1))
     events.tell("sheet", sheet=sheet.told())
+    if call.door == "page":
+        in_hand(sheet.id)
     return sheet

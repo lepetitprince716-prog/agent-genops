@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import http.client
 import json
+import time
 from typing import Any
 from urllib.parse import quote, urlencode, urlsplit
 
 from . import operations, pictures, places, texts
-from .call import Call, Door
+from .call import Call, Door, Talk
 from .comfy import Comfy, Refused
 from .toolbox import spelled
 from .troubles import Repair, Trouble
@@ -21,8 +22,15 @@ class Desk:
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language = door, texts.nearest(language)
         self.ai = ""
+        self._talk = Talk()
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
+        answer = self._done(name, given, patience)
+        if self.door == "chat" and answer["ok"] and isinstance(sheet := answer["result"].get("sheet"), str):
+            self._talk = Talk(sheet, time.monotonic())
+        return answer
+
+    def _done(self, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:
         if name == "wait" and str(given.get("id") or "").startswith("r-"):
             from ..setup import coming_back
 
@@ -54,7 +62,8 @@ class Desk:
             return operations.run(name, given, self._call(door, comfy, patience))
         try:
             return comfy.post(
-                f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai)}
+                f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90,
+                headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {})},
             )
         except (OSError, http.client.HTTPException, ValueError):
             trouble = Trouble("comfy_went_away", Repair("open_desk"))
@@ -64,7 +73,7 @@ class Desk:
 
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
-        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai)
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk)
 
 
 def plain(answer: dict[str, Any], door: Door = "shell") -> str:
