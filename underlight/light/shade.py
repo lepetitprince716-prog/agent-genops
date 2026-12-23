@@ -13,6 +13,8 @@ from .lamps import Lamp
 
 WARM = np.array([1.62, 0.90, 0.32], np.float32)
 COLD = np.array([0.55, 1.02, 2.10], np.float32)
+FAR = -0.75
+"""The far distance is a flat sheet back here, behind every lamp. What the depth model tells of skies and seas is a guess."""
 _ROWS = 64
 
 
@@ -43,6 +45,7 @@ def _rows(forms: Forms, lamps: tuple[Lamp, ...], background: bool, size: tuple[i
     most = 1 - np.prod([1 - lamp.strength for lamp in lamps])
     shade = 1 - 0.68 * most
     total = np.full((*lean.shape[:2], 3), shade, np.float32)
+    behind = total.copy() if background else 1.0
     for lamp in lamps:
         to_x, to_y = (lamp.x * width - across) / side, (lamp.y * height - down) / side
         to_z = lamp.out - stands
@@ -57,8 +60,11 @@ def _rows(forms: Forms, lamps: tuple[Lamp, ...], background: bool, size: tuple[i
         edge = 3.2 * np.maximum(along, 0) * np.clip(0.4 - 1.6 * back, 0, 1)
         fades = 1.25 / (1 + (away / 0.85) ** 2)
         total += (2.3 * lamp.strength * (falls + edge) * fades)[..., None] * _colour(lamp.warm)
-    kept = np.ones_like(near) if background else near
-    return 1 + (total - 1) * kept[..., None]
+        if background:
+            to_far = lamp.out - FAR
+            away = to_x**2 + to_y**2 + to_far**2 + 0.0036
+            behind += (2.3 * lamp.strength * to_far / np.sqrt(away) * 1.25 / (1 + away / 0.85**2))[..., None] * _colour(lamp.warm)
+    return behind + (total - behind) * near[..., None]
 
 
 def _colour(warm: float) -> np.ndarray:

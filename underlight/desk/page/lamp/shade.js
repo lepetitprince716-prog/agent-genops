@@ -10,6 +10,7 @@ in vec2 at;
 out vec4 colour;
 
 const vec3 WARM = vec3(1.62, 0.90, 0.32), COLD = vec3(0.55, 1.02, 2.10);
+const float FAR = -0.75;
 
 vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 encoded(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-9), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -27,7 +28,7 @@ vec3 gain() {
   float up = sqrt(max(1.0 - dot(lean, lean), 0.0025));
   float most = 1.0 - (1.0 - place[0].w) * (1.0 - place[1].w);
   if (most <= 0.0) return vec3(1.0);
-  vec3 total = vec3(1.0 - 0.68 * most);
+  vec3 total = vec3(1.0 - 0.68 * most), behind = mix(vec3(1.0), total, background);
   for (int n = 0; n < 2; n++) {
     float strength = place[n].w, warm = nature[n].x, hard = nature[n].y;
     if (strength <= 0.0) continue;
@@ -42,9 +43,13 @@ vec3 gain() {
     float along = dot(rim, to.xy) / away - 0.4 * length(rim) * back;
     float edge = 3.2 * max(along, 0.0) * clamp(0.4 - 1.6 * back, 0.0, 1.0);
     float fades = 1.25 / (1.0 + pow(away / 0.85, 2.0));
-    total += 2.3 * strength * (falls + edge) * fades * (1.0 + ((warm > 0.0 ? WARM : COLD) - 1.0) * abs(warm));
+    vec3 tint = 1.0 + ((warm > 0.0 ? WARM : COLD) - 1.0) * abs(warm);
+    total += 2.3 * strength * (falls + edge) * fades * tint;
+    float far = place[n].z - FAR;
+    away = dot(to.xy, to.xy) + far * far + 0.0036;
+    behind += background * 2.3 * strength * far / sqrt(away) * 1.25 / (1.0 + away / 0.7225) * tint;
   }
-  return 1.0 + (total - 1.0) * mix(near, 1.0, background);
+  return mix(behind, total, near);
 }
 
 void main() {

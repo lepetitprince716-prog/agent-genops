@@ -98,6 +98,23 @@ class LightTest(unittest.TestCase):
         self.assertGreater(rim[(ring > 0.9) & (ring < 0.98)].max(), 0.2)
         self.assertLess(rim[ring > 1.04].max(), 0.01)
 
+    def test_the_light_ends_on_the_drawn_edge_and_not_on_the_staircase_of_depth(self) -> None:
+        down, across = np.mgrid[0:2560, 0:2560] / 2560
+        ball = np.hypot(across - 0.5, down - 0.5) < 0.28
+        hair = (np.abs(across - 0.5) < 0.0007) & (down < 0.23) & (down > 0.215)
+        share = (ball | hair).reshape(640, 4, 640, 4).mean((1, 3))
+        picture = (np.array((0.35, 0.25, 0.2)) * share[..., None] + np.array(SKY) * (1 - share[..., None])).astype(np.float32)
+        depth = np.where(ball[8::16, 8::16], 1.0, 6.0).repeat(4, 0).repeat(4, 1).astype(np.float32)
+        near = forms(picture, depth).near
+        edge = (share > 0.02) & (share < 0.98)
+        self.assertLess(np.abs(near - share)[edge].mean(), 0.2)
+        self.assertGreater(near[140:142, 320].min(), 0.3)
+
+    def test_the_far_distance_is_a_flat_sheet_that_takes_the_colour_of_the_lamp(self) -> None:
+        sky = shade.gain(self.forms, (Lamp(x=0.1, y=0.1, front=-0.3, warm=0.9),), True, (240, 240))[:30]
+        self.assertGreater((sky[..., 0] / sky[..., 2]).min(), 1.5)
+        self.assertLess(np.abs(np.diff(sky, axis=1)).max(), 0.03)
+
     def test_a_room_is_lit_to_its_back_wall(self) -> None:
         depth = np.linspace(3, 1, 240, dtype=np.float32)[:, None].repeat(240, 1)
         self.assertGreater(forms(self.picture, depth).near.min(), 0.99)
@@ -134,6 +151,29 @@ class LampsTest(unittest.TestCase):
         call = Call("en", "page", Places(Path(), Path(), Path(), Path(), Path(), {}), None)
         self.assertEqual(lamps.in_words(call, (Lamp(x=0.05, y=0.9, front=0.2, warm=0.8),)), "from the left, low, warm, soft")
         self.assertIn("from behind on the right", lamps.in_words(call, (Lamp(), Lamp(x=0.95, front=-0.6))))
+
+
+class AskedTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.call = Call("en", "page", Places(*[Path()] * 5, {}), mock.Mock())
+
+    def ask(self, answer: str) -> dict:
+        return operations.run("lamps_in_answer", {"answer": answer}, self.call)
+
+    def test_the_letter_carries_the_wish_and_its_own_example_can_be_read(self) -> None:
+        letter = operations.run("ask_for_light", {"wish": "evening {sun}"}, self.call)["result"]["letter"]
+        self.assertTrue(letter.startswith("evening {sun}"))
+        self.assertEqual(self.ask(letter)["result"]["lamps"][0]["warm"], 0.8)
+
+    def test_lamps_are_found_in_what_a_chat_writes(self) -> None:
+        lamp = '{"lamps": [{"x": 0.1, "warm": 0.9}, {"x": 1, "front": -0.5}], "background": true}'
+        for answer in (lamp, f"Warm sun, {{as you like}}.\n```json\n{lamp}\n```\nEnjoy!", lamp.replace('"', "\u201d"), '{"lamps": [{"x": 0.5}]}\n' + lamp, json.dumps(json.loads(lamp), indent=2)):
+            read = self.ask(answer)["result"]
+            self.assertEqual((read["lamps"][0]["x"], len(read["lamps"]), read["background"]), (0.1, 2, True), answer)
+
+    def test_an_answer_without_lamps_says_so(self) -> None:
+        for answer in ("A warm light from the left.", "{}", '{"lamps": []}', '{"lamps": [{"x": 0.1'):
+            self.assertEqual(self.ask(answer)["trouble"]["code"], "wrong_lamps")
 
 
 class EditorTest(unittest.TestCase):
@@ -177,8 +217,8 @@ try {
   lit.forms(await readForms(new Response(new Blob([bytes(forms)]).stream().pipeThrough(new DecompressionStream('deflate')))))
   lit.relief = 1
   const gl = canvas.getContext('webgl2'), seen = []
-  for (const some of lamps) {
-    lit.draw(some, false)
+  for (const [some, far] of lamps.flatMap(some => [[some, false], [some, true]])) {
+    lit.draw(some, far)
     const pixels = new Uint8Array(width * height * 4)
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
     let text = ''
@@ -226,8 +266,8 @@ class TheTwoRulesTest(unittest.TestCase):
         picture, depth = ball_before_the_sky()
         found = forms(picture, depth)
         sets = [(Lamp(),), (Lamp(x=0.9, y=0.1, front=-0.6, strength=1, warm=-0.8, hard=1),), (Lamp(hard=0.9), Lamp(x=1.1, front=-0.3, strength=0.6, warm=-0.5))]
-        for some, seen in zip(sets, on_the_graphics_card(picture, found, sets)):
-            made = (shade.lit(picture, found, some) * 255).round()
+        for (some, far), seen in zip([(some, far) for some in sets for far in (False, True)], on_the_graphics_card(picture, found, sets)):
+            made = (shade.lit(picture, found, some, far) * 255).round()
             apart = np.abs(made - seen)
             self.assertLess(apart.mean(), 0.3)
             self.assertLessEqual(np.quantile(apart, 0.999), 2)

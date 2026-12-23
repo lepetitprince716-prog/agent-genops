@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import threading
 import time
 import uuid
@@ -95,6 +96,32 @@ def name_light(call: Call, lamps: Annotated[list[dict[str, float]], "One or two 
     from .lamps import in_words, read
 
     return Answer({"words": in_words(call, read(lamps))})
+
+
+@operation(doors=("page",))
+def ask_for_light(call: Call, wish: Annotated[str, "The person's words about the light."]) -> Answer:
+    """What the person copies into the chat of an AI that cannot reach the desk, so that it can place the lamps."""
+    letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8")
+    return Answer({"letter": letter.format(wish=wish.strip())})
+
+
+@operation(doors=("page",))
+def lamps_in_answer(call: Call, answer: Annotated[str, "What the person's AI wrote back."]) -> Answer:
+    """The lamps in an answer, whatever the chat wrapped around them. The last ones count: an AI may repeat the example first."""
+    read = json.JSONDecoder(strict=False)
+    text = answer.translate({0x201C: '"', 0x201D: '"', 0xA0: " "})
+    found, at = None, text.find("{")
+    while at >= 0:
+        try:
+            given, end = read.raw_decode(text, at)
+        except ValueError:
+            end = at + 1
+        else:
+            found = given if "lamps" in given or not found else found
+        at = text.find("{", end)
+    if not found:
+        raise Trouble("wrong_lamps", given=answer.strip()[:120])
+    return Answer({"lamps": lamps.told(lamps.read(found.get("lamps", found))), "background": found.get("background") is True})
 
 
 def _before_lamps(paper: sheets.Sheet, version: sheets.Version) -> sheets.Version:

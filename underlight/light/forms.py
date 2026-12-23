@@ -4,16 +4,16 @@ from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter, minimum_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter, minimum_filter, uniform_filter
 
 from ..keep import smooth, without_strokes
 
 LONGEST = 1536
-RULE = 8
+RULE = 9
 """Raise it whenever `forms` gives something else for the same picture, or the kept ones stay in use."""
 _VIEW = 0.9
 _JUMP = 0.025
-_RIM = 0.009
+_RIM = 0.012
 _SKY = 0.6
 """As sure as this is sure enough: where there is no sky the model says nearly 0."""
 
@@ -24,7 +24,7 @@ class Forms:
 
     `lean` is where the surface looks, to the right and down, as a unit direction without its third part. `height` is how
     far it stands out towards the viewer from the middle of what is near, in widths of the longer side. `near` is 0 where
-    the picture lies so far away that a lamp would not reach it. `rim` points out of a thing along its outline and fades inwards.
+    the picture lies so far away that a lamp would not reach it; there the other planes only carry on what stands before it. `rim` points out of a thing along its outline and fades inwards.
     """
 
     lean: np.ndarray
@@ -37,7 +37,8 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     height, width = picture.shape[:2]
     scale = min(1.0, LONGEST / max(height, width))
     size = max(16, round(width * scale)), max(16, round(height * scale))
-    guide = without_strokes(_sized(picture, size), 2 * max(1, round(max(size) / 500)) + 1)
+    seen = _sized(picture, size)
+    guide = without_strokes(seen, 2 * max(1, round(max(size) / 500)) + 1)
     deep = np.log(np.maximum(_sized(depth, size), 1e-3 * float(np.median(depth)) + 1e-6))
     side = max(size)
     open_ = None if sky is None else _one_answer(np.clip(_sized(sky, size) / _SKY, 0, 1), _with_depth(guide, deep, 0.05), side)
@@ -49,7 +50,6 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     deep = _to_the_outline(deep, guide, side)
 
     jump, middle = _jumps(deep, 2 * round(side * 0.006) + 1)
-    behind = (jump > _JUMP) & (deep > middle)
     torn = np.clip((jump - _JUMP / 2) / _JUMP, 0, 1)
 
     soft = gaussian_filter(deep, side * 0.0022)
@@ -72,7 +72,54 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     level = np.exp(np.median(deep[near > 0.5] if (near > 0.5).any() else deep))
     stands = np.clip(_VIEW * (1 - np.exp(deep) / level), -1.6, 0.6)
     told = smooth(np.stack([stands, near], -1).astype(np.float32), np.where(torn > 0.5, 0.02, 1.0).astype(np.float32), _with_depth(guide, deep), side * 0.003)
-    return Forms(lean.astype(np.float32), told[..., 0], np.clip((told[..., 1] - 0.03) / 0.94, 0, 1), _rim(behind, jump, deep, middle, side))
+    told[..., 1] = np.clip((told[..., 1] - 0.03) / 0.94, 0, 1)
+
+    drawn = _Outline(seen, side)
+    border = _seam(jump > _JUMP / 2, side)
+    surface = drawn.follow(_carried_on(np.dstack([lean, told[..., 0]]), told[..., 1] > 0.5, side), border)
+    near = np.clip(drawn.follow(told[..., 1:], _seam(_uneven(told[..., 1]), side))[..., 0], 0, 1)
+    return Forms(surface[..., :2], surface[..., 2], near, _rim(deep, jump, middle, drawn, side))
+
+
+def _carried_on(surface: np.ndarray, near: np.ndarray, side: int) -> np.ndarray:
+    """Beyond the outline before the far distance the surface goes on as it was. A hair that is half sky would otherwise stand half way to the sky, behind the lamp."""
+    if near.all() or not near.any():
+        return surface.astype(np.float32)
+    nearest = tuple(distance_transform_edt(~near, return_distances=False, return_indices=True))
+    beyond = gaussian_filter(surface[nearest], (side * 0.002, side * 0.002, 0))
+    return np.where(near[..., None], surface, beyond).astype(np.float32)
+
+
+class _Outline:
+    """Puts what changes at an outline exactly on the outline that is drawn: half pixels and single hairs get their share.
+    After He, Sun and Tang 2013, guided image filtering."""
+
+    def __init__(self, seen: np.ndarray, side: int) -> None:
+        self.seen, self.width = seen, 2 * max(2, round(side * 0.0045)) + 1
+        self.middle = self._around(seen)
+        spread = np.stack([self._around(seen * seen[..., n : n + 1]) - self.middle * self.middle[..., n : n + 1] for n in range(3)], -1)
+        self.inverse = np.linalg.inv(spread + np.eye(3, dtype=np.float32) * 2e-4).astype(np.float32)
+
+    def _around(self, plane: np.ndarray) -> np.ndarray:
+        return uniform_filter(plane, (self.width, self.width, *[1] * (plane.ndim - 2)))
+
+    def follow(self, plane: np.ndarray, where: np.ndarray) -> np.ndarray:
+        middle, result = self._around(plane), np.empty_like(plane)
+        for n in range(plane.shape[2]):
+            along = self._around(self.seen * plane[..., n : n + 1]) - self.middle * middle[..., n : n + 1]
+            slope = np.einsum("...ij,...j->...i", self.inverse, along)
+            start = middle[..., n] - (slope * self.middle).sum(-1)
+            result[..., n] = (self._around(slope) * self.seen).sum(-1) + self._around(start[..., None])[..., 0]
+        return plane + (result - plane) * where[..., None]
+
+
+def _seam(there: np.ndarray, side: int) -> np.ndarray:
+    wide = maximum_filter(there.astype(np.float32), 2 * max(2, round(side * 0.005)) + 1)
+    return np.clip(gaussian_filter(wide, side * 0.0015) * 1.02, 0, 1)
+
+
+def _uneven(plane: np.ndarray) -> np.ndarray:
+    return maximum_filter(plane, 3) - minimum_filter(plane, 3) > 0.1
 
 
 def _one_answer(share: np.ndarray, guide: np.ndarray, side: int) -> np.ndarray:
@@ -121,16 +168,21 @@ def _with_depth(guide: np.ndarray, deep: np.ndarray, weight: float = 0.6) -> np.
     return np.concatenate([guide, (deep * weight)[..., None]], -1).astype(np.float32)
 
 
-def _rim(behind: np.ndarray, jump: np.ndarray, deep: np.ndarray, middle: np.ndarray, side: int) -> np.ndarray:
+def _rim(deep: np.ndarray, jump: np.ndarray, middle: np.ndarray, drawn: _Outline, side: int) -> np.ndarray:
     """Only where something stands well before what is behind it. A light from behind would otherwise find every fold,
     and the wall behind a thing would glow around it."""
+    behind = (jump > _JUMP) & (deep > middle)
     if not behind.any():
         return np.zeros((*behind.shape, 2), np.float32)
-    distance, nearest = distance_transform_edt(~behind, return_indices=True)
+    outside, nearest = distance_transform_edt(~behind, return_indices=True)
+    distance = outside - distance_transform_edt(behind)
     down, across = np.gradient(gaussian_filter(distance, side * 0.0035))
     nearest = tuple(nearest)
-    open_ = gaussian_filter(_step(0.12, 0.35, jump[nearest]), side * 0.004) * (deep < middle[nearest])
-    fades = np.exp(-((distance / (side * _RIM)) ** 2)) * np.clip(distance, 0, 1) * open_
+    open_ = gaussian_filter(_step(0.12, 0.35, jump[nearest]), side * 0.004)
+    front = deep < np.where(behind, middle, middle[nearest])
+    share = np.clip(drawn.follow(front[..., None].astype(np.float32), np.ones_like(deep))[..., 0], 0, 1)
+    share = _step(0.25, 0.9, share) * _step(-side * 0.005, -side * 0.001, distance)
+    fades = np.exp(-((np.maximum(gaussian_filter(distance, 1.0), 0) / (side * _RIM)) ** 2)) * open_ * share
     return (-np.stack([across, down], -1) * fades[..., None]).astype(np.float32)
 
 
