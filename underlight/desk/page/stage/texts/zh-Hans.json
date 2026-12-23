@@ -14,7 +14,7 @@
  "stage.hint": "东西直接推，拖空的地方绕着看",
  "stage.inside": "镜头在“{what}”里面，这里先不画它",
  "stage.hint.pose": "拖白点就弯，拖空的地方绕着看",
- "stage.hint.grey": "灰色只定位置和姿势。颜色写在下面，新图里就有",
+ "stage.hint.grey": "灰色定姿势，颜色写在下面",
  "stage.shelf": "放进场景",
  "stage.put": "放一个：{what}",
  "stage.set": "从镜头里看到的场景。键盘：回车逐个选中，方向键推动它或镜头，逗号和句号转身，加号减号走近走远，Delete 拿走。",
