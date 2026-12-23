@@ -18,7 +18,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
     if card:
         wanted = shelf.card(card)
         return Answer(shelf.told(call, wanted), Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
-    found = [{key: told[key] for key in ("id", "envelope", "name", "line")} for told in (shelf.told(call, c) for c in shelf.cards().values())]
+    found = [{key: told[key] for key in ("id", "own", "envelope", "name", "line") if key in told} for told in (shelf.told(call, c) for c in shelf.cards().values())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
 
@@ -46,13 +46,15 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     paper = sheets.read(call, given["sheet"]) if going_on else None
     given |= {"sheet": paper.id if paper else "", "idea": given.get("idea", "")}
     chosen = shelf.card(given["card"] or holding.card_of(paper, bool(given["idea"] or given["prompt"])))
+    if (answer := chosen.draw(call, given, held)) is not None:
+        return answer
     paper = paper or (sheets.read(call) if takes.needs_sheet(chosen.takes) else None)
     before = holding.before(paper, chosen)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen), **given["settings"]}}
     thing = takes.take(call, chosen.takes, paper, given["settings"])
     choice = _choice(call, chosen, given, before, chosen.like(paper.version(thing.source)) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id
-    given = _words(given, before if same else None)
+    given = _words(given, before if same else None) if "words" in chosen.takes.values() else given
     if thing.says and not given["written_by"] and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
@@ -65,6 +67,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if choice.model and (absent := missing(call, choice.model)):
         _runs(call, words, chosen, choice, given)
         raise not_here(choice, absent)
+    chosen.ready(call, choice)
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
@@ -72,7 +75,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
-    paper = paper or sheets.new(call, given["idea"])
+    paper = paper or sheets.new(call, given["idea"] or call.say(f"card.{chosen.id}.name"))
     version = sheets.add(
         call, paper.id, card=chosen.id, choice=choice.id, idea=given["idea"], prompt=words, written_by=given["written_by"] if given["prompt"] else "", added=given["added"],
         settings={**thing.kept, **set_to}, touched=hold, source=thing.source,

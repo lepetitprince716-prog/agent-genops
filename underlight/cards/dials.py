@@ -36,6 +36,8 @@ class Dial:
         return whole(round(self.low + steps * self.step, 4))
 
     def _one_of(self, value: Any, known: list[str]) -> str:
+        if value in known:
+            return value
         wanted = str(value).strip().lower().replace(" ", "_")
         if wanted not in known:
             raise Trouble("not_a_choice", argument=self.id, given=value, choices=", ".join(dict.fromkeys([*near(wanted, known), *self.tried])))

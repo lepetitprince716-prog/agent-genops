@@ -1,0 +1,200 @@
+"""The cards a person made: read from their own folder, on the shelf beside ours, and named in their words."""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from ..cards import shelf
+from ..hub import Call, Repair, Trouble, texts
+from ..hub.places import Places
+from . import needs
+
+FOLDER = "cards"
+_USUAL = "workshop.sheet."
+_EVERY = 1.0
+
+
+@dataclass(frozen=True)
+class OwnChoice(shelf.Choice):
+    how: str = ""
+
+    @property
+    def advice(self) -> str:
+        return self.how
+
+
+@dataclass(frozen=True)
+class OwnCard(shelf.Card):
+    """`own` is what no card of ours has: its names in the person's words, where it comes from, what lies inside."""
+
+    own: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def is_own(self) -> bool:
+        return True
+
+    def ready(self, call: Call, choice: shelf.Choice) -> None:
+        """Nothing is drawn while a node or a file is missing. It is said what, and how it comes."""
+        graph, definitions = self._known(call)
+        if strangers := sorted({node["class_type"] for node in graph.values()} - definitions.keys()):
+            packs = needs.packs(None, graph, definitions, tuple(strangers))
+            repairs = [Repair("add_pack", {"pack": pack.offer}) for pack in packs if pack.offer]
+            raise Trouble("own_card_lacks_nodes", *repairs, card=self.own["name"], nodes=", ".join(strangers[:6]))
+        if absent := [model for model in needs.models(graph, definitions) if not model.here]:
+            model = absent[0]
+            if model.bundle:
+                raise Trouble("own_card_lacks_model", Repair("get_ready", {"model": model.bundle}), card=self.own["name"], file=model.file, size=model.size)
+            raise Trouble("own_card_lacks_file", Repair("change_card", {"card": self.id, "models": {model.file: model.like[0] if model.like else "..."}}), card=self.own["name"], file=model.file, folder=model.folder or "models", like=", ".join(model.like) or "-")
+
+    def in_comfy(self, call: Call, choice: shelf.Choice, graph: dict[str, Any]) -> dict[str, Any]:
+        definitions = needs.installed(call, {node["class_type"] for node in graph.values()})
+        return needs.renamed(graph, needs.models(graph, definitions))
+
+    def described(self, graph: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
+        return described(graph, definitions)
+
+    def _known(self, call: Call) -> tuple[dict[str, Any], dict[str, Any]]:
+        graph = {name: node for name, node in self._file(self.choices[0]).items() if name != "_sheet"}
+        return graph, needs.installed(call, {node["class_type"] for node in graph.values()})
+
+    def words(self, language: str) -> dict[str, str]:
+        """Every text a card has, from what the person called things, and from the usual names for the rest."""
+        own, usual = self.own, {key.removeprefix(_USUAL): text for key, text in texts.load(language).items() if key.startswith(_USUAL)}
+        said = {
+            **usual, "name": _plain(own["name"]), "promise": _plain(own.get("promise") or own["name"]), "model.own": _plain(own["name"]),
+            **{f"part.{part}": _plain(title) for part, title in own.get("parts", {}).items()},
+            **{f"stage.{number}": _stage(stage, language) for number, stage in own.get("stages", {}).items()},
+        }
+        for knob, called in own.get("called", {}).items():
+            said[f"knob.{knob}"] = said[knob] = _plain(_knob(called, language))
+        return {f"card.{self.id}.{key}": text for key, text in said.items()}
+
+
+def described(graph: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
+    """The nodes as this job uses them. Scripts of a pack add settings to its nodes, and lists grow longer than the one ComfyUI tells."""
+    told = dict(definitions)
+    for name, node in graph.items():
+        if name == "_sheet":
+            continue
+        entry = told[node["class_type"]]
+        groups = {group: dict(ports) for group, ports in entry.get("input", {}).items() if isinstance(ports, dict)}
+        home = {port: group for group, ports in groups.items() for port in ports}
+        for port, value in node["inputs"].items():
+            if port not in home and "." not in port:
+                groups.setdefault("optional", {})[port] = _kind(value)
+            elif port in home and isinstance(value, str) and (longer := _longer(groups[home[port]][port], value)):
+                groups[home[port]][port] = longer
+        for port in [port for port in groups.get("required", {}) if port not in node["inputs"]]:
+            groups.setdefault("optional", {})[port] = groups["required"].pop(port)
+        told[node["class_type"]] = {**entry, "input": groups}
+    return told
+
+
+def _kind(value: Any) -> list[Any]:
+    return ["BOOLEAN" if isinstance(value, bool) else "INT" if isinstance(value, int) else "FLOAT" if isinstance(value, float) else "STRING" if isinstance(value, str) else "*", {}]
+
+
+def _longer(said: list[Any], value: str) -> list[Any] | None:
+    if isinstance(said[0], list) and value not in said[0]:
+        return [[*said[0], value], *said[1:]]
+    if said[0] == "COMBO" and value not in (options := (said[1] if len(said) > 1 else {}).get("options") or []):
+        return [said[0], {**(said[1] if len(said) > 1 else {}), "options": [*options, value]}]
+    return None
+
+
+def _knob(called: dict[str, str], language: str) -> str:
+    if called.get("said"):
+        return called["said"]
+    known, name = texts.load(language), called["is"]
+    plain = next((known[key] for key in (f"cards.dial.{name}", f"workshop.knob.{name}") if key in known), name)
+    return f"{plain} ({called['of']})" if called.get("of") else plain
+
+
+def _stage(stage: dict[str, str], language: str) -> str:
+    if stage.get("said"):
+        return _plain(stage["said"])
+    kind, _, number = stage["usual"].partition(" ")
+    return " ".join(filter(None, (texts.load(language)[f"workshop.stage.{kind}"], number)))
+
+
+def _plain(words: str) -> str:
+    """These are filled in like any text of ours, so braces in them would be taken for a gap."""
+    return str(words).replace("{", "(").replace("}", ")").strip()
+
+
+class Shelf:
+    """The folder with the person's cards. A file that changed is read again, one that cannot be read is passed over."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self._read: dict[Path, tuple[int, OwnCard | None]] = {}
+        self._said: dict[tuple[int, str], dict[str, str]] = {}
+        self._cards: dict[str, shelf.Card] = {}
+        self._looked = 0.0
+
+    def cards(self) -> dict[str, shelf.Card]:
+        """Asked for with every text that is said, so the disk is looked at once a second at most."""
+        if time.monotonic() - self._looked > _EVERY:
+            self._cards, self._said, self._looked = self._found(), {}, time.monotonic()
+        return self._cards
+
+    def look_again(self) -> None:
+        self._looked = 0.0
+
+    def _found(self) -> dict[str, shelf.Card]:
+        found: dict[str, shelf.Card] = {}
+        for path in sorted(self.folder.glob("*/card.json")):
+            try:
+                changed = path.stat().st_mtime_ns
+                if self._read.get(path, (0, None))[0] != changed:
+                    self._read[path] = (changed, read(path))
+                card = self._read[path][1]
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                self._read[path] = (changed, None)
+                continue
+            if card:
+                found[card.id] = card
+        return found
+
+    def words(self, language: str) -> dict[str, str]:
+        cards = self.cards()
+        key = (id(cards), language)
+        if key not in self._said:
+            self._said[key] = {key: text for card in cards.values() if isinstance(card, OwnCard) for key, text in card.words(language).items()}
+        return self._said[key]
+
+
+def read(path: Path) -> OwnCard:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    own = data.pop("own")
+    plain = shelf.from_json(data, path.parent)
+    choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own)}) for choice in plain.choices)
+    return OwnCard(**{**vars(plain), "id": path.parent.name, "choices": choices}, own=own)
+
+
+def _how(own: dict[str, Any]) -> str:
+    return own.get("writing", "")
+
+
+_shelves: list[Shelf] = []
+
+
+def open_shelf(where: Places) -> None:
+    """One desk has one shelf of them."""
+    _shelves[:] = [Shelf(where.data / FOLDER)]
+
+
+def on_shelf() -> dict[str, shelf.Card]:
+    return {id: card for each in _shelves for id, card in each.cards().items()}
+
+
+def said(language: str) -> dict[str, str]:
+    return {key: text for each in _shelves for key, text in each.words(language).items()}
+
+
+def look_again() -> None:
+    for each in _shelves:
+        each.look_again()

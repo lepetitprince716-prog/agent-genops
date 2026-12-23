@@ -9,7 +9,6 @@ from urllib.parse import quote
 from .. import canvas
 from ..hub import Call, Trouble, sheets
 from ..machine import Unknown, comfyui_version
-from ..models import as_comfy_names
 from .shelf import Card, Choice
 from .takes import Taken
 
@@ -24,21 +23,29 @@ _OURS = ("Underlight", "MOSS")
 
 @dataclass(frozen=True)
 class Laid:
-    """One version as ComfyUI runs it and as its editor shows it. Both name every node alike, so all doors run the same."""
+    """One version as ComfyUI runs it and as its editor shows it. Both name every node alike, so all doors run the same.
+    A card of the person's own may hold a graph that runs and that no sheet can show. It has no document."""
 
     graph: dict[str, Any]
-    document: dict[str, Any]
+    document: dict[str, Any] | None
 
-    def of(self, sheet: str, version: sheets.Version) -> dict[str, Any]:
+    def of(self, sheet: str, version: sheets.Version) -> dict[str, Any] | None:
         """The document with a note of the version it shows, so that a run from the editor finds its way back, and of who wrote its words."""
+        if self.document is None:
+            return None
         self.document["extra"]["underlight"] |= {"sheet": sheet, "version": version.id, "idea": version.idea, "prompt": version.prompt, "written_by": version.written_by, "wrote": version.wrote, "older": None}
         return self.document
 
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
-    graph = {"_sheet": _with_room(card.recipe(choice), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **as_comfy_names(call, choice.model, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
-    definitions = _definitions(call, graph)
-    document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
+    graph = {"_sheet": _with_room(card.recipe(choice), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
+    definitions = card.described(graph, _definitions(call, graph))
+    try:
+        document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
+    except canvas.CANNOT_LAY:
+        if not card.is_own:
+            raise
+        return Laid(in_order({name: {**node, "_meta": {"title": definitions[node["class_type"]].get("display_name") or name}} for name, node in graph.items() if name != "_sheet"}), None)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document, definitions), document)

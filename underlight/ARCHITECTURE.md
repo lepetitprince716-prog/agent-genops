@@ -20,6 +20,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
 | `light` | one or two lamps over a picture: only light and shade change |
+| `workshop` | cards a person made: of a workflow they found, or of what they just did |
 | `drawings` | takes a drawing off its paper, lines from a picture, flat colours under lines |
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
@@ -141,6 +142,7 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `sheets/<id>.json`, `settings.json` | written whole or not at all. `.before` is the state before the last change |
 | `*.damaged` | a file that could not be read. `.before` took its place |
 | `graphs/<sheet>/<version>.json` | what `draw_again` runs |
+| `cards/<id>/` | a card of the person's own, in the form of ours. It survives an update and a removal of the pack |
 | `answers.json` | what came of the last 20 questions to the person |
 | `drawing.json` | what was being drawn, to find it again after a restart |
 

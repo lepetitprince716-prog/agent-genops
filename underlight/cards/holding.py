@@ -8,7 +8,7 @@ from typing import Any
 from ..hub import Call, sheets
 from . import wearing
 from .dials import SIZE
-from .shelf import Card, Choice
+from .shelf import Card, Choice, dial_name
 
 STARTING_CARD = "text_to_picture"
 
@@ -31,7 +31,7 @@ def before(paper: sheets.Sheet | None, card: Card) -> Before | None:
         choice = card.like(version) if version.card == card.id else None
         if choice:
             # A version from before the card had a setting was drawn with its tested value.
-            drew = {**card.tested(choice), **card.spelled_out(version.settings, choice)}
+            drew = {**card.tested(choice), **{name: value for name, value in card.spelled_out(version.settings, choice).items() if card.has(name, choice)}}
             return Before(version, choice, drew, {**drew, **version.given_back}, names(card, choice, version.touched), version.id == paper.now)
     return None
 
@@ -93,7 +93,7 @@ def name_of(call: Call, card: Card, name: str) -> str:
     if name == "styles":
         return call.say("cards.dial.strength")
     if any(dial.id == name for choice in card.choices for dial in choice.dials) or name in ("size", "seed", *SIZE):
-        return call.say(f"cards.dial.{'size' if name in SIZE else name}")
+        return call.say("cards.dial.size") if name in ("size", *SIZE) else dial_name(call, card, name)
     return call.say("cards.dial.model" if name == "model" else "cards.dial.base" if name == "base" else f"card.{card.id}.{name}")
 
 

@@ -3,13 +3,14 @@ import os
 from comfy_api.latest import ComfyExtension
 from nodes import NODE_CLASS_MAPPINGS
 
-from . import cards, circle, dev, drawers, drawings, light, moss, poster, stage, training
+from . import cards, circle, dev, drawers, drawings, light, moss, poster, stage, training, workshop
 
 
 class Nodes(ComfyExtension):
     """Every node of the pack. One that another pack brought already is left to that pack."""
 
     async def on_load(self) -> None:
+        workshop.ready()
         cards.ready()
 
     async def get_node_list(self) -> list:

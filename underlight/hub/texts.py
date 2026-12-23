@@ -4,6 +4,7 @@ import json
 import locale
 import os
 import sys
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -30,9 +31,27 @@ def load(language: str) -> dict[str, str]:
     return merged
 
 
+_more: list[Callable[[str], dict[str, str]]] = []
+
+
+def bring(words: Callable[[str], dict[str, str]]) -> None:
+    """Texts that a person gave: the names of their own cards. They may change at any time."""
+    _more.append(words)
+
+
+def everything(language: str) -> dict[str, str]:
+    return {**{key: text for words in _more for key, text in words(language).items()}, **load(language)}
+
+
+def has(key: str) -> bool:
+    return key in load("en") or key in everything("en")
+
+
 def say(language: str, key: str, **facts: Any) -> str:
     known = load(language)
-    return (known if key in known else load("en"))[key].format(**{name: worded(language, fact) for name, fact in facts.items()})
+    if key not in known:
+        known = load("en") if key in load("en") else everything(language)
+    return known[key].format(**{name: worded(language, fact) for name, fact in facts.items()})
 
 
 def worded(language: str, fact: Any) -> Any:

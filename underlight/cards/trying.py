@@ -48,11 +48,13 @@ def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], st
     card, choice, before = ground.card, ground.before.choice, ground.before
     if choice.model and missing(call, choice.model):
         raise Trouble("model_missing_here", Repair("get_ready", {"model": choice.model}), model=call.say(f"card.{card.id}.model.{choice.id}"))
+    card.ready(call, choice)
     facts = _facts(call, ground, setting, values, style)
     laid = [ground.laid(call, fact) for fact in facts]
     graph, saves = side_by_side([one.graph for one in laid])
     shown = ground.laid(call, {})
-    shown.document["extra"]["underlight"]["tried"] = facts
+    if shown.document:
+        shown.document["extra"]["underlight"]["tried"] = facts
     version = sheets.add(
         call, ground.paper.id, card=card.id, choice=choice.id, idea=before.version.idea, prompt=before.version.prompt, written_by=before.version.written_by, added=before.version.added,
         settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source,

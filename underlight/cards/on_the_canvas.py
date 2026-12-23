@@ -42,6 +42,8 @@ def lay_sheet(
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown)
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
+    if laid.document is None:
+        raise Trouble("no_sheet_for_it", card=call.say(f"card.{card.id}.name"))
     document = laid.of(paper.id, drawn if wanted.prompt == drawn.prompt else replace(drawn, idea=wanted.prompt, prompt=wanted.prompt, written_by="", wrote=""))
     if free != wanted.settings:
         document["extra"]["underlight"]["free"] = free

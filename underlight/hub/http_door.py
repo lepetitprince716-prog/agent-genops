@@ -99,7 +99,7 @@ def open_door(server: Any) -> None:
     @ours
     async def words(request: web.Request) -> web.StreamResponse:
         language = texts.nearest(request.match_info["language"])
-        return web.json_response({"language": language, "texts": texts.load(language)})
+        return web.json_response({"language": language, "texts": texts.everything(language)})
 
     @routes.get("/underlight/operations")
     @ours

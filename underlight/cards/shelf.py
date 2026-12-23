@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
-from ..hub import Call, Trouble, near, texts
+from ..hub import Answer, Call, Trouble, near, texts
+from ..models import as_comfy_names
 from ..hub.sheets import Version
 from . import dials, timing, wearing
 from .dials import SIZE, Dial
@@ -89,6 +90,23 @@ class Card:
         """What its folder shows of it: `to` is what it made, `from` what that was made of, where there is such a thing."""
         return [which for which in PICTURES if (self.folder / f"{which}.webp").is_file()]
 
+    is_own = False
+    """Whether the person made it. Such a card does a few things in its own way."""
+
+    def ready(self, call: Call, choice: Choice) -> None:
+        """Raise a Trouble when something it needs beside the bundle of its model is not here."""
+
+    def in_comfy(self, call: Call, choice: Choice, graph: dict[str, Any]) -> dict[str, Any]:
+        """The graph with every model file under the name ComfyUI has for it now."""
+        return as_comfy_names(call, choice.model, graph)
+
+    def described(self, graph: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
+        """What ComfyUI says about the nodes, for the one who lays the sheet."""
+        return definitions
+
+    def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
+        """The answer of `make` for a card that is more than one drawing, or None."""
+
     def choice(self, wanted: str) -> Choice:
         for choice in self.choices:
             if choice.id == wanted:
@@ -104,8 +122,10 @@ class Card:
         graph = self._file(choice)
         places = graph.pop("_sheet")["bind"]
         for name, value in self._bound(self.spelled_out(values, choice)).items():
-            for place in places.get(name, []):
-                node, port = place.rsplit(".", 1)
+            ends = [place.rsplit(".", 1) for place in places.get(name, [])]
+            if ends and graph[ends[0][0]]["inputs"].get(ends[0][1]) == value:
+                continue  # as it was tried; two seeds of one graph may then differ
+            for node, port in ends:
                 graph[node]["inputs"][port] = value
         return wearing.put_on(graph, values)
 
@@ -186,6 +206,10 @@ class Card:
         own = {name: _fitting(control, given.get(name, control.default)) for name, control in controls.items()}
         return {**size, **turned, **own, **wearing.worn(given)}
 
+    def has(self, name: str, choice: Choice) -> bool:
+        """Whether this is a setting of the card today. A sheet may remember one that was taken away since."""
+        return bool(choice.dial(name)) or name in self.takes or name in ("seed", *wearing.NAMES) or name in {control.id for control in self.controls}
+
     def _not_here(self, name: str, choice: Choice) -> None:
         other = next((other for other in self.choices if other.dial(name)), None)
         if other:
@@ -218,11 +242,27 @@ def _listed(node: dict[str, Any], port: str) -> list[str]:
     return [*said[0]] if isinstance(said[0], list) else [*(said[1].get("options") or [])]
 
 
-@lru_cache(maxsize=None)
+_more: list[Callable[[], dict[str, Card]]] = []
+
+
+def bring(more: Callable[[], dict[str, Card]]) -> None:
+    """Put further cards on the shelf. They may come and go while ComfyUI runs, so they are asked for each time."""
+    _more.append(more)
+
+
 def cards() -> dict[str, Card]:
+    ours = _ours()
+    return {**ours, **{id: card for more in _more for id, card in more().items() if id not in ours}}
+
+
+@lru_cache(maxsize=None)
+def _ours() -> dict[str, Card]:
     folders = [HERE, *([_NOT_OFFERED] if os.environ.get("UNDERLIGHT_DEV") else [])]
     found = [_read(path) for folder in folders for path in folder.glob("*/card.json")]
     return {card.id: card for card in sorted(found, key=lambda card: (ENVELOPES.index(card.envelope), card.place, card.id))}
+
+
+cards.cache_clear = _ours.cache_clear
 
 
 def card(wanted: str) -> Card:
@@ -238,7 +278,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         return call.say(f"card.{card.id}.{key}")
 
     def written(key: str) -> bool:
-        return f"card.{card.id}.{key}" in texts.load("en")
+        return texts.has(f"card.{card.id}.{key}")
 
     def setting(control: Control) -> dict[str, Any]:
         options = {"options": {option: say(f"{control.id}.{option}") for option in control.options}} if control.options else {}
@@ -251,7 +291,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice), **_turned(call, card, choice), "writing": choice.advice}
 
     return {
-        "id": card.id, "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
+        "id": card.id, **({"own": True} if card.is_own else {}), "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
         **({"example": say("example")} if written("example") else {}),
         **({"how": say("how")} if written("how") else {}),
         "settings": [setting(control) for control in card.controls],
@@ -267,10 +307,16 @@ def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:
     if call.door == "page":
         known = card.known(call, choice)
         return {"dials": [
-            {"id": dial.id, "name": call.say(f"cards.dial.{dial.id}"), "tested": tested[dial.id], **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
+            {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
             for dial in choice.dials
         ]}
     return {"dials": {dial.id: f"{dial.low:g} to {dial.high:g}, tested {tested[dial.id]}" if dial.is_number else f"tested {tested[dial.id]}, also {', '.join(value for value in dial.tried if value != tested[dial.id])}" for dial in choice.dials}}
+
+
+def dial_name(call: Call, card: Card, dial: str) -> str:
+    """A dial is called the same on every card of ours. One of the person's own may have two of a kind, or one nobody else has."""
+    own = f"card.{card.id}.knob.{dial}"
+    return call.say(own if texts.has(own) else f"cards.dial.{dial}")
 
 
 def _fitting(control: Control, value: Any) -> Any:
@@ -284,10 +330,14 @@ def _fitting(control: Control, value: Any) -> Any:
 
 
 def _read(path: Path) -> Card:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    return from_json(json.loads(path.read_text(encoding="utf-8")), path.parent)
+
+
+def from_json(data: dict[str, Any], folder: Path) -> Card:
+    data = dict(data)
     controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ()))}) for c in data.pop("controls"))
     choices = tuple(Choice(**{**c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(Dial(**{**dial, "tried": tuple(dial.get("tried", ()))}) for dial in c.get("dials", ()))}) for c in data.pop("choices"))
-    words = path.with_name("wishes.json")
+    words = folder / "wishes.json"
     wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
-    return Card(**data, controls=controls, choices=choices, folder=path.parent, wishes=wishes)
+    return Card(**data, controls=controls, choices=choices, folder=folder, wishes=wishes)

@@ -17,6 +17,7 @@ from . import (
     setup,
     stage,
     training,
+    workshop,
 )
 from .hub import table
 
