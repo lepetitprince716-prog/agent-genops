@@ -133,6 +133,18 @@ await sheet.follow({ id: 'abcd', now: 'v1', versions: [top] })
 console.log(JSON.stringify([before, steps, yellow]))""")
         self.assertEqual(said, [["steps", "seed"], 8, ["seed"]])
 
+    def test_a_file_from_another_desk_has_its_dials_and_nothing_in_yellow(self):
+        said = self.played("""
+await sheet.open('abcd', 'v1')
+const mine = globalThis.answer
+globalThis.answer = (name, given) => { if (given.version) throw new Error('unknown'); return mine(name, { ...given, settings: {} }) }
+Object.assign(app.graph.extra.underlight, { sheet: 'wxyz', card: 'c', settings: { steps: 11, seed: 5 } })
+sheet.put({ steps: 11 })
+await sheet.dress().catch(() => {})
+sheet.refresh()
+console.log(JSON.stringify([asked.at(-1)[1], sheet.facts().dials, yellow]))""")
+        self.assertEqual(said, [{"sheet": "wxyz", "empty_for": "c", "model": "anima"}, ["steps"], []])
+
     def test_a_picture_that_is_finished_arrives_though_nothing_else_is_new(self):
         said = self.played("""
 await sheet.open('abcd', 'v1')

@@ -16,12 +16,15 @@
 .lg-node:has(.ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
 
 /* The words fill the height the sheet has, whatever they need themselves. While the sheet is measured they say what they need. */
-.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -10px !important; position: relative; }
+.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -10px !important; margin-bottom: 10px !important; position: relative; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lg-node .ul-hand textarea { min-height: 0 !important; }
 .lg-node[data-ul-measured] .ul-hand .ul-fresh textarea { height: 200px !important; }
 .lg-node[data-ul-measured] .ul-hand .ul-prompt textarea { height: 78px !important; }
+
+/* ComfyUI's own rows on the sheet one writes on, large enough to be read. */
+.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) :is(span, div, input, button, label) { font-size: 14px; }
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }

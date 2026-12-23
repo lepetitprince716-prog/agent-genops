@@ -27,8 +27,10 @@ export function lack() {
   return { word: again ?? (missing.bytes ? say('desk.first.fetch', { size: missing.size }) : say('editor.lacks.take')), get }
 }
 
+const needs = () => facts()?.kinds.find(({ id }) => id === current()?.choice)?.model ?? ''
+
 async function find() {
-  const kind = facts()?.kinds.find(({ id }) => id === current()?.choice), wanted = model = kind?.model ?? ''
+  const wanted = model = needs()
   const found = wanted ? await ask('what_is_missing', { model: wanted }).catch(() => null) : null
   if (wanted !== model) return
   missing = found
@@ -58,6 +60,7 @@ async function get() {
 async function arrived() {
   task = refused = null
   await app.refreshComboInNodes?.()
+  await store('missingModel')?.refreshMissingModels?.()
   await find()
 }
 
@@ -204,4 +207,5 @@ standing(async (sheets, why) => {
   }
   show()
 })
-heed(show)
+/** What a sheet needs may be known only after it stands, when its file came from another desk. */
+heed(now => now && !task && needs() !== model ? find() : show())

@@ -22,7 +22,10 @@
 | `drawing-paper.js`, `pencil.js` | the ruled paper where a picture will come, and a pencil line for anybody |
 | `plain.js`, `plain.css` | whether this page of ComfyUI can carry the look. If not, a sheet appears in ComfyUI's own |
 | `from_picture.js`, `oklab.js` | a skin from the picture on the sheet |
-| `slip.js`, `yellow.js` | a note with ways out, and yellow for what the person changed |
+| `said.js` | what is written on the sheet one writes on, and `heed(act)`: something on it has changed, whoever changed it |
+| `words.js`, `choices.js`, `go.js`, `head.js` | the slip and the prompt, the shapes, the one button, the words in the heads and the line of values |
+| `trouble.js` | a missing model, a download, a picture that failed: one line above the button, with its repair |
+| `slip.js`, `yellow.js` | a note under the slip with ways out, the letter for an AI and its answer, and yellow for what the person changed |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
 | `ruler/` | measures an open workflow against the look we want |
 
@@ -67,6 +70,16 @@ standing(sheets => {
 
 For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (1100 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
 
+## What one writes and presses
+
+- **One button.** `next()` in `go.js` is the whole of it: what it says and what it does come from the same place, in this order: stop, get what is missing, the way out of a note, draw. A new state is a line there.
+- **One name for one thing.** The button and the heads say the page's own words (`desk.draw`, `card.circle_it.name`). When the page renames one, `test_hand.py` says so.
+- **Idea and prompt.** `idea` is the person's sentence, `prompt` the text the model gets. As long as nobody wrote a prompt, the sentence stands in it, between what the model wants around it (`lead`). When the sentence changes after a prompt was written, the prompt goes to `older`, struck out and not sent. `wrote` is the prompt before words in it were changed by hand. All of it is in `extra.underlight`, so undo and a saved file have it.
+- **ComfyUI's text field is covered, never changed.** Without our script it is back. A value is given with `turn`, as a hand would.
+- **The yellow stroke** is a second layer with the same letters. Both layers take their font from one rule in `hand.css`; when they do not agree on the height, the stroke is left out.
+- **ComfyUI's red** is hidden only where the line in `trouble.js` says the same. A trouble it does not know of keeps its frame and its notice.
+- **Change a spot** opens `/underlight/?card=circle_it#<sheet>` after it has put this version on top.
+
 ### Colours on a sheet
 
 Take these, never a colour of your own. They change by themselves when the sheet comes onto the lamp, in every skin, and they are set on every `.lg-node`.
@@ -107,6 +120,10 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 | `--node-width`, `--node-height`, `[data-part=widget-row]`, `[data-media-region] .image-preview` | sheets higher than they need to be, a picture with empty edges |
 | `graph.onConfigure`, `graph.onSerialize` | the places for this window get into the file |
 | `[data-testid=graph-canvas-gutter]`, `[data-testid=zoom-controls-button]` | room is left for bars as they stand today |
+| stores `missingModel` (`missingModelCandidates`, `refreshMissingModels`), `missingMedia`, `missingNodesError`, `executionError`, reached through `__vue_app__` | ComfyUI's red frames and notices stay on beside our line |
+| `app.lastNodeErrors` | a job that ComfyUI refused has no line of ours, only ComfyUI's notice |
+| `subgraph-enter-button`, `app.canvas.openSubgraph` | ComfyUI's own way in stands beside ours |
+| `data-widget-name`, `data-widget-type` | ComfyUI's text field and rows stand below ours |
 | `extensionManager.focusMode` | ComfyUI's bars stay beside a chat |
 
 ## Sizes and places

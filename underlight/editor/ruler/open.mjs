@@ -4,6 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { reader } from './reader.mjs'
 
+/** What a sheet asks and nobody's files are changed by. */
+const READS = /^\/underlight\/do\/(lay_again|what_is_missing|read_sheet)$/
+
 const plan = JSON.parse(readFileSync(process.argv[2], 'utf8'))
 const puppeteer = createRequire(`${plan.puppeteer}/package.json`)('puppeteer-core')
 const wait = milliseconds => new Promise(done => setTimeout(done, milliseconds))
@@ -31,7 +34,7 @@ async function editor(job, plain) {
     if (url.protocol.startsWith('http') && url.origin !== new URL(plan.url).origin) return request.abort()
     if (path === '/settings') return json(request.method() === 'GET' ? JSON.stringify(settings) : '{}')
     if (path === '/underlight/do/lay_sheet' && job.answer) return json(readFileSync(job.answer))
-    if (request.method() !== 'GET' && path !== '/underlight/do/lay_again') return json('{}')
+    if (request.method() !== 'GET' && !READS.test(path)) return json('{}')
     if (path === '/view') {
       const file = job.files[basename(url.searchParams.get('filename') ?? '')] ?? plan.picture
       if (file) return request.respond({ status: 200, contentType: 'image/png', body: readFileSync(file) })

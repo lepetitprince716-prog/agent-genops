@@ -87,6 +87,7 @@ function show() {
   speak(enter, say('editor.inside'))
   if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
   if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
+  if (now.node.widgets.some(({ name, disabled }) => name === 'underlight_give_back' && disabled)) cover.textContent += ` ${node} [data-widget-name=underlight_give_back] { display: none; }`
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
   quiet.hidden = !more || isOpen() || !now.mark.shown
   if (!quiet.hidden) tellValues()
