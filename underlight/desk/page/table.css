@@ -32,7 +32,6 @@
 .with-tool:is(.lamped, .coloured) { --high-enough: calc(100cqh - var(--tool) - 30px); width: max(min(100cqw, 640px), min(100cqw, (100cqh - var(--tool) - 30px) * var(--ratio) + 36px)) }
 .with-tool.coloured { --tool: 206px; min-width: min(100cqw, 736px) }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
-.files { display: flex; flex-wrap: wrap; gap: 4px 22px }
 
 /* the pane with a tall picture: picture left, words right */
 .tall #table { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap)) }
