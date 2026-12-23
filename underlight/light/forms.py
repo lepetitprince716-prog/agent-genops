@@ -9,7 +9,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 from ..keep import smooth, without_strokes
 
 LONGEST = 1536
-RULE = 7
+RULE = 8
 """Raise it whenever `forms` gives something else for the same picture, or the kept ones stay in use."""
 _VIEW = 0.9
 _JUMP = 0.025
@@ -67,6 +67,8 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
         near = near * (1 - open_) * _in_reach(deep, ground)
     if limit is not None or open_ is not None:
         near = _one_answer(near, _with_depth(guide, deep), side)
+        if not _seen_as_an_edge(near < 0.5, guide, deep):
+            near = np.ones_like(near)
     level = np.exp(np.median(deep[near > 0.5] if (near > 0.5).any() else deep))
     stands = np.clip(_VIEW * (1 - np.exp(deep) / level), -1.6, 0.6)
     told = smooth(np.stack([stands, near], -1).astype(np.float32), np.where(torn > 0.5, 0.02, 1.0).astype(np.float32), _with_depth(guide, deep), side * 0.003)
@@ -76,6 +78,19 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
 def _one_answer(share: np.ndarray, guide: np.ndarray, side: int) -> np.ndarray:
     """What looks like one area gets one answer. The model wavers inside water and evening skies, and its doubt would be seen as stains."""
     return _step(0.3, 0.7, smooth(share[..., None].astype(np.float32), np.ones_like(share, np.float32), guide, side * 0.05)[..., 0])
+
+
+def _seen_as_an_edge(far: np.ndarray, guide: np.ndarray, deep: np.ndarray) -> bool:
+    """Where the far begins, something is drawn or the depth breaks. A line across blank paper is the model's doubt, and light would stop there for no reason."""
+    size = 600, max(16, round(600 * far.shape[0] / far.shape[1]))
+    far, guide, deep = _sized(far, size) > 0.5, _sized(guide, size), _sized(deep, size)
+    border = np.zeros_like(far)
+    border[:-1, :-1] = (far[:-1, 1:] != far[:-1, :-1]) | (far[1:, :-1] != far[:-1, :-1])
+    if not border.any():
+        return True
+    drawn = (maximum_filter(guide, (7, 7, 1)) - minimum_filter(guide, (7, 7, 1))).max(-1) > 0.08
+    broken = maximum_filter(deep, 9) - minimum_filter(deep, 9) > 0.15
+    return bool((drawn | broken)[border].mean() > 0.88)
 
 
 def _in_reach(deep: np.ndarray, ground: np.ndarray) -> np.ndarray:

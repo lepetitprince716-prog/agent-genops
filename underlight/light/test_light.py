@@ -83,6 +83,14 @@ class LightTest(unittest.TestCase):
         self.assertLess(found.near[sky].max(), 0.02)
         self.assertGreater(found.near[90:150, 90:150].min(), 0.98)
 
+    def test_light_does_not_stop_in_the_middle_of_blank_paper(self) -> None:
+        down, across = np.mgrid[0:240, 0:240] / 240
+        thing = np.hypot((across - 0.5) / 2.1, down - 0.4) < 0.2
+        paper = np.where(thing[..., None], ROUND, WALL).astype(np.float32)
+        depth = np.where(thing, 1.0, 2.1 - 0.9 * np.clip((down - 0.62) / 0.12, 0, 1)).astype(np.float32)
+        near = forms(paper, depth).near
+        self.assertGreater(near[~thing].min(), 0.98)
+
     def test_the_wall_behind_a_thing_does_not_glow_around_it(self) -> None:
         depth = np.where(np.hypot(*(np.mgrid[0:240, 0:240] / 240 - 0.5)) < 0.28, 1.0, 1.4).astype(np.float32)
         rim = np.hypot(*np.moveaxis(forms(self.picture, depth).rim, -1, 0))

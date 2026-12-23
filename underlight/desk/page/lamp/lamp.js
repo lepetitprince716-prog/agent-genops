@@ -136,6 +136,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
       answer = await take(true)
       if (gone) return
       if (!answer) return away()
+      if (!answer.forms) tell('lamp.still')
     }
     ready = true
     if (!lit) { tell('lamp.slow'); $('#keep').disabled = false; return ask() }
