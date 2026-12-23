@@ -69,8 +69,8 @@ function top(data, written) {
   const by_hand = school.copied === false
   const letter = (data.may_be_seen && !one || by_hand) && h('div', { class: 'to-ai' }, h('p', { class: 'large' }, say('training.page.words.tell_ai')), h('p', { class: 'letter', id: 'letter', tabindex: '0' }, sentence(data)), by_hand && h('p', {}, say('training.page.words.by_hand')))
   return [letter, one && h('div', { class: 'told' }, h('img', { src: pictureAt(data, one, 768), alt: '' }),
-    h('div', {}, h('p', { class: 'soft' }, say('training.page.words.said')), h('p', { class: 'large' }, one.words), one.means && h('p', { class: 'soft' }, one.means)),
-    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: 'large' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), data.shared_means && h('p', { class: 'soft' }, data.shared_means), ...data.notes.map(note => h('p', { class: 'warn' }, note))))]
+    h('div', {}, h('p', { class: 'soft' }, say('training.page.words.said')), h('p', { class: 'book' }, one.words), one.means && h('p', { class: 'soft' }, one.means)),
+    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: data.shared && 'book' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), data.shared_means && h('p', { class: 'soft' }, data.shared_means), ...data.notes.map(note => h('p', { class: 'warn' }, note))))]
 }
 
 const sentence = data => say('training.page.words.letter', { name: data.name, id: data.id })

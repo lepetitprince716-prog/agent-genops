@@ -1,4 +1,0 @@
-
-underlight/desk/page/training/room.css
-
-underlight/desk/page/training/school.css

@@ -13,7 +13,7 @@ HEAVY = re.compile(
     r"(.*\.title(\..*)?|desk\.envelope\..*|desk\.own\.name|desk\.light|card\.\w+\.(card\.\w+|part\.\w+|name|result|anything|begins|first|next|again|pick|number|dial\..*)"
     r"|cards\.(dial|preset|setting)\..*|desk\.(draw\w*|again|redraw\w*|stop|copy|change_it|tell|save|never_mind|yes|no|first\.(start|fetch|look_again)|blank\.pick|ai\.(connect\w*|copy|finish)|use_\w+|task\.download|mine\.\w+|title\.\w+)"
     r"|(clip|solid|stage|lamp|colours|lettering|apart|beyond|cast|finish|grade|moved|strokes|wall|workshop|saving|circle|light|poster|drawings)\.\w+|editor\.(draw\w*|again|stop|idea|title\w*|go\w*|get\w*)|editor\.sheet\..*|sheets?\..*"
-    r"|drawers\.\w+|drawers\.group\.\w+|knobs\.(use|draw\w*|try_five|now)|training\.(title|step|do|begin|start|next|page|table)[\w.]*|training\.\w+)"
+    r"|drawers\.\w+|drawers\.group\.\w+|knobs\.(use|draw\w*|try_five|now)|training\.(title|knob|idea|step|do|begin|start|next|page|table)[\w.]*|training\.\w+)"
 )
 UP, DOWN = 112, 38
 """One box for every face, in hundredths of its size, so that a word stands in the middle of its line in every language."""
@@ -23,9 +23,16 @@ BESIDE = "U+20-7E,U+A0,U+B0,U+C0-17F,U+D7,U+2009,U+202F,U+2190-2194,U+2212"
 DIGITS = "U+2B,U+2D-2E,U+30-39,U+D7,U+2212"
 
 
+def first(language: str) -> list[tuple[str, str]]:
+    """The page beside the installer, which takes the faces from the folder next to it."""
+    page = PACK / "setup" / "windows" / "Read first.html"
+    said = re.search(rf'<article lang="{language}".*?</article>', page.read_text(encoding="utf-8"), re.S) if page.is_file() else None
+    return [("setup.first.title" if tag.startswith("h") else "setup.first", text) for tag, text in re.findall(r"<(\w+)[^>]*>([^<]+)", said[0])] if said else []
+
+
 def told(language: str) -> list[tuple[str, str]]:
     places = [*PACK.glob(f"**/texts/{language}.json"), *(PACK.parent / "addons").glob(f"*/words/{language}.json")]
-    return [pair for path in places for pair in json.loads(path.read_text(encoding="utf-8")).items()]
+    return [pair for path in places for pair in json.loads(path.read_text(encoding="utf-8")).items()] + first(language)
 
 
 def letters(texts) -> set[str]:

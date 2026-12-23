@@ -28,18 +28,21 @@ def head(call: Call, job: state.Training, column: dict[str, Any], which: str) ->
 
 
 def lay(call: Call, job: state.Training, place: Path, which: str, sheet: state.Comparison) -> str:
-    side, gap, top, margin = 330, 10, 54, 190
-    font, small = contact.letters(26), contact.letters(21)
+    side, gap, edge, margin = 330, 10, 20, 200
+    pen, small = contact.Pen(26, call.language, heavy=True), contact.Pen(22, call.language)
+    heads = [pen.lines(head(call, job, column, which), side - gap) for column in sheet.columns]
+    top = edge + max(map(len, heads)) * 34 + 8
     canvas = Image.new("RGB", (margin + len(sheet.columns) * (side + gap), top + len(sheet.rows) * (side + gap)), contact.GROUND)
     draw = ImageDraw.Draw(canvas)
     for across, column in enumerate(sheet.columns):
         left = margin + across * (side + gap)
-        draw.text((left + 4, 12), contact.fitted(draw, head(call, job, column, which), font, side - 8), font=font, fill=contact.INK)
+        for line, text in enumerate(reversed(heads[across])):
+            pen.write(draw, (left, top - 16 - line * 34), text, contact.INK)
         for down, row in enumerate(sheet.rows):
             contact.put(canvas, place / "sheet" / sheet.cells[f"{row['id']}/{column['id']}"], (left, top + down * (side + gap), side, side))
     for down, row in enumerate(sheet.rows):
-        for line, text in enumerate(contact.wrapped(draw, label(call, row), small, margin - 24)[:5]):
-            draw.text((12, top + down * (side + gap) + 8 + line * 28), text, font=small, fill=contact.INK)
+        for line, text in enumerate(small.lines(label(call, row), margin - 2 * edge)[: side // 30]):
+            small.write(draw, (edge, top + down * (side + gap) + 20 + line * 30), text, contact.INK)
     name = f"{which}-{call.language}.jpg"
     (place / "shown").mkdir(exist_ok=True)
     canvas.save(place / "shown" / name, "JPEG", quality=90)

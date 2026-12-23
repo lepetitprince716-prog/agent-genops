@@ -1,3 +1,4 @@
+import { languageOf } from '/underlight/fonts/speaks.js'
 import { h } from '../dom.js'
 import { say } from '../server.js'
 
@@ -36,6 +37,9 @@ const ended = event => { if (event.key === 'Enter' && !event.shiftKey && !event.
 export const slip = (given, value = '') => {
   const field = h('textarea', { rows: '1', spellcheck: false, onkeydown: ended, ...given })
   field.value = value
+  const speaks = () => { field.lang = languageOf(field.value || field.placeholder) }
+  field.addEventListener('input', speaks)
+  speaks()
   return h('div', { class: 'slip' }, field)
 }
 
