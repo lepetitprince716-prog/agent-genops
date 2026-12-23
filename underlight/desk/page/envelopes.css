@@ -1,0 +1,139 @@
+/* a bag is three rows of one grid: what looks out of it, its front, and the space to the next */
+#bags { flex: none; display: grid; grid-template-columns: var(--cols); grid-template-rows: 22px auto; gap: 0 9px; margin-top: var(--gap); min-height: var(--bags); position: relative; z-index: 3 }
+.bag { grid-row: span 2; position: relative; display: grid; grid-template-rows: subgrid; min-width: 0; isolation: isolate; transition: translate .15s }
+.bag:hover { translate: 0 -4px }
+.bag::before { content: ''; grid-row: 2; grid-column: 1; z-index: -1; border-radius: 3px 3px 0 0; background: var(--bag-in); box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
+.peek { grid-area: 1 / 1; position: relative; margin: 0 7px -40px }
+.peek img, .peek i { position: absolute; border-radius: 2px; box-shadow: 0 1px 4px rgb(0 10 14 / .5) }
+.peek img { width: 88%; height: 100%; object-fit: cover; object-position: 50% 40% }
+.peek img { filter: brightness(var(--peek)) }
+.peek > .back { right: 0; top: 5px; rotate: 2.2deg; filter: brightness(calc(var(--peek) * .78)) }
+.peek > .face { left: 0; top: 0; rotate: -1.2deg }
+.peek i { inset: 0 6% 0 0; background: #E3EEEB; color: #17262A; display: grid; place-items: start center; padding-top: 5px; filter: brightness(var(--peek)) }
+.peek i.back { inset: 5px 0 0 6%; filter: brightness(calc(var(--peek) * .78)) }
+.peek i svg { width: 20px; height: 20px }
+.front {
+  grid-area: 2 / 1; position: relative; margin-top: 4px; clip-path: polygon(0 0, 50% 15px, 100% 0, 100% 100%, 0 100%); padding: 17px 6px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: linear-gradient(to bottom right, var(--bag-side) 49.7%, var(--bag) 50.3%) 0 15px / 50.2% 100% no-repeat, linear-gradient(to bottom left, var(--bag-side) 49.7%, var(--bag) 50.3%) 100% 15px / 50% 100% no-repeat, var(--bag-side)
+}
+.front::after { content: ''; position: absolute; inset: 0; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
+.front b { font: 400 20px/27px Marker, var(--body); white-space: nowrap }
+.names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 9px; font-size: 14px; line-height: 19px; color: var(--soft) }
+.names button { position: relative; z-index: 2; white-space: nowrap; line-height: inherit }
+.names button::before { content: ''; position: absolute; inset: 0 -4px }
+.names button:hover { color: var(--text); text-decoration: underline 2px; text-underline-offset: 3px }
+.opener { position: absolute; inset: 0; z-index: 1 }
+.opener:focus-visible { outline-offset: -3px; z-index: 3; pointer-events: none }
+.bag.open { z-index: -1; translate: 0 -10px; --bag: var(--lit); --bag-side: #DDEAE6; --soft: var(--ink-soft); --text: var(--ink); color: var(--ink) }
+.lit .bag.open { --bag-side: #F1F8F5 }
+.bag.open .peek { visibility: hidden }
+.bag.open::before { margin: -2px 0 -10px; background: #B9CDC9; box-shadow: var(--halo) }
+.bag.open .front { margin-bottom: -10px }
+.leaf { grid-row: span 2; position: relative; isolation: isolate; border-radius: 3px 3px 0 0; background: radial-gradient(ellipse 140% 120% at 50% -10%, var(--draw-near), var(--draw-far)); color: var(--draw-ink); display: grid; place-items: center; align-content: start; box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
+.leaf::after { content: ''; position: absolute; inset: 0; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .5 }
+.leaf svg { width: 32px; height: 32px; margin-bottom: 8px }
+.leaf b { font: 400 18px/26px Marker, var(--body); text-align: center; padding: 0 4px; text-wrap: balance; word-break: auto-phrase }
+
+.calm #bags { height: 412px; grid-template-columns: repeat(var(--across), 1fr); grid-template-rows: var(--down); --between: 10px; gap: 0 12px }
+.calm .bag, .calm .leaf { grid-row: span 3 }
+.calm .peek { margin-inline: 12px }
+.calm .front { padding: 16px 6px 8px; min-height: 105px }
+.calm .front b { font-size: 22px; line-height: 28px }
+.calm .names { gap: 0 12px; line-height: 20px }
+.calm .names .own { display: none }
+.calm .leaf { margin: 36px 0 0; padding-top: 40px }
+
+/* cards: what goes in, what comes out */
+#spread { flex: none; margin-bottom: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; animation: out .18s ease-out }
+@keyframes out { from { translate: 0 24px; opacity: 0 } }
+.card {
+  --on: 1; --quiet: var(--ink-soft); --mark: var(--lead-lit); --blue: #2F6FE0; --focus: #2F6FD6; position: relative; isolation: isolate; border-radius: 3px; background: var(--lit); color: var(--ink); transition: translate .15s;
+  box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .6); display: grid; grid-template-columns: var(--row, 174px) auto 1fr; align-content: start; gap: 2px 12px; padding: 9px 12px 9px 9px
+}
+.card:hover { translate: 0 -3px }
+.card::after { content: ''; position: absolute; inset: 0; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .4; pointer-events: none }
+.pair { grid-row: 1 / 4; align-self: center; display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center }
+.pair img, .mini { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px }
+.out { position: relative }
+.out .plays { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 17px; background: #F1FBF7; color: #17262A; display: grid; place-items: center }
+.out .plays svg { width: 16px; height: 16px; margin-left: 2px }
+.mini { display: grid; place-items: center; text-align: center; padding: 4px 6px; background: var(--you); color: var(--you-ink); font-size: 14px; line-height: 18px; text-wrap: balance }
+.wax { width: 20px; height: 20px; justify-self: center; overflow: visible }
+.wax path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+.card h3 { grid-area: 1 / 2; font-size: 19px; line-height: 26px }
+.card p { grid-area: 2 / 2 / 3 / 4; font-size: 15px; line-height: 22px; text-wrap: pretty }
+.cost { grid-area: 1 / 3; justify-self: end; white-space: nowrap; font-size: 14px; line-height: 26px; color: var(--quiet) }
+.cost.long { grid-area: 3 / 2 / 4 / 4; justify-self: start; line-height: 22px; white-space: normal }
+.cost .act { min-height: 0; gap: 4px; color: var(--ink) }
+.cost svg { width: 15px; height: 15px }
+
+/* what lies in the drawer of one's own pictures */
+.heap { grid-column: 1 / -1; display: grid; gap: 8px; max-height: min(480px, 46dvh); overflow-y: auto; margin: -8px; padding: 8px; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
+.heap h2 { font-size: 19px; line-height: 26px }
+.heap > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px }
+.laid { position: relative; background: var(--sheet); border-radius: 3px; padding: 6px 6px 3px; text-align: center; box-shadow: 0 6px 14px -4px var(--shadow); transition: translate .15s; min-width: 0 }
+.laid:hover { translate: 0 -3px }
+.laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: #E3EEEB; color: #17262A }
+.laid i svg { width: 26px; height: 26px }
+.laid span { display: block; font-size: 14px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.laid[aria-current] { box-shadow: 0 0 0 3px var(--lit), 0 0 16px 5px rgb(214 255 243 / .5) }
+.lit .laid[aria-current] { box-shadow: 0 0 0 3px var(--ink) }
+
+@media (max-width: 1100px) {
+  #spread:not([data-n="7"]) .cost { grid-area: 3 / 2 / 4 / 4; justify-self: start; line-height: 22px }
+  #spread[data-n="1"] { grid-template-columns: minmax(0, 480px); justify-content: center }
+}
+:is(:lang(en), :lang(ja)) #spread[data-n="7"] { --row: 144px }
+@media (min-width: 1101px) {
+  #bags { grid-template-rows: 34px auto; gap: 0 14px }
+  .front { padding: 20px 6px 8px }
+  .front b { font-size: 23px; line-height: 30px }
+  .names { font-size: 15px; line-height: 23px; gap: 0 10px }
+  :lang(en) .names { font-size: 14px; line-height: 20px; gap: 0 8px }
+  #spread { grid-area: 2 / 1 / 3 / 3; grid-template-columns: repeat(var(--n), minmax(0, 331px)); justify-content: center; gap: 18px; --row: 160px }
+  #spread.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px }
+  :lang(en) #spread.many[data-n="7"] { --row: 130px }
+  #spread:not(.many) .card { grid-template-columns: 1fr; gap: 2px; padding: 10px 10px 12px }
+  #spread:not(.many) .card > * { grid-area: auto; justify-self: stretch; line-height: 22px }
+  #spread:not(.many) .card > h3 { line-height: 26px }
+  #spread:not(.many) .pair { margin-bottom: 6px }
+  .calm #bags { height: 304px; grid-template-columns: var(--cols); grid-template-rows: minmax(60px, 1fr) auto; gap: 0 16px }
+  .calm .bag { grid-row: span 2 }
+  .calm .front { min-height: 138px }
+  .calm .names { font-size: 15px; line-height: 22px; gap: 0 10px }
+  :lang(en) .calm .names { font-size: 14px; line-height: 20px; gap: 0 8px }
+  .calm .leaf { display: none }
+  .calm .names .own { display: inline }
+  .heap { grid-column: 1 / -1; width: calc(100vw - 2 * var(--side-gap) + 16px); max-height: 340px }
+  #spread:has(.heap) { display: block }
+}
+@media (max-width: 560px) {
+  #bags { flex: 1; grid-template-columns: repeat(3, 1fr); grid-template-rows: var(--thirds); --between: 7px; gap: 0 7px }
+  .bag { grid-row: span 3 }
+  .bag.wide { grid-column: span 2 }
+  .front { padding: 12px 3px 6px }
+  .front b { font-size: 19px; line-height: 24px }
+  .names { gap: 0 7px; line-height: 18px }
+  .calm #bags { flex: none; height: 450px; grid-template-columns: repeat(3, 1fr); grid-template-rows: var(--thirds); --between: 8px; gap: 0 8px }
+  .calm .bag.wide { grid-column: auto }
+  .calm .peek { margin-inline: 6px }
+  .calm .front { padding: 13px 3px 6px; min-height: 0 }
+  .calm .front b { font-size: 19px; line-height: 24px }
+  .calm .names { gap: 0 7px; line-height: 18px }
+  .calm .leaf { padding: 24px 4px 0; margin: 16px 0 0 }
+  .held #bags { flex: none; height: 46px; min-height: 0; grid-template: 46px / var(--tabs); gap: 4px; margin: 8px 0 0 }
+  .held .bag { grid-area: auto; display: block; height: 46px }
+  .held :is(.peek, .names), .held .bag::before, .held .leaf { display: none }
+  .held .front { height: 46px; margin: 0 !important; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
+  .held .front b { font-size: 18px; line-height: 27px }
+  .held .bag.open { translate: none; box-shadow: var(--halo) }
+  :lang(en) .held .front b { font-size: 16px }
+  #spread { grid-template-columns: 1fr !important; gap: 6px; margin: 0; --row: 140px !important }
+  #spread:not([data-n="7"]) { gap: 8px; --row: 178px !important }
+  .card { padding: 6px 10px 5px 6px }
+  .card h3, .cost { line-height: 24px }
+  .card p { line-height: 20px }
+  .pair { grid-template-columns: 1fr 22px 1fr }
+  .heap > div { grid-template-columns: repeat(3, 1fr) }
+}
+@media (max-height: 799px) { #spread { max-height: 40dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; margin: -8px -8px -4px; padding: 8px } }

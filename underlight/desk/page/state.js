@@ -2,7 +2,7 @@
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, touched: {}, model: '', unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -17,11 +17,14 @@ export function show() {
   queueMicrotask(() => { due = false; views.forEach(draw => draw(desk)) })
 }
 
+/** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. */
+export const onlyWords = card => Object.values(card.takes).every(what => what === 'words')
+
 export const top = () => desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
 
 /** What was drawn from words alone. A changed place keeps the words of the picture it was changed on. */
 export function drawnFromWords(version) {
-  while (version && !desk.cards.some(card => card.id === version.card)) version = desk.sheet.versions.find(other => other.id === version.source)
+  while (version && !desk.cards.some(card => card.id === version.card && onlyWords(card))) version = desk.sheet.versions.find(other => other.id === version.source)
   return version ?? null
 }
 
@@ -47,8 +50,8 @@ export function followTop() {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
   }
-  const card = desk.cards.find(card => card.id === version?.card)
-  if (card) desk.card = card
+  const card = desk.cards.find(card => card.id === version?.card) ?? desk.card
+  desk.card = card
   desk.words = version?.idea ?? ''
   desk.touched = spelled(version, card)
   desk.model = version?.touched.includes('model') ? version.choice : ''

@@ -1,6 +1,6 @@
-import { $, h } from '../dom.js'
+import { h } from '../dom.js'
 import { say, spoken } from '../server.js'
-import { desk, show, view } from '../state.js'
+import { desk, show } from '../state.js'
 import { act, lift } from '../actions.js'
 
 /** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. A drawing on paper is taken off its paper. */
@@ -54,11 +54,4 @@ addEventListener('paste', event => {
   if (file) { event.preventDefault(); bring(file) }
 })
 
-const button = h('button', { type: 'button', class: 'bring', onclick: () => chosen.click() })
-view(() => {
-  const ready = desk.opened && !desk.firstStart && desk.offers.has('bring_drawing')
-  button.hidden = !ready
-  if (!ready) return
-  button.textContent = say('colours.bring')
-  if (!button.isConnected) $('side').append(button)
-})
+export const choosePicture = () => { if (desk.opened && desk.offers.has('bring_drawing')) chosen.click() }

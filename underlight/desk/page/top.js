@@ -1,25 +1,54 @@
 import { $, fill, h } from './dom.js'
-import { say, spoken } from './server.js'
-import { desk, view } from './state.js'
+import { ask, known, say, spoken } from './server.js'
+import { desk, show, view } from './state.js'
 import { choose } from './actions.js'
 import { openDrawer } from './drawer.js'
+import { open } from './envelopes.js'
+import { icon } from './icons.js'
+import { act } from './table.js'
 import { drawers } from './wearing.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
+const lit = () => document.documentElement.classList.contains('lit')
+
+function shine(on) {
+  document.documentElement.classList.toggle('lit', on)
+  localStorage.setItem('underlight-light', on ? 'lit' : 'night')
+  show()
+}
+
+let friends = null
+async function meet() {
+  friends = []
+  const answer = await ask('list_ai')
+  if (answer.ok) { friends = answer.result.programs.filter(program => program.connected).map(program => program.name); show() }
+}
+
+const doors = () => [
+  desk.offers.has('open_drawer') && ['style', 'base', 'picture', ...(desk.offers.has('list_packs') ? ['pack'] : [])].map(on => ['more', say(`drawers.${on}`), { onclick: () => drawers(on) }]),
+  desk.offers.has('list_models') && [['save', say('desk.title.models'), { onclick: () => openDrawer('models') }]],
+  desk.offers.has('check_computer') && [['tune', say('desk.title.computer'), { onclick: () => openDrawer('computer') }]],
+  desk.offers.has('open_training') && known('training.title.page') && [['pen', say('training.title.page'), { href: '/underlight/training/', id: 'open-training' }]]
+].filter(Boolean).flat()
+
+const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name, value, checked: on, onchange: change }), h('span', {}, words))
+
+const menu = () => h('div', { class: 'menu', id: 'menu' },
+  h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.language') }, ...Object.entries(LANGUAGES).map(([language, name]) => opt('language', language, name, language === desk.language, () => choose({ language })))),
+  h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.light') }, opt('light', 'night', say('desk.light.night'), !lit(), () => shine(false)), opt('light', 'lit', say('desk.light.lit'), lit(), () => shine(true))),
+  h('div', { class: 'doors' }, ...doors().map(([, words, given]) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: 'act', ...(given.onclick && { onclick: () => { desk.menu = false; show(); given.onclick() } }) }, h('span', {}, words)))))
 
 view(() => {
   document.body.dataset.depth = desk.depth
-  fill($('top'), [spoken(), desk.language, desk.depth, desk.sheet?.id, desk.firstStart, [...desk.offers].length], () => [
+  if (desk.opened && !desk.firstStart && !friends && desk.offers.has('list_ai')) meet()
+  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), friends, [...desk.offers].length], () => [
     h('h1', {}, 'Underlight Sketchiii'),
-    h('div', { class: 'switches' },
-      !desk.firstStart && h('div', { class: 'depths', role: 'group', 'aria-label': say('desk.depth') },
-        ...['first', 'more', 'all'].map(depth => h('button', { type: 'button', 'aria-pressed': String(desk.depth === depth), onclick: () => choose({ depth }) }, say(`desk.depth.${depth}`)))),
-      h('select', { 'aria-label': say('desk.language'), onchange: event => choose({ language: event.target.value }) },
-        ...Object.entries(LANGUAGES).map(([language, name]) => h('option', { value: language, selected: language === desk.language }, name)))),
-    desk.depth !== 'first' && !desk.firstStart && h('div', { class: 'more' },
-      ...(desk.offers.has('open_drawer') ? ['style', 'base', 'picture', ...(desk.offers.has('list_packs') ? ['pack'] : [])] : []).map(on => h('button', { type: 'button', id: `open-${on}`, onclick: () => drawers(on) }, say(`drawers.${on}`))),
-      desk.offers.has('list_models') && h('button', { type: 'button', onclick: () => openDrawer('models') }, say('desk.title.models')),
-      desk.offers.has('check_computer') && h('button', { type: 'button', onclick: () => openDrawer('computer') }, say('desk.title.computer')),
-      desk.depth === 'all' && h('a', { class: 'button', href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }, say('desk.in_comfy')))
-  ])
+    desk.opened && !desk.firstStart && [
+      act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => open('mine') }),
+      act('plug', friends?.length ? say('desk.connected', { who: friends[0] }) : say('desk.connect'), { class: friends?.length ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } })
+    ],
+    desk.opened && [h('button', { type: 'button', class: 'act only', 'aria-label': say('desk.set'), 'aria-expanded': String(desk.menu), 'aria-controls': 'menu', onclick: () => { desk.menu = !desk.menu; show() } }, icon('globe')), desk.menu && menu()]
+  ].flat())
 })
+
+addEventListener('pointerdown', event => { if (desk.menu && !event.target.closest('#menu, .only')) { desk.menu = false; show() } })

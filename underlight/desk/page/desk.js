@@ -1,16 +1,18 @@
 import { $ } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
-import { desk, followTop, nameOf, rest, show, top } from './state.js'
-import { flip, laySlip, lay, lift } from './actions.js'
+import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
+import { flip, lay, lift } from './actions.js'
 import './top.js'
 import './first.js'
-import './work.js'
-import './others.js'
 import './table.js'
-import './sheets.js'
+import { take } from './taking.js'
+import './envelopes.js'
+import './work.js'
 import './tasks.js'
 import './drawer.js'
 import './training/mount.js'
+import { relight } from './light.js'
+import { drawPens } from './pens.js'
 
 async function open() {
   const asked = new URLSearchParams(location.search).get('language')
@@ -25,7 +27,7 @@ async function open() {
   await speak(page.language)
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
-    cards: page.cards, card: desk.card ?? page.cards.find(card => card.id === new URLSearchParams(location.search).get('card')) ?? page.cards[0],
+    cards: page.cards, card: page.cards.find(card => card.id === (desk.card?.id ?? new URLSearchParams(location.search).get('card')) && onlyWords(card)) ?? page.cards.find(onlyWords),
     circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
@@ -33,16 +35,16 @@ async function open() {
   await askQuestions()
   document.body.classList.remove('opening')
   show()
-  await takeCard()
+  takeCard()
 }
 
-/** `?card=circle_it#<sheet>` lays the slip on the picture on top. The card then leaves the address, so that the same address works once more. */
-async function takeCard() {
-  const address = new URL(location), version = top()
-  if (!desk.circle || address.searchParams.get('card') !== desk.circle) return
+/** `?card=circle_it#<sheet>` takes that card for the picture on top. It then leaves the address, so that the same address works once more. */
+function takeCard() {
+  const address = new URL(location), card = desk.cards.find(card => card.id === address.searchParams.get('card'))
+  if (!card) return
   address.searchParams.delete('card')
   history.replaceState(null, '', address)
-  if (version?.state === 'done') await laySlip(nameOf(desk.sheet.id, version.id) + version.picture)
+  if (!onlyWords(card)) take(card.id)
 }
 
 /** A finished picture tells how long this computer takes; a model that arrived or was chosen may be the one to draw with. */
@@ -50,7 +52,7 @@ async function learnCards() {
   const answer = await ask('open_page', { sheet: desk.sheet?.id ?? '', language: desk.language })
   if (!answer.ok) return
   desk.cards = answer.result.cards
-  desk.card = desk.cards.find(card => card.id === desk.card?.id) ?? desk.cards[0]
+  desk.card = desk.cards.find(card => card.id === desk.card?.id) ?? desk.cards.find(onlyWords)
   show()
 }
 
@@ -99,6 +101,10 @@ addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') flip(1)
 })
 setInterval(() => { if (Object.keys(desk.progress).length) show() }, 1000)
+
+view(() => requestAnimationFrame(() => { drawPens(); relight() }))
+addEventListener('resize', drawPens)
+document.fonts.ready.then(show)
 
 await open()
 listen()

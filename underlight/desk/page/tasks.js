@@ -32,16 +32,16 @@ view(() => {
     if (task.state === 'failed') {
       const trouble = told(task.trouble)
       return h('div', { class: 'task' }, h('p', {}, trouble.say), h('div', { class: 'choices' },
-        ...trouble.repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', onclick: () => { task.seen = true; repair(trouble, offered, openDrawer) } }, offered.say)),
-        h('button', { type: 'button', onclick: () => { task.seen = true; show() } }, say('desk.close'))))
+        ...trouble.repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', class: 'key low', onclick: () => { task.seen = true; repair(trouble, offered, openDrawer) } }, offered.say)),
+        h('button', { type: 'button', class: 'key low', onclick: () => { task.seen = true; show() } }, say('desk.close'))))
     }
-    return h('div', { class: 'task', id: task.id }, h('p', { class: 'name' }), h('div', { class: 'line' }), h('p', { class: 'how-far' }), h('button', { type: 'button', onclick: () => stop(task.id) }, say('desk.stop')))
+    return h('div', { class: 'task', id: task.id }, h('p', { class: 'name' }), h('p', { class: 'how-far' }), h('button', { type: 'button', class: 'key low', onclick: () => stop(task.id) }, say('desk.stop')), h('div', { class: 'going', 'data-pen': 'run' }))
   }))
   for (const task of shown.filter(task => task.state === 'running')) {
     const row = document.getElementById(task.id)
     const left = 'seconds_left' in task.facts ? task.facts.seconds_left : secondsLeft(task)
     row.querySelector('.name').textContent = name(task)
-    row.querySelector('.line').style.setProperty('--share', task.total ? task.done / task.total : 0)
+    row.querySelector('.going').style.setProperty('--share', task.total ? task.done / task.total : 0)
     row.querySelector('.how-far').textContent = [task.unit === 'bytes' && task.total ? say('desk.of', { done: size(task.done), total: size(task.total) }) : '', left > 0 ? timeLeft(left) : ''].filter(Boolean).join(say('desk.comma'))
   }
 })

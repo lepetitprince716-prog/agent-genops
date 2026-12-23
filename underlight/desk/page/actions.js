@@ -1,6 +1,6 @@
-import { $, settle } from './dom.js'
+import { settle } from './dom.js'
 import { ask, told } from './server.js'
-import { desk, followTop, model, nameOf, rest, show, top } from './state.js'
+import { desk, drawnFromWords, followTop, model, nameOf, rest, show, top } from './state.js'
 
 export async function act(name, given = {}) {
   const answer = await ask(name, given)
@@ -30,11 +30,14 @@ export async function lift(id) {
   if (sheet) lay(sheet, known)
 }
 
-export function newSheet() {
+export function newSheet(card = desk.card) {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
+  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false })
   lay(null)
-  document.querySelector('#words')?.focus()
+  if (desk.card === card) return
+  Object.assign(desk, { card, touched: {}, model: '' })
+  show()
 }
 
 const wanted = () => ({ idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' })
@@ -45,11 +48,11 @@ async function send(name, given) {
   const drawn = await act(name, given)
   desk.sending = false
   if (drawn) {
-    desk.unsent = desk.letterOut = false
+    desk.unsent = desk.letterOut = desk.turning = desk.connecting = false
+    desk.next = desk.hand = ''
     desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.savingOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
-    $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   show()
   return drawn
@@ -59,6 +62,21 @@ export async function draw() {
   if (!desk.words.trim() || desk.sending) return
   await sendOrKeep('draw', wanted())
 }
+
+/** The card that follows what is said about a whole picture, once there is one. */
+export const changer = () => desk.cards.find(card => card.envelope === 'change' && Object.values(card.takes).sort().join() === 'picture,words' && card.models.some(model => model.writing))
+
+/** What is written under a picture changes it. Without a card that can, the whole picture is drawn anew from both. */
+export async function goOn() {
+  const next = desk.next.trim(), card = changer()
+  if (!next || desk.sending) return
+  if (card) return sendOrKeep('draw', { idea: next, card: card.id, sheet: desk.sheet.id, settings: {} })
+  const before = desk.words.trim().replace(/[。.,，、]$/, ''), dense = /[\u3040-\u30ff\u4e00-\u9fff]/.test(before)
+  await sendOrKeep('draw', { ...wanted(), idea: [before, next].filter(Boolean).join(dense ? '，' : ', ') })
+}
+
+/** A card with a picture in the hand. What it works on is the picture on top. */
+export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet.id, settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
 
 /** While a model is on its way, an idea for it needs no second question. */
 export async function sendOrKeep(name, given) {
@@ -78,7 +96,10 @@ export const again = () => { desk.unsent = false; return sendOrKeep('draw', same
 
 export const redraw = () => { desk.unsent = false; return sendOrKeep('draw', { ...sameAgain(), exactly: true }) }
 
-export const answered = answer => sendOrKeep('take_answer', { ...desk.letterFor.given, answer, written_for: desk.letterFor.model })
+export function answered(answer) {
+  const { given, model: written_for } = desk.letterFor ?? { given: wanted(), model: model() }
+  return sendOrKeep('take_answer', { ...given, answer, written_for })
+}
 
 export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways
 
@@ -113,27 +134,20 @@ export async function keepLight(version, { lamps, background }) {
   if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, background } })
 }
 
-export async function holdLamp(on) {
-  desk.lampOn = on
+/** `tool` names the field that holds which picture it lies on. The keyboard goes along: onto the tool, and back to the head of the picture. */
+export async function hold(tool, on) {
+  desk[tool] = on
   show()
   await null
-  const place = on ? document.querySelector('.lamped .on-top > *')?.shadowRoot.querySelector('.stage') : $('hold-lamp')
-  place?.focus()
-}
-
-/** The keyboard goes along: onto the slip, and back to its button when it is taken off. */
-export async function laySlip(on) {
-  desk.slipOn = on
-  show()
-  await null
-  const place = on ? document.querySelector('.slipped .on-top > *')?.shadowRoot.querySelector('[tabindex]') : $('change-place')
-  place?.focus()
+  const place = on ? document.querySelector('#stage .on-top > *')?.shadowRoot?.querySelector('[tabindex]') : document.querySelector('.picture .act')
+  place?.focus({ preventScroll: true })
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {
   const written = await act('write_letter', { idea: given.idea, card: given.card, model: wantedModel })
   if (!written) return
   desk.letterText = null
+  desk.connecting = true
   try {
     await navigator.clipboard.writeText(written.letter)
   } catch {
@@ -143,12 +157,12 @@ export async function copyLetter(given = wanted(), wantedModel = model()) {
   desk.letterOut = true
   show()
   await null
-  $('answer')?.focus()
+  document.getElementById('answer')?.focus()
 }
 
 async function keepForLater(name, given) {
   const kept = await act('draw_when_ready', { do: name, given })
-  if (kept) { desk.waiting = kept.waiting; desk.slipOn = ''; desk.unsent = desk.letterOut = false }
+  if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
   show()
 }
 

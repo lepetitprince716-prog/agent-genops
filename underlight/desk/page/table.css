@@ -1,127 +1,133 @@
-#table, #first {
-  position: relative; border-radius: 26px; animation: light .25s ease-out;
-  background: radial-gradient(ellipse 70% 70% at 50% 50%, #FFFFFF 0, var(--glass) 48%, var(--edge) 118%);
-  box-shadow: 0 0 60px rgb(214 255 243 / .5), 0 0 200px rgb(180 240 226 / .28), 0 30px 60px rgb(0 0 0 / .5), inset 0 0 0 10px rgb(255 255 255 / .35);
-  color: var(--ink)
-}
-#table { container-type: size; display: grid; place-items: center; view-transition-name: table }
-@keyframes light { from { filter: brightness(.35) } }
+/* the picture takes what the words and the envelopes leave. `--ratio` is its shape */
+#table { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); position: relative }
+.stage { flex: 1; min-height: 0; display: flex; justify-content: center; container-type: size }
+.picture { align-self: flex-start; width: min(100cqw, (100cqh - var(--head)) * var(--ratio)) }
+.head { height: var(--head); padding: 5px 18px 0; display: flex; align-items: center; gap: 24px; white-space: nowrap }
+.head .acts { margin: 0; gap: 26px }
+.head h2 ~ .acts { margin-left: auto }
+.view { position: relative; aspect-ratio: var(--ratio); overflow: hidden; border-radius: 0 0 3px 3px; background: #FFFFFF; color: var(--ink) }
+.view > a { display: block; height: 100% }
+.view img { width: 100%; height: 100%; object-fit: cover }
+.view.soft > img { filter: blur(11px) saturate(.72) brightness(1.12); scale: 1.03 }
+.view.none { background: radial-gradient(ellipse 90% 130% at 50% 40%, var(--draw-near), var(--draw-far)) }
+.run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
+.told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; font-size: 18px; line-height: 28px; background: var(--lit); --on: 1; text-wrap: balance }
+.side-by-side { display: grid; grid-template-columns: repeat(3, 1fr); align-content: safe center; gap: 8px; padding: 8px; height: 100%; overflow: auto; background: var(--lit) }
+.side-by-side figure { position: relative; display: grid; gap: 2px }
+.side-by-side :is(img, .to-come) { height: auto; aspect-ratio: var(--ratio); border-radius: 2px; background: #DCE6E4 }
+.side-by-side figcaption { display: flex; justify-content: space-between; gap: 8px; line-height: 28px }
+.side-by-side figcaption button { font-weight: 500; text-decoration: underline; text-underline-offset: 4px }
+.side-by-side .growing { display: none }
 
-.stack {
-  --side: 20px; --head: 48px; --foot: 60px; --room-x: 92px; --room-y: 60px;
-  --wide: min(100cqw - 2 * var(--side) - var(--room-x), (100cqh - var(--head) - var(--foot) - var(--room-y)) * var(--shape));
-  position: relative; width: calc(var(--wide) + 2 * var(--side))
-}
-.sheet {
-  position: absolute; inset: 0; background: var(--paper); border-radius: 5px; transform-origin: 50% 26px; box-shadow: 0 1px 2px rgb(30 60 62 / .3), 0 14px 26px rgb(30 60 62 / .22);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 20'%3E%3Crect y='3' width='66' height='14' rx='7'/%3E%3Ccircle cx='130' cy='10' r='9.5'/%3E%3Crect x='194' y='3' width='66' height='14' rx='7'/%3E%3C/svg%3E") 50% 14px / 260px 20px no-repeat, linear-gradient(#000 0 0);
-  mask-composite: exclude
-}
-.on-top { position: relative; display: grid; grid-template-rows: auto minmax(var(--foot), auto); padding: var(--head) var(--side) 0; animation: settle .22s ease-out }
-.slipped { --foot: 124px }
-.slipped .on-top { display: block; padding-bottom: 14px }
-.lamped { --foot: 222px; --room-y: 50px }
-.lamped .on-top { display: block; padding-bottom: 12px }
-.spread { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
-.spread .on-top { display: block; height: 100%; padding-bottom: 14px }
-.coloured { --foot: 236px; --room-y: 50px }
-.coloured .on-top { display: block; padding-bottom: 12px }
-.under-1 { transform: rotate(-2.1deg); cursor: pointer }
-.under-2 { transform: rotate(-4.2deg); cursor: pointer }
-.lamped .under-1 { transform: rotate(-.8deg) }
-.lamped .under-2 { transform: rotate(-1.6deg) }
-@keyframes settle { from { transform: translateY(-14px) rotate(1.2deg) } }
+/* nothing drawn yet */
+.blank { --sheet: var(--draw-far); --text: var(--draw-ink); --soft: var(--draw-ink) }
+.blank .paper { background-image: radial-gradient(ellipse 90% 130% at var(--nx, 0) var(--ny, 0), var(--draw-near), transparent) }
+.frame { position: absolute; inset: 34px; display: grid; justify-items: center; align-content: center; text-align: center; text-wrap: balance }
+.frame p:first-of-type { font-size: 18px; line-height: 30px }
+.frame p:nth-of-type(2) { margin: 4px 0 14px }
 
-.pegs { position: absolute; left: calc(50% - 130px); top: 14px; width: 260px; height: 20px; display: flex; justify-content: space-between; align-items: center; pointer-events: none }
-.pegs span { width: 58px; height: 10px; margin: 0 4px; border-radius: 5px; background: linear-gradient(#F5FAFA, #8FA8AB 60%, #6B8589); box-shadow: 0 2px 3px rgb(0 0 0 / .35) }
-.pegs span:nth-child(2) { width: 15px; height: 15px; margin: 0; border-radius: 50% }
+/* a tool on the picture brings its own controls along: `--tool` is their height */
+.with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
+.with-tool.lamped { --tool: 214px }
+.with-tool.coloured { --tool: 236px }
+.with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px }
+.files { display: flex; flex-wrap: wrap; gap: 4px 22px }
 
-.picture { display: block; position: relative; aspect-ratio: var(--shape); border-radius: 2px; overflow: hidden }
-.picture img { width: 100%; height: 100%; object-fit: contain; display: block }
-.picture .line { position: absolute; inset: 0 0 auto; background: rgb(47 111 214 / .16) }
-.picture .line::before { background: var(--pencil) }
-.side-by-side { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; padding-top: 6px }
-.side-by-side figure { margin: 0; min-height: 0; display: grid; align-content: center; gap: 4px }
-.side-by-side img, .to-come { height: auto; aspect-ratio: var(--shape) }
-.side-by-side .to-come { background: rgb(47 111 214 / .08) }
-.side-by-side figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; min-height: 30px; font-size: 15px }
-.side-by-side figcaption button { min-height: 28px; padding: 2px 10px; font-size: 14px }
-.said-so { display: grid; align-content: safe center; justify-items: center; gap: 20px; text-align: center; padding: 8% 10%; font-size: 19px; overflow: auto }
-.said-so p { max-width: 34em }
+/* the pane with a tall picture: picture left, words right */
+.tall #table { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap)) }
+.tall .stage { grid-row: 1 / 3; container-type: normal; display: block }
+.tall .picture { width: min(58vw, (var(--h) - var(--head)) * var(--ratio)) }
 
-.sheet footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 8px }
-.sheet footer :is(button, .button) { white-space: nowrap; padding-inline: clamp(10px, 2cqw, 18px) }
-.sheet footer p { margin-inline-end: auto; font-variant-numeric: tabular-nums }
-#save-it { margin-inline-start: auto }
-.sheet button, .sheet .button, .note button { background: #DCEAE6; color: var(--ink) }
-.sheet button:hover, .sheet .button:hover, .note button:hover { background: #C9DDD7 }
-.sheet .main, .note .main, .proposal .main { background: var(--ink); color: #FFFFFF }
-.sheet .main:hover, .note .main:hover, .proposal .main:hover:not(:disabled) { background: #34484F }
+/* while an envelope is open the picture gets smaller and stays whole. Nothing lies on it */
+.opened:not(.rest) .words, .opened .head { display: none }
+.opened .picture { width: min(100cqw, 100cqh * var(--ratio)) }
+.opened .run { top: 0 }
 
-.bring { align-self: flex-start; margin-top: 14px }
-.dropping { position: fixed; inset: auto 0 40px; margin: auto; width: max-content; max-width: calc(100vw - 32px); z-index: 5; padding: 16px 26px; border-radius: 6px; background: var(--you); color: var(--you-ink); font-size: 18px; font-weight: 600; text-align: center; pointer-events: none; box-shadow: 0 14px 40px rgb(0 0 0 / .5) }
+/* a tool of its own needs the whole table */
+.tooled #table { display: flex; --h: 0px }
+.tooled .stage { flex: 1; container-type: size; display: flex }
+.tooled .words { display: none }
+.tooled .words:has(#notes > *, #tasks > *) { display: flex }
+.tooled .words > :not(.paper, #notes, #tasks) { display: none }
 
-#notes { grid-area: 1 / 2; align-self: end; z-index: 2; padding: 0 20px 34px; display: grid; justify-items: center; gap: 14px; pointer-events: none }
-.first #notes { grid-area: 1 / 1 / 3 / 3 }
-#table:has(.slipped) + #notes { padding-bottom: 124px }
-.note { position: relative; pointer-events: auto; max-width: 560px; width: 100%; background: var(--paper); color: var(--ink); border-radius: 5px; padding: 22px 26px; display: grid; gap: 16px; font-size: 18px; box-shadow: 0 2px 4px rgb(30 60 62 / .3), 0 22px 50px rgb(10 30 32 / .45); animation: settle .22s ease-out }
-.note:has(.away) { padding-inline-end: 60px }
-.note .away { position: absolute; top: 12px; right: 12px; width: 36px; padding: 0; background: none }
-.away::before { content: ''; width: 16px; height: 16px; background: linear-gradient(45deg, transparent 45%, currentcolor 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, currentcolor 45% 55%, transparent 55%) }
-.choices { display: flex; flex-wrap: wrap; gap: 10px }
-.said-so .choices { justify-content: center }
+.dropping { position: fixed; inset: auto 0 40px; margin: auto; width: max-content; max-width: calc(100vw - 32px); z-index: 5; padding: 14px 26px; border-radius: 2px; background: var(--you); color: var(--you-ink); font-size: 18px; font-weight: 500; text-align: center; pointer-events: none; box-shadow: 0 14px 40px rgb(0 0 0 / .5) }
 
-#first { padding: clamp(20px, 3vw, 48px); display: grid; align-content: center; justify-items: center; gap: clamp(16px, 2.4vh, 30px); overflow: auto; grid-area: 1 / 1 / 3 / 3; margin-top: 66px }
-#first h2 { font-size: clamp(28px, 2.8vw, 42px); text-align: center }
+/* the first start */
+#first { flex: 1; min-height: 0; overflow: auto; margin-bottom: var(--gap); padding: clamp(20px, 3vw, 44px); display: grid; align-content: safe center; justify-items: center; gap: clamp(16px, 2.4vh, 30px) }
+.first #table, .first #bags { display: none }
+.first .menu .doors { display: none }
+#first h2 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.3; text-align: center; white-space: normal; text-wrap: balance }
 .likes { display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 40px); width: 100% }
-.likes label { flex: 0 1 min(460px, 54vh); background: var(--paper); border-radius: 4px; padding: 12px 12px 0; cursor: pointer; box-shadow: 0 1px 2px rgb(30 60 62 / .3), 0 14px 26px rgb(30 60 62 / .22); transition: transform .2s; position: relative }
-.likes label:nth-child(1) { transform: rotate(-1.6deg) }
-.likes label:nth-child(2) { transform: rotate(.7deg) }
-.likes label:nth-child(3) { transform: rotate(1.8deg) }
+.likes label { flex: 0 1 min(420px, 50vh); position: relative; padding: 10px 10px 0; border-radius: 3px; cursor: pointer; background: var(--lit); box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .4); transition: transform .2s }
+.likes label:nth-child(1) { transform: rotate(-1.2deg) }
+.likes label:nth-child(2) { transform: rotate(.6deg) }
+.likes label:nth-child(3) { transform: rotate(1.4deg) }
 .likes label:hover { transform: translateY(-6px) }
-.likes img { width: 100%; height: auto; display: block; border-radius: 2px }
+.likes img { width: 100%; height: auto; border-radius: 2px }
 .likes span { display: block; padding: 8px 4px 10px; font-size: 17px }
-.likes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0 }
+.likes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
 .likes label:has(:checked) { background: var(--you); color: var(--you-ink) }
 .likes label:has(:checked) span::after { content: ''; float: inline-end; width: 9px; height: 17px; border: solid var(--you-ink); border-width: 0 3px 3px 0; transform: rotate(42deg) translate(-3px, 1px) }
-.likes label:has(:focus-visible) { outline: 3px solid var(--pencil); outline-offset: 4px }
-.proposal { min-height: 132px; width: min(100%, 1180px); display: flex; justify-content: center; align-items: flex-start; gap: 20px 48px; font-size: 17px }
+.likes label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px }
+.proposal { min-height: 132px; width: min(100%, 1180px); display: flex; justify-content: center; align-items: flex-start; gap: 20px 48px; font-size: 17px; line-height: 27px }
 .proposal .base { flex: 1 1 0; max-width: 460px }
-.proposal h3 { font-size: 21px }
-.proposal .terms, .go p:not([role]) { color: var(--ink-soft); font-size: 15px }
+.proposal h3 { font: 600 20px/30px var(--body) }
+.proposal .terms, .go p:not([role]) { color: var(--quiet); font-size: 15px; line-height: 24px }
 .proposal > p { margin-inline: auto }
-.along { border: 0; padding: 0; margin: 0; flex: 0 1 330px }
-.along legend { padding: 0; color: var(--ink); font-weight: 600 }
-.along input { color-scheme: light; accent-color: var(--ink); width: 18px; height: 18px; margin: 0; align-self: center }
+.along { border: 0; padding: 0; flex: 0 1 330px }
+.along legend { padding: 0; font-weight: 600 }
+.along input { accent-color: var(--ink); width: 18px; height: 18px; align-self: center }
 .along label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 5px 0; cursor: pointer }
 .along .why { flex-basis: 100%; padding-inline-start: 28px }
 .go { flex: 0 1 auto; max-width: 300px; display: grid; gap: 8px; justify-items: center }
-.go button:not(.main) { background: #DCEAE6; color: var(--ink) }
-.go .main { font-size: 18px; min-height: 52px; padding-inline: 28px }
-.later { background: none; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px }
-.later:hover:not(:disabled) { background: none; color: var(--ink) }
+.later { color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; min-height: 32px }
 
-@media (max-width: 1000px) {
-  .bring { order: 2; margin: 0 }
-  #table { container-type: inline-size; padding: 34px 0; border-radius: 18px }
-  #notes { position: fixed; inset: auto 0 0; padding: 0 14px 14px }
-  .stack { --room-x: 64px; --wide: min(100cqw - 2 * var(--side) - var(--room-x), 62dvh * var(--shape)) }
-  .spread { height: calc(100dvh - 92px) }
-  .coloured { --wide: min(100cqw - 2 * var(--side) - var(--room-x), max(100dvh - 450px, 300px) * var(--shape)) }
+@media (min-width: 1101px) {
+  #table, .tall #table { display: grid; grid-template-columns: minmax(330px, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 28px; --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap)) }
+  .stage, .tall .stage { grid-area: 1 / 2 / 3 / 3; container-type: normal; display: block }
+  .picture, .tall .picture { width: calc((var(--h) - var(--head)) * var(--ratio)); max-width: calc(100vw - 2 * var(--side-gap) - 28px - 330px) }
+  .head { padding: 6px 22px 0 }
+  .head .acts { gap: 30px }
+  .tall .head { padding-inline: 18px }
+  .opened #table { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap) - var(--spread) - 24px) }
+  .opened .stage { grid-area: 1 / 2 }
+  .opened .head { display: flex }
+  .opened .run { top: calc(var(--head) - 7px) }
+  .opened .picture { width: calc((var(--h) - var(--head)) * var(--ratio)) }
+  .rest #table { grid-template-columns: 600px 1fr }
+  .rest .blank { height: 100% }
+  .rest.opened #table { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .rest.opened .blank { height: var(--h) }
+  .tooled #table { display: grid; grid-template-columns: 330px minmax(0, 1fr) }
+  .tooled .stage { container-type: size; display: flex }
+  .tooled .with-tool { width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
+  .tooled .with-tool.spread { width: 100% }
+  .tooled .words, .tooled .words > .top, .tooled .words > .line { display: flex }
 }
-@media (max-width: 1000px) { #first { margin-top: 0 }  .said-so { overflow: visible } }
+@media (max-width: 1100px) { .rest .stage { display: none } }
 @media (max-width: 760px) {
-  .likes { gap: 10px }
-  .proposal { flex-direction: column; align-items: stretch; text-align: start }
+  .proposal { flex-direction: column; align-items: stretch }
   .proposal .base, .along { flex: none; max-width: none }
   .go { max-width: none }
 }
 @media (max-width: 560px) {
-  #table { padding: 20px 0 }
-  .stack { --side: 10px; --head: 40px; --room-x: 24px }
-  .sheet footer { gap: 6px }
-  .said-so { font-size: 17px; padding: 14px 10px }
+  #table { flex: none }
+  .rest #table, .held #table, .tooled #table { flex: 1 }
+  .stage { flex: none; container-type: inline-size }
+  .picture { width: 100cqw }
+  .head { padding: 4px 12px 0; gap: 8px }
+  .head .acts { gap: 18px }
+  .rest.opened .words { display: none }
+  .opened .stage, .tooled .stage { flex: 1; container-type: size }
+  .with-tool { padding: 8px 10px 10px; width: 100cqw }
+  .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
+  .tall .stage { grid-row: 1 }
+  .tall .picture { width: 204px; --peg: 58px }
+  .tall .head { padding-inline: 10px }
+  .tall .head .acts { gap: 12px }
+  .tall .head .act:nth-child(3) { display: none }
+  .side-by-side { grid-template-columns: 1fr 1fr }
+  .frame { inset: 26px }
   .likes { flex-direction: column; align-items: center }
   .likes label { flex: none; width: min(100%, 260px) }
 }
-@media (max-height: 800px) and (min-width: 1001px) { .likes label { flex-basis: 45vh }  .stack { --room-x: 70px; --room-y: 44px; --head: 42px; --foot: 54px } }

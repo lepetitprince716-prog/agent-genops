@@ -37,7 +37,7 @@ export async function ask(name, given = {}) {
     const answer = await fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
       method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given)
     })
-    return await answer.json()
+    return await answer.json().catch(() => ({ ok: false, trouble: { code: 'answer_broken', facts: {}, say: say('desk.answer_broken'), repairs: [{ do: 'check_computer', with: {}, say: say('desk.title.computer') }] } }))
   } catch {
     return { ok: false, closed: true, trouble: { code: 'comfy_not_running', facts: {}, say: say('desk.closed'), repairs: [] } }
   }

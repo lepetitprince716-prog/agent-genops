@@ -250,8 +250,10 @@ class Page(unittest.TestCase):
             text = path.read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
             self.assertNotRegex(text, r"https?://", path.name)
 
-    def test_titles_have_letters(self):
+    def test_every_letter_of_a_title_is_in_the_typeface(self):
+        there = set((self.PAGE / "fonts" / "letters.txt").read_text(encoding="utf-8"))
         self.assertGreater(len(fonts.letters()), 100)
+        self.assertEqual("".join(sorted(fonts.letters() - there)), "", "cut the typeface again: python underlight/desk/fonts.py <LXGWMarkerGothic-Regular.ttf>")
 
     def test_what_one_script_calls_of_another_is_imported(self):
         """A name that is called and stands nowhere else in a script was neither imported nor made there."""

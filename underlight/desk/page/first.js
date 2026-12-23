@@ -6,7 +6,7 @@ import { openDrawer } from './drawer.js'
 import { size } from './tasks.js'
 
 const LIKES = ['drawing', 'painterly', 'photograph']
-const place = h('main', { id: 'first' })
+const place = h('main', { id: 'first', class: 'sheet pegged', 'data-lamp': '1' })
 $('table').before(place)
 
 let liked = []
@@ -60,6 +60,7 @@ view(() => {
   if (liked.length && wordedIn !== spoken()) return void propose()
   const wrong = desk.trouble && told(desk.trouble)
   fill(place, [spoken(), liked, proposal, along, starting, wrong], () => [
+    h('div', { class: 'paper' }),
     h('h2', {}, say('desk.title.like')),
     h('div', { class: 'likes' }, ...LIKES.map(name => h('label', {},
       h('input', { type: 'checkbox', name: 'like', value: name, checked: liked.includes(name), onchange: () => like(name) }),
@@ -113,12 +114,12 @@ function go() {
   if (needed && free < needed + spare) {
     return [
       h('p', { role: 'alert' }, say('trouble.model_needs_room', { name: base.name, needed: size(needed + spare), free: size(free), folder })),
-      h('button', { type: 'button', class: 'main', onclick: propose }, say('trouble.model_needs_room.get_ready'))
+      h('button', { type: 'button', class: 'key', onclick: propose }, say('trouble.model_needs_room.get_ready'))
     ]
   }
   const download = sum('bytes_to_download')
   return [
-    h('button', { type: 'button', class: 'main', disabled: starting, onclick: begin }, download ? say('desk.first.fetch', { size: size(download) }) : say('desk.first.start')),
+    h('button', { type: 'button', class: 'key', disabled: starting, onclick: begin }, download ? say('desk.first.fetch', { size: size(download) }) : say('desk.first.start')),
     needed > 0 && h('p', {}, say('desk.first.free', { free: size(free) }))
   ]
 }
@@ -128,7 +129,7 @@ function cannot() {
   const { base, computer } = proposal
   return [
     h('div', { class: 'base' }, h('h3', {}, say('desk.first.cannot')), h('p', {}, sentences(say('desk.first.smallest'), base.fits)), h('p', { class: 'terms' }, computer)),
-    h('div', { class: 'go' }, h('button', { type: 'button', class: 'main', onclick: leave }, say('desk.first.later')))
+    h('div', { class: 'go' }, h('button', { type: 'button', class: 'key', onclick: leave }, say('desk.first.later')))
   ]
 }
 
@@ -138,7 +139,7 @@ function stuck(wrong) {
   return [
     h('p', { class: 'base', role: 'alert' }, wrong.say),
     h('div', { class: 'go' },
-      h('button', { type: 'button', class: 'main', onclick: propose }, say('desk.first.look_again')),
+      h('button', { type: 'button', class: 'key', onclick: propose }, say('desk.first.look_again')),
       ...repairs.map(offered => h('button', { type: 'button', onclick: () => repair(wrong, offered, openDrawer) }, offered.say)))
   ]
 }

@@ -1,0 +1,21 @@
+const PATHS = {
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  save: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+  circle: '<path d="M8.6 4.4C4.8 5.6 2.6 8.8 3 12.4c.5 4.6 4.9 7.7 9.8 7.2 4.9-.5 8.6-4.3 8.2-8.7C20.6 6.5 16 3.8 11.3 4.3c-2 .2-3.7.9-4.9 1.9"/>',
+  move: '<path d="M4 7.5c2.7-3 5.3-3 8 0s5.3 3 8 0"/><path d="M4 16.5c2.7-3 5.3-3 8 0s5.3 3 8 0"/>',
+  more: '<path d="m7 10 5 5 5-5"/>',
+  tune: '<path d="M4 7h9"/><path d="M19 7h1"/><circle cx="16" cy="7" r="2.6"/><path d="M4 17h1"/><path d="M11 17h9"/><circle cx="8" cy="17" r="2.6"/>',
+  inside: '<path d="m12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 .6-.9"/><path d="M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 .6-.9"/>',
+  play: '<path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m4 17 5-5.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c5 5 5 12 0 17c-5-5-5-12 0-17z"/>',
+  pictures: '<rect x="3.5" y="7.5" width="13" height="13" rx="1.3"/><path d="M8 4h11.2A1.3 1.3 0 0 1 20.5 5.3V16"/>',
+  pen: '<path d="M4 20.5 5.2 15 16.5 3.7a1.8 1.8 0 0 1 2.6 0l1.2 1.2a1.8 1.8 0 0 1 0 2.6L9 18.8z"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>'
+}
+
+const parsed = inside => Object.assign(document.createElement('template'), { innerHTML: inside }).content.firstChild
+
+export const icon = name => parsed(`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`)
+
+export const arrow = () => parsed('<svg class="wax" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10.5C6 9.8 12 10.3 18 10M11.5 3.5 18.5 10 12 16.8"/></svg>')

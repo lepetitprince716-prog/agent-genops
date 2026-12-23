@@ -1,0 +1,48 @@
+const lamp = document.createElement('div')
+lamp.className = 'lamp'
+let due = 0, watched = new Set()
+
+const within = (value, low, high) => Math.min(high, Math.max(low, value))
+
+/** One lamp for the whole table. It lies under the sheet with `data-lamp`, 0 to 1, and lights the near edges of the others. */
+function shine() {
+  const sheets = [...document.querySelectorAll('.sheet')].filter(sheet => sheet.getClientRects().length)
+  const lit = sheets.find(sheet => sheet.dataset.lamp)
+  const power = lit ? Number(lit.dataset.lamp) : 0
+  lamp.style.setProperty('--glow-by', power)
+  if (!lit) return
+  const place = lit.closest('#table') ?? document.body
+  if (lamp.parentElement !== place) place.prepend(lamp)
+  const about = place.getBoundingClientRect()
+  const at = lit.getBoundingClientRect(), across = at.left + at.width / 2, down = at.top + at.height / 2
+  Object.assign(lamp.style, { left: `${at.left - about.left}px`, top: `${at.top - about.top}px`, width: `${at.width}px`, height: `${at.height}px` })
+  document.body.style.setProperty('--lamp-x', `${across}px`)
+  document.body.style.setProperty('--lamp-y', `${down}px`)
+  for (const sheet of sheets) {
+    const box = sheet.getBoundingClientRect(), set = (name, value) => sheet.style.setProperty(name, value)
+    const beside = Math.max(at.left - box.right, box.left - at.right, 0), below = Math.max(at.top - box.bottom, box.top - at.bottom, 0)
+    const right = box.left + box.width / 2 - across, under = box.top + box.height / 2 - down, long = Math.hypot(right, under) || 1
+    set('--on', sheet === lit ? 1 : 0)
+    set('--dx', (right / long).toFixed(3))
+    set('--dy', (under / long).toFixed(3))
+    set('--nx', `${within(across, box.left, box.right) - box.left}px`)
+    set('--ny', `${within(down, box.top, box.bottom) - box.top}px`)
+    set('--fw', beside >= below ? '340px' : '620px')
+    set('--fh', beside >= below ? '620px' : '340px')
+    set('--by', (power * within(1 - Math.hypot(beside, below) / 640, 0, 1)).toFixed(3))
+  }
+}
+
+const seen = new ResizeObserver(() => relight())
+
+/** After anything moved. What is measured is measured once, before the next picture of the page. */
+export function relight() {
+  due ||= requestAnimationFrame(() => {
+    due = 0
+    for (const sheet of document.querySelectorAll('.sheet')) if (!watched.has(sheet)) { watched.add(sheet); seen.observe(sheet) }
+    for (const sheet of watched) if (!sheet.isConnected) { watched.delete(sheet); seen.unobserve(sheet) }
+    shine()
+  })
+}
+addEventListener('resize', relight)
+addEventListener('scroll', relight, true)
