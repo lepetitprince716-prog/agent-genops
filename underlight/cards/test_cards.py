@@ -138,6 +138,18 @@ class Making(Desk):
             self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().prompt, sent)
 
 
+class Older(Desk):
+    def test_a_comfyui_without_a_node_of_the_card_says_so_and_nothing_is_begun(self):
+        call = self.call("page")
+        known = call.running().get.side_effect
+        (self.root / "comfyui_version.py").write_text('__version__ = "0.45.0"')
+        call.running().get.side_effect = lambda path: {} if path.endswith("/ConditioningZeroOut") else known(path)
+        with mock.patch.object(drawing, "missing", return_value=[]), self.assertRaises(Trouble) as caught:
+            drawing.make(call, "a cat", model="krea2")
+        self.assertEqual((caught.exception.code, caught.exception.facts), ("comfyui_lacks", {"node": "ConditioningZeroOut", "version": "0.45.0"}))
+        self.assertEqual(sheets.recent(call), [])
+
+
 class Canvas(Desk):
     def setUp(self):
         super().setUp()

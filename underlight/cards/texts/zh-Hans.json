@@ -5,6 +5,7 @@
  "trouble.unknown_card": "没有叫 {given} 的卡。最接近的：{nearest}。",
  "trouble.unknown_model": "这张卡没有叫 {given} 的模型。最接近的：{nearest}。",
  "trouble.unknown_setting": "{card} 没有叫 {given} 的设置。最接近的：{nearest}。",
+ "trouble.comfyui_lacks": "这个 ComfyUI（{version}）太旧，还没有这张卡要用的 {node}。照平时的方式更新 ComfyUI；便携包里就是 update 文件夹中的 update_comfyui.bat。",
  "trouble.model_missing": "这张卡要用的模型还没下载：{files}，共 {size}。",
  "trouble.model_missing.get_ready": "下载",
  "cards.next.write": "还没有画。照这张说明给模型写好词，再画。",

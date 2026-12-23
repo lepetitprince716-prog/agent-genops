@@ -5,6 +5,7 @@
  "trouble.unknown_card": "{given} というカードはありません。近いもの：{nearest}。",
  "trouble.unknown_model": "このカードに {given} というモデルはありません。近いもの：{nearest}。",
  "trouble.unknown_setting": "{card} に {given} という設定はありません。近いもの：{nearest}。",
+ "trouble.comfyui_lacks": "この ComfyUI（{version}）は古く、このカードに必要な {node} がまだありません。いつもの方法で ComfyUI を更新してください。ポータブル版なら update フォルダーの update_comfyui.bat です。",
  "trouble.model_missing": "このカードのモデルがまだこのパソコンにありません：{files}（{size}）。",
  "trouble.model_missing.get_ready": "ダウンロードする",
  "cards.next.write": "まだ描いていません。この説明に沿ってモデル向けのことばを書いてから描いてください。",

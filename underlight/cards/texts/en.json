@@ -5,6 +5,7 @@
  "trouble.unknown_card": "There is no card called {given}. Closest: {nearest}.",
  "trouble.unknown_model": "This card has no model called {given}. Closest: {nearest}.",
  "trouble.unknown_setting": "{card} has no setting called {given}. Closest: {nearest}.",
+ "trouble.comfyui_lacks": "This ComfyUI ({version}) is too old for this card: it does not have {node} yet. Update ComfyUI the way you always do; in the portable one that is update_comfyui.bat in the folder update.",
  "trouble.model_missing": "The model for this card is not on this computer yet: {files}. The download is {size}.",
  "trouble.model_missing.get_ready": "Download it",
  "cards.next.write": "Nothing is drawn yet. Write the words for the model as its card says, then draw.",

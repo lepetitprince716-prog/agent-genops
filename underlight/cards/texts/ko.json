@@ -5,6 +5,7 @@
  "trouble.unknown_card": "{given}라는 카드가 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_model": "이 카드에는 {given}라는 모델이 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_setting": "{card}에는 {given}라는 설정이 없습니다. 가장 가까운 것: {nearest}.",
+ "trouble.comfyui_lacks": "이 ComfyUI({version})는 오래되어 이 카드에 필요한 {node}가 아직 없습니다. 평소처럼 ComfyUI를 업데이트하세요. 포터블 버전이라면 update 폴더의 update_comfyui.bat을 실행하면 됩니다.",
  "trouble.model_missing": "이 카드에 필요한 모델이 아직 이 컴퓨터에 없습니다: {files} ({size}).",
  "trouble.model_missing.get_ready": "내려받기",
  "cards.next.write": "아직 그리지 않았습니다. 이 설명대로 모델에게 줄 글을 쓴 다음 그리세요.",

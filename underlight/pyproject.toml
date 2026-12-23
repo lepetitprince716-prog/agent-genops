@@ -11,4 +11,4 @@ Repository = "https://github.com/lepetitprince716-prog/agent-genops"
 
 [tool.comfy]
 DisplayName = "Underlight Sketchiii"
-requires-comfyui = ">=0.49.0"
+requires-comfyui = ">=0.46.0"

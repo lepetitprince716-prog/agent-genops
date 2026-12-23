@@ -7,7 +7,8 @@ from unicodedata import east_asian_width
 from urllib.parse import quote
 
 from .. import canvas
-from ..hub import Call
+from ..hub import Call, Trouble
+from ..machine import Unknown, comfyui_version
 from ..models import as_comfy_names
 from .sizes import SIZES
 from .shelf import Card, Choice
@@ -18,6 +19,7 @@ _AROUND = (20, 120)
 _LINE = 23.1
 _AROUND_WORDS = 130
 _WORDS = (230, 700)
+_OURS = ("Underlight", "MOSS")
 
 
 @dataclass(frozen=True)
@@ -66,7 +68,12 @@ def _lines(words: str, wide: float) -> int:
 def _definitions(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
     """Asked anew every time: the lists in them name the model files, and those come and go."""
     kinds = sorted({node["class_type"] for name, node in graph.items() if name != "_sheet"})
-    return {name: entry for kind in kinds for name, entry in call.running().get(f"/object_info/{quote(kind)}").items()}
+    found = {name: entry for kind in kinds for name, entry in call.running().get(f"/object_info/{quote(kind)}").items()}
+    # A node of ours that is not there is no question of ComfyUI's age.
+    if lacks := [kind for kind in kinds if kind not in found and not kind.startswith(_OURS)]:
+        version = comfyui_version(call.places.comfy)
+        raise Trouble("comfyui_lacks", node=", ".join(lacks), version="?" if isinstance(version, Unknown) else version)
+    return found
 
 
 def _as_it_runs(graph: dict[str, Any], document: dict[str, Any]) -> dict[str, Any]:
