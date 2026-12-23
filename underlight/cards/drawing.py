@@ -229,7 +229,7 @@ def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dic
     for name in thing.values.keys() & card.takes.keys() - card.recipe(choice)["bind"].keys():
         if other := next((one for one in card.choices if name in card.recipe(one)["bind"]), None):
             again = {key: value for key, value in for_another(card, other, given).items() if value and key not in ("prompt", "added", "written_by")}
-            raise Trouble("no_place_for_picture", Repair("make", again), model=call.say(f"card.{card.id}.model.{choice.id}"), other=call.say(f"card.{card.id}.model.{other.id}"))
+            raise Trouble("no_place_for_picture", Repair("make", again), model=called(choice.model), other=called(other.model))
 
 
 def _seed(before: holding.Before | None, choice: shelf.Choice, words: str, set_to: dict[str, Any]) -> int:
