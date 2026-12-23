@@ -91,7 +91,7 @@ class Knobs(GoingOn):
     def test_a_sampler_of_ones_own_does_not_hide_the_knobs(self):
         sheet = self.first(model="anima", settings={"sampler": "ddim"}, asked_for=["sampler"])
         self.assertIn("sampler", self.ids(sheet))
-        self.assertIn("seconds", turning.how_long(self.page, "text_to_picture", "anima", {}, sheet).result)
+        self.assertIn("seconds", self.told(sheet)["takes"])
 
     def drew(self, sheet, *seconds):
         for took in seconds:

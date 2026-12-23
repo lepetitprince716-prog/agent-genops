@@ -142,26 +142,6 @@ def draw_at_once(call: Call, on: Annotated[bool, "True: letting go is enough. Fa
     return Answer({"at_once": on})
 
 
-@operation(doors=("page",))
-def how_long(
-    call: Call,
-    card: Annotated[str, "Which card."],
-    model: Annotated[str, "Which of its models."],
-    settings: Annotated[dict[str, Any], "The settings that differ from the sheet."] = {},
-    sheet: Annotated[str, "The sheet they go on from."] = "",
-    pictures: Annotated[int, "How many at once."] = 1,
-) -> Answer:
-    """How long a picture with these settings takes here, before it is drawn."""
-    chosen = shelf.card(card)
-    choice = chosen.choice(model)
-    before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
-    kept = holding.carried(before, chosen, choice, True) if before else {}
-    given = drawing.for_another(chosen, choice, {"settings": settings})["settings"]
-    wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, chosen.known(call, choice), [kept])
-    told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"}))) if not chosen.page else {}  # another computer draws those
-    return Answer({**told, "quick": is_quick(call, chosen, choice, wanted), "at_once": wants_at_once(call)})
-
-
 def _on_what_lies_there(lay: Callable[[], Laid]) -> Laid:
     """A picture that is begun or given up in the same moment brings another version on top. What was turned belongs to that one then."""
     while True:

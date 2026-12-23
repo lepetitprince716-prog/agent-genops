@@ -26,7 +26,7 @@ def knobs_of(
     known = its.known(call, choice)
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
     settings = its.settings({**kept, **held}, choice, known, [kept])
-    return Answer({"knobs": _in_order(call, its, choice, settings, known),"takes": _takes(call, its, choice, settings, _made_from(paper, before))})
+    return Answer({"knobs": _in_order(call, its, choice, settings, known), "takes": _takes(call, its, choice, settings, _made_from(paper, before))})
 
 
 def _in_order(call: Call, card: shelf.Card, choice: shelf.Choice, settings: Mapping[str, Any], known: Mapping[str, Iterable[str]]) -> list[dict[str, Any]]:

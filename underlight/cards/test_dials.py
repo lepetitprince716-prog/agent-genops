@@ -6,7 +6,7 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import drawing, from_editor, holding, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
+from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
 from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.troubles import Trouble
@@ -366,8 +366,10 @@ class Turning(GoingOn):
         self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).touched), (2, ()))
 
     def test_the_time_is_told_before(self):
-        self.assertEqual(turning.how_long(self.page, "text_to_picture", "moss", {"steps": 20}).result["seconds"], CHOICE.seconds["RTX 5080"])
-        self.assertGreater(turning.how_long(self.page, "text_to_picture", "moss", {}, pictures=5).result["seconds"], 15)
+        takes = lambda **settings: knobs.knobs_of(self.page, "", "text_to_picture", "moss", settings).result["takes"]
+        self.assertEqual(takes(steps=20)["seconds"], CHOICE.seconds["RTX 5080"])
+        self.assertGreater(takes(steps=30)["seconds"], takes(steps=20)["seconds"])
+        self.assertGreater(takes()["five"], 15)
 
 
 CHOICE = shelf.card("text_to_picture").choice("moss")
