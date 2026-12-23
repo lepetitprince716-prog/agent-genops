@@ -31,7 +31,26 @@ function Test-Ours([string]$Folder) { Test-Path -LiteralPath (Join-Path $Folder 
 
 function Test-Empty([string]$Folder) { -not (Test-Path -LiteralPath $Folder) -or -not @([IO.Directory]::EnumerateFileSystemEntries($Folder) | Select-Object -First 1) }
 
+# The next double-click on Install goes on in the folder that the person chose, wherever it is.
+function Get-BegunNote { Join-Path $script:Pack '.state\begun.txt' }
+
+function Set-Begun([string]$Folder) {
+    try { [void][IO.Directory]::CreateDirectory((Split-Path (Get-BegunNote))); [IO.File]::WriteAllText((Get-BegunNote), $Folder) } catch { Write-Log "$_" }
+}
+
+function Clear-Begun { if (Test-Path -LiteralPath (Get-BegunNote)) { [IO.File]::Delete((Get-BegunNote)) } }
+
+function Get-Here([string]$Folder, $Engine) {
+    $whole = Join-Path $Folder "_setup\$($Engine.archive.file)"
+    foreach ($file in $whole, "$whole.part") { if (Test-Path -LiteralPath $file) { return (Get-Item -LiteralPath $file).Length } }
+    0
+}
+
 function Get-SuggestedFolder {
+    if (Test-Path -LiteralPath (Get-BegunNote)) {
+        $noted = [IO.File]::ReadAllText((Get-BegunNote))
+        if (Test-Ours $noted) { return $noted }
+    }
     $drives = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | Sort-Object { -$_.AvailableFreeSpace })
     $begun = $drives | ForEach-Object { Join-Path $_.Name 'Underlight' } | Where-Object { Test-Ours $_ } | Select-Object -First 1
     if ($begun) { return $begun }
@@ -57,14 +76,12 @@ function Assert-Folder([string]$Folder, $Engine) {
     foreach ($system in $env:SystemRoot, $env:ProgramFiles, ${env:ProgramFiles(x86)}) {
         if ("$Folder\".StartsWith("$system\", 'OrdinalIgnoreCase')) { Stop-With 'folder_system' }
     }
-    if ($Folder.Length -gt 60) { Stop-With 'folder_long' }
+    # Windows stops at 259 letters unless somebody has allowed more.
+    if ($Folder.Length + '\_setup\unpacked\'.Length + $Engine.longest_path -gt 259) { Stop-With 'folder_long' }
     if (-not (Test-Ours $Folder) -and -not (Test-Empty $Folder)) { Stop-With 'folder_not_empty' @{ folder = $Folder } }
     if (-not (Test-Path -LiteralPath (Join-Path $Folder $Engine.folder))) {
-        $here = 0
-        $part = Join-Path $Folder "_setup\$($Engine.archive.file).part"
-        if (Test-Path -LiteralPath $part) { $here = (Get-Item -LiteralPath $part).Length }
         $free = Get-FreeBytes $Folder
-        if ($free + $here -lt $Engine.free_gb * 1e9) { Stop-With 'folder_full' @{ free = (Format-Size $free); needs = "$($Engine.free_gb) GB" } }
+        if ($free + (Get-Here $Folder $Engine) -lt $Engine.free_gb * 1e9) { Stop-With 'folder_full' @{ free = (Format-Size $free); needs = "$($Engine.free_gb) GB" } }
     }
     try { [void][IO.Directory]::CreateDirectory((Join-Path $Folder '_setup')) } catch { Stop-With 'folder_refused' @{ detail = $_.Exception.GetBaseException().Message } }
 }

@@ -4,8 +4,8 @@ Underlight is a drawing desk in the browser. ComfyUI does the drawing. You put b
 
 All commands are for PowerShell or cmd. `INSTALLER` stands for the full path of:
 
-- `underlight-sketchiii\setup\windows\install.ps1` in the unpacked zip
-- `underlight\setup\windows\install.ps1` in a copy of the repository
+- `underlight-sketchiii\setup\windows\underlight.ps1` in the unpacked zip
+- `underlight\setup\windows\underlight.ps1` in a copy of the repository
 
 Every command ends with 0 when it worked. Otherwise the last lines say what is wrong and what helps; read them to the person.
 

@@ -48,7 +48,6 @@ function Get-Wanted($Wanted, [string]$From, [string]$Folder) {
     $part = "$whole.part"
     if (Test-Whole $whole $Wanted) { return $whole }
     $damaged = 0; $still = 0; $direct = $false
-    if (Test-Path -LiteralPath $part) { $script:StepFrom = (Get-Item -LiteralPath $part).Length }
     while ($true) {
         $before = 0
         if (Test-Path -LiteralPath $part) { $before = (Get-Item -LiteralPath $part).Length }

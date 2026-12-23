@@ -1,4 +1,4 @@
-# The window. It only shows and asks; the work is done by install.ps1 in a second process, the same way as from a terminal.
+# The window. It only shows and asks; the work is done by underlight.ps1 in a second process, the same way as from a terminal.
 Add-Type -AssemblyName PresentationFramework, System.Windows.Forms
 
 $Fonts = @{ 'en' = 'Segoe UI Variable Text, Segoe UI'; 'zh-Hans' = 'Segoe UI, Microsoft YaHei UI'; 'zh-Hant' = 'Segoe UI, Microsoft JhengHei UI'; 'ja' = 'Segoe UI, Yu Gothic UI'; 'ko' = 'Segoe UI, Malgun Gothic' }
@@ -8,7 +8,7 @@ foreach ($name in 'Tongues', 'Title', 'Main', 'Second', 'Aside', 'Choices', 'Row
 $Window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri](Join-Path $PSScriptRoot '..\underlight.ico'))
 
 $ReportFile = Join-Path ([IO.Path]::GetTempPath()) "underlight-$PID.json"
-$Seen = $null       # what install.ps1 -Check found
+$Seen = $null       # what underlight.ps1 -Check found
 $Folder = ''        # where a new one goes
 $Touched = $false   # the person chose the folder
 $Pointed = ''       # a ComfyUI the person pointed at
@@ -16,12 +16,12 @@ $Chosen = 'new'
 $Page = 'look'
 $Now = $null
 $Work = $null
-$Asked = ''         # the words given to install.ps1 for the work that runs
+$Asked = ''         # the words given to underlight.ps1 for the work that runs
 
 function Start-Work([string]$Words) {
     if (Test-Path -LiteralPath $ReportFile) { [IO.File]::Delete($ReportFile) }
     $script:Asked = $Words
-    $start = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'install.ps1')`" $Words $HandedOn -Language $script:Language -Report `"$ReportFile`""
+    $start = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'underlight.ps1')`" $Words $HandedOn -Language $script:Language -Report `"$ReportFile`""
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
     $script:Work = [Diagnostics.Process]::Start($start)
     $Clock.Start()
@@ -52,6 +52,7 @@ function Get-Chosen {
 function Show-Choices {
     $TheRows.Children.Clear()
     $size = Say 'setup.new.size' @{ fetch = $Seen.fetch; disk = $Seen.disk; free = (Format-Size (Get-FreeBytes $script:Folder)) }
+    if ($Seen.here -and $script:Folder -eq $Seen.folder) { $size = Say 'setup.new.going_on' @{ here = $Seen.here; fetch = $Seen.fetch } }
     Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched
     foreach ($one in $Seen.comfyui) {
         $key = 'setup.into.what'
@@ -90,6 +91,7 @@ function Show-Page {
                 $TheTrack.Visibility = 'Visible'
                 $TheBar.Width = [math]::Max(8, $TheTrack.ActualWidth * [double]$script:Now.share)
                 if ($script:Now.left -ge 60) { $TheText.Text = Say 'setup.minutes' @{ n = [math]::Ceiling($script:Now.left / 60) } } elseif ($script:Now.left -ge 0) { $TheText.Text = Say 'setup.soon' }
+                $TheText.Text = "$($script:Now.amount)  $($TheText.Text)".Trim()
                 $TheMore.Text = Say 'setup.pause'
             }
             if ($step -eq 'start') { $TheText.Text = Say 'setup.start.first' }
@@ -109,10 +111,36 @@ function Show-Page {
     Set-Button $TheMain $main; Set-Button $TheSecond $second; Set-Button $TheAside $aside
 }
 
-function Select-Folder([string]$Words) {
-    $ask = New-Object Windows.Forms.FolderBrowserDialog
-    $ask.Description = $Words
-    if ($ask.ShowDialog() -eq 'OK') { $ask.SelectedPath }
+function Select-Folder([string]$Words, [string]$At) {
+    while ($At -and -not (Test-Path -LiteralPath $At)) { $At = Split-Path $At }
+    try { Select-InExplorer $Words $At } catch {
+        $ask = New-Object Windows.Forms.FolderBrowserDialog
+        $ask.Description = $Words; $ask.SelectedPath = $At
+        if ($ask.ShowDialog() -eq 'OK') { $ask.SelectedPath }
+    }
+}
+
+# The dialog people know from everywhere else, where an address can also be typed. .NET Framework has it, but only for files.
+function Select-InExplorer([string]$Words, [string]$At) {
+    $ask = New-Object Windows.Forms.OpenFileDialog
+    $ask.Title = $Words; $ask.InitialDirectory = $At
+    $inside = [Reflection.BindingFlags]'Instance, NonPublic'
+    $forms = [Windows.Forms.FileDialog].Assembly
+    $dialog = [Windows.Forms.OpenFileDialog].GetMethod('CreateVistaDialog', $inside).Invoke($ask, @())
+    [void][Windows.Forms.FileDialog].GetMethod('OnBeforeVistaDialog', $inside).Invoke($ask, @($dialog))
+    $kind = $forms.GetType('System.Windows.Forms.FileDialogNative+IFileDialog')
+    $options = $forms.GetType('System.Windows.Forms.FileDialogNative+FOS')
+    $now = [uint32][Windows.Forms.FileDialog].GetMethod('get_Options', $inside).Invoke($ask, @())
+    $folders = 0x20; $onDisk = 0x40
+    [void]$kind.GetMethod('SetOptions').Invoke($dialog, @([Enum]::ToObject($options, $now -bor $folders -bor $onDisk)))
+    $owner = (New-Object Windows.Interop.WindowInteropHelper $Window).Handle
+    if ($kind.GetMethod('Show').Invoke($dialog, @($owner)) -ne 0) { return }
+    $item = @($null)
+    [void]$kind.GetMethod('GetResult').Invoke($dialog, $item)
+    $shell = $forms.GetType('System.Windows.Forms.FileDialogNative+IShellItem')
+    $path = @([Enum]::ToObject($forms.GetType('System.Windows.Forms.FileDialogNative+SIGDN'), [uint32]2147844096L), $null)
+    [void]$shell.GetMethod('GetDisplayName').Invoke($item[0], $path)
+    $path[1]
 }
 
 function Get-Quoted([string]$Path) { '"' + $Path.TrimEnd('\') + $(if ($Path -match '^[A-Za-z]:\\?$') { '\.' }) + '"' }
@@ -137,7 +165,7 @@ $TheSecond.Add_Click({
     switch ($script:Page) {
         'where' {
             if ($script:Chosen -eq 'new') {
-                $picked = Select-Folder (Say 'setup.where')
+                $picked = Select-Folder (Say 'setup.where') $script:Folder
                 if ($picked) { $script:Folder = Resolve-Folder $picked; $script:Touched = $true }
             } else { $script:Page = 'work'; Start-Work "-Remove $(Get-Quoted $script:Chosen)" }
         }
@@ -149,11 +177,11 @@ $TheSecond.Add_Click({
 
 $TheAside.Add_Click({
     if ($script:Page -eq 'where') {
-        $picked = Select-Folder (Say 'setup.point')
+        $picked = Select-Folder (Say 'setup.point') ''
         if ($picked) { $script:Pointed = $picked; $script:Chosen = $picked }
         Show-Page
     } else {
-        $words = "Underlight Sketchiii could not be installed. $($script:Now.trouble.code): $($script:Now.trouble.say)`r`ninstall.ps1 $($script:Asked)`r`nINSTALL.md: $(Join-Path $script:Beside 'INSTALL.md')"
+        $words = "Underlight Sketchiii could not be installed. $($script:Now.trouble.code): $($script:Now.trouble.say)`r`nunderlight.ps1 $($script:Asked)`r`nINSTALL.md: $(Join-Path $script:Beside 'INSTALL.md')"
         [Windows.Clipboard]::SetText($words)
         $TheAside.Content = Say 'setup.copied'
     }

@@ -36,9 +36,31 @@ try {
     Assert-Equal "$busy\Underlight" (Resolve-Folder $busy) 'gets a folder of its own inside'
     Assert-Equal 'folder_system' (Get-TroubleOf { Assert-Folder "$env:ProgramFiles\Underlight" $Engine }) 'Program Files'
     Assert-Equal 'folder_drive' (Get-TroubleOf { Assert-Folder '\\server\share\Underlight' $Engine }) 'a network folder'
-    Assert-Equal 'folder_long' (Get-TroubleOf { Assert-Folder "$([IO.Path]::GetPathRoot($Home1))$('a' * 70)" $Engine }) 'a long path'
+    Assert-Equal 'folder_long' (Get-TroubleOf { Assert-Folder "$([IO.Path]::GetPathRoot($Home1))$('a' * 55)" $Engine }) 'a folder in which the longest file of ComfyUI would not fit'
     $env:OneDrive = Join-Path $Home1 'cloud'
     Assert-Equal 'folder_cloud' (Get-TroubleOf { Assert-Folder "$env:OneDrive\Underlight" $Engine }) 'OneDrive'
+
+    $Pack = Join-Path $Home1 'pack'
+    $chosen = Join-Path $Home1 'a place of their own'
+    [void][IO.Directory]::CreateDirectory("$chosen\_setup"); [IO.File]::WriteAllText("$chosen\_setup\install.log", ''); [IO.File]::WriteAllText("$chosen\_setup\$($Engine.archive.file).part", '12345')
+    Set-Begun $chosen
+    Assert-Equal $chosen (Get-SuggestedFolder) 'the folder in which an earlier time stopped is proposed again'
+    Assert-Equal 5 (Get-Here $chosen $Engine) 'with what lies there already'
+    Clear-Begun
+    Assert-Equal 'False' ((Get-SuggestedFolder) -eq $chosen) 'and not any more when it is finished'
+
+    $new = Join-Path $Home1 'unpacked'; [void][IO.Directory]::CreateDirectory("$new\inside")
+    $held = [IO.File]::Open("$new\inside\scanned.txt", 'Create', 'Write', 'None')
+    Assert-Equal 'files_busy' (Get-TroubleOf { Move-WhenFree $new "$new.there" 2 }) 'new files that a virus scanner still reads'
+    $held.Dispose()
+    Assert-Equal 'none' (Get-TroubleOf { Move-WhenFree $new "$new.there" 2 }) 'and are free again'
+
+    $began = [DateTime]::Now; $script:Lately = @()
+    Assert-Equal -1 (Get-SecondsLeft $began 1500e6 2000e6) 'no time is told before it can be known'
+    [void](Get-SecondsLeft $began.AddSeconds(5) 1501e6 2000e6)
+    Assert-Equal 490 (Get-SecondsLeft $began.AddSeconds(10) 1510e6 2000e6) 'what was here before is not taken for speed'
+    foreach ($s in 11..60) { $left = Get-SecondsLeft $began.AddSeconds($s) (1510e6 + ($s - 10) * 5e6) 2000e6 }
+    Assert-Equal 48 $left 'a slow start is forgotten'
 
     $bytes = New-Object byte[] 3000000; (New-Object Random 5).NextBytes($bytes)
     $given = Join-Path $Home1 'given.bin'; [IO.File]::WriteAllBytes($given, $bytes)

@@ -1,11 +1,11 @@
 <#
 Puts Underlight on this computer.
 
-  install.ps1                    opens the window, which hands on -From, -Smi, -ShortcutIn, -NoShortcut and -KeepDownload
-  install.ps1 -Check             says what is here, and changes nothing
-  install.ps1 -New <folder>      a ComfyUI of its own in a new folder
-  install.ps1 -Into <folder>     one folder in a ComfyUI that is here already
-  install.ps1 -Remove <folder>   takes that one folder out again
+  underlight.ps1                    opens the window, which hands on -From, -Smi, -ShortcutIn, -NoShortcut and -KeepDownload
+  underlight.ps1 -Check             says what is here, and changes nothing
+  underlight.ps1 -New <folder>      a ComfyUI of its own in a new folder
+  underlight.ps1 -Into <folder>     one folder in a ComfyUI that is here already
+  underlight.ps1 -Remove <folder>   takes that one folder out again
 
   -Start          open the desk when it is done
   -Language       en, zh-Hans, zh-Hant, ja, ko
@@ -63,6 +63,7 @@ function Install-New([string]$Folder) {
     Assert-Folder $root $Engine
     $script:Log = Join-Path $root '_setup\install.log'
     try { $lock = [IO.File]::Open((Join-Path $root '_setup\lock'), 'OpenOrCreate', 'Write', 'None') } catch { Stop-With 'already_installing' }
+    Set-Begun $root
     try {
         Write-Log "ComfyUI $($Engine.version) into $root, $($card.name) $($card.memory_gb) GB, driver $($card.driver), Windows $([Environment]::OSVersion.Version)"
         $comfy = Join-Path $root $Engine.folder
@@ -91,6 +92,7 @@ function Install-New([string]$Folder) {
         $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $comfy; start_file_too = $true; shortcut_in = $links }
         $script:State.done = @{ python = $python; pack = $added.result.folder; then = $added.result.then; address = ''; can_start = $true }
         if ($Start) { $script:State.done.address = Open-Desk $python $added.result.folder }
+        Clear-Begun
         Write-Log 'done'
     } finally { $lock.Dispose() }
 }
@@ -117,6 +119,8 @@ function Get-Found {
     Start-Step 'look'
     $found = @{ folder = (Get-SuggestedFolder); fetch = (Format-Size $Engine.archive.bytes); disk = (Format-Size $Engine.unpacked_bytes); trouble = $null; card = $null; comfyui = @() }
     $found.free = Format-Size (Get-FreeBytes $found.folder)
+    $here = Get-Here $found.folder $Engine
+    if ($here) { $found.here = Format-Size $here }
     try { $found.card = Assert-Computer $Engine $Smi } catch { if (-not $script:State.trouble) { throw }; $found.trouble = $script:State.trouble; $script:State.trouble = $null }
     $python = Find-Python ''
     if ($python) { try { $found.comfyui = @((Invoke-Pack $python $Pack 'list_comfyui').result.comfyui | Where-Object { -not $_.too_old }) } catch { Write-Log "$_"; $script:State.trouble = $null } }

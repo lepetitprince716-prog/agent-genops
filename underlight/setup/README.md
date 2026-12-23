@@ -2,8 +2,8 @@
 
 Puts Underlight on a computer, starts it, and takes it out again.
 
-- `windows/Install.bat` opens the window (`window.ps1`, `window.xaml`). The window starts `install.ps1` in a second process and reads its small report file. An AI runs the same `install.ps1` with `-Check`, `-New`, `-Into` or `-Remove`; `../INSTALL.md` tells it how.
-- `engine.json` names the one ComfyUI we install, with its hash. A newer one means new numbers there and one full run.
+- `windows/Install.bat` opens the window (`window.ps1`, `window.xaml`). The window starts `underlight.ps1` in a second process and reads its small report file. An AI runs the same `underlight.ps1` with `-Check`, `-New`, `-Into` or `-Remove`; `../INSTALL.md` tells it how.
+- `engine.json` names the one ComfyUI we install, with its hash, and the length of its longest path. A newer one means new numbers there and one full run.
 - `placing.py` copies our folder into a ComfyUI and moves an older one aside. `starting.py` starts ComfyUI for `open_desk` in a window that can be closed (`run_comfyui.py`), on the next free port, and keeps its words in `user/underlight/comfyui.log`.
 - `start_here.py` is behind `Underlight.bat` and the shortcut.
 - `build_zip.py <folder>` makes the file people download, from the files git knows.

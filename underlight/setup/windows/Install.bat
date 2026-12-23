@@ -1,8 +1,8 @@
 @echo off
 setlocal
 set "HERE=%~dp0"
-set "RUN=%HERE%underlight-sketchiii\setup\windows\install.ps1"
-if not exist "%RUN%" set "RUN=%HERE%install.ps1"
+set "RUN=%HERE%underlight-sketchiii\setup\windows\underlight.ps1"
+if not exist "%RUN%" set "RUN=%HERE%underlight.ps1"
 if exist "%RUN%" (
   start "Underlight Sketchiii" /min powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%RUN%"
   exit /b

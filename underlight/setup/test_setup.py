@@ -237,6 +237,27 @@ class Words(unittest.TestCase):
             self.assertEqual(set(), {key for key in used if key not in self.texts["en"]}, script.name)
 
 
+class Unpacked(unittest.TestCase):
+    """What lies on the computer of somebody who took the zip and let Windows extract it."""
+
+    HOME = "/".join(["C:", "Users", "Somebody With A Rather Long Name", "Downloads"])
+
+    def test_every_path_is_short_enough_for_windows(self):
+        listed = subprocess.run(["git", "ls-files", "-z"], cwd=places.PACK.parent, capture_output=True)
+        if listed.returncode:
+            self.skipTest("not in the repository")
+        # "Extract all" makes a folder of the zip's name, and the zip holds one of that name too
+        around = f"{self.HOME}/agent-genops-main/agent-genops-main/"
+        pack = r"\ComfyUI_windows_portable\ComfyUI\custom_nodes\underlight-sketchiii.new.disabled" + "\\"
+        for name in filter(None, listed.stdout.decode("utf-8").split("\0")):
+            self.assertLess(len(around + name), 250, name)
+            if name.startswith("underlight/"):
+                self.assertLess(60 + len(pack + name.removeprefix("underlight/")), 250, name)
+
+    def test_only_one_file_is_called_install_when_windows_hides_the_endings(self):
+        self.assertEqual(["Install.bat"], [path.name for path in WINDOWS.iterdir() if path.stem.lower() == "install"])
+
+
 class Scripts(unittest.TestCase):
     def test_windows_powershell_reads_them_in_any_code_page(self):
         for script in WINDOWS.glob("*.ps1"):

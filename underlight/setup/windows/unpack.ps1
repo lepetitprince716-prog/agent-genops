@@ -13,8 +13,27 @@ function Invoke-Watched([string]$Program, [string]$Arguments, [string]$In, [doub
 }
 
 function Expand-Engine([string]$Archive, [string]$Root, $Engine) {
-    $target = Join-Path $Root $Engine.folder
     $draft = Join-Path $Root '_setup\unpacked'
+    $whole = Join-Path $Root '_setup\unpacked.whole'
+    if (-not (Test-Path -LiteralPath $whole)) {
+        Expand-Archive7z $Archive $Root $draft $Engine
+        [IO.File]::WriteAllText($whole, '')
+    }
+    Move-WhenFree (Join-Path $draft $Engine.folder) (Join-Path $Root $Engine.folder)
+    [IO.File]::Delete($whole)
+}
+
+# A virus scanner may still be reading the new files, and Windows moves the folder only when it is done.
+function Move-WhenFree([string]$From, [string]$To, [int]$Seconds = 180) {
+    Start-Step 'settle'
+    foreach ($try in 1..$Seconds) {
+        try { [IO.Directory]::Move($From, $To); return } catch { $detail = $_.Exception.GetBaseException().Message; Start-Sleep 1 }
+    }
+    Write-Log $detail
+    Stop-With 'files_busy'
+}
+
+function Expand-Archive7z([string]$Archive, [string]$Root, [string]$draft, $Engine) {
     [void][IO.Directory]::CreateDirectory($draft)
     # Windows 11 can open .7z by itself, faster than 7-Zip here. The tar of Windows 10 lacks that part.
     $tar = Join-Path ([Environment]::SystemDirectory) 'tar.exe'
@@ -30,9 +49,4 @@ function Expand-Engine([string]$Archive, [string]$Root, $Engine) {
     foreach ($file in [IO.Directory]::EnumerateFiles($draft, '*', 'AllDirectories')) { $count++ }
     Write-Log "$count files"
     if ($count -lt $Engine.files) { Stop-With 'files_missing' @{ count = $Engine.files - $count } 'https://support.microsoft.com/windows/protection-history-f1e5fd95-09b4-46d1-b8c7-1059a1e09708' }
-    # A virus scanner may still be reading the new files, and Windows moves the folder only when it is done.
-    foreach ($try in 1..60) {
-        try { [IO.Directory]::Move((Join-Path $draft $Engine.folder), $target); return } catch { $detail = $_.Exception.GetBaseException().Message; Start-Sleep 1 }
-    }
-    Stop-With 'folder_refused' @{ detail = $detail }
 }

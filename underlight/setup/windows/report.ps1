@@ -1,5 +1,5 @@
 # What the work says while it goes on: lines for a terminal, one small file for the window.
-$script:State = @{ step = ''; share = 0; left = -1; trouble = $null; done = $null }
+$script:State = @{ step = ''; share = 0; amount = ''; left = -1; trouble = $null; done = $null }
 $script:LastTold = [DateTime]::MinValue
 
 function Write-State {
@@ -14,11 +14,20 @@ function Write-Log([string]$Line) {
 }
 
 function Start-Step([string]$Name) {
-    $script:State.step = $Name; $script:State.share = 0; $script:State.left = -1
-    $script:StepBegan = [Diagnostics.Stopwatch]::StartNew(); $script:StepFrom = 0
+    $script:State.step = $Name; $script:State.share = 0; $script:State.amount = ''; $script:State.left = -1
+    $script:Lately = @()
     Write-Log "step $Name"
     if (-not $script:Report) { Write-Host (Say "setup.step.$Name") }
     Write-State
+}
+
+# From the last half minute only: a connection starts slowly, and what lay here from an earlier time took no time now.
+function Get-SecondsLeft([DateTime]$Now, [double]$Done, [double]$Total) {
+    $script:Lately = @($script:Lately | Where-Object { ($Now - $_.at).TotalSeconds -le 30 -and $_.done -le $Done }) + @{ at = $Now; done = $Done }
+    $first = $script:Lately[0]
+    $seconds = ($Now - $first.at).TotalSeconds
+    if ($seconds -lt 8 -or $Done -le $first.done) { return -1 }
+    [int][math]::Min(($Total - $Done) * $seconds / ($Done - $first.done), 86400)
 }
 
 function Set-Share([double]$Done, [double]$Total) {
@@ -26,8 +35,8 @@ function Set-Share([double]$Done, [double]$Total) {
     if (($now - $script:LastTold).TotalMilliseconds -lt 300 -and $Done -lt $Total) { return }
     $script:LastTold = $now
     $script:State.share = [math]::Round([math]::Min($Done / $Total, 1), 4)
-    $seconds = $script:StepBegan.Elapsed.TotalSeconds
-    if ($seconds -gt 4 -and $Done -gt $script:StepFrom) { $script:State.left = [int](($Total - $Done) * $seconds / ($Done - $script:StepFrom)) }
+    if ($script:State.step -eq 'fetch') { $script:State.amount = Say 'setup.amount' @{ here = (Format-Size $Done); all = (Format-Size $Total) } }
+    $script:State.left = Get-SecondsLeft $now $Done $Total
     Write-State
 }
 

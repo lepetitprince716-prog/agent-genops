@@ -3,6 +3,7 @@
  "page": "https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0",
  "folder": "ComfyUI_windows_portable",
  "files": 65212,
+ "longest_path": 185,
  "unpacked_bytes": 4614000000,
  "free_gb": 15,
  "driver": "580.88",
