@@ -8,9 +8,6 @@
    "picture": [
     "picture.image"
    ],
-   "example": [
-    "example.picture"
-   ],
    "may_change": [
     "back.may_change"
    ],
@@ -47,7 +44,6 @@
    "draw": {
     "parts": [
      "words",
-     "example",
      "whole",
      "cut",
      "reader",
@@ -106,7 +102,6 @@
       "title": "card.read",
       "parts": [
        "words",
-       "example",
        "reader",
        "developer",
        "said",
@@ -225,7 +220,6 @@
   "steps": {
    "picture": "part.picture",
    "words": "part.words",
-   "example": "part.example",
    "whole": "part.whole",
    "cut": "part.cut",
    "reader": "part.reader",
@@ -254,13 +248,6 @@
   "class_type": "PrimitiveStringMultiline",
   "inputs": {
    "value": ""
-  }
- },
- "example": {
-  "class_type": "UnderlightExample",
-  "inputs": {
-   "picture": "",
-   "megapixels": 1.0
   }
  },
  "whole": {
@@ -357,10 +344,6 @@
     "cut",
     0
    ],
-   "images.image_1": [
-    "example",
-    0
-   ],
    "vae": [
     "developer",
     0
@@ -379,10 +362,6 @@
    "image_strength": 1.0,
    "images.image_0": [
     "cut",
-    0
-   ],
-   "images.image_1": [
-    "example",
     0
    ],
    "vae": [

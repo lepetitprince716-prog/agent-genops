@@ -62,6 +62,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     asked_choice = chosen_for(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
     choice = _standing_in(call, chosen, asked_choice)
     given = given if choice is asked_choice else for_another(chosen, choice, given)
+    _looks_at_all(call, chosen, choice, given, thing)
     same = before is not None and before.choice.id == choice.id
     written_alike = same or before is not None and bool(choice.writing) and before.choice.writing == choice.writing
     if not choice.writing and not given["idea"] and thing.kept:  # nobody has to say in words what the card does anyway
@@ -221,6 +222,14 @@ def with_another_model(call: Call, card: shelf.Card, given: dict[str, Any], trou
     plain = {name: value for name, value in for_another(card, other, given).items() if value and name not in ("prompt", "added", "written_by")}
     repairs = [Repair("make", plain)] if not other.model or not missing(call, other.model) else []
     return Trouble("dial_not_here", *repairs, model=call.say(f"card.{card.id}.model.{facts['model']}"), setting=holding.name_of(call, card, facts["setting"]), other=call.say(f"card.{card.id}.model.{other.id}"))
+
+
+def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:
+    """A picture that this model's graph has no place for would be left out without a word."""
+    for name in thing.values.keys() & card.takes.keys() - card.recipe(choice)["bind"].keys():
+        if other := next((one for one in card.choices if name in card.recipe(one)["bind"]), None):
+            again = {key: value for key, value in for_another(card, other, given).items() if value and key not in ("prompt", "added", "written_by")}
+            raise Trouble("no_place_for_picture", Repair("make", again), model=call.say(f"card.{card.id}.model.{choice.id}"), other=call.say(f"card.{card.id}.model.{other.id}"))
 
 
 def _seed(before: holding.Before | None, choice: shelf.Choice, words: str, set_to: dict[str, Any]) -> int:

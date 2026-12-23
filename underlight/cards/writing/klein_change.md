@@ -9,6 +9,8 @@ Form: English, one to four sentences. First what changes and into what, then "Ke
 - Another medium: name the technique and what one sees of it. The composition stays.
 - One change at a time.
 
+A second picture may show how or who: `settings` {"example": "k3fa"} with the number of a sheet, "k3fa/v2" for one of its versions, or a file. Write "image 1" for the picture to change and "image 2" for the other, and say what is taken from it. This is untested here; Qwen-Image 2.1 did six of six.
+
 What went wrong, and what to say about it:
 - A colour spreads to a neighbour: the coat beside the jumper turned red too, although it was told to keep the girl. Name the neighbour with its colour, "her coat stays yellow".
 - Something named under "Keep" came a second time: a closed umbrella in the hand, and an open one above. Leave small things that lie in the hand unnamed, they stay anyway.

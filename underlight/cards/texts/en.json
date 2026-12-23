@@ -39,6 +39,8 @@
  "trouble.person_holds.make": "They said yes: change it",
  "trouble.dial_not_here": "{model} has no {setting}. {other} has.",
  "trouble.dial_not_here.make": "Draw it with that one",
+ "trouble.no_place_for_picture": "{model} mixes a second picture into the first one. {other} can work from two.",
+ "trouble.no_place_for_picture.make": "Draw it with that one",
  "trouble.strength_of_which": "This picture wears {count} styles. Say which one is meant.",
  "trouble.too_many_values": "{most} at once is the most that can be seen side by side.",
  "trouble.too_many_rulers": "{most} values at once are the most that can be turned beside each other. These are {count}.",

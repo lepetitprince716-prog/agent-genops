@@ -84,6 +84,14 @@ class Changing(unittest.TestCase):
         self.call = self.at("terminal")
         self.assertRegex(self.make("like that", prompt="like image 2", settings={"example": str(self.root / "output" / "v2.png")}).settings["example"], r"^underlight/example-\w{12}\.png$")
 
+    def test_a_model_that_mixes_two_pictures_gets_no_second_one(self):
+        Image.new("RGB", (60, 40), "red").save(self.root / "input" / "dusk.png")
+        with self.assertRaises(Trouble) as raised:
+            self.make("in the colours of this one", model="moss", settings={"example": "dusk.png"})
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].given["model"]), ("no_place_for_picture", "klein"))
+        self.assertIn("dusk.png", raised.exception.repairs[0].given["settings"].values())
+        self.make("in the colours of dusk", model="moss")
+
     def test_how_much_may_change_is_turned_without_drawing_anew(self):
         """The same seed, words and picture: ComfyUI still has the drawing and only lays it over the old one again."""
         first = self.finish(self.make("make it winter"))

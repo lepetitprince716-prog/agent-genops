@@ -39,6 +39,8 @@
  "trouble.person_holds.make": "本人同意了，改",
  "trouble.dial_not_here": "{model}沒有{setting}這一項，{other}有。",
  "trouble.dial_not_here.make": "換它來畫",
+ "trouble.no_place_for_picture": "{model} 會把第二張圖混進第一張裡。{other} 可以照著兩張來畫。",
+ "trouble.no_place_for_picture.make": "換它來畫",
  "trouble.strength_of_which": "這張圖用了 {count} 個 LoRA，請說是哪一個。",
  "trouble.too_many_values": "一次最多並排看 {most} 張。",
  "trouble.too_many_rulers": "參數一次最多擺出 {most} 個，這裡有 {count} 個。",

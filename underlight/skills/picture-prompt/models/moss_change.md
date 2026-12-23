@@ -9,4 +9,6 @@ Form: English, one to four sentences. First what changes and into what, then "Ke
 - Skin follows the hair: with black hair the face turned chalk white. Say that the skin keeps its warm tone (untested).
 - A colour spreads to a neighbour. Name the neighbour with its own colour (untested).
 
+It takes no second picture: in five tries of six the second one showed through in the first.
+
 `cfg` 4 and `steps` 30 are the values it was tried with. Others are untested.

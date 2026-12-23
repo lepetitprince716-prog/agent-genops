@@ -39,6 +39,8 @@
  "trouble.person_holds.make": "よいと言われたので変える",
  "trouble.dial_not_here": "{model} に{setting}はありません。{other} にはあります。",
  "trouble.dial_not_here.make": "そちらで描く",
+ "trouble.no_place_for_picture": "{model} では二枚目の絵が一枚目に混ざってしまいます。{other} なら二枚を見て描けます。",
+ "trouble.no_place_for_picture.make": "そちらで描く",
  "trouble.strength_of_which": "この絵には LoRA が {count} 個使われています。どれのことか教えてください。",
  "trouble.too_many_values": "並べて見られるのは一度に {most} 枚までです。",
  "trouble.too_many_rulers": "並べておける値は一度に {most} 個までです。いま {count} 個あります。",
