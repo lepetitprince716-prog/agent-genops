@@ -61,6 +61,7 @@ _FLAGS = (
 
 
 _PATIENCE = 5.0
+_FORGOTTEN = 3600.0
 
 
 class BrowserNotFound(RuntimeError):
@@ -215,6 +216,17 @@ def _clear_away(process: subprocess.Popen | None, profile: str) -> None:
         time.sleep(0.1)
 
 
+def _clear_leftovers(folder: Path) -> None:
+    """What stayed because the browser of an earlier page still held it, or because the program was closed."""
+    long_ago = time.time() - _FORGOTTEN
+    for profile in folder.glob("poster-*"):
+        try:
+            if profile.stat().st_mtime < long_ago:
+                shutil.rmtree(profile, ignore_errors=True)
+        except OSError:
+            pass
+
+
 @contextmanager
 def open_page(
     html: str,
@@ -238,6 +250,7 @@ def open_page(
     if work_dir is not None:
         Path(work_dir).mkdir(parents=True, exist_ok=True)
 
+    _clear_leftovers(Path(work_dir or tempfile.gettempdir()))
     profile = tempfile.mkdtemp(prefix="poster-", dir=work_dir)
     child_in, parent_out = os.pipe()
     parent_in, child_out = os.pipe()

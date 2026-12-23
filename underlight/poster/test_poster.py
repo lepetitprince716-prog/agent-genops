@@ -268,6 +268,17 @@ class LetteringTest(unittest.TestCase):
                     self.assertGreater(abs(int(block["ink"][1:3], 16) / 255 - ground), 0.5)
 
 
+class LeftoverTest(unittest.TestCase):
+    def test_what_an_earlier_page_left_goes_and_a_page_at_work_stays(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, minutes in (("poster-old", 90), ("poster-now", 5), ("somebody-else", 900)):
+                (Path(folder) / name).mkdir()
+                (Path(folder) / name / "cache").write_text("x")
+                os.utime(Path(folder) / name, (time.time() - minutes * 60,) * 2)
+            browser._clear_leftovers(Path(folder))
+            self.assertEqual(sorted(os.listdir(folder)), ["poster-now", "somebody-else"])
+
+
 class SceneTest(unittest.TestCase):
     def test_the_figure_is_found(self) -> None:
         picture, (left, top, right, bottom) = poster_picture(600, 400)
