@@ -1,0 +1,19 @@
+{
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: age, beard, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
+ "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
+ "finish.next.make": "選んだところを描き直します。",
+ "finish.and": "、",
+ "finish.face": "顔 {count} つ",
+ "finish.faces": "顔 {count} つ",
+ "finish.hand": "手 {count} つ",
+ "finish.hands": "手 {count} つ",
+ "finish.eye": "目 {count} つ",
+ "finish.eyes": "目 {count} つ",
+ "trouble.no_parts": "この絵には顔が見つかりませんでした。直したいところを囲んでください。",
+ "trouble.no_parts.mark_place": "囲む",
+ "trouble.wrong_places": "直すところを読み取れません：{why}。",
+ "trouble.wrong_places.find_parts": "もう一度さがす",
+ "trouble.large_enough": "この絵はもう {size} ピクセルあり、どんな印刷にも足ります。これ以上の拡大は、多くのパソコンでメモリが足りません。",
+ "trouble.too_large": "{scale} 倍にすると {size} ピクセルになり、メモリに収まりません。",
+ "trouble.too_large.make": "倍率を下げる"
+}

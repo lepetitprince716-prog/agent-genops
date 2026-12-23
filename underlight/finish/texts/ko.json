@@ -1,0 +1,19 @@
+{
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: age, beard, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
+ "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
+ "finish.next.make": "고른 곳을 다시 그려요.",
+ "finish.and": ", ",
+ "finish.face": "얼굴 {count}개",
+ "finish.faces": "얼굴 {count}개",
+ "finish.hand": "손 {count}개",
+ "finish.hands": "손 {count}개",
+ "finish.eye": "눈 {count}개",
+ "finish.eyes": "눈 {count}개",
+ "trouble.no_parts": "이 그림에서 얼굴을 찾지 못했어요. 고칠 곳을 직접 표시해 주세요.",
+ "trouble.no_parts.mark_place": "표시하기",
+ "trouble.wrong_places": "고칠 곳을 읽을 수 없어요: {why}.",
+ "trouble.wrong_places.find_parts": "다시 찾기",
+ "trouble.large_enough": "이 그림은 이미 {size} 픽셀이라 어떤 인쇄에도 충분해요. 더 키우면 대부분의 컴퓨터에서 메모리가 모자라요.",
+ "trouble.too_large": "{scale}배로 키우면 {size} 픽셀이라 메모리에 다 담을 수 없어요.",
+ "trouble.too_large.make": "덜 키우기"
+}

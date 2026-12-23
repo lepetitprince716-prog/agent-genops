@@ -1,0 +1,19 @@
+{
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: age, beard, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
+ "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
+ "finish.next.make": "重画选好的地方。",
+ "finish.and": "，",
+ "finish.face": "{count} 张脸",
+ "finish.faces": "{count} 张脸",
+ "finish.hand": "{count} 只手",
+ "finish.hands": "{count} 只手",
+ "finish.eye": "{count} 只眼睛",
+ "finish.eyes": "{count} 只眼睛",
+ "trouble.no_parts": "这张图里没找到脸。你可以自己圈出来。",
+ "trouble.no_parts.mark_place": "圈出来",
+ "trouble.wrong_places": "看不懂要修的地方：{why}。",
+ "trouble.wrong_places.find_parts": "重新找",
+ "trouble.large_enough": "这张图已经有 {size} 像素，印什么都够大了。再放大，大多数电脑的内存不够用。",
+ "trouble.too_large": "放大 {scale} 倍会有 {size} 像素，内存放不下。",
+ "trouble.too_large.make": "放大少一点"
+}

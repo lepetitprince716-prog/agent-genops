@@ -1,0 +1,263 @@
+import hashlib
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from PIL import Image
+
+from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
+from underlight.circle import bringing
+from underlight.finish import desk, places
+from underlight.hub import jobs, sheets
+from underlight.hub.call import Call
+from underlight.hub.places import PACK, Places
+from underlight.hub.troubles import Trouble
+from underlight.models import catalogue
+
+try:
+    import torch
+
+    from underlight.finish import onnx_file, parts
+except ImportError as error:
+    torch = None
+    WHY = f"needs torch: {error}"
+else:
+    WHY = ""
+
+HERE = Path(__file__).parent
+NODES = json.loads((HERE / "captured" / "object_info.json").read_text(encoding="utf-8"))
+FACE, HAND = {"part": "face", "box": [0.2, 0.2, 0.4, 0.5]}, {"part": "hand", "box": [0.35, 0.4, 0.5, 0.6]}
+
+
+def field(number, value):
+    """One field of an ONNX file, written by hand so that the test does not trust the reader it checks."""
+    def whole(n):
+        n &= (1 << 64) - 1
+        out = b""
+        while n > 127:
+            out += bytes([n & 127 | 128])
+            n >>= 7
+        return out + bytes([n])
+
+    if isinstance(value, int):
+        return whole(number << 3) + whole(value)
+    if isinstance(value, float):
+        return whole(number << 3 | 5) + struct.pack("<f", value)
+    value = value.encode() if isinstance(value, str) else value
+    return whole(number << 3 | 2) + whole(len(value)) + value
+
+
+def tensor(name, values):
+    kind = 1 if values.dtype == np.float32 else 7
+    return field(1, b"".join(field(0, int(n))[1:] for n in values.shape)) + field(2, kind) + field(8, name) + field(9, values.tobytes())
+
+
+def step(kind, takes, gives, **said):
+    def attribute(name, value):
+        if isinstance(value, list):
+            return field(1, name) + b"".join(field(8, n) for n in value) + field(20, 7)
+        return field(1, name) + (field(2, value) + field(20, 1) if isinstance(value, float) else field(3, value) + field(20, 2) if isinstance(value, int) else field(4, value) + field(20, 3))
+
+    return field(1, b"".join(field(1, n) for n in takes) + b"".join(field(2, n) for n in gives) + field(4, kind) + b"".join(field(5, attribute(*one)) for one in said.items()))
+
+
+def onnx(steps, weights, gives):
+    graph = b"".join(steps) + b"".join(field(5, tensor(*one)) for one in weights.items()) + field(11, field(1, "in")) + b"".join(field(12, field(1, name)) for name in gives)
+    return field(1, 8) + field(7, graph)
+
+
+@unittest.skipIf(torch is None, WHY)
+class Reading(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "small.onnx"
+
+    def test_a_network_gives_what_its_steps_say(self):
+        weight = np.array([[[[1, 2], [3, 4]]]], np.float32)
+        self.path.write_bytes(onnx([
+            step("Conv", ["in", "w"], ["a"], strides=[1, 1], pads=[0, 0, 1, 1]),
+            step("Slice", ["a", "from", "to", "axis"], ["b"]),
+            step("Resize", ["b", "", "twice"], ["c"], mode="nearest"),
+            step("Reshape", ["c", "flat"], ["d"]),
+        ], {"w": weight, "from": np.array([1]), "to": np.array([3]), "axis": np.array([2]), "twice": np.array([1, 1, 2, 2], np.float32), "flat": np.array([0, -1])}, ["d"]))
+        picture = np.arange(9, dtype=np.float32).reshape(1, 1, 3, 3)
+        wide = np.pad(picture, ((0, 0), (0, 0), (0, 1), (0, 1)))[0, 0]
+        slid = np.array([[(wide[y : y + 2, x : x + 2] * weight[0, 0]).sum() for x in range(3)] for y in range(3)])
+        told = onnx_file.Network(self.path)(torch.from_numpy(picture))["d"].numpy()
+        np.testing.assert_allclose(told, slid[1:3].repeat(2, 0).repeat(2, 1).reshape(1, -1))
+
+    def test_a_step_nobody_taught_it_is_named(self):
+        self.path.write_bytes(onnx([step("Einsum", ["in"], ["a"])], {}, ["a"]))
+        with self.assertRaisesRegex(ValueError, "Einsum"):
+            onnx_file.Network(self.path)
+
+    def test_a_place_found_twice_counts_once_and_the_surer_one_stays(self):
+        one, same, other = parts.Found("face", 0.1, 0.1, 0.3, 0.3, 0.7), parts.Found("face", 0.11, 0.1, 0.32, 0.31, 0.9), parts.Found("face", 0.6, 0.1, 0.8, 0.3, 0.8)
+        self.assertEqual(parts._once([one, same, other]), [same, other])
+
+    def test_places_come_from_left_to_right_where_they_are(self):
+        """A stand-in for the network marks one place in its own pixels; the answer is in shares of the picture."""
+        def network(picture):
+            height, width = picture.shape[2:]
+            row = lambda x, y, size, sure: [x * width, y * height, size * width, size * height, sure]
+            return {"output0": torch.tensor([row(0.8, 0.5, 0.1, 0.9), row(0.2, 0.5, 0.2, 0.8), row(0.5, 0.5, 0.2, 0.1)]).T[None]}
+
+        with mock.patch.object(parts, "_network", return_value=network):
+            found = parts.find(np.zeros((600, 1500, 3), np.float32), ["hand"], Path)
+        self.assertEqual([one.part for one in found], ["hand", "hand"])
+        np.testing.assert_allclose([one.box for one in found], [(0.1, 0.4, 0.3, 0.6), (0.75, 0.45, 0.85, 0.55)], atol=1e-6)
+
+
+class Choosing(unittest.TestCase):
+    def test_a_hand_before_a_face_keeps_what_it_covers(self):
+        face, hand = places.areas(places.read([FACE, HAND]), 400, 300)
+        self.assertFalse((face & hand).any())
+        alone, = places.areas(places.read([HAND]), 400, 300)
+        np.testing.assert_array_equal(hand, alone)
+        self.assertGreater(face.sum(), 0.6 * places.areas(places.read([FACE]), 400, 300)[0].sum())
+
+    def test_a_tiny_place_is_still_a_place(self):
+        tiny = {"part": "face", "box": [0.5, 0.5, 0.5001, 0.5001]}
+        self.assertTrue(places.areas(places.read([tiny]), 200, 200)[0].any())
+
+    def test_what_is_no_place_says_why(self):
+        for wrong, why in (([{"part": "foot", "box": [0, 0, 1, 1]}], "part"), ([{"part": "face", "box": [0.5, 0, 0.2, 1]}], "box"), ([{"part": "face", "box": [0, 0, 1, 40]}], "box"), ("{", ""), ({"part": "face"}, "list")):
+            with self.assertRaisesRegex(ValueError, why):
+                places.read(wrong)
+
+
+class Copy(unittest.TestCase):
+    def test_the_enlarger_is_the_named_commit(self):
+        source = json.loads((HERE / "sr" / "source.json").read_text("utf-8"))
+        here = {path.name: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for path in (HERE / "sr").glob("*.py") if path.name != "__init__.py"}
+        self.assertEqual(here, source["files"])
+
+    def test_every_network_can_be_downloaded(self):
+        if torch is None:
+            self.skipTest(WHY)
+        for choice in shelf.card(desk.CARD).choices:
+            files = [catalogue()["files"][file] for file in catalogue()["bundles"][choice.model]["files"]]
+            self.assertLessEqual({*parts.NAMES}, {file["name"] for file in files if file["folder"] == "detection"})
+
+
+class Desk(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.comfy = mock.Mock()
+        self.comfy.get.side_effect = lambda path: {kind: NODES[kind]} if (kind := path.removeprefix("/object_info/")) in NODES else {"devices": [{"name": "none"}]}
+        self.seen, self.manner = [FACE, HAND], "drawing"
+        patches = (
+            mock.patch.dict("sys.modules", {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.root / "temp"))}),
+            mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(desk, "missing", return_value=[]),
+            mock.patch.object(desk, "_seen", side_effect=lambda call, picture: (places.read(self.seen), self.manner)),
+            mock.patch.object(desk, "_manner", side_effect=lambda *_: self.manner),
+        )
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        started = mock.patch.object(jobs, "start")
+        self.started = started.start()
+        self.addCleanup(started.stop)
+        for name in ("input", "output"):
+            (self.root / name).mkdir()
+        Image.new("RGB", (600, 400), (90, 120, 150)).save(self.root / "input" / "mine.png")
+        self.page, self.chat = self.at("page"), self.at("chat")
+        self.sheet = bringing.bring_picture(self.page, "mine.png", "").result["sheet"]
+
+    def at(self, door):
+        root = self.root
+        return Call("en", door, Places(PACK, root, root / "user", root / "input", root / "output", {}), self.comfy)
+
+    def make(self, card, call=None, **given):
+        answer = drawing.make(call or self.chat, card=card, sheet=self.sheet, **given)
+        return sheets.read(self.page).version(answer.result["version"])
+
+    def finish(self, version, size=(600, 400), seconds=0):
+        Image.new("RGB", size).save(self.root / "output" / f"{version.id}.png")
+        return sheets.change(self.page, self.sheet, version.id, state="done", picture=f"{version.id}.png", width=size[0], height=size[1], seconds=seconds)
+
+    def sent(self, kind):
+        return next(node["inputs"] for node in self.started.call_args.args[1].values() if node["class_type"] == kind)
+
+    def test_with_nothing_said_every_face_is_drawn_anew_and_no_hand(self):
+        version = self.make(desk.CARD)
+        self.assertEqual((version.settings["places"], version.choice, version.idea), ([FACE], "drawing", "1 face"))
+        self.assertEqual(json.loads(self.sent("UnderlightFindParts")["places"]), [FACE])
+
+    def test_a_photo_goes_to_the_model_for_photos_unless_somebody_names_one(self):
+        self.manner = "photo"
+        self.assertEqual(self.finish(self.make(desk.CARD)).choice, "photo")
+        self.assertEqual(self.finish(self.make(desk.ENLARGE)).choice, "photo")
+        self.assertEqual(self.make(desk.CARD, model="drawing").choice, "drawing")
+
+    def test_an_ai_sees_the_numbers_and_can_send_what_it_got_with_its_own_words(self):
+        answer = desk.find_parts(self.chat)
+        self.assertEqual([(one["number"], one["part"], one["pixels"]) for one in answer.result["places"]], [(1, "face", 120), (2, "hand", 90)])
+        self.assertTrue((self.root / "temp" / answer.result["pictures"][0]["path"].partition("filename=")[2].partition("&")[0]).is_file())
+        given = answer.next.given["settings"]
+        given["places"][0]["words"] = "old man, grey beard"
+        version = self.make(desk.CARD, settings=given)
+        self.assertEqual((version.source, version.settings["places"][0]["words"]), ("v1", "old man, grey beard"))
+        self.assertIn("old man", self.sent("UnderlightFindParts")["places"])
+
+    def test_another_strength_starts_from_the_same_picture_and_places_on_the_new_one_from_that(self):
+        first = self.finish(self.make(desk.CARD))
+        again = self.finish(self.make(desk.CARD, settings={"denoise": 0.6}))
+        self.assertEqual((again.source, again.settings["places"], again.settings["seed"]), ("v1", first.settings["places"], first.settings["seed"]))
+        self.assertEqual(self.make(desk.CARD, settings={"picture": again.id, "places": [HAND]}).source, again.id)
+
+    def test_a_picture_is_never_enlarged_twice(self):
+        large = self.finish(self.make(desk.ENLARGE), (2400, 1600))
+        self.assertEqual(self.make(desk.ENLARGE, settings={"picture": large.id, "scale": 2}).source, "v1")
+        self.assertEqual(self.sent("UnderlightToSize")["scale"], 2)
+
+    def test_a_picture_that_is_large_already_stays(self):
+        self.finish(sheets.add(self.page, self.sheet, card="", choice=""), (9000, 6000))
+        with self.assertRaises(Trouble) as raised:
+            self.make(desk.ENLARGE)
+        self.assertEqual(raised.exception.code, "large_enough")
+
+    def test_without_a_face_the_person_marks_the_place(self):
+        self.seen = [HAND]
+        with self.assertRaises(Trouble) as raised:
+            self.make(desk.CARD)
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].do), ("no_parts", "mark_place"))
+
+    def test_places_that_cannot_be_read_are_a_trouble_with_a_way_on(self):
+        with self.assertRaises(Trouble) as raised:
+            self.make(desk.CARD, settings={"places": [{"part": "nose", "box": [0, 0, 1, 1]}]})
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].do), ("wrong_places", "find_parts"))
+
+    def test_time_grows_with_the_places_and_with_the_size(self):
+        card = shelf.card(desk.CARD)
+        self.finish(self.make(desk.CARD), seconds=5)
+        self.assertEqual(timing.expected(self.page, card, card.choices[0], {"places": [FACE] * 3}), 15)
+        big = shelf.card(desk.ENLARGE)
+        self.finish(self.make(desk.ENLARGE, settings={"scale": 2}), (1200, 800), seconds=2)
+        self.assertAlmostEqual(timing.expected(self.page, big, big.choices[0], {"scale": 4}, size=(600, 400)), 8, delta=0.2)
+
+    def test_places_changed_in_the_editor_come_back(self):
+        self.finish(self.make(desk.CARD))
+        document = on_the_canvas.lay_sheet(self.page).result["document"]
+        graph, mark = json.loads(json.dumps(self.started.call_args.args[1])), document["extra"]["underlight"]
+        graph[next(id for id, name in mark["parts"].items() if name == "find")]["inputs"]["places"] = json.dumps([HAND])
+        kept, _ = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((kept.settings["places"], kept.source), ([HAND], "v1"))
+
+    def test_the_graphs_load_what_get_ready_downloads(self):
+        for card in (desk.CARD, desk.ENLARGE):
+            for choice in shelf.card(card).choices:
+                files = [catalogue()["files"][file] for file in catalogue()["bundles"][choice.model]["files"]]
+                loaded = {value for node in shelf.card(card).graph(choice, {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith((".safetensors", ".pth"))}
+                self.assertLessEqual(loaded, {file["name"] for file in files}, f"{card} {choice.id}")
+
+
+if __name__ == "__main__":
+    unittest.main()

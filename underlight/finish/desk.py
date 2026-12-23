@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+import hashlib
+import threading
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated, Any
+
+from ..cards import Taken, kind, loadable, not_here, on_top, shelf, timing
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ..hub.pictures import path_of
+from ..models import index, missing, suits, told_size
+
+if TYPE_CHECKING:
+    import numpy as np
+    from PIL import Image
+
+    from .places import Place
+
+CARD, ENLARGE = "face_and_hands", "enlarge"
+MOST_PIXELS = 70_000_000
+"""A picture of this size takes 2 GB of the computer's memory while it is worked on."""
+_FRAMES = {"face": (255, 216, 74), "hand": (90, 220, 255), "eye": (255, 140, 200)}
+_one_at_a_time = threading.Lock()
+
+
+@operation()
+def find_parts(
+    call: Call,
+    sheet: Annotated[str, "Empty: your last one."] = "",
+    version: Annotated[str, "Empty: the one on top."] = "",
+) -> Answer:
+    """Find the faces and hands of a picture, numbered from left to right, before they are drawn anew. Look at them, and leave out what is good already."""
+    paper = sheets.read(call, sheet)
+    found = paper.version(version) if version else on_top(paper)
+    picture = _opened(call, paper.id, found.id)
+    seen, manner = _seen(call, picture)
+    from . import places
+
+    chosen = [place for place in seen if place.part == "face"]
+    told = {
+        "sheet": paper.id, "version": found.id, "manner": manner,
+        "places": [{"number": number, **place.told(), "pixels": round((place.box[2] - place.box[0]) * picture.width)} for number, place in enumerate(seen, 1)],
+        "ways": _ways(call, CARD, manner, picture.size),
+    }
+    if call.door == "page":
+        return Answer(told)
+    told |= {"you_see": call.say("finish.you_see" if seen else "finish.none"), "pictures": [{"path": _shown(picture, seen)}]}
+    return Answer(told, Next("make", {"card": CARD, "sheet": paper.id, "settings": {"picture": found.id, "places": [place.told() for place in chosen or seen]}}, call.say("finish.next.make")) if seen else None)
+
+
+@operation(doors=("page",))
+def name_parts(call: Call, places: Annotated[list[dict[str, Any]], "The chosen places."]) -> Answer:
+    """The places in words, such as "2 faces, 1 hand"."""
+    return Answer({"words": _in_words(call, places)})
+
+
+def _in_words(call: Call, given: Any) -> str:
+    from . import places
+
+    chosen = [place.part for place in places.read(given)]
+    counts = [(part, chosen.count(part)) for part in ("face", "hand", "eye")]
+    return call.say("finish.and").join(call.say(f"finish.{part}{'' if count == 1 else 's'}", count=count) for part, count in counts if count)
+
+
+def _back(found: dict[str, Any]) -> list[dict[str, Any]] | None:
+    from . import places
+
+    try:
+        return [place.told() for place in places.read(found["places"])]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+@kind("places", in_picture=True, back=_back, words=_in_words)
+def _places(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """The places somebody chose, or every face there is."""
+    from . import places
+
+    manner = ""
+    if given:
+        try:
+            chosen = places.read(given)
+        except ValueError as wrong:
+            raise Trouble("wrong_places", Repair("find_parts", {"sheet": paper.id}), why=str(wrong)) from None
+    else:
+        seen, manner = _seen(call, _opened(call, paper.id, paper.now))
+        chosen = [place for place in seen if place.part == "face"]
+    if not chosen:
+        raise Trouble("no_parts", Repair("mark_place", {"sheet": paper.id}))
+    return Taken({name: [place.told() for place in chosen]}, {name: places.written(chosen)}, choice=manner or _manner(call, paper))
+
+
+@kind("larger")
+def _larger(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A picture to enlarge: the version on top, or the one that was enlarged when it lies there already."""
+    version = paper.version(str(given)) if given else on_top(paper)
+    while version.card == ENLARGE and version.source:
+        version = paper.version(version.source)
+    if version.width * version.height * 4 > MOST_PIXELS:
+        raise Trouble("large_enough", size=f"{version.width} x {version.height}")
+    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_manner(call, paper, version.id))
+
+
+def _manner(call: Call, paper: sheets.Sheet, version: str = "") -> str:
+    """Drawn or photographed, told by the picture itself. Nothing while the file that tells them apart is not here."""
+    from . import parts
+
+    lying = _networks(call)
+    if parts.MANNER not in lying:
+        return ""
+    with _one_at_a_time:
+        return parts.manner(_colours(_opened(call, paper.id, version or paper.now)), lying.__getitem__)
+
+
+def _seen(call: Call, picture: Image.Image) -> tuple[list[Place], str]:
+    from . import parts, places
+
+    lying = _networks(call)
+    if len(lying) < len(parts.NAMES):
+        card = shelf.card(CARD)
+        choice = suits(call, card.choices)
+        raise not_here(choice, missing(call, choice.model))
+    colours = _colours(picture)
+    with _one_at_a_time:
+        return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__)), parts.manner(colours, lying.__getitem__)
+
+
+def _networks(call: Call) -> dict[str, Path]:
+    from . import parts
+
+    known = index(call, ("detection",))["detection"]
+    return {name: known[name.lower()][0][0] for name in parts.NAMES if name.lower() in known}
+
+
+@operation(doors=("page",))
+def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
+    """The picture that would be enlarged, and the models that can, with the time each takes here or what it would still have to fetch."""
+    paper = sheets.read(call, sheet)
+    taken = _larger(call, paper, "picture", version)
+    return Answer({"version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "ways": _ways(call, ENLARGE, taken.choice, taken.size)})
+
+
+def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[dict[str, Any]]:
+    """`seconds` are those of one place, or of the picture as large as it gets when nobody says how large."""
+    card = shelf.card(card_id)
+    stands = next((choice for choice in card.choices if choice.id == manner), None) or suits(call, card.choices)
+    told = []
+    for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
+        absent = missing(call, choice.model)
+        told.append({
+            "id": choice.id, "name": known["name"], "fetch": told_size(sum(file["bytes"] for file in absent)) if absent else "", "stands": choice == stands,
+            "seconds": 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls()}, size=size), "dials": known.get("dials", []) if call.door == "page" else [],
+        })
+    return told
+
+
+def _opened(call: Call, sheet: str, version: str) -> Image.Image:
+    from PIL import Image, ImageOps
+
+    with Image.open(path_of(call, sheet, version)) as opened:
+        return ImageOps.exif_transpose(opened).convert("RGB")
+
+
+def _colours(picture: Image.Image) -> np.ndarray:
+    import numpy as np
+
+    return np.asarray(picture, np.float32) / 255
+
+
+def _shown(picture: Image.Image, seen: list[Place]) -> str:
+    """The picture with a frame and a number for every place, for an AI that has to choose."""
+    import folder_paths
+    from PIL import ImageDraw
+
+    small = picture.copy()
+    small.thumbnail((1280, 1280))
+    pen, letters = ImageDraw.Draw(small), max(small.size) // 36
+    for number, place in enumerate(seen, 1):
+        left, top, right, bottom = (side * whole for side, whole in zip(place.box, small.size * 2))
+        pen.rectangle((left, top, right, bottom), outline=_FRAMES[place.part], width=3)
+        pen.text((left, max(0, top - letters * 1.2)), f"{number} {place.part}", fill=(255, 255, 255), font_size=letters, stroke_width=3, stroke_fill=(20, 30, 34))
+    folder = Path(folder_paths.get_temp_directory())
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"underlight-parts-{hashlib.sha256(small.tobytes()).hexdigest()[:12]}.jpg"
+    small.save(folder / name, quality=88)
+    return f"/view?filename={name}&type=temp"

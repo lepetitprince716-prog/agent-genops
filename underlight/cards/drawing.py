@@ -56,8 +56,11 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if call.door != "page":
         given = _heeding(before, given)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
-    choice = _choice(call, chosen, given, before, chosen.like(paper.version(thing.source)) if paper and thing.kept else None)
+    choice = _choice(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id
+    if not choice.writing and not given["idea"] and thing.kept:  # nobody has to say in words what the card does anyway
+        said = before.version.idea if before else ""
+        given["idea"] = said if said and thing.kept.items() <= before.drew.items() else takes.in_words(call, chosen.takes, thing.kept) or said or call.say(f"card.{chosen.id}.name")
     given = _words(given, before if same else None) if "words" in chosen.takes.values() else given
     if thing.says and not given["written_by"] and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
@@ -85,7 +88,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         call, paper.id, card=chosen.id, choice=choice.id, idea=given["idea"], prompt=words, written_by=given["written_by"] if given["prompt"] else "", added=given["added"],
         settings={**thing.kept, **set_to}, touched=hold, source=thing.source, wrote=given.get("wrote", "") if given["prompt"] else "", begun_with=before.turned if before else None,
     )
-    seconds = timing.expected(call, chosen, choice, set_to)
+    seconds = timing.expected(call, chosen, choice, {**thing.kept, **set_to}, size=thing.size)
     jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version))
     told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
@@ -106,6 +109,11 @@ def _heeding(before: holding.Before | None, given: dict[str, Any]) -> dict[str, 
         again = {name: value for name, value in given.items() if value} | {"idea": before.idea, "prompt": "...", "asked_for": [*asked, "prompt"]}
         raise Trouble("person_wrote", Repair("make", again), words=news.get("prompt") or news["idea"])
     return {**given, "asked_for": asked}
+
+
+def _meant(card: shelf.Card, paper: sheets.Sheet, thing: takes.Taken) -> shelf.Choice | None:
+    """The model that what is given speaks for, or the one that drew the picture it comes from."""
+    return next((choice for choice in card.choices if choice.id == thing.choice), None) or card.like(paper.version(thing.source))
 
 
 def _choice(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, changed: shelf.Choice | None) -> shelf.Choice:

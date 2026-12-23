@@ -1,0 +1,178 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "scale": [
+    "size.scale"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "lines_model",
+     "lines",
+     "size",
+     "model",
+     "developer",
+     "sharpen"
+    ],
+    "title": "name",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     420,
+     220
+    ],
+    "names": {
+     "IMAGE": "result",
+     "picture": "picture",
+     "image": "picture",
+     "original": "picture",
+     "lines.IMAGE": "larger",
+     "size.result": "larger"
+    },
+    "show": [
+     {
+      "control": "scale",
+      "label": "scale"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     930,
+     0
+    ],
+    "names": {
+     "picture": "result",
+     "original": "picture"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "lines_model": "part.lines_model",
+   "lines": "part.lines",
+   "size": "part.size",
+   "model": "part.model",
+   "developer": "part.developer",
+   "sharpen": "part.sharpen",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "lines_model": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "4xNomos2_realplksr_dysample.safetensors"
+  }
+ },
+ "lines": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "lines_model",
+    0
+   ],
+   "image": [
+    "picture",
+    0
+   ]
+  }
+ },
+ "size": {
+  "class_type": "UnderlightToSize",
+  "inputs": {
+   "picture": [
+    "lines",
+    0
+   ],
+   "original": [
+    "picture",
+    0
+   ],
+   "scale": 4.0
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_3b_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "sharpen": {
+  "class_type": "UnderlightDetail",
+  "inputs": {
+   "picture": [
+    "size",
+    0
+   ],
+   "model": [
+    "model",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "seed": 0,
+   "tile": 1536,
+   "prepass": 0.0
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepLarger",
+  "inputs": {
+   "picture": [
+    "sharpen",
+    0
+   ],
+   "original": [
+    "picture",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "enlarge",
+ "envelope": "use",
+ "place": 1,
+ "takes": {
+  "idea": "words",
+  "picture": "larger"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "scale",
+   "kind": "number",
+   "default": 4,
+   "low": 1.5,
+   "high": 4,
+   "step": 0.5
+  }
+ ],
+ "choices": [
+  {
+   "id": "drawing",
+   "graph": "drawing.json",
+   "model": "enlarge",
+   "writing": "",
+   "smallest_card": 8
+  },
+  {
+   "id": "photo",
+   "graph": "photo.json",
+   "model": "enlarge",
+   "writing": "",
+   "smallest_card": 8
+  },
+  {
+   "id": "quick",
+   "graph": "quick.json",
+   "model": "enlarge-quick",
+   "writing": "",
+   "smallest_card": 4
+  }
+ ]
+}

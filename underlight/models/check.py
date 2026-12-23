@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from .model_list import LIST, link
 
 FOLDERS = {
-    "background_removal", "checkpoints", "clip_vision", "diffusion_models", "geometry_estimation",
+    "background_removal", "checkpoints", "clip_vision", "detection", "diffusion_models", "geometry_estimation",
     "latent_upscale_models", "loras", "model_patches", "text_encoders", "upscale_models", "vae",
 }
 HOSTS = {"huggingface", "modelscope", "civitai", "github"}

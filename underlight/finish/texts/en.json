@@ -1,0 +1,19 @@
+{
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: age, beard, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
+ "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
+ "finish.next.make": "Draw the chosen places anew.",
+ "finish.and": ", ",
+ "finish.face": "{count} face",
+ "finish.faces": "{count} faces",
+ "finish.hand": "{count} hand",
+ "finish.hands": "{count} hands",
+ "finish.eye": "{count} eye",
+ "finish.eyes": "{count} eyes",
+ "trouble.no_parts": "No face was found in this picture. Mark the place yourself.",
+ "trouble.no_parts.mark_place": "Mark the place",
+ "trouble.wrong_places": "These places cannot be read: {why}.",
+ "trouble.wrong_places.find_parts": "Find them again",
+ "trouble.large_enough": "This picture is {size} pixels, large enough for any print. Enlarging it would take more memory than most computers have.",
+ "trouble.too_large": "Enlarged {scale} times, this picture would be {size} pixels, more than this can hold in memory.",
+ "trouble.too_large.make": "Enlarge it less"
+}

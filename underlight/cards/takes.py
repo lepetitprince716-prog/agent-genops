@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ..hub import Call, sheets
@@ -11,6 +11,7 @@ from ..hub.pictures import path_of
 @dataclass(frozen=True)
 class Taken:
     """What a card works on beside words. `kept` goes into the sheet, `values` into the graph by the names its recipe binds, `source` is the version it all came from, `size` the width and height of its picture.
+    `choice` is the model this picture speaks for, when nobody chose one: a drawing wants another than a photo.
     `says` is added to a bare idea that no AI turned into a prompt, where the words have to agree with what is given."""
 
     kept: dict[str, Any] = field(default_factory=dict)
@@ -18,6 +19,7 @@ class Taken:
     source: str = ""
     size: tuple[int, int] = (0, 0)
     says: str = ""
+    choice: str = ""
 
 
 Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
@@ -25,12 +27,14 @@ _kinds: dict[str, Kind] = {}
 _back: dict[str, Callable[[dict[str, Any]], Any]] = {}
 _words: dict[str, Callable[[Call, Any], str]] = {}
 _as_given: set[str] = set()
+_in_picture: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, in_picture: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
+    `in_picture`: it lies in the picture the card takes before it, so the sheet comes with that version on top.
     `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
     `words`: says that value in the person's language, for a version that comes from the editor of a card without a prompt.
     """
@@ -39,6 +43,8 @@ def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any
         _kinds[name] = function
         if as_given:
             _as_given.add(name)
+        if in_picture:
+            _in_picture.add(name)
         if back:
             _back[name] = back
         if words:
@@ -65,8 +71,8 @@ def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: d
     all_of_it = Taken(source=paper.now if paper else "")
     for name, what in takes.items():
         if paper and what in _kinds:
-            one = _kinds[what](call, paper, name, given.get(name))
-            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says)
+            one = _kinds[what](call, replace(paper, now=all_of_it.source) if what in _in_picture else paper, name, given.get(name))
+            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says, one.choice or all_of_it.choice)
     return all_of_it
 
 

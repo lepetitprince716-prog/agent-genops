@@ -415,6 +415,55 @@
    "family": "krea2"
   },
   {
+   "id": "fix-drawing",
+   "name": "Anima Inpainting",
+   "jobs": [
+    "fix"
+   ],
+   "offer": "yes",
+   "terms": "anima",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting",
+    "find-faces",
+    "find-hands",
+    "find-eyes",
+    "find-photo-faces",
+    "drawn-or-photo"
+   ],
+   "family": "anima"
+  },
+  {
+   "id": "fix-photo",
+   "name": "SeedVR2",
+   "jobs": [
+    "fix"
+   ],
+   "offer": "yes",
+   "terms": "apache-2.0",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "seedvr2-3b-int8",
+    "seedvr2-vae",
+    "find-faces",
+    "find-hands",
+    "find-eyes",
+    "find-photo-faces",
+    "drawn-or-photo"
+   ]
+  },
+  {
    "id": "enlarge",
    "name": "SeedVR2 + Nomos2",
    "jobs": [
@@ -430,12 +479,13 @@
    "files": [
     "seedvr2-3b-int8",
     "seedvr2-vae",
-    "nomos2-realplksr"
+    "nomos2-realplksr",
+    "drawn-or-photo"
    ]
   },
   {
    "id": "enlarge-quick",
-   "name": "HFA2k SPAN",
+   "name": "Nomos2",
    "jobs": [
     "enlarge"
    ],
@@ -447,7 +497,7 @@
     "easy_memory_gb": 8
    },
    "files": [
-    "hfa2k-span"
+    "nomos2-realplksr"
    ]
   },
   {
@@ -2275,21 +2325,6 @@
    ]
   },
   {
-   "id": "hfa2k-span",
-   "folder": "upscale_models",
-   "name": "2xHFA2k_LUDVAE_SPAN.safetensors",
-   "bytes": 4461056,
-   "sha256": "457bca87dd84de0726e8f7a2e04a976c73530c23be0f63ad859b4cff48e9c298",
-   "sources": [
-    {
-     "host": "huggingface",
-     "repo": "Phips/2xHFA2k_LUDVAE_SPAN",
-     "path": "2xHFA2k_LUDVAE_SPAN.safetensors",
-     "revision": "461170ed8910e7a133fdbce69465b38909b7b664"
-    }
-   ]
-  },
-  {
    "id": "h3-int8",
    "folder": "diffusion_models",
    "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
@@ -2471,6 +2506,81 @@
     {
      "host": "civitai",
      "version": 3232730
+    }
+   ]
+  },
+  {
+   "id": "find-faces",
+   "folder": "detection",
+   "name": "anime_face_detect_v1.4_s.onnx",
+   "bytes": 44583229,
+   "sha256": "403b5bc93b6ff789b7d183418df4a1364049bac00c24acd927604a7ff6891483",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "deepghs/anime_face_detection",
+     "path": "face_detect_v1.4_s/model.onnx",
+     "revision": "784dc4c0bb692351ddcdbe6131a050b17d3025d5"
+    }
+   ]
+  },
+  {
+   "id": "find-hands",
+   "folder": "detection",
+   "name": "anime_hand_detect_v1.0_s.onnx",
+   "bytes": 44583229,
+   "sha256": "408750ad39645fcdc0c5e774aa45a73941b2e785fc5611fb7d3d9790a41899c0",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "deepghs/anime_hand_detection",
+     "path": "hand_detect_v1.0_s/model.onnx",
+     "revision": "dba2c5bec15fcee9ac4909b244a84e8783cf46a2"
+    }
+   ]
+  },
+  {
+   "id": "find-eyes",
+   "folder": "detection",
+   "name": "anime_eye_detect_v1.0_n.onnx",
+   "bytes": 12102557,
+   "sha256": "a96515cdf4ca0a4caf56778d93ba7fc28b4582727ff32645844cd89d39cdee29",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "deepghs/anime_eye_detection",
+     "path": "eye_detect_v1.0_n/model.onnx",
+     "revision": "ba69e3ee3b0b23e7c948994e182f06cd46e534f1"
+    }
+   ]
+  },
+  {
+   "id": "find-photo-faces",
+   "folder": "detection",
+   "name": "face_detection_yunet_2023mar.onnx",
+   "bytes": 232589,
+   "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "opencv/face_detection_yunet",
+     "path": "face_detection_yunet_2023mar.onnx",
+     "revision": "3cc26e7f1014a5ee5d74a42acee58bafc9d0a310"
+    }
+   ]
+  },
+  {
+   "id": "drawn-or-photo",
+   "folder": "detection",
+   "name": "anime_real_cls_mobilenetv3_v1.4.onnx",
+   "bytes": 16821153,
+   "sha256": "c02d68cc7f56dbcbcd4f41a10df190385c1f963f22c4eefb8d162869800ed3b0",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "deepghs/anime_real_cls",
+     "path": "mobilenetv3_v1.4_dist/model.onnx",
+     "revision": "097a6c1e9e62866a435810c883a45a7cb2c7077d"
     }
    ]
   }

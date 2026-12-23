@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 _SEEN = 40
 _BESIDE = 0.12
 """The share of a picture's time that reads the words and turns the result into pixels, whatever the steps."""
+_LARGE = 12_000_000
 
 
 def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
@@ -24,6 +25,12 @@ def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
     tested = card.tested(choice)
     turned = [name for name in ("steps", "width", "height") if name in tested]
     return _BESIDE + (1 - _BESIDE) * sum(prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
+
+
+def more(settings: dict[str, Any], size: tuple[int, int]) -> float:
+    """Places are drawn one after the other, and enlarging takes as long as its result is large, beside 12 megapixels."""
+    places, grown = settings.get("places"), settings.get("scale")
+    return (len(places) if isinstance(places, list) and places else 1) * (grown**2 * prod(size) / _LARGE if isinstance(grown, (int, float)) and all(size) else 1)
 
 
 def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str, Any]]:
@@ -36,11 +43,17 @@ def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str,
 def own(call: Call, card: Card, choice: Choice) -> float:
     """Seconds this computer usually took for one picture with the tested values, or 0 when it has not drawn one yet."""
     took = [
-        version.seconds / work(card, choice, _each(card, choice, version))
+        version.seconds / work(card, choice, _each(card, choice, version)) / more(version.settings, _size(paper, version))
         for paper in sheets.recent(call, _SEEN) for version in reversed(paper.versions)
         if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id)
     ]
     return median(took[:5]) if took else 0
+
+
+def _size(paper: sheets.Sheet, version: sheets.Version) -> tuple[int, int]:
+    """Of the picture a version was made from."""
+    before = next((one for one in paper.versions if one.id == version.source), version)
+    return before.width, before.height
 
 
 def measured(call: Call, seconds: dict[str, float]) -> tuple[str, float]:
@@ -49,11 +62,12 @@ def measured(call: Call, seconds: dict[str, float]) -> tuple[str, float]:
     return next(((card, took) for card, took in seconds.items() if re.search(rf"\b{re.escape(card)}\b(?! *(ti|super|laptop|d\b))", name, re.I)), ("", 0))
 
 
-def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> float:
-    """Seconds for one picture with each of these settings, drawn as one job."""
+def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any], size: tuple[int, int] = (0, 0)) -> float:
+    """Seconds for one picture with each of these settings, drawn as one job. `size` is that of the picture it is made from."""
     if (all_steps := card.timed(call, *each)) is not None:
         return all_steps
-    return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, each), 1)
+    larger = more(each[0] if each else {}, size)
+    return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, each) * larger, 1)
 
 
 def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[str, Any]:

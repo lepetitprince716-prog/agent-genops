@@ -1,0 +1,83 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+from PIL import Image
+
+sys.argv = [sys.argv[0], "--cpu"]
+sys.path.insert(0, str(Path(sys.executable).resolve().parent.parent / "ComfyUI"))
+try:
+    import comfy.options
+
+    comfy.options.enable_args_parsing()
+    import folder_paths
+    import nodes as core
+    import torch
+
+    from underlight.circle import cutting, pixels
+    from underlight.finish.nodes import FindParts, KeepLarger, PutAllBack, ToSize
+except ImportError as error:
+    raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
+
+from underlight.circle.test_cutting import deep_png
+
+CHANCE = np.random.default_rng(3)
+PLACES = '[{"part": "face", "box": [0.1, 0.1, 0.35, 0.4]}, {"part": "hand", "box": [0.3, 0.3, 0.5, 0.5]}, {"part": "face", "box": [0.7, 0.5, 0.9, 0.9], "words": "smiling"}]'
+
+
+class Bench(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        folder_paths.set_output_directory(str(self.folder))
+
+    def with_file(self, kind, port, name):
+        prompt = {"load": {"class_type": "LoadImage", "inputs": {"image": f"{name} [output]"}}, "it": {"inputs": {port: ["load", 0]}}}
+        return type(kind.__name__, (kind,), {"hidden": SimpleNamespace(prompt=prompt, unique_id="it", extra_pnginfo=None)})
+
+    def test_three_places_change_and_nothing_else_does_by_a_single_byte(self):
+        values = CHANCE.integers(0, 65536, (300, 420, 4), np.uint16)
+        deep_png(self.folder / "in.png", values)
+        picture, _ = core.LoadImage().load_image("in.png [output]")
+        whole, each, words, boxes = FindParts.execute(picture, "faces", PLACES, "a face", "a hand").args
+        self.assertEqual((len(each), words, len(boxes[0])), (3, ["a face", "a hand", "a face, smiling"], 3))
+        cut_out = self.with_file(cutting.CutOutPlace, "picture", "in.png")
+        pieces, cuts = [], []
+        for place in each:
+            piece, _, cut = cut_out.execute(picture, place, 2.0, 0.3).args
+            pieces.append(1 - piece)
+            cuts.append(cut)
+        result, cut = PutAllBack.execute(pieces, cuts, [12]).args
+        saved = self.with_file(cutting.KeepTheRest, "picture", "in.png").execute(result, cut, "after").ui.results[0]
+        after = pixels.read(self.folder / saved["filename"]).values
+        self.assertEqual(after.dtype, np.uint16)
+        differs, meant = (after != values).any(-1), whole[0].numpy() > 0.5
+        self.assertFalse((differs & ~meant).any())
+        for place in each:
+            self.assertGreater((differs & (place[0].numpy() > 0.5)).sum(), 0.5 * (place > 0.5).sum())
+
+    def test_an_enlarged_picture_keeps_its_transparency_and_its_sixteen_bits(self):
+        values = np.zeros((40, 60, 4), np.uint16)
+        values[..., :3], values[:, 30:, 3] = 21845, 65535
+        deep_png(self.folder / "in.png", values, b"a profile")
+        picture, _ = core.LoadImage().load_image("in.png [output]")
+        large = ToSize.execute(picture, picture, 2.5).args[0]
+        saved = self.with_file(KeepLarger, "original", "in.png").execute(large, picture, "large").ui.results[0]
+        after = pixels.read(self.folder / saved["filename"])
+        self.assertEqual((after.values.shape, after.values.dtype, after.profile), ((100, 150, 4), np.uint16, b"a profile"))
+        self.assertTrue((abs(after.values[..., :3].astype(int) - 21845) < 3).all())
+        self.assertEqual((after.values[:, :60, 3].max(), after.values[:, 90:, 3].min()), (0, 65535))
+
+    def test_a_picture_without_a_file_is_saved_all_the_same(self):
+        Image.new("RGB", (30, 20), (200, 100, 50)).save(self.folder / "in.png")
+        keep = type("KeepLarger", (KeepLarger,), {"hidden": SimpleNamespace(prompt=None, unique_id="it", extra_pnginfo=None)})
+        saved = keep.execute(torch.full((1, 40, 60, 3), 0.5), torch.zeros(1, 20, 30, 3), "large").ui.results[0]
+        self.assertEqual(pixels.read(self.folder / saved["filename"]).values.shape, (40, 60, 3))
+
+
+if __name__ == "__main__":
+    unittest.main()
