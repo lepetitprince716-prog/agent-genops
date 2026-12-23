@@ -142,7 +142,10 @@ def _changed(before: sheets.Version, now: sheets.Version) -> str:
     """What was done differently since the version this one came from."""
     said = [name for name, one, other in (("idea", before.idea, now.idea), ("prompt", before.prompt, now.prompt)) if one != other]
     said += [f"{name} {getattr(before, name)} -> {getattr(now, name)}" for name in ("card", "choice") if getattr(before, name) != getattr(now, name)]
-    said += [f"{name} {before.settings.get(name)} -> {now.settings.get(name)}" for name in {**before.settings, **now.settings} if before.settings.get(name) != now.settings.get(name)]
+    for name in {**before.settings, **now.settings}:
+        one, other = before.settings.get(name), now.settings.get(name)
+        if one != other:
+            said.append(name if len(f"{one}{other}") > 120 else f"{name} {one} -> {other}")
     return f"since {before.id}: {', '.join(said) or 'nothing'}"
 
 

@@ -4,7 +4,7 @@ import { Ground } from './ground.js'
 
 /**
  * A composition is plain data, in thousandths of the picture's width:
- * `{ look, voice, canvas: [w, h], at: [x, y], tall, paper, blocks: [{ role, words, voice, way, align, loud, ink, rows: [{ text, size, x, y }] }] }`.
+ * `{ look, voice, script, canvas: [w, h], at: [x, y], tall, paper, blocks: [{ role, words, voice, way, align, loud, ink, rows: [{ text, size, x, y }] }] }`.
  * `x`, `y` are where the pen starts on the baseline, or the middle and the top of a column.
  */
 const W = 1000
@@ -57,7 +57,7 @@ function made(look, page) {
 function finished(look, page, { ground, blocks, cost }) {
   ground.ink(blocks)
   return {
-    cost: cost + ground.pale(blocks), look, voice: page.voice, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
+    cost: cost + ground.pale(blocks), look, voice: page.voice, script: page.script, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
     blocks: blocks.map(({ boxes, ...block }) => block)
   }
 }
@@ -117,7 +117,7 @@ function small(page, role, size, wide, align, strong) {
     const parts = pieces(line, page.script)
     let count = 1
     while (count < parts.length && Math.max(...broken(parts, count, width).map(width)) > wide) count++
-    return broken(parts, count, width)
+    return broken(parts, count, width).map((part, n, all) => n < all.length - 1 ? part.replace(/[,，、]$/, '') : part)
   })
   const set = { stack, loud: false, words: page.words[role], lines: lines.map(text => ({ text, ...measure(text, stack), before: 0 })) }
   const leading = page.script === 'latin' ? strong ? 1.02 : 1.24 : strong ? 1.12 : 1.45
@@ -362,8 +362,8 @@ function hanging(page, set, size, side, end, area) {
 }
 
 /** New words in the same place: as large as before where they fit, broken anew, held at the edge they were aligned to. */
-export function retold(composition, block, words, script) {
-  const stack = stackOf(block.voice, script), way = block.way === 'down' ? 'down' : 'across'
+export function retold(composition, block, words) {
+  const { script } = composition, stack = stackOf(block.voice, script), way = block.way === 'down' ? 'down' : 'across'
   const size = Math.max(...block.rows.map(row => row.size)), [canvasWide, canvasHigh] = composition.canvas
   const lengths = block.rows.map(row => measure(row.text, stack, way, block.loud).long * row.size)
   const width = text => measure(text, stack, way, block.loud).long

@@ -14,7 +14,7 @@ from PIL import Image
 
 from .browser import Asset, Page, RenderError, open_page
 from .faces import Face, faces, voices
-from .render import READY, check_viewport
+from .pages import READY, check_viewport
 from .scene import Box, flat_figure, read_scene
 
 ENGINE = Path(__file__).resolve().parents[1] / "desk" / "page" / "lettering"
@@ -51,7 +51,7 @@ def propose(
 
 
 def letters(
-    composition: Composition, fonts: Path, scale: float, *, figure: np.ndarray | None = None, language: str = "", timeout: float = 90, work_dir: Path | None = None,
+    composition: Composition, fonts: Path, scale: float, *, figure: np.ndarray | None = None, timeout: float = 90, work_dir: Path | None = None,
 ) -> list[Letters]:
     """The letters of a composition at `scale` pixels for each of its units, drawn anew from the outlines at any size."""
     size = tuple(math.ceil(side) for side in composition["canvas"])
@@ -60,7 +60,7 @@ def letters(
         mask = np.zeros((*figure.shape, 4), np.uint8)
         mask[..., 3] = np.rint((1 - figure) * 255)
         assets["mask.png"] = _png(mask)
-    with _asked({"composition": composition, "language": language, "mask": bool(assets)}, size, fonts, assets, timeout, work_dir) as page:
+    with _asked({"composition": composition, "mask": bool(assets)}, size, fonts, assets, timeout, work_dir) as page:
         page.evaluate(READY)
         page.call("Emulation.setDefaultBackgroundColorOverride", color={"r": 0, "g": 0, "b": 0, "a": 0})
         return [found for number, block in enumerate(composition["blocks"]) if block["rows"] and (found := _cut(page, number, block, size, scale))]

@@ -1,15 +1,39 @@
-import sys
+from __future__ import annotations
 
+import sys
+from importlib import import_module
+from typing import Any
+
+from . import desk, getting
 from .browser import BrowserNotFound, RenderError, RenderTimeout, find_browser
-from .faces import Face, faces, missing_letters, speaking, voices
-from .render import render, render_pdf
-from .scene import flat_figure, read_scene
-from .setting import Letters, canvas_of, laid, lay_over, letters, propose
+from .faces import Face, faces, missing_letters, script_of, speaking, voices
 
 if sys.platform == "win32":
     from .windows_job import Job
 
+# These bring numpy and Pillow, which the start of a chat does without.
+_LATER = {
+    "render": "pages", "render_pdf": "pages", "flat_figure": "scene", "read_scene": "scene", "Letters": "setting", "canvas_of": "setting", "laid": "setting",
+    "lay_over": "setting", "letters": "setting", "propose": "setting",
+}
 __all__ = [
-    "BrowserNotFound", "Face", "Letters", "RenderError", "RenderTimeout", "canvas_of", "faces", "find_browser", "flat_figure", "laid", "lay_over", "letters",
-    "missing_letters", "propose", "read_scene", "render", "render_pdf", "speaking", "voices",
+    "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name not in _LATER:
+        raise AttributeError(name)
+    return getattr(import_module(f".{_LATER[name]}", __name__), name)
+
+
+def nodes() -> list:
+    from .nodes import KeepLetters, SetLetters
+
+    return [SetLetters, KeepLetters]
+
+
+def open_door(server: Any) -> None:
+    from .door import open_door
+
+    open_door(server)

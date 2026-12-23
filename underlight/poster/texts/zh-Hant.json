@@ -1,0 +1,13 @@
+{
+ "poster.fetching": "字型",
+ "trouble.browser_missing": "文字要由 Microsoft Edge 或 Google Chrome 來畫，這台電腦兩個都沒有。裝好其中一個就能用。",
+ "trouble.fonts_on_the_way": "這些字要用的字型還在下載：{total} 中已到 {done}。",
+ "trouble.fonts_on_the_way.wait": "等字型到齊",
+ "trouble.fonts_unreachable": "沒辦法從 {host} 拿到「{name}」。已經下載的都還在。",
+ "trouble.fonts_unreachable.get_fonts": "再試一次",
+ "trouble.poster_unclear": "看不懂這張海報的內容：{detail}。",
+ "trouble.unknown_poster": "這裡沒有第 {given} 張。{version} 裡有 {count} 張海報。",
+ "trouble.words_missing": "還沒有要放的文字。",
+ "trouble.words_missing.list_cards": "看看文字怎麼寫",
+ "trouble.words_too_long": "「{longest}」太長，在這張圖上放不大。標題短一點就可以。"
+}

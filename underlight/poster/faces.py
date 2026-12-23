@@ -54,6 +54,30 @@ def speaking(script: str, wanted: Iterable[str] = ()) -> list[Face]:
     return [face for face in faces() if face.voice in names and {script, "latin"} & {*face.scripts}]
 
 
+def script_of(text: str, language: str = "") -> str:
+    """The script of these words, as `words.js` tells it."""
+    if any("\uac00" <= letter <= "\ud7af" or "\u3130" <= letter <= "\u318f" for letter in text):
+        return "ko"
+    if any("\u3041" <= letter <= "\u30ff" for letter in text):
+        return "ja"
+    known = {"ja": "ja", "zh-Hant": "hant"}.get(language, "hans")
+    han = [letter for letter in text if "\u3400" <= letter <= "\u9fff"]
+    if not han:
+        return known if any("\u3000" <= letter <= "\u3040" or "\uff00" <= letter <= "\uffef" for letter in text) else "latin"
+    lean = sum(_in(letter, "gb2312") - _in(letter, "big5") for letter in han)
+    if not lean:
+        return known
+    return "ja" if language == "ja" else "hans" if lean > 0 else "hant"
+
+
+def _in(letter: str, standard: str) -> bool:
+    try:
+        letter.encode(standard)
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
 def missing_letters(path: Path, text: str) -> str:
     """The characters the font at `path` cannot draw, each once."""
     spans = _coverage(path, path.stat().st_mtime_ns)

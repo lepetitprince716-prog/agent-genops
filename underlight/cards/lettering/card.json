@@ -1,0 +1,20 @@
+{
+ "id": "lettering",
+ "envelope": "edit",
+ "takes": {
+  "idea": "words",
+  "picture": "unlettered",
+  "poster": "poster"
+ },
+ "gives": "picture",
+ "controls": [],
+ "choices": [
+  {
+   "id": "type",
+   "graph": "lettering.json",
+   "model": "",
+   "writing": "",
+   "smallest_card": 0
+  }
+ ]
+}

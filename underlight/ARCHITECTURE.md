@@ -30,7 +30,8 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `setup`, `connect` | installing, starting, and telling the person's AI about the desk |
 | `training` | making a style of one's own |
 | `moss` | the fast MOSS-Image nodes |
-| `trace`, `flats`, `keep`, `layers`, `export`, `poster` | picture work without a model |
+| `poster` | words set on a picture with real type, and the browser that draws them |
+| `trace`, `flats`, `keep`, `layers`, `export` | picture work without a model |
 | `dev` | a card that needs no model, offered when `UNDERLIGHT_DEV` is set |
 
 A part imports another only through that part's `__init__.py`. Imports are relative. Nothing beyond ComfyUI's own Python packages is needed.

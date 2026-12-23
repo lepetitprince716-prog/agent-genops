@@ -1,0 +1,13 @@
+{
+ "poster.fetching": "字体",
+ "trouble.browser_missing": "字要靠 Microsoft Edge 或 Google Chrome 来画，这台电脑上两个都没有。装上一个就能用。",
+ "trouble.fonts_on_the_way": "这些字要用的字体还在下载：{total} 里到了 {done}。",
+ "trouble.fonts_on_the_way.wait": "等它们到齐",
+ "trouble.fonts_unreachable": "没能从 {host} 取到“{name}”。已经下好的都留着。",
+ "trouble.fonts_unreachable.get_fonts": "再试一次",
+ "trouble.poster_unclear": "这张海报的内容读不懂：{detail}。",
+ "trouble.unknown_poster": "这里没有第 {given} 张。{version} 里有 {count} 张海报。",
+ "trouble.words_missing": "还没有要写的字。",
+ "trouble.words_missing.list_cards": "看看字怎么写",
+ "trouble.words_too_long": "“{longest}”太长，在这张图上放不大。标题短一点就行。"
+}

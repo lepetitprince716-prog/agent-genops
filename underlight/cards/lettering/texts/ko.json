@@ -1,0 +1,19 @@
+{
+ "card.lettering.name": "글자 넣기",
+ "card.lettering.promise": "그림에 제목과 날짜, 장소를 넣어 포스터로 만듭니다. 글꼴은 그림에 맞춰 고르고, 주인공은 가리지 않습니다.",
+ "card.lettering.model.type": "진짜 글꼴",
+ "card.lettering.how": "settings.poster is one of three things. (1) {{\"words\": \"title: ...\\nline: ...\\nwhen: ...\\nwhere: ...\", \"keep_clear\": [[left, top, right, bottom]]}} sets the words in three ways, as three pictures of one version. Write the words yourself, in the language of the people who will read them: a title of one to four words that says what is special, not what kind of event it is; then only what one needs to come. No slogans, no invented facts: ask for a date or a place you were not told. A line break inside the title is kept. Look at the picture first and give the boxes of faces, hands and the main figure in keep_clear, from 0 to 1, up to six. \"voice\" fixes the typeface: loud (heavy, for noisy pictures), tin (narrow, technical), round (fat and friendly), book (old printing), cut (cut by hand), tale (black letter), quiet (thin). \"look\" fixes the place: open (in the empty part), wall (as wide as the picture), tower (a column at the side), apart (words far from each other), sheet (on coloured paper below the picture), behind (behind the figure). Leave both out at first. (2) {{\"pick\": 2}} keeps the second of the three. (3) New words with the look and voice of the one they liked. After wait, look at all three at full size before you recommend one.",
+ "card.lettering.words": "글자",
+ "card.lettering.look": "놓을 곳",
+ "card.lettering.voice": "글꼴",
+ "card.lettering.picture": "그림",
+ "card.lettering.unused": "쓰지 않음",
+ "card.lettering.result": "글자를 넣은 그림",
+ "card.lettering.letters": "글자",
+ "card.lettering.card.picture": "원래 그림",
+ "card.lettering.card.letters": "글자",
+ "card.lettering.card.result": "포스터",
+ "card.lettering.part.picture": "원래 그림",
+ "card.lettering.part.letters": "글자 짜기",
+ "card.lettering.part.save": "저장, 나머지는 그대로"
+}
