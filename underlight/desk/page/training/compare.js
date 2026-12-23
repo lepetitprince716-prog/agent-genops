@@ -22,7 +22,7 @@ export function comparison(place, data, which) {
   const judged = sheet_?.verdict && !school.lookingAgain
   if (school.answerFor !== `${data.id} ${which} ${row?.id}`) { school.answerFor = `${data.id} ${which} ${row?.id}`; school.answer = [...row?.answer ?? []] }
   const finished = Boolean(sheet_) && sheet_.drawn === sheet_.whole
-  fill(place, [spoken(), data.id, which, row?.cells, sheet_?.rows.map(other => Boolean(other.answer)), judged && [sheet_.verdict, sheet_.notes], finished, school.row, school.answer, drawing, school.busy, school.lookingAgain], () => judged && which === 'comparison' ? verdict(data, sheet_) : question(data, sheet_, row, which, drawing))
+  fill(place, [spoken(), data.id, which, row?.cells, sheet_?.rows.map(other => Boolean(other.answer)), judged && [sheet_.verdict, sheet_.notes], finished, school.row, school.answer, drawing, sheet_?.rows.every(other => other.answer) && school.busy, school.lookingAgain], () => judged && which === 'comparison' ? verdict(data, sheet_) : question(data, sheet_, row, which, drawing))
   if (!sheet_ || finished) return
   grow(place, sheet_.drawn / sheet_.whole)
   const left = place.querySelector('.left')
@@ -40,27 +40,29 @@ function question(data, all, row, which, drawing) {
     foot: [
       h('p', { class: 'left' }, all.drawn < all.whole && !drawing ? say('training.page.compare.stopped') : ''),
       !ready && !drawing ? main(say('training.page.compare.go_on'), () => act('train_compare', { training: data.id, ...which === 'strengths' && { strength_of: all.columns[0].version } }))
-        : main(say(school.answer.length ? 'training.page.compare.these' : 'training.page.compare.none', { count: school.answer.length }), () => answer(data, all, row, which, open), !ready)
+        : main(say(`training.page.compare.${['none', 'one'][school.answer.length] ?? 'these'}`, { count: school.answer.length }), () => answer(data, all, row, which, open), !ready || open < 0 && Boolean(school.busy))
     ]
   },
   h('p', { class: 'large question' }, say(`training.page.compare.question.${data.aim}`)),
   h('div', { class: `six ${which}` }, own(data), ...all.columns.map(column => cell(data, row, column))))
 }
 
+/** The next row comes at once, so that nobody presses twice on a slow computer. */
 async function answer(data, all, row, which, open) {
-  const told = await act('train_compare', { training: data.id, looks_like: { [row.id]: school.answer }, ...which === 'strengths' && { strength_of: all.columns[0].version } })
-  if (!told) return
-  school.lookingAgain = false
-  school.row = open < 0 ? school.row : open
-  upwards()
+  const picked = school.answer, here = school.row
+  row.answer = picked
+  if (open >= 0) { school.row = open; upwards() }
+  const told = await act('train_compare', { training: data.id, looks_like: { [row.id]: picked }, ...which === 'strengths' && { strength_of: all.columns[0].version } })
+  if (told) school.lookingAgain = false
+  else { row.answer = null; school.row = here }
   show()
 }
 
-const own = data => h('figure', { class: 'cell own' }, h('div', { class: 'four' }, ...kept(data).slice(0, 4).map(picture => h('img', { src: pictureAt(data, picture, 512), alt: '' }))), h('figcaption', {}, say('training.page.yours_beside')))
+const own = data => h('figure', { class: 'cell own' }, h('div', { class: 'four' }, ...kept(data).slice(0, 4).map(picture => h('img', { src: pictureAt(data, picture, 512), alt: '', decoding: 'sync' }))), h('figcaption', {}, say('training.page.yours_beside')))
 
 function cell(data, row, column) {
   const file = row.cells[column.id], picked = school.answer.includes(column.id)
-  const picture = file ? h('img', { src: drawnAt(data, file, 768), alt: '' }) : h('span', { class: 'blank' })
+  const picture = file ? h('img', { src: drawnAt(data, file, 768), alt: '', decoding: 'sync' }) : h('span', { class: 'blank' })
   const label = h('span', { class: 'word' }, column.is, picked && ring())
   const larger = file && h('button', { type: 'button', class: 'larger', 'aria-label': say('training.page.larger'), onclick: () => enlarge(data, row, column) })
   if (!column.version) return h('figure', { class: 'cell without' }, h('div', { class: 'view' }, picture), larger, h('figcaption', {}, say('training.sheet.without')))

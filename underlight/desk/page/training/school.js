@@ -1,6 +1,6 @@
 import { $, fill, h } from '../dom.js'
 import { ask, hear, listen, say, speak, spoken, told } from '../server.js'
-import { STEPS, again, refresh, reload, school, act, show, start, stepOf, upwards, view } from './state.js'
+import { STEPS, again, hearQuestions, refresh, reload, reply, school, act, show, start, stepOf, upwards, view } from './state.js'
 import * as choose from './choose.js'
 import * as look from './look.js'
 import * as words from './words.js'
@@ -31,10 +31,12 @@ view(() => {
     h('h1', { class: data.name && 'named' }, data.name ?? say('training.title.page')),
     h('div', { class: 'others' },
       others.length > 0 && h('select', { 'aria-label': say('training.page.others'), onchange: event => start(event.target.value) },
-        h('option', { value: '', disabled: true, selected: true }, say('training.page.others')), ...others.map(other => h('option', { value: other.id }, `${other.name} · ${say(`training.title.${stepOf(other.stage)}`)}`))),
+        h('option', { value: '', disabled: true, selected: true }, say('training.page.others')), ...others.map(other => h('option', { value: other.id }, `${other.name} · ${say(`training.title.${stepOf(other.stage)}`)} · ${moment(other.at)}`))),
       data.id && h('button', { type: 'button', class: 'quiet', onclick: () => start('', true) }, say('training.page.new')))
   ])
 })
+
+const moment = at => new Intl.DateTimeFormat(spoken(), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
 
 let lastLit = school.here
 
@@ -61,13 +63,16 @@ view(() => {
 
 view(() => {
   const trouble = school.trouble ?? school.data.trouble
-  fill($('notes'), [spoken(), school.closed, trouble, school.away], () => {
+  fill($('notes'), [spoken(), school.closed, trouble, school.away, school.questions.map(question => question.id)], () => {
     if (school.closed) return h('div', { class: 'note' }, h('p', {}, say('training.page.closed')))
-    if (!trouble || school.away === JSON.stringify(trouble)) return []
+    const questions = school.questions.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.question), h('div', { class: 'choices' },
+      h('button', { type: 'button', class: 'main', onclick: () => reply(question, true) }, say('desk.yes')),
+      h('button', { type: 'button', onclick: () => reply(question, false) }, say('desk.no')))))
+    if (!trouble || school.away === JSON.stringify(trouble)) return questions
     const { say: said, repairs } = told(trouble)
-    return h('div', { class: 'note', role: 'alert' }, h('p', {}, said), h('div', { class: 'choices' },
+    return [...questions, h('div', { class: 'note', role: 'alert' }, h('p', {}, said), h('div', { class: 'choices' },
       ...repairs.map((repair, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => mend(repair) }, repair.say)),
-      h('button', { type: 'button', onclick: () => { school.away = JSON.stringify(trouble); school.trouble = null; show() } }, say('desk.close'))))
+      h('button', { type: 'button', onclick: () => { school.away = JSON.stringify(trouble); school.trouble = null; show() } }, say('desk.close'))))]
   })
 })
 
@@ -83,11 +88,13 @@ async function mend(repair) {
   await act(repair.do, repair.with)
 }
 
-hear('open', () => { if (school.closed) reload() })
+hear('open', () => { if (school.closed) reload(); hearQuestions() })
 hear('close', () => { school.closed = true; show() })
 hear('task', refresh)
+hear('request', hearQuestions)
 setInterval(() => { if (!document.hidden && !school.closed) refresh() }, 1500)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
+addEventListener('resize', show)
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== (school.data.id ?? '')) start(id, !id) })
 
 async function open() {

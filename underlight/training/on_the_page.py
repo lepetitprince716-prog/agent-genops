@@ -29,7 +29,7 @@ def open_training(
     mark = f"{job.changed_at} {(state.folder(call, job.id) / 'job.json').stat().st_mtime_ns} {job.run and job.run.state} {busy}" if job else "blank"
     if known and known == mark:
         return Answer({"same": True})
-    told: dict[str, Any] = {"mark": mark, "language": settings.language(call), **running.rehearsed(call, job), "others": [{"id": other.id, "name": other.name, "stage": other.stage} for other in jobs]}
+    told: dict[str, Any] = {"mark": mark, "language": settings.language(call), **running.rehearsed(call, job), "others": [{"id": other.id, "name": other.name, "stage": other.stage, "at": other.changed_at} for other in jobs]}
     if job is None:
         return Answer({**told, "cannot": _cannot(call), "wanted": {aim: next(recipe.pictures for recipe in recipes().values() if recipe.aim == aim) for aim in ("style", "character")}})
     place = state.folder(call, job.id)
@@ -62,6 +62,7 @@ def train_dropped(
         raise Trouble("training_no_folder", given=batch)
     folder = state.home(call) / choosing.INCOMING / batch
     job = state.read(call, training) if training else None
+    choosing.clear_away(folder.parent)
     return choosing.train_pictures(call, str(folder), job.name if job else name.strip() or call.say("training.page.unnamed"), job.aim if job else aim, training=training)
 
 
@@ -71,6 +72,15 @@ def train_let_see(call: Call, training: Annotated[str, "Which training."], yes: 
     job = state.read(call, training)
     state.change(state.folder(call, job.id), lambda now: replace(now, may_be_seen=yes))
     return Answer({"may_be_seen": yes})
+
+
+@operation(doors=("page",), writes=True, offline=True)
+def train_call(call: Call, training: Annotated[str, "Which training."], name: Annotated[str, "What the person calls it now."]) -> Answer:
+    """Give a training another name. A style that lies in the drawer keeps its own until it is put there again."""
+    job = state.read(call, training)
+    name = " ".join(name.split())[:60] or job.name
+    state.change(state.folder(call, job.id), lambda now: replace(now, name=name))
+    return Answer({"name": name})
 
 
 @operation(doors=("page",), writes=True)

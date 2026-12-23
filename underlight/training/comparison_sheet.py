@@ -11,7 +11,7 @@ from . import contact, imaging, looking_over, state
 from .comparing import verdict, version_name
 from .files import read_json
 
-_THE_SAME, _FROM_THE_SET = 0.02, 0.97
+_SEEN, _THE_SAME, _FROM_THE_SET = 0.12, 0.01, 0.97
 
 
 def label(call: Call, row: dict[str, Any]) -> str:
@@ -62,6 +62,7 @@ def notes(call: Call, place: Path, sheet: state.Comparison) -> list[str]:
 
 
 def _difference(one: Path, other: Path) -> float:
+    """The share of the picture where an eye sees a difference. An average would lose a style that lives in its lines."""
     with Image.open(one) as a, Image.open(other) as b:
-        pair = [np.asarray(image.convert("RGB").resize((128, 128), Image.Resampling.BOX), dtype=np.float32) for image in (a, b)]
-    return float(np.abs(pair[0] - pair[1]).mean()) / 255
+        pair = [np.asarray(image.convert("RGB").resize((256, 256), Image.Resampling.BOX), dtype=np.float32) / 255 for image in (a, b)]
+    return float((np.abs(pair[0] - pair[1]).max(2) > _SEEN).mean())

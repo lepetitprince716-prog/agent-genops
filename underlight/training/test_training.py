@@ -85,7 +85,7 @@ class Home(unittest.TestCase):
 
 class Descriptions(unittest.TestCase):
     def test_what_teaches_nothing_or_names_the_style_is_sent_back(self):
-        for text, code in (("beautiful, cat, sitting, sofa", "quality"), ("cat, flat color, sitting, sofa", "manner"), ("cat, sofa", "short"), ("猫, 沙发, 坐, 白天", "language"), ("dots7, cat, sofa, day", "trigger")):
+        for text, code in (("beautiful, cat, sitting, sofa", "quality"), ("cat, flat color, sitting, sofa", "manner"), ("cat, sofa", "few"), ("猫, 沙发, 坐, 白天", "language"), ("dots7, cat, sofa, day", "trigger")):
             self.assertIn(code, [found for found, _ in words.faults(text, "tags", trigger="@dots7")], text)
 
     def test_plain_descriptions_pass(self):

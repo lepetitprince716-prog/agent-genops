@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import state, trainers, words
+from . import card, state, trainers, words
 from .checking import copying, may_show, shown
 from .files import write_json
 
@@ -69,6 +71,8 @@ def train_words(
         result["pictures"] = [_one(job.id, place, picture) for picture in chosen]
     if show:
         result["descriptions"] = [{"number": p.number, "words": p.words, "written_by": p.written_by} for p in chosen]
+    if wishes and not may_show(call, job):
+        return Answer(result, Next("train_words", {"training": job.id, "write": {str(wish["number"]): "..." for wish in wishes}}, call.say("training.next.correct")))
     if blank and not may_show(call, job):
         return Answer(result, Next("train_words", {"training": job.id, "describer": True}, call.say("training.next.describer")))
     if blank:
@@ -101,7 +105,7 @@ def _sorted_out(call: Call, job: state.Training, write: dict[str, Any]) -> tuple
         if text and not wrong:
             good[number] = text
         else:
-            why = [call.say(f"training.words.{code}", words=meant) for code, meant in wrong or [("short", "0")]]
+            why = [call.say(f"training.words.{code}", words=meant) for code, meant in wrong or [("few" if form == "tags" else "short", "0")]]
             refused.append({"number": number, "why": " ".join(why)})
     return good, refused
 
@@ -119,9 +123,9 @@ def _by_itself(call: Call, job: state.Training, place: Path) -> Answer:
     if job.recipe["words"]["form"] != "tags":
         raise Trouble("training_no_describer", Repair("train_words", {"training": job.id}), name=job.name)
     if (running := describing(job.id)) is None:
-        python, model = trainers.describer(call)
         blank = [p for p in job.kept_pictures if not p.words]
-        running = tasks.start(call, "training_words", lambda progress: _describe(place, blank, python, model, progress), total=len(blank), unit="steps", training=job.id, name=job.name)
+        describe = _pretend if card.practising() else partial(_describe, *trainers.describer(call))
+        running = tasks.start(call, "training_words", lambda progress: describe(place, blank, progress), total=len(blank), unit="steps", training=job.id, name=job.name)
     ended = tasks.wait(running.id, 0 if call.door == "page" else 35)
     if ended.trouble:
         raise Trouble.again(ended.trouble)
@@ -134,7 +138,7 @@ def describing(training: str) -> tasks.Task | None:
     return next((task for task in tasks.recent("training_words") if task.state == "running" and task.facts["training"] == training), None)
 
 
-def _describe(place: Path, pictures: list[state.Picture], python: Path, model: Path, progress: tasks.Progress) -> dict[str, Any]:
+def _describe(python: Path, model: Path, place: Path, pictures: list[state.Picture], progress: tasks.Progress) -> dict[str, Any]:
     order = place / "run" / "describe.json"
     write_json(order, {"model": str(model), "pictures": {p.number: str(place / "pictures" / p.file) for p in pictures}})
     script = Path(__file__).with_name("describers") / "tags.py"
@@ -155,6 +159,16 @@ def _describe(place: Path, pictures: list[state.Picture], python: Path, model: P
     finally:
         process.kill()
     return {"described": done}
+
+
+def _pretend(place: Path, pictures: list[state.Picture], progress: tasks.Progress) -> dict[str, Any]:
+    """In a rehearsal nobody looks, and the words say so."""
+    for done, picture in enumerate(pictures, 1):
+        text = f"rehearsal, stand-in words, picture {picture.number}, nobody looked"
+        state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=text, written_by="describer") if p.number == picture.number and not p.words else p for p in now.pictures)))
+        progress.at(done)
+        time.sleep(0.05)
+    return {"described": len(pictures)}
 
 
 def _without_manner(tags: list[str]) -> str:

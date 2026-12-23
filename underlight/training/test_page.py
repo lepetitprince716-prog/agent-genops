@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import re
+import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -9,7 +10,7 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.hub import tasks
+from underlight.hub import requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.training import card, checking, choosing, comparison_sheet, describing, keeping, on_the_page, running, standing, state
@@ -88,6 +89,44 @@ class Page(Home):
         after = state.read(self.page, job.id).picture(2)
         self.assertEqual((self.shown(job)["shared"], self.shown(job)["shared_means"]), ("thick ink lines", "粗墨线"))
         self.assertEqual((after.wish, after.words, after.means), ("", "no humans, red boat, sea, day", "红色的船"))
+
+    def test_an_ai_that_may_not_see_the_pictures_can_still_put_corrections_into_english(self):
+        job = self.job()
+        on_the_page.train_let_see(self.page, job.id, False)
+        on_the_page.change_words(self.page, job.id, 2, "船是红色的")
+        told = describing.train_words(self.chat, job.id)
+        self.assertNotIn("pictures", told.result)
+        self.assertEqual((told.next.do, told.next.given["write"]), ("train_words", {"2": "..."}))
+
+    def test_a_name_counts_at_once_and_an_empty_one_does_not(self):
+        job = self.job()
+        self.assertEqual(on_the_page.train_call(self.page, job.id, " My \n dots ").result, {"name": "My dots"})
+        self.assertEqual(on_the_page.train_call(self.page, job.id, "  ").result, {"name": "My dots"})
+        self.assertEqual(state.read(self.page, job.id).name, "My dots")
+
+    def test_the_question_about_the_pictures_can_be_told_in_another_language(self):
+        folder = self.base / "mine"
+        folder.mkdir()
+        drawing(1).save(folder / "1.png")
+        asked = requests.file(self.chat, "train_pictures", {"folder": str(folder)}, choosing._asks(self.chat, str(folder), "Dots"))
+        self.addCleanup(requests.answer, asked.id, False, self.fail)
+        self.assertIn(texts.say("ja", "training.seeing.yes"), asked.told(replace(self.page, language="ja"))["question"])
+
+    def test_copies_nobody_came_back_for_go_and_todays_stay(self):
+        incoming = self.base / "incoming"
+        for batch in ("old", "new"):
+            (incoming / batch).mkdir(parents=True)
+            (incoming / batch / "a.png").write_bytes(b"")
+        os.utime(incoming / "old", (1, 1))
+        choosing.clear_away(incoming)
+        self.assertEqual([path.name for path in incoming.iterdir()], ["new"])
+
+    def test_a_rehearsal_has_a_describer_that_needs_nothing(self):
+        job = self.dropped(drawing(1), drawing(2))
+        checking.train_check(self.page, job.id, done=True)
+        with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE": "1"}):
+            describing.train_words(self.chat, job.id, describer=True)
+        self.assertTrue(all("rehearsal" in p.words for p in state.read(self.page, job.id).pictures))
 
     def test_english_from_the_person_is_what_the_model_reads(self):
         job = self.job()
@@ -183,6 +222,14 @@ class Tried(Home):
 
 
 class Judged(unittest.TestCase):
+    def test_a_style_that_only_changes_the_lines_is_seen(self):
+        with tempfile.TemporaryDirectory() as folder:
+            files = [Path(folder) / f"{ink}.png" for ink in (0, 1)]
+            for ink, file in enumerate(files):
+                painting.paint("1girl, solo, portrait", 3, 512, 512, ink).save(file)
+            self.assertLess(comparison_sheet._difference(files[0], files[0]), comparison_sheet._THE_SAME)
+            self.assertGreater(comparison_sheet._difference(*files), comparison_sheet._THE_SAME)
+
     def test_what_the_person_saw_is_not_talked_away(self):
         with mock.patch.object(comparison_sheet, "_difference", lambda one, other: 0.0), mock.patch.object(comparison_sheet, "read_json", lambda path: {}), mock.patch.object(state, "load", lambda place: mock.Mock(kept_pictures=[])), \
                 mock.patch.object(comparison_sheet.looking_over, "nearest", lambda one, others: (0, 0)), mock.patch.object(comparison_sheet.imaging, "traits", lambda path: None):

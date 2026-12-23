@@ -30,8 +30,11 @@ export function choice(name, words, about, picked, choose) {
     h('input', { type: 'radio', name, checked: picked, onchange: choose }), h('span', { class: 'word' }, words, picked && ring()), about && h('span', { class: 'about' }, about))
 }
 
+/** Enter ends the writing. What was written is taken over when the field is left. */
+const ended = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } }
+
 export const slip = (given, value = '') => {
-  const field = h('textarea', { rows: '1', spellcheck: false, ...given })
+  const field = h('textarea', { rows: '1', spellcheck: false, onkeydown: ended, ...given })
   field.value = value
   return h('div', { class: 'slip' }, field)
 }

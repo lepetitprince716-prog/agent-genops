@@ -6,15 +6,18 @@ import { choice, main, paper, quiet, sheet, slip } from './parts.js'
 const PICTURES = /\.(png|jpe?g|webp|bmp|gif|tiff?|avif)$/i
 const AT_ONCE = 4
 const SHOWN = 40
+const SHOWN_NARROW = 15
+const room = () => innerWidth < 560 ? SHOWN_NARROW : SHOWN
+const byHand = matchMedia('(pointer: coarse)').matches
 
 export const edge = data => data.id
   ? { fact: say('training.page.count', { count: data.pictures.length }), pictures: data.pictures.slice(0, 5).map(picture => pictureAt(data, picture, 160)) }
   : {}
 
 export function draw(place, data) {
-  if (data.id) return void fill(place, [spoken(), 'there', data.id, data.pictures.length, data.stage, school.dropped?.sent], () => there(data))
+  if (data.id) return void fill(place, [spoken(), 'there', data.id, data.pictures.length, data.stage, school.dropped?.sent, room()], () => there(data))
   const { dropped, aim } = school
-  fill(place, [spoken(), 'new', dropped?.key, dropped?.sent, aim, data.cannot, school.busy], () => blank(data))
+  fill(place, [spoken(), 'new', dropped?.key, dropped?.sent, aim, data.cannot, school.busy, room()], () => blank(data))
 }
 
 function blank(data) {
@@ -29,13 +32,13 @@ function blank(data) {
     beside: [dropped && !sending && quiet(say('training.page.other_folder'), pick)],
     foot: [
       h('p', {}, count ? say('training.page.yours') : ''),
-      count ? main(say(sending ? 'training.page.sending' : 'training.page.use'), hand, sending) : main(say('training.page.pick'), pick)
+      count ? main(say(sending ? 'training.page.sending' : 'training.page.use'), hand, sending) : main(say(byHand ? 'training.page.pick_pictures' : 'training.page.pick'), pick)
     ]
   },
   h('div', { class: 'choosing' },
     h('div', { class: `drop ${count ? 'full' : ''}`, ondragover: event => { event.preventDefault(); event.currentTarget.classList.add('over') }, ondragleave: event => event.currentTarget.classList.remove('over'), ondrop: drop },
-      count ? h('div', { class: 'pile' }, ...dropped.files.slice(0, SHOWN).map((file, n) => h('img', { src: dropped.urls[n], alt: file.name })), count > SHOWN && h('span', {}, `+${count - SHOWN}`))
-        : paper(h('p', { class: 'large' }, say('training.page.drop')), h('p', {}, say('training.page.copies')))),
+      count ? h('div', { class: 'pile' }, ...dropped.files.slice(0, room()).map((file, n) => h('img', { src: dropped.urls[n], alt: file.name })), count > room() && h('span', {}, `+${count - room()}`))
+        : paper(h('p', { class: 'large' }, say(byHand ? 'training.page.here' : 'training.page.drop')), h('p', {}, say('training.page.copies')))),
     h('div', { class: 'about-it' },
       slip({ id: 'name', placeholder: say('training.page.name'), 'aria-label': say('training.page.name'), maxlength: '60', oninput: event => { school.name = event.target.value } }, school.name),
       h('fieldset', {}, h('legend', { class: 'unseen' }, say('training.page.aim')),
@@ -51,7 +54,7 @@ function there(data) {
     foot: [h('p', {}, data.terms), !data.run && main(say('training.page.more'), pick, sending)]
   },
   h('div', { class: 'choosing' },
-    h('div', { class: 'drop full', ondragover: event => event.preventDefault(), ondrop: event => !data.run && drop(event) }, h('div', { class: 'pile' }, ...data.pictures.slice(0, SHOWN).map(picture => h('img', { src: pictureAt(data, picture, 256), alt: '', loading: 'lazy' })), data.pictures.length > SHOWN && h('span', {}, `+${data.pictures.length - SHOWN}`))),
+    h('div', { class: 'drop full', ondragover: event => event.preventDefault(), ondrop: event => !data.run && drop(event) }, h('div', { class: 'pile' }, ...data.pictures.slice(0, room()).map(picture => h('img', { src: pictureAt(data, picture, 256), alt: '', loading: 'lazy' })), data.pictures.length > room() && h('span', {}, `+${data.pictures.length - room()}`))),
     h('div', { class: 'about-it' },
       h('p', { class: 'large' }, say('training.page.chosen', { name: data.name, count: data.pictures.length })), h('p', {}, data.base),
       data.refused.length > 0 && h('div', { class: 'soft' }, h('p', {}, say('training.page.refused')), ...data.refused.slice(0, 12).map(refused => h('p', {}, `${refused.file} · ${refused.why}`))))))
@@ -59,8 +62,8 @@ function there(data) {
 
 /** A folder can be chosen, or dropped anywhere on the paper. Both end here. */
 export function pick() {
-  const field = h('input', { type: 'file', webkitdirectory: true, multiple: true })
-  field.onchange = () => take([...field.files], field.files[0]?.webkitRelativePath.split('/')[0])
+  const field = h('input', { type: 'file', webkitdirectory: !byHand, multiple: true, accept: byHand ? 'image/*' : null })
+  field.onchange = () => take([...field.files], field.files[0]?.webkitRelativePath.split('/')[0] ?? '')
   field.click()
 }
 

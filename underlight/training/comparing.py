@@ -189,7 +189,7 @@ def _asked(call: Call, job: state.Training, place: Path, which: str, sheet: stat
         "training": job.id, "rows": [{"row": row["id"], "idea": label(call, row), **({"answer": sheet.answers[row["id"]]} if row["id"] in sheet.answers else {})} for row in sheet.rows],
         "columns": [{"column": column["id"], "is": head(call, job, column, which)} for column in sheet.columns],
         "question": call.say("training.question"), "notes": notes(call, place, sheet) if which == "comparison" else [],
-        "pictures": [shown(job.id, place, lay(call, job, place, which, sheet))],
+        "pictures": [shown(job.id, place, lay(call, job, place, which, sheet))], **state.page(call, job.id),
     }
     given = {"training": job.id, **({"strength_of": sheet.columns[0]["version"]} if which == "strengths" else {}), "looks_like": {row["id"]: ["..."] for row in sheet.rows if row["id"] not in sheet.answers}}
     return Answer(result, Next("train_compare", given, call.say("training.next.ask_rows")))
@@ -218,7 +218,7 @@ def judged(call: Call, job: state.Training, place: Path, which: str, sheet: stat
     told: dict[str, Any] = {"training": job.id, "outcome": outcome, "votes": sheet.votes(), "say": call.say(f"training.verdict.{outcome}", version=version_name(call, best), count=count, rows=len(sheet.rows))}
     if outcome != "not_learnt":
         told["version"] = best
-        return Answer(told, Next("train_keep", {"training": job.id, "version": best}, call.say("training.next.keep")))
+        return Answer(told, Next("train_keep", {"training": job.id, "version": best, "name": job.name}, call.say("training.next.keep")))
     told["advice"] = call.say(f"training.advice.{_next_try(job, best)}", kept=len(job.kept_pictures), enough=job.recipe["pictures"]["enough"])
     return Answer(told, Next("train_again", {"training": job.id}, call.say("training.next.try_again")))
 

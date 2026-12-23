@@ -24,6 +24,7 @@ export function draw(place, data) {
       beside: [!fixed && !copying && quiet(say('training.page.more'), pick)],
       foot: [h('p', {}, data.amount), copying ? main(say('training.page.copying'), null, true) : fixed ? null : main(say('training.page.look.use', { count: data.kept }), () => settle(data), !data.kept)]
     },
+    data.refused.length > 0 && h('p', { class: 'soft refused' }, sentences(say('training.page.refused'), data.refused.slice(0, 3).map(refused => `${refused.file} · ${refused.why}`).join(' '), data.refused.length > 3 && `+${data.refused.length - 3}`)),
     reasons.size > 0 && h('div', { class: 'doubts' },
       h('div', { class: 'ask' }, h('p', { class: 'large' }, say('training.page.look.doubts', { count: reasons.size })), copies.length > 1 && !fixed && h('button', { type: 'button', onclick: () => act('train_check', { training: data.id, leave_out: copies }) }, say('training.page.look.copies', { count: copies.length }))),
       ...[...reasons].map(([number, found]) => doubt(data, known, known.get(number), found, fixed))),
@@ -44,7 +45,7 @@ function doubt(data, known, picture, found, fixed) {
   return h('figure', { class: `doubt ${picture.kept ? '' : 'out'} ${like ? 'pair' : ''}` },
     h('div', {}, like && h('img', { src: pictureAt(data, known.get(like), 384), alt: '', loading: 'lazy' }), h('img', { src: pictureAt(data, picture, 384), alt: '', loading: 'lazy' }), !picture.kept && h('span', { class: 'tag' }, say('training.page.out'))),
     h('figcaption', {}, h('span', {}, sentences(...found.map(one => TWINS.includes(one.code) ? say(`training.page.look.${one.code}`) : one.why))),
-      !fixed && h('button', { type: 'button', onclick: () => turn(data, picture) }, say(picture.kept ? 'training.page.take_out' : 'training.page.put_back'))))
+      !fixed && h('button', { type: 'button', onclick: () => turn(data, picture) }, say(!picture.kept ? 'training.page.put_back' : like ? 'training.page.take_one' : 'training.page.take_out'))))
 }
 
 function tile(data, picture, fixed) {

@@ -50,7 +50,7 @@ def faults(text: str, form: Form, aim: str = "style", trigger: str = "") -> list
     parts = text.split(", ")
     if form == "tags":
         if len(parts) < 4:
-            found.append(("short", str(len(parts))))
+            found.append(("few", str(len(parts))))
         elif max(len(part.split()) for part in parts) > 9:
             found.append(("not_tags", ""))
     elif len(text.split()) < 10:

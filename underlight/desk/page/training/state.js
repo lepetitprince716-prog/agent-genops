@@ -5,7 +5,8 @@ const STAGES = { check: 'look', describe: 'words', train: 'train', compare: 'com
 export const stepOf = stage => STAGES[stage] ?? 'choose'
 
 /** `data` is what the server last said. `here` is the lit sheet, everything else what the person has not sent yet. */
-export const school = { data: { others: [], pictures: [] }, here: 'choose', trouble: null, away: '', closed: false, busy: '', dropped: null, name: '', aim: 'style', row: 0, cover: '', recipe: null, writer: '' }
+const UNSENT = { away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', recipe: null, writer: '', asking: false, writing: 0, copied: undefined, version: undefined, keepName: undefined, changing: false, strengths: false, lookingAgain: false }
+export const school = { data: { others: [], pictures: [] }, here: 'choose', trouble: null, questions: [], closed: false, busy: '', ...UNSENT }
 
 const views = []
 let due = false
@@ -31,7 +32,7 @@ export async function start(training = '', blank = false) {
     return show()
   }
   const data = { pictures: [], ...answer.result }
-  Object.assign(school, { data, here: data.stage === 'keep' && data.comparison?.verdict?.outcome === 'not_learnt' ? 'compare' : stepOf(data.stage), closed: false, away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', recipe: null, writer: '' })
+  Object.assign(school, { data, here: data.stage === 'keep' && data.comparison?.verdict?.outcome === 'not_learnt' ? 'compare' : stepOf(data.stage), closed: false, ...UNSENT })
   history.replaceState(null, '', data.id ? `#${data.id}` : location.pathname + location.search)
   show()
 }
@@ -67,6 +68,19 @@ export async function act(name, given = {}) {
   await refresh()
   show()
   return answer.ok ? answer.result : null
+}
+
+/** What an AI wants to do and only the person may allow. It can be answered here as well as on the desk. */
+export async function hearQuestions() {
+  const answer = await ask('list_requests')
+  if (answer.ok) school.questions = answer.result.requests
+  show()
+}
+
+export async function reply(question, yes) {
+  school.questions = school.questions.filter(other => other.id !== question.id)
+  if (question.do === 'train_words') Object.assign(school, { asking: false, writer: yes ? 'ai' : school.writer })
+  await act('answer_request', { id: question.id, yes })
 }
 
 /** One more attempt with the same pictures. */

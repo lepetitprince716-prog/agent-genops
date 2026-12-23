@@ -19,7 +19,9 @@ Teaches a model a style, or a character of your own, from pictures you may use. 
 
 `/underlight/training/`, in `desk/page/training/`: one sheet for each step, all on one table, one of them lit. The page asks `open_training` every second and a half and draws only what changed; a click never falls between two drawings, because the lines that grow are changed in place. Each step is one file with `edge` (what its sheet says while it lies beside) and `draw`. `mount.js` is all the desk knows of it.
 
-Descriptions are the text the model learns with, so they stand in English in every language and can be changed there; what they mean may stand below. Somebody who writes a correction in another language gets it kept as a wish, and their AI turns it into words for the model.
+Descriptions are the text the model learns with, so they stand in English in every language and can be changed there; what they mean may stand below. Somebody who writes a correction in another language gets it kept as a wish, and their AI turns it into words for the model, also an AI that may not see the pictures. Until then the old line counts, and the page says so. Who writes can be changed at any time.
+
+A question an AI has for the person is shown here as well as on the desk, and can be answered in either place.
 
 `on_the_page.py` holds what only the page needs. `train_recipe` shows every setting with its reason beside the value that was tried, and lets six of them be changed before the first step.
 
@@ -48,7 +50,7 @@ Add a module to `trainers/` with `command`, `seen` and `ask_to_stop`, and an ent
 
 ## Rehearsing
 
-`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
+`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. The describer on this computer has a stand-in too, whose words say that nobody looked. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
 
 For a real training on the card, with ComfyUI running:
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import secrets
 import shutil
+import time
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -16,12 +17,13 @@ from .recipes import Recipe, choose, recipes
 _AREA = 3_000_000
 _AT_MOST = 5000
 _PATIENCE = 35
+_ABANDONED = 86400
 INCOMING = "incoming"
 
 
 def _asks(call: Call, folder: str, name: str, may_see: bool = True, training: str = "", **_: Any) -> dict[str, Any]:
     count = sum(1 for _ in _pictures_in(_folder(folder)))
-    return {"count": count, "folder": Path(folder).name, "name": name, "seeing": call.say("training.seeing.yes" if may_see else "training.seeing.no")}
+    return {"count": count, "folder": Path(folder).name, "name": name, "seeing": {"text": "training.seeing.yes" if may_see else "training.seeing.no"}}
 
 
 @operation(writes=True, asks=_asks)
@@ -69,6 +71,13 @@ def recipe_for(call: Call, aim: state.Aim, base: str) -> Recipe:
     if memory is None:
         raise Trouble("training_no_card", Repair("check_computer"))
     return choose(aim, base, memory.total)
+
+
+def clear_away(incoming: Path) -> None:
+    """Copies the page handed over and nobody came back for. Another page may still be sending today's."""
+    for batch in incoming.iterdir() if incoming.is_dir() else ():
+        if time.time() - batch.stat().st_mtime > _ABANDONED:
+            shutil.rmtree(batch, ignore_errors=True)
 
 
 def _word(name: str) -> str:
