@@ -37,7 +37,7 @@ class Slips(unittest.TestCase):
 
     def seen(self, script, **files):
         """What `script` finds out in a page of 700 by 800."""
-        parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for folder in ("lettering", "saving", "lamp") for path in (PAGE / folder).glob("*.*") if path.suffix in (".js", ".css") and path.name != "mount.js"}
+        parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for folder in ("lettering", "saving", "knobs") for path in (PAGE / folder).glob("*.*") if path.suffix in (".js", ".css") and path.name != "mount.js"}
         html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
         # The browser's folder is cleared in the background, and on a busy computer after this test. TemporaryDirectory of Python 3.10 never gives up on it.
         folder = tempfile.mkdtemp()
@@ -146,7 +146,7 @@ class Slips(unittest.TestCase):
           const root = host.shadowRoot, $ = id => root.querySelector(id)
           const field = await until(() => $('.hand textarea')), title = () => $('.stage [data-number="0"]').textContent
           const type = (words, isComposing) => {{ field.value = words; field.dispatchEvent(new InputEvent('input', {{ bubbles: true, isComposing }})) }}
-          const samples = [$('.type').textContent], sizes = [$('.ruler').className]
+          const samples = [$('.type').textContent], yours = $('.ruler').classList.contains('yours')
           type('zhouwu', true); await new Promise(next => setTimeout(next, 200))
           const meanwhile = title()
           type('周五音乐夜')
@@ -156,9 +156,9 @@ class Slips(unittest.TestCase):
           const boxes = [...root.querySelectorAll('.stage .letters')].flatMap((one, n) => [...one.children].filter(row => row.tagName === 'SPAN').map(row => {{ const box = row.getBoundingClientRect(); return [n, box.left - frame.left, box.top - frame.top, box.right - frame.left, box.bottom - frame.top] }}))
           const same = field.isConnected
           $('#done').click()
-          return {{ meanwhile, samples, sizes, boxes, same, kept, wide: document.documentElement.scrollWidth, frame: [frame.width, frame.height] }}
+          return {{ meanwhile, samples, yours, boxes, same, kept, wide: document.documentElement.scrollWidth, frame: [frame.width, frame.height] }}
         """, **{"lettering/font.ttf": letters, "font.ttf": letters})
-        self.assertEqual((found["meanwhile"], found["sizes"]), ("Night", ["ruler"]))
+        self.assertEqual((found["meanwhile"], found["yours"]), ("Night", False))
         self.assertEqual(found["samples"], ["Nigh" * 2, "周五" * 2])
         self.assertTrue(found["same"], "the field a person types in was replaced")
         self.assertEqual(found["wide"], 700)
