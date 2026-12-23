@@ -51,10 +51,7 @@ def again(told: dict[str, Any]) -> Facts:
 
 def read(file: File) -> tuple[Facts, Blocks]:
     """Open the first bytes of a file and the notes beside it."""
-    known: dict[str, Any] = {}
-    for path in file.notes:
-        for name, value in _from_note(path).items():
-            known.setdefault(name, value)
+    known = noted(file)
     found = header.read(file.path)
     if found is None:
         return Facts(**{**known, "readable": False}), {}
@@ -67,6 +64,15 @@ def read(file: File) -> tuple[Facts, Blocks]:
         return Facts(**known, changes_reader=reader), sizes
     except (TypeError, ValueError, IndexError, OverflowError):
         return Facts(**{**known, "readable": False}), {}
+
+
+def noted(file: File) -> dict[str, Any]:
+    """What the notes beside a file say. The first that says something counts."""
+    known: dict[str, Any] = {}
+    for path in file.notes:
+        for name, value in _from_note(path).items():
+            known.setdefault(name, value)
+    return known
 
 
 def picture_inside(file: File) -> bytes | None:

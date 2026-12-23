@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ..hub import Call
 from . import facts as reading
-from . import files, search, store
+from . import files, ours, search, store
 from .blocks import Blocks
 from .facts import Facts
 from .families import Family, families, nearest
@@ -131,7 +131,7 @@ class Library:
     def _recall(self, file: File) -> tuple[str, Thing] | None:
         if file.id not in self._known and (kept := self._stored.pop(str(file.path), None)):
             stamp, sizes, told = kept
-            self._known[file.id] = (stamp, dressed(Thing(file, reading.again(json.loads(told)), sizes, True)))
+            self._known[file.id] = (stamp, dressed(Thing(file, ours.told(file, reading.again(json.loads(told))), sizes, True)))
         return self._known.get(file.id)
 
     def _read(self, kind: Kind, unread: list[File]) -> None:
@@ -154,7 +154,7 @@ class Library:
             sizes = self._sizes[same] = hashlib.sha1(written.encode()).hexdigest()[:16]
             self._blocks[sizes] = blocks
             self.store.keep("sizes", [(sizes, written)])
-        return dressed(Thing(file, told, sizes, True))
+        return dressed(Thing(file, ours.told(file, told), sizes, True))
 
     def _keep(self, things: Iterable[Thing]) -> None:
         things = list(things)
@@ -182,7 +182,7 @@ def close_all() -> None:
 
 
 def _nameless(file: File) -> Thing:
-    return dressed(Thing(file))
+    return dressed(Thing(file, ours.told(file, Facts())))
 
 
 def dressed(thing: Thing) -> Thing:

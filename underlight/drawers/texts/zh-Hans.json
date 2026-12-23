@@ -103,5 +103,6 @@
  "drawers.open.picture": "打开图的抽屉",
  "drawers.save_for_anyone": "存成谁都能用的",
  "drawers.save_for_anyone.done": "已用 ComfyUI 自带的节点保存，不需要别的节点包。",
- "drawers.save_for_anyone.needs": "已保存。打开它的人还需要：{packs}。"
+ "drawers.save_for_anyone.needs": "打开它的人还需要装：{packs}。要保存吗？",
+ "drawers.save_for_anyone.saved": "保存好了。"
 }

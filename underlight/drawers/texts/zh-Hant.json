@@ -103,5 +103,6 @@
  "drawers.open.picture": "打開圖的抽屜",
  "drawers.save_for_anyone": "存成誰都能用的",
  "drawers.save_for_anyone.done": "已用 ComfyUI 內建的節點儲存，不需要別的節點包。",
- "drawers.save_for_anyone.needs": "已儲存。打開它的人還需要：{packs}。"
+ "drawers.save_for_anyone.needs": "打開它的人還需要裝：{packs}。要儲存嗎？",
+ "drawers.save_for_anyone.saved": "儲存好了。"
 }

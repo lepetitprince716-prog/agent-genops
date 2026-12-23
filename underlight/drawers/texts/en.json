@@ -103,5 +103,6 @@
  "drawers.open.picture": "Open the pictures",
  "drawers.save_for_anyone": "Save for anyone",
  "drawers.save_for_anyone.done": "Saved with ComfyUI’s own nodes. It needs no other pack.",
- "drawers.save_for_anyone.needs": "Saved. Whoever opens it still needs: {packs}."
+ "drawers.save_for_anyone.needs": "Whoever opens it needs this as well: {packs}. Save it?",
+ "drawers.save_for_anyone.saved": "Saved."
 }

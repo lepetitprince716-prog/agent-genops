@@ -103,5 +103,6 @@
  "drawers.open.picture": "그림 서랍 열기",
  "drawers.save_for_anyone": "누구나 열 수 있게 저장",
  "drawers.save_for_anyone.done": "ComfyUI 기본 노드로 저장했습니다. 다른 팩은 필요 없습니다.",
- "drawers.save_for_anyone.needs": "저장했습니다. 여는 사람에게 더 필요한 것: {packs}."
+ "drawers.save_for_anyone.needs": "여는 사람에게 이것도 필요해요: {packs}. 저장할까요?",
+ "drawers.save_for_anyone.saved": "저장했어요."
 }

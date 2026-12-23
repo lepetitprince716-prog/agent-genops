@@ -103,5 +103,6 @@
  "drawers.open.picture": "絵の引き出しを開く",
  "drawers.save_for_anyone": "だれでも開ける形で保存",
  "drawers.save_for_anyone.done": "ComfyUI の標準ノードで保存しました。ほかのパックは要りません。",
- "drawers.save_for_anyone.needs": "保存しました。開く人には次も必要です：{packs}。"
+ "drawers.save_for_anyone.needs": "開く人には、これも必要です：{packs}。保存しますか？",
+ "drawers.save_for_anyone.saved": "保存しました。"
 }

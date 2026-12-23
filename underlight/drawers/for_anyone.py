@@ -10,6 +10,7 @@ from .library import library
 from .worn import trigger
 
 Node = dict[str, Any]
+OURS = "Underlight Sketchiii"
 _GAP = 60
 _HEIGHT = 110
 
@@ -22,7 +23,7 @@ def for_anyone(call: Call, document: Annotated[dict[str, Any], "A graph as Comfy
     known = call.running().get("/object_info")
     inner = {graph.get("id") for graph in (document.get("definitions") or {}).get("subgraphs", ())}
     kinds = {node["type"] for graph in _graphs(document) for node in graph["nodes"]} - inner
-    packs = sorted({module.split(".")[1] for kind in kinds if (module := (known.get(kind) or {}).get("python_module", "")).startswith("custom_nodes.")})
+    packs = sorted({OURS if kind.startswith("Underlight") else module.split(".")[1] for kind in kinds if (module := (known.get(kind) or {}).get("python_module", "")).startswith("custom_nodes.")})
     return Answer({"document": document, "swapped": swapped, "packs": packs})
 
 

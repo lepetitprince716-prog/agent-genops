@@ -71,10 +71,11 @@ async function saveForAnyone() {
   const toast = (severity, summary) => app.extensionManager.toast.add({ severity, summary, life: 8000 })
   try {
     const { document: graph, packs } = await ask('for_anyone', { document: (app.rootGraph ?? app.graph).serialize() })
+    if (packs.length && !await app.extensionManager.dialog.confirm({ title: say('drawers.save_for_anyone'), message: say('drawers.save_for_anyone.needs', { packs: packs.join(', ') }) })) return
     const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(graph, null, 1)], { type: 'application/json' })), download: 'for-anyone.json' })
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 10000)
-    toast('info', packs.length ? say('drawers.save_for_anyone.needs', { packs: packs.join(', ') }) : say('drawers.save_for_anyone.done'))
+    toast('info', say(packs.length ? 'drawers.save_for_anyone.saved' : 'drawers.save_for_anyone.done'))
   } catch (error) {
     toast('warn', error.message)
   }

@@ -8,13 +8,14 @@ from unittest import mock
 
 from underlight import drawers
 from underlight.cards import drawing, shelf, trying, wearing
-from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, ours, worn
 from underlight.drawers.hand import of_sheet
 from underlight.drawers.library import library
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
 from underlight.drawers.word_styles import word_styles
 from underlight.hub import jobs, operations, sheets
+from underlight.models import catalogue
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 
@@ -248,6 +249,56 @@ class Wearing(Shelf):
         self.assertEqual(sorted(node["inputs"]["strength_model"] for node in graph.values() if node["class_type"] == "LoraLoaderModelOnly"), [0.2, 0.9])
         self.assertEqual((told["values"], sum(node["class_type"] == "UNETLoader" for node in graph.values())), ({"1": 0.2, "2": 0.9}, 1))
 
+    def lay(self, name, notes=None):
+        """The file as it lies there after it was fetched from our list, only small."""
+        if not hasattr(self, "known"):
+            self.known = {part: {id: dict(entry) for id, entry in entries.items()} for part, entries in catalogue().items()}
+            patch = mock.patch.object(ours, "catalogue", lambda: self.known)
+            patch.start()
+            self.addCleanup(patch.stop)
+        style = self.known["styles"][name]
+        (its,) = (self.known["files"][file] for file in style["files"])
+        path = self.style(its["name"].removesuffix(".safetensors"), style["base"], notes)
+        its["bytes"] = path.stat().st_size
+        return path
+
+    def worn(self, name, **more):
+        graphs = []
+        for call in self.page, self.chat:
+            family = self.known["styles"][name]["base"]
+            thing = library(call).find(call, "style", self.known["files"][self.known["styles"][name]["files"][0]]["name"])
+            drawing.make(call, "a tram", prompt="a tram", model=family, settings={"styles": [{"id": thing.file.id, **more}]}, written_by="An AI")
+            graph = self.start.call_args.args[1]
+            (one,) = (node["inputs"] for node in graph.values() if node["class_type"] == "LoraLoaderModelOnly")
+            graphs.append((one["strength_model"], json.dumps(graph, ensure_ascii=False)))
+        return graphs
+
+    def test_every_style_of_the_list_is_worn_with_its_words_and_its_strength(self):
+        styles = [style for style in catalogue()["styles"].values() if style["files"]]
+        guess = {"ss_tag_frequency": json.dumps({"a": {"guessed_word": 40}}), "ss_dataset_dirs": json.dumps({"a": {"img_count": 40}})}
+        for style in styles:
+            self.lay(style["id"], guess)
+        self.assertGreater(len(styles), 20)
+        for style in styles:
+            for strength, graph in self.worn(style["id"]):
+                self.assertEqual(strength, style["strength"], style["id"])
+                self.assertIn(json.dumps(", ".join(filter(None, ("a tram", style["words"]))), ensure_ascii=False)[1:-1], graph, style["id"])
+                self.assertNotIn("guessed_word", graph, style["id"])
+
+    def test_the_person_and_a_note_beside_the_file_go_before_the_list(self):
+        path = self.lay("moss-jewel-gouache")
+        self.assertEqual({strength for strength, _ in self.worn("moss-jewel-gouache", strength=0.35)}, {0.35})
+        path.with_suffix(".json").write_text(json.dumps({"activation text": "my own word", "preferred weight": 0.6}))
+        library(self.page).look_again()
+        for strength, graph in self.worn("moss-jewel-gouache"):
+            self.assertEqual((strength, "my own word" in graph, "@jewelgouache" in graph), (0.6, True, False))
+
+    def test_a_file_that_only_has_the_name_is_somebodys_own(self):
+        self.lay("moss-jewel-gouache")
+        self.known["files"]["moss-jewel-gouache"]["bytes"] += 1
+        for strength, graph in self.worn("moss-jewel-gouache"):
+            self.assertEqual((strength, "@jewelgouache" in graph), (1.0, False))
+
 
 class Drawer(Shelf):
     def test_what_the_sheet_wears_comes_first_then_what_fits_then_the_rest(self):
@@ -329,6 +380,11 @@ class ForAnyone(Pictures):
         told = self.swap(nodes, [[1, 1, 0, 2, 0, "STRING"], [2, 2, 0, 3, 0, "STRING"], [3, 2, 0, 3, 1, "STRING"]])["document"]
         self.assertEqual([node["id"] for node in told["nodes"]], [1, 3])
         self.assertEqual((told["links"], told["nodes"][0]["outputs"][0]["links"]), ([[2, 1, 0, 3, 0, "STRING"], [3, 1, 0, 3, 1, "STRING"]], [2, 3]))
+
+    def test_ours_is_named_as_people_find_it_and_a_plain_picture_needs_nobody(self):
+        self.comfy.get.side_effect = lambda path: {"KSampler": {"python_module": "nodes"}, "UnderlightRings": {"python_module": "custom_nodes.some-folder"}}
+        needs = lambda *kinds: for_anyone.for_anyone(self.page, {"nodes": [self.node(id, kind, []) for id, kind in enumerate(kinds, 1)], "links": []}).result["packs"]
+        self.assertEqual((needs("KSampler"), needs("KSampler", "UnderlightRings")), ([], ["Underlight Sketchiii"]))
 
     def test_a_node_inside_a_card_is_changed_too(self):
         picture, _ = self.drawn()
