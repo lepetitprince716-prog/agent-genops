@@ -30,11 +30,13 @@ class Hands(unittest.TestCase):
         return json.loads(done.stdout)
 
     def test_a_drag_is_sent_ten_times_a_second_at_most_and_always_with_its_last_value(self):
-        sent = self.played("""
+        took, sent = self.played("""
+const began = Date.now()
 for (let cfg = 1; cfg <= 50; cfg++) { table.turn({ cfg }, { still: true }); await rest(10) }
+const took = Date.now() - began
 table.rest(); await rest(400)
-console.log(JSON.stringify(sent.map(({ settings, still }) => [settings.cfg, still])))""")
-        self.assertLess(len(sent), 13)
+console.log(JSON.stringify([took, sent.map(({ settings, still }) => [settings.cfg, still])]))""")
+        self.assertLessEqual(len(sent), took / 100 + 3)
         self.assertEqual(sent[-1], [50, False])
         self.assertTrue(all(still for _, still in sent[:-1]))
 
