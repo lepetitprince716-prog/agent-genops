@@ -29,7 +29,7 @@ LoadImage ─► Cut out the marked place ─► piece, place ─► any model �
 LoadImage ─► mark ┘                  └─► cut ──────────────────────────┘ ─────────────┘
 ```
 
-`piece` is an ordinary picture and `place` an ordinary mask, so any model can stand there. `Put back what changed` is the way back for an edit model. It finds what really changed, takes the parts that touch the mark and are of a kind with what changed inside it, and goes no farther than the mark is long. When the model drew everything anew, the mark alone counts. Give the card `"takes": {"mark": "mark"}` and bind `mark` and `picture` to the two loaders.
+`piece` is an ordinary picture and `place` an ordinary mask, so any model can stand there. `Put back what changed` is the way back for an edit model. It finds what really changed, takes the parts that touch the mark and are of a kind with what changed inside it, and goes no farther than twice the length of the mark. Where the thing reaches beyond that or beyond the view, the change fades out and the answer says so. When the model drew everything anew, the mark alone counts. Give the card `"takes": {"mark": "mark"}` and bind `mark` and `picture` to the two loaders.
 
 ## The slip
 

@@ -18,5 +18,6 @@
  "circle.reach.everything": "The model drew the whole view anew, so only the marked place was taken from it.",
  "circle.way.fetch": "{size} to download first",
  "circle.which_model": "moss: the expression of a whole face, another colour for something large, hair, what is seen through a window, a held thing out of a hand. anima: something small that goes, comes or becomes another thing, a sign, a hand. If the better one still has to be downloaded, tell the person its size and offer the other.",
- "circle.way.unknown": "The first one shows how long it takes"
+ "circle.way.unknown": "The first one shows how long it takes",
+ "circle.reach.goes_on": "The thing goes on farther than the model could see, so it changed only in part. Mark more of it."
 }

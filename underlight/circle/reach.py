@@ -15,7 +15,8 @@ _SURE, _LIKELY = 0.11, 0.05
 _SMOOTH = 2.0
 _KINDS = 8
 _AS_USUAL, _MAIN, _SAME_TINT = 0.5, 0.1, 0.05
-_FARTHEST = 1.0
+_FARTHEST = 2.0
+_CUT_SHORT = 0.02
 _ALL_OF_IT = 0.6
 _SHARP = 2.0
 _THIN = 4
@@ -24,15 +25,18 @@ _THIN = 4
 @dataclass(frozen=True)
 class Reach:
     """`share` is how much of the new piece counts at every pixel. `beyond`: how much changed outside the mark, as a share of the mark.
-    `everything`: the model drew the whole view anew, so the mark alone counts."""
+    `everything`: the model drew the whole view anew, so the mark alone counts. `goes_on`: the thing reaches farther than it could be followed."""
 
     share: np.ndarray
     beyond: float = 0.0
     everything: bool = False
+    goes_on: bool = False
 
     def told(self) -> dict[str, object]:
         percent = round(self.beyond * 100)
-        return {"text": "circle.reach.everything"} if self.everything else {"text": "circle.reach.beyond", "percent": percent} if percent else {"text": "circle.reach.inside"}
+        if self.everything or self.goes_on:
+            return {"text": "circle.reach.everything" if self.everything else "circle.reach.goes_on"}
+        return {"text": "circle.reach.beyond", "percent": percent} if percent else {"text": "circle.reach.inside"}
 
 
 def found(old: np.ndarray, new: np.ndarray, marked: np.ndarray, kept: np.ndarray, edge: float, goes_on: tuple[bool, bool, bool, bool] = (False,) * 4) -> Reach:
@@ -47,7 +51,7 @@ def found(old: np.ndarray, new: np.ndarray, marked: np.ndarray, kept: np.ndarray
         across, down = round(width * scale), round(height * scale)
         small = [np.stack([_sized(one[..., c], across, down) for c in range(3)], 2) for one in (old, new)]
         reach = found(*small, *(_sized(one.astype(np.float32), across, down) > 0.5 for one in (marked, kept)), max(edge * scale, 1), goes_on)
-        return Reach(np.where(kept, 0, _sized(reach.share, width, height)).astype(np.float32), reach.beyond, reach.everything)
+        return Reach(np.where(kept, 0, _sized(reach.share, width, height)).astype(np.float32), reach.beyond, reach.everything, reach.goes_on)
 
     alone = area.soft(marked, edge)
     changed = _changed(old, new + meeting.settled(old, new, alone))
@@ -64,9 +68,11 @@ def found(old: np.ndarray, new: np.ndarray, marked: np.ndarray, kept: np.ndarray
     share = np.where(changed & ~whole, _eased(1 - away / _SHARP), share)
     box = area.bounds(marked)
     farthest = _FARTHEST * max(box.width, box.height)
-    share = share * _eased((farthest - distance_transform_edt(~marked)) / edge) * _inside(marked.shape, goes_on, edge)
+    followed = _eased((farthest - distance_transform_edt(~marked)) / edge) * _inside(marked.shape, goes_on, edge)
+    left_behind = (whole & ~marked & (followed < 0.5)).sum() / whole.sum()
+    share = share * followed
     share = np.where(kept, 0, share * _eased(distance_transform_edt(~kept) / _SHARP) if kept.any() else share)
-    return Reach(share.astype(np.float32), float((whole & ~marked & ~kept).sum() / marked.sum()))
+    return Reach(share.astype(np.float32), float((whole & ~marked & ~kept).sum() / marked.sum()), goes_on=bool(left_behind > _CUT_SHORT))
 
 
 def _changed(old: np.ndarray, new: np.ndarray) -> np.ndarray:

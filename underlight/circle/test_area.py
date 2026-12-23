@@ -177,6 +177,13 @@ class Reaches(unittest.TestCase):
         self.assertLess(found.share[100:240, 0].max(), 0.05)
         self.assertGreater(found.share[100:240, 499].min(), 0.95)
 
+    def test_a_thing_that_reaches_farther_than_the_mark_allows_is_told(self):
+        found = self.found(marked=area_of(400, 500, (200, 100, 215, 115)))
+        self.assertTrue(found.goes_on)
+        self.assertEqual(found.told()["text"], "circle.reach.goes_on")
+        self.assertEqual(found.share[200:].max(), 0)
+        self.assertFalse(self.found().goes_on)
+
     def test_a_large_picture_is_measured_small_and_changed_to_the_same_edge(self):
         large = {name: np.kron(value, np.ones((3, 3, 1) if value.ndim == 3 else (3, 3), value.dtype)) for name, value in (("old", self.old), ("new", self.new), ("marked", self.mark), ("kept", self.nothing))}
         share = self.found(**large, edge=36).share

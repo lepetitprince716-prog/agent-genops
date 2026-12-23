@@ -13,7 +13,7 @@ Form: an instruction in English, one to three sentences. First what changes and 
 - Clothes that should be plain: say so. A hoodie came back with a faint print nobody asked for.
 
 The mark:
-- It says what is meant. A part of a jumper is enough, and the whole jumper changes; it goes no farther beyond the mark than the mark is long.
+- It says what is meant. Half of a jumper is enough, and the whole jumper changes. The change goes no farther beyond the mark than twice its length; when the thing reaches farther, the answer says so and more of it has to be marked.
 - Mark out only what lies inside the change and must stay. Boxes with corners in a face or a sleeve show as straight edges, so words are better than a coarse box.
 
 When to take the other model of this card: a small thing that should go, come or become another one. In the first round this model drew it in another place or left half of it.
