@@ -1,6 +1,6 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, isWall, nameOf, pictureAt } from './state.js'
+import { desk, filmOf, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
@@ -37,6 +37,7 @@ const bare = words => words.trim().replace(/[。.,，、]$/, '')
 /** What was done, in the words of the person where they said it. */
 function did(version, before) {
   const card = desk.cards.find(card => card.id === version.card)
+  if (!version.card && filmOf(before)) return say('clip.keep_frame')
   if (!version.card) return desk.sheet.versions.some(other => !other.card && other.source === version.id) ? say('desk.whole_photo') : say('desk.title.yours')
   if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
   if (!before || !card) return version.idea || card?.name || ''
@@ -56,7 +57,7 @@ export const wayKey = () => desk.sheet && [desk.sheet.id, desk.sheet.now, desk.s
 export function trail() {
   const rows = way(desk.sheet.versions)
   return h('div', { class: 'steps', 'data-pen': 'way', 'data-facts': JSON.stringify(rows.map(({ from, off }) => [from, off])) }, ...rows.map(({ version, from, off }) => {
-    const words = did(version, rows[from]?.version), now = version.id === desk.sheet.now, moves = /\.(mp4|webm|gif)$/i.test(version.picture)
+    const words = did(version, rows[from]?.version), now = version.id === desk.sheet.now, moves = filmOf(version)
     return h('button', { type: 'button', class: `step ${off ? 'off' : ''}`, title: words, 'aria-current': now ? 'true' : null, onclick: () => putOnTop(version.id) },
       h('span', { class: 'thumb' }, h('img', { src: pictureAt(nameOf(desk.sheet.id, version.id), version.picture, 160), alt: '', loading: 'lazy' }), moves && icon('play')), h('span', {}, words))
   }))

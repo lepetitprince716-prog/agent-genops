@@ -9,8 +9,8 @@ A picture and a sentence become a clip of two to five seconds. Several pictures 
 | `guard.py` | refuses a wrong pair of models, stops within a layer, ends a job before the memory is gone |
 | `film.py` | reads a clip: one picture, a strip for an AI, GIF, WebP, a copy without words |
 | `desk.py` | what the cards take, `keep_frame`, and what failures mean |
-| `../cards/make_it_move/`, `../cards/between_two/` | the cards |
-| `../cards/writing/wan.md` | how an AI writes for it |
+| `../cards/make_it_move/`, `../cards/between_two/`, `../cards/words_to_clip/` | the cards. The last one draws its first picture with MOSS-Image and lets it move in the same job |
+| `../cards/writing/wan.md`, `wan_words.md` | how an AI writes for it |
 | `../desk/page/clip/` | the clip and its tools on the page |
 
 ## The nodes
@@ -26,6 +26,10 @@ Between them runs film (`UNDERLIGHT_SHOTS`): one part for a plain clip, several 
 Everything can be had with ComfyUI's own nodes too: `WanImageToVideo` or `WanFirstLastFrameToVideo`, two `KSamplerAdvanced`, `VAEDecode`, `CreateVideo`, `SaveVideo`. Models go in and pictures come out as usual, so a LoRA, an enlarger or a frame interpolator fits between.
 
 `Where the clip begins` looks at the VAE and gives Wan 5B its own kind of film. With the other kind that model ignores the picture and takes an hour.
+
+## Trying it without a graphics card
+
+A Wan of two layers and one LoRA key, saved under the names of the real files, lets the whole way run on the processor in a minute: page, chat, editor, stop, keep a frame. The clip is coloured noise, everything around it is real.
 
 ## What bites
 
