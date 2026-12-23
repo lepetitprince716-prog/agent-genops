@@ -49,6 +49,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   #words, #done { position: relative; margin: 8px 6px }
   .ways, .ruler { order: 1 }
   .ways { flex-direction: column }
+  .ways button { flex: none }
   .ruler { flex-wrap: wrap }
   .scale { flex: 1 0 100%; padding-left: 12px }
   #done { order: 2; justify-content: center }
