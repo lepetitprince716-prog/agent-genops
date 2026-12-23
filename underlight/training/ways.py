@@ -169,6 +169,8 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
         return Trouble("training_trainer_other_system", again, name=name, systems=", ".join(system.capitalize() for system in told.systems))
     if base not in told.bases:
         return Trouble("training_trainer_lacks_base", again, name=name, base=base)
+    if told.apart:
+        return Trouble(f"training_trainer_{told.apart}", again, name=name)
     if copy is None:
         return None if told.fetch else Trouble("training_trainer_not_here", again, name=name, home=told.home)
     if not copy.can(base):

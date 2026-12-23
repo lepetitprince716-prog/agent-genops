@@ -49,12 +49,15 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 - `handing.py` turns our values into its files and commands, `hearing.py` its log and files into `Seen`. `seen` counts in steps of the whole training, also for a trainer that begins at zero after a pause.
 - `tried` holds only what ran on a real card, with its name. Nothing else counts as tried, and `ways.py` says so.
 - `captured/` holds what a real run wrote, with every path made neutral.
+- `program` of a base is the file by which its copy is known to have that base. A trainer with one program for all bases names the file that describes the base.
+- `apart` stands in for all of the above where a trainer is known and not started from here, with its reason: drawing comes first, and one that trains inside ComfyUI holds its queue until it is done.
 
 ## Good to know
 
 - An exit code of 0 does not mean that the trainer finished. `seen` reads what it wrote.
 - After a pause sd-scripts counts from zero, with or without `skip_until_initial_step`, and the step in its state is the one of that start alone. It is handed the whole length, so that the pace of learning goes on where it was, and the keeper ends it when the steps are done.
 - A stop sent before the first step is thrown away by the trainer. The keeper waits, then ends it.
+- Fizgig counts in looks at all pictures, not in steps. Its looks are spread evenly over ours. It saves only at the end of a look, so it is asked to stop when that end is less than 25 seconds away; otherwise it is ended at once and goes on from the last version. It loads the word lists of Anima, SDXL and MOSS-Image from Hugging Face when they are not in its cache, and may not do that when started from here: train or fetch that model in Fizgig once.
 - Pictures on the way come from the trainer itself, for recipes with `shows` and cards with a size for them. Where nobody has tried whether they fit into the card, there is none, and the page waits for the comparison.
 - Krea 2 learns on its raw base and is drawn with the quick one: its makers say that what the first learnt works on the second. Both files are needed, 35 GB to train and 19 GB to draw.
 - musubi-tuner prepares pictures and words with two programs of their own before it trains; after a pause they are not run again. It asks Hugging Face for a word list that ComfyUI has too, so the list is laid into the training's folder and nothing goes online.

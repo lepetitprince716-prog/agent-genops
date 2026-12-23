@@ -1,0 +1,19 @@
+{
+ "name": "ZenTrainer",
+ "home": "https://github.com/Nynxz/ZenTrainer",
+ "licence": "MIT",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "ZenTrainer",
+   "marks": ["engine/zentrainer/spec.py", "engine/zentrainer/harness/trainer.py"],
+   "version": ["pyproject.toml:project.version"]
+  }
+ ],
+ "bases": {
+  "anima": {"program": "engine/zentrainer/spec.py"},
+  "illustrious": {"program": "engine/zentrainer/spec.py"},
+  "moss": {"program": "engine/zentrainer/spec.py"}
+ },
+ "apart": "holds_queue"
+}

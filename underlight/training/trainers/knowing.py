@@ -83,6 +83,19 @@ def _argument(call: ast.Call) -> Known | None:
 def _argparse(file: Path) -> Iterator[Known]:
     if tree := _tree(file):
         yield from filter(None, map(_argument, _calls(tree)))
+        yield from _looped(tree)
+
+
+def _looped(tree: ast.Module) -> Iterator[Known]:
+    """for k in ("title", "tags"): parser.add_argument(f"--metadata_{k}")"""
+    for loop in (node for node in ast.walk(tree) if isinstance(node, ast.For) and isinstance(node.target, ast.Name)):
+        values = _plain(loop.iter)
+        for call in _calls(loop) if isinstance(values, (list, tuple)) else ():
+            if isinstance(call.func, ast.Attribute) and call.func.attr == "add_argument" and call.args and isinstance(call.args[0], ast.JoinedStr):
+                for value in values:
+                    name = "".join(str(part.value) if isinstance(part, ast.Constant) else str(value) for part in call.args[0].values)
+                    if name.startswith("--"):
+                        yield Known(name[2:].replace("-", "_"))
 
 
 def _fields(file: Path) -> Iterator[Known]:

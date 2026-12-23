@@ -45,9 +45,9 @@ def hand(plan: Plan) -> Handed:
     def put(target: str, value: Any, word: str = "") -> None:
         file, _, key = target.partition(":") if ":" in target else (told.settings, ":", target)
         value = _filled(value, holes)
-        came_from[file if not target.startswith(_FLAGS) else _FLAGS, key.split(".")[-1].removesuffix("[]") if not target.startswith(_FLAGS) else target[2:].replace("-", "_")] = word
+        came_from[file if not target.startswith(_FLAGS) else _FLAGS, (key.split(".")[-1] if not target.startswith(_FLAGS) else target[2:].replace("-", "_")).removesuffix("[]")] = word
         if target.startswith(_FLAGS):
-            flags[target] = value
+            _set(flags, [target], value)
         else:
             _set(files[file], key.split("."), value)
 

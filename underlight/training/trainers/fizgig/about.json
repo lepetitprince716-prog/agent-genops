@@ -1,0 +1,164 @@
+{
+ "name": "Fizgig",
+ "home": "https://github.com/shootthesound/Fizgig",
+ "licence": "Apache-2.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "Fizgig",
+   "marks": ["fizgig.py", "src/fizgig/families/train.py"],
+   "pythons": ["venv", ".venv", "env"],
+   "version": ["README.md~Fizgig (\\d+\\.\\d+\\.\\d+)"]
+  }
+ ],
+ "bases": {
+  "anima": {
+   "program": "src/fizgig/families/anima.py",
+   "files": {"dit": "--dit", "vae": "--vae", "text_encoder": "--text_encoder"},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "--family": "anima",
+    "--output_dir": "{here}",
+    "--output_name": "{name}",
+    "--dataset_config": "{here}/data.toml",
+    "--max_train_epochs": "{looks}",
+    "--save_every_n_epochs": "{save_after_looks}",
+    "--save_state": true,
+    "--keep_last_n_states": 1,
+    "--precision": "auto",
+    "--metadata_thumbnail": "off"
+   },
+   "words": {"blocks_out": null, "timesteps": {"as": {"sigmoid": {}, "logit_normal": {}}}},
+   "pairs": {"lora": 280}
+  },
+  "illustrious": {
+   "program": "src/fizgig/families/sdxl.py",
+   "files": {"checkpoint": "--dit"},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "--family": "sdxl",
+    "--vae": "{checkpoint}",
+    "--text_encoder": "{checkpoint}",
+    "--output_dir": "{here}",
+    "--output_name": "{name}",
+    "--dataset_config": "{here}/data.toml",
+    "--max_train_epochs": "{looks}",
+    "--save_every_n_epochs": "{save_after_looks}",
+    "--save_state": true,
+    "--keep_last_n_states": 1,
+    "--precision": "auto",
+    "--metadata_thumbnail": "off"
+   },
+   "words": {
+    "blocks_out": null,
+    "timesteps": {"as": {"uniform": {}}},
+    "min_snr": {"to": "--family_option[]", "as": "min_snr={value}", "unless": [0]},
+    "noise_offset": {"to": "--family_option[]", "as": "noise_offset={value}", "unless": [0]}
+   }
+  }
+ },
+ "knows": {"--": [{"argparse": ["src/fizgig/families/train.py"]}]},
+ "writes": {
+  "data.toml": {
+   "general": {
+    "resolution": ["{resolution}", "{resolution}"],
+    "caption_extension": ".txt",
+    "batch_size": "{batch}",
+    "num_repeats": 1,
+    "enable_bucket": true,
+    "bucket_no_upscale": true
+   },
+   "datasets": [{"image_directory": "{pictures}", "cache_directory": "{run}/prepared"}]
+  }
+ },
+ "runs": [
+  {
+   "does": "prepare",
+   "words": [
+    "{python}",
+    "src/fizgig/families/cache.py",
+    "--family",
+    "{family}",
+    "--stage",
+    "latents",
+    "--dataset_config",
+    "{here}/data.toml",
+    "--model",
+    "{vae}",
+    "--skip_existing"
+   ]
+  },
+  {
+   "does": "prepare",
+   "words": [
+    "{python}",
+    "src/fizgig/families/cache.py",
+    "--family",
+    "{family}",
+    "--stage",
+    "text",
+    "--dataset_config",
+    "{here}/data.toml",
+    "--model",
+    "{text_encoder}",
+    "--skip_existing"
+   ]
+  },
+  {"does": "train", "words": ["{python}", "src/fizgig/families/train.py"]}
+ ],
+ "words": {
+  "rank": "--network_dim",
+  "alpha": "--network_alpha",
+  "learning_rate": "--learning_rate",
+  "seed": "--seed",
+  "gather": {"to": "--gradient_accumulation_steps", "unless": [1]},
+  "network": {"as": {"lora": {}, "lokr": {"--network_type": "lokr"}}},
+  "optimizer": {
+   "to": "--optimizer_type",
+   "as": {
+    "adamw": "adamw",
+    "adamw8bit": "adamw8bit",
+    "lion8bit": "lion8bit",
+    "adafactor": "adafactor",
+    "prodigy": "prodigy",
+    "came": "came",
+    "automagic": "automagic4",
+    "muon": "muon"
+   }
+  },
+  "optimizer_args": {"to": "--optimizer_args", "unless": [[]]},
+  "scheduler": {
+   "to": "--lr_scheduler",
+   "as": {
+    "constant": "constant",
+    "constant_with_warmup": "constant_with_warmup",
+    "linear": "linear",
+    "cosine": "cosine",
+    "cosine_with_restarts": "cosine_with_restarts",
+    "polynomial": "polynomial"
+   }
+  },
+  "warmup": {"to": "--lr_warmup_steps", "unless": [0]},
+  "leave_out_words": {"to": "--caption_dropout", "unless": [0]},
+  "squeeze": {"as": {"none": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}},
+  "checkpointing": {"to": "--gradient_checkpointing", "as": {"true": "on", "false": "auto"}},
+  "blocks_out": {"to": "--blocks_to_swap", "unless": [0]},
+  "average": {"to": "--ema_decay", "unless": [0]}
+ },
+ "needs": ["--family", "--dit", "--dataset_config", "--output_dir", "--max_train_epochs"],
+ "reports": {
+  "bar": "steps:",
+  "loss": "avr_loss=([0-9.]+)",
+  "versions": "style-{epoch}.safetensors",
+  "last": "style.safetensors",
+  "states": "style-{epoch}-state",
+  "states_whole": "training_state.json",
+  "samples": "sample/style_e{epoch}_*.png",
+  "ended": "Training complete ->"
+ },
+ "stops": {"touch": "{here}/.pause_requested", "waits": "epoch"},
+ "goes_on": {"with": "--resume", "counts_from": "there"},
+ "tried": [
+  {"version": "9.9.8", "house": "Fizgig", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 80, "seconds": 0.88, "mib": 6481, "whole": false, "date": "2026-12-23"}
+ ]
+}

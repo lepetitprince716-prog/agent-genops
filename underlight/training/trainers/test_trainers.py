@@ -380,6 +380,7 @@ class Heard(Place):
             ("RuntimeError: Error(s) in loading state_dict for UNet:\n size mismatch for a.b: copying", "training_base_unreadable"),
             ("ModuleNotFoundError: No module named 'torch'", "training_python_broken"),
             ("FileNotFoundError: [Errno 2] No such file or directory: 'x'", "training_file_missing"),
+            ("OSError: We couldn't connect to 'https://huggingface.co' to load the files", "training_file_missing"),
             ("ERROR No data found. Please verify arguments", "training_no_pictures_found"),
             ("avr_loss is nan", "training_not_a_number"),
             ("something else", "training_failed"),
@@ -419,6 +420,16 @@ class Described(unittest.TestCase):
                            ({"houses": [{"name": "x"}]}, "houses 1"), ({"place": "C:/"}, "place"), ({"stops": {"touch": "C:/x"}}, "stops")):
             with self.assertRaisesRegex(about.Unfit, re.escape(says)):
                 about.parse(self.told(**more))
+
+    def test_one_that_is_not_driven_says_why_and_nothing_about_how(self):
+        apart = [told for told in about.everyone().values() if told.apart]
+        self.assertTrue(apart)
+        for told in apart:
+            self.assertEqual((told.runs, told.writes, told.fetch), ([], {}, None), told.name)
+        with self.assertRaisesRegex(about.Unfit, "not with apart"):
+            about.parse(self.told(apart="holds_queue"))
+        with self.assertRaisesRegex(about.Unfit, "missing: words"):
+            about.parse({name: value for name, value in self.told().items() if name != "words"})
 
     def test_nobody_outside_its_folder_knows_a_trainer_by_name(self):
         names = [name for name in about.everyone()] + ["sd_scripts", "moss_thin", "kohya", "musubi", "OneTrainer", "ai-toolkit"]

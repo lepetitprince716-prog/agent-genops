@@ -90,16 +90,18 @@ class Tried:
 
 @dataclass(frozen=True)
 class About:
+    """`apart`: why we do not start it, although it is known. Then it says nothing about how."""
+
     name: str
     home: str
     licence: str
     systems: list[str]
     houses: list[House]
     bases: dict[str, Base]
-    writes: dict[str, Any]
-    runs: list[dict[str, Any]]
-    words: dict[str, Any]
-    reports: Reports
+    writes: dict[str, Any] = field(default_factory=dict)
+    runs: list[dict[str, Any]] = field(default_factory=list)
+    words: dict[str, Any] = field(default_factory=dict)
+    reports: Reports = field(default_factory=Reports)
     knows: dict[str, Any] = field(default_factory=dict)
     needs: list[str] = field(default_factory=list)
     folder: Literal["each", "one"] = "each"
@@ -107,6 +109,7 @@ class About:
     goes_on: GoesOn | None = None
     fetch: dict[str, Any] | None = None
     tried: list[Tried] = field(default_factory=list)
+    apart: Literal["", "holds_queue"] = ""
     place: str = ""
 
     @property
@@ -156,6 +159,9 @@ def parse(told: Any, place: str = "") -> About:
             told[name] = [_made(kind, one, f"{name} {number}") for number, one in enumerate(told[name], 1)]
     if isinstance(told.get("bases"), dict):
         told["bases"] = {name: _made(Base, base, f"bases.{name}") for name, base in told["bases"].items()}
+    how = ("writes", "runs", "words", "reports")
+    if wrong := [part for part in how if (part in told) == bool(told.get("apart"))]:
+        raise Unfit(f"about: {'not with apart' if told.get('apart') else 'missing'}: {', '.join(wrong)}")
     about = _made(About, told, "about")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,60}", about.name):
         raise Unfit("name: letters, digits, dot, line")
@@ -166,7 +172,7 @@ def parse(told: Any, place: str = "") -> About:
             raise Unfit(f'runs {number}: {{"does": "prepare" or "train", "words": [...]}} is needed')
         if run["words"][:1] != ["{python}"]:
             raise Unfit(f"runs {number}: the trainer's own Python comes first, written {{python}}")
-    if not about.runs or about.runs[-1]["does"] != "train":
+    if not about.apart and (not about.runs or about.runs[-1]["does"] != "train"):
         raise Unfit("runs: the last one trains")
     if about.stops and not re.match(r"\{(here|run)\}/[^.]*[\w.-]+$", about.stops.touch):
         raise Unfit("stops.touch: a file below {here} or {run}")
