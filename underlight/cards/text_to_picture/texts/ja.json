@@ -42,8 +42,6 @@
  "card.text_to_picture.card.pace": "ステップ数と CFG",
  "card.text_to_picture.avoid": "入れたくないもの",
  "card.text_to_picture.undeveloped": "現像前の絵",
- "card.text_to_picture.steps": "ステップ数",
- "card.text_to_picture.cfg": "CFG",
  "card.text_to_picture.part.understand": "ことばを読み取る",
  "card.text_to_picture.part.said": "ことばの入口"
 }

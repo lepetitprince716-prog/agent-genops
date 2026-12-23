@@ -4,46 +4,16 @@
    "inputs": {
     "filename_prefix": "underlight/sheet",
     "images": [
-     "1:1001",
+     "1:1103:1001",
      0
     ]
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "\u6210\u54c1"
+    "title": "成品"
    }
   },
-  "1:1002": {
-   "inputs": {
-    "vae_name": "qwen_image_vae.safetensors"
-   },
-   "class_type": "VAELoader",
-   "_meta": {
-    "title": "\u628a\u7ed3\u679c\u53d8\u6210\u50cf\u7d20\u7684\u6a21\u578b"
-   }
-  },
-  "1:1004": {
-   "inputs": {
-    "unet_name": "anima-turbo-v1.2b.safetensors",
-    "weight_dtype": "default"
-   },
-   "class_type": "UNETLoader",
-   "_meta": {
-    "title": "\u753b\u56fe\u7684\u6a21\u578b"
-   }
-  },
-  "1:1006": {
-   "inputs": {
-    "width": 832,
-    "height": 1216,
-    "batch_size": 1
-   },
-   "class_type": "EmptyLatentImage",
-   "_meta": {
-    "title": "\u767d\u7eb8"
-   }
-  },
-  "1:1007": {
+  "1:1101:1007": {
    "inputs": {
     "clip_name": "qwen_3_06b_base.safetensors",
     "type": "stable_diffusion",
@@ -51,59 +21,80 @@
    },
    "class_type": "CLIPLoader",
    "_meta": {
-    "title": "\u8bfb\u61c2\u6587\u5b57\u7684\u6a21\u578b"
+    "title": "加载CLIP"
    }
   },
-  "1:1010": {
+  "1:1101:1010": {
    "inputs": {
     "value": "a lighthouse in fog, seen from a small boat"
    },
    "class_type": "PrimitiveStringMultiline",
    "_meta": {
-    "title": "\u6587\u5b57"
+    "title": "字符串（多行）"
    }
   },
-  "1:1008": {
+  "1:1101:1008": {
    "inputs": {
     "words": [
-     "1:1010",
+     "1:1101:1010",
      0
     ]
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "\u4f60\u7684\u8bdd\u5230\u8fd9\u91cc"
+    "title": "你的话到这里"
    }
   },
-  "1:1009": {
+  "1:1101:1009": {
    "inputs": {
     "text": [
-     "1:1008",
+     "1:1101:1008",
      0
     ],
     "clip": [
-     "1:1007",
+     "1:1101:1007",
      0
     ]
    },
    "class_type": "CLIPTextEncode",
    "_meta": {
-    "title": "\u7406\u89e3\u6587\u5b57"
+    "title": "CLIP文本编码"
    }
   },
-  "1:1005": {
+  "1:1101:1005": {
    "inputs": {
     "conditioning": [
-     "1:1009",
+     "1:1101:1009",
      0
     ]
    },
    "class_type": "ConditioningZeroOut",
    "_meta": {
-    "title": "\u6ca1\u6709\u8981\u907f\u5f00\u7684"
+    "title": "条件零化"
    }
   },
-  "1:1003": {
+  "1:1102:1004": {
+   "inputs": {
+    "unet_name": "anima-turbo-v1.2b.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "UNet加载器"
+   }
+  },
+  "1:1102:1006": {
+   "inputs": {
+    "width": 832,
+    "height": 1216,
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "空Latent图像"
+   }
+  },
+  "1:1102:1003": {
    "inputs": {
     "seed": 71,
     "steps": 12,
@@ -112,41 +103,50 @@
     "scheduler": "beta",
     "denoise": 1,
     "model": [
-     "1:1004",
+     "1:1102:1004",
      0
     ],
     "positive": [
-     "1:1009",
+     "1:1101:1009",
      0
     ],
     "negative": [
-     "1:1005",
+     "1:1101:1005",
      0
     ],
     "latent_image": [
-     "1:1006",
+     "1:1102:1006",
      0
     ]
    },
    "class_type": "KSampler",
    "_meta": {
-    "title": "\u753b"
+    "title": "K采样器"
    }
   },
-  "1:1001": {
+  "1:1103:1002": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "加载VAE"
+   }
+  },
+  "1:1103:1001": {
    "inputs": {
     "samples": [
-     "1:1003",
+     "1:1102:1003",
      0
     ],
     "vae": [
-     "1:1002",
+     "1:1103:1002",
      0
     ]
    },
    "class_type": "VAEDecode",
    "_meta": {
-    "title": "\u663e\u5f71"
+    "title": "VAE解码"
    }
   }
  },
@@ -155,55 +155,16 @@
    "inputs": {
     "filename_prefix": "underlight/sheet",
     "images": [
-     "1:1001",
+     "1:1104:1001",
      0
     ]
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "\u6210\u54c1"
+    "title": "成品"
    }
   },
-  "1:1002": {
-   "inputs": {
-    "vae_name": "flux2-vae_small.safetensors"
-   },
-   "class_type": "VAELoader",
-   "_meta": {
-    "title": "\u628a\u7ed3\u679c\u53d8\u6210\u50cf\u7d20\u7684\u6a21\u578b"
-   }
-  },
-  "1:1006": {
-   "inputs": {
-    "unet_name": "moss_image_base_int8_convrot.safetensors",
-    "weight_dtype": "default"
-   },
-   "class_type": "UNETLoader",
-   "_meta": {
-    "title": "\u753b\u56fe\u7684\u6a21\u578b"
-   }
-  },
-  "1:1007": {
-   "inputs": {
-    "noise_seed": 74
-   },
-   "class_type": "RandomNoise",
-   "_meta": {
-    "title": "\u8d77\u59cb\u7684\u566a\u70b9"
-   }
-  },
-  "1:1009": {
-   "inputs": {
-    "width": 720,
-    "height": 1280,
-    "batch_size": 1
-   },
-   "class_type": "EmptyFlux2LatentImage",
-   "_meta": {
-    "title": "\u767d\u7eb8"
-   }
-  },
-  "1:1010": {
+  "1:1101:1010": {
    "inputs": {
     "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
     "type": "moss_image",
@@ -211,181 +172,220 @@
    },
    "class_type": "CLIPLoader",
    "_meta": {
-    "title": "\u8bfb\u61c2\u6587\u5b57\u7684\u6a21\u578b"
+    "title": "加载CLIP"
    }
   },
-  "1:1013": {
-   "inputs": {
-    "steps": 10
-   },
-   "class_type": "UnderlightMossSteps",
-   "_meta": {
-    "title": "\u6bcf\u4e00\u6b65\u591a\u5927"
-   }
-  },
-  "1:1016": {
+  "1:1101:1016": {
    "inputs": {
     "value": "a lighthouse in fog, seen from a small boat"
    },
    "class_type": "PrimitiveStringMultiline",
    "_meta": {
-    "title": "\u6587\u5b57"
+    "title": "字符串（多行）"
    }
   },
-  "1:1012": {
-   "inputs": {
-    "shift": 5,
-    "sampling": "flow",
-    "model": [
-     "1:1006",
-     0
-    ]
-   },
-   "class_type": "ModelSamplingAuraFlow",
-   "_meta": {
-    "title": "\u591a\u82b1\u65f6\u95f4\u5b9a\u6784\u56fe"
-   }
-  },
-  "1:1008": {
+  "1:1101:1008": {
    "inputs": {
     "text": "",
     "clip": [
-     "1:1010",
+     "1:1101:1010",
      0
     ]
    },
    "class_type": "CLIPTextEncode",
    "_meta": {
-    "title": "\u6ca1\u6709\u8981\u907f\u5f00\u7684"
+    "title": "CLIP文本编码"
    }
   },
-  "1:1011": {
+  "1:1101:1011": {
    "inputs": {
     "words": [
-     "1:1016",
+     "1:1101:1016",
      0
     ]
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "\u4f60\u7684\u8bdd\u5230\u8fd9\u91cc"
+    "title": "你的话到这里"
    }
   },
-  "1:1014": {
+  "1:1101:1015": {
+   "inputs": {
+    "text": [
+     "1:1101:1011",
+     0
+    ],
+    "clip": [
+     "1:1101:1010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP文本编码"
+   }
+  },
+  "1:1102:1006": {
+   "inputs": {
+    "unet_name": "moss_image_base_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "UNet加载器"
+   }
+  },
+  "1:1102:1013": {
+   "inputs": {
+    "steps": 10
+   },
+   "class_type": "UnderlightMossSteps",
+   "_meta": {
+    "title": "每一步多大"
+   }
+  },
+  "1:1102:1012": {
+   "inputs": {
+    "shift": 5,
+    "sampling": "flow",
+    "model": [
+     "1:1102:1006",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingAuraFlow",
+   "_meta": {
+    "title": "采样算法（AuraFlow）"
+   }
+  },
+  "1:1102:1014": {
    "inputs": {
     "double_layers": "",
     "single_layers": "22",
     "start_percent": 0,
     "end_percent": 1,
     "model": [
-     "1:1012",
+     "1:1102:1012",
      0
     ]
    },
    "class_type": "SkipLayerGuidanceDiTSimple",
    "_meta": {
-    "title": "\u5f62\u4f53\u66f4\u7a33"
+    "title": "跳过层引导（DiT简化）"
    }
   },
-  "1:1015": {
-   "inputs": {
-    "text": [
-     "1:1011",
-     0
-    ],
-    "clip": [
-     "1:1010",
-     0
-    ]
-   },
-   "class_type": "CLIPTextEncode",
-   "_meta": {
-    "title": "\u7406\u89e3\u6587\u5b57"
-   }
-  },
-  "1:1004": {
+  "1:1102:1004": {
    "inputs": {
     "preset": "exact",
     "warmup": 0.6,
     "pattern": [
-     "1:1013",
+     "1:1102:1013",
      2
     ],
     "skip_mode": "hold",
     "cache_space": "x0",
     "model": [
-     "1:1014",
+     "1:1102:1014",
      0
     ]
    },
    "class_type": "MOSSImageAccelerate",
    "_meta": {
-    "title": "\u5c11\u7b97\u51e0\u904d"
+    "title": "少算几遍"
    }
   },
-  "1:1005": {
+  "1:1102:1005": {
    "inputs": {
     "cfg": 3,
     "model": [
-     "1:1004",
+     "1:1102:1004",
      0
     ],
     "positive": [
-     "1:1015",
+     "1:1101:1015",
      0
     ],
     "negative": [
-     "1:1008",
+     "1:1101:1008",
      0
     ]
    },
    "class_type": "CFGGuider",
    "_meta": {
-    "title": "\u7167\u6587\u5b57\u753b"
+    "title": "CFG引导器"
    }
   },
-  "1:1003": {
+  "1:1103:1007": {
+   "inputs": {
+    "noise_seed": 74
+   },
+   "class_type": "RandomNoise",
+   "_meta": {
+    "title": "随机噪波"
+   }
+  },
+  "1:1103:1009": {
+   "inputs": {
+    "width": 720,
+    "height": 1280,
+    "batch_size": 1
+   },
+   "class_type": "EmptyFlux2LatentImage",
+   "_meta": {
+    "title": "空Latent图像（Flux2）"
+   }
+  },
+  "1:1103:1003": {
    "inputs": {
     "noise": [
-     "1:1007",
+     "1:1103:1007",
      0
     ],
     "guider": [
-     "1:1005",
+     "1:1102:1005",
      0
     ],
     "sampler": [
-     "1:1013",
+     "1:1102:1013",
      1
     ],
     "sigmas": [
-     "1:1013",
+     "1:1102:1013",
      0
     ],
     "latent_image": [
-     "1:1009",
+     "1:1103:1009",
      0
     ]
    },
    "class_type": "SamplerCustomAdvanced",
    "_meta": {
-    "title": "\u753b"
+    "title": "自定义采样器（高级）"
    }
   },
-  "1:1001": {
+  "1:1104:1002": {
+   "inputs": {
+    "vae_name": "flux2-vae_small.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "加载VAE"
+   }
+  },
+  "1:1104:1001": {
    "inputs": {
     "samples": [
-     "1:1003",
+     "1:1103:1003",
      0
     ],
     "vae": [
-     "1:1002",
+     "1:1104:1002",
      0
     ]
    },
    "class_type": "VAEDecode",
    "_meta": {
-    "title": "\u663e\u5f71"
+    "title": "VAE解码"
    }
   }
  },
@@ -394,46 +394,16 @@
    "inputs": {
     "filename_prefix": "underlight/sheet",
     "images": [
-     "1:1001",
+     "1:1103:1001",
      0
     ]
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "\u6210\u54c1"
+    "title": "成品"
    }
   },
-  "1:1002": {
-   "inputs": {
-    "vae_name": "qwen_image_vae.safetensors"
-   },
-   "class_type": "VAELoader",
-   "_meta": {
-    "title": "\u628a\u7ed3\u679c\u53d8\u6210\u50cf\u7d20\u7684\u6a21\u578b"
-   }
-  },
-  "1:1004": {
-   "inputs": {
-    "unet_name": "krea2_turbo_int8_convrot.safetensors",
-    "weight_dtype": "default"
-   },
-   "class_type": "UNETLoader",
-   "_meta": {
-    "title": "\u753b\u56fe\u7684\u6a21\u578b"
-   }
-  },
-  "1:1006": {
-   "inputs": {
-    "width": 1280,
-    "height": 720,
-    "batch_size": 1
-   },
-   "class_type": "EmptyLatentImage",
-   "_meta": {
-    "title": "\u767d\u7eb8"
-   }
-  },
-  "1:1007": {
+  "1:1101:1007": {
    "inputs": {
     "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
     "type": "krea2",
@@ -441,59 +411,80 @@
    },
    "class_type": "CLIPLoader",
    "_meta": {
-    "title": "\u8bfb\u61c2\u6587\u5b57\u7684\u6a21\u578b"
+    "title": "加载CLIP"
    }
   },
-  "1:1010": {
+  "1:1101:1010": {
    "inputs": {
     "value": "a lighthouse in fog, seen from a small boat"
    },
    "class_type": "PrimitiveStringMultiline",
    "_meta": {
-    "title": "\u6587\u5b57"
+    "title": "字符串（多行）"
    }
   },
-  "1:1008": {
+  "1:1101:1008": {
    "inputs": {
     "words": [
-     "1:1010",
+     "1:1101:1010",
      0
     ]
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "\u4f60\u7684\u8bdd\u5230\u8fd9\u91cc"
+    "title": "你的话到这里"
    }
   },
-  "1:1009": {
+  "1:1101:1009": {
    "inputs": {
     "text": [
-     "1:1008",
+     "1:1101:1008",
      0
     ],
     "clip": [
-     "1:1007",
+     "1:1101:1007",
      0
     ]
    },
    "class_type": "CLIPTextEncode",
    "_meta": {
-    "title": "\u7406\u89e3\u6587\u5b57"
+    "title": "CLIP文本编码"
    }
   },
-  "1:1005": {
+  "1:1101:1005": {
    "inputs": {
     "conditioning": [
-     "1:1009",
+     "1:1101:1009",
      0
     ]
    },
    "class_type": "ConditioningZeroOut",
    "_meta": {
-    "title": "\u6ca1\u6709\u8981\u907f\u5f00\u7684"
+    "title": "条件零化"
    }
   },
-  "1:1003": {
+  "1:1102:1004": {
+   "inputs": {
+    "unet_name": "krea2_turbo_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "UNet加载器"
+   }
+  },
+  "1:1102:1006": {
+   "inputs": {
+    "width": 1280,
+    "height": 720,
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "空Latent图像"
+   }
+  },
+  "1:1102:1003": {
    "inputs": {
     "seed": 72,
     "steps": 6,
@@ -502,41 +493,50 @@
     "scheduler": "simple",
     "denoise": 1,
     "model": [
-     "1:1004",
+     "1:1102:1004",
      0
     ],
     "positive": [
-     "1:1009",
+     "1:1101:1009",
      0
     ],
     "negative": [
-     "1:1005",
+     "1:1101:1005",
      0
     ],
     "latent_image": [
-     "1:1006",
+     "1:1102:1006",
      0
     ]
    },
    "class_type": "KSampler",
    "_meta": {
-    "title": "\u753b"
+    "title": "K采样器"
    }
   },
-  "1:1001": {
+  "1:1103:1002": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "加载VAE"
+   }
+  },
+  "1:1103:1001": {
    "inputs": {
     "samples": [
-     "1:1003",
+     "1:1102:1003",
      0
     ],
     "vae": [
-     "1:1002",
+     "1:1103:1002",
      0
     ]
    },
    "class_type": "VAEDecode",
    "_meta": {
-    "title": "\u663e\u5f71"
+    "title": "VAE解码"
    }
   }
  },
@@ -545,55 +545,16 @@
    "inputs": {
     "filename_prefix": "underlight/sheet",
     "images": [
-     "1:1001",
+     "1:1104:1001",
      0
     ]
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "\u6210\u54c1"
+    "title": "成品"
    }
   },
-  "1:1002": {
-   "inputs": {
-    "vae_name": "flux2-vae_small.safetensors"
-   },
-   "class_type": "VAELoader",
-   "_meta": {
-    "title": "\u628a\u7ed3\u679c\u53d8\u6210\u50cf\u7d20\u7684\u6a21\u578b"
-   }
-  },
-  "1:1006": {
-   "inputs": {
-    "unet_name": "moss_image_base_int8_convrot.safetensors",
-    "weight_dtype": "default"
-   },
-   "class_type": "UNETLoader",
-   "_meta": {
-    "title": "\u753b\u56fe\u7684\u6a21\u578b"
-   }
-  },
-  "1:1007": {
-   "inputs": {
-    "noise_seed": 73
-   },
-   "class_type": "RandomNoise",
-   "_meta": {
-    "title": "\u8d77\u59cb\u7684\u566a\u70b9"
-   }
-  },
-  "1:1009": {
-   "inputs": {
-    "width": 1024,
-    "height": 1024,
-    "batch_size": 1
-   },
-   "class_type": "EmptyFlux2LatentImage",
-   "_meta": {
-    "title": "\u767d\u7eb8"
-   }
-  },
-  "1:1010": {
+  "1:1101:1010": {
    "inputs": {
     "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
     "type": "moss_image",
@@ -601,181 +562,220 @@
    },
    "class_type": "CLIPLoader",
    "_meta": {
-    "title": "\u8bfb\u61c2\u6587\u5b57\u7684\u6a21\u578b"
+    "title": "加载CLIP"
    }
   },
-  "1:1013": {
-   "inputs": {
-    "steps": 20
-   },
-   "class_type": "UnderlightMossSteps",
-   "_meta": {
-    "title": "\u6bcf\u4e00\u6b65\u591a\u5927"
-   }
-  },
-  "1:1016": {
+  "1:1101:1016": {
    "inputs": {
     "value": "a lighthouse in fog, seen from a small boat"
    },
    "class_type": "PrimitiveStringMultiline",
    "_meta": {
-    "title": "\u6587\u5b57"
+    "title": "字符串（多行）"
    }
   },
-  "1:1012": {
-   "inputs": {
-    "shift": 5,
-    "sampling": "flow",
-    "model": [
-     "1:1006",
-     0
-    ]
-   },
-   "class_type": "ModelSamplingAuraFlow",
-   "_meta": {
-    "title": "\u591a\u82b1\u65f6\u95f4\u5b9a\u6784\u56fe"
-   }
-  },
-  "1:1008": {
+  "1:1101:1008": {
    "inputs": {
     "text": "",
     "clip": [
-     "1:1010",
+     "1:1101:1010",
      0
     ]
    },
    "class_type": "CLIPTextEncode",
    "_meta": {
-    "title": "\u6ca1\u6709\u8981\u907f\u5f00\u7684"
+    "title": "CLIP文本编码"
    }
   },
-  "1:1011": {
+  "1:1101:1011": {
    "inputs": {
     "words": [
-     "1:1016",
+     "1:1101:1016",
      0
     ]
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "\u4f60\u7684\u8bdd\u5230\u8fd9\u91cc"
+    "title": "你的话到这里"
    }
   },
-  "1:1014": {
+  "1:1101:1015": {
+   "inputs": {
+    "text": [
+     "1:1101:1011",
+     0
+    ],
+    "clip": [
+     "1:1101:1010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP文本编码"
+   }
+  },
+  "1:1102:1006": {
+   "inputs": {
+    "unet_name": "moss_image_base_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "UNet加载器"
+   }
+  },
+  "1:1102:1013": {
+   "inputs": {
+    "steps": 20
+   },
+   "class_type": "UnderlightMossSteps",
+   "_meta": {
+    "title": "每一步多大"
+   }
+  },
+  "1:1102:1012": {
+   "inputs": {
+    "shift": 5,
+    "sampling": "flow",
+    "model": [
+     "1:1102:1006",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingAuraFlow",
+   "_meta": {
+    "title": "采样算法（AuraFlow）"
+   }
+  },
+  "1:1102:1014": {
    "inputs": {
     "double_layers": "",
     "single_layers": "22",
     "start_percent": 0,
     "end_percent": 1,
     "model": [
-     "1:1012",
+     "1:1102:1012",
      0
     ]
    },
    "class_type": "SkipLayerGuidanceDiTSimple",
    "_meta": {
-    "title": "\u5f62\u4f53\u66f4\u7a33"
+    "title": "跳过层引导（DiT简化）"
    }
   },
-  "1:1015": {
-   "inputs": {
-    "text": [
-     "1:1011",
-     0
-    ],
-    "clip": [
-     "1:1010",
-     0
-    ]
-   },
-   "class_type": "CLIPTextEncode",
-   "_meta": {
-    "title": "\u7406\u89e3\u6587\u5b57"
-   }
-  },
-  "1:1004": {
+  "1:1102:1004": {
    "inputs": {
     "preset": "exact",
     "warmup": 0.6,
     "pattern": [
-     "1:1013",
+     "1:1102:1013",
      2
     ],
     "skip_mode": "hold",
     "cache_space": "x0",
     "model": [
-     "1:1014",
+     "1:1102:1014",
      0
     ]
    },
    "class_type": "MOSSImageAccelerate",
    "_meta": {
-    "title": "\u5c11\u7b97\u51e0\u904d"
+    "title": "少算几遍"
    }
   },
-  "1:1005": {
+  "1:1102:1005": {
    "inputs": {
     "cfg": 4.5,
     "model": [
-     "1:1004",
+     "1:1102:1004",
      0
     ],
     "positive": [
-     "1:1015",
+     "1:1101:1015",
      0
     ],
     "negative": [
-     "1:1008",
+     "1:1101:1008",
      0
     ]
    },
    "class_type": "CFGGuider",
    "_meta": {
-    "title": "\u7167\u6587\u5b57\u753b"
+    "title": "CFG引导器"
    }
   },
-  "1:1003": {
+  "1:1103:1007": {
+   "inputs": {
+    "noise_seed": 73
+   },
+   "class_type": "RandomNoise",
+   "_meta": {
+    "title": "随机噪波"
+   }
+  },
+  "1:1103:1009": {
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   },
+   "class_type": "EmptyFlux2LatentImage",
+   "_meta": {
+    "title": "空Latent图像（Flux2）"
+   }
+  },
+  "1:1103:1003": {
    "inputs": {
     "noise": [
-     "1:1007",
+     "1:1103:1007",
      0
     ],
     "guider": [
-     "1:1005",
+     "1:1102:1005",
      0
     ],
     "sampler": [
-     "1:1013",
+     "1:1102:1013",
      1
     ],
     "sigmas": [
-     "1:1013",
+     "1:1102:1013",
      0
     ],
     "latent_image": [
-     "1:1009",
+     "1:1103:1009",
      0
     ]
    },
    "class_type": "SamplerCustomAdvanced",
    "_meta": {
-    "title": "\u753b"
+    "title": "自定义采样器（高级）"
    }
   },
-  "1:1001": {
+  "1:1104:1002": {
+   "inputs": {
+    "vae_name": "flux2-vae_small.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "加载VAE"
+   }
+  },
+  "1:1104:1001": {
    "inputs": {
     "samples": [
-     "1:1003",
+     "1:1103:1003",
      0
     ],
     "vae": [
-     "1:1002",
+     "1:1104:1002",
      0
     ]
    },
    "class_type": "VAEDecode",
    "_meta": {
-    "title": "\u663e\u5f71"
+    "title": "VAE解码"
    }
   }
  }

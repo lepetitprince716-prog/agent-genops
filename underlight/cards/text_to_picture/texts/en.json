@@ -42,8 +42,6 @@
  "card.text_to_picture.card.pace": "Steps and CFG",
  "card.text_to_picture.avoid": "not wanted",
  "card.text_to_picture.undeveloped": "not developed yet",
- "card.text_to_picture.steps": "Steps",
- "card.text_to_picture.cfg": "CFG",
  "card.text_to_picture.part.understand": "Understand the words",
  "card.text_to_picture.part.said": "Your words arrive"
 }

@@ -103,23 +103,7 @@
        "negative": "avoid",
        "GUIDER": "part.guide",
        "SIGMAS": "part.steps"
-      },
-      "show": [
-       {
-        "control": "in_steps",
-        "to": [
-         "steps.steps"
-        ],
-        "label": "steps"
-       },
-       {
-        "control": "guide_cfg",
-        "to": [
-         "guide.cfg"
-        ],
-        "label": "cfg"
-       }
-      ]
+      }
      },
      "paint": {
       "title": "card.paint",
