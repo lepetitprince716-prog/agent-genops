@@ -177,7 +177,7 @@ def _last(call: Call) -> Sheet:
     """Several conversations may go on at once. Each has its own last sheet, until the person takes another in hand."""
     if call.talk.sheet:
         try:
-            return read(call, max(call.talk, _by_hand, key=lambda talk: talk.at).sheet)
+            return read(call, max(_by_hand, call.talk, key=lambda talk: talk.at).sheet)
         except Trouble:
             pass
     found = recent(call, 1)

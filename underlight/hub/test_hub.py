@@ -291,6 +291,7 @@ class Sheets(Bench):
             sheets.add(replace(self.call, door="page"), other, card="c", choice="m")
             self.assertEqual([sheets.read(call).id for call in (me, them, new)], [other] * 3)
             self.assertEqual(sheets.read(replace(me, talk=Talk(mine, time.monotonic() + 1))).id, mine)
+            self.assertEqual(sheets.read(replace(me, talk=Talk(mine, sheets._by_hand.at))).id, other, "at the same tick of the clock the person counts")
         self.assertEqual(sheets.read(replace(me, talk=Talk("gone", time.monotonic() + 1))).id, other)
 
     def test_a_conversation_tells_the_desk_which_sheet_it_was_on(self):
