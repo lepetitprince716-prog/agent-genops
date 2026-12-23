@@ -88,7 +88,7 @@ def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     seen = index(call, {file["folder"] for c in able for file in files(c.model)})
     able = offered(call, able, seen)
     here = [c for c in able if not missing(call, c.model, seen)]
-    pool = here or able
+    pool = sorted(here, key=lambda c: not getattr(c, "when_here", False)) or able
     best = next((c for c in pool if fits.get(c.model) != "tight"), pool[0])
     if here and best is not known[0]:
         return best, "here"

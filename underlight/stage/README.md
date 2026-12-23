@@ -17,7 +17,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `blending.py` | Blender on this computer: found, opened, heard when somebody saves there; `solid/` uses it too |
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
-| `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `draw.js` WebGL and a plain way without |
+| `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `places.js` where things land and new ones stand, `draw.js` WebGL and a plain way without |
 | `desk.py`, `nodes.py` | the operations and the node |
 | `letters.py`, `letter.md` | the stage for an AI that can only chat: what is copied into the chat, and its answer |
 
@@ -59,9 +59,12 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 
 - A click on the shelf puts the new thing whole into the picture, clear of the others. From too near the camera goes back until there is room.
 - A box the camera stands in is left out of the pictures, and a line says so. With something else in it, it is a room and stays.
-- What is dragged from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People may stand behind a counter.
+- What is dragged from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People step onto what is up to 0.7 m high and onto the step the hand is over; behind a counter or a table they stand, and never in a thing. Who began behind a low box stays behind it.
+- A new wall stands behind everything one looks at, the next one closes a side, and what comes later stays on our side of them.
+- A second person looks at the first. "Two people talking" turns two who are there to each other; whoever sits goes on sitting.
+- Light through a window behind somebody falls to their feet, so that it is seen on the floor; from the side it reaches the chest.
 - What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
-- Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them.
+- Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them. From above their head it keeps the whole body in place instead. Whose head rises over the edge on a step is followed by the camera going back.
 - While the control strength is turned, `strength/` shows one stage and what Anima drew from it at 0, 0.25, 0.5, 0.75 and 1, same words and seed. The other models have no such row yet.
 - Yellow is what differs from the AI's. What a person put up themselves has yellow only on its name.
 - `mount.js` tells the page through `desk.speaks` what the AI is asked while the stage is up. `standsNew` puts a stage that an AI has just set up onto the table by itself, unless the table is in use.
@@ -69,7 +72,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 
 ## What the models do with it
 
-- Anima stands first because it kept places, poses and the height of the camera in all six test stages and is by far the smallest and quickest of the choices.
+- The fast MOSS-Image draws for whoever has it on the disk, Anima for everybody else (`when_here` in `card.json`). With the same words the fast MOSS drew ten scenes of twelve better: Anima put white paper edges into four, false writing into one, and a person or a thing too many into two. MOSS left small faces empty in one. Anima is by far the smaller download, and nobody is sent for the other.
 - Each model has a strength of its own: 0.8 for Anima, 0.5 for the fast MOSS-Image. MOSS at 0.6 and 0.7 made a dwarf of the man behind the counter, from 0.8 on clothes take over the round shoulders of the grey figures, at 0.4 people no longer keep their size. A new model gets its value in `card.json` and in its graph; page and editor read it from there.
 - Without a named way of drawing MOSS makes the room a photograph and leaves the people dolls. So the words of the desk begin with one: the person's, else that of the sheet before, else `USUAL` in `ways.py`. Gouache tore the edges of the paper in both models, ink filled Anima's shadows with black hatching.
 - Words cure what strength does not. "Stands free on open ground, rising from the lower left to the upper right" put the steps of a bare idea the right way round with Anima in seven pictures of nine. Naming a side wall built one, and "one single jar" beside the jar of the person was drawn as a second jar.
@@ -80,6 +83,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 ## What bites
 
 - `hear` in the page's `server.js` keeps one listener for each kind of news. Whoever needs `sheet` too is called from `desk.js`.
+- Nothing on the page may lie over the stage while it is up. The first save lifts the new sheet onto the table, and with a view transition the page took no click for 0.4 s; `lay` in `actions.js` leaves it out.
 - `draw.js` lights the stage by the same rule as `pictures.py`, so that the page shows what the model is given. Change both.
 - What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. Files are opened with their scripts switched off.
 - The hands' part gives the stage element no class named like one of its parts: a class `joint` on the whole stage once made it 32 px wide while a joint was held.

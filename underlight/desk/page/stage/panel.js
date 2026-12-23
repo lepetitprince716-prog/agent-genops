@@ -80,6 +80,12 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     ...Object.keys(given.poses).map(id => tile(id, say(`stage.pose.${id}`), () => pose(name(), id), h('canvas', { width: 136, height: 124 }))),
     tile('mirror', say('stage.mirror'), () => mirror(name()), sign('M12 4v16M8.5 7.5 3.5 17h5zM15.5 7.5l5 9.5h-5z')),
     ...picturesFirst ? [] : byPicture)
+  // a wheel that only goes up and down reaches the poses beyond the edge too
+  poses.addEventListener('wheel', event => {
+    const was = poses.scrollLeft
+    if (Math.abs(event.deltaX) < Math.abs(event.deltaY)) poses.scrollLeft += event.deltaY * (event.deltaMode ? 30 : 1)
+    if (poses.scrollLeft !== was) event.preventDefault()
+  }, { passive: false })
   const builds = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.build') }, ...['woman', 'man'].map(build => h('button', { 'data-build': build, text: say(`stage.build.${build}`), act: () => { remember(); changeThing(name(), { build }) } })))
   const height = measure('height', 0.8, 2.1, 'm', 2, (stage, thing) => thing?.height, value => changeThing(name(), { height: value }), mine)
   const file = h('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp', hidden: true })

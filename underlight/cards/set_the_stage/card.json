@@ -81,6 +81,7 @@
    "graph": "moss_fast.json",
    "model": "moss-turbo-stage",
    "writing": "moss",
+   "when_here": true,
    "smallest_card": 8,
    "dials": [
     {

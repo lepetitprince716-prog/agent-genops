@@ -463,6 +463,15 @@ class Choosing(Bench):
             self.assertEqual(suits(self.call, self.CHOICES).model, "krea2-turbo")
             self.assertIn("you chose it", why(self.call, self.CHOICES))
 
+    def test_the_better_but_larger_one_draws_for_whoever_has_it(self):
+        choices = [self.CHOICES[0], SimpleNamespace(model="moss", smallest_card=8, when_here=True)]
+        self.assertEqual(suits(self.call, choices).model, "anima-turbo")
+        self.here("anima-turbo", "moss")
+        self.assertEqual(suits(self.call, choices).model, "moss")
+        self.assertEqual(suits(self.call, self.CHOICES).model, "anima-turbo")
+        self.computer = Computer("a card", 16, 16)
+        self.assertEqual(suits(self.call, choices).model, "anima-turbo", "its memory is tight")
+
     def test_who_has_the_painter_of_one_of_two_twins_is_not_made_to_load_the_other(self):
         for twins in (("moss-turbo-stage", "moss-stage"), ("wan22-from-words", "wan22-from-words-base")):
             choices = [SimpleNamespace(model=model, smallest_card=8) for model in twins]

@@ -67,6 +67,7 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `pixels` | the least and the most width times height it draws well |
 | `without` | files of the model, by their id in `models/models.json`, that only other cards load, such as those that find hands. The card draws when they are missing |
 | `smallest_card` | gigabytes of graphics memory it was tried with |
+| `when_here` | true for the better but larger one: it draws first for whoever has its files, and everybody else keeps the first choice |
 
 4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.
 5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`.

@@ -80,8 +80,8 @@ def _through_a_window(stage: Stage) -> bool:
             continue
         wide, high, sill = wall.thing.window
         for one in standing:
-            if one.figure:
-                from_, along = wall.back(one.joint("chest")), way @ wall.frame
+            for joint in ("chest", "hips", "left_knee", "right_knee") if one.figure else ():
+                from_, along = wall.back(one.joint(joint)), way @ wall.frame
                 far = -from_[2] / along[2] if abs(along[2]) > 1e-3 else 0
                 x, y, _ = from_ + along * far
                 if far > 0 and abs(x) < wide / 2 and sill < y < sill + high:

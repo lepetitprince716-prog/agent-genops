@@ -18,7 +18,7 @@ export function boxes(shape, [wide, high, deep], window) {
   return [[0, 0, 0, wide, high, deep]]
 }
 
-const stepsOf = high => Math.max(2, roundEven(high / STEP))
+export const stepsOf = high => Math.max(2, roundEven(high / STEP))
 /** Python rounds a half to the even number, and the stairs must have as many steps in both. */
 const roundEven = value => Math.abs(value % 1) === 0.5 ? 2 * Math.round(value / 2) : Math.round(value)
 

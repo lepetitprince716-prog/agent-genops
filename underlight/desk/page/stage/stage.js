@@ -3,6 +3,7 @@ import { drawer, Flat } from './draw.js'
 import { reach, turnOf } from './figure.js'
 import { alike, joined } from './joined.js'
 import { panel } from './panel.js'
+import { Places, walked } from './places.js'
 import { Seeing } from './seeing.js'
 import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
@@ -80,6 +81,8 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   }
   const remember = () => { past.push(structuredClone(now)); if (past.length > 60) past.shift(); $('#undo').disabled = false }
 
+  const places = () => new Places({ stage: now, standing, visible, setting, seeing })
+
   const tell = key => { hint.hidden = !key; hint.textContent = key ? say(key) : '' }
 
   function undo() {
@@ -115,72 +118,10 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     remember()
     const count = names => { let n = 1; while (now.things.some(thing => thing.name.toLowerCase() === `${names} ${n}`.toLowerCase())) n++; return `${names} ${n}` }
     const facing = Math.round(looksFrom(now.camera))
-    const thing = { name: count(say(`stage.shape.${shape}`)), shape, at, turn: around(shape === 'figure' ? facing + 15 : 0), ...(shape === 'figure' ? { build: 'woman', height: 1.65, pose: 'at_ease' } : { size: given.shapes[shape] }), ...(shape === 'wall' && { ...wallAt(at), window: WINDOW }), ...more }
+    const thing = { name: count(say(`stage.shape.${shape}`)), shape, at, turn: around(shape === 'figure' ? facing + 15 : 0), ...(shape === 'figure' ? { build: 'woman', height: 1.65, pose: 'at_ease' } : { size: given.shapes[shape] }), ...(shape === 'wall' && { ...places().wall(at), window: WINDOW }), ...more }
     change({ things: [...now.things, thing] }, thing.name)
     pick(thing.name)
     return thing.name
-  }
-
-  /** A wall beside what one looks at closes that side, level with it so that its window lights it; any other stands behind it. */
-  function wallAt(at) {
-    const { looks_at: to } = now.camera, side = unit([seeing.eyes.right[0], 0, seeing.eyes.right[2]]), ahead = [side[2], 0, -side[0]], off = [at[0] - to[0], 0, at[1] - to[2]], facing = Math.round(looksFrom(now.camera)), aside = dot(off, side)
-    if (Math.abs(aside) < Math.max(0.6, Math.abs(dot(off, ahead)))) return { at, turn: around(facing) }
-    return { at: [0, 2].map(axis => round(to[axis] + side[axis] * aside - ahead[axis] * 0.3)), turn: around(facing - Math.sign(aside) * 90) }
-  }
-
-  /** A free place near the middle of the picture, for somebody seen from here. */
-  function room(wide = 0.5) {
-    const { looks_at: to } = now.camera, side = unit([seeing.eyes.right[0], 0, seeing.eyes.right[2]])
-    const free = place => now.things.every(thing => thing.shape === 'wall' || Math.hypot(thing.at[0] - place[0], thing.at[1] - place[1]) > wide + (thing.size?.[0] ?? 0.4) / 2)
-    const seen = place => { const [x, y] = seeing.spot([place[0], 1, place[1]]); return x > 0.08 && x < 0.92 && y > 0 && y < 1 && Math.hypot(place[0] - now.camera.at[0], place[1] - now.camera.at[1]) > 1.2 }
-    const places = [0, 1, -1, 2, -2, 3, -3, 4].map(off => [round(to[0] + side[0] * off * 0.75), round(to[2] + side[2] * off * 0.75)])
-    return places.find(place => free(place) && seen(place)) ?? places.find(free) ?? places[0]
-  }
-
-  /** Where a new thing stands on the floor whole in the picture, clear of everything and with nothing before it. The middle comes first, near before far. */
-  function clearing(thing, camera = now.camera) {
-    const seeing = new Seeing({ ...now, camera }), { eye, right, ahead } = seeing.eyes, flat = unit([ahead[0], 0, ahead[2]]), way = unit([right[0], 0, right[2]]), to = camera.looks_at
-    const [wide, high, deep] = thing.size ?? [0.5, 1.65, 0.5], far = Math.max(Math.hypot(to[0] - eye[0], to[2] - eye[2]), 0.8), radius = Math.hypot(wide, deep) / 2
-    const reach = one => one.figure ? 0.3 : Math.hypot(one.thing.size[0], one.thing.size[2]) / 2, solid = standing.filter(one => one.thing.shape !== 'wall')
-    let best = null
-    for (const by of [1, 1.3, 1.7, 2.3, 3, 4]) for (const across of [0, -0.14, 0.14, -0.26, 0.26, -0.36, 0.36]) {
-      const ahead_ = far * by, place = add(add([eye[0], 0, eye[2]], times(flat, ahead_)), times(way, across * now.size[0] / seeing.zoom * ahead_)), cost = by + Math.abs(across) * 2.5
-      if (best && cost >= best.cost || ahead_ > 14 || solid.some(one => Math.hypot(one.foot[0] - place[0], one.foot[2] - place[2]) < reach(one) + radius + 0.05)) continue
-      const corners = [-1, 1].flatMap(x => [-1, 1].flatMap(z => [0, high].map(y => seeing.spot([place[0] + x * wide / 2, y, place[2] + z * deep / 2]))))
-      if (corners.some(([x, y, off]) => off < 0.3 || x < 0.04 || x > 0.96 || y < 0.04 || y > 0.96)) continue
-      const hidden = [0.15, 0.5, 0.95].some(share => { const at = [place[0], high * share, place[2]], hit = seeing.hit(seeing.spot(at), visible, setting); return hit && hit.far < long(less(at, eye)) })
-      if (!hidden) best = { cost, place }
-    }
-    return best?.place.map(value => round(value))
-  }
-
-  /**
-   * Where a thing lands whose foot is at this place of the picture: on the top of what the hand is over, else on the floor. Nothing but
-   * people goes behind something larger: it lands on top of that, where one sees it. `past` was in front of it from the beginning.
-   */
-  function landing(thing, spot, past, fresh = false) {
-    const { eye } = seeing.eyes, person = thing.shape === 'figure', wall = thing.shape === 'wall', far = Math.max(long(less(now.camera.looks_at, eye)), 1)
-    const others = standing.filter(one => !one.figure && one.thing.shape !== 'wall' && one.thing.name !== thing.name && !restsOn(one.thing, thing.name))
-    let best = null
-    for (const under of wall ? [] : others) {
-      const high = under.foot[1] + under.thing.size[1], place = seeing.onLevel(spot, high), local = place && inside(under, place)
-      if (!local || Math.abs(local[0]) > under.thing.size[0] / 2 || Math.abs(local[2]) > under.thing.size[2] / 2) continue
-      if (!best || high > best.high) best = { high, place, under }
-    }
-    if (best) return { on: best.under, at: best.place }
-    let place = seeing.onLevel(spot, 0)
-    if (place && fresh && long(less(place, eye)) > Math.max(9, far * 2.5)) place = null
-    const onto = hit => {
-      const local = inside(hit.one, hit.place), edge = n => { const free = Math.max(hit.one.thing.size[n] - (thing.size?.[n] ?? 0.3), 0) / 2; return clamp(local[n], -free, free) }
-      return { on: hit.one, at: outside(hit.one, [edge(0), hit.one.thing.size[1], edge(2)]) }
-    }
-    const solid = person || wall ? [] : others.filter(one => one.thing.name !== past), inWay = (at, to) => { const hit = seeing.hit(at, solid, setting); return hit && (!to || hit.far < long(less(to, eye)) - 0.05) ? hit : null }
-    const hit = inWay(spot, place)
-    if (hit) return onto(hit)
-    if (!fresh) return place && { on: null, at: place }
-    if (!place) { const way = seeing.way(spot), flat = unit([way[0], 0, way[2]]); const low = seeing.onLevel([spot[0], 0.86], 0), away = low ? clamp(Math.hypot(low[0] - eye[0], low[2] - eye[2]), far, 9) : far; place = [eye[0] + flat[0] * away, 0, eye[2] + flat[2] * away] }
-    const middle = [place[0], (thing.size?.[1] ?? 1) * 0.6, place[2]], before = inWay(seeing.spot(middle), middle)
-    return before ? onto(before) : { on: null, at: place }
   }
 
   function takeAway(name = picked) {
@@ -215,7 +156,6 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     drawn.draw(now, visible, picked)
     place()
     $('#all-back').hidden = !now.held?.length
-    pieces.two.hidden = now.things.filter(thing => thing.shape === 'figure').length > 1
     lower.show({ stage: now, picked: named(picked), standing, starts })
   }
 
@@ -276,7 +216,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
 
   function grasp(one, event, at, still) {
     const foot = seeing.spot(footOf(one)), before = seeing.hit(foot, standing.filter(other => other !== one), setting)
-    return { kind: 'move', id: event.pointerId, name: one.thing.name, start: at, foot, still, past: still && before?.one.thing.name }
+    return { kind: 'move', id: event.pointerId, name: one.thing.name, start: at, foot, still, whole: one.figure && seeing.spot(joint(one, 'head'))[1] > 0, past: still && before?.one.thing.name !== one.thing.on && before?.one.thing.name }
   }
 
   const footOf = there => [there.foot[0], there.figure ? groundOrSeat(there) : there.foot[1], there.foot[2]]
@@ -314,6 +254,11 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     busy = null
     set.classList.remove('busy')
     if (was.still) pick(was.name ?? was.tapped)
+    else if (was.kind === 'move' && was.whole) {
+      standing = setting.placed(now)
+      const back = places().backFor(was.name)
+      if (back) changeCamera(back)
+    }
     later()
   }
   set.addEventListener('pointerup', end)
@@ -336,10 +281,10 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   /** What is pushed stays under the hand: on the floor, or on the top of whatever the hand is over. */
   function move(at) {
     const spot = [busy.foot[0] + at[0] - busy.start[0], busy.foot[1] + at[1] - busy.start[1]], thing = named(busy.name)
-    const land = landing(thing, spot, busy.past, busy.fresh)
+    const land = places().landing(thing, spot, busy.past, busy.fresh)
     if (!land || Math.hypot(land.at[0] - now.camera.at[0], land.at[2] - now.camera.at[1]) > 30) return
     const at2 = [round(land.at[0]), round(land.at[2])]
-    changeThing(thing.name, { on: land.on?.thing.name ?? '', at: land.on ? setting.spotOn(thing, land.on, at2) : at2, ...(busy.fresh && thing.shape === 'wall' && wallAt(at2)) })
+    changeThing(thing.name, { on: land.on?.thing.name ?? '', at: land.on && land.on.thing.shape !== 'stairs' ? setting.spotOn(thing, land.on, at2) : at2, ...(busy.fresh && thing.shape === 'wall' && places().wall(at2)) })
   }
 
   const restsOn = (thing, name, seen = 0) => Boolean(thing.on) && seen < 9 && (thing.on === name || restsOn(named(thing.on) ?? {}, name, seen + 1))
@@ -417,25 +362,11 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     pick('')
   }
 
-  /** Lower or higher, with the head of whom one looks at where it was in the picture: from low down one looks up at them. */
-  function crane(height) {
-    const camera = { ...now.camera, height }, people = standing.filter(one => one.figure).map(one => ({ head: add(joint(one, 'head'), [0, 0.09 * one.thing.height, 0]), spot: seeing.spot(joint(one, 'chest')) })).filter(({ spot }) => spot[2] > 0.3 && spot[0] > 0 && spot[0] < 1)
-    const main = people.sort((a, b) => Math.abs(a.spot[0] - 0.5) - Math.abs(b.spot[0] - 0.5))[0]
-    if (!main) return changeCamera({ height })
-    const [, was] = seeing.spot(main.head), wanted = was > 0.03 && was < 0.7 ? was : 0.12, far = Math.max(Math.hypot(camera.looks_at[0] - camera.at[0], camera.looks_at[2] - camera.at[1]), 0.3)
-    const aimed = pitch => ({ ...camera, looks_at: [camera.looks_at[0], round(height + Math.tan(pitch) * far), camera.looks_at[2]] })
-    let [low, high] = [-1.3, 1.3]
-    for (let n = 0; n < 22; n++) { const middle = (low + high) / 2, [, y, ahead] = new Seeing({ ...now, camera: aimed(middle) }).spot(main.head); if (ahead > 0.05 ? y < wanted : main.head[1] > height) low = middle; else high = middle }
-    changeCamera({ height, looks_at: aimed((low + high) / 2).looks_at })
-  }
+  const crane = height => changeCamera(places().craned(height))
 
-  /** The lamp goes to where its light falls through this window onto whoever stands nearest. */
   function lightThrough(name) {
     remember()
-    const wall = one(name), [, tall, sill] = wall.thing.window, from = outside(wall, [0, sill + tall * 0.5, 0])
-    const people = standing.filter(there => there.figure).map(there => joint(there, 'chest')).sort((a, b) => long(less(a, from)) - long(less(b, from)))
-    const way = unit(less(from, people[0] ?? now.camera.looks_at))
-    changeLamp({ comes_from: Math.round(degrees(Math.atan2(way[0], way[2]))), height: Math.round(clamp(degrees(Math.asin(way[1])), 8, 65)) })
+    changeLamp(places().lampThrough(one(name)))
   }
 
   function shift(at) { slide(busy.camera, at[0] - busy.start[0], at[1] - busy.start[1]) }
@@ -447,11 +378,6 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     changeCamera({ at: [round(camera.at[0] + off[0]), round(camera.at[1] + off[2])], height: round(camera.height + off[1]), looks_at: add(camera.looks_at, off).map(value => round(value)) })
   }
 
-  const walked = (by, { at, height, looks_at: to }) => {
-    const off = less([at[0], height, at[1]], to), far = long(off), share = clamp(far * by, 0.35, 35) / far
-    return { at: [round(to[0] + off[0] * share), round(to[2] + off[2] * share)], height: round(Math.max(0.05, to[1] + off[1] * share)) }
-  }
-
   function nearer(by, camera = now.camera) {
     if (!busy && !saving) remember()
     changeCamera(walked(by, camera))
@@ -460,7 +386,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   /** From too near nothing new could be seen whole: the camera goes back until it can. */
   function stepBack(thing) {
     for (const by of [1.3, 1.7, 2.2, 3, 4, 5.5, 8]) {
-      const camera = walked(by, now.camera), free = clearing(thing, { ...now.camera, ...camera })
+      const camera = walked(by, now.camera), stage = { ...now, camera: { ...now.camera, ...camera } }, free = new Places({ stage, standing, visible, setting }).clearing(thing)
       if (free) return { camera, free }
     }
   }
@@ -582,17 +508,17 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   function put(shape, event) {
     if (shape === 'two') return talkTogether()
     const size = given.shapes[shape], of = { name: '', shape, size }
-    if (!event && shape === 'wall') return add_(shape, behind())
+    if (!event && shape === 'wall') return add_(shape, places().closing(size))
     if (!event) {
-      const person = shape === 'figure', free = clearing(person ? {} : of), back = !free && stepBack(person ? {} : of), spot = free || back?.free
-      if (spot) { const name = add_(shape, [spot[0], spot[2]]); if (back) changeCamera(back.camera); return name }
-      if (person) return add_(shape, room())
-      const [x, z] = room(size[0] / 2 + 0.2), [across, down] = seeing.spot([x, 0, z]), land = landing(of, [clamp(across, 0.12, 0.88), clamp(down, 0.12, 0.88)], '', true)
+      const person = shape === 'figure', free = places().clearing(person ? {} : of), back = !free && stepBack(person ? {} : of), spot = free || back?.free
+      if (spot) { const name = add_(shape, [spot[0], spot[2]], person ? turnedTo([spot[0], spot[2]]) : {}); if (back) changeCamera(back.camera); return name }
+      if (person) return add_(shape, places().room())
+      const [x, z] = places().room(size[0] / 2 + 0.2), [across, down] = seeing.spot([x, 0, z]), land = places().landing(of, [clamp(across, 0.12, 0.88), clamp(down, 0.12, 0.88)], '', true)
       return add_(shape, [round(land.at[0]), round(land.at[2])], land.on ? { on: land.on.thing.name } : {})
     }
     const at = where(event)
     if (at[0] < 0 || at[0] > 1 || at[1] < 0 || at[1] > 1) return
-    const land = landing(of, at, '', true), name = add_(shape, [round(land.at[0]), round(land.at[2])], land.on ? { on: land.on.thing.name } : {})
+    const land = places().landing(of, at, '', true), name = add_(shape, [round(land.at[0]), round(land.at[2])], land.on ? { on: land.on.thing.name } : {})
     standing = setting.placed(now)
     touches.set(event.pointerId, [event.clientX, event.clientY])
     set.setPointerCapture(event.pointerId)
@@ -600,11 +526,35 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     past.pop()
   }
 
+  const turnedTo = at => { const near = places().nearest(at, '', 3); return near ? { turn: places().turnTo(at, near.thing.at) } : {} }
+
+  /** Two who are there turn to each other where they are, and come near when they were far apart. Whoever sits goes on sitting. */
+  function talkToEachOther(first, second) {
+    const { at } = first.thing, off = [second.thing.at[0] - at[0], second.thing.at[1] - at[1]], away = Math.hypot(...off), near = away > 2.4 && !second.thing.on ? [round(at[0] + off[0] / away * 1.1), round(at[1] + off[1] / away * 1.1)] : second.thing.at
+    const how = ({ thing }, at, to, pose) => {
+      const next = { ...thing, at, turn: places().turnTo(at, to) }
+      if (!setting.sits(thing)) return { ...next, pose, joints: {} }
+      const under = one(thing.on)
+      return under && under.thing.shape !== 'stairs' ? { ...next, at: setting.spotOn(next, under, at) } : next
+    }
+    const made = [how(first, at, near, given.pairs.talking[0].pose), how(second, near, at, given.pairs.talking[1].pose)]
+    change({ things: now.things.map(thing => made.find(({ name }) => name === thing.name) ?? thing) }, ...made.map(({ name }) => name))
+  }
+
   /** Two who talk: the one who is there already gets company. */
   function talkTogether() {
     remember()
+    const there = standing.filter(one => one.figure), first = there.find(({ thing }) => thing.name === picked) ?? there[0], second = first && places().nearest(first.thing.at, first.thing.name)
+    if (second) return talkToEachOther(first, second)
     const steps = past.length, pair = given.pairs.talking, facing = looksFrom(now.camera), a = facing * Math.PI / 180, frame = [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)]
-    const alone = now.things.filter(thing => thing.shape === 'figure')[0], [x, z] = alone?.at ?? room(0.9)
+    const alone = now.things.filter(thing => thing.shape === 'figure')[0], [x, z] = alone?.at ?? places().room(0.9)
+    if (alone?.on) {
+      const beside = places().clearing({}), name = add_('figure', beside ? [beside[0], beside[2]] : places().room(), { build: 'man', height: 1.78 })
+      standing = setting.placed(now)
+      talkToEachOther(one(alone.name), one(name))
+      past.length = steps
+      return
+    }
     const spot = person => { const off = turn(frame, [person.at[0], 0, person.at[1]]); return [round(x + off[0]), round(z + off[2])] }
     pair.forEach((person, n) => {
       const how = { at: spot(person), on: '', pose: person.pose, joints: {}, turn: around(Math.round(person.turn + facing)) }
@@ -613,8 +563,6 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     })
     past.length = steps
   }
-
-  const behind = () => { const { at, looks_at: to } = now.camera, away = unit([to[0] - at[0], 0, to[2] - at[1]]); return [round(to[0] + away[0] * 1.8), round(to[2] + away[2] * 1.8)] }
 
   /** The hands' part lies under the picture or beside it, whichever leaves the picture larger. */
   function arrange() {

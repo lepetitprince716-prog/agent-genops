@@ -14,6 +14,7 @@ from underlight.cards import drawing, knobs, pretend, shelf
 from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
+from underlight.machine import Computer
 from underlight.models import choosing
 from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling, ways
 
@@ -353,6 +354,13 @@ class DeskTest(unittest.TestCase):
             drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": "anima", "sheet": made["sheet"], "settings": {"strength": 0.65}}, ("strength",))
             drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": "moss-turbo", "sheet": made["sheet"]}, ("strength",))
             self.assertEqual(sheets.read(self.chat, made["sheet"]).version().settings["strength"], 0.65, "what the person set goes along")
+
+    def test_who_has_the_fast_moss_draws_with_it_and_nobody_is_sent_for_it(self) -> None:
+        with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+            for here, wanted in ((("anima-stage", "moss-turbo-stage"), "moss-turbo"), (("anima-stage",), "anima"), ((), "anima"), (("anima-stage", "moss-stage"), "anima")):
+                with self.subTest(here), mock.patch.object(choosing, "missing", side_effect=lambda call, model, known=None, here=here: [] if model in here else [1]):
+                    opened = desk.open_stage(self.page).result
+                    self.assertEqual((opened["model"], opened["strength"]["value"]), (wanted, {"anima": 0.8, "moss-turbo": 0.5}[wanted]))
 
     def test_a_moved_camera_changes_the_words_of_a_person_but_not_those_of_an_ai(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result

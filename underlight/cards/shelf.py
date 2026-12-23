@@ -57,6 +57,7 @@ class Choice:
     """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words.
 
     `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
+    `when_here` puts it before the others once its files lie on this computer; nobody is asked to load it for that.
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
     turned into words for the model, and `gone` says to take away what is marked. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
     most this model draws well. `strength` is how far a style is worth turning on it. `once` are words that stood for values on sheets of
@@ -69,6 +70,7 @@ class Choice:
     writing: str
     seconds: dict[str, float] = field(default_factory=dict)
     smallest_card: int = 8
+    when_here: bool = False
     reads: tuple[str, ...] = ()
     lead: str = ""
     gone: str = ""
