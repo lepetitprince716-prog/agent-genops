@@ -32,6 +32,7 @@
  "models.for.wan22-5b": "メモリの少ないグラフィックボードで短い動画を作ります。",
  "models.for.wan22-picture": "絵を動かします。",
  "models.for.wan22-picture-small": "メモリの少ないグラフィックボードで絵を動かします。",
+ "models.for.wan22-from-words": "ひとことから動画に。まず最初の絵を描き、それを動かします。",
  "models.for.wan22-words": "言葉から短い動画を作ります。",
  "models.for.ltx25": "音の付いた短い動画を作ります。",
  "models.for.minimax-h3": "線のくっきりしたアニメ調の動画を作ります。",

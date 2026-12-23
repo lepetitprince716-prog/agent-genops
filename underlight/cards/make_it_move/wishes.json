@@ -2,7 +2,6 @@
  "en": [
   "make it move",
   "make move",
-  "moving picture",
   "animate",
   "animated",
   "animation",
@@ -17,7 +16,8 @@
   "for a few seconds",
   "loop",
   "live wallpaper",
-  "should move"
+  "should move",
+  "video of this"
  ],
  "zh-Hans": [
   "让它动",
@@ -90,6 +90,8 @@
   "움직였으면",
   "동영상",
   "영상",
+  "영상으로",
+  "몇 초짜리",
   "애니메이션",
   "몇 초",
   "gif",
@@ -99,7 +101,6 @@
   "흔들리",
   "반복",
   "살아 있는",
-  "살아나게",
-  "움직이는 배경"
+  "살아나게"
  ]
 }

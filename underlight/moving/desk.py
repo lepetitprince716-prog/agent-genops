@@ -10,7 +10,7 @@ from ..cards import Taken, kind, loadable, on_top, shelf, timing
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, pictures, sheets
 from . import film, measures
 
-MOVE, BETWEEN = "make_it_move", "between_two"
+MOVE, BETWEEN, WORDS = "make_it_move", "between_two", "words_to_clip"
 _SMALLER = {"size": "480p", "seconds": 2}
 
 
@@ -64,7 +64,7 @@ def _size(path: Path) -> tuple[int, int]:
         return image.size
 
 
-@timing.weighs(MOVE, BETWEEN)
+@timing.weighs(MOVE, BETWEEN, WORDS)
 def _weighs(settings: dict[str, Any]) -> float:
     """How much film there is: time grows a little faster than its pixels, and every part of a row is a clip of its own."""
     seconds = sum(float(pose.get("seconds") or 2) for pose in settings["poses"][:-1]) if settings.get("poses") else float(settings.get("seconds") or 3)
@@ -125,7 +125,7 @@ def _explain(call: Call, failure: jobs.Failure) -> Trouble | None:
 
 def _again(failure: jobs.Failure) -> dict[str, Any]:
     sheet = jobs.sheet_of(failure)
-    return {"sheet": sheet, "card": MOVE} if sheet else {"card": MOVE}
+    return {"sheet": sheet} if sheet else {"card": MOVE}
 
 
 def _smaller(failure: jobs.Failure) -> list[Repair]:

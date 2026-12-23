@@ -32,6 +32,7 @@
  "models.for.wan22-5b": "메모리가 적은 그래픽카드에서 짧은 영상을 만들어요.",
  "models.for.wan22-picture": "그림을 움직이게 해요.",
  "models.for.wan22-picture-small": "메모리가 적은 그래픽카드에서 그림을 움직이게 해요.",
+ "models.for.wan22-from-words": "한마디로 영상을 만들어요. 첫 그림을 그린 뒤 움직이게 해요.",
  "models.for.wan22-words": "글로 짧은 영상을 만들어요.",
  "models.for.ltx25": "소리가 있는 짧은 영상을 만들어요.",
  "models.for.minimax-h3": "선이 또렷한 애니메이션풍 영상을 만들어요.",

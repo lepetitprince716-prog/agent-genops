@@ -32,6 +32,7 @@
  "models.for.wan22-5b": "在小顯示卡上做短片。",
  "models.for.wan22-picture": "讓圖動起來。",
  "models.for.wan22-picture-small": "在小顯示卡上讓圖動起來。",
+ "models.for.wan22-from-words": "一句話變成短片：先畫第一張，再讓它動。",
  "models.for.wan22-words": "一句話變成短片。",
  "models.for.ltx25": "有聲音的短片。",
  "models.for.minimax-h3": "線條清楚的動畫短片。",

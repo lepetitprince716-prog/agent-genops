@@ -32,6 +32,7 @@
  "models.for.wan22-5b": "Short clips on a small card.",
  "models.for.wan22-picture": "Setting a picture in motion.",
  "models.for.wan22-picture-small": "Setting a picture in motion on a small card.",
+ "models.for.wan22-from-words": "A clip from one line: draws the first picture, then lets it move.",
  "models.for.wan22-words": "A clip from words.",
  "models.for.ltx25": "Clips with sound.",
  "models.for.minimax-h3": "Clips with crisp drawn lines.",

@@ -743,6 +743,32 @@
    "nodes": "ComfyUI-GGUF"
   },
   {
+   "id": "wan22-from-words",
+   "name": "MOSS-Image Turbo + Wan 2.2 14B",
+   "jobs": [
+    "video"
+   ],
+   "offer": "yes",
+   "terms": "moss-turbo",
+   "needs": {
+    "card_gb": 12,
+    "memory_gb": 32,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "moss-turbo-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small",
+    "wan22-i2v-high-fp8",
+    "wan22-i2v-low-fp8",
+    "wan22-i2v-high-lora4",
+    "wan22-i2v-low-lora4",
+    "umt5-fp8",
+    "wan21-vae"
+   ],
+   "family": "wan22"
+  },
+  {
    "id": "wan22-words",
    "name": "Wan 2.2 14B",
    "jobs": [

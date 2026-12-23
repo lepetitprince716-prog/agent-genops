@@ -77,7 +77,7 @@ class Dials(unittest.TestCase):
         for card, choice in every():
             fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
             dial = choice.dial("cfg")
-            self.assertTrue(dial.high > 1 if dial else fixed == [1.0], f"{card.id} {choice.id}")
+            self.assertTrue(dial.high > 1 if dial else {*fixed} == {1.0}, f"{card.id} {choice.id}")
 
     def test_every_dial_is_called_by_its_name_in_every_language(self):
         for language in texts.LANGUAGES if hasattr(texts, "LANGUAGES") else ("en", "zh-Hans", "zh-Hant", "ja", "ko"):

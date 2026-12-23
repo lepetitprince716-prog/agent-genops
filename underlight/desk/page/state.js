@@ -46,7 +46,7 @@ export const model = () => desk.model || (drawnFromWords(top())?.card === desk.c
 
 /** The film a version holds, and the card that made it: what is said under a clip makes another one. */
 export const filmOf = version => version?.pieces?.find(piece => piece.kind === 'clip' && piece.file)
-export const mover = version => filmOf(version) && desk.cards.find(card => card.id === version.card && card.gives === 'clip')
+export const mover = version => filmOf(version) && desk.cards.find(card => card.id === version.card && card.gives === 'clip' && !onlyWords(card))
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 
