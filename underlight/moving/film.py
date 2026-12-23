@@ -120,7 +120,8 @@ def as_gif(path: Path) -> bytes:
     source.push(None)
     with av.open(out, "w", format="gif", options={"loop": "0"}) as written:
         stream = written.add_stream("gif", rate=round(its.rate))
-        stream.width, stream.height, stream.pix_fmt, stream.time_base = small[0].width, small[0].height, "pal8", tick
+        stream.width, stream.height, stream.pix_fmt = small[0].width, small[0].height, "pal8"
+        stream.time_base = stream.codec_context.time_base = tick
         for frame in _pulled(sink):
             frame.pict_type = 0
             written.mux(stream.encode(frame))

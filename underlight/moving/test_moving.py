@@ -1,3 +1,4 @@
+import io
 import json
 import tempfile
 import unittest
@@ -261,6 +262,15 @@ class Film(Desk):
                 self.assertAlmostEqual(long, 17 * 62.5, delta=40, msg=kind)
                 self.assertAlmostEqual(light_at(image), 128, delta=4, msg=kind)
         self.assertEqual(version.pieces[1].kind, "clip")
+
+    def test_a_clip_of_any_speed_becomes_a_gif(self):
+        for rate in (12.5, 13.83, 14.4, 23.976):
+            path = self.root / f"{rate}.mp4"
+            clip(path, 41, Fraction(str(rate)))
+            with self.subTest(rate), Image.open(io.BytesIO(film.as_gif(path))) as image:
+                long = sum(image.seek(number) or image.info["duration"] for number in range(image.n_frames))
+                self.assertEqual(image.n_frames, 41)
+                self.assertAlmostEqual(long, 41_000 / rate, delta=40)
 
     def test_what_is_given_away_has_no_words_in_it(self):
         path = self.root / "with-words.mp4"
