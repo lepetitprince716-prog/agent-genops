@@ -29,7 +29,7 @@ Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy`
 
 ## Exchange a file for its newer version
 
-Write its new `name`, `bytes`, `sha256` and `sources` into a small JSON file and run `python -m underlight.models.exchange <file id> <that file>`. It changes the list and every graph that names the file. Then ask the sources with `check --online`, run the tests of `cards`, `drawers` and `models`, and look at one real drawing: another version may want other steps. Whoever has the old version should not be made to load the new one: keep the old one as a bundle with `offer: reserve` and name it in `instead`.
+Write its new `name`, `bytes`, `sha256` and `sources` into a small JSON file and run `python -m underlight.models.exchange <file id> <that file>`. It changes the list and every graph that names the file. A version that wants to be drawn with otherwise gets `steps`, `cfg`, `sampler`, `scheduler` or `shift` in the same file: they go wherever the file draws, and the rulers show them as the tested values. What a card has on purpose for itself is named and left alone; `--everywhere` changes it too. Seconds measured with the old version are taken out, and the command says which cards to measure anew. Then ask the sources with `check --online`, run the tests of `cards`, `drawers` and `models`, and look at one real drawing. Whoever has the old version should not be made to load the new one: keep the old one as a bundle with `offer: reserve` and name it in `instead`.
 
 ## Good to know
 

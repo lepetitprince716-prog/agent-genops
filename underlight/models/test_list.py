@@ -1,9 +1,13 @@
 import copy
 import json
+import shutil
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
+from underlight.cards import shelf
 from underlight.hub import texts
 from underlight.models import catalogue, check, exchange, files
 from underlight.models.model_list import LIST, link
@@ -53,21 +57,70 @@ class Mistakes(unittest.TestCase):
         for size in (0, -1, 1.5):
             self.refused(lambda d: d["files"][0].update(bytes=size), "whole number")
 
-    def test_a_newer_version_of_a_file_reaches_every_graph_and_nothing_else(self):
+    def newer(self, **more):
         old = next(f for f in DATA["files"] if f["id"] == "moss-turbo-int8")
-        facts = {**{fact: old[fact] for fact in exchange.FACTS}, "name": "moss_base_turbo_v9.safetensors", "sha256": "0" * 64}
-        changed = exchange.exchanged("moss-turbo-int8", facts)
+        return old, {**{fact: old[fact] for fact in exchange.FACTS}, "name": "moss_base_turbo_v9.safetensors", "sha256": "0" * 64, **more}
+
+    def test_a_newer_version_of_a_file_reaches_every_graph_and_nothing_else(self):
+        old, facts = self.newer()
+        done = exchange.exchanged("moss-turbo-int8", facts)
         name_it = [graph for graph in exchange.graphs() if old["name"] in graph.read_text("utf-8")]
         self.assertGreater(len(name_it), 5)
-        self.assertEqual(set(changed), {LIST, *name_it})
-        for place, text in changed.items():
+        cards = {path for path in done.changed if path.name == "card.json"}
+        self.assertEqual({*done.changed} - cards, {LIST, *name_it})
+        self.assertEqual((done.kept, done.lacks), ([], []))
+        for place, text in done.changed.items():
             self.assertNotIn(old["name"], text)
-            before = place.read_text("utf-8").replace(old["name"], facts["name"]).replace(old["sha256"], facts["sha256"])
-            self.assertEqual(text, before)
-        self.assertEqual(set(exchange.exchanged("moss-turbo-int8", {**facts, "name": old["name"]})), {LIST})
-        for file, wrong in (("nobody", facts), ("moss-turbo-int8", {**facts, "bytes": 0}), ("moss-turbo-int8", {"name": "x.safetensors"})):
+            if place not in cards:
+                self.assertEqual(json.loads(text), json.loads(place.read_text("utf-8").replace(old["name"], facts["name"]).replace(old["sha256"], facts["sha256"])))
+        same = {fact: old[fact] for fact in exchange.FACTS}
+        self.assertEqual({*exchange.exchanged("moss-turbo-int8", same).changed}, {LIST})
+        for file, wrong in (("nobody", facts), ("moss-turbo-int8", {**facts, "bytes": 0}), ("moss-turbo-int8", {"name": "x.safetensors"}), ("moss-turbo-int8", {**facts, "colour": 3}), ("moss-turbo-int8", {**facts, "steps": 2.5}), ("flux2-vae-small", {**facts, "steps": 4})):
             with self.assertRaises(ValueError):
                 exchange.exchanged(file, wrong)
+
+    def test_seconds_of_the_old_version_go_and_the_drawings_are_named(self):
+        done = exchange.exchanged("moss-turbo-int8", self.newer()[1])
+        graphs = {path.parents[1] / "card.json" for path in done.changed if path.parent.name == "graphs"}
+        timed = {f"{card['id']} {choice['id']}" for path in graphs for card in [json.loads(path.read_text("utf-8"))] for choice in card["choices"] if choice.get("seconds") and path.parent / "graphs" / choice["graph"] in done.changed}
+        self.assertEqual({*done.untimed}, timed)
+        for path in graphs & {*done.changed}:
+            before, now = json.loads(path.read_text("utf-8")), json.loads(done.changed[path])
+            for was, choice in zip(before["choices"], now["choices"]):
+                self.assertEqual(choice.get("seconds"), {} if f"{before['id']} {was['id']}" in timed else was.get("seconds"))
+
+    def test_what_the_newer_version_wants_is_what_it_draws_with_and_what_the_ruler_shows(self):
+        done = exchange.exchanged("moss-turbo-int8", self.newer(steps=4, cfg=1.2, sampler="lcm", shift=3)[1])
+        card = self.after(done, "text_to_picture")
+        choice = card.choice("moss-turbo")
+        tested = card.tested(choice)
+        self.assertEqual([tested[name] for name in ("steps", "cfg", "sampler")], [4, 1.2, "lcm"])
+        steps, sampler = choice.dial("steps"), choice.dial("sampler")
+        self.assertEqual((steps.low, sampler.tried[0]), (4, "lcm"))
+        self.assertEqual(json.loads(done.changed[exchange.CARDS / "text_to_picture/graphs/moss_fast.json"])["shift"]["inputs"]["shift"], 3)
+        clip = json.loads(done.changed[exchange.CARDS / "words_to_clip/graphs/draft.json"])
+        self.assertEqual((clip["first_steps"]["inputs"]["steps"], clip["first_shift"]["inputs"]["shift"], clip["lay"]["inputs"]["steps"], clip["lay"]["inputs"]["cfg"]), (4, 3, 4, 1))
+        self.assertEqual(json.loads(done.changed[exchange.CARDS / "words_to_clip/graphs/careful.json"])["lay"]["inputs"]["steps"], 20)
+        self.assertEqual(card.tested(card.choice("anima")), shelf.card("text_to_picture").tested(card.choice("anima")))
+
+    def test_what_a_card_has_on_purpose_is_named_and_left_unless_asked_for(self):
+        facts = self.newer(steps=4, scheduler="beta")[1]
+        done, all_of_them = (exchange.exchanged("moss-turbo-int8", facts, everywhere) for everywhere in (False, True))
+        wall = exchange.CARDS / "draft_wall/graphs/moss_fast.json"
+        self.assertEqual([json.loads(each.changed[wall])["steps"]["inputs"]["steps"] for each in (done, all_of_them)], [6, 4])
+        self.assertIn("draft_wall/moss_fast.json: steps 6", done.kept)
+        self.assertIn("set_the_stage/moss_fast.json: strength 0.5", done.kept)
+        self.assertIn("text_to_picture/moss_fast.json: scheduler", done.lacks)
+
+    def after(self, done, card):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        there = Path(folder.name) / card
+        shutil.copytree(exchange.CARDS / card, there)
+        for path, text in done.changed.items():
+            if path.is_relative_to(exchange.CARDS / card):
+                (there / path.relative_to(exchange.CARDS / card)).write_text(text, "utf-8")
+        return shelf.from_json(json.loads((there / "card.json").read_text("utf-8")), there)
 
     def test_no_way_round_a_login(self):
         gated = next(i for i, f in enumerate(DATA["files"]) if "login" in f)

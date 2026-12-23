@@ -12,10 +12,17 @@ from typing import Any
 from . import operations
 from .call import Door
 from .operations import Operation
+from .places import PACK
 
 _ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
 JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "solid": ("solid", ()), "own_cards": ("workshop", ("list_own_cards",)), "people": ("cast", ("list_cast",))}
+JOBS = {name: job for name, job in JOBS.items() if (PACK / job[0]).is_dir()}
 """Work in several steps: the part whose operations are its steps, and what is read first to say how it stands."""
+_ASKED_FIRST = {
+    "training": "about training a style or character of the person's own (a LoRA), also how a running one is doing",
+    "node_packs": "when ComfyUI should do something it cannot do yet (node_packs)",
+    "own_cards": "when a workflow they found, or what they just did, should become a card (own_cards)",
+}
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
 _WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")
 
@@ -123,13 +130,12 @@ def steps_alone() -> list[str]:
 
 
 def _read_more() -> Operation:
-    about = (
-        "How a longer job stands and what its steps are; nothing is changed. Ask here first about training a style or character of the person's own (a LoRA), also how a running one is doing, "
-        "when ComfyUI should do something it cannot do yet (node_packs), and when a workflow they found, or what they just did, should become a card (own_cards)."
-    )
+    first = [when for job, when in _ASKED_FIRST.items() if job in JOBS]
+    about = "How a longer job stands and what its steps are; nothing is changed." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
+    jobs = [job for job in ("training", "node_packs", "own_cards", "people") if job in JOBS]
     return _tool("read_more", about, {
-        "what": {"type": "string", "description": "training, node_packs, own_cards, people, or a step, to see how to call it."},
-        "with": {"type": "object", "description": 'What it takes, by name. For node_packs: {"find": "what the person wants to do, in English"}.'},
+        "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it."},
+        "with": {"type": "object", "description": "What it takes, by name." + (' For node_packs: {"find": "what the person wants to do, in English"}.' if "node_packs" in JOBS else "")},
     }, writes=False)
 
 
@@ -139,7 +145,7 @@ def _do_more() -> Operation:
         "give_back(settings) frees what the person held, draw_again draws what was lost, bring_picture(file) takes one from a file. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
-        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}; or a step that read_more names for {', '.join(JOBS)}."},
+        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}" + (f"; or a step that read_more names for {', '.join(JOBS)}." if JOBS else ".")},
         "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values.'},
     }, writes=True)
 
