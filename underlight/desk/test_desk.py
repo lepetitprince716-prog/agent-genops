@@ -11,6 +11,8 @@ from underlight.cards import pretend, shelf
 from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
+from underlight.machine import Computer
+from underlight.models import choosing
 
 CARD = "text_to_picture"
 
@@ -80,6 +82,12 @@ class Drawing(Desk):
 
 
 class Waiting(Desk):
+    def setUp(self):
+        super().setUp()
+        able = mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 32))
+        able.start()
+        self.addCleanup(able.stop)
+
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
         self.assertIn("a dog on a beach", self.waits("draw").prompt)
 
