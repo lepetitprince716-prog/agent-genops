@@ -153,6 +153,16 @@ sheet.refresh()
 console.log(JSON.stringify([asked.at(-1)[1], sheet.facts().dials, yellow]))""")
         self.assertEqual(said, [{"sheet": "wxyz", "empty_for": "c", "model": "anima"}, ["steps"], []])
 
+    def test_after_a_lost_connection_the_sheet_is_read_again(self):
+        said = self.played("""
+import { api } from './api.js'
+await opens('abcd', 'v1')
+top.turned = { steps: { to: 12, was: 8, by: 'Claude', why: 'finer', held: false } }
+api.dispatchEvent(new Event('reconnected'))
+await new Promise(done => setTimeout(done, 50))
+console.log(JSON.stringify([asked.at(-1)[0], steps, yellow, live.values().steps.why]))""")
+        self.assertEqual(said, ["read_sheet", 12, [], "finer"])
+
     def test_a_picture_that_is_finished_arrives_though_nothing_else_is_new(self):
         said = self.played("""
 await opens('abcd', 'v1')

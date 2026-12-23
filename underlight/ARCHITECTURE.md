@@ -95,6 +95,7 @@ Each door needs three things and has them under the same names. `editor/live.js`
 | `values()` | `{ cfg: { value, was, by, why, held, turned, outside }, ... }` for the sheet in front. `held`: the person's, yellow. `turned`: not drawn yet. `by`: `person`, the name of an AI, or empty |
 | `turn({ cfg: 6 }, { still })` | the person's hand. It shows at once and is sent ten times a second at most, always with the last value. `still: true` while the finger is down |
 | `heed(act)` | `act(values)` now and whenever a value changed, whoever changed it. Returns a function that ends it |
+| `layOut(['cfg', 'steps'])` | exactly these lie on the sheet to be turned. Without names those of the card come back |
 
 An AI uses `turn_values(settings, why, rulers, prompt)`; `read_sheet`, `look` and `wait` tell it `turned_and_not_drawn_yet` in one line. `wait` with nothing being drawn ends when the person has turned something and let go for 0.7 s.
 

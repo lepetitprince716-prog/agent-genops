@@ -105,6 +105,8 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 | `afterConfigureGraph` is waited for before the note of the file is taken | a dot in the tab, sheets jump once |
 | `afterLoadGraph` when one comes back to a tab, `{ graph }` as argument of the hooks | the look of the last file stays until the next one is loaded |
 | `workflow.activeWorkflow.changeTracker`: `captureCanvasState`, `reset`, `activeState` | a dot in the tab after a look inside or a run |
+| `changeTracker.undoQueue`, `redoQueue`, `_restoringState` | a step back after another version arrived may change several values at once, and counts as what the person turned |
+| `reconnected` of `api` | what was missed while the connection was gone shows when the page is seen again |
 | `litegraph:set-graph` | `standing` is not called when one goes in or out |
 | `[data-testid=transform-pane]`, `#graph-canvas` | sheets are seen settling |
 | `api.queuePrompt`, replaced while a file of ours is in front | a run started here is known only from the desk, without `at` |
