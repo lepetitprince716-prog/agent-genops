@@ -17,6 +17,7 @@
  "models.for.anima-base": "線画に。",
  "models.for.anima-to-train": "Anima に自分の画風を覚えさせます。",
  "models.for.illustrious-to-train": "Illustrious に自分の画風を覚えさせます。",
+ "models.for.krea2-to-train": "Krea 2 に自分の画風を覚えさせます。",
  "models.for.colour-lines": "自分の線画に色を塗ります。",
  "models.for.krea2-reference": "見せた写真や絵の雰囲気で新しい絵を描きます。",
  "models.for.clear-faces": "小さくぼやけた顔や手をくっきりさせます。絵も写真も。",

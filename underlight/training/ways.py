@@ -163,6 +163,8 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
     base, again = job.recipe["base"], Repair("train_ways", {"training": job.id})
     if copy and copy.practice:
         return None if base in told.bases else Trouble("training_trainer_lacks_base", again, name=name, base=base)
+    if _SYSTEM == "windows" and told.systems == ["linux"]:
+        return Trouble("training_trainer_linux_only", again, name=name)
     if _SYSTEM not in told.systems:
         return Trouble("training_trainer_other_system", again, name=name, systems=", ".join(system.capitalize() for system in told.systems))
     if base not in told.bases:

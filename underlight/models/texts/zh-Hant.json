@@ -17,6 +17,7 @@
  "models.for.anima-base": "畫線稿。",
  "models.for.anima-to-train": "教 Anima 畫你自己的畫風。",
  "models.for.illustrious-to-train": "教 Illustrious 畫你自己的畫風。",
+ "models.for.krea2-to-train": "教 Krea 2 畫你自己的畫風。",
  "models.for.colour-lines": "幫你的線稿上色。",
  "models.for.krea2-reference": "給它一張照片或畫，照那種感覺畫新的。",
  "models.for.clear-faces": "又小又糊的臉和手變清楚，照片和畫都行。",

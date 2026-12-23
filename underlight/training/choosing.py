@@ -32,7 +32,7 @@ def train_pictures(
     folder: Annotated[str, "The full path of the folder with the person's pictures. One picture's path works too."],
     name: Annotated[str, "What the person calls this style or character."],
     aim: Annotated[Literal["style", "character"], "style: how the pictures are drawn. character: who is in them."] = "style",
-    base: Annotated[str, "The model it is made for: anima (drawings), illustrious (drawings), moss (anything). Empty takes the first that this graphics card can train."] = "",
+    base: Annotated[str, "The model it is made for: anima (drawings), illustrious (drawings), krea2 (photographs and materials), moss (anything). Empty takes the first that this graphics card can train."] = "",
     may_see: Annotated[bool, "true: you look at the pictures and describe them. If you run in the cloud they are sent to you, and the person is asked about that. false: a small describer on this computer does it and you never see them."] = True,
     training: Annotated[str, "Add the pictures to this training instead of starting a new one."] = "",
 ) -> Answer:

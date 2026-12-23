@@ -1,0 +1,90 @@
+{
+ "name": "diffusion-pipe",
+ "home": "https://github.com/tdrussell/diffusion-pipe",
+ "licence": "GPL-3.0",
+ "systems": ["linux"],
+ "houses": [
+  {
+   "name": "diffusion-pipe",
+   "marks": ["train.py", "utils/saver.py", "models/base.py", "submodules/ComfyUI"],
+   "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
+   "version": [".git/refs/heads/main~^([0-9a-f]{7})"],
+   "environment": {
+    "RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "1",
+    "NCCL_P2P_DISABLE": "1", "NCCL_IB_DISABLE": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   }
+  }
+ ],
+ "bases": {
+  "anima": {
+   "program": "models/cosmos_predict2.py",
+   "files": {"dit": "model.transformer_path", "vae": "model.vae_path", "text_encoder": "model.llm_path"},
+   "networks": ["lora", "lokr"],
+   "keys": {"model.type": "anima", "model.llm_adapter_lr": 0},
+   "words": {"squeeze": {"as": {"none": {}, "fp8": {"model.transformer_dtype": "float8"}}}}
+  },
+  "krea2": {
+   "program": "models/krea2.py",
+   "files": {"dit": "model.diffusion_model", "vae": "model.vae", "text_encoder": "model.text_encoders"},
+   "networks": ["lora", "lokr"],
+   "keys": {"model.type": "krea2", "model.text_encoders": [{"type": "krea2", "path": "{text_encoder}"}]}
+  }
+ },
+ "knows": {
+  "settings.toml": [{"asks": ["train.py", "utils/*.py", "models/*.py"]}],
+  "data.toml": [{"asks": ["utils/dataset.py"]}]
+ },
+ "writes": {
+  "data.toml": {
+   "resolutions": ["{resolution}"],
+   "enable_ar_bucket": true,
+   "min_ar": 0.5,
+   "max_ar": 2.0,
+   "num_ar_buckets": 7,
+   "directory": [{"path": "{pictures}", "num_repeats": 1}]
+  },
+  "settings.toml": {
+   "output_dir": "{here}",
+   "dataset": "{here}/data.toml",
+   "epochs": "{looks}",
+   "max_steps": "{steps}",
+   "save_every_n_steps": "{save_every}",
+   "checkpoint_every_n_minutes": 15,
+   "micro_batch_size_per_gpu": "{batch}",
+   "gradient_accumulation_steps": "{gather}",
+   "gradient_clipping": 1.0,
+   "steps_per_print": 1,
+   "save_dtype": "bfloat16",
+   "model": {"dtype": "bfloat16"},
+   "adapter": {"type": "lora", "dtype": "bfloat16"},
+   "optimizer": {}
+  }
+ },
+ "runs": [
+  {"does": "train", "words": ["{python}", "train.py", "--deepspeed", "--local_rank=0", "--master_port=29517", "--config", "{here}/settings.toml"]}
+ ],
+ "words": {
+  "rank": "adapter.rank",
+  "learning_rate": "optimizer.lr",
+  "network": {"to": "adapter.type", "as": {"lora": "lora", "lokr": "lokr"}},
+  "optimizer": {"to": "optimizer.type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "automagic": "automagic"}},
+  "scheduler": {"to": "lr_scheduler", "as": {"constant": "constant", "constant_with_warmup": "constant", "linear": "linear", "cosine": "cosine"}},
+  "warmup": {"to": "warmup_steps", "unless": [0]},
+  "timesteps": {"to": "model.timestep_sample_method", "as": {"uniform": "uniform", "sigmoid": "logit_normal", "logit_normal": "logit_normal", "shift": "logit_normal"}},
+  "timestep_scale": "model.sigmoid_scale",
+  "shift": "model.shift",
+  "leave_out_words": {"to": "uncond_fraction", "unless": [0]},
+  "precision": {"as": {"bf16": {}}},
+  "squeeze": {"as": {"none": {}, "fp8": {"model.diffusion_model_dtype": "float8"}}},
+  "checkpointing": "activation_checkpointing",
+  "blocks_out": {"to": "blocks_to_swap", "unless": [0]}
+ },
+ "needs": ["settings.toml:output_dir", "settings.toml:dataset", "settings.toml:max_steps", "settings.toml:save_every_n_steps", "data.toml:resolutions", "data.toml:path"],
+ "reports": {
+  "loss": "steps: \\d+ loss: ([0-9.]+)",
+  "ended": "TRAINING COMPLETE!"
+ },
+ "folder": "one",
+ "goes_on": {"with": "resume_from_checkpoint", "counts_from": "there"}
+}

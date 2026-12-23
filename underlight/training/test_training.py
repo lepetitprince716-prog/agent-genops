@@ -158,7 +158,8 @@ class Recipes(unittest.TestCase):
             else:
                 self.assertTrue((HERE / "graphs" / recipe.draws_with["graph"]).is_file(), name)
             self.assertTrue(recipe.licence and recipe.source, name)
-            self.assertTrue([told for told in about.everyone().values() if told.fetch and recipe.base in told.bases], name)
+            # Somebody has to have trained it for real; where nothing can be fetched yet, the answer names the trainer's home.
+            self.assertTrue([told for told in about.everyone().values() if recipe.base in told.bases and (told.fetch or any(one.base == recipe.base for one in told.tried))], name)
 
 
 class Paced(unittest.TestCase):

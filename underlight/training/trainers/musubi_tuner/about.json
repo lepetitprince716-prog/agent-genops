@@ -1,0 +1,109 @@
+{
+ "name": "musubi-tuner",
+ "home": "https://github.com/kohya-ss/musubi-tuner",
+ "licence": "Apache-2.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "musubi-tuner-gui",
+   "marks": ["musubi_tuner_gui", "musubi-tuner/src/musubi_tuner/training/parser_common.py"],
+   "inside": "musubi-tuner",
+   "pythons": [".venv", "venv"],
+   "version": ["pyproject.toml:project.version"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"}
+  },
+  {
+   "name": "musubi-tuner-scripts",
+   "marks": ["1.install-uv-qinglong.ps1", "musubi-tuner/src/musubi_tuner/training/parser_common.py"],
+   "inside": "musubi-tuner",
+   "pythons": [".venv", "venv"],
+   "version": ["pyproject.toml:project.version"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"}
+  },
+  {
+   "name": "musubi-tuner",
+   "marks": ["src/musubi_tuner/training/parser_common.py"],
+   "pythons": [".venv", "venv", "env", "../env", "../.venv", "../venv"],
+   "version": ["pyproject.toml:project.version"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"}
+  }
+ ],
+ "bases": {
+  "krea2": {
+   "program": "src/musubi_tuner/krea2_train_network.py",
+   "files": {"dit": "dit", "vae": "vae", "text_encoder": "text_encoder"},
+   "keys": {"network_module": "networks.lora_krea2"},
+   "pairs": {"lora": 264}
+  }
+ },
+ "knows": {
+  "train.toml": [{"argparse": ["src/musubi_tuner/training/parser_common.py", "{program}"]}],
+  "data.toml": [{"fields": ["src/musubi_tuner/dataset/config_utils.py"]}]
+ },
+ "writes": {
+  "data.toml": {
+   "general": {
+    "resolution": ["{resolution}", "{resolution}"],
+    "caption_extension": ".txt",
+    "batch_size": "{batch}",
+    "enable_bucket": true,
+    "bucket_no_upscale": true
+   },
+   "datasets": [{"image_directory": "{pictures}", "cache_directory": "{run}/prepared", "num_repeats": 1}]
+  },
+  "train.toml": {
+   "dataset_config": "{here}/data.toml",
+   "output_dir": "{here}",
+   "output_name": "{name}",
+   "max_train_steps": "{steps}",
+   "save_every_n_steps": "{save_every}",
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": "{gather}",
+   "sdpa": true,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "no_metadata": true,
+   "metadata_title": "{title}"
+  }
+ },
+ "runs": [
+  {"does": "prepare", "words": ["{python}", "src/musubi_tuner/krea2_cache_latents.py", "--dataset_config", "{here}/data.toml", "--vae", "{vae}"]},
+  {"does": "prepare", "words": ["{python}", "src/musubi_tuner/krea2_cache_text_encoder_outputs.py", "--dataset_config", "{here}/data.toml", "--text_encoder", "{text_encoder}", "--batch_size", "1"]},
+  {"does": "train", "words": ["{python}", "{program}", "--config_file", "{here}/train.toml"]}
+ ],
+ "words": {
+  "rank": "network_dim",
+  "alpha": "network_alpha",
+  "learning_rate": "learning_rate",
+  "seed": "seed",
+  "checkpointing": "gradient_checkpointing",
+  "optimizer": {"to": "optimizer_type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "adafactor": "adafactor"}},
+  "optimizer_args": {"to": "optimizer_args", "unless": [[]]},
+  "scheduler": {"to": "lr_scheduler", "as": {"constant": "constant", "constant_with_warmup": "constant_with_warmup", "linear": "linear", "cosine": "cosine", "cosine_with_restarts": "cosine_with_restarts", "polynomial": "polynomial", "rex": "rex"}},
+  "warmup": {"to": "lr_warmup_steps", "unless": [0]},
+  "timesteps": {"to": "timestep_sampling", "as": {"uniform": "uniform", "sigmoid": "sigmoid", "shift": "shift", "sigma": "sigma", "flux_shift": "flux_shift", "flux2_shift": "flux2_shift", "krea2_shift": "krea2_shift"}},
+  "shift": "discrete_flow_shift",
+  "timestep_scale": "sigmoid_scale",
+  "weighting": "weighting_scheme",
+  "precision": {"as": {"bf16": {}}},
+  "squeeze": {"as": {"none": {}, "fp8": {"fp8_base": true, "fp8_scaled": true}, "int8": {"convrot_int8": true}}},
+  "blocks_out": {"to": "blocks_to_swap", "unless": [0]}
+ },
+ "needs": ["train.toml:max_train_steps", "train.toml:dataset_config", "train.toml:network_module", "train.toml:output_dir", "data.toml:cache_directory"],
+ "reports": {
+  "bar": "steps:",
+  "loss": "avr_loss=([0-9.]+)",
+  "versions": "style-step{step}.safetensors",
+  "last": "style.safetensors",
+  "states": "style-step{step}-state",
+  "states_whole": "random_states_*",
+  "ended": "model saved."
+ },
+ "goes_on": {"with": "resume", "counts_from": "zero", "hands": "whole"},
+ "tried": [
+  {"version": "0.3.6", "house": "musubi-tuner", "base": "krea2", "card": "RTX 5080", "gb": 16, "resolution": 768, "steps": 30, "seconds": 4.2, "mib": 13945, "whole": false, "date": "2026-12-23"}
+ ]
+}

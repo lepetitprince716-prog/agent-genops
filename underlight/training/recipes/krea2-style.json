@@ -1,0 +1,61 @@
+{
+ "id": "krea2-style",
+ "version": 1,
+ "aim": "style",
+ "base": "krea2",
+ "state": "trial",
+ "source": "The settings kohya-ss gives for Krea 2 in the documentation of musubi-tuner, with its two ways to need less memory: the base squeezed to fp8 and 16 of 28 blocks in main memory. On a 16 GB card only 30 steps were run with them, at 768 pixels; nobody has judged a style yet.",
+ "words": {
+  "guide": "prose-style",
+  "form": "prose",
+  "trigger": ""
+ },
+ "pictures": {
+  "fewest": 30,
+  "enough": 55
+ },
+ "most_steps": 4000,
+ "strength": 1.0,
+ "values": {
+  "looks": 16,
+  "save_after_looks": 4,
+  "resolution": 768,
+  "batch": 1,
+  "rank": 32,
+  "alpha": 32,
+  "learning_rate": 0.0001,
+  "gather": 1,
+  "network": "lora",
+  "optimizer": "adamw8bit",
+  "scheduler": "constant",
+  "timesteps": "shift",
+  "shift": 2.5,
+  "weighting": "none",
+  "seed": 42,
+  "precision": "bf16",
+  "squeeze": "fp8",
+  "checkpointing": true,
+  "blocks_out": 16
+ },
+ "cards": {
+  "16": {},
+  "24": {
+   "resolution": 1024,
+   "blocks_out": 0
+  }
+ },
+ "ladder": [
+  {
+   "blocks_out": 20
+  },
+  {
+   "blocks_out": 26
+  },
+  {
+   "resolution": 640
+  },
+  {
+   "resolution": 512
+  }
+ ]
+}

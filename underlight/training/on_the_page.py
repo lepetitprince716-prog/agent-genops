@@ -103,7 +103,7 @@ def change_words(call: Call, training: Annotated[str, "Which training."], number
 def train_again(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
-    base: Annotated[str, "Another model to train for: anima, illustrious or moss. Leave empty to stay with the same."] = "",
+    base: Annotated[str, "Another model to train for: anima, illustrious, krea2 or moss. Leave empty to stay with the same."] = "",
 ) -> Answer:
     """One more attempt with the same pictures and descriptions, in a new training: add pictures, take some out or correct descriptions, then train again. Use it when a style was not learnt, and change one thing at a time."""
     old = state.read(call, training)

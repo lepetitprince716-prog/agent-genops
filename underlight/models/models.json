@@ -458,6 +458,26 @@
    "family": "sdxl"
   },
   {
+   "id": "krea2-to-train",
+   "name": "Krea 2 Raw",
+   "jobs": [
+    "train"
+   ],
+   "offer": "yes",
+   "terms": "krea2",
+   "needs": {
+    "card_gb": 16,
+    "memory_gb": 32,
+    "easy_memory_gb": 48
+   },
+   "files": [
+    "krea2-raw",
+    "qwen3vl-4b",
+    "qwen-image-vae"
+   ],
+   "family": "krea2"
+  },
+  {
    "id": "colour-lines",
    "name": "Anima Any-Test",
    "jobs": [
@@ -1636,6 +1656,48 @@
      "host": "modelscope",
      "repo": "Comfy-Org/MOSS-Image",
      "path": "loras/moss_image_edit_lora_rank_64_bf16.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "krea2-raw",
+   "folder": "diffusion_models",
+   "name": "krea2_raw_bf16.safetensors",
+   "bytes": 26283332608,
+   "sha256": "f99bb0ff8e362b77342bc4994e0c50906fe7ef7074864b181b7d48d2fa6d03d7",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/Krea-2",
+     "path": "diffusion_models/krea2_raw_bf16.safetensors",
+     "revision": "588feaf955b08b9ac4723eeb751752ab045dba71"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/Krea-2",
+     "path": "diffusion_models/krea2_raw_bf16.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "qwen3vl-4b",
+   "folder": "text_encoders",
+   "name": "qwen3vl_4b_bf16.safetensors",
+   "bytes": 8875719384,
+   "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/Krea-2",
+     "path": "text_encoders/qwen3vl_4b_bf16.safetensors",
+     "revision": "588feaf955b08b9ac4723eeb751752ab045dba71"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/Krea-2",
+     "path": "text_encoders/qwen3vl_4b_bf16.safetensors",
      "revision": "master"
     }
    ]

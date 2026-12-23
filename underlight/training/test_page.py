@@ -218,7 +218,7 @@ class Page(Home):
         told = ways.train_ways(self.chat, job.id).result
         self.assertEqual([(way["here"], way["tested"]) for way in told["ways"]], [(False, "whole")])
         self.assertGreater(told["ways"][0]["bytes"], 1e9)
-        self.assertTrue(told["cannot"] and all("anima" in one["why"] for one in told["cannot"]))
+        self.assertTrue(told["cannot"] and any("anima" in one["why"] for one in told["cannot"]) and all(one["why"] for one in told["cannot"]))
         with self.assertRaises(Trouble) as raised:
             ways.train_ways(self.chat, job.id, look=str(self.base))
         self.assertEqual(raised.exception.code, "training_no_trainer_there")

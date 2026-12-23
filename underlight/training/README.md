@@ -56,6 +56,9 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 - After a pause sd-scripts counts from zero, with or without `skip_until_initial_step`, and the step in its state is the one of that start alone. It is handed the whole length, so that the pace of learning goes on where it was, and the keeper ends it when the steps are done.
 - A stop sent before the first step is thrown away by the trainer. The keeper waits, then ends it.
 - Pictures on the way come from the trainer itself, for recipes with `shows` and cards with a size for them. Where nobody has tried whether they fit into the card, there is none, and the page waits for the comparison.
+- Krea 2 learns on its raw base and is drawn with the quick one: its makers say that what the first learnt works on the second. Both files are needed, 35 GB to train and 19 GB to draw.
+- musubi-tuner prepares pictures and words with two programs of their own before it trains; after a pause they are not run again. It asks Hugging Face for a word list that ComfyUI has too, so the list is laid into the training's folder and nothing goes online.
+- diffusion-pipe needs Linux. It is started without the launcher of DeepSpeed, as one process, so that ending it ends everything. It writes what it prepares into the folder of the pictures, which is our copy. It was read and never run.
 - The time before a training is this computer's own once it has trained the same recipe on the same card. Before that it is told only if somebody measured that card. `measured.json` beside the trainings holds what this computer measured.
 - The trainers that are fetched are pinned for Windows. A real card was only tried there; the keeper is tested on Linux too.
 

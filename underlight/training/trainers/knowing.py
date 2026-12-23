@@ -100,9 +100,12 @@ def _defaults(file: Path) -> Iterator[Known]:
 
 
 def _asks(file: Path) -> Iterator[Known]:
-    for call in _calls(_tree(file) or ast.Module([], [])):
-        if isinstance(call.func, ast.Attribute) and call.func.attr in ("get", "pop") and call.args and isinstance(name := _plain(call.args[0]), str):
-            yield Known(name, default=_plain(call.args[1]) if len(call.args) > 1 else None)
+    """`told.get("x", 1)`, `told["x"]` and `"x" in told`."""
+    for node in ast.walk(_tree(file) or ast.Module([], [])):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("get", "pop") and node.args and isinstance(name := _plain(node.args[0]), str):
+            yield Known(name, default=_plain(node.args[1]) if len(node.args) > 1 else None)
+        elif isinstance(node, ast.Subscript) and isinstance(name := _plain(node.slice), str) or isinstance(node, ast.Compare) and isinstance(node.ops[0], (ast.In, ast.NotIn)) and isinstance(name := _plain(node.left), str):
+            yield Known(name)
 
 
 def _schema(file: Path) -> Iterator[Known]:

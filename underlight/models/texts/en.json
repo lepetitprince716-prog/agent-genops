@@ -17,6 +17,7 @@
  "models.for.anima-base": "Line art.",
  "models.for.anima-to-train": "Teaching Anima a style of your own.",
  "models.for.illustrious-to-train": "Teaching Illustrious a style of your own.",
+ "models.for.krea2-to-train": "Teaching Krea 2 a style of your own.",
  "models.for.colour-lines": "Colouring your own lines.",
  "models.for.krea2-reference": "A new picture in the manner of a photograph or painting you show it.",
  "models.for.clear-faces": "Makes small faces and hands clear, drawn or photographed.",

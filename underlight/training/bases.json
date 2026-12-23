@@ -12,6 +12,13 @@
   "licence": "Derived from Illustrious XL 2.0: CreativeML Open RAIL-M, https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0",
   "draws_with": {"graph": "illustrious.json"}
  },
+ "krea2": {
+  "bundle": "krea2-to-train",
+  "files": {"dit": "krea2-raw", "text_encoder": "qwen3vl-4b", "vae": "qwen-image-vae"},
+  "blocks": 28,
+  "licence": "Derived from Krea 2: Krea 2 Community License Agreement, https://www.krea.ai/krea-2-licensing",
+  "draws_with": {"card": "text_to_picture", "choice": "krea2"}
+ },
  "moss": {
   "bundle": "",
   "files": {},
