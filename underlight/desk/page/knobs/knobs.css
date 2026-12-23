@@ -107,7 +107,7 @@
 .knob-now { font: var(--type-number); color: var(--knob-quiet); font-variant-numeric: tabular-nums }
 .knob-row.knob-apart { margin-top: 6px }
 .knob-row.knob-apart ~ .knob-apart { margin-top: 0 }
-@media (max-width: 520px) { .knob-pair:not(.knob-whole) { padding-inline-end: 6px } .knob-pair:not(.knob-whole) .knob-pair-hold { flex: none; min-width: 0 } .knob-pair:not(.knob-whole) img { width: 34px } .knob-pair:not(.knob-whole) .knob-pair-name { display: none } }
+@media (max-width: 520px) { .knob-pair:not(.knob-whole) { gap: 6px; padding-inline-end: 6px } .knob-pair:not(.knob-whole) .knob-pair-hold { flex: none; min-width: 0 } .knob-pair:not(.knob-whole) img { width: 34px } .knob-pair:not(.knob-whole) .knob-pair-name { display: none } }
 @media (pointer: coarse) {
   .knob-choice, .knob-give { min-height: 40px }
   .knob-pick { height: 40px }

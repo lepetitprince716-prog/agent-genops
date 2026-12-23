@@ -102,6 +102,9 @@
   .opened .head { display: flex }
   .opened .run { top: calc(var(--head) - 7px) }
   .opened .picture { width: calc((var(--h) - var(--head)) * var(--ratio)) }
+  .tall.opened .picture { --head: 0px }
+  .tall.opened .head { display: none }
+  .tall.opened .run { top: 0 }
   .rest #table { grid-template-columns: 600px 1fr }
   .rest .blank { height: 100% }
   .rest.opened #table { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
@@ -141,17 +144,17 @@
   .circling .stage { flex: 0 1000 calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head)); min-height: 34dvh; container-type: size }
   .circling .words { flex: 1 1 auto; min-height: 0 }
   .circling .words > :not(.before) { flex: none }
-  .circling .before { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin-inline: -8px; padding-inline: 8px }
+  .circling .before { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-sheet)); padding-inline: var(--space-sheet) }
   .circling .before > * { flex: none }
   .circling .before > :only-child { flex: 1 0 auto; display: flex; flex-direction: column }
   .circling .before > :only-child > :not(.key) { flex: none }
   .circling .before .foot { display: contents }
   .circling .before .key { position: sticky; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 8px var(--leaf) }
   .with-tool { padding: 8px 10px 10px; width: 100cqw }
-  .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
+  .tall #table { --wide: min(52.4vw, max(204px, (100dvh - 460px) * var(--ratio))); grid-template-columns: var(--wide) minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
-  .tall .picture { width: 204px; }
-  .tall .head { height: auto; min-height: var(--head); padding: 5px var(--space-sheet) }
+  .tall .picture { width: var(--wide) }
+  .tall .head { container: none; height: auto; min-height: var(--head); padding: 5px var(--space-sheet) }
   .tall .head h2 { display: none }
   .tall .head .acts { margin: 0; flex-wrap: wrap; gap: 0 12px }
   .tall .head .act { gap: 0 }
