@@ -12,7 +12,7 @@
 | [agent-genops](skills/agent-genops/SKILL.md) | 整套工作方法：角色分工、agent 循环、新模型上手、排障、出图纪律、A/B 测试、资产盘点、服务商和派工 |
 | [lora-training](../underlight/skills/lora-training/SKILL.md) | 在一条稳定产线上从头到尾训一个 LoRA：选料、打标、训练、评测、发布 |
 
-安装时把 skill 文件夹复制进 agent 的 skills 文件夹（Claude Code 是项目里的 `.claude/skills/`），或者装仓库根目录的
+安装时把 skill 文件夹复制进 agent 的 skills 文件夹（Claude Code 是项目里的 `.claude/skills/`），或者装仓库市场里的
 插件（工具箱是 agent-genops，lora-training 在画桌的 underlight-sketchiii 里）。
 
 ## 工具
