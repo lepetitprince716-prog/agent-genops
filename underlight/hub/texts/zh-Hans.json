@@ -4,7 +4,7 @@
  "hub.next.look": "图好了。",
  "hub.next.person_decides": "要本人在画桌页面上点头。告诉对方你想做什么、为什么。",
  "hub.next.say_word": "把读到的词填进 version。没看到图就直说看不到图，不要猜。",
- "hub.next.show_person": "给人看。",
+ "hub.next.show_person": "给人看。画桌的页面开着的话，它自己就会显示。",
  "hub.next.still_going": "还在进行。",
  "hub.next.still_starting": "ComfyUI 还在启动。第一次可能要几分钟。",
  "hub.next.wait_more": "还在画。",

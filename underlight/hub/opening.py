@@ -16,7 +16,7 @@ _PATIENCE = 40
 @operation(offline=True)
 def open_desk(
     call: Call,
-    sheet: Annotated[str, "Empty: the last one."] = "",
+    sheet: Annotated[str, "Empty: your last one."] = "",
     beside: Annotated[bool, "True when you can open an address in a browser pane beside this chat: open the one you get. Else their browser opens."] = False,
 ) -> Answer:
     """Show the person a sheet, its picture and parameters. Starts ComfyUI first if it is closed."""

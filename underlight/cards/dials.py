@@ -50,6 +50,21 @@ class Dial:
         return [*dict.fromkeys(self.fitted(value) for value in wanted)]
 
 
+def with_facts(settings: dict[str, Any], facts: Mapping[str, Any]) -> dict[str, Any]:
+    """The settings one of several pictures was drawn with. `facts` says what sets it apart."""
+    changed = {name: value for name, value in facts.items() if name in settings}
+    if "strength" in facts and "strength" not in settings:
+        changed["styles"] = [{**style, "strength": facts["strength"]} if style["name"] == facts.get("style", style["name"]) else style for style in settings.get("styles", [])]
+    return {**settings, **changed}
+
+
+def same_number(one: Any, other: Any) -> bool:
+    try:
+        return float(one) == float(other)
+    except (TypeError, ValueError):
+        return False
+
+
 def as_number(name: str, value: Any) -> float:
     try:
         if isinstance(value, bool):

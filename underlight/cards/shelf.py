@@ -153,18 +153,21 @@ class Card:
             return [*SIZE]
         if name == "strength" and not self.own_dial(name):
             return ["styles"]
-        preset = next((control for control in self.presets(choice) if control.id == name), None)
-        return [*dict.fromkeys(value for values in preset.options.values() for value in values)] if preset else [name]
+        preset = next((control for control in self.controls if control.id == name and self._is_preset(control)), None)
+        if preset is None:
+            return [name]
+        return [*dict.fromkeys(value for values in preset.options.values() for value in values)] if choice.id in (preset.only_for or [choice.id]) else []
 
     def standing(self, settings: Mapping[str, Any], choice: Choice) -> dict[str, str]:
         """The presets whose values are the ones that are set. A number of somebody's own is no preset."""
         stand = ((control.id, option) for control in self.presets(choice) for option, values in control.options.items() if values and all(settings.get(name) == value for name, value in values.items()))
         return dict(stand)
 
-    def settings(self, given: Mapping[str, Any], choice: Choice, known: Mapping[str, Iterable[str]] = {}) -> dict[str, Any]:
+    def settings(self, given: Mapping[str, Any], choice: Choice, known: Mapping[str, Iterable[str]] = {}, drawn: Iterable[Mapping[str, Any]] = ()) -> dict[str, Any]:
         """Every setting of this model with the value it draws with: what was given, brought to what the model can do, and what was tested for the rest.
 
-        `known` are the values ComfyUI has for the dials that are choices.
+        `known` are the values ComfyUI has for the dials that are choices. A number that stands in `drawn` stays as it is: somebody typed
+        it into ComfyUI's own field and has its picture.
         """
         given = self.spelled_out(given, choice)
         controls = {control.id: control for control in self.own_controls()}
@@ -172,8 +175,14 @@ class Card:
             if not (name in controls or choice.dial(name) or name in self.takes or name in wearing.NAMES):
                 self._not_here(name, choice)
         values = {**self.tested(choice), **{name: value for name, value in given.items() if value is not None}}
+        before = [*drawn]
+
+        def stands(*names: str) -> dict[str, Any]:
+            return next(({name: was[name] for name in names} for was in before if all(name in was and dials.same_number(values.get(name), was[name]) for name in names)), {})
+
         turned = {dial.id: dial.fitted(values[dial.id], known.get(dial.id, ())) for dial in choice.dials if dial.id not in SIZE}
-        size = dials.fitted_size(*(values[name] for name in SIZE), {name: choice.dial(name) for name in SIZE}, choice.pixels) if choice.dial("width") else {}
+        turned |= {dial.id: value for dial in choice.dials if dial.is_number and dial.id not in SIZE for value in stands(dial.id).values()}
+        size = stands(*SIZE) or dials.fitted_size(*(values[name] for name in SIZE), {name: choice.dial(name) for name in SIZE}, choice.pixels) if choice.dial("width") else {}
         own = {name: _fitting(control, given.get(name, control.default)) for name, control in controls.items()}
         return {**size, **turned, **own, **wearing.worn(given)}
 

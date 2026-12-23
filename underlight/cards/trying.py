@@ -9,7 +9,8 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import missing
-from . import drawing, holding, laying, shelf, takes, timing
+from . import drawing, holding, laying, shelf, takes, timing, wearing
+from .dials import with_facts
 
 MOST = 5
 _STRENGTHS = (0.0, 0.3, 0.6, 0.9, 1.2)
@@ -27,7 +28,7 @@ class Ground:
 
     def laid(self, call: Call, facts: dict[str, Any]) -> laying.Laid:
         choice = self.before.choice
-        settings = self.card.settings(with_facts(self.before.settings, facts), choice, self.card.known(call, choice))
+        settings = self.card.settings(with_facts(self.before.settings, facts), choice, self.card.known(call, choice), [self.before.settings])
         return laying.lay(call, self.card, choice, self.before.version.prompt, settings, self.thing)
 
 
@@ -40,7 +41,10 @@ def try_values(
     style: Annotated[str, "Which style, when the picture wears several."] = "",
 ) -> Answer:
     """Draw the picture on a sheet up to five times at once, with the same words and seed and another value of one setting each. When the person has chosen, pick_one goes on with it."""
-    ground = _ground(call, sheet)
+    return several(call, ground(call, sheet), setting, values, style)
+
+
+def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], style: str = "") -> Answer:
     card, choice, before = ground.card, ground.before.choice, ground.before
     if choice.model and missing(call, choice.model):
         raise Trouble("model_missing_here", Repair("get_ready", {"model": choice.model}), model=call.say(f"card.{card.id}.model.{choice.id}"))
@@ -53,9 +57,10 @@ def try_values(
         call, ground.paper.id, card=card.id, choice=choice.id, idea=before.version.idea, prompt=before.version.prompt, written_by=before.version.written_by, added=before.version.added,
         settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source,
     )
-    seconds = timing.expected(call, card, choice, before.settings, len(facts))
+    seconds = timing.expected(call, card, choice, *(with_facts(before.settings, fact) for fact in facts))
+    more = [] if values or not (dial := choice.dial(setting)) else [value for value in dial.tried if value not in {fact.get(setting) for fact in facts}]
     jobs.start(call, graph, ground.paper.id, version.id, seconds, shown.of(ground.paper.id, version), facts, saves)
-    told = {"sheet": ground.paper.id, "version": version.id, "values": {str(number): plainly(fact) for number, fact in enumerate(facts, 1)}, **({"expected_seconds": seconds} if seconds else {})}
+    told = {"sheet": ground.paper.id, "version": version.id, "values": {str(number): plainly(fact) for number, fact in enumerate(facts, 1)}, **({"not_shown": more} if more else {}), **({"expected_seconds": seconds} if seconds else {})}
     return Answer(told, Next("wait", {"id": ground.paper.id}, call.say("cards.next.wait")))
 
 
@@ -71,31 +76,42 @@ def pick_one(
     many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one)), None)
     if many is None:
         raise Trouble("nothing_to_pick", Repair("try_values", {"sheet": paper.id, "setting": "seed"}), sheet=paper.title)
+    pictures = [one for one in many.pieces if one.kind == "picture"]
+    if number < 1:
+        raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(pictures))
     path_of(call, paper.id, many.id, number)
-    piece = [one for one in many.pieces if one.kind == "picture"][number - 1]
+    piece = pictures[number - 1]
     facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}
     card = shelf.card(many.card)
     choice = card.choice(many.choice)
     settings = with_facts({**card.tested(choice), **card.spelled_out(many.settings, choice)}, facts)
-    held = holding.names(card, choice, [*many.touched, *(name for name in facts if name not in ("seed", "style", "prompt"))])
+    chosen = holding.names(card, choice, [name for name in facts if name not in ("style", "prompt")])
+    now = holding.before(paper, card)
+    held = holding.names(card, choice, [*(now.held if now else many.touched), *(name for name in chosen if name != "seed")])
     prompt = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)
-    laid = laying.lay(call, card, choice, prompt, card.settings({name: value for name, value in settings.items() if name not in card.takes}, choice, card.known(call, choice)), taken)
+    laid = laying.lay(call, card, choice, prompt, _fitted(call, card, choice, settings, settings), taken)
     picked = sheets.add(
         call, paper.id, card=card.id, choice=choice.id, idea=many.idea, prompt=prompt, written_by=many.written_by, added=many.added, settings=settings,
-        touched=tuple(name for name in held if name in settings or name == "model"), source=many.id,
+        touched=tuple(name for name in held if name in settings or name == "model"), source=many.id, given_back=_set_since(call, card, choice, settings, now, chosen),
         state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
     )
     jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked))
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
 
 
-def with_facts(settings: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
-    """The settings one of several pictures was drawn with."""
-    changed = {name: value for name, value in facts.items() if name in settings}
-    if "strength" in facts and "strength" not in settings:
-        changed["styles"] = [{**style, "strength": facts["strength"]} if style["name"] == facts.get("style", style["name"]) else style for style in settings.get("styles", [])]
-    return {**settings, **changed}
+def _fitted(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], drawn: dict[str, Any]) -> dict[str, Any]:
+    return card.settings({name: value for name, value in settings.items() if name not in card.takes}, choice, card.known(call, choice), [drawn])
+
+
+def _set_since(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], now: holding.Before | None, chosen: Iterable[str]) -> dict[str, Any]:
+    """What the person set or let go of while the pictures lay there. The picked one was drawn without it, the next one has it."""
+    if now is None:
+        return {}
+    kept = holding.carried(now, card, choice, True)
+    since = {name: value for name, value in kept.items() if name not in chosen and (name in now.held or name in now.version.given_back)}
+    then = _fitted(call, card, choice, {**settings, **since}, now.settings)
+    return {name: then.get(name) for name in since if then.get(name) != settings.get(name)}
 
 
 def side_by_side(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], tuple[str, ...]]:
@@ -125,7 +141,7 @@ def plainly(facts: dict[str, Any]) -> Any:
     return next(iter(facts.values())) if len(facts) == 1 or "style" in facts else " x ".join(map(str, facts.values()))
 
 
-def _ground(call: Call, sheet: str) -> Ground:
+def ground(call: Call, sheet: str) -> Ground:
     paper = sheets.read(call, sheet)
     top = paper.version() if paper.now else None
     before = holding.before(paper, shelf.card(top.card)) if top and top.card in shelf.cards() else None
@@ -152,7 +168,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
         named = [one for one in worn if style.lower() in str(one["name"]).lower()]
         if len(named) != 1:
             raise Trouble("strength_of_which", count=len(worn))
-        facts = [{"strength": round(shelf.dials.as_number("strength", value), 2), "style": named[0]["name"]} for value in wanted or _STRENGTHS]
+        facts = [{"strength": wearing.STRENGTH.fitted(value), "style": named[0]["name"]} for value in wanted or _STRENGTHS]
     elif preset:
         facts = [card.spelled_out({setting: value}, choice) for value in wanted or preset.options]
     elif dial and setting not in shelf.SIZE:

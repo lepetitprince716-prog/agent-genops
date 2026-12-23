@@ -80,6 +80,8 @@ option { background: var(--lit); color: var(--ink) }
 .large .wax { width: 32px; height: 32px }
 .large .mini { font-size: 18px; line-height: 26px; padding: 12px }
 .taken .line { font-size: 17px; line-height: 27px }
+.reach { font-size: 14px; color: var(--quiet); margin-inline-start: auto }
+.dial .reach { margin-inline-end: 12px }
 .give-back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
 .give-back svg { width: 16px; height: 16px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px }

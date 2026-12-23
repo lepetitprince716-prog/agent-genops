@@ -5,7 +5,7 @@ import re
 import secrets
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +43,8 @@ class Version:
     `wrote` is that prompt before the person changed words in it by hand.
 
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
-    `touched` names what the person holds. `given_back` is what they let go of since: the values the next version starts with.
+    `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what a setting goes back to
+    when the person lets go of it, and what they set after a picture that they picked was drawn.
     """
 
     id: str
@@ -103,20 +104,25 @@ def tried(version: Version) -> list[Piece]:
     return pictures if len(pictures) > 1 and all(any(isinstance(fact, (int, float, str)) for fact in piece.facts.values()) for piece in pictures) else []
 
 
-def held_by(version: Version) -> list[str]:
-    """What the person holds, by the names they say."""
-    return ["size" if name == "width" else name for name in version.touched if name != "height"]
+def plainly_named(settings: Iterable[str]) -> list[str]:
+    """Settings by the names a person says: width and height are one thing."""
+    return [*dict.fromkeys("size" if name in ("width", "height") else name for name in settings)]
+
+
+def values_of(version: Version) -> str:
+    """The values a version was drawn with, in one line an AI and a person can read."""
+    values = dict(version.settings)
+    size = [f"{values.pop('width')}x{values.pop('height')}"] if {"width", "height"} <= values.keys() else []
+    return ", ".join([*size, *(_said(name, value) for name, value in values.items() if value not in (None, "", []))])
 
 
 def settings_of(version: Version) -> str:
-    """The values a version was drawn with, in one line an AI and a person can read, and which of them the person holds."""
-    values = dict(version.settings)
-    size = [f"{values.pop('width')}x{values.pop('height')}"] if {"width", "height"} <= values.keys() else []
-    held = held_by(version)
-    said = [*size, *(_said(name, value) for name, value in values.items() if value not in (None, "", []))]
-    several = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))}" for number, piece in enumerate(tried(version), 1)]
+    """Its values, what sets each of several pictures apart, what the person holds, and what the next one starts with instead."""
+    held = plainly_named(version.touched)
+    going = version.state in ("waiting", "drawing")
+    several = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
     back = [_said(name, value) for name, value in version.given_back.items()]
-    parts = [", ".join(said), *(["Picture " + "; ".join(several)] if several else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"Given back, so the next one has {', '.join(back)}"] if back else [])]
+    parts = [values_of(version), *(["Picture " + "; ".join(several)] if several else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"The next one has {', '.join(back)}"] if back else [])]
     return ". ".join(part for part in parts if part)
 
 

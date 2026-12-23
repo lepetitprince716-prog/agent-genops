@@ -210,6 +210,26 @@ class Letters(Desk):
         self.assertEqual((top.touched, self.shape(sheet), top.written_by, top.idea), ((), "tall", "Kimi", "狐狸"))
 
 
+    def test_another_try_is_the_picture_that_lies_there_and_not_what_was_turned_since(self):
+        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5, "steps": 20})["sheet"]
+        before = self.top(sheet).settings
+        self.do("give_back", sheet=sheet)
+        self.do("draw", idea="a fox", sheet=sheet, once_more=True)
+        after = self.top(sheet)
+        self.assertEqual({**after.settings, "seed": 0}, {**before, "seed": 0})
+        self.assertNotEqual(after.settings["seed"], before["seed"])
+        self.assertEqual(after.touched, ())
+
+    def test_five_can_be_tried_from_what_was_only_turned(self):
+        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
+        with mock.patch("underlight.cards.trying.missing", return_value=[]):
+            self.do("try_five", setting="cfg", sheet=sheet, settings={"steps": 20})
+            top = self.top(sheet)
+            self.assertEqual((top.settings["steps"], top.settings["cfg"], top.touched), (20, 3, ("steps",)))
+            self.do("try_five", setting="steps", sheet=sheet, settings={"cfg": 2})
+        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).settings["cfg"]), (15, 2))
+
+
 class Page(unittest.TestCase):
     PAGE = Path(opening.__file__).parent / "page"
 
@@ -236,6 +256,34 @@ class Page(unittest.TestCase):
             Path(folder, "try.js").write_text(code)
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_what_is_named_in_the_chat_is_held_on_the_page_beside_words_not_sent_yet(self):
+        code = """
+            const { desk, followTop } = await import('./state.js')
+            const version = (id, cfg, touched, given_back = {}) => ({ id, card: 'c', choice: 'm', idea: 'a fox', settings: { cfg, steps: 15 }, touched, given_back })
+            const put = (...versions) => { desk.sheet = { id: 'a', now: versions.at(-1).id, versions }; followTop() }
+            desk.cards = [desk.card = { id: 'c', settings: [] }]
+            const seen = []
+            put(version('v1', 3, []))
+            Object.assign(desk, { words: 'a fox at night', touched: { steps: 20 }, unsent: true })
+            put(version('v1', 3, []), version('v2', 4, ['cfg', 'model']))
+            seen.push([desk.words, desk.touched, desk.model])
+            put(version('v1', 3, []), version('v2', 4, [], { cfg: 3 }))
+            seen.push([desk.words, desk.touched, desk.model])
+            desk.unsent = false
+            put(version('v3', 3, ['cfg'], { cfg: 5 }))
+            seen.push([desk.words, desk.touched, desk.model])
+            console.log(JSON.stringify(seen))
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            for script in self.PAGE.glob("*.js"):
+                shutil.copy(script, folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(code)
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        self.assertEqual(json.loads(done.stdout), [["a fox at night", {"steps": 20, "cfg": 4}, "m"], ["a fox at night", {"steps": 20}, ""], ["a fox", {"cfg": 5}, ""]])
 
     def test_every_word_the_page_asks_for_exists(self):
         import re

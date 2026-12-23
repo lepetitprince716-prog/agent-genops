@@ -126,6 +126,7 @@ def _field(hint: Any, default: Any) -> dict[str, Any]:
 
 def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
     fields = op.schema["properties"]
+    given = {f"{name}s" if name not in fields and fields.get(f"{name}s", {}).get("type") == "array" else name: value for name, value in given.items()}
     for name in given:
         if name not in fields:
             raise Trouble("unknown_argument", operation=op.name, given=name, nearest=", ".join(near(name, fields)))
@@ -144,6 +145,8 @@ def _value(name: str, field: dict[str, Any], value: Any) -> Any:
             value = json.loads(value)
         except ValueError:
             pass
+    if kind == "array" and field["items"]["type"] == "string" and isinstance(value, str) and value:
+        value = [value]
     if isinstance(value, str):
         value = value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
     if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):

@@ -27,15 +27,28 @@ class Before:
 
 def before(paper: sheets.Sheet | None, card: Card) -> Before | None:
     """The newest version this card drew, going back from the one on top."""
-    if not paper or not paper.now:
-        return None
-    for version in _back(paper):
+    for version in _back(paper) if paper and paper.now else ():
         choice = card.like(version) if version.card == card.id else None
         if choice:
             # A version from before the card had a setting was drawn with its tested value.
             drew = {**card.tested(choice), **card.spelled_out(version.settings, choice)}
             return Before(version, choice, drew, {**drew, **version.given_back}, names(card, choice, version.touched), version.id == paper.now)
     return None
+
+
+def of_every_card(paper: sheets.Sheet) -> list[tuple[Card, Before]]:
+    """The newest version of each card a sheet went through, the one on top first."""
+    from .shelf import cards
+
+    drew = dict.fromkeys(version.card for version in _back(paper) if version.card in cards()) if paper.now else {}
+    return [(cards()[name], its) for name in drew if (its := before(paper, cards()[name]))]
+
+
+def said(card: Card, choice: Choice, given: Iterable[Any]) -> tuple[str, ...]:
+    """The settings somebody named, or a trouble when this model has none of that name."""
+    meant = names(card, choice, (str(name).strip().lower() for name in given))
+    card.settings({name: None for name in meant if name != "model"}, choice)
+    return meant
 
 
 def names(card: Card, choice: Choice, said: Iterable[str]) -> tuple[str, ...]:
@@ -56,13 +69,14 @@ def carried(before: Before, card: Card, choice: Choice, same_place: bool) -> dic
 def start_of(paper: sheets.Sheet, card: Card, version: sheets.Version, name: str) -> Any:
     """What a setting was before the person took it, or its tested value when nobody else ever set it."""
     choice = card.choice(version.choice)
+    tested = {**card.settings({}, choice), "styles": [], "base": ""}
     until = [one.id for one in paper.versions].index(version.id)
     for older in reversed(paper.versions[: until + 1]):
         if older.card == card.id and older.choice == version.choice and name not in names(card, choice, older.touched):
             settings = {**card.spelled_out(older.settings, choice), **older.given_back}
             if name in settings:
                 return settings[name]
-    return {**card.settings({}, choice), "styles": [], "base": ""}[name]
+    return tested.get(name)
 
 
 def card_of(paper: sheets.Sheet | None, new_words: bool) -> str:
@@ -79,7 +93,8 @@ def card_of(paper: sheets.Sheet | None, new_words: bool) -> str:
 def told(call: Call, card: Card, settings: dict[str, Any], held: Iterable[str]) -> str:
     """Settings in the words of the person, for a question to them."""
     said = []
-    if {*SIZE} <= {*held}:
+    held = [*held]
+    if {*SIZE} & {*held}:
         said.append(f"{call.say('cards.dial.size')} {settings.get('width')} x {settings.get('height')}")
     for name in held:
         if name not in SIZE:

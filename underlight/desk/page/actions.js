@@ -84,17 +84,15 @@ export async function sendOrKeep(name, given) {
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
 }
 
-function sameAgain() {
-  const { idea, card, choice, settings, touched } = top()
-  return {
-    idea, card, model: touched.includes('model') ? choice : '', sheet: desk.sheet.id,
-    settings: Object.fromEntries(touched.filter(name => name !== 'model').map(name => [name, settings[name]]))
-  }
+const asDrawn = () => ({ idea: top().idea, card: top().card, sheet: desk.sheet.id })
+
+export const again = () => { desk.unsent = false; return sendOrKeep('draw', { ...asDrawn(), once_more: true }) }
+
+export function redraw() {
+  const { choice, settings, touched } = top()
+  desk.unsent = false
+  return sendOrKeep('draw', { ...asDrawn(), exactly: true, model: touched.includes('model') ? choice : '', settings: Object.fromEntries(touched.filter(name => name !== 'model' && name in settings).map(name => [name, settings[name]])) })
 }
-
-export const again = () => { desk.unsent = false; return sendOrKeep('draw', sameAgain()) }
-
-export const redraw = () => { desk.unsent = false; return sendOrKeep('draw', { ...sameAgain(), exactly: true }) }
 
 export function answered(answer) {
   const { given, model: written_for } = desk.letterFor ?? { given: wanted(), model: model() }

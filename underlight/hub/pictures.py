@@ -31,12 +31,13 @@ def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
     paper = sheets.read(call, sheet)
     found = paper.version(version)
     files = [piece.file for piece in found.pieces if piece.kind == "picture"]
-    if number and not 1 <= number <= len(files):
-        raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(files))
+    going = found.state in ("waiting", "drawing")
+    if number and (not 1 <= number <= len(files) or not files[number - 1] and not going):
+        raise Trouble("unknown_picture", sheet=paper.title, given=number, count=sum(map(bool, files)))
     file = files[number - 1] if number else found.picture
     path = (call.places.output / file).resolve() if file else None
     if path is None or not path.is_relative_to(call.places.output.resolve()) or not path.is_file():
-        if found.state in ("waiting", "drawing"):
+        if going:
             raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=paper.title)
         raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=paper.title)
     return path

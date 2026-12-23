@@ -32,8 +32,8 @@
  "cards.dial.strength": "LoRA 강도",
  "cards.dial.model": "모델",
  "cards.dial.base": "베이스 모델",
- "trouble.person_holds": "직접 정한 설정이에요: {held}. 바꿀까요?",
- "trouble.person_holds.make": "바꾸기",
+ "trouble.person_holds": "본인이 직접 정한 값이에요: {held}. 바꾸기 전에 먼저 물어봐 주세요.",
+ "trouble.person_holds.make": "괜찮다고 해서 바꾸기",
  "trouble.dial_not_here": "{model}에는 {setting} 설정이 없어요. {other}에는 있어요.",
  "trouble.dial_not_here.make": "그 모델로 그리기",
  "trouble.strength_of_which": "이 그림에는 LoRA가 {count}개 쓰였어요. 어느 것인지 알려 주세요.",
@@ -44,5 +44,6 @@
  "trouble.nothing_to_vary": "{sheet}의 그림은 여기서 그린 것이 아니라서 바꿀 설정이 없어요.",
  "trouble.model_missing_here": "{model}이(가) 이제 이 컴퓨터에 없어요.",
  "trouble.model_missing_here.get_ready": "내려받기",
- "cards.give_back_all": "모두 AI에게 맡기기"
+ "cards.give_back_all": "모두 AI에게 맡기기",
+ "trouble.person_holds.give_back": "상관없다고 해서 AI에게 맡기기"
 }

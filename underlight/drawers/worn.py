@@ -122,8 +122,8 @@ def _some(words: str, added: str) -> bool:
 
 def strength(given: Any, thing: Thing) -> float:
     try:
-        return round(min(max(float(given), -2), 2), 2)
-    except (TypeError, ValueError):
+        return float(wearing.STRENGTH.fitted(given))
+    except Trouble:
         return thing.facts.strength or 1.0
 
 

@@ -4,11 +4,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ..hub import Call
+from .dials import Dial
 
 if TYPE_CHECKING:
     from .shelf import Choice
 
 NAMES = ("styles", "base")
+STRENGTH = Dial("strength", -2, 2, 0.01)
 Worn = dict[str, Any]
 Graph = dict[str, Any]
 

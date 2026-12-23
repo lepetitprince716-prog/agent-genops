@@ -1,4 +1,5 @@
 import { act } from './actions.js'
+import { $ } from './dom.js'
 import { ask } from './server.js'
 import { desk, drawnFromWords, model, show, top } from './state.js'
 
@@ -23,15 +24,27 @@ export const wordOf = preset => Object.entries(preset.stands_for).find(([, value
 
 export const isHeld = names => names.some(name => name in desk.touched)
 
-export function set(values) {
-  desk.touched = { ...desk.touched, ...values }
-  desk.unsent = true
+export function set(values, model = desk.model) {
+  Object.assign(desk, { touched: { ...desk.touched, ...values }, model, brought: {}, letGo: null, unsent: true })
   show()
 }
+
+/** A number typed by hand. One the model cannot draw with comes to the nearest it can, and its row then says what it can. */
+export function typed(dial, value) {
+  const nearest = fitted(dial, value)
+  Object.assign(desk, { touched: { ...desk.touched, [dial.id]: nearest }, brought: nearest === value ? {} : { [dial.id]: true }, letGo: null, unsent: true })
+  // the key or the press that ended the typing goes on to the next place first
+  setTimeout(show)
+  return nearest
+}
+
+const fitted = (dial, value) => Number((dial.low + Math.round((Math.min(Math.max(value, dial.low), dial.high) - dial.low) / dial.step) * dial.step).toFixed(4))
 
 /** The person lets go of settings. An AI on the same sheet hears of it at once. */
 export async function giveBack(names) {
   const version = top()
+  desk.letGo = { touched: desk.touched, model: desk.model }
+  desk.brought = {}
   desk.touched = Object.fromEntries(Object.entries(desk.touched).filter(([name]) => !names.includes(name)))
   if (names.includes('model')) desk.model = ''
   const told = version && version === own() ? version.touched.filter(name => names.includes(name)) : []
@@ -39,6 +52,9 @@ export async function giveBack(names) {
   show()
   if (told.length) await act('give_back', { sheet: desk.sheet.id, settings: told })
 }
+
+/** The person changed their mind about letting go. */
+export const takeBack = () => set(desk.letGo.touched, desk.letGo.model)
 
 /** Turned, with the words as they were. */
 export const isTurned = () => Boolean(own()) && desk.unsent && desk.words === own().idea
@@ -67,5 +83,13 @@ export function tried(version) {
   return pictures.length > 1 && pictures.every(piece => Object.values(piece.facts).some(fact => typeof fact !== 'object')) ? pictures : []
 }
 
-export const tryFive = setting => act('try_values', { setting, sheet: desk.sheet.id })
+/** Five pictures can only come from the words and the model of the one that lies there. */
+export const canTry = () => top()?.state === 'done' && Boolean(own()) && own() === top() && desk.words === own().idea && model() === own().choice
+
+export async function tryFive(setting) {
+  const drawn = await act('try_five', { setting, sheet: desk.sheet.id, settings: desk.touched, model: desk.model })
+  if (!drawn) return
+  desk.unsent = false
+  $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
 export const pickOne = (version, number) => { desk.unsent = false; return act('pick_one', { sheet: desk.sheet.id, version, number }) }

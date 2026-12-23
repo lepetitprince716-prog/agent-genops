@@ -105,5 +105,8 @@
  "desk.lacks": "First, get {size}",
  "desk.about.seconds": "{count} sec",
  "desk.about.minutes": "{count} min",
- "desk.answer_broken": "ComfyUI is running, but it answered with an error. The check says what is wrong."
+ "desk.answer_broken": "ComfyUI is running, but it answered with an error. The check says what is wrong.",
+ "desk.take_back": "Undo",
+ "desk.own_values": "My own",
+ "desk.reach": "{low} to {high}, in steps of {step}"
 }

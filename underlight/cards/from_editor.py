@@ -74,7 +74,11 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     else:
         words = {"idea": said, "prompt": prompt}
     choice = card.choice(mark["choice"])
-    was = {**card.spelled_out({**before.settings, **before.given_back} if before else mark.get("settings", {}), choice), "model": before.choice if before else choice.id}
+    if before and before.choice == choice.id:
+        was = {**before.settings, **before.given_back}
+    else:  # laid for another model than the one that drew: `free` is what it was laid with when the person had turned nothing
+        was = mark.get("free") or mark.get("settings", {})
+    was = {**card.spelled_out(was, choice), "model": before.choice if before else choice.id}
     changed = [name for name, value in {**settings, "model": choice.id}.items() if name != "seed" and was.get(name, value) != value]
     touched = tuple(name for name in holding.names(card, choice, [*(before.touched if before else ()), *changed]) if name in settings or name == "model")
     paper = mark["sheet"] if before else sheets.new(call, words["idea"], mark.get("sheet", "")).id

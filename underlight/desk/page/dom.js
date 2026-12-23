@@ -20,13 +20,19 @@ export function fill(place, key, make) {
   const wanted = JSON.stringify(key)
   if (drawn.get(place) === wanted) return false
   drawn.set(place, wanted)
-  const focused = place.contains(document.activeElement) ? sameAs(document.activeElement) : null
+  const before = document.activeElement
+  const focused = place.contains(before) ? sameAs(before) : null
   place.replaceChildren(...[make()].flat(2).filter(Boolean))
-  if (focused) [...place.querySelectorAll('button, input, a, select, textarea')].find(element => sameAs(element) === focused)?.focus({ preventScroll: true })
+  const after = focused && [...place.querySelectorAll('button, input, a, select, textarea')].find(element => sameAs(element) === focused)
+  if (after) {
+    if (before.type === 'number' && before.value !== before.defaultValue) after.value = before.value
+    after.focus({ preventScroll: true })
+    if (after.type === 'number' && after.value === after.defaultValue) after.select()
+  }
   return true
 }
 
-const sameAs = element => [element.tagName, element.id, element.name, element.value, element.textContent, element.getAttribute('aria-label')].join('|')
+const sameAs = element => element.id || [element.tagName, element.id, element.name, element.value, element.textContent, element.getAttribute('aria-label')].join('|')
 
 export function settle(change) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()

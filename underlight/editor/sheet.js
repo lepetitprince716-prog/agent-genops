@@ -43,6 +43,9 @@ export async function open(sheet, version = '', changes = {}) {
 
 const tabOf = sheet => app.extensionManager.workflow.openWorkflows.find(tab => tab.activeState?.extra?.underlight?.sheet === sheet || tab.path.endsWith(` ${sheet}.json`))
 
+/** What stands on a sheet when the person has turned nothing. */
+const free = () => facts()?.free ?? current()?.free ?? current()?.settings ?? {}
+
 /** Called whenever a document of ours has been put on the canvas. */
 export async function dress() {
   const mark = current()
@@ -95,25 +98,36 @@ function showPresets(settings) {
 
 /** What the person set goes back to what it was before, one name or everything, and an AI may turn it again. */
 export async function giveBack(names = []) {
-  const laid = facts(), mark = current()
-  if (!laid) return
-  const { next_time: before } = await ask('give_back', { sheet: mark.sheet, settings: names })
-  const free = name => !names.length || names.includes(name)
-  laid.touched = laid.touched.filter(name => name === 'prompt' || !free(name))
-  const was = laid.free = { ...(laid.free ?? laid.document.extra.underlight.settings), ...before }
-  put(Object.fromEntries(onSheet().filter(name => name !== 'seed' && free(name)).map(name => [name, was[name]])))
+  const mark = current()
+  if (!facts()) return
+  const sizes = ['width', 'height'], all = names.some(name => sizes.includes(name)) ? [...names, ...sizes] : names
+  if (mark.version) await ask('give_back', { sheet: mark.sheet, settings: names })
+  await letGo(name => !all.length || all.includes(name))
 }
 
+/** The desk knows by now what the person let go of; the fields follow. */
+async function letGo(wanted) {
+  const laid = facts(), mark = current()
+  const now = await ask('lay_sheet', { sheet: mark.sheet, version: mark.version, model: mark.choice })
+  if (current() !== mark) return
+  laid.touched = laid.touched.filter(name => name === 'prompt' || !wanted(name))
+  laid.free = now.free
+  quietly(() => { mark.free = now.free })
+  put(Object.fromEntries(onSheet().filter(name => name !== 'seed' && wanted(name)).map(name => [name, now.free[name]])))
+}
+
+/** Another model starts from its own values. Only what the person holds goes along. */
 async function lay({ model, settings = {} }) {
-  const now = values(), mark = current()
-  await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...now.settings, ...settings } })
+  const now = values(), mark = current(), was = free()
+  const mine = onSheet().filter(name => facts()?.touched.includes(name) || was[name] !== now.settings[name])
+  await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...Object.fromEntries(mine.map(name => [name, now.settings[name]])), ...settings } })
 }
 
 /** Yellow stands on what the person changed, and a slip on words the model cannot read. */
 export function refresh() {
   const mark = current(), laid = facts()
   if (!mark) return closeSlip(), markYellow([])
-  const now = values(), was = laid?.free ?? laid?.document.extra.underlight.settings ?? {}
+  const now = values(), was = free()
   const wrote = laid && now.words !== laid.words
   const turned = onSheet().filter(name => name !== 'seed' && was[name] !== now.settings[name])
   const yellow = new Set([...(laid?.touched ?? []), ...(wrote ? ['prompt'] : []), ...turned])
@@ -146,7 +160,7 @@ function askForReader() {
 /** Whether words and settings are still those the sheet was laid with. */
 export function unchanged() {
   const now = values(), laid = facts()
-  return Boolean(laid) && now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
+  return Boolean(laid?.as_drawn) && now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
 }
 
 /** A finished sheet run again without a change would only give the same picture back, so it gets another try. */
@@ -169,9 +183,13 @@ export async function follow(paper) {
     if (!mine) return
     const laid = await ask('lay_sheet', { sheet: paper.id, version: top.id })
     if (current() !== mark) return
-    quietly(() => Object.assign(mark, laid.document.extra.underlight))
+    quietly(() => { delete mark.free; Object.assign(mark, laid.document.extra.underlight) })
     laidOut.set(`${mark.sheet} ${mark.version}`, laid)
     refresh()
+  } else {
+    const was = free()
+    const given = facts()?.touched.filter(name => name in top.given_back && !top.touched.includes(name) && widget(name)?.widget.value === was[name]) ?? []
+    if (given.length) await letGo(name => given.includes(name))
   }
   if (top.state === 'done' && top.picture && current().shown?.filename !== top.picture.split('/').pop()) {
     const [filename, ...folders] = top.picture.split('/').reverse()

@@ -1,8 +1,10 @@
+import { joined } from './held.js'
+
 /** What the server last said, and the words and settings the person has not sent yet. */
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, touched: {}, model: '', unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, touched: {}, model: '', known: {}, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -38,14 +40,19 @@ export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${n
 
 /** A version from before the dials has words for what are numbers now. */
 function spelled(version, card) {
-  const values = Object.entries(version?.settings ?? {}).filter(([name]) => version.touched.includes(name))
+  const values = Object.entries({ ...version?.settings, ...version?.given_back }).filter(([name]) => version.touched.includes(name))
   return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name)?.stands_for?.[value] ?? { [name]: value }))
 }
 
-/** Take over the words and settings of the version on top, unless the person has begun to change them. */
+/** Take over the words and settings of the version on top. Once the person has begun to change them, only what an AI on the same sheet let them hold since. */
 export function followTop() {
-  if (desk.unsent) return
   const version = drawnFromWords(top())
+  if (desk.unsent) {
+    if (!version || version.card !== desk.card.id || desk.known.sheet !== desk.sheet.id) return
+    const now = held(version, desk.card), { model = '', ...touched } = joined({ ...desk.touched, model: desk.model || undefined }, desk.known.held, now.held)
+    return void Object.assign(desk, { known: now, touched, model })
+  }
+  Object.assign(desk, { letGo: null, brought: {} })
   if (!version && desk.waiting && !desk.waiting.given.sheet) {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
@@ -53,9 +60,12 @@ export function followTop() {
   const card = desk.cards.find(card => card.id === version?.card) ?? desk.card
   desk.card = card
   desk.words = version?.idea ?? ''
-  desk.touched = spelled(version, card)
-  desk.model = version?.touched.includes('model') ? version.choice : ''
+  desk.known = held(version, card)
+  const { model = '', ...touched } = desk.known.held
+  Object.assign(desk, { touched, model })
 }
+
+const held = (version, card) => ({ sheet: desk.sheet?.id, held: { ...spelled(version, card), ...version?.touched.includes('model') && { model: version.choice } } })
 
 export function rest(sheet) {
   const drawn = sheet.versions.filter(version => version.picture)

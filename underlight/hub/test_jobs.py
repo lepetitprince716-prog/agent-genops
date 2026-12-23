@@ -198,13 +198,13 @@ class Jobs(Bench):
 
     def several(self):
         sheets.add(self.call, self.paper.id, card="c", choice="m", settings={"cfg": 3, "seed": 1}, touched=("cfg",))
-        jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"cfg": 2}, {"cfg": 3}, {"cfg": 4}], saves=("save_1", "save_2", "save_3"))
+        jobs.start(self.call, GRAPH, self.paper.id, sheets.read(self.call, self.paper.id).now, facts=[{"cfg": 2}, {"cfg": 3}, {"cfg": 4}], saves=("save_1", "save_2", "save_3"))
         self.prompt = jobs.of(self.paper.id).prompt
         self.comfy.begin(self.prompt)
         self.tell("execution_start")
 
     def there(self):
-        return [(piece.file, piece.facts["cfg"]) for piece in sheets.read(self.call, self.paper.id).version("v2").pieces]
+        return [(piece.file, piece.facts["cfg"]) for piece in sheets.read(self.call, self.paper.id).version().pieces]
 
     def test_several_pictures_arrive_one_after_the_other_each_in_its_place(self):
         self.several()
@@ -222,7 +222,29 @@ class Jobs(Bench):
         self.tell("executed", node="save_1", output=saved("a.png")["save"])
         self.comfy.end(self.prompt, ["execution_interrupted", {"node_type": "EmptyImage"}])
         self.over()
-        self.assertEqual((self.there(), sheets.read(self.call, self.paper.id).version("v2").state), ([("underlight/a.png", 2)], "stopped"))
+        self.assertEqual((self.there(), sheets.read(self.call, self.paper.id).version("v2").state), ([("underlight/a.png", 2), ("", 3), ("", 4)], "stopped"))
+
+    def test_what_ends_early_is_stood_for_by_what_is_there_and_keeps_its_numbers(self):
+        for end in ("stop", "restart"):
+            self.several()
+            sheet, version = self.paper.id, sheets.read(self.call, self.paper.id).now
+            self.tell("executed", node="save_3", output=saved("c.png")["save"])
+            if end == "stop":
+                self.comfy.end(self.prompt, ["execution_interrupted", {"node_type": "EmptyImage"}])
+                self.over()
+            else:
+                jobs._running.clear()
+                jobs.recover(self.call)
+            its = sheets.read(self.call, sheet).version(version)
+            self.assertEqual((its.picture, [piece.file for piece in its.pieces]), ("underlight/c.png", ["", "", "underlight/c.png"]), end)
+            self.assertIn("Picture 3: cfg 4. ", sheets.settings_of(its))
+            self.assertNotIn("cfg 2", sheets.settings_of(its))
+
+    def test_nothing_is_said_of_several_when_none_arrived(self):
+        self.several()
+        self.comfy.end(self.prompt, ["execution_interrupted", {"node_type": "EmptyImage"}])
+        self.over()
+        self.assertEqual(self.there(), [])
 
     def test_stop_takes_a_waiting_job_out_and_interrupts_a_running_one(self):
         sheets.add(self.call, self.paper.id, card="c", choice="m")

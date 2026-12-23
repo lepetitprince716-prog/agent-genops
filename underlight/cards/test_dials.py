@@ -6,9 +6,9 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import drawing, from_editor, holding, on_the_canvas, pretend, shelf, trying, turning
+from underlight.cards import drawing, from_editor, holding, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
-from underlight.hub import jobs, sheets, texts
+from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.troubles import Trouble
 
 EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.json").read_text(encoding="utf-8"))
@@ -174,7 +174,7 @@ class Turning(GoingOn):
     def test_the_size_and_the_model_are_held_too(self):
         sheet = self.first(settings={"shape": "16:9"}, asked_for=["shape", "model"])
         self.assertEqual(set(self.top(sheet).touched), {"width", "height", "model"})
-        self.assertEqual(self.refused(lambda: self.make(sheet=sheet, settings={"shape": "tall"})).facts["names"], "width, height")
+        self.assertEqual(self.refused(lambda: self.make(sheet=sheet, settings={"shape": "tall"})).facts["names"], "size")
         self.assertEqual(self.refused(lambda: self.make(sheet=sheet, idea="x", prompt="y", model="krea2")).facts["names"], "model")
         self.make(sheet=sheet, idea="x", prompt="y", model="krea2", asked_for=["model"])
         self.assertEqual((self.top(sheet).choice, self.top(sheet).settings["width"]), ("krea2", 1280))
@@ -209,7 +209,7 @@ class Turning(GoingOn):
         self.make(sheet=sheet, settings={"cfg": 5}, asked_for=["cfg"])
         told = turning.give_back(self.chat, ["cfg"], sheet).result
         self.assertEqual((told["next_time"], told["still_held"]), ({"cfg": 2.5}, ["steps"]))
-        self.assertIn("Given back, so the next one has cfg 2.5", sheets.settings_of(self.top(sheet)))
+        self.assertIn("The next one has cfg 2.5", sheets.settings_of(self.top(sheet)))
         self.make(sheet=sheet, settings={"cfg": 3})
         self.assertEqual(self.top(sheet).settings["cfg"], 3)
         turning.give_back(self.chat, [], sheet)
@@ -241,6 +241,101 @@ class Turning(GoingOn):
         self.assertEqual((answer.result["drawn"], answer.result["words_now"], answer.next.given["sheet"]), (False, "a lighthouse", sheet))
         self.make(settings={"cfg": 5})
         self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).prompt), (5, "a lighthouse"))
+
+    def test_a_number_from_comfyuis_own_field_stays_until_somebody_turns_it(self):
+        for part, port, name, value in (("KSampler", "steps", "steps", 20), ("EmptyLatentImage", "width", "width", 1000)):
+            sheet = self.first(model="anima", settings={"seed": 5})
+            version = self.run_in_the_editor(sheet, {(part, port): value})
+            self.assertEqual((version.settings[name], name in version.touched), (value, True))
+            self.assertEqual(on_the_canvas.lay_sheet(self.page, sheet).result["document"]["extra"]["underlight"]["settings"][name], value)
+            self.make(sheet=sheet, idea="softer", prompt="a lighthouse, soft light")
+            self.assertEqual((self.top(sheet).settings[name], self.top(sheet).prompt), (value, "a lighthouse, soft light"))
+            trouble = self.refused(lambda: self.make(sheet=sheet, settings={name: 640}))
+            self.assertTrue(trouble.facts["held"])
+            self.make(sheet=sheet, settings={"steps": 99}, asked_for=["steps"])
+            self.assertEqual(self.top(sheet).settings["steps"], 16)
+
+    def run_in_the_editor(self, sheet, turned={}, **laid):
+        """Lay a sheet, turn fields of its nodes, and run it."""
+        document = on_the_canvas.lay_sheet(self.page, sheet, **laid).result["document"]
+        mark = document["extra"]["underlight"]
+        card = shelf.card(mark["card"])
+        settings = {name: value for name, value in mark["settings"].items()}
+        graph = drawing.laying.lay(self.page, card, card.choice(mark["choice"]), mark["prompt"], settings).graph
+        for (kind, port), value in turned.items():
+            next(node for node in graph.values() if node["class_type"] == kind)["inputs"][port] = value
+        return from_editor.keep(self.page, graph, mark)[0]
+
+    def test_another_model_in_the_editor_starts_from_its_own_values(self):
+        for one, other, tested in (("anima", "moss", 15), ("moss", "anima", 8)):
+            sheet = self.first(model=one)
+            laid = on_the_canvas.lay_sheet(self.page, sheet, model=other).result
+            self.assertEqual((laid["free"]["steps"], laid["touched"], laid["as_drawn"]), (tested, ["model"], False))
+            version = self.run_in_the_editor(sheet, model=other)
+            self.assertEqual((version.settings["steps"], version.touched), (tested, ("model",)))
+
+    def test_what_the_person_turned_goes_along_to_another_model_in_the_editor(self):
+        sheet = self.first(model="anima")
+        laid = on_the_canvas.lay_sheet(self.page, sheet, model="moss", settings={"steps": 12}).result
+        self.assertEqual(set(laid["touched"]), {"steps", "model"})
+        version = self.run_in_the_editor(sheet, model="moss", settings={"steps": 12})
+        self.assertEqual((version.settings["steps"], set(version.touched)), (12, {"steps", "model"}))
+
+    def test_a_seed_that_is_held_goes_along_to_another_model(self):
+        sheet = self.first(settings={"seed": 5}, asked_for=["seed"])
+        self.make(sheet=sheet, model="krea2", prompt="a photograph")
+        self.make(sheet=sheet)
+        self.assertEqual((self.top(sheet).settings["seed"], self.top(sheet).touched), (5, ("seed",)))
+        self.assertEqual(self.refused(lambda: self.make(sheet=sheet, settings={"seed": 9})).facts["names"], "seed")
+
+    def test_what_is_worn_is_not_taken_off_unasked(self):
+        for name, worn in (("styles", [{"name": "ink.safetensors", "strength": 0.8, "trigger": ""}]), ("base", "mine.safetensors")):
+            sheet = self.first(model="anima")
+            sheets.change(self.page, sheet, "v1", settings={**self.top(sheet).settings, name: worn}, touched=(name,))
+            with mock.patch.object(wearing, "_wardrobe", None):
+                self.assertEqual(self.refused(lambda: self.make(sheet=sheet, settings={name: worn[:0]})).code, "person_holds", name)
+                self.make(sheet=sheet, settings={name: worn[:0]}, asked_for=[name])
+
+    def test_what_another_model_cannot_do_of_what_is_held_is_said(self):
+        sheet = self.first(settings={"steps": 30}, asked_for=["steps"])
+        self.assertEqual(self.make(sheet=sheet, model="krea2", prompt="a photograph")["brought_to"], {"steps": 16})
+
+    def test_when_one_side_moves_the_other_both_are_told(self):
+        sheet = self.first()
+        told = self.make(sheet=sheet, settings={"width": 4000})
+        self.assertEqual(told["brought_to"], {name: self.top(sheet).settings[name] for name in ("width", "height")})
+
+    def test_giving_back_reaches_what_is_held_below_a_changed_place(self):
+        sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
+        sheets.add(self.page, sheet, card="circle_it", choice="moss", idea="a red door", prompt="a red door", settings={"seed": 1, "cfg": 4}, source="v1", state="done")
+        told = turning.give_back(self.chat, ["cfg"], sheet).result
+        self.assertEqual((told["given_back"], told["next_time"], told["still_held"]), (["cfg"], {"cfg": 3}, []))
+        self.make(sheet=sheet, card="text_to_picture", idea="x", prompt="y", settings={"cfg": 2})
+        self.assertEqual(self.top(sheet).settings["cfg"], 2)
+
+    def test_a_name_is_known_as_people_write_it_and_an_unknown_one_is_said(self):
+        sheet = self.first(settings={"cfg": 4, "shape": "tall"}, asked_for=["CFG", "Shape"])
+        self.assertEqual(turning.give_back(self.chat, ["CFG", "size"], sheet).result["given_back"], ["cfg", "size"])
+        self.assertEqual(self.refused(lambda: turning.give_back(self.chat, ["glow"], sheet)).code, "unknown_setting")
+
+    def test_a_word_of_another_model_can_be_given_back(self):
+        sheet = self.first(model="anima")
+        sheets.change(self.page, sheet, "v1", touched=("pace", "steps"))
+        self.assertEqual(turning.give_back(self.chat, [], sheet).result["given_back"], ["steps"])
+
+    def test_the_wrong_first_call_of_an_ai_does_what_it_means(self):
+        sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
+        answer = operations.run("give_back", {"setting": "cfg", "sheet": sheet}, self.chat)
+        self.assertEqual(answer["result"]["given_back"], ["cfg"])
+        self.assertTrue(operations.run("make", {"settings": {"cfg": 5}, "sheet": sheet, "asked_for": "cfg"}, self.chat)["ok"])
+
+    def test_a_refusal_offers_to_ask_or_to_let_go(self):
+        sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
+        trouble = self.refused(lambda: self.make(sheet=sheet, settings={"cfg": 2}))
+        self.assertEqual([repair.do for repair in trouble.repairs], ["make", "give_back"])
+        operations.run("give_back", trouble.repairs[1].given, self.chat)
+        self.make(sheet=sheet, settings={"cfg": 2})
+        self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).touched), (2, ()))
 
     def test_the_time_is_told_before(self):
         self.assertEqual(turning.how_long(self.page, "text_to_picture", "moss", {"steps": 10}).result["seconds"], 2.9)
@@ -317,6 +412,72 @@ class Several(GoingOn):
         self.make(sheet=sheet, settings={"shape": "16:9"}, asked_for=["shape"])
         self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).settings["width"], self.top(sheet).touched), (4, 1280, ("cfg", "width", "height")))
         self.assertEqual(self.refused(lambda: trying.pick_one(self.chat, 9, sheet)).code, "unknown_picture")
+
+    def laid_out(self, setting, values, sheet):
+        """Values side by side, with every picture there."""
+        version = trying.try_values(self.chat, setting, values, sheet).result["version"]
+        (self.root / "output").mkdir(exist_ok=True)
+        Image.new("RGB", (32, 24)).save(self.root / "output" / "c.png")
+        sheets.change(self.page, sheet, version, state="done", picture="c.png", pieces=tuple(sheets.Piece("c.png", facts=fact) for fact in self.started.call_args.args[6]))
+
+    def picked(self, number, sheet, **given):
+        with mock.patch.object(jobs, "keep"):
+            trying.pick_one(self.chat, number, sheet, **given)
+        return self.top(sheet)
+
+    def test_what_the_person_set_while_the_pictures_lay_there_stays_theirs(self):
+        sheet = self.first(settings={"steps": 20})
+        self.laid_out("steps", [12, 16, 20], sheet)
+        self.make(sheet=sheet, settings={"cfg": 5}, asked_for=["cfg"])
+        top = self.picked(3, sheet)
+        self.assertEqual((top.settings["cfg"], top.settings["steps"], top.given_back, set(top.touched)), (3, 20, {"cfg": 5}, {"cfg", "steps"}))
+        self.assertIn("The next one has cfg 5", sheets.settings_of(top))
+        self.make(sheet=sheet, idea="x", prompt="y")
+        self.assertEqual((self.top(sheet).settings["cfg"], set(self.top(sheet).touched)), (5, {"cfg", "steps"}))
+
+    def test_what_was_given_back_while_the_pictures_lay_there_stays_given_back(self):
+        sheet = self.first(settings={"cfg": 5}, asked_for=["cfg"])
+        self.laid_out("steps", [12, 16, 20], sheet)
+        turning.give_back(self.chat, ["cfg"], sheet)
+        top = self.picked(1, sheet)
+        self.assertEqual((top.settings["cfg"], top.given_back, top.touched), (5, {"cfg": 3}, ("steps",)))
+
+    def test_pictures_are_counted_from_one(self):
+        sheet = self.first()
+        self.laid_out("steps", [12, 16, 20], sheet)
+        for number in (0, -1, 4):
+            self.assertEqual(self.refused(lambda: trying.pick_one(self.chat, number, sheet)).code, "unknown_picture", number)
+
+    def test_the_newest_try_counts_also_when_only_one_of_it_arrived(self):
+        sheet = self.first()
+        self.laid_out("cfg", [2, 4], sheet)
+        self.laid_out("steps", [12, 16], sheet)
+        first, second = self.top(sheet).pieces
+        sheets.change(self.page, sheet, self.top(sheet).id, state="stopped", pieces=(sheets.Piece("", facts=first.facts), second))
+        self.assertEqual(self.refused(lambda: trying.pick_one(self.chat, 1, sheet)).code, "unknown_picture")
+        self.assertEqual(self.picked(2, sheet).settings["steps"], 16)
+
+    def test_the_strength_of_a_style_keeps_its_limits(self):
+        sheet = self.first(model="anima")
+        worn = [{"name": "ink.safetensors", "strength": 0.8, "trigger": ""}]
+        sheets.change(self.page, sheet, "v1", settings={**self.top(sheet).settings, "styles": worn})
+        with mock.patch.object(trying.Ground, "laid", side_effect=lambda call, facts: mock.Mock(graph={"save": {"class_type": "S", "inputs": {}}}, document={"extra": {"underlight": {}}})):
+            told = trying.try_values(self.chat, "strength", [0.5, 100], sheet).result
+        self.assertEqual(told["values"], {"1": 0.5, "2": 2})
+
+    def test_the_time_for_several_is_that_of_their_own_values(self):
+        sheet = self.first()
+        sheets.change(self.page, sheet, "v1", state="done", seconds=4.1)
+        card, each = shelf.card("text_to_picture"), [{"steps": number} for number in (28, 29, 30)]
+        told = trying.try_values(self.chat, "steps", [28, 29, 30], sheet).result
+        self.assertAlmostEqual(told["expected_seconds"], sum(timing.expected(self.chat, card, CHOICE, one) for one in each), delta=1.1)
+        sheets.change(self.page, sheet, told["version"], state="done", seconds=told["expected_seconds"], pieces=tuple(sheets.Piece(f"{number}.png", facts=one) for number, one in enumerate(each)))
+        self.assertAlmostEqual(timing.expected(self.chat, card, CHOICE, {}), 4.1, delta=0.1)
+
+    def test_a_value_that_is_not_shown_is_named(self):
+        sheet = self.first(model="anima")
+        with mock.patch.object(shelf.dials.Dial, "spread", lambda dial, tested: [*dial.tried][:4]):
+            self.assertEqual(trying.try_values(self.chat, "sampler", [], sheet).result["not_shown"], ["res_multistep"])
 
     def test_what_cannot_be_tried_is_said(self):
         sheet = self.first()

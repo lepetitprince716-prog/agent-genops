@@ -4,7 +4,7 @@
  "hub.next.look": "그림이 나왔습니다.",
  "hub.next.person_decides": "책상 페이지에서 본인이 허락해야 합니다. 무엇을 왜 하려는지 알려 주세요.",
  "hub.next.say_word": "읽은 단어를 version에 넣으세요. 그림이 보이지 않으면 볼 수 없다고 말하고 짐작하지 마세요.",
- "hub.next.show_person": "본인에게 보여 주세요.",
+ "hub.next.show_person": "본인에게 보여 주세요. 책상 페이지가 열려 있으면 이미 거기에 나와 있어요.",
  "hub.next.still_going": "아직 진행 중입니다.",
  "hub.next.still_starting": "ComfyUI를 켜는 중입니다. 처음에는 몇 분 걸릴 수 있습니다.",
  "hub.next.wait_more": "아직 그리는 중입니다.",

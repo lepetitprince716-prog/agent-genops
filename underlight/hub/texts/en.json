@@ -4,7 +4,7 @@
  "hub.next.look": "The picture is ready.",
  "hub.next.person_decides": "Only the person can say yes, on the desk page. Tell them what you want to do and why.",
  "hub.next.say_word": "Put the word you read into version. If no picture reached you, say that you cannot see pictures, and do not guess.",
- "hub.next.show_person": "Show it to the person.",
+ "hub.next.show_person": "Show it to the person. A desk page that is open already shows it by itself.",
  "hub.next.still_going": "It is still going.",
  "hub.next.still_starting": "ComfyUI is still starting. This can take a few minutes the first time.",
  "hub.next.wait_more": "Still being drawn.",

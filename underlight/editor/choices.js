@@ -18,7 +18,7 @@ const chosen = ({ values }) => Object.entries(values).every(([name, value]) => w
 
 /** The person holds a value when they touched it before, or turned it since the sheet was laid. */
 export function held(name) {
-  const laid = facts(), was = laid?.free ?? markOf(front())?.settings ?? {}
+  const laid = facts(), mark = markOf(front()), was = laid?.free ?? mark?.free ?? mark?.settings ?? {}
   return Boolean(laid?.touched.includes(name)) || (name in was && widget(name) !== undefined && widget(name).widget.value !== was[name])
 }
 

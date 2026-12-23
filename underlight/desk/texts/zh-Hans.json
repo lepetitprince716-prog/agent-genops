@@ -105,5 +105,8 @@
  "desk.lacks": "首次先下载 {size}",
  "desk.about.seconds": "约 {count} 秒",
  "desk.about.minutes": "约 {count} 分钟",
- "desk.answer_broken": "ComfyUI 开着，但它回了一个错误。检查一下这台电脑，就知道哪里不对。"
+ "desk.answer_broken": "ComfyUI 开着，但它回了一个错误。检查一下这台电脑，就知道哪里不对。",
+ "desk.take_back": "撤销",
+ "desk.own_values": "自己定的",
+ "desk.reach": "{low} 到 {high}，每格 {step}"
 }

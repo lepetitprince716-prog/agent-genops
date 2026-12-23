@@ -4,7 +4,7 @@ import { desk, drawnFromWords, onlyWords, show, top, view } from './state.js'
 import { again, answered, changer, copyLetter, draw, drawWith, forget, goOn, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
-import { giveBack, isTurned, presets, set, takes as time, wordOf } from './dials.js'
+import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, openEnvelope, pair } from './envelopes.js'
 import { comesFirst, held, toolOn } from './taking.js'
@@ -59,10 +59,9 @@ function press() {
 
 const writes = card => card.models.some(model => model.writing)
 
-const button = () => {
-  const { says, go, off } = press()
-  return says && h('button', { type: 'button', class: 'key', disabled: Boolean(off || desk.sending), onclick: go }, says)
-}
+/** One button for good: made anew between press and release, it would swallow the press that ends the typing of a number. */
+const key = h('button', { type: 'button', class: 'key', onclick: () => press().go?.() })
+const button = () => key.textContent && key
 
 const tune = () => h('div', { class: 'acts hold' }, act('tune', say('desk.tune'), { onclick: () => { Object.assign(desk, { turning: true, open: '' }); show() } }))
 
@@ -90,7 +89,7 @@ view(() => {
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
-  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun === version, Object.keys(desk.touched).length, desk.sheet?.id], () => tops(kind, card, tool, version, begun))
+  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun === version, Object.keys(desk.touched).length, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
   before.hidden = kind !== 'hand' && kind !== 'tool'
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
 
@@ -100,17 +99,19 @@ view(() => {
     h('button', { type: 'button', class: 'prompt', lang: 'en', 'aria-expanded': 'false', onclick: ({ currentTarget }) => { if (!String(getSelection())) currentTarget.setAttribute('aria-expanded', currentTarget.getAttribute('aria-expanded') === 'false') } }, version.prompt)
   ])
   rows.hidden = kind !== 'dials'
-  fill(rows, kind === 'dials' ? [spoken(), desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, time()] : '', () => kind === 'dials' ? controls() : [])
+  fill(rows, kind === 'dials' ? [spoken(), desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, desk.words === begun?.idea, desk.brought, time()] : '', () => kind === 'dials' ? controls() : [])
 
-  const { says, off } = press()
+  const { says = '', off } = press()
+  if (key.textContent !== says) key.textContent = says
+  key.disabled = Boolean(off || desk.sending)
   say_.hidden = !(shows.next || kind === 'dials' || kind === 'made')
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
-  fill(sayRest, [spoken(), say_.hidden, kind, says, Boolean(off || desk.sending), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(says), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, says, Boolean(off || desk.sending), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => ways.hidden ? [] : connect())
 })
@@ -121,6 +122,8 @@ say_.append(sayRest)
 
 const toolCard = tool => desk.cards.find(card => Object.values(card.takes).includes({ slipOn: 'mark', lampOn: 'lamps', lettersOn: 'poster', coloursOn: 'areas' }[tool]))
 
+const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: takeBack })
+
 function tops(kind, card, tool, version, begun) {
   const away = () => { desk.hand = desk.kind = ''; show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name)), tune()]
@@ -130,7 +133,8 @@ function tops(kind, card, tool, version, begun) {
   if (!['made', 'dials'].includes(kind)) return []
   return [
     begun !== version && version?.idea && h('span', { class: 'said' }, version.idea),
-    kind === 'made' ? tune() : h('div', { class: 'acts' },
+    kind === 'made' ? [tune(), undo()] : h('div', { class: 'acts' },
+      undo(),
       act('back', say('cards.give_back_all'), { onclick: () => { desk.turning = false; if (Object.keys(desk.touched).length || desk.model) giveBack([...Object.keys(desk.touched), 'model']); show() } }),
       act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }))
   ]

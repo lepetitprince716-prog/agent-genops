@@ -24,13 +24,13 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
 @operation(writes=True)
 def make(
     call: Call,
-    idea: Annotated[str, "What the person said, in their own words. Without idea and prompt the words of the sheet stay."] = "",
+    idea: Annotated[str, "What the person wants to see, in their own words. Leave it out for a small change to a sheet."] = "",
     prompt: Annotated[str, "The finished words for the model. You write them, the way the model's writing card says. With an idea alone you get that writing card back, and nothing is drawn."] = "",
-    added: Annotated[str, "One line for the person, in their language: what you added to their idea."] = "",
+    added: Annotated[str, "One line for the person, in their language: what you imagined into the picture, nothing about settings."] = "",
     card: Annotated[str, "Which card, from list_cards. Empty: the one of the sheet, or text_to_picture."] = "",
     model: Annotated[str, "Which of its models, by what the person wants to see. Empty: the one of the sheet, or what suits this computer."] = "",
     settings: Annotated[dict[str, Any], "Settings and dials by name, from list_cards, and what else it takes, such as a mark. Only what should differ; a sheet keeps the rest."] = {},
-    sheet: Annotated[str, "Go on with this sheet: a new version on it. Empty starts a new one, or for a card that changes a picture takes the last one."] = "",
+    sheet: Annotated[str, "Go on with this sheet: a new version on it, with nothing else given another try with a new seed. Empty starts a new one, or for a card that changes a picture takes the last one."] = "",
     asked_for: Annotated[list[str], "Names of settings the person asked for. They hold those from now on: change one only when they ask."] = [],
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
@@ -65,8 +65,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         _runs(call, words, chosen, choice, given)
         raise not_here(choice, absent)
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
-    if held is None:
-        _ask_first(call, chosen, given, before if same else None, set_to, wearing.NAMES)
+    if held is None and same:
+        _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
     words = wearing.said(call, given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says))), set_to, given["sheet"])
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
@@ -78,7 +78,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     )
     seconds = timing.expected(call, chosen, choice, set_to)
     jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version))
-    told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to)}
+    told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold)}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
@@ -118,15 +118,15 @@ def _settings(
     own = own if card.own_dial("strength") else _strength(own, kept)
     known = card.known(call, choice)
     try:
-        set_to = card.settings({**kept, **card.spelled_out(own, choice)}, choice, known)
-        asked = holding.names(card, choice, given["asked_for"])
-        card.settings({name: None for name in asked if name != "model"}, choice)
+        drawn = [before.settings, before.drew] if before and before.choice.id == choice.id else []
+        set_to = card.settings({**kept, **card.spelled_out(own, choice)}, choice, known, drawn)
+        asked = holding.said(card, choice, given["asked_for"])
     except Trouble as trouble:
         raise with_another_model(call, card, given, trouble) if trouble.code == "dial_not_here" else trouble from None
     if held is None:
-        _ask_first(call, card, given, before, set_to, [*(set(set_to) - {*wearing.NAMES}), "model"])
+        _ask_first(call, card, choice, given, before, set_to, [*(set(set_to) - {*wearing.NAMES}), "model"])
         on_page = [*card.spelled_out(own, choice), *(["model"] if given["model"] else [])] if call.door == "page" else []
-        staying = [name for name in (before.held if before else ()) if name in kept or name in ("seed", "model") and before.choice.id == choice.id]
+        staying = [name for name in (before.held if before else ()) if name in kept or name == "seed" or name == "model" and before.choice.id == choice.id]
         hold = holding.names(card, choice, [*staying, *asked, *on_page])
     else:
         hold = holding.names(card, choice, held)
@@ -147,17 +147,19 @@ def _strength(own: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
     return {**{name: value for name, value in own.items() if name != "strength"}, "styles": worn}
 
 
-def _ask_first(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, set_to: dict[str, Any], among: Iterable[str]) -> None:
+def _ask_first(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], before: holding.Before | None, set_to: dict[str, Any], among: Iterable[str]) -> None:
     """Nobody turns back what the person set: they are asked, and the same call with the name in `asked_for` goes through."""
     if not before or call.door == "page":
         return
-    free = holding.names(card, before.choice, given["asked_for"])
-    taken = [name for name in before.held if name in among and name not in free and set_to.get(name) is not None and _differs(before.settings.get(name), set_to[name])]
+    free = holding.said(card, choice, given["asked_for"])
+    sent = holding.names(card, choice, given["settings"])
+    taken = [name for name in before.held if name in among and name in sent and name not in free and _differs(before.settings.get(name), set_to.get(name))]
     if "model" in before.held and "model" in among and "model" not in free and given["model"] not in ("", before.choice.id):
         taken.append("model")
     if taken:
-        again = {name: value for name, value in given.items() if value} | {"asked_for": [*dict.fromkeys([*given["asked_for"], *taken])]}
-        raise Trouble("person_holds", Repair("make", again), held=holding.told(call, card, {**before.settings, "model": before.choice.id}, taken), names=", ".join(taken))
+        names = sheets.plainly_named(taken)
+        again = {name: value for name, value in given.items() if value} | {"asked_for": [*dict.fromkeys([*given["asked_for"], *names])]}
+        raise Trouble("person_holds", Repair("make", again), Repair("give_back", {"settings": names, "sheet": given["sheet"]}), held=holding.told(call, card, {**before.settings, "model": before.choice.id}, taken), names=", ".join(names))
 
 
 def _differs(one: Any, other: Any) -> bool:
@@ -185,11 +187,17 @@ def _seed(before: holding.Before | None, choice: shelf.Choice, words: str, set_t
     return secrets.randbelow(2**48)
 
 
-def _brought(card: shelf.Card, choice: shelf.Choice, asked: dict[str, Any], set_to: dict[str, Any]) -> dict[str, Any]:
-    """What was asked for and came out differently, because this model cannot do it."""
-    wanted = {name: value for name, value in card.spelled_out({name: value for name, value in asked.items() if name not in card.takes}, choice).items() if name in set_to and isinstance(set_to[name], (int, float)) and value is not None}
-    moved = {name: set_to[name] for name, value in wanted.items() if float(value) != float(set_to[name])}
-    return {"brought_to": moved} if moved else {}
+def _brought(card: shelf.Card, choice: shelf.Choice, asked: dict[str, Any], set_to: dict[str, Any], before: holding.Before | None, hold: Iterable[str]) -> dict[str, Any]:
+    """What was asked for, or went along to another model, and came out differently because this model cannot do it. One side of a picture may move the other."""
+    was = before.settings if before else card.tested(choice)
+    wanted = {name: was[name] for name in hold if name in was}
+    wanted |= card.spelled_out({name: value for name, value in asked.items() if name not in card.takes and value is not None}, choice)
+    if {*shelf.SIZE} & {*wanted}:
+        wanted = {**{name: was[name] for name in shelf.SIZE if name in was}, **wanted}
+    moved = [name for name, value in wanted.items() if isinstance(set_to.get(name), (int, float)) and not shelf.dials.same_number(value, set_to[name])]
+    if {*shelf.SIZE} & {*moved}:
+        moved += [name for name in shelf.SIZE if name not in moved]
+    return {"brought_to": {name: set_to[name] for name in moved}} if moved else {}
 
 
 def not_here(choice: shelf.Choice, absent: list[dict[str, Any]]) -> Trouble:

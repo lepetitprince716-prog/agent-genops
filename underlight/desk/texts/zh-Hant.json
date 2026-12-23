@@ -105,5 +105,8 @@
  "desk.lacks": "第一次先下載 {size}",
  "desk.about.seconds": "約 {count} 秒",
  "desk.about.minutes": "約 {count} 分鐘",
- "desk.answer_broken": "ComfyUI 開著，但它回了一個錯誤。檢查一下這台電腦，就知道哪裡不對。"
+ "desk.answer_broken": "ComfyUI 開著，但它回了一個錯誤。檢查一下這台電腦，就知道哪裡不對。",
+ "desk.take_back": "復原",
+ "desk.own_values": "自己設定的",
+ "desk.reach": "{low} 到 {high}，每格 {step}"
 }

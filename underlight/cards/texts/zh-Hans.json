@@ -32,8 +32,8 @@
  "cards.dial.strength": "LoRA 强度",
  "cards.dial.model": "模型",
  "cards.dial.base": "底模",
- "trouble.person_holds": "这是你自己定的：{held}。要改吗？",
- "trouble.person_holds.make": "改",
+ "trouble.person_holds": "这是人自己定的：{held}。要改，先问一声。",
+ "trouble.person_holds.make": "答应了，改",
  "trouble.dial_not_here": "{model}没有{setting}这一项，{other}有。",
  "trouble.dial_not_here.make": "换它来画",
  "trouble.strength_of_which": "这张图用了 {count} 个 LoRA，说一下是哪一个。",
@@ -44,5 +44,6 @@
  "trouble.nothing_to_vary": "{sheet}上的图不是在这里画的，没有可调的设置。",
  "trouble.model_missing_here": "{model}已经不在这台电脑上了。",
  "trouble.model_missing_here.get_ready": "下载",
- "cards.give_back_all": "都交给 AI"
+ "cards.give_back_all": "都交给 AI",
+ "trouble.person_holds.give_back": "随便都行，交给 AI"
 }

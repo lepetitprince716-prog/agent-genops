@@ -34,15 +34,20 @@ def lay_sheet(
     kept = holding.carried(before, card, choice, True) if before else {}
     asked = drawing.for_another(card, choice, {"settings": settings})["settings"]
     seed = {"seed": drawn.settings["seed"]} if "seed" in drawn.settings else {}
-    wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, card.known(call, choice)), prompt=words or drawn.prompt)
+    known, own = card.known(call, choice), [before.settings, before.drew] if before and choice.id == before.choice.id else []
+    free = card.settings({**kept, **seed}, choice, known, own)
+    wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, known, own), prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
     thing = takes.take(call, card.takes, paper, {**drawn.settings, **settings})
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown)
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
+    document = laid.of(paper.id, drawn if wanted.prompt == drawn.prompt else replace(drawn, idea=wanted.prompt, prompt=wanted.prompt, written_by="", wrote=""))
+    if free != wanted.settings:
+        document["extra"]["underlight"]["free"] = free
     return Answer({
-        "document": laid.of(paper.id, drawn if wanted.prompt == drawn.prompt else replace(drawn, idea=wanted.prompt, prompt=wanted.prompt, written_by="", wrote="")), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
-        "drawing": bool(jobs.on(paper.id)), "touched": _touched(card, choice, drawn, wanted),
+        "document": document, "free": free, "as_drawn": _as_drawn(before, drawn, wanted), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
+        "drawing": bool(jobs.on(paper.id)), "touched": _touched(card, choice, drawn, wanted, free),
         "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads, "model": c.model} for c in card.choices],
         "lead": choice.lead,
         "dials": [dial.id for dial in choice.dials],
@@ -63,11 +68,16 @@ def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:
     return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(sheets.Version(id="", card=card, choice=suits(call, chosen.choices).id, settings=seeds),))
 
 
-def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, wanted: sheets.Version) -> list[str]:
+def _as_drawn(before: holding.Before | None, drawn: sheets.Version, wanted: sheets.Version) -> bool:
+    """Whether a run would draw the same once more, so that only another seed makes another picture."""
+    was = before.drew if before else {}
+    return (wanted.choice, wanted.prompt) == (drawn.choice, drawn.prompt) and all(value == was.get(name, value) for name, value in wanted.settings.items())
+
+
+def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, wanted: sheets.Version, free: dict[str, Any]) -> list[str]:
     """What stands in yellow: the person's own words, and what they set by hand."""
     words = ["prompt"] if wanted.prompt.endswith(drawn.idea) or wanted.prompt != drawn.prompt else []
-    was = {**card.spelled_out(drawn.settings, choice), **drawn.given_back}
-    changed = [name for name, value in wanted.settings.items() if name in was and was[name] != value]
+    changed = [name for name, value in wanted.settings.items() if name in free and free[name] != value]
     held = holding.names(card, choice, [*drawn.touched, *changed, *(["model"] if wanted.choice != drawn.choice else [])])
     return list(dict.fromkeys([*words, *(name for name in held if name in wanted.settings or name == "model")]))
 

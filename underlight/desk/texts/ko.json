@@ -105,5 +105,8 @@
  "desk.lacks": "처음에 {size} 받기",
  "desk.about.seconds": "약 {count}초",
  "desk.about.minutes": "약 {count}분",
- "desk.answer_broken": "ComfyUI는 켜져 있지만 오류로 답했어요. 이 컴퓨터를 점검하면 원인을 알 수 있어요."
+ "desk.answer_broken": "ComfyUI는 켜져 있지만 오류로 답했어요. 이 컴퓨터를 점검하면 원인을 알 수 있어요.",
+ "desk.take_back": "되돌리기",
+ "desk.own_values": "직접 정함",
+ "desk.reach": "{low}~{high}, {step} 단위"
 }

@@ -257,8 +257,8 @@ def recover(call: Call) -> None:
     for sheet, version in lost:
         try:
             paper = sheets.read(call, sheet)
-            if paper.version(version).state in ("waiting", "drawing"):
-                sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(paper, version).told(call.language))
+            if (its := paper.version(version)).state in ("waiting", "drawing"):
+                sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(paper, version).told(call.language), **_broken_off(call, its))
         except Trouble as trouble:
             log.warning("could not mark %s %s as lost: %s", sheet, version, trouble.code)
     _remember(call)
@@ -330,7 +330,7 @@ def _arrives(job: Job, place: int, files: list[str]) -> None:
         if job.prompt in _running and files:
             pieces = [*sheets.read(job.call, job.sheet).version(job.version).pieces]
             pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), job.facts[place])
-            sheets.change(job.call, job.sheet, job.version, **_standing(job, tuple(pieces)))
+            sheets.change(job.call, job.sheet, job.version, **_standing(job.call, tuple(pieces)))
 
 
 def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
@@ -344,7 +344,7 @@ def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
         pieces = tuple(sheets.Piece(files[0], sheets.kind_of(files[0]), fact) for files, fact in zip(found, facts) if files)
     else:
         pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(_files(outputs)))
-    return _standing(job, pieces) if pieces else {}
+    return _standing(job.call, pieces) if pieces else {}
 
 
 def _files(outputs: dict[str, Any]) -> list[str]:
@@ -352,10 +352,15 @@ def _files(outputs: dict[str, Any]) -> list[str]:
     return ["/".join(filter(None, (str(item.get("subfolder") or "").replace("\\", "/"), item["filename"]))) for item in items if item.get("type") == "output" and item.get("filename")]
 
 
-def _standing(job: Job, pieces: tuple[sheets.Piece, ...]) -> dict[str, Any]:
-    """The first picture stands for all of them."""
-    picture = next((piece.file for piece in pieces if piece.kind == "picture"), "")
-    width, height = _size(job.call.places.output / picture) if picture else (0, 0)
+def _broken_off(call: Call, version: sheets.Version) -> dict[str, Any]:
+    """What is there of several pictures when the drawing ends early. Each keeps its number, so the places of the others stay empty."""
+    return _standing(call, version.pieces if any(piece.file for piece in version.pieces) else ())
+
+
+def _standing(call: Call, pieces: tuple[sheets.Piece, ...]) -> dict[str, Any]:
+    """The first picture that is there stands for all of them."""
+    picture = next((piece.file for piece in pieces if piece.kind == "picture" and piece.file), "")
+    width, height = _size(call.places.output / picture) if picture else (0, 0)
     return {"pieces": pieces, "picture": picture, "width": width, "height": height}
 
 
@@ -392,7 +397,7 @@ def _end(job: Job, **known: Any) -> None:
         if job.prompt not in _running:
             return
         if job.saves and known.get("state") != "done":
-            known["pieces"] = tuple(piece for piece in sheets.read(job.call, job.sheet).version(job.version).pieces if piece.file)
+            known |= _broken_off(job.call, sheets.read(job.call, job.sheet).version(job.version))
         try:
             sheets.change(job.call, job.sheet, job.version, **known)
         finally:

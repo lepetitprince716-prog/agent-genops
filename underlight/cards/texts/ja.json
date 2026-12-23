@@ -32,8 +32,8 @@
  "cards.dial.strength": "LoRA の強さ",
  "cards.dial.model": "モデル",
  "cards.dial.base": "ベースモデル",
- "trouble.person_holds": "ご自分で決めた設定です：{held}。変えますか？",
- "trouble.person_holds.make": "変える",
+ "trouble.person_holds": "ご本人が決めた設定です：{held}。変える前に、ひとこと確かめてください。",
+ "trouble.person_holds.make": "よいと言われたので変える",
  "trouble.dial_not_here": "{model} に{setting}はありません。{other} にはあります。",
  "trouble.dial_not_here.make": "そちらで描く",
  "trouble.strength_of_which": "この絵には LoRA が {count} 個使われています。どれのことか教えてください。",
@@ -44,5 +44,6 @@
  "trouble.nothing_to_vary": "{sheet} の絵はここで描いたものではないので、変えられる設定がありません。",
  "trouble.model_missing_here": "{model} はもうこのパソコンにありません。",
  "trouble.model_missing_here.get_ready": "ダウンロードする",
- "cards.give_back_all": "すべて AI にまかせる"
+ "cards.give_back_all": "すべて AI にまかせる",
+ "trouble.person_holds.give_back": "おまかせなので AI にまかせる"
 }

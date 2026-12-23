@@ -11,11 +11,11 @@ from .operations import operation
 from .troubles import Repair, Trouble
 
 __all__ = ["opening", "saving"]
-_LAST = "Empty: the last one."
+_LAST = "Empty: your last one."
 
 
 @operation()
-def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: the last sheet."] = "") -> Answer:
+def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: your last sheet."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
     if id.startswith("t-"):
         task = tasks.wait(id, call.patience)
@@ -62,7 +62,7 @@ def look(
     wanted = [first, *([paper.version(beside)] if beside else [])]
     files = [str(pictures.path_of(call, paper.id, v.id, number if v is first else 0)) for v in wanted]
     given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
-    count = sum(piece.kind == "picture" for piece in first.pieces)
+    count = sum(piece.kind == "picture" and bool(piece.file) for piece in first.pieces)
     before = next((v for v in paper.versions if v.id == first.source and v is not first), None)
     told = {
         "sheet": paper.id,
@@ -75,7 +75,7 @@ def look(
 
 @operation(offline=True)
 def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
-    """Read a sheet: what the person said, the version on top in full, the others in a line each, the values and which of them the person holds, and any note for you. It does not show the picture."""
+    """Read a sheet: what the person said, the version on top in full, the others in a line each with their values, the values and which of them the person holds, and any note for you. It does not show the picture."""
     paper = sheets.read(call, sheet)
     if call.door == "page":
         return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
@@ -85,7 +85,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
     top = paper.version()
     names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "source")
     told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top)}
-    told["others"] = [f"{v.id} {v.state}: {v.idea[:60]}" for v in paper.versions if v is not top][-12:]
+    told["others"] = [f"{v.id} {v.state}: {'. '.join(filter(None, (v.idea[:60], sheets.values_of(v))))}" for v in paper.versions if v is not top][-12:]
     if top.trouble:
         again = Trouble.again(top.trouble)
         told["trouble"] = again.told(call.language)["say"]

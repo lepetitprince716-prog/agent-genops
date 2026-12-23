@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from functools import lru_cache
+from math import prod
 from statistics import median
 from typing import TYPE_CHECKING, Any
 
 from ..hub import Call, sheets
 from ..hub.comfy import Comfy
+from .dials import with_facts
 
 if TYPE_CHECKING:
     from .shelf import Card, Choice
@@ -16,21 +19,24 @@ _BESIDE = 0.12
 """The share of a picture's time that reads the words and turns the result into pixels, whatever the steps."""
 
 
-def work(card: Card, choice: Choice, settings: dict[str, Any], pictures: int = 1) -> float:
-    """How much there is to do beside one picture with the tested values: more steps and more pixels take longer in proportion."""
+def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
+    """How much there is to do for one picture with each of these settings, beside one with the tested values: more steps and more pixels take longer in proportion."""
     tested = card.tested(choice)
-    values = {**tested, **{name: value for name, value in settings.items() if name in tested}}
-    more = 1.0
-    for name in ("steps", *(("width", "height") if "width" in tested else ())):
-        if name in tested:
-            more *= values[name] / tested[name]
-    return _BESIDE + (1 - _BESIDE) * more * pictures
+    turned = [name for name in ("steps", "width", "height") if name in tested]
+    return _BESIDE + (1 - _BESIDE) * sum(prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
+
+
+def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str, Any]]:
+    """The settings of every picture that was drawn for a version."""
+    settings = {**card.tested(choice), **card.spelled_out(version.settings, choice)}
+    several = [with_facts(settings, piece.facts) for piece in sheets.tried(version)]
+    return several if any(one != settings for one in several) else [settings]
 
 
 def own(call: Call, card: Card, choice: Choice) -> float:
     """Seconds this computer usually took for one picture with the tested values, or 0 when it has not drawn one yet."""
     took = [
-        version.seconds / work(card, choice, card.spelled_out(version.settings, choice), max(len(version.pieces), 1))
+        version.seconds / work(card, choice, _each(card, choice, version))
         for paper in sheets.recent(call, _SEEN) for version in reversed(paper.versions)
         if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id)
     ]
@@ -43,13 +49,14 @@ def measured(call: Call, seconds: dict[str, float]) -> tuple[str, float]:
     return next(((card, took) for card, took in seconds.items() if re.search(rf"\b{re.escape(card)}\b(?! *(ti|super|laptop|d\b))", name, re.I)), ("", 0))
 
 
-def expected(call: Call, card: Card, choice: Choice, settings: dict[str, Any], pictures: int = 1) -> float:
-    return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, settings, pictures), 1)
+def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> float:
+    """Seconds for one picture with each of these settings, drawn as one job."""
+    return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, each), 1)
 
 
-def told(call: Call, card: Card, choice: Choice, settings: dict[str, Any] = {}, pictures: int = 1) -> dict[str, Any]:
+def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[str, Any]:
     """The time these values take, in a sentence that says where it is known from."""
-    seconds = expected(call, card, choice, settings, pictures)
+    seconds = expected(call, card, choice, *(each or ({},)))
     if own(call, card, choice):
         return {"seconds": seconds, "time": call.say("cards.time.own", seconds=_plain(seconds))}
     if seconds:

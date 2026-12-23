@@ -62,7 +62,7 @@ def set_stage(
 
 
 @operation(offline=True)
-def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
+def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: your last one."] = "") -> Answer:
     """See the stage of a sheet as it stands now, also after the person moved something: the grey picture, everything on it with its numbers, and what they hold."""
     paper = sheets.read(call, sheet)
     under = _under(paper)

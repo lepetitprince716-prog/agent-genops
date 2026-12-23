@@ -369,7 +369,7 @@ class Times(Desk):
         one = timing.expected(call, CARD, moss, {})
         self.assertEqual((one, timing.expected(call, CARD, moss, {"steps": 10})), (4.1, 2.9))
         self.assertGreater(timing.expected(call, CARD, moss, {"width": 1536, "height": 1088}), 1.4 * one)
-        self.assertTrue(4 * one < timing.expected(call, CARD, moss, {}, 5) < 5 * one)
+        self.assertTrue(4 * one < timing.expected(call, CARD, moss, *[{}] * 5) < 5 * one)
 
 
 if __name__ == "__main__":

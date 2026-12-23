@@ -95,7 +95,9 @@ const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
 
 /** Several values of one setting. Each picture shows itself when it is there; one press goes on with it. */
 function sideBySide(version, name) {
+  const going = ['waiting', 'drawing'].includes(version.state)
   return h('div', { class: 'side-by-side' }, ...tried(version).map((piece, place) => {
+    if (!piece.file && !going) return null
     const facts = Object.entries(piece.facts).filter(([name]) => name !== 'style'), named = facts.length === 1 && `cards.dial.${facts[0][0]}`
     const value = [named && known(named) && say(named), facts.map(([, value]) => value).join(' × ')].filter(Boolean).join(' ')
     return h('figure', {}, piece.file ? h('img', { src: `${pictureAt(name, piece.file, 640)}&number=${place + 1}`, alt: value }) : h('div', { class: 'to-come' }),

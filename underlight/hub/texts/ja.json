@@ -4,7 +4,7 @@
  "hub.next.look": "絵ができました。",
  "hub.next.person_decides": "机のページで本人の許可が必要です。何をしたいか、理由も伝えてください。",
  "hub.next.say_word": "読めた単語を version に入れてください。画像が届いていなければ、見えないと伝え、推測はしないでください。",
- "hub.next.show_person": "本人に見せます。",
+ "hub.next.show_person": "本人に見せます。デスクのページが開いていれば、そこにもう出ています。",
  "hub.next.still_going": "まだ続いています。",
  "hub.next.still_starting": "ComfyUI を起動しています。初回は数分かかることがあります。",
  "hub.next.wait_more": "まだ描いています。",
