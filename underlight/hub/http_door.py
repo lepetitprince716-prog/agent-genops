@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from . import jobs, operations, pictures, places, texts
+from . import jobs, operations, pictures, places, requests, texts
 from .call import Call, Door
 from .comfy import Comfy
 from .troubles import Trouble
@@ -33,6 +33,7 @@ def open_door(server: Any) -> None:
     url = f"http://{f'[{host}]' if ':' in host else host}:{args.port}"
     here = places.inside()
     places.remember(url, here)
+    requests.bring_back(here)
     comfy = Comfy(url)
     routes = server.routes
     server.loop.create_task(watch(Call("en", "page", here, comfy)))

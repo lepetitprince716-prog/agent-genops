@@ -53,8 +53,8 @@ The docstring and the annotations are what an AI reads, so they say when to use 
 
 - `doors=("page",)` keeps an operation away from the chat and the terminal.
 - `offline=True`: it works while ComfyUI is closed. Otherwise the hub answers `comfy_not_running`.
-- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. A yes runs the operation. On the page the person's own click is the yes. No operation offered to the chat or the terminal takes a yes as an argument.
-- No operation runs longer than 45 seconds, and one that waits asks `call.patience` how long this caller can. Longer work is a task: `tasks.start(call, "download", work, total=bytes)`. `work` gets a `Progress` and calls `at(done)`, which also stops it when the person says so.
+- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. A yes runs the operation. What came of it is kept in `answers.json`, because a yes may close ComfyUI: `wait` of the chat and the terminal goes on until ComfyUI is back (`setup/coming_back.py`). On the page the person's own click is the yes. No operation offered to the chat or the terminal takes a yes as an argument.
+- No operation runs longer than 45 seconds, and one that waits asks `call.patience` how long this caller can. Longer work is a task: `tasks.start(call, "download", work, total=bytes)`. `work` gets a `Progress` and calls `at(done)`, which also stops it when the person says so. A `next` in its result, a `Next`, is told by `wait` once the task is done.
 
 ## Troubles
 
@@ -129,6 +129,7 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `sheets/<id>.json`, `settings.json` | written whole or not at all. `.before` is the state before the last change |
 | `*.damaged` | a file that could not be read. `.before` took its place |
 | `graphs/<sheet>/<version>.json` | what `draw_again` runs |
+| `answers.json` | what came of the last 20 questions to the person |
 | `drawing.json` | what was being drawn, to find it again after a restart |
 
 `hub.places.write` and `read` do this for any part.

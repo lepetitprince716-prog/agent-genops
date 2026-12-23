@@ -6,6 +6,7 @@
  "setup.then.restart": "Close ComfyUI if it is open and start it again the way you always do. The desk is then at {address}",
  "setup.then.removed": "Underlight is out of this ComfyUI. Your pictures, sheets and models are where they were. Close ComfyUI if it is open.",
  "setup.next.back_soon": "ComfyUI is starting again. This takes about half a minute.",
+ "setup.back": "ComfyUI is running again. Go on with what you were doing.",
  "setup.next.open_again": "Opens it again whenever you like.",
  "setup.start.wait": "Underlight is starting. The desk opens in your browser in about half a minute.",
  "setup.start.longer": "Still starting. The first time can take a few minutes.",

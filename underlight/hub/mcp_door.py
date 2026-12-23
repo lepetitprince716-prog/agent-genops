@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import itertools
 import json
 import os
 import sys
@@ -19,6 +20,7 @@ STATELESS = ("2026-07-28",)
 """Protocol versions in which every request says who asks and what they can do."""
 _STEP = 5
 _NAMES = {"claude-ai": "Claude", "claude-code": "Claude", "codex-mcp-client": "Codex"}
+_numbers = itertools.count(1)
 _META = "io.modelcontextprotocol/"
 _WHO = {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0"}
 _MANNERS = (
@@ -233,7 +235,7 @@ class McpDoor:
 
 class Question:
     def __init__(self, request: str) -> None:
-        self.id, self.request, self.dismissed = f"question-{request}", request, threading.Event()
+        self.id, self.request, self.dismissed = f"question-{request}-{next(_numbers)}", request, threading.Event()
 
 
 def serve() -> int:

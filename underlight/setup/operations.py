@@ -70,10 +70,11 @@ def _told(comfyui: placing.ComfyUI) -> dict[str, Any]:
 
 
 def _facts(call: Call) -> dict[str, Any]:
+    _only_ours(call)
     return {}
 
 
-@operation(doors=DOORS, writes=True, asks=_facts)
+@operation(writes=True, asks=_facts)
 def restart_comfyui(call: Call) -> Answer:
     """Close ComfyUI and start it again, for example after a node pack was added. Works when Underlight started it; otherwise the person does it."""
     _only_ours(call)
@@ -82,12 +83,12 @@ def restart_comfyui(call: Call) -> Answer:
     return Answer({"restarting": True}, Next("open_desk", {}, call.say("setup.next.back_soon")))
 
 
-@operation(doors=DOORS, writes=True, asks=_facts)
+@operation(writes=True, asks=_facts)
 def close_comfyui(call: Call) -> Answer:
     """Close the ComfyUI that Underlight started. Gives the card's memory back."""
     _only_ours(call)
     _leave()
-    return Answer({"closed": True}, Next("open_desk", {}, call.say("setup.next.open_again")))
+    return Answer({"closing": True}, Next("open_desk", {}, call.say("setup.next.open_again")))
 
 
 def _only_ours(call: Call) -> None:

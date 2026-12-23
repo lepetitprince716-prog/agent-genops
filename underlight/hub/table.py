@@ -22,7 +22,10 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question t
         if task.trouble:
             raise Trouble.again(task.trouble)
         told = {"task": task.id, "kind": task.kind, "state": task.state, "share_done": round(task.done / task.total, 2) if task.total else 0, **task.result}
-        return Answer(told, Next("wait", {"id": id}, call.say("hub.next.still_going")) if task.state == "running" else None)
+        if task.state == "running":
+            return Answer(told, Next("wait", {"id": id}, call.say("hub.next.still_going")))
+        following = told.pop("next", None)
+        return Answer(told, following and Next(following["do"], following["with"], following["say"]))
     if id.startswith("r-"):
         return _answered(call, requests.wait(id, call.patience))
     paper = sheets.read(call, id)
@@ -122,7 +125,7 @@ def list_requests(call: Call) -> Answer:
 @operation(doors=("page",), writes=True)
 def answer_request(call: Call, id: Annotated[str, "The question."], yes: Annotated[bool, "What the person pressed."]) -> Answer:
     """The person's yes or no. A yes does what was asked."""
-    settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)))
+    settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)), call.places)
     return Answer({"request": settled.told(call)})
 
 
@@ -157,7 +160,8 @@ def _answered(call: Call, request: requests.Request) -> Answer:
     if not request.answer["ok"]:
         raise Trouble.again(request.answer["trouble"])
     following = request.answer["next"]
-    return Answer({"person_said": "yes", **request.answer["result"]}, following and Next(following["do"], following["with"], following["say"]))
+    back = {"say": call.say("setup.back")} if request.answer["result"].get("restarted") else {}
+    return Answer({"person_said": "yes", **request.answer["result"], **back}, following and Next(following["do"], following["with"], following["say"]))
 
 
 def _test(call: Call, said: str) -> Answer:

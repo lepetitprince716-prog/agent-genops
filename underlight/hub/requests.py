@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import json
 import secrets
 import threading
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
 from typing import Any, Literal
 
-from . import events, settings, texts
+from . import events, places, settings, texts
 from .call import Call
 from .sheets import stamp
 from .troubles import Trouble
 
+_KEPT = 20
+COMES_TRUE = {"restarting": "restarted", "closing": "closed"}
+"""What a yes that ends ComfyUI answers, and what it is called once ComfyUI has ended."""
 _changed = threading.Condition()
 _asked: dict[str, Request] = {}
 
@@ -36,6 +41,8 @@ class Request:
 
 
 def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any]) -> Request:
+    if known := next((request for request in waiting() if (request.do, request.given) == (do, given)), None):
+        return known
     request = Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
     _set(request)
     return request
@@ -51,22 +58,52 @@ def waiting() -> list[Request]:
     return [request for request in _asked.values() if request.state == "asked"]
 
 
-def answer(request: str, yes: bool, act: Callable[[Request], dict[str, Any]]) -> Request:
-    """Settle a question once, whichever of its windows is answered first. A yes acts, and what came of it is kept."""
+def answer(request: str, yes: bool, act: Callable[[Request], dict[str, Any]], here: places.Places | None = None) -> Request:
+    """Settle a question once, whichever of its windows is answered first. A yes acts, and what came of it is kept.
+    `here` keeps it on disk too: a yes may close the ComfyUI that everybody asks."""
     with _changed:
         known = read(request)
         if known.state != "asked":
             raise Trouble("already_answered", given=request)
         _set(replace(known, state="doing"))
     settled = replace(known, state="yes", answer=act(known)) if yes else replace(known, state="no")
+    if here:
+        with _changed:
+            told = [asdict(one) for one in _asked.values() if one.state in ("yes", "no") and one.id != request]
+            places.write(_file(here), json.dumps([*told, asdict(settled)][-_KEPT:], ensure_ascii=False))
     _set(settled)
     return settled
+
+
+def kept(here: places.Places) -> dict[str, Request]:
+    """What was settled before ComfyUI closed."""
+    try:
+        return {told["id"]: Request(**told) for told in places.read(_file(here))}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
+def bring_back(here: places.Places) -> None:
+    """At the start of ComfyUI."""
+    for request in kept(here).values():
+        _asked.setdefault(request.id, come_true(request))
+
+
+def come_true(request: Request) -> Request:
+    if not (request.answer and request.answer["ok"]):
+        return request
+    result = {COMES_TRUE.get(name, name): value for name, value in request.answer["result"].items()}
+    return replace(request, answer={"ok": True, "result": result, "next": None if result.get("restarted") else request.answer["next"]})
 
 
 def wait(request: str, seconds: float) -> Request:
     with _changed:
         _changed.wait_for(lambda: read(request).state in ("yes", "no"), seconds)
     return read(request)
+
+
+def _file(here: places.Places) -> Path:
+    return here.data / "answers.json"
 
 
 def _set(request: Request) -> None:

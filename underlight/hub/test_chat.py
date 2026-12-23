@@ -254,7 +254,7 @@ class Chat(unittest.TestCase):
         self.begin(CLAUDE_CODE)
         answers = {
             "bring_picture": {"ok": True, "result": {}, "next": {"do": "train_check", "with": {"training": "a"}, "say": "Look."}},
-            "stop": {"ok": True, "result": {}, "next": {"do": "restart_comfyui", "with": {}, "say": "Restart it."}},
+            "stop": {"ok": True, "result": {}, "next": {"do": "remove_underlight", "with": {}, "say": "Take it out."}},
             "repair": {"ok": False, "trouble": {"code": "argument_missing", "say": "It needs id.", "repairs": []}},
         }
         self.desk.do = lambda name, given, patience=45: answers[name]
@@ -264,7 +264,7 @@ class Chat(unittest.TestCase):
             said[name] = self.reply(id)["result"]["content"][0]["text"]
         self.assertIn('NEXT: do_more(what="train_check", with={"training": "a"}) - Look.\nHOW train_check: ', said["bring_picture"])
         self.assertIn("- leave_out (list of integers): ", said["bring_picture"])
-        self.assertEqual(said["stop"], "FOR THE PERSON, on the desk: Restart it.")
+        self.assertEqual(said["stop"], "FOR THE PERSON, on the desk: Take it out.")
         self.assertIn("HOW repair: ", said["repair"])
 
     def test_how_a_training_stands_is_one_call_that_changes_nothing(self):

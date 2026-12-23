@@ -6,6 +6,7 @@
  "setup.then.restart": "如果 ComfyUI 開著，請先關閉，再照平常的方式開啟。畫桌在 {address}",
  "setup.then.removed": "Underlight 已經從這個 ComfyUI 移出。圖、畫稿和模型都還在原本的位置。如果 ComfyUI 開著，請關閉它。",
  "setup.next.back_soon": "ComfyUI 正在重新啟動，大約半分鐘。",
+ "setup.back": "ComfyUI 又開著了，接著做剛才的事吧。",
  "setup.next.open_again": "想用的時候隨時可以再開。",
  "setup.start.wait": "Underlight 啟動中，大約半分鐘後畫桌會在瀏覽器裡開啟。",
  "setup.start.longer": "還在啟動。第一次可能需要幾分鐘。",

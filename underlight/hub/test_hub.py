@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.hub import jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
-from underlight.hub.call import Answer, Call
+from underlight.hub.call import Answer, Call, Next
 from underlight.hub.troubles import Repair, Trouble
 
 PACK = places.PACK
@@ -258,6 +258,11 @@ class Tasks(Bench):
         self.assertEqual(tasks.wait(task.id, 5).state, "stopped")
         done = tasks.wait(tasks.start(self.call, "download", work, total=10).id, 5)
         self.assertEqual((done.state, done.done, done.result, done.facts), ("done", 10, {"kept": 1}, {"file": "a"}))
+
+    def test_what_comes_after_a_task_is_told_by_whoever_waits_for_it(self):
+        task = tasks.start(self.call, "fit_pack", lambda progress: {"pack": "a", "next": Next("restart_comfyui", {}, "Restart it.")})
+        answer = operations.run("wait", {"id": task.id}, replace(self.call, door="chat", comfy=mock.Mock()))
+        self.assertEqual((answer["result"]["pack"], "next" in answer["result"], answer["next"]), ("a", False, {"do": "restart_comfyui", "with": {}, "say": "Restart it."}))
 
     def test_a_trouble_ends_the_task_with_its_repairs(self):
         def work(progress):

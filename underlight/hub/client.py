@@ -22,6 +22,10 @@ class Desk:
         self.door, self.language = door, texts.nearest(language)
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
+        if name == "wait" and str(given.get("id") or "").startswith("r-"):
+            from ..setup import coming_back
+
+            return coming_back.wait(self, str(given["id"]), patience, lambda left: self._do(self.door, name, given, left))
         return self._do(self.door, name, given, patience)
 
     def settle(self, request: str, yes: bool) -> dict[str, Any]:

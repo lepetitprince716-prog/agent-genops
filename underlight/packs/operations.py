@@ -102,7 +102,7 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
     if drawing.card_has_room(call, chosen):
         fits = drawing.draw(call, home, old, new, chosen, fits, step)
     sets.begin_next(call, new)
-    return {"pack": chosen.id, "say": _together(call, *_outcome(call, chosen, fits)), **fits.told()}
+    return {"pack": chosen.id, "say": _together(call, *_outcome(call, chosen, fits)), **fits.told(), "next": _to_restart(call)}
 
 
 def _outcome(call: Call, chosen: Offer, fits: fitting.Fits) -> Iterator[str]:
@@ -136,7 +136,7 @@ def take_back_pack(call: Call, pack: Annotated[str, "The id from list_packs."]) 
     state = at_start.read(sets.home(call))
     name = _taking(call, pack)["pack"]
     sets.begin_next(call, sets.without_pack(call, state, pack))
-    return Answer({"pack": name, "say": call.say("packs.gone_after_restart" if _restart_too(call) else "packs.gone_next_start", pack=name)})
+    return Answer({"pack": name, "say": call.say("packs.gone_after_restart" if _restart_too(call) else "packs.gone_next_start", pack=name)}, _to_restart(call))
 
 
 def _again(call: Call, pack: str) -> dict[str, Any]:
@@ -156,6 +156,10 @@ def _restart_too(call: Call) -> bool:
     if call.door != "page" and not any(request.do == "restart_comfyui" for request in requests.waiting()):
         requests.file(call, "restart_comfyui", {}, {})
     return True
+
+
+def _to_restart(call: Call) -> Next | None:
+    return Next("restart_comfyui", {}, call.say("doctor.next.restart")) if starting.ours() else None
 
 
 def _told(call: Call, one: Offer, state: dict[str, Any], own: list[theirs.Theirs]) -> dict[str, Any]:

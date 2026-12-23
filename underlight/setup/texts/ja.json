@@ -6,6 +6,7 @@
  "setup.then.restart": "ComfyUI が開いていたら一度閉じて、いつもの方法で開き直してください。机は {address} にあります",
  "setup.then.removed": "この ComfyUI から Underlight を外しました。絵も紙もモデルも元の場所にあります。ComfyUI が開いていたら閉じてください。",
  "setup.next.back_soon": "ComfyUI を起動し直しています。30 秒ほどかかります。",
+ "setup.back": "ComfyUI がまた動いています。さっきの続きをどうぞ。",
  "setup.next.open_again": "使いたいときに、いつでもまた開けます。",
  "setup.start.wait": "Underlight を起動しています。30 秒ほどで、ブラウザーに机が開きます。",
  "setup.start.longer": "まだ起動中です。初回は数分かかることがあります。",

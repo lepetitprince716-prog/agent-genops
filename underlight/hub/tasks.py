@@ -88,6 +88,8 @@ def wait(task: str, seconds: float) -> Task:
 def _run(call: Call, task: str, work: Callable[[Progress], dict[str, Any] | None]) -> None:
     try:
         result = work(Progress(task)) or {}
+        if following := result.get("next"):
+            result = {**result, "next": {"do": following.do, "with": following.given, "say": following.say}}
         _set(replace(_tasks[task], state="done", result=result, done=_tasks[task].total))
     except Stopped:
         _set(replace(_tasks[task], state="stopped"))
