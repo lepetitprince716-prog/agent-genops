@@ -216,6 +216,14 @@
       "label": "dial.steps"
      },
      {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "scheduler",
+      "label": "dial.scheduler"
+     },
+     {
       "control": "seed",
       "label": "dial.seed"
      }

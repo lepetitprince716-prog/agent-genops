@@ -38,6 +38,9 @@
    "reads": [
     "en"
    ],
+   "seconds": {
+    "RTX 5080": 2.6
+   },
    "smallest_card": 8,
    "lead": "safe, ",
    "gone": "safe, no humans, nothing here, the empty background goes on, scenery",
