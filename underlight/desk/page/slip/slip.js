@@ -52,7 +52,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
   $('#away span').textContent = say('slip.away')
-  const press = (id, words, way) => $(id).replaceChildren(...[['span', words], ['small', way?.fetch ? say('desk.get_first', { size: way.fetch }) : '']].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })))
+  const press = (id, words, way, only = '') => $(id).replaceChildren(...[['span', words], ['small', way?.fetch ? say('desk.get_first', { size: way.fetch }) : only]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })))
   if (apart) stage.style.setProperty('--shape', 'var(--ratio)')
   $('.first span').textContent = say('slip.first')
   stage.setAttribute('aria-label', say('slip.stage'))
@@ -145,7 +145,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
 
   function showWays() {
     press('#done', say('slip.done'), taken())
-    press('#gone', say('slip.gone'), offered.find(other => other.id === way) ?? offered.find(other => other.takes_away))
+    press('#gone', say('slip.gone'), offered.find(other => other.id === way) ?? offered.find(other => other.takes_away), say('slip.whole'))
     $('.ways').hidden = offered.length < 2
     $('.turns').hidden = !taken()?.denoise
     for (const button of $$('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
