@@ -20,6 +20,9 @@
    "model": "klein-4b",
    "writing": "klein_place",
    "gone": "Remove the thing in the middle. Keep everything else unchanged.",
+   "seconds": {
+    "RTX 5080": 3.8
+   },
    "smallest_card": 8,
    "dials": [
     {
