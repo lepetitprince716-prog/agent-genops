@@ -14,6 +14,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/work.js` | the sheet with the words: what was said, the prompt, the slip, the one button that says what happens |
 | `page/wish.js` | which card somebody means by what they write |
 | `page/beside.js` | what lies beside a tall picture: a question, an own picture's next cards, or the way |
+| `page/wall/` | a wall of small drafts: the contact sheet, the large one beside it, the circles. `isWall` in `state.js` tells that nobody has picked one yet; a tool waits until then |
 | `page/way.js` | every version by what was done to it, on one pencil line |
 | `page/own.js`, `colours/drop.js` | a picture of one's own: on its way, lifted out of its photo, and what it can become |
 | `page/guest.js` | the AI at the table: who it is, what it does, what it asks |

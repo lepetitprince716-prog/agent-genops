@@ -16,6 +16,8 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `takes.py`, `wearing.py` | what a card works on besides words, and what a picture wears |
 | `test_wishes.py` | what people say finds the right card or none |
 | `timing.py` | how long it takes on this graphics card |
+| `beginning.py` | a picture that begins from others instead of from blank paper |
+| `draft_wall/` | many small pictures in one go, with its own README |
 | `small_nodes.py` | the nodes ComfyUI lacks |
 | `pretend.py` | a made-up ComfyUI for tests |
 | `writing/<id>.md` | how to write for one model. An AI gets it from `list_cards(card=...)`, or from `make` without a `prompt` |
