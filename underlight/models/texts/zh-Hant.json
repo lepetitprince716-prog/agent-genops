@@ -81,7 +81,7 @@
  "models.fits.unknown": "沒能讀到顯示卡，所以不能確定跑得動。",
  "models.why.chosen": "用 {name}，因為這是你選的。",
  "models.why.here": "用 {name}，因為它已經在這台電腦上了。",
- "models.why.fits": "用 {name}，它最適合這張卡和這台電腦。",
+ "models.why.fits": "用 {name}，畫這個和用這台電腦都最合適。",
  "models.why.smaller": "用 {name}，因為首選的那個對這台電腦太大。",
  "models.why.liked": "你挑了{likes}。",
  "models.why.all_round": "你挑的種類不少，它都畫得來。",

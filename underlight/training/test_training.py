@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.hub import places, tasks
+from underlight.hub import places, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
@@ -290,6 +290,15 @@ class Standing(Home):
         self.addCleanup(go_on.set)
         tasks.start(self.call, "training_words", lambda progress: go_on.wait(20) and {}, total=3, unit="steps", training=job.id)
         self.assertEqual(standing.train_status(self.call).next.do, "train_status")
+
+    def test_a_person_reads_titles_and_an_ai_reads_the_number_beside_them(self):
+        job = self.job()
+        for door, known in (("page", job.name), ("chat", f"{job.id} ({job.name})")):
+            with self.assertRaises(Trouble) as caught:
+                state.read(replace(self.call, door=door), "zzzz")
+            self.assertEqual(caught.exception.facts["known"], known)
+            for language in texts.LANGUAGES:
+                self.assertNotIn("zzzz", caught.exception.told(language)["say"])
 
 
 @unittest.skipUnless(os.name == "nt", "the keeper was only tried on Windows")

@@ -1,4 +1,4 @@
 {
- "trouble.nodes_unknown": "這裡的 ComfyUI 缺少這張卡片要用的東西：{nodes}。更新 ComfyUI 通常就有了。",
+ "trouble.nodes_unknown": "這裡的 ComfyUI 缺少畫圖要用的東西：{nodes}。更新 ComfyUI 通常就有了。",
  "trouble.nodes_unknown.check_computer": "檢查電腦"
 }

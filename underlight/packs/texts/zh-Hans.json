@@ -34,7 +34,7 @@
  "packs.doing.open": "正在另一个 ComfyUI 里试用 {pack}",
  "packs.doing.run": "正在用 {pack} 做个小试验",
  "packs.doing.page": "正在检查装了 {pack} 的页面",
- "packs.doing.compare": "正在确认有 {pack} 时你的卡片照常能用",
+ "packs.doing.compare": "正在确认有 {pack} 时原来的东西都照常能用",
  "packs.doing.draw": "正在用 {pack} 画几张小的试验图",
  "packs.next.add": "把 {pack} 能做什么、条款是什么告诉对方。对方想要就去请求；只有对方能点同意。",
  "packs.next.wait": "要一两分钟。等它做完，再说结果。",

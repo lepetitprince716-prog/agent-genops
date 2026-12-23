@@ -81,7 +81,7 @@
  "models.fits.unknown": "グラフィックボードを確認できなかったため、動くかどうかは確かではありません。",
  "models.why.chosen": "あなたが選んだので {name} を使います。",
  "models.why.here": "すでにこのパソコンにあるので {name} を使います。",
- "models.why.fits": "このカードとこのパソコンにいちばん合う {name} を使います。",
+ "models.why.fits": "この絵とこのパソコンにいちばん合う {name} を使います。",
  "models.why.smaller": "第一候補はこのパソコンには大きすぎるため {name} を使います。",
  "models.why.liked": "{likes}を選んだので。",
  "models.why.all_round": "いろいろな絵を選んだので、何でも描けるものにしました。",

@@ -1,4 +1,4 @@
 {
- "trouble.nodes_unknown": "このカードに必要なものが、この ComfyUI にはありません：{nodes}。ComfyUI を更新すると、たいてい使えるようになります。",
+ "trouble.nodes_unknown": "絵を描くのに必要なものが、この ComfyUI にはありません：{nodes}。ComfyUI を更新すると、たいてい使えるようになります。",
  "trouble.nodes_unknown.check_computer": "パソコンを点検する"
 }

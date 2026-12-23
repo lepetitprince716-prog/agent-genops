@@ -81,7 +81,7 @@
  "models.fits.unknown": "The graphics card could not be read, so it is not certain that this runs.",
  "models.why.chosen": "{name}, because you chose it.",
  "models.why.here": "{name}, because it is already on this computer.",
- "models.why.fits": "{name}, because it suits this card and this computer best.",
+ "models.why.fits": "{name}, because it suits this kind of picture and this computer best.",
  "models.why.smaller": "{name}, because the first choice is too large for this computer.",
  "models.why.liked": "You picked {likes}.",
  "models.why.all_round": "You picked different things, and it can draw all of them.",

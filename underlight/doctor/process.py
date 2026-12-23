@@ -40,6 +40,27 @@ def process_began(pid: int) -> float | None:
         kernel.CloseHandle(handle)
 
 
+def work_of(pid: int) -> float | None:
+    """A number that grows while a process or one it started calculates, reads or writes. None when it cannot be told."""
+    try:
+        import psutil
+
+        first = psutil.Process(pid)
+        whole = [first, *first.children(recursive=True)]
+    except Exception:
+        return None
+    done = 0.0
+    for one in whole:
+        try:
+            times = one.cpu_times()
+            done += times.user + times.system
+            moved = one.io_counters()
+            done += moved.read_bytes + moved.write_bytes
+        except (psutil.Error, AttributeError, OSError):
+            continue
+    return done
+
+
 def _age(stat: str, uptime: float, ticks: int) -> float | None:
     """Seconds since a process began, from its line in /proc. None when it has ended and only its parent has not noticed."""
     # The date of the folder /proc/<pid> is when somebody first looked, not when the process began.

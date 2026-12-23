@@ -20,7 +20,7 @@ def list_comfyui(call: Call, folder: Annotated[str, "Look only here. Leave empty
     if folder:
         return Answer({"comfyui": [_told(placing.comfyui_in(folder))]})
     found = []
-    for install in comfy_installs():
+    for install in filter(placing.has_program, comfy_installs()):
         try:
             found.append({**_told(placing.comfyui_in(install.folder)), "folder": install.folder, "kind": install.kind, "runs": bool(install.running_ports)})
         except Trouble:

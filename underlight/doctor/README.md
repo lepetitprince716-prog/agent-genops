@@ -62,3 +62,5 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 - Connecting to a closed port takes two seconds on Windows. To see whether a port is taken, take it.
 - A model put aside as `.damaged` keeps its space on the drive until the person throws it away.
 - A question and its answer live in ComfyUI's process. While it is closed nobody can be asked; such a repair offers to open the desk.
+- A slow computer is not a broken one. `try_start` calls a start hanging only when it wrote, calculated and read nothing for 15 seconds, and a pack is put aside only after a start with that pack alone stopped or hung. Without `psutil` only the output is seen.
+- `repair` says `fine` and `repaired` only when every check it depends on was in time.

@@ -1,4 +1,4 @@
 {
- "trouble.nodes_unknown": "ComfyUI here does not know something this card needs: {nodes}. An update of ComfyUI usually brings it.",
+ "trouble.nodes_unknown": "ComfyUI here lacks something this drawing needs: {nodes}. An update of ComfyUI usually brings it.",
  "trouble.nodes_unknown.check_computer": "Check the computer"
 }

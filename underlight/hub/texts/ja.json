@@ -30,7 +30,7 @@
  "trouble.drawing_lost": "「{sheet}」を描いている途中で ComfyUI が閉じました。",
  "trouble.drawing_lost.draw_again": "もう一度描く",
  "trouble.folder_unclear": "{given} だけでは場所がわかりません。フォルダーの完全なパスを書いてください。",
- "trouble.graph_refused": "ComfyUI がこのカードを受け付けませんでした：{detail}",
+ "trouble.graph_refused": "ComfyUI がこの絵の指示を受け付けませんでした：{detail}",
  "trouble.graph_refused.check_computer": "パソコンを確認",
  "trouble.never_started": "Underlight を入れてから ComfyUI がまだ一度も起動していません。いつもの方法で一度起動してください。",
  "trouble.not_a_choice": "{argument} に {given} は選べません。選べるもの：{choices}。",

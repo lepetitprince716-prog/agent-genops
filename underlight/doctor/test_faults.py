@@ -4,14 +4,18 @@ import subprocess
 import sys
 import threading
 import time
+import unittest
+from dataclasses import replace
+from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from underlight.doctor import diary, silent, starting
+from underlight.doctor import checks, diary, operations, silent, starting, try_start
 from underlight.doctor.faults import broken, faults
 from underlight.doctor.process import _age, process_began
 from underlight.doctor.stage import Stage
+from underlight.hub import places
 
 SAMPLES = json.loads(Path(__file__).with_name("samples").joinpath("comfyui_0_49.json").read_text(encoding="utf-8"))
 NEEDS_THE_PERSON = {"negative_ignored", "lora_for_another"}
@@ -154,14 +158,50 @@ class Starting(Stage):
     def test_a_start_that_is_only_slow_accuses_nobody(self):
         (self.bench.packs / "slow-nodes").mkdir()
         (self.bench.packs / "slow-nodes" / "__init__.py").write_text("import time\nfor n in range(60):\n    print(n, flush=True)\n    time.sleep(0.1)\n", encoding="utf-8")
-        self.start()
+        self.start(120)
         note = diary.read()
+        self.assertEqual(note.state, "up")
         note.good = []
         diary.write(note)
         with mock.patch.object(starting, "LONGEST_REPAIR", 2), mock.patch.object(starting, "SHORTEST_TRY", 1):
             answer = self.do("repair", id="packs_not_tried")
+        self.assertFalse(answer["ok"], answer)
         self.assertEqual(answer["trouble"]["code"], "start_is_slow")
         self.assertTrue((self.bench.packs / "slow-nodes").is_dir())
+
+    @unittest.skipUnless(find_spec("psutil"), "without psutil only the output tells whether a start goes on")
+    def test_a_pack_that_works_in_silence_does_not_hang(self):
+        (self.bench.packs / "slow-nodes").mkdir()
+        (self.bench.packs / "slow-nodes" / "__init__.py").write_text("import time\nuntil = time.monotonic() + 60\nwhile time.monotonic() < until:\n    pass\n", encoding="utf-8")
+        with mock.patch.object(try_start, "STUCK", 1):
+            self.assertEqual(try_start.try_start(places.last_start(), ["slow-nodes"], 6).how, "slow")
+
+    def test_the_pack_that_was_loading_when_somebody_closed_a_slow_start_stays(self):
+        (self.bench.packs / "good-nodes").mkdir()
+        (self.bench.packs / "good-nodes" / "__init__.py").write_text("", encoding="utf-8")
+        diary.write(diary.Start(state="ended", loading="good-nodes", since=time.time(), folders=[str(self.bench.packs)]))
+        answer = self.do("repair", id="pack_stops_start:good-nodes")
+        self.assertEqual(answer["result"]["state"], "repaired", answer)
+        self.assertTrue((self.bench.packs / "good-nodes").is_dir())
+
+    def test_a_start_that_goes_on_is_not_called_fine(self):
+        diary.write(diary.Start(pid=os.getpid(), began=process_began(os.getpid()), since=time.time() - 100, folders=[str(self.bench.packs)]))
+        self.assertIn("start_goes_on", self.codes())
+        self.assertEqual(self.do("repair", id="packs_not_tried")["trouble"]["code"], "start_goes_on")
+
+    def test_what_nobody_had_time_to_look_at_is_neither_fine_nor_repaired(self):
+        real, looks = checks.look_over, []
+
+        def busy(call, around=None, seconds=6.5):
+            looks.append(1)
+            seen = real(call, around, seconds)
+            return seen if len(looks) < now else replace(seen, wrong=(), unknown=("packs",))
+
+        for now, told in ((1, "not_looked_at"), (2, "too busy")):
+            looks.clear()
+            with broken("pack_twice", self.bench), mock.patch.object(operations, "look_over", busy):
+                id = next(one.id for one in real(self.call).wrong if one.trouble.code == "pack_twice")
+                self.assertIn(told, str(self.do("repair", id=id)))
 
     def test_a_process_is_known_by_when_it_began(self):
         began = time.time()

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..hub import Repair, Trouble, places
-from ..machine import Unknown, comfyui_at, comfyui_version
+from ..machine import ComfyInstall, Unknown, comfy_installs, comfyui_at, comfyui_version
 
 FOLDER = "underlight-sketchiii"
 _LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
@@ -38,9 +38,18 @@ def comfyui_in(folder: str) -> ComfyUI:
             root, code = found
             version = comfyui_version(code)
             return ComfyUI(root, code / "custom_nodes", "" if isinstance(version, Unknown) else version)
-    if all((given / name).is_dir() for name in ("custom_nodes", "models", "user")):
+    if all((given / name).is_dir() for name in ("custom_nodes", "models", "user")) and (given != given.parent or _is_a_desktop_apps(given)):
         return ComfyUI(given, given / "custom_nodes", "")
     raise Trouble("not_a_comfyui", Repair("list_comfyui"), folder=folder)
+
+
+def _is_a_desktop_apps(drive: Path) -> bool:
+    """An older desktop app could keep its data right on a drive. After it is gone the folders are left, and nothing would load what is put there."""
+    return any(Path(install.folder) == drive and has_program(install) for install in comfy_installs())
+
+
+def has_program(install: ComfyInstall) -> bool:
+    return not isinstance(install.code_folder, Unknown)
 
 
 def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:

@@ -184,7 +184,7 @@ def read(call: Call, training: str = "") -> Training:
             raise Trouble("training_none_yet", Repair("train_pictures"))
         return found[0]
     if not training.isalnum() or not (folder(call, training) / "job.json").is_file():
-        raise Trouble("training_unknown", given=training, known=", ".join(t.id for t in recent(call)[:5]) or "-")
+        raise Trouble("training_unknown", given=training, known=", ".join(t.name if call.door == "page" else f"{t.id} ({t.name})" for t in recent(call)[:5]) or "-")
     return load(folder(call, training))
 
 

@@ -46,7 +46,7 @@
  "trouble.training_no_such_version": "There is no version {given}. There are: {known}.",
  "trouble.training_none_yet": "No training has been started yet.",
  "trouble.training_none_yet.train_pictures": "Choose pictures for one",
- "trouble.training_unknown": "There is no training {given}. The last ones: {known}.",
+ "trouble.training_unknown": "That training is not on this computer. The last ones: {known}.",
  "trouble.training_no_folder": "There is no folder {given}. Give its full path.",
  "trouble.training_no_pictures": "There are no pictures in {folder}.",
  "trouble.training_no_pictures_yet": "“{name}” has no pictures yet.",

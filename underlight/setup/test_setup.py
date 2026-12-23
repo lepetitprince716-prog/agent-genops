@@ -7,12 +7,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
 from underlight.hub import Trouble, places
-from underlight.setup import placing, start_file, starting
+from underlight.machine import ComfyInstall, ModelTotals, Unknown
+from underlight.setup import operations, placing, start_file, starting
 
 SETUP = Path(__file__).parent
 WINDOWS = SETUP / "windows"
@@ -74,6 +76,25 @@ class Placing(InAFolder):
             with self.assertRaises(Trouble) as caught:
                 placing.comfyui_in(str(wrong))
             self.assertEqual("not_a_comfyui", caught.exception.code)
+
+    def test_what_an_old_desktop_app_left_on_a_drive_is_no_comfyui(self):
+        drive = Path(self.home.anchor)
+        gone = ComfyInstall("desktop_legacy", str(drive), Unknown("gone"), Unknown("gone"), Unknown("gone"), Unknown("gone"), (), ModelTotals(0, 0, True), (), ())
+        there = replace(gone, code_folder=str(self.home))
+        kept = Path.is_dir
+        with mock.patch.object(Path, "is_dir", lambda path: path.parent == drive and path.name in ("custom_nodes", "models", "user") or kept(path)):
+            for found, listed in ((gone, []), (there, [str(drive)])):
+                with mock.patch.object(placing, "comfy_installs", return_value=(found,)), mock.patch.object(operations, "comfy_installs", return_value=(found,)):
+                    self.assertEqual(listed, [one["folder"] for one in operations.list_comfyui(None).result["comfyui"]])
+                    if not listed:
+                        with self.assertRaises(Trouble) as caught:
+                            placing.comfyui_in(str(drive))
+                        self.assertEqual("not_a_comfyui", caught.exception.code)
+
+    def test_the_data_folder_of_a_desktop_app_is_one(self):
+        for name in ("custom_nodes", "models", "user"):
+            (self.home / "data" / name).mkdir(parents=True)
+        self.assertEqual(self.home / "data" / "custom_nodes", placing.comfyui_in(str(self.home / "data")).nodes)
 
     def test_a_newer_one_moves_the_older_aside_and_keeps_what_it_remembered(self):
         code = comfyui(self.home / "git", portable=False)

@@ -30,7 +30,7 @@
  "trouble.drawing_lost": "ComfyUI closed before “{sheet}” was finished.",
  "trouble.drawing_lost.draw_again": "Draw it again",
  "trouble.folder_unclear": "{given} does not say where the folder is. Give its full path.",
- "trouble.graph_refused": "ComfyUI did not accept this card: {detail}",
+ "trouble.graph_refused": "ComfyUI did not accept this drawing: {detail}",
  "trouble.graph_refused.check_computer": "Check the computer",
  "trouble.never_started": "ComfyUI has not been started with Underlight yet. Start ComfyUI once the way you always do.",
  "trouble.not_a_choice": "{argument} cannot be {given}. It can be: {choices}.",

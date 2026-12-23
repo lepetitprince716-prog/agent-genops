@@ -34,7 +34,7 @@
  "packs.doing.open": "Trying {pack} in a second ComfyUI",
  "packs.doing.run": "Making something small with {pack}",
  "packs.doing.page": "Looking at the page with {pack}",
- "packs.doing.compare": "Checking that your cards still work with {pack}",
+ "packs.doing.compare": "Checking that everything you had still works with {pack}",
  "packs.doing.draw": "Drawing small test pictures with {pack}",
  "packs.next.add": "Tell the person what {pack} does and what its terms are. If they want it, ask for it; only they can say yes.",
  "packs.next.wait": "It takes a minute or two. Wait, then say how it went.",

@@ -46,7 +46,7 @@
  "trouble.training_no_such_version": "{given} 버전이 없습니다. 있는 것: {known}.",
  "trouble.training_none_yet": "아직 만든 화풍이 없습니다.",
  "trouble.training_none_yet.train_pictures": "그림을 골라 시작하기",
- "trouble.training_unknown": "{given}라는 학습이 없습니다. 최근 것: {known}.",
+ "trouble.training_unknown": "그 학습은 이 컴퓨터에 없습니다. 최근 것: {known}.",
  "trouble.training_no_folder": "{given} 폴더를 찾을 수 없습니다. 전체 경로를 적어 주세요.",
  "trouble.training_no_pictures": "{folder}에 그림이 없습니다.",
  "trouble.training_no_pictures_yet": "“{name}”에 아직 그림이 없습니다.",

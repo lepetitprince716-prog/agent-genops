@@ -18,6 +18,7 @@ from .process import process_began
 from .try_start import Tried, try_start
 
 PATIENCE = 60
+NO_LONGER = 600
 LONGEST_REPAIR = 42
 SHORTEST_TRY = 5
 
@@ -31,8 +32,8 @@ def start(around: Around) -> Iterator[Wrong]:
     if seen.state == "up":
         if fresh := [name for name in packs if name not in seen.good]:
             yield mendable("packs_not_tried", "stops", packs=", ".join(fresh))
-    elif alive and time.time() - seen.since < PATIENCE:
-        return
+    elif alive and time.time() - seen.since < (PATIENCE if _named(packs, seen.loading) else NO_LONGER):
+        yield Wrong(Trouble("start_goes_on", Repair("open_desk")), "watch")
     elif pack := _named(packs, seen.loading):
         code = "pack_hangs_start" if alive else "pack_stops_start"
         yield mendable(code, "shut", pack, pack=pack)
@@ -54,24 +55,34 @@ def let_it_start(around: Around, wrong: Wrong) -> Done:
     """Tries the start without the packs that stop it, finding them one by one, and puts them aside once it gets through."""
     until = time.monotonic() + LONGEST_REPAIR
     seen, packs, guilty = around.start, dict(around.packs), {}
+    waited = time.time() - seen.since if seen else 0
     if seen and seen.state == "starting":
         _close(seen.pid, seen.began)
 
     def attempt(names: list[str]) -> Tried:
         return try_start(around.last, names, max(until - time.monotonic(), SHORTEST_TRY))
 
-    with ThreadPoolExecutor(1) as beside:
-        reason = None
-        if wrong.about in packs:
-            guilty[wrong.about] = ""
-            if wrong.trouble.code == "pack_stops_start":
-                reason = beside.submit(attempt, [wrong.about])
+    def without_the_guilty() -> Tried:
         while (tried := attempt([name for name in packs if name not in guilty])).how not in ("starts", "slow"):
             if tried.pack not in packs or tried.pack in guilty or until - time.monotonic() < 3:
                 raise Trouble("start_needs_help", Repair("check_computer", {"report": True}), said=tried.said or "-")
             guilty[tried.pack] = tried.said
-        if reason and (alone := reason.result()).pack == wrong.about:
-            guilty[wrong.about] = alone.said
+        return tried
+
+    with ThreadPoolExecutor(1) as beside:
+        suspect = wrong.about if wrong.about in packs else ""
+        alone = beside.submit(attempt, [suspect]) if suspect else None
+        if suspect:
+            guilty[suspect] = ""
+        tried = without_the_guilty()
+        # The start may only have been slow, and somebody closed it: a pack is put aside for what it does, not for being the last one seen.
+        if alone:
+            seen_alone = alone.result()
+            if seen_alone.pack == suspect and seen_alone.how in ("stops", "hangs"):
+                guilty[suspect] = seen_alone.said
+            elif seen_alone.how == "starts" or waited < NO_LONGER:
+                del guilty[suspect]
+                tried = without_the_guilty() if seen_alone.how == "starts" else seen_alone
     if tried.how == "slow" and not guilty:
         raise Trouble("start_is_slow", Repair("open_desk"))
     with aside.changing(around.call, wrong.id) as hand:

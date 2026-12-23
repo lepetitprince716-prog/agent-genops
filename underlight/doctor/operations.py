@@ -9,7 +9,7 @@ from .around import Around
 from .checks import Looked, Wrong, look_over
 from .mending import mend_for
 
-_STATES = {"": "repaired", "start": "changed, the next start will show", "restart": "repaired after a restart", "drawing": "drawing again", "downloading": "repaired once the download is over"}
+_STATES = {"": "repaired", "start": "changed, the next start will show", "restart": "repaired after a restart", "unseen": "changed, but the computer was too busy to look whether it holds", "drawing": "drawing again", "downloading": "repaired once the download is over"}
 
 
 @operation(offline=True)
@@ -51,22 +51,35 @@ def repair(
     if undo:
         return Answer({"id": id, "state": "undone", "back": aside.put_back(call, id)}, Next("check_computer", {}, call.say("doctor.next.look_again")))
     around = Around(call)
-    wrong = _find(around, id)
+    looked = look_over(call, around)
+    wrong = _among(looked, id)
     if wrong is None:
+        if going := _among(looked, "start_goes_on"):
+            raise going.trouble
+        if looked.unknown:
+            raise Trouble("not_looked_at", Repair("repair", {"id": id}), checks=_named(call, looked.unknown))
         return Answer({"id": id, "state": "fine", "did": call.say("doctor.did.nothing")}, Next("check_computer", {}, call.say("doctor.next.look_again")))
     mend = mend_for(wrong.trouble.code)
     if mend is None:
         raise wrong.trouble
     done = mend.work(around, wrong)
-    if not done.later and _find(around.again(), id):
-        raise Trouble("repair_did_not_hold", Repair("repair", {"id": id, "undo": True}), what=wrong.trouble.told(call.language)["say"])
-    told = {"id": id, "state": _STATES[done.later], "did": call.say(f"doctor.did.{done.did}", **done.facts), **done.result}
+    later = done.later
+    if not later:
+        after = look_over(call, around.again())
+        if _among(after, id):
+            raise Trouble("repair_did_not_hold", Repair("repair", {"id": id, "undo": True}), what=wrong.trouble.told(call.language)["say"])
+        if looked.by[id] in after.unknown:
+            later = "unseen"
+    told = {"id": id, "state": _STATES[later], "did": call.say(f"doctor.did.{done.did}", **done.facts), **done.result}
     restart = Next("restart_comfyui", {}, call.say("doctor.next.restart")) if done.later == "restart" else None
     return Answer(told, done.next or restart or Next("check_computer", {}, call.say("doctor.next.look_again")))
 
 
 def _find(around: Around, id: str) -> Wrong | None:
-    looked = look_over(around.call, around)
+    return _among(look_over(around.call, around), id)
+
+
+def _among(looked: Looked, id: str) -> Wrong | None:
     return next((one for one in looked.wrong if one.id == id), None)
 
 
@@ -82,13 +95,14 @@ def _in_words(call: Call, one: Wrong) -> str:
 
 
 def _fine(call: Call, looked: Looked) -> str:
-    def named(ids: tuple[str, ...]) -> str:
-        return call.say("doctor.and").join(call.say(f"doctor.check.{id}") for id in ids)
-
-    said = [call.say("doctor.fine", checks=named(looked.fine))] if looked.fine else []
+    said = [call.say("doctor.fine", checks=_named(call, looked.fine))] if looked.fine else []
     if looked.unknown:
-        said.append(call.say("doctor.unknown", checks=named(looked.unknown)))
+        said.append(call.say("doctor.unknown", checks=_named(call, looked.unknown)))
     return " ".join(said)
+
+
+def _named(call: Call, checks: tuple[str, ...]) -> str:
+    return call.say("doctor.and").join(call.say(f"doctor.check.{id}") for id in checks)
 
 
 def _first_repair(call: Call, wrong: tuple[Wrong, ...]) -> Next | None:

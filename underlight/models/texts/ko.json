@@ -81,7 +81,7 @@
  "models.fits.unknown": "그래픽카드를 확인하지 못해서 돌아갈지 확실하지 않아요.",
  "models.why.chosen": "직접 고르셔서 {name}을(를) 써요.",
  "models.why.here": "이미 이 컴퓨터에 있어서 {name}을(를) 써요.",
- "models.why.fits": "이 카드와 이 컴퓨터에 가장 잘 맞아서 {name}을(를) 써요.",
+ "models.why.fits": "이 그림과 이 컴퓨터에 가장 잘 맞아서 {name}을(를) 써요.",
  "models.why.smaller": "첫 번째 후보가 이 컴퓨터에는 너무 커서 {name}을(를) 써요.",
  "models.why.liked": "고르신 취향: {likes}.",
  "models.why.all_round": "여러 가지를 고르셔서 모두 그릴 수 있는 것으로 골랐어요.",

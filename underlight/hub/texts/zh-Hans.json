@@ -30,7 +30,7 @@
  "trouble.drawing_lost": "“{sheet}”还没画完，ComfyUI 就关掉了。",
  "trouble.drawing_lost.draw_again": "再画一次",
  "trouble.folder_unclear": "{given} 看不出在哪。请写完整的文件夹路径。",
- "trouble.graph_refused": "ComfyUI 没收下这张卡：{detail}",
+ "trouble.graph_refused": "ComfyUI 没收下这次的图：{detail}",
  "trouble.graph_refused.check_computer": "检查电脑",
  "trouble.never_started": "装上 Underlight 以后还没开过 ComfyUI。照平时的方式开一次就行。",
  "trouble.not_a_choice": "{argument} 不能是 {given}。可以是：{choices}。",

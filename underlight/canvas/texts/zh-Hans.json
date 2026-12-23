@@ -1,4 +1,4 @@
 {
- "trouble.nodes_unknown": "这里的 ComfyUI 缺少这张卡片要用的东西：{nodes}。更新 ComfyUI 一般就有了。",
+ "trouble.nodes_unknown": "这里的 ComfyUI 缺少画图要用的东西：{nodes}。更新 ComfyUI 一般就有了。",
  "trouble.nodes_unknown.check_computer": "检查电脑"
 }

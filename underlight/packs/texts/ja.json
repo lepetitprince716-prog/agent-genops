@@ -34,7 +34,7 @@
  "packs.doing.open": "別の ComfyUI で {pack} を試しています",
  "packs.doing.run": "{pack} で小さく試し描きしています",
  "packs.doing.page": "{pack} を入れた画面を確かめています",
- "packs.doing.compare": "{pack} があってもカードが今までどおり動くか確かめています",
+ "packs.doing.compare": "{pack} があっても、これまでのものが今までどおり動くか確かめています",
  "packs.doing.draw": "{pack} で小さな試し絵を描いています",
  "packs.next.add": "{pack} でできることと条件を伝えてください。ほしいと言われたら頼みます。承諾できるのは本人だけです。",
  "packs.next.wait": "一、二分かかります。待ってから結果を伝えてください。",

@@ -47,6 +47,8 @@ class Looked:
     wrong: tuple[Wrong, ...]
     fine: tuple[str, ...]
     unknown: tuple[str, ...]
+    by: dict[str, str]
+    """Which check found what, by the id of a `Wrong`."""
 
 
 _checks: dict[str, Check] = {}
@@ -90,7 +92,8 @@ def look_over(call: Call, around: Around | None = None, seconds: float = LONGEST
     once: dict[str, Wrong] = {}
     for _, one in worst:
         once.setdefault(one.id, one)
-    return Looked(tuple(once.values()), tuple(sorted(fine, key=order.get)), tuple(sorted(unknown, key=order.get)))
+    by = {w.id: running[one].id for one in done if one.exception() is None for w in one.result()}
+    return Looked(tuple(once.values()), tuple(sorted(fine, key=order.get)), tuple(sorted(unknown, key=order.get)), by)
 
 
 def _possible(one: Check, around: Around) -> bool:

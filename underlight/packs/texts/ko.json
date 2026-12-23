@@ -34,7 +34,7 @@
  "packs.doing.open": "다른 ComfyUI에서 {pack} 시험 중",
  "packs.doing.run": "{pack}(으)로 작게 시험해 보는 중",
  "packs.doing.page": "{pack}을(를) 넣은 화면 확인 중",
- "packs.doing.compare": "{pack}이(가) 있어도 카드가 그대로 작동하는지 확인 중",
+ "packs.doing.compare": "{pack}이(가) 있어도 쓰던 것이 그대로 작동하는지 확인 중",
  "packs.doing.draw": "{pack}(으)로 작은 시험 그림 그리는 중",
  "packs.next.add": "{pack}이(가) 하는 일과 조건을 알려 주세요. 원한다면 요청하세요. 승낙은 본인만 할 수 있습니다.",
  "packs.next.wait": "1~2분 걸립니다. 기다린 뒤 결과를 알려 주세요.",

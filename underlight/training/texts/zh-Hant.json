@@ -46,7 +46,7 @@
  "trouble.training_no_such_version": "沒有 {given} 這一版。有的是：{known}。",
  "trouble.training_none_yet": "還沒訓練過畫風。",
  "trouble.training_none_yet.train_pictures": "選圖開始",
- "trouble.training_unknown": "沒有 {given} 這次訓練。最近的：{known}。",
+ "trouble.training_unknown": "這台電腦上沒有這次訓練。最近的：{known}。",
  "trouble.training_no_folder": "找不到資料夾 {given}。請給完整路徑。",
  "trouble.training_no_pictures": "{folder} 裡沒有圖。",
  "trouble.training_no_pictures_yet": "「{name}」還沒有圖。",
