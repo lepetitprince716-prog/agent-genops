@@ -405,6 +405,16 @@ class Trained(Home):
             time.sleep(0.1)
         self.fail(f"{run.state} at step {run.step}, wanted {wanted}: {(self.place / 'run' / 'keeper.txt').read_text(encoding='utf-8')[-500:]}")
 
+    def fails(self, code):
+        """The trouble a training ends with. A trainer that ends at once may have failed before the start can answer, and then the start tells the same trouble."""
+        try:
+            running.train_run(self.call, self.training.id)
+        except Trouble as at_once:
+            self.assertEqual(at_once.code, code)
+        run = self.until("failed", "done")
+        self.assertEqual((run.trouble or {}).get("code"), code)
+        return run
+
     def test_pause_saves_and_going_on_begins_there(self):
         running.train_run(self.call, self.training.id)
         self.until("training", step=20)
@@ -474,9 +484,8 @@ class Trained(Home):
     def test_a_trainer_that_ends_without_a_word_is_tried_once_more_and_then_another_one_helps(self):
         os.environ["UNDERLIGHT_PRACTICE_SILENT"] = "1"
         for code, ways_out in (("training_silent", ["train_run", "train_ways"]), ("training_silent_again", ["train_ways", "train_run"])):
-            running.train_run(self.call, self.training.id)
-            trouble = self.until("failed").trouble
-            self.assertEqual((trouble["code"], [repair["do"] for repair in trouble["repairs"]]), (code, ways_out))
+            trouble = self.fails(code).trouble
+            self.assertEqual([repair["do"] for repair in trouble["repairs"]], ways_out)
             self.assertNotIn(str(self.place), trouble["say"])
             self.assertIn("log.txt", trouble["details"])
         from underlight.training import on_the_page
@@ -578,9 +587,8 @@ class Trained(Home):
 
     def test_a_ladder_that_ends_is_a_trouble_with_a_way_out(self):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
-        running.train_run(self.call, self.training.id)
-        failed = self.until("failed", "done")
-        self.assertEqual((failed.trouble["code"], [repair["do"] for repair in failed.trouble["repairs"]]), ("training_out_of_memory_anyway", ["train_ways", "train_run"]))
+        failed = self.fails("training_out_of_memory_anyway")
+        self.assertEqual([repair["do"] for repair in failed.trouble["repairs"]], ["train_ways", "train_run"])
         self.assertIn("20 parts of the model wait in main memory, and it learns at 512 pixels", failed.trouble["say"])
         self.assertIn("512", Trouble.again(failed.trouble).told("ja")["say"])
         self.assertIn("out of memory", failed.trouble["details"])
@@ -588,9 +596,8 @@ class Trained(Home):
 
     def test_a_card_somebody_else_holds_is_not_the_ladders_business(self):
         os.environ.update(UNDERLIGHT_PRACTICE_FULL="99", UNDERLIGHT_PRACTICE_GUEST="SomeGame")
-        running.train_run(self.call, self.training.id)
-        failed = self.until("failed", "done")
-        self.assertEqual((failed.trouble["code"], failed.eased), ("training_card_held", ()))
+        failed = self.fails("training_card_held")
+        self.assertEqual(failed.eased, ())
         self.assertIn("SomeGame", failed.trouble["say"])
 
     def test_a_trainer_that_cannot_save_when_asked_goes_on_from_its_last_state_and_says_what_is_lost(self):
