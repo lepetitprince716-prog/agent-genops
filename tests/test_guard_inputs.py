@@ -983,6 +983,24 @@ class DefaultPathPrefilterTests(unittest.TestCase):
                 self.assertIn(name, combined(scanned))
 
 
+class WheelNameTests(unittest.TestCase):
+    """The privacy scan spares the version in a wheel name; the secret scan is unchanged by it."""
+
+    def test_a_wheel_name_passes_the_hooks_and_covers_no_token(self) -> None:
+        repo = Repo(self)
+        version = ".".join(("4", "10", "0", "84"))
+        wheel = f"opencv_python_headless-{version}-cp37-abi3-win_amd64.whl"
+        repo.add_file("wheels.txt", f"{wheel}\n")
+        for scanned in (repo.privacy("--staged"), repo.secret("staged"), repo.secret("files", "wheels.txt")):
+            self.assertEqual(scanned.returncode, 0, combined(scanned))
+        committed = repo.run("git", "commit", "-q", "-m", f"List {wheel}")
+        self.assertEqual(committed.returncode, 0, combined(committed))
+        token = registry_token()
+        repo.add_file("wheels.txt", f"{wheel} key = {token}\n")
+        refused_by_secret_scan(self, repo.secret("staged"), token)
+        refused_by_secret_scan(self, repo.secret("files", "wheels.txt"), token)
+
+
 # Heads that Betterleaks' dir mode sniffs as an executable, an archive or a document and then
 # skips (found with 1.10.1 by trying each one on a file with a token behind it), written here
 # from the format specifications. None holds a NUL byte, so git calls the file text.

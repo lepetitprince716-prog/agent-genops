@@ -50,7 +50,7 @@ DOCUMENT_LISTS = (
 )
 DOCUMENT_KEYS = frozenset({"version", "note", *DOCUMENT_LISTS})  # "note" is free text, ignored
 RULE_REQUIRED = frozenset({"id", "pattern", "why"})
-RULE_KEYS = RULE_REQUIRED | {"flags", "suffixes"}
+RULE_KEYS = RULE_REQUIRED | {"flags", "suffixes", "except"}
 FLAG_BITS = {"i": re.IGNORECASE}
 
 SHORT_SHA = 12
@@ -176,6 +176,20 @@ class Rule:
     regex: re.Pattern[str]
     why: str
     suffixes: tuple[str, ...]
+    exception: re.Pattern[str] | None = None
+
+    def fires(self, line: str) -> bool:
+        """True if the rule matches outside group 1 of its exception."""
+        if self.exception:
+            line = self.exception.sub(blank_group, line)
+        return self.regex.search(line) is not None
+
+
+def blank_group(match: re.Match[str]) -> str:
+    """The matched text with group 1 replaced by spaces."""
+    start, end = (edge - match.start() for edge in match.span(1))
+    text = match.group()
+    return text[:start] + " " * (end - start) + text[end:]
 
 
 @dataclass(frozen=True)
@@ -236,7 +250,8 @@ def literal_pattern(literal: str) -> re.Pattern[str]:
 def compile_rule(raw: object, where: str) -> Rule:
     """Validate and compile one entry of ``rules``."""
     if not isinstance(raw, dict) or not RULE_REQUIRED <= set(raw) <= RULE_KEYS:
-        raise ScanError(f"{where}: needs id, pattern and why, and may add flags and suffixes")
+        raise ScanError(f"{where}: needs id, pattern and why, and may add flags, suffixes "
+                        "and except")
     flags, suffixes = raw.get("flags", ""), raw.get("suffixes", [])
     required = (raw["id"], raw["pattern"], raw["why"], flags)
     if not all(isinstance(value, str) for value in required):
@@ -247,7 +262,15 @@ def compile_rule(raw: object, where: str) -> Rule:
     for letter in flags:
         bits |= FLAG_BITS[letter]
     regex = compile_pattern(raw["pattern"], bits, where)
-    return Rule(raw["id"], regex, raw["why"], tuple(str(item).lower() for item in suffixes))
+    exception = None
+    if "except" in raw:
+        if not isinstance(raw["except"], str):
+            raise ScanError(f"{where}: except must be a string")
+        exception = compile_pattern(raw["except"], bits, where)
+        if exception.groups != 1:
+            raise ScanError(f"{where}: except needs exactly one group, around the text to spare")
+    lowered = tuple(str(item).lower() for item in suffixes)
+    return Rule(raw["id"], regex, raw["why"], lowered, exception)
 
 
 def compile_rules(document: dict, origin: str) -> RuleSet:
@@ -395,7 +418,7 @@ def scan_text(text: str, rules: RuleSet, suffix: str) -> list[Hit]:
         if not line.strip():
             continue
         cleaned = blank_allowed(line, rules)
-        fired = (rule for rule in applicable if rule.regex.search(cleaned))
+        fired = (rule for rule in applicable if rule.fires(cleaned))
         hits += [Hit(number, rule.id, rule.why) for rule in fired]
     return hits
 
