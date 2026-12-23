@@ -134,7 +134,7 @@ def write(start: Start) -> None:
 
 def _patiently(act: Callable[[], T]) -> T:
     """Windows refuses a file for a moment while another program has it open."""
-    for _ in range(10):
+    for _ in range(50):
         try:
             return act()
         except PermissionError:

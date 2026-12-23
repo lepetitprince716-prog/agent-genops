@@ -123,6 +123,14 @@ class Starting(Stage):
         self.assertEqual(diary.read(), note)
         self.assertEqual([path.name for path in diary.NOTE.parent.iterdir()], [diary.NOTE.name])
 
+    def test_a_note_that_a_scanner_holds_for_a_moment_is_still_written(self):
+        held = diary.NOTE.open(encoding="utf-8")
+        letting_go = threading.Timer(0.3, held.close)
+        letting_go.start()
+        diary.write(diary.Start(state="ended", loading="weather-nodes"))
+        letting_go.join()
+        self.assertEqual((diary.read().state, diary.read().loading), ("ended", "weather-nodes"))
+
     def test_the_reason_is_told(self):
         with broken("pack_stops_start", self.bench):
             self.start()
