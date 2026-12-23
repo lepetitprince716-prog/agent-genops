@@ -6198,5 +6198,241 @@
   "search_aliases": null,
   "essentials_category": null,
   "has_intermediate_output": false
+ },
+ "UnderlightFindThings": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "network": [
+     "BACKGROUND_REMOVAL",
+     {
+      "lazy": true
+     }
+    ],
+    "things": [
+     "STRING",
+     {
+      "tooltip": "Empty: what stands out by itself. Or the things: [{\"name\": \"the cat\", \"box\": [0.4, 0.1, 0.6, 0.3]}], shares of the picture from left and top.",
+      "default": "",
+      "multiline": true
+     }
+    ]
+   },
+   "optional": {
+    "depth": [
+     "DA3_GEOMETRY",
+     {
+      "tooltip": "Tells what stands before what.",
+      "lazy": true
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "unique_id": [
+     "UNIQUE_ID"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "network",
+    "things"
+   ],
+   "optional": [
+    "depth"
+   ],
+   "hidden": [
+    "prompt",
+    "unique_id",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "UNDERLIGHT_THINGS",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   true
+  ],
+  "output_name": [
+   "things",
+   "place"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightFindThings",
+  "display_name": "Find the things",
+  "description": "Finds what lies in a picture, from the front to the back. What follows on `place` runs once for every thing.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightKeepLayers": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "apart": [
+     "UNDERLIGHT_APART",
+     {}
+    ],
+    "lit": [
+     "STRING",
+     {
+      "tooltip": "The same picture after a lamp was set, as a file. Its light and shade become two layers above the others.",
+      "default": "",
+      "multiline": false
+     }
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "apart",
+    "lit",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeepLayers",
+  "display_name": "Save the layers",
+  "description": "Writes the picture as it was, and beside it a PSD file with every layer under its name.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightLayApart": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "found": [
+     "UNDERLIGHT_THINGS",
+     {}
+    ],
+    "network": [
+     "BACKGROUND_REMOVAL",
+     {}
+    ],
+    "behind": [
+     "IMAGE",
+     {
+      "tooltip": "The picture without each thing, in the order of the things."
+     }
+    ],
+    "language": [
+     "COMBO",
+     {
+      "tooltip": "The language of the names nobody gave.",
+      "default": "en",
+      "multiselect": false,
+      "options": [
+       "en",
+       "zh-Hans",
+       "zh-Hant",
+       "ja",
+       "ko"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "found",
+    "network",
+    "behind",
+    "language"
+   ]
+  },
+  "is_input_list": true,
+  "output": [
+   "UNDERLIGHT_APART"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "layers"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightLayApart",
+  "display_name": "Lay them apart",
+  "description": "Lifts every thing off the picture that was painted in behind it. Laid on each other again, the layers are the same picture.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

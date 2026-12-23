@@ -1,0 +1,13 @@
+{
+ "apart.circle": "Circle whatever else should come off.",
+ "apart.looking": "Looking for what stands out.",
+ "apart.order": "From front to back",
+ "apart.name": "Name of this layer",
+ "apart.go": "Take apart",
+ "apart.try": "Push a layer aside. The picture goes on behind it.",
+ "apart.push": "{name}, push with the arrow keys",
+ "apart.back": "Lay all back",
+ "apart.save": "Save as PSD",
+ "apart.saved": "Saved. Show it",
+ "apart.number": "Layer {number}"
+}

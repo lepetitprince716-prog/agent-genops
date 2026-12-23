@@ -49,14 +49,14 @@ def exact(picture: np.ndarray, ground: np.ndarray, layers: Sequence[tuple[np.nda
                 want, below, thick = wanted[mine], under[mine], alpha[mine]
                 needs = np.where(want > below, (want - below) / np.maximum(255 - below, 1e-9), (below - want) / np.maximum(below, 1e-9)).max(-1)
                 thick = np.maximum(thick, np.ceil(np.minimum(needs, 1) * 255 - 1e-9) / 255)
-                alpha[mine], ink[mine] = _met(want, below, thick)
+                alpha[mine], ink[mine] = met(want, below, thick)
             pixels[rows, :, :3] = ink
             pixels[rows, :, 3] = np.rint(alpha * 255)
             under = under + (ink - under) * alpha[..., None]
     return base, made
 
 
-def _met(want: np.ndarray, below: np.ndarray, cover: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def met(want: np.ndarray, below: np.ndarray, cover: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Cover and colours that bring `below` to `want`. Where rounding leaves it nearly half a step away, a slightly thicker cover meets it better,
     so that a program that reckons with less care comes to the same bytes."""
     best, ink = cover.copy(), np.rint(np.clip((want - (1 - cover[:, None]) * below) / cover[:, None], 0, 255))
@@ -71,6 +71,22 @@ def _met(want: np.ndarray, below: np.ndarray, cover: np.ndarray) -> tuple[np.nda
         better = its < off[some]
         best[some[better]], ink[some[better]], off[some[better]] = thicker[better, 0], there[better], its[better]
     return best, ink
+
+
+def see_through(picture: np.ndarray, clear: np.ndarray, layers: Sequence[np.ndarray]) -> list[np.ndarray]:
+    """A picture with see-through places: each such pixel lies on one layer alone, as it was, or it would become more solid with every layer above it.
+
+    `layers` are RGBA from the back to the front, the ground first.
+    """
+    result = [pixels.copy() for pixels in layers]
+    open_ = clear < 255
+    for pixels in reversed(result):
+        its = open_ & ((pixels[..., 3] > 127) | (pixels is result[0]))
+        for other in result:
+            other[its] = 0
+        pixels[its] = np.concatenate([picture[its], clear[its][:, None]], 1)
+        open_ &= ~its
+    return result
 
 
 def together(base: np.ndarray, layers: Sequence[np.ndarray]) -> np.ndarray:

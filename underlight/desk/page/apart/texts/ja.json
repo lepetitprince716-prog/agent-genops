@@ -1,0 +1,13 @@
+{
+ "apart.circle": "ほかにもはがしたいものを囲んでください。",
+ "apart.looking": "何があるか見ています。",
+ "apart.order": "手前から奥へ",
+ "apart.name": "レイヤーの名前",
+ "apart.go": "分ける",
+ "apart.try": "レイヤーをずらしてみてください。後ろにも絵があります。",
+ "apart.push": "{name}、矢印キーでずらす",
+ "apart.back": "全部もどす",
+ "apart.save": "PSD で保存",
+ "apart.saved": "保存しました。見る",
+ "apart.number": "レイヤー {number}"
+}

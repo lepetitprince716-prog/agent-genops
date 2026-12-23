@@ -1,0 +1,51 @@
+{
+ "id": "into_layers",
+ "envelope": "use",
+ "place": 3,
+ "takes": {
+  "picture": "before_light",
+  "things": "things"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "layers.json",
+   "model": "into-layers",
+   "writing": "",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ]
+    }
+   ]
+  }
+ ]
+}

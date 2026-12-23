@@ -11,9 +11,9 @@ from comfy_api.latest import io, ui
 
 from ..circle import pixels
 from ..circle.origin import file_of, texts_of
-from ..hub import places
-from ..layers import Layer, write_psd
-from . import edges, parting, stack, store, things
+from ..hub import places, texts
+from ..layers import flatten, write_psd
+from . import parting, pile, stack, store, things
 
 
 @dataclass(frozen=True)
@@ -32,6 +32,7 @@ class Apart:
     ground: np.ndarray
     layers: list[tuple[str, np.ndarray]]
     file: Path | None
+    language: str
 
 
 SeenType = io.Custom("UNDERLIGHT_THINGS")
@@ -100,29 +101,18 @@ class LayApart(io.ComfyNode):
             inputs=[
                 io.Image.Input("picture"), SeenType.Input("found"), io.BackgroundRemoval.Input("network"),
                 io.Image.Input("behind", tooltip="The picture without each thing, in the order of the things."),
-                io.String.Input("ground_name", default="Background"), io.String.Input("thing_name", default="Layer"),
+                io.Combo.Input("language", options=[*texts.LANGUAGES], default="en", tooltip="The language of the names nobody gave."),
             ],
             outputs=[ApartType.Output("apart", display_name="layers")],
         )
 
     @classmethod
-    def execute(cls, picture: list[torch.Tensor], found: list[Seen], network: list, behind: list[torch.Tensor], ground_name: list[str], thing_name: list[str]) -> io.NodeOutput:
+    def execute(cls, picture: list[torch.Tensor], found: list[Seen], network: list, behind: list[torch.Tensor], language: list[str]) -> io.NodeOutput:
         seen = found[0]
         colours = _colours(picture[0], seen.file)
-        height, width = colours.shape[:2]
-        look = _network(network[0])
-        rest, lifted = colours, []
-        for number, (one, hole, filled) in enumerate(zip(seen.found, seen.holes, behind, strict=True)):
-            cover = one.cover
-            if number and (hidden := hole & np.any([other.cover > 0.5 for other in seen.found[:number]], 0)).any():
-                cover = parting.whole(rest, cover, hidden, look)
-            painted = np.where(hole[..., None], filled[0, ..., :3].float().cpu().numpy(), rest)
-            ink, share, rest = parting.lifted(rest, painted, cover, hole)
-            lifted.append((ink, share))
-        bytes_ = np.rint(colours * 255).astype(np.uint8)
-        ground, sheets = stack.exact(bytes_, rest, lifted[::-1])
-        names = _names([one.thing.name for one in seen.found], thing_name[0])[::-1]
-        return io.NodeOutput(Apart(ground, [(ground_name[0], ground), *zip(names, sheets)], seen.file))
+        ground, sheets = parting.laid(colours, seen.found, seen.holes, [one[0, ..., :3].float().cpu().numpy() for one in behind], _network(network[0]))
+        names = _names([one.thing.name for one in seen.found], texts.say(language[0], "apart.thing"))
+        return io.NodeOutput(Apart(ground, [(texts.say(language[0], "apart.ground"), ground), *zip(names[::-1], sheets[::-1])], seen.file, language[0]))
 
 
 class KeepLayers(io.ComfyNode):
@@ -133,20 +123,27 @@ class KeepLayers(io.ComfyNode):
             display_name="Save the layers",
             category="Underlight",
             description="Writes the picture as it was, and beside it a PSD file with every layer under its name.",
-            inputs=[io.Image.Input("picture"), ApartType.Input("apart"), io.String.Input("filename_prefix", default="underlight/sheet")],
+            inputs=[io.Image.Input("picture"), ApartType.Input("apart"), io.String.Input("lit", default="", tooltip="The same picture after a lamp was set, as a file. Its light and shade become two layers above the others."), io.String.Input("filename_prefix", default="underlight/sheet")],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo],
             is_output_node=True,
         )
 
     @classmethod
-    def execute(cls, picture: torch.Tensor, apart: Apart, filename_prefix: str) -> io.NodeOutput:
-        original = pixels.read(apart.file) if apart.file else pixels.Pixels(np.rint(picture[0, ..., :3].float().cpu().numpy() * 255).astype(np.uint8))
-        width, height = original.size
+    def execute(cls, picture: torch.Tensor, apart: Apart, lit: str, filename_prefix: str) -> io.NodeOutput:
+        own = pixels.read(apart.file) if apart.file else pixels.Pixels(_bytes(picture[0, ..., :3].float().cpu().numpy()))
+        shown = pixels.read(_mark(lit)) if lit else own
+        width, height = own.size
+        plain, layers = _bytes(own.shares()), [(name, pile.whole(values)) for name, values in apart.layers]
+        if (clear := _clear(own)) is not None:
+            layers = [*zip([name for name, _ in layers], stack.see_through(plain, clear, [values for _, values in layers]))]
+        nodes = pile.piled(plain, layers, _drawn_from(apart.file), _bytes(shown.shares()) if lit else None, _named(apart.language))
+        seen = _bytes(flatten(nodes, (width, height)))
+        if clear is not None and not np.array_equal(seen[..., 3], clear) or (seen[..., :3] != _bytes(shown.shares()))[clear > 0 if clear is not None else ...].any():
+            raise RuntimeError("the layers together are not the picture")
         folder, name, count, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), width, height)
         file = f"{name}_{count:05}_"
-        pixels.write(Path(folder) / f"{file}.png", pixels.replace(original, texts=texts_of(cls.hidden)))
-        layers = [Layer(called, *_trimmed(values)) for called, values in apart.layers]
-        write_psd(Path(folder) / f"{file}.psd", (width, height), layers, dpi=original.dots[0] if original.dots else 72, icc=original.profile or None)
+        pixels.write(Path(folder) / f"{file}.png", pixels.replace(shown, texts=texts_of(cls.hidden)))
+        write_psd(Path(folder) / f"{file}.psd", (width, height), nodes, dpi=own.dots[0] if own.dots else 72, icc=shown.profile or None)
         told = {"filename": f"{file}.psd", "subfolder": subfolder, "type": "output"}
         return io.NodeOutput(ui={"images": [ui.SavedResult(f"{file}.png", subfolder, io.FolderType.output)], "layers": [told]})
 
@@ -181,14 +178,31 @@ def _names(given: list[str], thing: str) -> list[str]:
     return result
 
 
-def _trimmed(values: np.ndarray) -> tuple[np.ndarray, int, int]:
-    if values.shape[2] == 3:
-        return np.dstack([values, np.full(values.shape[:2], 255, np.uint8)]), 0, 0
-    shown = values[..., 3] > 0
-    if not shown.any():
-        return values[:1, :1], 0, 0
-    rows, columns = np.flatnonzero(shown.any(1)), np.flatnonzero(shown.any(0))
-    return values[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1], int(columns[0]), int(rows[0])
+def _named(language: str) -> pile.Names:
+    return pile.Names(*(texts.say(language, f"apart.{name}") for name in ("lines", "colour", "shade", "light")))
+
+
+def _drawn_from(file: Path | None) -> pile.Drawn | None:
+    """The colours and the lines of a picture that was coloured on a drawing here."""
+    from ..drawings import files, kept
+    from ..drawings.laid import Laid
+
+    if not file or not kept.there(file) or not files.clear_beside(file).is_file():
+        return None
+    drawing = files.drawing(file)
+    laid = Laid(drawing, *kept.read(file))
+    return pile.Drawn(laid.layers()["Flats"], drawing.marks)
+
+
+def _clear(own: pixels.Pixels) -> np.ndarray | None:
+    values = own.values
+    if values.shape[2] not in (2, 4) or (values[..., -1] == own.most).all():
+        return None
+    return np.rint(values[..., -1] / own.most * 255).astype(np.uint8)
+
+
+def _bytes(shares: np.ndarray) -> np.ndarray:
+    return np.rint(np.clip(shares, 0, 1) * 255).astype(np.uint8)
 
 
 def _mark(name: str) -> Path:

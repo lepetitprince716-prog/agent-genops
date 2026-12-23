@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.apart import parting, stack, store, things
+from underlight.apart import parting, pile, stack, store, things
 from underlight.apart.things import Found, Thing
 from underlight.hub import operations, sheets
 from underlight.hub.call import Call
@@ -68,7 +68,7 @@ class PartingTest(unittest.TestCase):
         blurred = np.clip(cls.cover * 1.2 - 0.1, 0, 1)
         painted = wall(320)[::-1]
         cls.hole = parting.hole(blurred)
-        cls.colours, cls.share, cls.rest = parting.lifted(cls.picture, np.where(cls.hole[..., None], painted, cls.picture), blurred, cls.hole)
+        cls.colours, cls.share, cls.rest = parting.parted(cls.picture, np.where(cls.hole[..., None], painted, cls.picture), blurred, cls.hole)
 
     def test_nothing_of_it_is_left_behind(self) -> None:
         self.assertLess(np.abs(self.rest - np.asarray(WALL)).max(), 0.09)
@@ -86,10 +86,66 @@ class PartingTest(unittest.TestCase):
         picture = np.clip(over(self.behind, (0, 0, 0), dark), 0, 1)
         picture = over(picture, CUP, self.cover)
         hole = parting.hole(self.cover) | (dark > 0) | (disc(320, 175, 215, 70) > 0)
-        _, share, rest = parting.lifted(picture, np.where(hole[..., None], self.behind, picture), self.cover, hole)
+        _, share, rest = parting.parted(picture, np.where(hole[..., None], self.behind, picture), self.cover, hole)
         below = (dark > 0.38) & (self.cover == 0) & (disc(320, 150, 160, 72) == 0)
         self.assertLess(abs(rest[below].mean() - np.mean(WALL)), 0.06)
         self.assertGreater(share[below].mean(), 0.25)
+
+
+class PileTest(unittest.TestCase):
+    def setUp(self) -> None:
+        chance = np.random.default_rng(5)
+        self.picture = chance.integers(0, 256, (80, 100, 3), np.uint8)
+        cover = np.zeros((80, 100))
+        cover[20:60, 30:70] = chance.random((40, 40))
+        ground, sheets = stack.exact(self.picture, chance.random((80, 100, 3)), [(chance.random((80, 100, 3)), cover)])
+        self.layers = [("wall", pile.whole(ground)), ("cat", sheets[0])]
+
+    def together(self, nodes: list) -> np.ndarray:
+        with tempfile.TemporaryDirectory() as folder:
+            write_psd(Path(folder) / "a.psd", (100, 80), nodes)
+            return rounded(flatten(read_psd(Path(folder) / "a.psd")))
+
+    def test_the_light_of_a_lamp_lies_above_as_two_layers_and_gives_the_lit_picture(self) -> None:
+        lit = np.random.default_rng(6).integers(0, 256, (80, 100, 3), np.uint8)
+        nodes = pile.piled(self.picture, self.layers, None, lit)
+        self.assertEqual([node.name for node in nodes], ["wall", "cat", "Shade", "Light"])
+        self.assertTrue(np.array_equal(self.together(nodes)[..., :3], lit))
+
+    def test_a_coloured_drawing_has_its_lines_apart_from_its_colour_in_every_thing(self) -> None:
+        colours, lines = np.full((80, 100, 3), 0.8, np.float32), np.zeros((80, 100, 4), np.float32)
+        lines[:, ::7, 3] = np.linspace(0.2, 1, 80)[:, None]
+        picture = rounded(colours * (1 - lines[..., 3:]))
+        cover = np.zeros((80, 100))
+        cover[20:60, 30:70] = 1
+        ground, sheets = stack.exact(picture, colours, [(picture / 255, cover)])
+        nodes = pile.piled(picture, [("wall", pile.whole(ground)), ("cat", sheets[0])], pile.Drawn(colours, lines), None)
+        self.assertEqual([child.name for child in nodes[1].children], ["Colour", "Lines"])
+        self.assertGreater((nodes[1].children[0].pixels[..., :3] == 204).mean(), 0.99, "no line is left in the colour")
+        self.assertTrue(np.array_equal(self.together(nodes)[..., :3], picture))
+
+    def test_a_see_through_picture_stays_as_see_through_as_it_was(self) -> None:
+        clear = np.full((80, 100), 255, np.uint8)
+        clear[:, :50] = np.arange(50) * 5
+        layers = stack.see_through(self.picture, clear, [values for _, values in self.layers])
+        seen = self.together(pile.piled(self.picture, [*zip(("wall", "cat"), layers)], None, None))
+        self.assertTrue(np.array_equal(seen[..., 3], clear))
+        self.assertTrue(np.array_equal(seen[..., :3][clear > 0], self.picture[clear > 0]))
+
+
+class LaidTest(unittest.TestCase):
+    def test_two_things_of_which_one_hides_the_other_come_back_as_the_picture(self) -> None:
+        cup, lamp, behind = disc(240, 90, 130, 40), disc(240, 140, 110, 50), wall(240)
+        no_cup = over(behind, LAMP, lamp)
+        picture = rounded(over(no_cup, CUP, cup))
+        found = [Found(Thing("cup", (0, 0, 1, 1)), cup), Found(Thing("lamp", (0, 0, 1, 1)), np.clip(lamp - cup, 0, 1))]
+        network = lambda piece: np.clip((np.abs(piece - np.asarray(WALL)).max(-1) - 0.1) / 0.2, 0, 1).astype(np.float32)
+        ground, sheets = parting.laid(picture.astype(np.float32) / 255, found, things.holes(found, parting.hole), [no_cup, behind], network)
+        self.assertTrue(np.array_equal(stack.together(ground, sheets[::-1]), picture))
+        hidden = (cup > 0.9) & (lamp > 0.9)
+        self.assertGreater(sheets[1][hidden][:, 3].mean(), 240, "the lamp goes on where the cup hid it")
+        self.assertLess(np.abs(sheets[1][hidden][:, :3] / 255 - np.asarray(LAMP)).mean(), 0.05)
+        self.assertLess(np.abs(ground / 255 - np.asarray(WALL)).max(), 0.12)
 
 
 class ThingsTest(unittest.TestCase):

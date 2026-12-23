@@ -4,30 +4,56 @@ from __future__ import annotations
 import numpy as np
 from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter
 
-from . import edges
-from .things import Network, around
 from ..circle.meeting import stretched
+from . import edges, stack
+from .things import Found, Network, around
 
 _THIN = 0.012
 _DETAIL = 0.035
 _DEEP = 0.75
 
 
-def ground(picture: np.ndarray, filled: np.ndarray, beside: np.ndarray, hole: np.ndarray) -> np.ndarray:
+def laid(picture: np.ndarray, found: list[Found], holes: list[np.ndarray], painted: list[np.ndarray], network: Network) -> tuple[np.ndarray, list[np.ndarray]]:
+    """The ground and the sheet of every thing, in the order of `found`, as bytes. `painted` is the picture without each thing and what stood before it."""
+    rest, lifted = picture, []
+    for number, (one, place, behind) in enumerate(zip(found, holes, painted, strict=True)):
+        cover = one.cover
+        hidden = place & np.any([other.cover > 0.5 for other in found[:number]], 0) if number else np.zeros(cover.shape, bool)
+        if hidden.any():
+            cover = whole(rest, cover, hidden, network)
+        ink, share, rest = parted(rest, np.where(place[..., None], behind, rest), cover, place)
+        lifted.append((ink, share))
+    base, sheets = stack.exact(np.rint(picture * 255).astype(np.uint8), rest, lifted[::-1])
+    return base, sheets[::-1]
+
+
+def parted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """`lifted`, reckoned only where the thing and its hole are. The picture everywhere else is not looked at."""
+    rows, columns = np.flatnonzero(hole.any(1)), np.flatnonzero(hole.any(0))
+    more = round(24 * edges.width(cover.shape))
+    piece = slice(max(0, rows[0] - more), rows[-1] + 1 + more), slice(max(0, columns[0] - more), columns[-1] + 1 + more)
+    ink, share, rest = lifted(picture[piece], filled[piece], cover[piece], hole[piece], edges.width(cover.shape))
+    result = np.zeros_like(picture), np.zeros_like(cover), picture.copy()
+    for all_of_it, part in zip(result, (ink, share, rest)):
+        all_of_it[piece] = part
+    return result
+
+
+def ground(picture: np.ndarray, filled: np.ndarray, beside: np.ndarray, unit: float) -> np.ndarray:
     """What was painted in, brought to the colours that lie around the thing, so that it meets them without a step.
 
     `beside` is the thing with everything so close to it that a trace of it may be there.
     """
-    ring = ~beside & binary_dilation(beside, iterations=max(3, round(4 * edges.width(beside.shape))))
+    ring = ~beside & binary_dilation(beside, iterations=max(3, round(4 * unit)))
     if not ring.any():
         return filled
     step = stretched((picture - filled) * ring[..., None], ring)
     return np.where(beside[..., None], np.clip(filled + step, 0, 1), picture).astype(np.float32)
 
 
-def shadow(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray) -> np.ndarray:
+def shadow(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray, unit: float) -> np.ndarray:
     """How much of the light the thing takes from what lies around it. Smooth, and nothing where the painter kept the shadow."""
-    size = 3 * edges.width(cover.shape)
+    size = 3 * unit
     around = (hole & (cover < _THIN)).astype(np.float32)
     share = gaussian_filter(around, size)
     left = gaussian_filter((picture.mean(-1) + 0.02) * around, size) / np.maximum(gaussian_filter((filled.mean(-1) + 0.02) * around, size), 1e-4)
@@ -37,12 +63,12 @@ def shadow(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.
     return (dark * (cover < _THIN)).astype(np.float32)
 
 
-def lifted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Colours and cover of the thing with its shadow, and the ground without both. All in shares of one."""
-    reach = 3 * edges.width(cover.shape)
-    cover = edges.with_its_line(edges.closed(cover, picture), picture, max(2, round(reach)))
+def lifted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray, unit: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Colours and cover of the thing with its shadow, and the ground without both. All in shares of one. `unit` is what a pixel is in a picture of a megapixel."""
+    reach = 3 * unit
+    cover = edges.with_its_line(cover, picture, max(2, round(reach)))
     beside = edges.beside(cover, reach)
-    behind = ground(picture, filled, beside, hole)
+    behind = ground(picture, filled, beside, unit)
     cover = edges.sharpened(cover, picture, behind, reach)
     colours = edges.colours_of(picture, cover, behind, reach)
     share = cover[..., None]
@@ -55,7 +81,7 @@ def lifted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.
     cover = np.where(cover < _THIN, 0, np.where(cover > 1 - _THIN, 1, cover))
     share = cover[..., None]
     colours = np.where(share > 0, np.clip((picture - (1 - share) * behind) / np.maximum(share, _THIN), 0, 1), colours)
-    dark = shadow(picture, filled, cover, hole) * ~beside
+    dark = shadow(picture, filled, cover, hole, unit) * ~beside
     behind = np.where((dark > 0)[..., None], np.clip(picture / np.maximum(1 - dark, 0.2)[..., None], 0, 1), behind)
     colours = np.where((dark > 0)[..., None], 0, colours)
     return colours.astype(np.float32), np.maximum(cover, dark).astype(np.float32), behind.astype(np.float32)

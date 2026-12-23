@@ -7,6 +7,7 @@ from scipy.ndimage import binary_dilation, binary_fill_holes, distance_transform
 from .matting import solved
 
 _SURE = 0.96
+_LINE = 9
 
 
 def width(shape: tuple[int, ...]) -> float:
@@ -18,7 +19,7 @@ def closed(cover: np.ndarray, colours: np.ndarray) -> np.ndarray:
     """In a drawing on blank paper the network takes the lines alone. What they enclose belongs to the thing."""
     solid = cover > 0.5
     whole = binary_fill_holes(solid)
-    if whole.sum() < 1.6 * max(solid.sum(), 1):
+    if whole.sum() < 1.6 * max(solid.sum(), 1) or np.percentile(distance_transform_edt(solid)[solid], 98) > _LINE * width(cover.shape):
         return cover
     paper = np.median(colours[~whole], 0) if (~whole).any() else np.ones(3)
     inside = whole & (np.abs(colours - paper).max(-1) < 0.06)

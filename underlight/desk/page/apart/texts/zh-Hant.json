@@ -1,0 +1,13 @@
+{
+ "apart.circle": "還想拿下哪樣，圈一下。",
+ "apart.looking": "正在看有哪些東西。",
+ "apart.order": "從前到後",
+ "apart.name": "圖層的名字",
+ "apart.go": "拆開",
+ "apart.try": "推開一層看看，背後也畫好了。",
+ "apart.push": "{name}，用方向鍵推開",
+ "apart.back": "全部放回",
+ "apart.save": "存成 PSD",
+ "apart.saved": "存好了，去看看",
+ "apart.number": "圖層 {number}"
+}

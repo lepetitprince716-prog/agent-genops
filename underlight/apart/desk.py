@@ -8,6 +8,7 @@ from ..cards import Taken, first_part, kind, loadable, on_top, shelf
 from ..circle import marks
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
+from ..light.desk import before_lamps
 from ..models import missing, size_to_fetch
 
 if TYPE_CHECKING:
@@ -34,7 +35,7 @@ def find_layers(
 ) -> Answer:
     """See which things of a picture come apart into layers, from the front to the back, before it is done. Look at the picture first, name every thing a person would want to move, and give a box for each."""
     paper = sheets.read(call, sheet)
-    found = paper.version(version) if version else on_top(paper)
+    found = before_lamps(paper, paper.version(version) if version else on_top(paper))
     wanted = _read(things, paper.id)
     from . import store
     from .things import written
@@ -72,15 +73,30 @@ def take_layers(call: Call, sheet: Annotated[str, "Which sheet."], version: Anno
     if file is None or not file.is_file():
         raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": version}), sheet=paper.title)
     whole = read_psd(file)
+    width, height = whole.size
     mark = hashlib.sha256(f"{file} {file.stat().st_mtime_ns}".encode()).hexdigest()[:16]
     layers = [
         {
             "name": layer.name, "picture": _lent(f"underlight-layer-{mark}-{number}.png", lambda: Image.fromarray(layer.pixels)),
-            "box": [layer.x / whole.width, layer.y / whole.height, layer.pixels.shape[1] / whole.width, layer.pixels.shape[0] / whole.height],
+            **({} if layer.blend == "normal" else {"blend": layer.blend}),
+            "box": [layer.x / width, layer.y / height, layer.pixels.shape[1] / width, layer.pixels.shape[0] / height],
         }
-        for number, layer in enumerate(whole.layers)
+        for number, layer in enumerate(map(_one, whole.layers))
     ]
     return Answer({"layers": layers})
+
+
+def _one(node: Any) -> Any:
+    """A folder of colour and lines as one layer, for somebody who pushes it about."""
+    import numpy as np
+
+    from ..layers import Group, Layer, flatten
+
+    if not isinstance(node, Group):
+        return node
+    colour = node.children[0]
+    moved = [Layer(child.name, child.pixels, child.x - colour.x, child.y - colour.y, clipped=child.clipped) for child in node.children]
+    return Layer(node.name, flatten(moved, (colour.pixels.shape[1], colour.pixels.shape[0])).astype(np.float32), colour.x, colour.y)
 
 
 def _back(found: dict[str, Any]) -> list[dict[str, Any]] | None:
@@ -98,6 +114,25 @@ def _in_words(call: Call, given: Any) -> str:
     return call.say("apart.and").join(one.name for one in things.read(given) if one.name)
 
 
+@kind("before_light")
+def _before_light(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A picture somebody set a lamp in is taken apart as it was before. Its light and shade become layers of their own."""
+    version = paper.version(str(given)) if given else on_top(paper)
+    plain = before_lamps(paper, version)
+    if plain is not version and _is_clear(path_of(call, paper.id, version.id)):
+        plain = version
+    lit = loadable(call, paper.id, version.id) if plain is not version else ""
+    return Taken({name: version.id}, {name: loadable(call, paper.id, plain.id), "lit": lit}, version.id, (version.width, version.height))
+
+
+def _is_clear(file: Path) -> bool:
+    """Light that lies above a see-through place would make it solid."""
+    from PIL import Image
+
+    with Image.open(file) as opened:
+        return opened.has_transparency_data
+
+
 @kind("things", in_picture=True, back=_back, words=_in_words)
 def _things(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The things somebody chose, or everything that stands out by itself."""
@@ -107,8 +142,7 @@ def _things(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     for one in chosen:
         if one.mark:
             marks.file(call, one.mark)
-    names = {"ground_name": call.say("apart.ground"), "thing_name": call.say("apart.thing")}
-    return Taken({name: [one.told() for one in chosen]}, {name: written(chosen) if chosen else "", **names})
+    return Taken({name: [one.told() for one in chosen]}, {name: written(chosen) if chosen else "", "language": call.language})
 
 
 def _read(given: Any, sheet: str) -> list[Thing]:

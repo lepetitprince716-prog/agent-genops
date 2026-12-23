@@ -19,12 +19,12 @@ export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_l
 /** What has to be done before this card can take the picture on the table. */
 export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
 
-const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', ungraded: 'gradeOn', start: 'movesOn', poses: 'rowOn' }
+const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', ungraded: 'gradeOn', start: 'movesOn', poses: 'rowOn', things: 'apartOn' }
 
 const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
 
 /** Some leave the picture where it is and lie beside it with what one chooses. */
-export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'keepsOn'].includes(tool)
+export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'apartOn', 'keepsOn'].includes(tool)
 
 /** The card a tool belongs to: the one that was taken, where several open the same tool. */
 export const cardOf = tool => desk.cards.find(card => card.id === desk.entry && tool === toolOf(card)) ?? desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
@@ -82,7 +82,7 @@ function lie(id) {
 }
 
 /** The tool of a card that finds something in the picture itself cannot lie there before its model does. */
-export const waitsForModel = card => ['lamps', 'places'].some(what => takes(card, what)) && Boolean(card.models.find(model => model.id === card.model)?.lacks)
+export const waitsForModel = card => ['lamps', 'places', 'things'].some(what => takes(card, what)) && Boolean(card.models.find(model => model.id === card.model)?.lacks)
 
 function lay(card) {
   const tool = toolOf(card)

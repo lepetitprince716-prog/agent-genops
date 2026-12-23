@@ -17,7 +17,7 @@ _FEEL = ("picture", "depth_model", "depth", "forms")
 @kind("unlit")
 def _unlit(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The picture before any lamp. Lamps that are moved once more start from it, so light never piles up."""
-    version = _before_lamps(paper, paper.version(str(given)) if given else on_top(paper))
+    version = before_lamps(paper, paper.version(str(given)) if given else on_top(paper))
     return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
 
 
@@ -45,7 +45,7 @@ def take_lamp(call: Call, sheet: Annotated[str, "Which sheet."], version: Annota
     """What the page needs to hold a lamp over a picture. The forms are felt first when nobody did; ask again, and wait, while `forms` is empty."""
     paper = sheets.read(call, sheet)
     lit = paper.version(version) if version else on_top(paper)
-    picture = _before_lamps(paper, lit)
+    picture = before_lamps(paper, lit)
     key = _forms(call, paper.id, picture, min(call.patience, 20) if wait else 0)
     shone = lit.settings if lit.card == CARD else {}
     return Answer({
@@ -119,7 +119,7 @@ def lamps_in_answer(call: Call, answer: Annotated[str, "What the person's AI wro
     return Answer({"lamps": lamps.told(lamps.read(found.get("lamps", found))), "background": found.get("background") is True})
 
 
-def _before_lamps(paper: sheets.Sheet, version: sheets.Version) -> sheets.Version:
+def before_lamps(paper: sheets.Sheet, version: sheets.Version) -> sheets.Version:
     while version.card == CARD and version.source:
         version = paper.version(version.source)
     return version

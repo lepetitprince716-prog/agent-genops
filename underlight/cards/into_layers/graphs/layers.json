@@ -1,0 +1,563 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "things": [
+    "find.things"
+   ],
+   "prompt": [
+    "words.value"
+   ],
+   "steps": [
+    "draw.steps"
+   ],
+   "sampler": [
+    "draw.sampler_name"
+   ],
+   "scheduler": [
+    "draw.scheduler"
+   ],
+   "seed": [
+    "draw.seed"
+   ],
+   "language": [
+    "apart.language"
+   ],
+   "lit": [
+    "save.lit"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "find": {
+    "parts": [
+     "network",
+     "depth_model",
+     "depth",
+     "find"
+    ],
+    "title": "card.find",
+    "at": [
+     420,
+     0
+    ],
+    "size": [
+     380,
+     520
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "picture": "picture",
+     "UNDERLIGHT_THINGS": "things",
+     "BACKGROUND_REMOVAL": "network",
+     "MASK": "place"
+    },
+    "show": [
+     {
+      "control": "things",
+      "label": "things"
+     }
+    ]
+   },
+   "behind": {
+    "parts": [
+     "words",
+     "cut",
+     "redraw",
+     "model",
+     "filler",
+     "reader",
+     "developer",
+     "understand",
+     "nothing",
+     "begin",
+     "place",
+     "hold",
+     "draw",
+     "develop",
+     "back"
+    ],
+    "title": "card.behind",
+    "at": [
+     890,
+     0
+    ],
+    "size": [
+     420,
+     520
+    ],
+    "names": {
+     "STRING": "words",
+     "words": "words",
+     "IMAGE": "behind",
+     "picture": "picture",
+     "mark": "place",
+     "UNDERLIGHT_CUT": "cut"
+    },
+    "inside": {
+     "cut": {
+      "title": "part.cut",
+      "parts": [
+       "cut",
+       "developer",
+       "begin",
+       "place"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "picture": "picture",
+       "mark": "place",
+       "cut.piece": "cut",
+       "cut.place": "place",
+       "UNDERLIGHT_CUT": "where",
+       "VAE": "vae",
+       "place.LATENT": "start"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "reader",
+       "understand",
+       "nothing"
+      ],
+      "names": {
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid"
+      },
+      "at": [
+       0,
+       380
+      ],
+      "size": [
+       344,
+       330
+      ]
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "filler",
+       "redraw",
+       "hold",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "image": "cut",
+       "place": "place",
+       "positive": "words",
+       "negative": "avoid",
+       "latent_image": "start",
+       "draw.LATENT": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "back"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       710
+      ],
+      "names": {
+       "LATENT": "undeveloped",
+       "samples": "undeveloped",
+       "cut": "where",
+       "vae": "vae",
+       "back.picture": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "scheduler",
+      "label": "dial.scheduler"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "apart",
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     1400,
+     0
+    ],
+    "names": {
+     "picture": "picture",
+     "found": "things",
+     "network": "network",
+     "behind": "behind"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "network": "part.network",
+   "depth_model": "part.depth_model",
+   "depth": "part.depth",
+   "find": "part.find",
+   "words": "part.words",
+   "cut": "part.cut",
+   "redraw": "part.redraw",
+   "model": "part.model",
+   "filler": "part.filler",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "understand": "part.understand",
+   "nothing": "part.nothing",
+   "begin": "part.begin",
+   "place": "part.place",
+   "hold": "part.hold",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "back": "part.back",
+   "apart": "part.apart",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "network": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "depth_model": {
+  "class_type": "LoadDA3Model",
+  "inputs": {
+   "model_name": "depth_anything_3_mono_large.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "depth": {
+  "class_type": "DA3Inference",
+  "inputs": {
+   "da3_model": [
+    "depth_model",
+    0
+   ],
+   "image": [
+    "picture",
+    0
+   ],
+   "resolution": 756,
+   "resize_method": "upper_bound_resize",
+   "mode": "mono"
+  }
+ },
+ "find": {
+  "class_type": "UnderlightFindThings",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "network": [
+    "network",
+    0
+   ],
+   "depth": [
+    "depth",
+    0
+   ],
+   "things": ""
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": "safe, no humans, nothing here, the empty background goes on, scenery"
+  }
+ },
+ "cut": {
+  "class_type": "UnderlightCutOut",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "mark": [
+    "find",
+    1
+   ],
+   "around": 2.0,
+   "megapixels": 1.0
+  }
+ },
+ "redraw": {
+  "class_type": "UnderlightRedraw",
+  "inputs": {
+   "place": [
+    "cut",
+    1
+   ],
+   "denoise": 1.0
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "anima-turbo-v1.2b.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "filler": {
+  "class_type": "ModelPatchLoader",
+  "inputs": {
+   "name": "anima-lllite-inpainting-v2.safetensors"
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_06b_base.safetensors",
+   "type": "stable_diffusion",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "understand": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "text": [
+    "words",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "understand",
+    0
+   ]
+  }
+ },
+ "begin": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "cut",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "place": {
+  "class_type": "SetLatentNoiseMask",
+  "inputs": {
+   "samples": [
+    "begin",
+    0
+   ],
+   "mask": [
+    "cut",
+    1
+   ]
+  }
+ },
+ "hold": {
+  "class_type": "AnimaLLLiteApply",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "model_patch": [
+    "filler",
+    0
+   ],
+   "image": [
+    "cut",
+    0
+   ],
+   "strength": [
+    "redraw",
+    1
+   ],
+   "start_percent": 0.0,
+   "end_percent": 1.0,
+   "mask": [
+    "redraw",
+    2
+   ]
+  }
+ },
+ "draw": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "hold",
+    0
+   ],
+   "positive": [
+    "understand",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ],
+   "latent_image": [
+    "place",
+    0
+   ],
+   "seed": 0,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": [
+    "redraw",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "back": {
+  "class_type": "UnderlightPutBack",
+  "inputs": {
+   "piece": [
+    "develop",
+    0
+   ],
+   "cut": [
+    "cut",
+    2
+   ],
+   "edge": 6,
+   "same_colours": true
+  }
+ },
+ "apart": {
+  "class_type": "UnderlightLayApart",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "found": [
+    "find",
+    0
+   ],
+   "network": [
+    "network",
+    0
+   ],
+   "behind": [
+    "back",
+    0
+   ],
+   "language": "en"
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepLayers",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "apart": [
+    "apart",
+    0
+   ],
+   "lit": "",
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}
