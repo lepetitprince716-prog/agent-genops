@@ -64,7 +64,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - A second person looks at the first. "Two people talking" turns two who are there to each other; whoever sits goes on sitting.
 - Light through a window behind somebody falls to their feet, so that it is seen on the floor; from the side it reaches the chest.
 - What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
-- Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them. From above their head it keeps the whole body in place instead. Whose head rises over the edge on a step is followed by the camera going back.
+- Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them. From above their head it keeps the whole body in place instead. The camera goes back for a head that rises over the edge on a step or in a talk of two.
 - While the control strength is turned, `strength/` shows one stage and what Anima drew from it at 0, 0.25, 0.5, 0.75 and 1, same words and seed. The other models have no such row yet.
 - Yellow is what differs from the AI's. What a person put up themselves has yellow only on its name.
 - `mount.js` tells the page through `desk.speaks` what the AI is asked while the stage is up. `standsNew` puts a stage that an AI has just set up onto the table by itself, unless the table is in use.

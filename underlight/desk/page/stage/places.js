@@ -77,15 +77,18 @@ export class Places {
     return place
   }
 
-  /** Where a new thing stands on the floor whole in the picture, clear of everything and with nothing before it. The middle comes first, near before far. */
-  clearing({ size = [0.5, 1.65, 0.5] }) {
+  /** Where a new thing stands on the floor whole in the picture, clear of everything and with nothing before it. The middle comes first, near before far. `beside` is who a new person comes to: next to them as one sees it, neither before nor behind. */
+  clearing({ size = [0.5, 1.65, 0.5] }, beside = null) {
     const { stage, seeing, setting } = this, { eye } = seeing.eyes, to = stage.camera.looks_at, [wide, high, deep] = size, radius = Math.hypot(wide, deep) / 2
     const far = Math.max(Math.hypot(to[0] - eye[0], to[2] - eye[2]), 0.8), floor = [eye[0], 0, eye[2]]
     const solid = this.standing.filter(one => !isWall(one.thing)), walls = this.standing.filter(one => isWall(one.thing))
     const reach = one => one.figure ? 0.3 : Math.hypot(one.thing.size[0], one.thing.size[2]) / 2
-    const tries = [1, 1.3, 1.7, 2.3, 3, 4].flatMap(by => [0, -0.14, 0.14, -0.26, 0.26, -0.36, 0.36].map(across => ({ by, across, cost: by + Math.abs(across) * 2.5 }))).filter(({ by }) => far * by <= 14).sort((a, b) => a.cost - b.cost)
-    for (const { by, across } of tries) {
+    const cost = (place, by, across) => { const off = beside && less(place, beside.foot); return off ? Math.abs(dot(off, this.ahead)) * 2 + Math.abs(Math.hypot(off[0], off[2]) - 1) + Math.abs(across) : by + Math.abs(across) * 2.5 }
+    const tries = [1, 1.15, 1.3, 1.7, 2.3, 3, 4].filter(by => far * by <= 14).flatMap(by => [0, -0.14, 0.14, -0.26, 0.26, -0.36, 0.36].map(across => {
       const place = add(add(floor, times(this.ahead, far * by)), times(this.side, across * stage.size[0] / seeing.zoom * far * by))
+      return { place, cost: cost(place, by, across) }
+    })).sort((a, b) => a.cost - b.cost)
+    for (const { place } of tries) {
       if (solid.some(one => Math.hypot(one.foot[0] - place[0], one.foot[2] - place[2]) < reach(one) + radius + 0.05)) continue
       const feet = [-1, 1].flatMap(x => [-1, 1].map(z => [place[0] + x * wide / 2, 0, place[2] + z * deep / 2]))
       if (feet.some(([x, , z]) => [0, high].some(y => { const [across, down, off] = seeing.spot([x, y, z]); return off < 0.3 || across < 0.04 || across > 0.96 || down < 0.04 || down > 0.96 }))) continue
@@ -150,13 +153,14 @@ export class Places {
     return { height, looks_at: aimed((low + high) / 2).looks_at }
   }
 
-  /** Somebody who stepped up onto a thing and has the head over the edge of the picture: the camera as far back as it takes to see it. */
-  backFor(name) {
-    const who = this.standing.find(one => one.thing.name === name), head = add(joint(who, 'head'), [0, 0.09 * who.thing.height, 0]), { camera } = this.stage
-    if (!who.thing.on || this.seeing.spot(head)[1] > 0) return null
+  /** Where these people have the head over the edge of the picture: the camera as far back as it takes to see it. */
+  backFor(...names) {
+    const heads = this.standing.filter(one => names.includes(one.thing.name)).map(one => add(joint(one, 'head'), [0, 0.09 * one.thing.height, 0])), { camera } = this.stage
+    if (heads.every(head => this.seeing.spot(head)[1] > 0.02)) return null
     for (let by = 1.1; by < 3; by += 0.1) {
       const back = walked(by, camera)
-      if (new Seeing({ ...this.stage, camera: { ...camera, ...back } }).spot(head)[1] > 0.03) return back
+      const from = new Seeing({ ...this.stage, camera: { ...camera, ...back } })
+      if (heads.every(head => from.spot(head)[1] > 0.03)) return back
     }
     return null
   }

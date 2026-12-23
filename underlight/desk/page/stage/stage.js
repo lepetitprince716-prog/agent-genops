@@ -83,6 +83,13 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
 
   const places = () => new Places({ stage: now, standing, visible, setting, seeing })
 
+  /** Whoever stepped up or came to talk is seen with the head on. */
+  function headroom(...names) {
+    standing = setting.placed(now)
+    const back = places().backFor(...names)
+    if (back) changeCamera(back)
+  }
+
   const tell = key => { hint.hidden = !key; hint.textContent = key ? say(key) : '' }
 
   function undo() {
@@ -254,11 +261,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     busy = null
     set.classList.remove('busy')
     if (was.still) pick(was.name ?? was.tapped)
-    else if (was.kind === 'move' && was.whole) {
-      standing = setting.placed(now)
-      const back = places().backFor(was.name)
-      if (back) changeCamera(back)
-    }
+    else if (was.whole && named(was.name)?.on) headroom(was.name)
     later()
   }
   set.addEventListener('pointerup', end)
@@ -510,7 +513,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const size = given.shapes[shape], of = { name: '', shape, size }
     if (!event && shape === 'wall') return add_(shape, places().closing(size))
     if (!event) {
-      const person = shape === 'figure', free = places().clearing(person ? {} : of), back = !free && stepBack(person ? {} : of), spot = free || back?.free
+      const person = shape === 'figure', free = places().clearing(person ? {} : of, person ? company() : null), back = !free && stepBack(person ? {} : of), spot = free || back?.free
       if (spot) { const name = add_(shape, [spot[0], spot[2]], person ? turnedTo([spot[0], spot[2]]) : {}); if (back) changeCamera(back.camera); return name }
       if (person) return add_(shape, places().room())
       const [x, z] = places().room(size[0] / 2 + 0.2), [across, down] = seeing.spot([x, 0, z]), land = places().landing(of, [clamp(across, 0.12, 0.88), clamp(down, 0.12, 0.88)], '', true)
@@ -526,6 +529,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     past.pop()
   }
 
+  const company = () => { const near = places().nearest([now.camera.looks_at[0], now.camera.looks_at[2]]); return one(picked)?.figure ? one(picked) : near }
   const turnedTo = at => { const near = places().nearest(at, '', 3); return near ? { turn: places().turnTo(at, near.thing.at) } : {} }
 
   /** Two who are there turn to each other where they are, and come near when they were far apart. Whoever sits goes on sitting. */
@@ -539,6 +543,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     }
     const made = [how(first, at, near, given.pairs.talking[0].pose), how(second, near, at, given.pairs.talking[1].pose)]
     change({ things: now.things.map(thing => made.find(({ name }) => name === thing.name) ?? thing) }, ...made.map(({ name }) => name))
+    headroom(...made.map(({ name }) => name))
   }
 
   /** Two who talk: the one who is there already gets company. */
@@ -549,7 +554,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const steps = past.length, pair = given.pairs.talking, facing = looksFrom(now.camera), a = facing * Math.PI / 180, frame = [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)]
     const alone = now.things.filter(thing => thing.shape === 'figure')[0], [x, z] = alone?.at ?? places().room(0.9)
     if (alone?.on) {
-      const beside = places().clearing({}), name = add_('figure', beside ? [beside[0], beside[2]] : places().room(), { build: 'man', height: 1.78 })
+      const beside = places().clearing({}, one(alone.name)), name = add_('figure', beside ? [beside[0], beside[2]] : places().room(), { build: 'man', height: 1.78 })
       standing = setting.placed(now)
       talkToEachOther(one(alone.name), one(name))
       past.length = steps
@@ -561,6 +566,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
       if (!n && alone) changeThing(alone.name, how)
       else add_('figure', [x, z], { ...how, build: n ? 'man' : 'woman', height: n ? 1.78 : 1.65 })
     })
+    headroom(...now.things.filter(thing => thing.shape === 'figure').map(({ name }) => name))
     past.length = steps
   }
 

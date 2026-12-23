@@ -81,6 +81,11 @@ class PlacesTest(unittest.TestCase):
         turns = self.asked([{"name": "her", "shape": "figure", "at": [-0.8, 0]}], "[places.turnTo([.8, 0], [-.8, 0]), places.turnTo([-.8, 0], [.8, 0]), places.turnTo([0, -1], [0, 1])]")
         self.assertEqual(turns, [-75, 75, 0])
 
+    def test_who_joins_somebody_stands_next_to_them_as_one_sees_it(self) -> None:
+        x, _, z = self.asked([{"name": "her", "shape": "figure", "at": [-0.6, -0.6]}], "places.clearing({}, one('her'))")
+        self.assertLess(abs(z + 0.6), 0.35)
+        self.assertTrue(0.7 < np.hypot(x + 0.6, z + 0.6) < 1.6, (x, z))
+
     def test_seen_from_above_somebody_stays_whole_in_the_middle(self) -> None:
         self.asked([{"name": "her", "shape": "figure"}], "0")
         head, foot = self.asked([{"name": "her", "shape": "figure"}], "(() => { const camera = { ...stage.camera, ...places.craned(2.94) }, seen = new Places({ stage: { ...stage, camera }, standing, setting }).seeing; return [seen.spot([0, 1.65, 0])[1], seen.spot([0, 0, 0])[1]] })()")
@@ -93,7 +98,9 @@ class PlacesTest(unittest.TestCase):
         back, top = self.asked([stairs, {"name": "her", "shape": "figure", "on": "stairs", "at": [0, -1.25]}], "(() => { const back = places.backFor('her'), seen = new Places({ stage: { ...stage, camera: { ...stage.camera, ...back } }, standing, setting }).seeing; return [back, seen.spot([0, 1.08 + 1.65, -1.25])[1]] })()", **near)
         self.assertGreater(back["at"][1], 2.7)
         self.assertGreater(top, 0)
-        self.assertIsNone(self.asked([stairs, {"name": "her", "shape": "figure", "at": [0, 1.5]}], "places.backFor('her')", **near))
+        self.assertIsNone(self.asked([stairs, {"name": "her", "shape": "figure", "at": [0, 0.6]}], "places.backFor('her')", **near))
+        two = [{"name": "her", "shape": "figure", "at": [-0.5, 0]}, {"name": "him", "shape": "figure", "build": "man", "height": 1.9, "at": [0.5, 0.4]}]
+        self.assertGreater(self.asked(two, "places.backFor('her', 'him')", **near)["at"][1], 2.7)
 
     def test_light_through_a_window_reaches_her_and_the_floor(self) -> None:
         things = [{"name": "her", "shape": "figure"}, {"name": "wall", "shape": "wall", "at": [0, -1.8], "window": [1.2, 1.2, 0.9]}]
