@@ -27,7 +27,7 @@
 /* On the sheet one writes on the rows lie two beside each other where there is room. */
 .lg-node:has(.ul-words) [data-testid=node-widgets] { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); grid-template-rows: minmax(120px, 1fr); align-content: start; gap: 2px 32px; margin: 0 24px; }
 .lg-node:has(.ul-words) [data-widget-type=underlight] { grid-column: 1 / -1; margin-inline: 0 !important; }
-.lg-node:has(.ul-words) [data-widget-name=underlight_kind] { grid-column: 1 / -1; }
+.lg-node:has(.ul-words) :is([data-widget-name=underlight_kind], [data-testid=node-widget]:has([data-testid=value-control])) { grid-column: 1 / -1; }
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; }
 
 /* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
@@ -35,13 +35,17 @@
   --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0;
   & :is(span, div, input, button, label) { font: var(--type-word); font-family: var(--values); }
   & :is([data-part=widget-number], [data-part=widget-field], [data-part=widget-textarea]) { background: none; }
-  & :is([data-part=widget-number], [data-part=widget-field]) > [data-part=widget-label] { order: -2; flex: 1 1 0; min-width: 3em; max-width: none; padding-inline: 0; }
+  & :is([data-part=widget-number], [data-part=widget-field]) > [data-part=widget-label] { order: -2; flex: 1 1 auto; min-width: 3em; max-width: none; padding-inline: 0; }
   & :is([data-part=widget-number], [data-part=widget-field]) > [data-testid=value-control] { order: -1; }
   & :is([data-part=widget-number], [data-part=widget-field]) > div { margin-left: 0; }
   & [data-part=widget-number] > div { flex: none; }
   & [data-part=widget-number] > div[style*=clip-path] { display: none; }
   & [data-part=widget-stepper] { opacity: .55; }
   & [data-part=widget-stepper]:is(:hover, :focus-visible) { opacity: 1; }
+  /* Where a row is narrow, its plus and minus go before its name is cut. A number that ComfyUI rolls is a long one. */
+  & [data-part=widget-number] { container-type: inline-size; }
+  @container (max-width: 230px) { & [data-part=widget-stepper] { display: none; } }
+  @container (max-width: 300px) { & [data-part=widget-stepper]:is([data-testid=value-control] ~ *, :has(~ [data-testid=value-control])) { display: none; } }
 }
 
 .ul-hand { font: var(--type-word); color: var(--node-foreground); }
@@ -61,7 +65,7 @@
 /* The sheet one writes on is lifted a little. The caret says where. */
 .ul-slip:focus-within { box-shadow: 0 2px 4px rgb(20 40 44 / .34), 0 20px 26px -12px rgb(20 40 44 / .62); }
 :root .lg-node .ul-slip :is(textarea, .read) { font-family: var(--hand); font-weight: 500; }
-.lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; }
+.lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; word-break: auto-phrase; }
 .ul-fresh:has(textarea:placeholder-shown:not(:focus))::before { content: ''; position: absolute; left: 4px; top: 28px; width: 3px; height: 40px; border-radius: 2px; background: var(--ul-youink); }
 
 .ul-note { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }

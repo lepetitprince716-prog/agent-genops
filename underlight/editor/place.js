@@ -1,7 +1,7 @@
 import { app } from '/scripts/app.js'
 import { fold } from './pane.js'
 import { boxes, keptOf, takeNote } from './places.js'
-import { HEAD, hang, plan, shelves, widen } from './plan.js'
+import { HEAD, hang, loosen, plan, shelves, widen } from './plan.js'
 import { elementOf, front, markOf, paints, sheets } from './table.js'
 
 const TITLE = 30, EDGE = 17, TABLE = { left: 73, top: 103, right: 17, bottom: 65 }
@@ -106,6 +106,12 @@ const needs = (element, width, field = FIELD.wants) => measure(element, width, (
     const least = element.offsetHeight + HEAD - TITLE + own.reduce((all, each) => all + each, 0)
     return { least, wants: least + more.reduce((all, each) => all + Math.max(each, 0), 0) }
   })
+
+/** By how much a sheet is too narrow for its title between the margins, with the sign for what is under it. */
+const cut = (element, width) => measure(element, width, () => {
+  const title = element.querySelector('[data-part=node-title] .editable-text')?.parentElement
+  return title ? title.scrollWidth + ('ulStack' in element.dataset ? 80 : 48) - width : 0
+})
 
 function words({ node, element, role }, column, wide) {
   const known = new Map(), at = width => known.get(width) ?? known.set(width, needs(element, width)).get(width)
@@ -212,7 +218,9 @@ function pictureOn(element, wide) {
 }
 
 function hangUp(graph, its, all) {
-  const outer = ([left, top, wide, high]) => [left, top - HEAD, wide, high + HEAD], file = new Map(all.map(({ node }) => [String(node.id), outer(its.file.get(String(node.id)))]))
+  const outer = ([left, top, wide, high]) => [left, top - HEAD, wide, high + HEAD], ours = new Map(all.map(({ node }) => [String(node.id), outer(its.file.get(String(node.id)))]))
+  const room = tableInside(false), lefts = [...ours.values()].map(([left]) => left), across = Math.max(...[...ours.values()].map(([left, , wide]) => left + wide)) - Math.min(...lefts)
+  const file = loosen(ours, new Map(all.map(({ node, element }) => [String(node.id), cut(element, ours.get(String(node.id))[2])])), room.right - room.left - across, [String(all.find(({ role }) => role === 'gives')?.node.id), 360])
   const asked = new Map(all.map(({ node, element }) => [node, { ...needs(element, file.get(String(node.id))[2], 0), paper: pictureOn(element, file.get(String(node.id))[2]) }]))
   const hung = words => hang(file, new Map(all.map(({ node, role }) => {
     const id = String(node.id), high = file.get(id)[3], { least, wants, paper } = asked.get(node), all = Math.max(least, words ? wants : Math.min(wants, high)) + paper
@@ -220,7 +228,7 @@ function hangUp(graph, its, all) {
     return [id, role === 'gives' || paints(node) || (words && !paper) ? all : Math.max(Math.min(all, high), least)]
   })))
   // All words are shown as long as everything stays in view at full size.
-  const room = tableInside(false), whole = hung(true), ends = [...whole.values()]
+  const whole = hung(true), ends = [...whole.values()]
   const laid = Math.max(...ends.map(([, top, , high]) => top + high)) - Math.min(...ends.map(([, top]) => top)) <= room.bottom - room.top ? whole : hung(false)
   stretch(laid, all, asked, room)
   for (const { node, element } of all) {

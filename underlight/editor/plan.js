@@ -174,6 +174,25 @@ function besides({ gives, given, words }, wide, high, left, strict) {
   return boxes
 }
 
+/** Inside a sheet in a wide window: a title is not cut while there is room to spare. `tight` says by how much each sheet is too narrow. The sheets above and
+ *  below it grow with it, those at its right move on. The one the picture leaves by, `[id, least]`, gives of its own room where there is no other. */
+export function loosen(boxes, tight, room, [gives, least] = []) {
+  const box = boxes.get(gives), lent = box && [...boxes.values()].every(each => each === box || each[0] + each[2] <= box[0]) ? Math.max(box[2] - least, 0) : 0
+  let spare = Math.max(room, 0) + lent
+  const its = new Map([...boxes].map(([id, box]) => [id, [...box]]))
+  for (const [id, [, , was]] of [...boxes].sort(([, a], [, b]) => a[0] - b[0])) {
+    const [at, , wide] = its.get(id), more = Math.min(Math.ceil((tight.get(id) ?? 0) - (wide - was)), Math.floor(spare)), end = at + wide
+    if (more <= 0) continue
+    spare -= more
+    for (const box of its.values()) {
+      if (box[0] >= end) box[0] += more
+      else if (box[0] + box[2] >= end) box[2] += more
+    }
+  }
+  if (lent) its.get(gives)[2] -= Math.max(lent - spare, 0)
+  return its
+}
+
 /** Inside a sheet in a wide window: the last one, by which the picture leaves, takes the room that is left at the right. `box` with the head, `chrome` its height without the picture. */
 export function widen([left, top, wide, high], { ratio, chrome }, room) {
   const its = Math.floor(Math.min(room.wide - left, (room.high - top - chrome) * ratio))

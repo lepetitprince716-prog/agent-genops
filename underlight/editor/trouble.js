@@ -175,6 +175,9 @@ function hasMore(its) {
 const act = offered => h('button', { type: 'button', className: 'ul-act', disabled: busy, onclick: () => repair(offered) }, offered.say)
 const linked = text => text.split(/(https?:\/\/[^\s，。、）)]+)/).map((part, i) => i % 2 ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part)
 
+/** A long path breaks in the middle of its words and shows whose computer this is. The drive and the end of it say where to look; the whole one comes with the pointer. */
+const short = (path = '') => path.replace(/^([A-Za-z]:\\)?.*?([^\\/]+[\\/][^\\/]+)$/, (_, drive, end) => drive ? `${drive}…\\${end}` : end)
+
 function words() {
   if (task) {
     const { said: doing, seconds_left: left } = task.facts, minutes = left >= 90
@@ -184,7 +187,7 @@ function words() {
     if (refused) return { first: refused.say, repairs: refused.repairs?.filter(repair => repair.do !== 'get_ready') }
     const count = missing.files.length, { folder, free } = missing
     if (stranger()) return { first: say('editor.lacks', { count }), then: missing.files.join(', '), repairs: toTheList() ? [{ do: SEE, say: toTheList().textContent.trim() }] : [] }
-    return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder, free }) } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder }) }
+    return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder: short(folder), free }), whole: folder } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder: short(folder) }), whole: folder }
   }
   if (refused) return { first: refused.say, repairs: refused.repairs }
   if (broken) return { first: broken.say, then: answered, repairs: broken.repairs }
@@ -201,7 +204,7 @@ function show() {
   line.hidden = !its
   line.classList.toggle('ul-calm', Boolean(its?.quiet))
   line.ariaBusy = busy
-  line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', {}, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [])
+  line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', { title: its.whole ?? '' }, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [])
   layAgain()
   hush()
 }

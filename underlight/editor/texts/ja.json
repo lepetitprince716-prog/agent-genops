@@ -8,7 +8,7 @@
  "editor.everywhere.why": "オフのときは机の紙だけがこの見た目になり、あなたのテーマはそのままです。",
  "editor.blank": "絵はここに現れます",
  "editor.blank.moves": "動画はここに現れます",
- "editor.write_here": "見たい絵を書いてください。ひとことで十分です",
+ "editor.write_here": "見たい絵を書いてください。\nひとことで十分です",
  "editor.idea": "見たい絵",
  "editor.prompt": "プロンプト。モデルが読む文そのもの",
  "editor.use_older": "やはりこの文を使う",

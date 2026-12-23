@@ -41,10 +41,11 @@
 @media (max-width: 560px) { .ul-foot .knob-said { font: var(--type-word); font-family: var(--values); } }
 
 .ul-foot .knob-five[hidden] + .knob-value { margin-inline-start: auto; }
+.ul-foot .knob-top > .knob-value { flex: 0 1 calc(68px + var(--reach)); min-width: min-content; }
 .ul-foot :is(.knob-sheet, .knob-rulers) { column-gap: 40px; }
 .ul-before .knob-pair { gap: 14px; }
 .ul-before .knob-pair .knob-pair-back { font-family: var(--values); }
-.ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
+.ul-before .knob-pair .knob-pair-hold { flex: none; }
 .ul-before .knob-pair .knob-pair-back { min-width: 0; }
 /* What the first picture was made with, where later ones have the picture before. */
 .ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-family: var(--values); font-variant-numeric: tabular-nums; }

@@ -88,6 +88,20 @@ class Plan(unittest.TestCase):
         self.assertEqual(boxes["old"][3], boxes["mark"][3])
         self.assertLess(boxes["old"][2], boxes["result"][2])
 
+    def test_a_title_inside_gets_the_room_it_needs_from_the_window_or_from_the_picture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "plan.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text("""import { loosen } from './plan.js'
+const boxes = new Map(Object.entries({ first: [0, 0, 200, 90], under: [0, 100, 200, 90], next: [240, 0, 200, 90], wide: [240, 100, 440, 90], other: [480, 0, 200, 90], last: [720, 0, 500, 300] }))
+const out = (tight, room) => Object.fromEntries([...loosen(boxes, new Map(Object.entries(tight)), room, ['last', 360])].map(([id, box]) => [id, [box[0], box[2]]]))
+console.log(JSON.stringify([out({ under: 30, next: 20 }, 100), out({ under: 30, next: 20 }, 0), out({ first: 400 }, 0), out({ first: -9 }, 80)]))""", encoding="utf-8")
+            free, lent, least, none = json.loads(subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
+        self.assertEqual(free, {"first": [0, 230], "under": [0, 230], "next": [270, 220], "wide": [270, 460], "other": [530, 200], "last": [770, 500]})
+        self.assertEqual(lent, {**free, "last": [770, 450]})
+        self.assertEqual((least["first"], least["last"]), ([0, 340], [860, 360]))
+        self.assertEqual(none, {"first": [0, 200], "under": [0, 200], "next": [240, 200], "wide": [240, 440], "other": [480, 200], "last": [720, 500]})
+
     def test_inside_the_picture_takes_the_room_at_its_right_and_no_more(self):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)

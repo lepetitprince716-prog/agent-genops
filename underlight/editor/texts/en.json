@@ -23,7 +23,7 @@
  "editor.seconds_left": "{n} s to go",
  "editor.minutes_left": "{n} min to go",
  "editor.the_one_before": "The one before",
- "editor.lacks.here": "The model seems to be on this computer already, in {count} files.",
+ "editor.lacks.here": "The model seems to be on this computer already. Files: {count}.",
  "editor.lacks.put": "It is checked and put into {folder}. Only a file that turns out to be another one is downloaded.",
  "editor.lacks.take": "Put it there",
  "editor.paste": "Paste its answer"

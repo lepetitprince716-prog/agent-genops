@@ -16,7 +16,7 @@
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=slot-dot] { pointer-events: auto; }
 :root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-role] [data-part=slot-label] { visibility: hidden; }
-:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-role]:has(.ul-fed) [data-part=socket-row] { display: none; }
+:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-role] [data-part=socket-row] { display: none; }
 :root[data-underlight-sheet] .lg-node[data-ul-stack]:has(.ul-bare) [data-testid=subgraph-enter-button] { display: none; }
 
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-body] { padding-top: 12px; }
