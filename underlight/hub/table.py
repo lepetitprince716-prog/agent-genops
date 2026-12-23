@@ -15,7 +15,7 @@ _LAST = "Empty: the last one."
 
 
 @operation()
-def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: the sheet last worked on."] = "") -> Answer:
+def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: the last sheet."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
     if id.startswith("t-"):
         task = tasks.wait(id, call.patience)
@@ -54,7 +54,7 @@ def look(
     part: Annotated[str, "Only one part, enlarged: left,top,right,bottom as shares of the whole, for example 0.4,0.1,0.7,0.5."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
-    """See a finished picture yourself; the person does not see it by this. The picture is attached to the answer; if you cannot see it, say so, describe nothing and let the person look. Look before you speak of a picture, or say which of two is better. Compare it with what they asked for. Never promise that hands or small details are right."""
+    """See a finished picture yourself; the person does not see it by this. Look before you speak of a picture, or say which of two is better, and compare it with what they asked for. If you cannot see the attached picture, say so, describe nothing and let the person look. Never promise that hands or small details are right."""
     if sheet == "test":
         return _test(call, version)
     paper = sheets.read(call, sheet)

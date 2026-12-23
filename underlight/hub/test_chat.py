@@ -1,5 +1,6 @@
 """The chat door as a program on the other end of the line sees it."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -228,10 +229,13 @@ class Chat(unittest.TestCase):
         self.assertLess(size, 8700, "4.35 characters of this list are one token, and 2000 tokens is what it may cost")
 
     def test_all_the_chat_may_do_is_reached_through_the_list(self):
-        steps = next(tool for tool in toolbox.tools() if tool.name == "do_more").schema["properties"]["what"]["enum"]
-        alone = {tool.name for tool in toolbox.tools()}
+        told = next(tool for tool in toolbox.tools() if tool.name == "do_more").schema["properties"]["what"]["description"]
+        for job in toolbox.JOBS:
+            self.assertIn(job, told)
+            told += toolbox._steps(toolbox.JOBS[job][0])
+        alone, named = {tool.name for tool in toolbox.tools()}, set(re.findall(r"[a-z_]+", told))
         for op in operations.offered("chat"):
-            self.assertTrue(op.name in alone or not op.writes or op.name in steps, op.name)
+            self.assertTrue(op.name in alone or not op.writes or op.name in named, op.name)
             called = toolbox.spelled("chat", op.name, {"a": 1})
             self.assertTrue(called.startswith(f"{op.name}(" if op.name in alone else ("do_more(" if op.writes else "read_more(")), called)
 

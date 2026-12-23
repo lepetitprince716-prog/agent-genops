@@ -117,6 +117,11 @@ def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def steps_alone() -> list[str]:
+    """The steps that belong to no job. Those of a job are told by `read_more`, so that the list does not grow with every job."""
+    return [op.name for op in _known().values() if op.writes and op.name not in _ALONE and _part(op) not in {part for part, _ in JOBS.values()}]
+
+
 def _read_more() -> Operation:
     about = (
         "How a longer job stands and what its steps are; nothing is changed. Ask here first about training a style or character of the person's own (a LoRA), also how a running one is doing, "
@@ -130,11 +135,11 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does: try_values draws up to five values of one setting side by side, pick_one goes on with one, give_back frees a setting the person held, stop, draw_again what was lost, "
-        "bring_picture from a file, use_thing from find_things, repair, restart_comfyui, or a step of training or node_packs. NEXT and REPAIR lines say when and how, and an answer says what is missing."
+        "Do what no other tool here does. try_values draws up to five values of one setting side by side, pick_one goes on with one, give_back frees a setting the person held, draw_again draws what was lost, "
+        "bring_picture takes one from a file. NEXT and REPAIR lines say when and how, and an answer says what is missing."
     )
     return _tool("do_more", about, {
-        "what": {"type": "string", "enum": [op.name for op in _known().values() if op.writes and op.name not in _ALONE], "description": "The step."},
+        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}; or a step that read_more names for {' or '.join(JOBS)}."},
         "with": {"type": "object", "description": 'What the step takes, by name. try_values: {"setting": "cfg", "values": [2, 3, 4]}.'},
     }, writes=True)
 
