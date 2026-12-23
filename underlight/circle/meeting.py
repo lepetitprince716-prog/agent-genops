@@ -31,18 +31,18 @@ def settled(old: np.ndarray, new: np.ndarray, share: np.ndarray) -> np.ndarray:
         values, weight = _halved(values), _halved(weight)
     weight = gaussian_filter(weight, (_NEAR, _NEAR, 0)) * (weight > 0)
     without_grain = gaussian_filter(values, (_NEAR, _NEAR, 0)) / np.maximum(weight, 1e-4)
-    field = _stretched(np.where(weight > 0, without_grain, 0), weight[..., 0] > 0).astype(np.float32)
+    field = stretched(np.where(weight > 0, without_grain, 0), weight[..., 0] > 0).astype(np.float32)
     return _sized(field, old.shape[1], old.shape[0])
 
 
-def _stretched(values: np.ndarray, known: np.ndarray) -> np.ndarray:
+def stretched(values: np.ndarray, known: np.ndarray) -> np.ndarray:
     """Fill what is not known, first roughly on a small copy, then finer: known places stay, every other becomes the middle of its neighbours."""
     if min(known.shape) <= _COARSEST:
         middle = values.sum((0, 1)) / max(known.sum(), 1)
         field, rounds = np.where(known[..., None], values, middle), _ROUNDS * 4
     else:
         small = _halved(known.astype(np.float32)[..., None])
-        field = _stretched(_halved(values) / np.maximum(small, 1e-6), small[..., 0] > 0)
+        field = stretched(_halved(values) / np.maximum(small, 1e-6), small[..., 0] > 0)
         field = field.repeat(2, 0).repeat(2, 1)[: known.shape[0], : known.shape[1]]
         field, rounds = np.where(known[..., None], values, field), _ROUNDS
     open_places = ~known[..., None]

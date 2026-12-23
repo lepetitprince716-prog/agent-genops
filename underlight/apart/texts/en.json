@@ -1,0 +1,14 @@
+{
+ "apart.thing": "Layer",
+ "apart.ground": "Background",
+ "apart.figure": "Figure",
+ "apart.figures": "Figures",
+ "apart.and": ", ",
+ "apart.you_see": "Every thing with its number, 1 in front. Check that each colour covers one whole thing and nothing else. Give every thing a short name in the person's language, leave out what nobody would move, and add what is missing with a box.",
+ "apart.next.make": "Take these apart into layers.",
+ "apart.next.again": "Still looking. Ask again.",
+ "trouble.no_things": "Nothing stands out in this picture by itself. Circle what should come off.",
+ "trouble.no_things.mark_place": "Circle it",
+ "trouble.wrong_things": "These things cannot be read: {why}.",
+ "trouble.wrong_things.find_layers": "Look again"
+}

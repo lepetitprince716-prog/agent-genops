@@ -8,6 +8,7 @@
  "models.for.qwen21-turbo": "字多的图，也能改图。",
  "models.for.ideogram46": "给它一张图，照那个画风画新的。",
  "models.for.moss-edit": "说一句哪里要变，就照着改图。整张图都会重画。",
+ "models.for.into-layers": "找出图里的东西，再补画它们挡住的地方。",
  "models.for.circle-it": "圈出图里的一处，只改那里。",
  "models.for.anima-stage": "照搭好的场景画人和东西，动漫插画。",
  "models.for.moss-turbo-stage": "照搭好的场景画，又快，什么画法都行，从颜料到照片。",

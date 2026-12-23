@@ -278,6 +278,29 @@
    "family": "anima"
   },
   {
+   "id": "into-layers",
+   "name": "Anima Inpainting + BiRefNet",
+   "jobs": [
+    "layers"
+   ],
+   "offer": "yes",
+   "terms": "anima",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "birefnet",
+    "da3-mono-large",
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting"
+   ],
+   "family": "anima"
+  },
+  {
    "id": "anima-stage",
    "name": "Anima 3D Pose + Depth",
    "jobs": [

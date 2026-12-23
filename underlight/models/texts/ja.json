@@ -8,6 +8,7 @@
  "models.for.qwen21-turbo": "文字の多い絵と、絵の手直しに。",
  "models.for.ideogram46": "見せた絵と同じ画風で新しい絵を描きます。",
  "models.for.moss-edit": "どこを変えたいか伝えて、絵を直します。絵全体が描き直されます。",
+ "models.for.into-layers": "絵の中のものを見つけ、その後ろに隠れていた所を描き足します。",
  "models.for.circle-it": "絵の中の囲んだところだけを描き直します。",
  "models.for.anima-stage": "舞台に置いたとおりに人や物を描きます。アニメ調のイラスト向け。",
  "models.for.moss-turbo-stage": "舞台に置いたとおりに、絵の具から写真まで好きな描き方で、手早く。",

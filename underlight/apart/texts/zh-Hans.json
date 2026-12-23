@@ -1,0 +1,14 @@
+{
+ "apart.thing": "图层",
+ "apart.ground": "背景",
+ "apart.figure": "人物",
+ "apart.figures": "几个人",
+ "apart.and": "、",
+ "apart.you_see": "每样东西都标了号，1 在最前。看看每块颜色是不是正好盖住一整样东西。用对方的语言给每样起个短名字，没人会去挪的就去掉，漏掉的用框补上。",
+ "apart.next.make": "把这些拆成图层。",
+ "apart.next.again": "还在找，再问一次。",
+ "trouble.no_things": "这张图里没有自己跳出来的东西。把想拿下来的圈一下。",
+ "trouble.no_things.mark_place": "圈一下",
+ "trouble.wrong_things": "这些东西读不懂：{why}。",
+ "trouble.wrong_things.find_layers": "重新找一遍"
+}

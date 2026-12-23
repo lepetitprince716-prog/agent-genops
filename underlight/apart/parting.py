@@ -1,0 +1,76 @@
+"""One thing lifted off a picture: its layer, and the picture that stays behind."""
+from __future__ import annotations
+
+import numpy as np
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter
+
+from . import edges
+from .things import Network, around
+from ..circle.meeting import stretched
+
+_THIN = 0.012
+_DETAIL = 0.035
+_DEEP = 0.75
+
+
+def ground(picture: np.ndarray, filled: np.ndarray, beside: np.ndarray, hole: np.ndarray) -> np.ndarray:
+    """What was painted in, brought to the colours that lie around the thing, so that it meets them without a step.
+
+    `beside` is the thing with everything so close to it that a trace of it may be there.
+    """
+    ring = ~beside & binary_dilation(beside, iterations=max(3, round(4 * edges.width(beside.shape))))
+    if not ring.any():
+        return filled
+    step = stretched((picture - filled) * ring[..., None], ring)
+    return np.where(beside[..., None], np.clip(filled + step, 0, 1), picture).astype(np.float32)
+
+
+def shadow(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray) -> np.ndarray:
+    """How much of the light the thing takes from what lies around it. Smooth, and nothing where the painter kept the shadow."""
+    size = 3 * edges.width(cover.shape)
+    around = (hole & (cover < _THIN)).astype(np.float32)
+    share = gaussian_filter(around, size)
+    left = gaussian_filter((picture.mean(-1) + 0.02) * around, size) / np.maximum(gaussian_filter((filled.mean(-1) + 0.02) * around, size), 1e-4)
+    dark = np.clip(1 - left, 0, _DEEP) * (share > 0.02)
+    inner = np.clip(gaussian_filter(binary_erosion(hole, iterations=max(1, round(size))).astype(np.float32), size) * 1.6 - 0.3, 0, 1)
+    dark *= np.clip((dark - 0.03) / 0.07, 0, 1) * inner
+    return (dark * (cover < _THIN)).astype(np.float32)
+
+
+def lifted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Colours and cover of the thing with its shadow, and the ground without both. All in shares of one."""
+    reach = 3 * edges.width(cover.shape)
+    cover = edges.with_its_line(edges.closed(cover, picture), picture, max(2, round(reach)))
+    beside = edges.beside(cover, reach)
+    behind = ground(picture, filled, beside, hole)
+    cover = edges.sharpened(cover, picture, behind, reach)
+    colours = edges.colours_of(picture, cover, behind, reach)
+    share = cover[..., None]
+    true = (picture - share * colours) / np.maximum(1 - share, 0.2)
+    behind = np.where(beside[..., None], np.clip(behind + np.clip(true - behind, -_DETAIL, _DETAIL), 0, 1), picture)
+    # What still differs is a trace of the thing: a line, a hair, a rim the network overlooked.
+    trace = np.abs(picture - (share * colours + (1 - share) * behind)).max(-1)
+    more = np.minimum(1, 1.6 * np.abs(picture - behind).max(-1))
+    cover = np.where((trace > 2 / 255) & beside, np.maximum(cover, more), cover)
+    cover = np.where(cover < _THIN, 0, np.where(cover > 1 - _THIN, 1, cover))
+    share = cover[..., None]
+    colours = np.where(share > 0, np.clip((picture - (1 - share) * behind) / np.maximum(share, _THIN), 0, 1), colours)
+    dark = shadow(picture, filled, cover, hole) * ~beside
+    behind = np.where((dark > 0)[..., None], np.clip(picture / np.maximum(1 - dark, 0.2)[..., None], 0, 1), behind)
+    colours = np.where((dark > 0)[..., None], 0, colours)
+    return colours.astype(np.float32), np.maximum(cover, dark).astype(np.float32), behind.astype(np.float32)
+
+
+def hole(cover: np.ndarray) -> np.ndarray:
+    """The place to paint anew once the thing is gone: all of it with its edge, and the ground where its shadow falls."""
+    solid = cover > 0.1
+    rows, columns = np.flatnonzero(solid.any(1)), np.flatnonzero(solid.any(0))
+    large = max(rows[-1] - rows[0], columns[-1] - columns[0]) + 1
+    around = max(12 * edges.width(cover.shape), 0.025 * large)
+    return distance_transform_edt(~solid) <= around
+
+
+def whole(rest: np.ndarray, cover: np.ndarray, hidden: np.ndarray, network: Network) -> np.ndarray:
+    """The cover of a thing once what stood before it is gone. Only what was hidden is looked at anew."""
+    seen = around(rest, (cover > 0.5) | hidden, network)
+    return np.where(hidden, seen, cover).astype(np.float32)

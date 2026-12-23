@@ -14,7 +14,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight import cards
-from underlight.cards import from_editor, shelf
+from underlight.cards import first_part, from_editor, shelf
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
@@ -207,7 +207,7 @@ class MissingModelTest(unittest.TestCase):
                 call = Call(language, "page", places, mock.Mock())
                 paper = sheets.new(call, "one")
                 sheets.add(call, paper.id, card="", choice="", picture="one.png", state="done", width=64, height=64)
-                with mock.patch.object(desk, "missing", return_value=[{"name": "depth.safetensors", "bytes": 1_300_000_000}]):
+                with mock.patch.object(first_part, "missing", return_value=[{"name": "depth.safetensors", "bytes": 1_300_000_000}]):
                     answer = operations.run("take_lamp", {"sheet": paper.id}, call)
                 self.assertEqual(answer["trouble"]["code"], "model_missing", answer)
                 self.assertIn("Depth Anything 3", answer["trouble"]["say"], "people know a model by its name, not by its file")
@@ -223,7 +223,7 @@ class FeelingTest(unittest.TestCase):
             Image.new("RGB", (64, 64)).save(Path(folder) / "one.png")
             paper = sheets.new(call, "one")
             sheets.add(call, paper.id, card="", choice="", picture="one.png", state="done", width=64, height=64)
-            with mock.patch.object(desk, "missing", return_value=[]), mock.patch.object(desk, "as_comfy_names", side_effect=lambda _call, _model, graph: graph), \
+            with mock.patch.object(first_part, "missing", return_value=[]), mock.patch.object(first_part, "as_comfy_names", side_effect=lambda _call, _model, graph: graph), \
                     mock.patch.object(Call, "running", return_value=comfy), mock.patch.object(desk, "loadable", return_value="one.png"):
                 answers = [operations.run("take_lamp", {"sheet": paper.id, "wait": True}, call) for _ in range(2)]
             self.assertEqual([answer["trouble"]["code"] for answer in answers], ["forms_gone"] * 2, answers)

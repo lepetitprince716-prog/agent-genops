@@ -1,0 +1,14 @@
+{
+ "apart.thing": "레이어",
+ "apart.ground": "배경",
+ "apart.figure": "인물",
+ "apart.figures": "인물들",
+ "apart.and": ", ",
+ "apart.you_see": "찾은 것마다 번호가 있고 1이 맨 앞이에요. 색이 저마다 한 가지 물건을 통째로, 그것만 덮고 있는지 보세요. 상대가 쓰는 말로 짧은 이름을 붙이고, 옮길 일이 없는 것은 빼고, 빠진 것은 상자로 더하세요.",
+ "apart.next.make": "이것들을 레이어로 나눠요.",
+ "apart.next.again": "아직 찾는 중이에요. 다시 물어보세요.",
+ "trouble.no_things": "이 그림에는 저절로 눈에 띄는 것이 없어요. 떼어 낼 것에 동그라미를 쳐 주세요.",
+ "trouble.no_things.mark_place": "동그라미 치기",
+ "trouble.wrong_things": "이 목록을 읽을 수 없어요: {why}.",
+ "trouble.wrong_things.find_layers": "다시 찾기"
+}

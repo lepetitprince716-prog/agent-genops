@@ -8,6 +8,7 @@
  "models.for.qwen21-turbo": "Pictures with a lot of lettering, and changes to a picture.",
  "models.for.ideogram46": "A new picture in the style of one you show it.",
  "models.for.moss-edit": "Changing a picture by saying what should be different. It redraws the whole picture.",
+ "models.for.into-layers": "Finds the things in a picture and paints what was hidden behind them.",
  "models.for.circle-it": "Changing one place of a picture and leaving the rest alone.",
  "models.for.anima-stage": "Drawing people and things the way they stand on a stage, in anime illustration.",
  "models.for.moss-turbo-stage": "Drawing a stage in any manner, from paint to photograph, quickly.",

@@ -1,22 +1,17 @@
 from __future__ import annotations
 
 import json
-import threading
 import time
-import uuid
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, kind, loadable, not_here, on_top, shelf
-from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
+from ..cards import Taken, first_part, kind, loadable, on_top
+from ..hub import Answer, Call, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
-from ..models import as_comfy_names, missing
 from . import lamps
 
 CARD = "light"
 _FEEL = ("picture", "depth_model", "depth", "forms")
-_asked: dict[str, str] = {}
-_one_at_a_time = threading.Lock()
 
 
 @kind("unlit")
@@ -134,41 +129,6 @@ def _forms(call: Call, sheet: str, version: sheets.Version, seconds: float) -> s
     """The name the forms are kept under, or nothing when they are not ready after this long."""
     from . import store
 
-    data, key = call.places.data, store.key_of(path_of(call, sheet, version.id))
-    until = time.monotonic() + seconds
-    while not store.path_of(data, key).is_file():
-        with _one_at_a_time:
-            prompt = _asked.get(key) or _asked.setdefault(key, _feel(call, sheet, version))
-        failed = _failed(call, prompt)
-        if failed and not store.path_of(data, key).is_file():
-            _asked.pop(key, None)
-            raise failed
-        if time.monotonic() > until:
-            return ""
-        time.sleep(0.15)
-    _asked.pop(key, None)
-    return key
-
-
-def _feel(call: Call, sheet: str, version: sheets.Version) -> str:
-    """The first half of the card's own graph: depth, and the forms made of it."""
-    card = shelf.card(CARD)
-    choice = card.choices[0]
-    if absent := missing(call, choice.model):
-        raise not_here(call, choice, absent)
-    graph = as_comfy_names(call, choice.model, card.graph(choice, {"picture": loadable(call, sheet, version.id)}))
-    prompt = str(uuid.uuid4())
-    graph["forms"]["inputs"]["asked"] = prompt  # ComfyUI would answer a graph it knows from memory, and the forms that were cleared away would stay away
-    call.running().post("/prompt", {"prompt": {name: graph[name] for name in _FEEL}, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
-    return prompt
-
-
-def _failed(call: Call, prompt: str) -> Trouble | None:
-    """Why there are no forms although the work is over. While it goes on, nothing."""
-    entry = call.running().get(f"/history/{prompt}").get(prompt)
-    if entry is None:
-        return None
-    said = dict((entry.get("status") or {}).get("messages") or [])
-    if error := said.get("execution_error"):
-        return jobs.explained(call, jobs.Failure(error.get("exception_type", ""), str(error.get("exception_message", "")).strip(), error.get("node_type", ""), "".join(error.get("traceback") or [])))
-    return Trouble("forms_gone", Repair("take_lamp", {}))
+    key = store.key_of(path_of(call, sheet, version.id))
+    kept, values = store.path_of(call.places.data, key), {"picture": loadable(call, sheet, version.id)}
+    return key if first_part.ready(call, CARD, _FEEL, values, kept, seconds, lambda: Trouble("forms_gone", Repair("take_lamp", {}))) else ""

@@ -8,6 +8,7 @@
  "models.for.qwen21-turbo": "글자가 많은 그림과 그림 수정에 좋아요.",
  "models.for.ideogram46": "보여 준 그림의 화풍으로 새 그림을 그려요.",
  "models.for.moss-edit": "바꾸고 싶은 점을 말하면 그림을 고쳐요. 그림 전체를 다시 그려요.",
+ "models.for.into-layers": "그림 속 물건을 찾고, 그 뒤에 가려진 곳을 그려요.",
  "models.for.circle-it": "그림에서 표시한 한 곳만 바꿔요.",
  "models.for.anima-stage": "무대에 놓은 그대로 사람과 사물을 그립니다. 애니메이션풍 일러스트용.",
  "models.for.moss-turbo-stage": "무대에 놓은 그대로, 물감부터 사진까지 어떤 방식으로든 빠르게 그립니다.",
