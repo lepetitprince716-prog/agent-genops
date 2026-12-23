@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ...cards import shelf
-from ...hub import Answer, Call, Next, Repair, Trouble, requests, sheets
+from ...hub import Answer, Call, Next, Repair, Trouble, operations, requests, sheets
 from ..outside import OutsideCard, read_card
 from . import key, purse
 
@@ -40,7 +40,7 @@ class NovelAI(OutsideCard):
                 requests.answer(older.id, False, lambda asked: {})
         facts = {"idea": version.idea[:80] or paper.title, "cost": purse.cost_told(cost), "left": purse.left_told(call)}
         asked = requests.file(call, "novelai_draw", given, facts).told(call)
-        return Answer({**told, "asked": asked["id"], "question": asked["question"], "for_person": asked["for_person"]}, Next("wait", {"id": asked["id"]}, call.say("hub.next.person_decides")))
+        return Answer({**told, "asked": asked["id"], "question": asked["question"], "for_person": asked["for_person"]}, Next("wait", {"id": asked["id"]}, operations.person_decides(call, "novelai_draw")))
 
 
 def seen(version: sheets.Version) -> str:
