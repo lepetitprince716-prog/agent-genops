@@ -11,7 +11,6 @@ from .figure import Figure, about, reach
 from .scene import Stage, Thing, numbers
 from .shapes import boxes, skin, top_at
 
-LEG_ROOM = 0.17
 HAND = 0.062
 _AIMS = {"left_hand_on": "left_hand", "right_hand_on": "right_hand", "left_foot_on": "left_foot", "right_foot_on": "right_foot"}
 
@@ -108,7 +107,7 @@ def wished(stage: Stage, wishes: list[tuple[str, dict[str, Any]]]) -> Stage:
         thing = stage.thing(name)
         if thing.on:
             stage.thing(thing.on)
-            if not _over(thing, stage.thing(thing.on)):
+            if "settle" in given[name] or not _over(thing, stage.thing(thing.on)):
                 stage = _with(stage, replace(thing, at=_spot(thing, stage.thing(thing.on))))
     for name, wish in wishes:
         if "faces" in wish:
@@ -171,6 +170,13 @@ def _over(thing: Thing, below: Thing) -> bool:
     return abs(inside[0]) <= below.size[0] / 2 and abs(inside[2]) <= below.size[2] / 2
 
 
+def leg_room(figure: Figure) -> float:
+    """How far behind the edge somebody sits so that knees and heels hang free of it."""
+    knees = min(figure.places[f"{side}_knee"][2] for side in ("left", "right"))
+    heels = min(figure.places[f"{side}_foot"][2] for side in ("left", "right")) - 0.03 * figure.height
+    return min(max(min(knees, heels) - 0.05 * figure.height, 0.04 * figure.height), 0.2 * figure.height)
+
+
 def _spot(thing: Thing, below: Thing) -> tuple[float, float]:
     """Somebody sits down on the edge they look away from; everything else goes to the middle."""
     middle = np.array([below.at[0], below.at[1]])
@@ -179,7 +185,7 @@ def _spot(thing: Thing, below: Thing) -> tuple[float, float]:
     way = np.array([np.sin(np.radians(thing.turn)), np.cos(np.radians(thing.turn))])
     inside = about(1, below.turn).T @ np.array([way[0], 0, way[1]])
     to_edge = min(below.size[n] / 2 / max(abs(inside[n]), 1e-6) for n in (0, 2))
-    spot = middle + way * max(to_edge - LEG_ROOM * thing.height, 0)
+    spot = middle + way * max(to_edge - leg_room(figure_of(thing)), 0)
     return round(float(spot[0]), 3), round(float(spot[1]), 3)
 
 

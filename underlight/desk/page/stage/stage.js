@@ -45,7 +45,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
   const setting = new Setting(given), starts = given.starts ?? {}
-  let now = structuredClone(given.stage), picked = '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null
+  let now = structuredClone(given.stage), picked = '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = ''
   const past = []
 
   const named = name => now.things.find(thing => thing.name === name)
@@ -130,6 +130,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
     if (gone) return
     standing = setting.placed(now)
     seeing = new Seeing(now)
+    if (shaped !== `${now.size}`) { shaped = `${now.size}`; arrange() }
     set.style.setProperty('--shape', now.size[0] / now.size[1])
     const { width, height } = set.getBoundingClientRect()
     if (!width) return
@@ -169,6 +170,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   set.addEventListener('pointerdown', event => {
     if (event.button > 2 || busy && event.pointerType !== 'touch') return
     event.preventDefault()
+    set.classList.add('by-hand')
     set.focus({ preventScroll: true })
     touches.set(event.pointerId, [event.clientX, event.clientY])
     set.setPointerCapture(event.pointerId)
@@ -347,6 +349,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
 
   set.addEventListener('keydown', event => {
     if (event.target !== set) return
+    set.classList.remove('by-hand')
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key], thing = named(picked)
     if (event.key === 'Tab' || !way && !['Delete', 'Backspace', ',', '.', '+', '-', 'Enter', ' '].includes(event.key)) return
     event.preventDefault()
@@ -449,8 +452,18 @@ export function stage({ given, words = '', strength = null, models = null, say, 
 
   const behind = () => { const { at, looks_at: to } = now.camera, away = unit([to[0] - at[0], 0, to[2] - at[1]]); return [round(to[0] + away[0] * 1.8), round(to[2] + away[2] * 1.8)] }
 
-  new ResizeObserver(later).observe(set)
+  /** The hands' part lies under the picture or beside it, whichever leaves the picture larger. */
+  function arrange() {
+    const box = $('.room').getBoundingClientRect(), shape = now.size[0] / now.size[1]
+    const fits = (wide, high) => high < 120 ? 0 : Math.min(wide, high * shape)
+    const beside = box.width > 620 && box.height > 600 && fits(box.width - 340, box.height - 112) > fits(box.width, box.height - 300)
+    $('.room').classList.toggle('beside', beside)
+  }
+  const looks = new ResizeObserver(() => { arrange(); later() })
+  looks.observe(set)
+  looks.observe($('.room'))
   hint.textContent = say('stage.hint')
+  hint.hidden = Boolean(now.held?.length)
   host.leave = () => { if (!gone) { gone = true; if (saving) save(); drawn?.away() } }
   /** What somebody else set meanwhile, such as the person's AI. */
   host.take = answer => { if (busy) return; past.push(now); $('#undo').disabled = false; now = structuredClone(answer.stage); Object.assign(starts, answer.starts); if (!named(picked)) picked = ''; later() }

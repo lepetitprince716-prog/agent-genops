@@ -46,14 +46,14 @@ def in_prompt(stage: Stage) -> str:
         said.append(" and ".join(part for part in (_count(women, "girl"), _count(men, "boy")) if part))
     standing = placed(stage)
     if people:
-        main = standing[max(people, key=lambda one: _size(stage, standing[one.name])).name]
+        main = standing[max(people, key=lambda one: _size(stage, standing[one.name]) * (0.05 + _in_frame(stage, standing[one.name]))).name]
         turn = abs((looks_from(stage.camera) - main.thing.turn + 180) % 360 - 180)
         said.append("from behind" if turn > 125 else "from side" if turn > 55 else "from the front")
         said.append(_frame(stage, main))
     eye, frame = view(stage.camera)
     pitch = float(np.degrees(np.arcsin(-frame[2][1])))
     low = pitch < -6 or stage.camera.height < 0.7
-    said.append("from above" if pitch > 18 else "from below" if low else "eye level")
+    said.append("from above" if pitch > 11 else "from below" if low else "eye level")
     said.append(lamp_in_words(stage))
     said.append("wide angle" if stage.camera.lens < 26 else "telephoto" if stage.camera.lens > 80 else "")
     return ", ".join(word for word in said if word)
@@ -72,7 +72,9 @@ def _person(stage: Stage, one: Placed, known: tuple[np.ndarray, np.ndarray], row
     parts = {"head": there[[0, 14, 15, 16, 17]].any(), "both hands": there[list(_HANDS)].all(), "feet": there[list(_FEET)].any()}
     said.append("; one sees " + (", ".join(part for part, seen in parts.items() if seen) or "neither head, hands nor feet"))
     head = points[[0, 14, 15, 16, 17]].mean(0)
-    if not 0 <= head[1] < height or rows[0] == 0 and head[1] < height * 0.12:
+    if _in_frame(stage, one) < 0.35:
+        wrong.append(f"only a small part of {name} is in the picture: place the camera with shows everything, or move {name}")
+    elif not 0 <= head[1] < height or rows[0] == 0 and head[1] < height * 0.12:
         wrong.append(f"the head of {name} is cut off by the edge of the picture")
     return "".join(said)
 
@@ -110,6 +112,14 @@ def _frame(stage: Stage, one: Placed) -> str:
     down = np.where(ahead[:, 2] > 0.05, -ahead[:, 1] / np.maximum(ahead[:, 2], 0.05) * zoom(stage) + stage.size[1] / 2, np.inf)
     seen = int((down < stage.size[1]).sum())
     return ("", "close-up", "upper body", "cowboy shot", "cowboy shot", "full body")[seen]
+
+
+def _in_frame(stage: Stage, one: Placed) -> float:
+    """The share of somebody's joints inside the edges of the picture."""
+    eye, frame = view(stage.camera)
+    ahead = (one.out(np.array(list(one.figure.places.values()))) - eye) @ frame.T
+    half = np.array(stage.size) / 2 / zoom(stage)
+    return float(((ahead[:, 2] > 0.05) & (np.abs(ahead[:, :2]) < half * np.maximum(ahead[:, 2:], 0.05)).all(1)).mean())
 
 
 def _size(stage: Stage, one: Placed) -> float:

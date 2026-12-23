@@ -24,7 +24,7 @@ export async function setUp(from = '', version = '') {
     if (sheet !== kept.sheet) { sheet = kept.sheet; await lift(sheet) }
   })
   element = stage({
-    given, words: given.idea, say, keep, away: put_away,
+    given, words: given.idea, say, keep, away: putAway,
     strength: { ...given.strength }, models: given.models.length > 1 && { all: given.models, now: given.model, held: given.model_held },
     more: desk.offers.has('open_in_blender') && given.blender ? [{ say: say('stage.blender'), told: say('stage.in_blender'), act: () => act('open_in_blender', { sheet }) }] : [],
     async takePose(file) {
@@ -43,14 +43,14 @@ export async function setUp(from = '', version = '') {
     async draw({ stage: made, words, strength, model }) {
       await keep(made)
       await sendOrKeep('draw', { idea: words, card: given.card, sheet, model, settings: strength === null ? {} : { strength } })
-      if (!desk.trouble) put_away()
+      if (!desk.trouble) putAway()
     }
   })
   document.body.classList.add('staging')
   show()
 }
 
-function put_away() {
+function putAway() {
   element = null
   document.body.classList.remove('staging')
   show()

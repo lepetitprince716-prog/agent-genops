@@ -4,9 +4,9 @@ import { lampWay, view, zoomOf } from './setting.js'
 /** The grey picture as the node draws it (`stage/pictures.py`), quick enough to follow the hand. The light is the same rule; change both. */
 const NEAR = 0.08, FAR = 220, SHADOW = 1024
 const RULE = `
-vec3 stageLight(vec3 look, float open, float floorHere, float ahead) {
+vec3 stageLight(vec3 look, float open, float floorHere, float ahead, float toUs) {
   float turned = clamp(dot(look, lamp), 0., 1.), above = .5 + .5 * look.y;
-  float light = (.2 + .16 * (1. - strong)) * (.55 + .75 * above) + (.35 + .65 * strong) * turned * open;
+  float light = (.2 + .16 * (1. - strong)) * (.55 + .75 * above) + (.35 + .65 * strong) * turned * open + .3 * toUs / (1. + pow(ahead / 2.2, 2.)) * (1. - floorHere);
   float lit = pow(clamp(light * mix(.8, .62, floorHere), 0., 1.), 1. / 1.6), sky = .5 + .12 * strong, air = exp(-max(ahead - 8., 0.) / 22.);
   return vec3(mix(sky, lit, air));
 }`
@@ -32,7 +32,7 @@ void main() {
   if (floorHere < .5 && dot(look, way) > 0.) look = -look;
   float far = dot(way, ahead);
   if (floorHere > .5 && far > 60.) discard;
-  vec3 shown = stageLight(look, bare > .5 ? 1. : open(at + look * .012), floorHere, far);
+  vec3 shown = stageLight(look, bare > .5 ? 1. : open(at + look * .012), floorHere, far, abs(dot(look, normalize(way))));
   float rim = 1. - abs(dot(look, normalize(way)));
   colour = vec4(mix(shown, vec3(1., .847, .29), picked * (.16 + .7 * rim * rim)), 1.);
 }`.replace('SPREAD', (1.6 / SHADOW).toFixed(6))

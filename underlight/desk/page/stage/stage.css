@@ -12,6 +12,7 @@ h2 { font: 400 22px/32px Marker, var(--body, system-ui, sans-serif); white-space
 .set { position: relative; width: min(100cqw, 100cqh * var(--shape, 1.46)); aspect-ratio: var(--shape, 1.46); border-radius: 2px; overflow: hidden; background: #9F9F9F; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 3px }
 .set.busy, .set.busy * { cursor: grabbing }
 .set.over { cursor: move }
+.set.by-hand { outline: 0 }
 .set canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .set svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
 .ring { fill: none; stroke: var(--you, #FFD84A); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; filter: drop-shadow(0 0 1px rgb(40 30 0 / .9)) }
@@ -76,13 +77,25 @@ button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you,
 
 .say { display: flex; gap: 10px }
 #words { flex: 1; font: inherit; font-size: 18px; min-height: 48px; padding: 4px 16px; border: 0; border-radius: 3px; background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-#words::placeholder { color: #6B5300; opacity: 1 }
+#words:placeholder-shown { background: #D3E3DF }
+#words::placeholder { color: #3F5157; opacity: 1 }
 #draw { min-height: 48px; padding: 0 24px; background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600; font-size: 18px }
 #draw:hover:not(:disabled) { background: #34484F }
 .set .joint:focus-visible { outline: 0 }
 
+.beside { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 320px; column-gap: 20px }
+.beside .view { place-items: start center }
+.beside :is(header, .say) { grid-column: 1 / 3 }
+.beside .panel { height: auto; overflow-y: auto; scrollbar-width: thin }
+.beside section { align-content: start; gap: 14px }
+.beside .scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: none }
+.beside .plan { grid-row: auto; justify-self: center }
+.beside .rulers, .beside .rulers.one { grid-template-columns: minmax(0, 1fr); flex: 1 0 100% }
+.beside .poses { flex-wrap: wrap }
+
+@container (max-width: 780px) { .choice output { display: none } }
 @container (max-width: 640px) {
-  .panel { height: 300px }
+  .panel { height: 326px }
   .scene { grid-template-columns: 1fr; grid-template-rows: auto auto auto }
   .plan { grid-row: auto; justify-self: center }
   .plan svg { width: 104px; height: 104px }

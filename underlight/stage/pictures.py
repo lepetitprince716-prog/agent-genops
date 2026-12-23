@@ -50,7 +50,7 @@ def _draw(stage: Stage) -> Drawn:
     near, owner, direction = _floor(found, ways, eye)
     place = eye + ways / np.maximum(near, 1e-6)[..., None]
     facing = np.where(((direction * ways).sum(-1) > 0)[..., None] & (owner != FLOOR)[..., None], -direction, direction)
-    lit = _light(stage, points, faces, whose, place, facing, owner, near)
+    lit = _light(stage, points, faces, whose, place, facing, owner, near, np.clip(-(facing * ways).sum(-1) / np.linalg.norm(ways, axis=-1), 0, 1))
     return Drawn(stage, Seen(near, owner, facing), lit)
 
 
@@ -84,7 +84,7 @@ def lamp_way(stage: Stage) -> np.ndarray:
     return np.array([np.sin(turn) * np.cos(height), np.sin(height), np.cos(turn) * np.cos(height)])
 
 
-def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, looks: np.ndarray, owner: np.ndarray, near: np.ndarray) -> np.ndarray:
+def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, looks: np.ndarray, owner: np.ndarray, near: np.ndarray, to_us: np.ndarray) -> np.ndarray:
     way = lamp_way(stage)
     strong = stage.lamp.strength
     turned = np.clip((looks * way).sum(-1), 0, 1)
@@ -92,6 +92,8 @@ def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarra
     from_above = 0.5 + 0.5 * looks[..., 1]
     ground = 0.2 + 0.16 * (1 - strong)
     light = ground * (0.55 + 0.75 * from_above) + (0.35 + 0.65 * strong) * turned * open_sky
+    # a little light from where one stands, so that near and far tell apart in the shade
+    light = light + 0.3 * to_us / (1 + (1 / np.maximum(near, 1e-3) / 2.2) ** 2) * (owner != FLOOR)
     colour = np.where(owner == FLOOR, 0.62, 0.8)
     lit = np.clip(light * colour, 0, 1) ** (1 / 1.6)
     ahead = np.where(near > 0, 1 / np.maximum(near, 1e-6), np.inf)

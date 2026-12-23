@@ -116,6 +116,12 @@ class SceneTest(unittest.TestCase):
         for word in ("1 girl and 1 boy", "from behind", "low light from the left"):
             self.assertIn(word, seen["say_in_prompt"])
 
+    def test_somebody_who_is_hardly_in_the_picture_is_named(self) -> None:
+        stage = scene.read({"things": [{"name": "far", "shape": "figure"}, {"name": "near", "shape": "figure", "at": [0.4, 1.8], "turn": 180}], "camera": {"looks_at": "far", "from": 0, "distance": 4, "height": 3.4, "lens": 50}})
+        told = telling.told(stage)
+        self.assertEqual([line.split(" is in")[0] for line in told["look_out"]], ["only a small part of near"])
+        self.assertIn("from the front", told["say_in_prompt"])
+
     def test_left_is_left_in_the_picture_wherever_the_camera_stands(self) -> None:
         for around in (0, 90, 180, -120):
             stage = scene.read({"size": [320, 320], "things": [{"name": "ball", "shape": "ball", "size": 1}], "camera": {"looks_at": "ball", "from": around, "distance": 4, "height": 0.5}, "lamp": {"comes_from": "left", "height": 10}})

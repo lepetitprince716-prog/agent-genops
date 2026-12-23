@@ -209,7 +209,7 @@ def _thing(given: Any, known: dict[str, Thing]) -> tuple[str, Thing, dict[str, A
         size = [size] * 3 if isinstance(size, (int, float)) else [*size, size[0]] if isinstance(size, (list, tuple)) and len(size) == 2 else size
         window = given.get("window", thing.window)
         thing = replace(thing, size=numbers(size, f"{name}.size", 3, 0.02, REACH), window=numbers(window, f"{name}.window", 3, 0, REACH) if window and shape == "wall" else None)
-    return name, thing, {wish: given[wish] for wish in _WISHES if wish in given}
+    return name, thing, {**{wish: given[wish] for wish in _WISHES if wish in given}, **({"settle": True} if "on" in given and "at" not in given and (not old or old.on != thing.on) else {})}
 
 
 def _joints(given: Any, name: str) -> dict[str, list[float]]:

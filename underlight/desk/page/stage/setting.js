@@ -3,7 +3,7 @@ import { Figure, reach } from './figure.js'
 import { skin, topAt } from './shapes.js'
 
 /** Where everything stands, as in `stage/setting.py`. Change both. */
-const LEG_ROOM = 0.17, HAND = 0.062
+const HAND = 0.062
 
 export class Setting {
   constructor({ body, poses }) { Object.assign(this, { body, poses, figures: new Map(), skins: new Map() }) }
@@ -75,9 +75,15 @@ export class Setting {
     const way = turn(about(1, thing.turn), [0, 0, 1]), local = turn(back(under.frame), way)
     const from = inside(under, [at[0], under.foot[1], at[1]])
     const edge = Math.min(...[0, 2].map(n => Math.abs(local[n]) < 1e-3 ? 99 : ((local[n] > 0 ? 1 : -1) * under.thing.size[n] / 2 - from[n]) / local[n]))
-    const by = Math.max(edge - LEG_ROOM * thing.height, -(edge < 0 ? 0 : 9))
-    return edge > LEG_ROOM * thing.height * 2.2 ? at : [round(at[0] + way[0] * by), round(at[1] + way[2] * by)]
+    const room = legRoom(this.figure(thing), thing.height), by = edge - room
+    return edge > room + 0.3 * thing.height ? at : [round(at[0] + way[0] * by), round(at[1] + way[2] * by)]
   }
+}
+
+/** How far behind the edge somebody sits so that knees and heels hang free of it. */
+function legRoom({ places }, height) {
+  const nearest = name => Math.min(places[`left_${name}`][2], places[`right_${name}`][2])
+  return clamp(Math.min(nearest('knee'), nearest('foot') - 0.03 * height) - 0.05 * height, 0.04 * height, 0.2 * height)
 }
 
 export const inside = (one, place) => turn(back(one.frame), less(place, one.foot))

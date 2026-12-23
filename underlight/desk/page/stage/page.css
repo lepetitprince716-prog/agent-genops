@@ -1,4 +1,7 @@
 .staging .words { display: none !important }
 .staging #table { display: flex !important }
 .staging .stage .with-tool.spread { width: min(100cqw, 1240px) }
-@media (max-width: 560px) { .staging .stage .with-tool.spread { height: max(100cqh, 700px) } }
+@media (max-width: 560px) {
+  .staging #bags { display: none }
+  .staging .stage .with-tool.spread { height: max(100cqh, 790px) }
+}
