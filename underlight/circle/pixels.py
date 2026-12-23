@@ -1,9 +1,11 @@
 """A picture file with its own numbers: 8 or 16 bits, with or without transparency. ComfyUI's own loader and saver keep neither."""
 from __future__ import annotations
 
+import os
 import struct
 import time
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -11,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 _KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
+_ROWS = 256
 
 
 @dataclass(frozen=True)
@@ -42,13 +45,14 @@ class Pixels:
         values[top : top + high, left : left + wide] = self.values
         return replace(self, values=values)
 
-    def with_change(self, changed: np.ndarray, colours: np.ndarray) -> Pixels:
-        """These pixels, with new colours where `changed` is true. All others are not touched, and neither is any transparency."""
+    def with_change(self, changed: np.ndarray, colours: np.ndarray, at: tuple[int, int] = (0, 0)) -> Pixels:
+        """These pixels, with new colours where `changed` is true. All others are not touched, and neither is any transparency. `at` is where the left upper corner of a smaller piece lies."""
         values = self.values
         if values.shape[2] < 3:
             values = np.concatenate([np.repeat(values[..., :1], 3, 2), values[..., 1:]], 2)
         values = values.copy()
-        values[..., :3][changed] = np.rint(np.clip(colours[changed].astype(np.float64), 0, 1) * self.most)
+        left, top = at
+        values[top : top + changed.shape[0], left : left + changed.shape[1], :3][changed] = np.rint(np.clip(colours[changed].astype(np.float64), 0, 1) * self.most)
         return replace(self, values=values)
 
 
@@ -75,14 +79,6 @@ def write(path: Path, picture: Pixels) -> None:
     height, width, channels = values.shape
     raw = values.astype(">u2") if values.dtype == np.uint16 else values
     lines = np.ascontiguousarray(raw).view(np.uint8).reshape(height, -1)
-    above = np.zeros_like(lines)
-    above[1:] = lines[:-1]
-    packed = zlib.compressobj(4)
-    body = []
-    for start in range(0, height, 256):
-        rows = (lines[start : start + 256] - above[start : start + 256]).astype(np.uint8)
-        body.append(packed.compress(np.concatenate([np.full((len(rows), 1), 2, np.uint8), rows], 1).tobytes()))
-    body.append(packed.flush())
     parts = [(b"IHDR", struct.pack(">IIBBBBB", width, height, values.dtype.itemsize * 8, _KINDS[channels], 0, 0, 0))]
     if picture.profile:
         parts.append((b"iCCP", b"profile\0\0" + zlib.compress(picture.profile)))
@@ -92,9 +88,30 @@ def write(path: Path, picture: Pixels) -> None:
     draft = path.with_name(path.name + ".new")
     with draft.open("wb") as file:
         file.write(b"\x89PNG\r\n\x1a\n")
-        for kind, data in [*parts, *((b"IDAT", piece) for piece in body), (b"IEND", b"")]:
+        for kind, data in [*parts, *((b"IDAT", piece) for piece in _packed(lines)), (b"IEND", b"")]:
             file.write(struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)))
     _into_place(draft, path)
+
+
+def _packed(lines: np.ndarray) -> list[bytes]:
+    """One zlib stream. Its pieces are packed beside each other, because a poster would otherwise keep one core busy for seconds."""
+    starts = range(0, len(lines), _ROWS)
+
+    def piece(start: int) -> tuple[bytes, bytes]:
+        rows = lines[start : start + _ROWS]
+        less = np.empty((len(rows), lines.shape[1] + 1), np.uint8)
+        less[:, 0] = 2
+        less[1:, 1:] = rows[1:] - rows[:-1]
+        less[0, 1:] = rows[0] - lines[start - 1] if start else rows[0]
+        plain, packer = less.tobytes(), zlib.compressobj(4, zlib.DEFLATED, -zlib.MAX_WBITS)
+        return packer.compress(plain) + packer.flush(zlib.Z_FINISH if start == starts[-1] else zlib.Z_FULL_FLUSH), plain
+
+    body, check = [b"\x78\x5e"], 1
+    with ThreadPoolExecutor(min(8, len(starts), os.cpu_count() or 1)) as cores:
+        for packed, plain in cores.map(piece, starts):
+            body.append(packed)
+            check = zlib.adler32(plain, check)
+    return [*body, struct.pack(">I", check)]
 
 
 def _into_place(draft: Path, path: Path) -> None:

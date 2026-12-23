@@ -60,7 +60,7 @@ class SetLetters(io.ComfyNode):
         figure = flat_figure(colours) if any(block.get("behind") for one in shown for block in one["blocks"]) else None
         posters = tuple((one, tuple(found)) for one, found in zip(shown, letters_of(shown, fonts, colours.shape[1] / 1000, figure=figure)))
         plain = np.rint(np.clip(colours, 0, 1) * 255).astype(np.uint8)
-        made = [torch.from_numpy(laid(plain, one, found).astype(np.float32) / 255)[None] for one, found in posters]
+        made = [torch.from_numpy(laid(plain, one, found)).float().div_(255)[None] for one, found in posters]
         return io.NodeOutput(made, Set(posters, plain, _file(cls.hidden)))
 
 
@@ -117,13 +117,15 @@ def lettered(original: pixels.Pixels, composition: dict[str, Any], found: tuple[
         left, top = (round(side * width / 1000) for side in composition["at"])
         whole[top:top + height, left:left + width] = values
         original = replace(original, values=whole)
-    colours, changed = original.shares(), np.zeros((high, wide), bool)
     for one in found:
         left, top, right, bottom = max(one.x, 0), max(one.y, 0), min(one.x + one.cover.shape[1], wide), min(one.y + one.cover.shape[0], high)
+        if right <= left or bottom <= top:
+            continue
         cover = one.cover[top - one.y:bottom - one.y, left - one.x:right - one.x, None].astype(np.float32) / 255
-        colours[top:bottom, left:right] += (np.array(_rgb(one.ink), np.float32) - colours[top:bottom, left:right]) * cover
-        changed[top:bottom, left:right] |= cover[..., 0] > 0
-    return original.with_change(changed, colours)
+        colours = replace(original, values=original.values[top:bottom, left:right]).shares()
+        colours += (np.array(_rgb(one.ink), np.float32) - colours) * cover
+        original = original.with_change(cover[..., 0] > 0, colours, (left, top))
+    return original
 
 
 def _rgb(colour: str) -> list[float]:

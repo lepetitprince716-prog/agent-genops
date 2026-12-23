@@ -19,6 +19,7 @@ _TO_LAB = np.array(
 _LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 CELLS = 84
+_SEEN = 2048
 
 
 def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = (), figure: np.ndarray | None = None) -> dict[str, Any]:
@@ -27,9 +28,13 @@ def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = (), figure: np.n
     `figure` says for every cell how much it belongs to what the picture is about. `clear` are boxes an AI or a person
     named, as shares of the picture; nothing is ever set on them. A part of a picture is given its share of the whole picture's
     `figure`, because a cut figure no longer stands out. `cutout` is there when letters can stand behind the figure.
+    An enlarged picture is looked at in the size it had before, which takes a fifth of the time.
     """
     height, width = picture.shape[:2]
     tall = 1000 * height / width
+    if figure is None and max(height, width) > _SEEN:
+        picture = _reduced(picture, _SEEN)
+        height, width = picture.shape[:2]
     left, top, right, bottom = _frame(picture)
     grid = _grid(picture)
     inside = picture[top:bottom, left:right]

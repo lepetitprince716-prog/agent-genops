@@ -30,6 +30,21 @@ class Files(unittest.TestCase):
                 np.testing.assert_array_equal(np.asarray(image).reshape(values.shape), values)
                 self.assertEqual(image.text, {"prompt": '{"a": 1}'})
 
+    def test_a_large_picture_is_packed_in_pieces_and_read_as_one(self):
+        for rows in (256, 257, 700):
+            values = np.random.default_rng(rows).integers(0, 256, (rows, 40, 3), dtype=np.uint8)
+            pixels.write(self.folder / "own.png", pixels.Pixels(values))
+            with Image.open(self.folder / "own.png") as image:
+                np.testing.assert_array_equal(np.asarray(image), values)
+
+    def test_a_smaller_piece_changes_only_where_it_lies(self):
+        values = np.random.default_rng(1).integers(0, 65536, (30, 40, 4), dtype=np.uint16)
+        changed = np.random.default_rng(2).random((6, 9)) > 0.5
+        after = pixels.Pixels(values).with_change(changed, np.ones((6, 9, 3), np.float32), (11, 20)).values
+        wanted = values.copy()
+        wanted[20:26, 11:20, :3][changed] = 65535
+        np.testing.assert_array_equal(after, wanted)
+
     def test_a_file_that_a_scanner_holds_for_a_moment_is_still_written(self):
         really, refused = Path.replace, []
 
