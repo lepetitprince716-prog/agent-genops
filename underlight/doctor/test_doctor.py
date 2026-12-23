@@ -262,10 +262,14 @@ class Silent(unittest.TestCase):
         return [found.trouble.code for found in silent.faults(graph, file_of)]
 
     def test_our_own_graphs_are_without_fault(self):
-        for name in ("anima", "krea2", "moss"):
-            graph = _card(name)
-            self.assertEqual(self.codes(graph), [], name)
-            self.assertTrue(all(drawing.family for drawing in drawings(graph)), name)
+        ours = sorted(places.PACK.glob("cards/*/graphs/*.json"))
+        self.assertTrue(ours)
+        for path in ours:
+            with self.subTest(f"{path.parent.parent.name}/{path.stem}"):
+                graph = json.loads(path.read_text(encoding="utf-8"))
+                graph.pop("_sheet")
+                self.assertEqual(self.codes(graph), [])
+                self.assertTrue(all(drawing.family for drawing in drawings(graph)))
 
     def test_a_negative_that_is_read_or_empty_is_fine(self):
         graph = _card("anima")

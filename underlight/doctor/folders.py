@@ -23,7 +23,7 @@ def folders(around: Around) -> Iterator[Wrong]:
         if folder.is_dir():
             if not _writable(folder):
                 yield Wrong(Trouble("folder_is_locked", folder=str(folder)), "stops", _about(folder))
-        elif folder.exists():
+        elif folder.is_file():  # not exists(): another check may just have made the folder
             yield mendable("folder_in_the_way", "stops", _about(folder), folder=str(folder))
         elif folder.name != "underlight":
             yield mendable("folder_is_gone", "stops", _about(folder), folder=str(folder))
