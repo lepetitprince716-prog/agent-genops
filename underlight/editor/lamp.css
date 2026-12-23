@@ -1,0 +1,11 @@
+:root[data-underlight] .lg-node[data-executing],
+:root[data-underlight][data-ul-phase=drawing] .lg-node[data-ul-lit] {
+  --ul-paper: var(--ul-lit); --node: var(--ul-lit); --node-header: var(--ul-lit);
+  --node-foreground: var(--ul-litink); --foreground: var(--ul-litink);
+  --muted-foreground: color-mix(in oklab, var(--ul-litink) 74%, var(--ul-lit));
+  --secondary: color-mix(in oklab, var(--ul-litink) 8%, var(--ul-lit)); --input: var(--secondary);
+  --component-node-background: var(--ul-lit); --component-node-widget-background: var(--secondary);
+  color: var(--ul-litink);
+  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--ul-lamp) 90%, transparent)) drop-shadow(0 0 64px color-mix(in oklab, var(--ul-lamp) 75%, transparent)) drop-shadow(0 0 150px color-mix(in oklab, var(--ul-lamp) 50%, transparent));
+}
+:root[data-underlight] [data-testid=node-state-outline-overlay].border-primary { display: none; }

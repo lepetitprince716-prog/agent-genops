@@ -12,7 +12,8 @@
 | `settle.js` | hides a sheet until its sizes are right and keeps the file unmarked |
 | `place.js`, `pane.js` | the view when a sheet opens; whether the window is a narrow one beside a chat |
 | `lamp.js` | which one sheet is lit |
-| `look.js`, `look.css`, `palette.js`, `skins.js` | the look: dark room, lit table |
+| `look.js`, `palette.js`, `skins.js` | the look: dark room, lit table |
+| `paper.css`, `lamp.css`, `quiet.css`, `hand.css` | the sheets, the light, ComfyUI's own bars, what one writes and presses |
 | `plain.js`, `plain.css` | whether this page of ComfyUI can carry the look. If not, a sheet appears in ComfyUI's own |
 | `from_picture.js`, `oklab.js` | a skin from the picture on the sheet |
 | `slip.js`, `yellow.js` | a note with ways out, and yellow for what the person changed |

@@ -1,0 +1,18 @@
+@font-face { font-family: 'Underlight Marker'; src: url('./fonts/marker.woff2') format('woff2'); font-display: swap; }
+
+:root[data-underlight] body {
+  background: radial-gradient(ellipse 72% 78% at 50% 52%, var(--ul-glow) 0, var(--ul-ground) 62%, var(--ul-rim) 128%) fixed !important;
+}
+
+:root[data-underlight] .lg-node { --tw-drop-shadow: none; filter: drop-shadow(0 1px 1px var(--ul-shadow)) drop-shadow(0 12px 20px var(--ul-shadow)); }
+:root[data-underlight] .lg-node:not([data-collapsed])::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -21px; height: 22px; pointer-events: none;
+  background: var(--ul-paper, var(--ul-sheet)); border-radius: 6px 6px 0 0;
+  -webkit-mask: var(--ul-holes) center 7px / 132px 11px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+:root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-frame] { border-top-left-radius: 0; border-top-right-radius: 0; }
+:root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font-family: 'Underlight Marker', var(--font-inter), sans-serif; font-weight: 400; line-height: 1.35; }
+:root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { opacity: 0; width: 6px; }
+:root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button] { opacity: .6; width: 20px; }
+:root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }

@@ -3,7 +3,7 @@ import { canvasColors, skinVars, themeVars, wireColors } from './palette.js'
 
 const root = document.documentElement
 const sheetOfStyle = document.head.appendChild(document.createElement('style'))
-document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./look.css', import.meta.url) }))
+for (const file of ['paper', 'lamp', 'quiet', 'hand']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${file}.css`, import.meta.url) }))
 
 const OURS = { connections_width: 3, render_connections_border: false, linkMarkerShape: 0, links_render_mode: 2, show_info: false }
 let worn = null, before = null

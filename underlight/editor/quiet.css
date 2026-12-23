@@ -1,0 +1,9 @@
+:root[data-underlight] [data-testid=queue-button], :root[data-underlight] [data-testid=queue-mode-menu-trigger] {
+  background: var(--ul-you) !important; color: var(--ul-youink) !important; font-weight: 600;
+}
+
+/* On a sheet of ours only: what the bench does not need stays out of the picture. */
+:root[data-underlight-sheet] .minimap-main-container { display: none; }
+:root[data-underlight-sheet] .lg-node [data-widget-name=filename_prefix] { display: none; }
+:root[data-underlight-sheet] .lg-node[data-node-type=SaveImage] .lg-slot--output { visibility: hidden; }
+:root[data-underlight-sheet] [data-testid=node-badges] { display: none; }
