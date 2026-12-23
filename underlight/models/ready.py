@@ -17,7 +17,7 @@ from . import kept
 from .model_list import bundle, called, catalogue, files, link
 from .choosing import RUNS, fit, fit_said
 from .fetch import fetch, take_over
-from .folders import elsewhere, free, home, index, look_up, missing, to_fetch, volume
+from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
 _TELLS_SPEED = 50 * 10**6
@@ -338,13 +338,19 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
     try:
         if item.damaged:
             aside = _set_aside(call, name, item.target, again)
-        if item.lying and take_over(item.file, item.lying, item.target, report):
-            return aside
+        lying = item.lying
+        while lying:
+            if take_over(item.file, lying, item.target, report):
+                return aside
+            is_unlike(lying)
+            unlike, lying = lying, elsewhere(call, [item.file]).get(item.file["id"])
+        if item.lying:
+            raise Trouble("another_file_there", again, name=name, file=unlike.name, folder=shown(unlike.parent), size=told_size(plan(call, [owner]).download))
         fetch(item.file, item.target, report, moved)
         return aside
     except Stopped as stopped:
         if stopped.damaged:
-            raise Trouble("download_damaged", again, *other, name=name) from None
+            raise Trouble("download_damaged", again, *other, name=name, **_by_hand(item.file, item.target.parent)) from None
         raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"]), **_by_hand(item.file, item.target.parent)) from None
     except OSError as error:
         if error.errno == errno.ENOSPC:

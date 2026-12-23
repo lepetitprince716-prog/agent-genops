@@ -360,12 +360,25 @@ class OtherComfyUI(Bench):
         self.assertHere()
         self.assertFalse(os.path.samefile(self.theirs, self.target))
 
-    def test_same_size_but_another_file_is_downloaded(self):
+    def test_same_size_but_another_file_ends_in_a_question_before_anything_is_downloaded(self):
         self.listing("good")
         self.theirs.write_bytes(bytes(len(BODY)))
-        self.assertEqual(self.get().state, "done")
+        told = self.get().trouble
+        self.assertEqual((told["code"], told["repairs"][0]["do"], self.server.log), ("another_file_there", "get_ready", []))
+        for part in (self.theirs.name, "3 MB"):
+            self.assertIn(part, told["say"])
+        self.assertIn("3 MB", self.do("get_ready", door="chat", model="small")["result"]["question"])
+        self.assertNotIn("Nothing to download", self.do("get_ready", door="chat", model="small")["result"]["question"])
+        self.assertEqual(self.get().state, "done", "whoever says yes gets it")
         self.assertHere()
-        self.assertEqual(self.server.log, ["good from 0"])
+        self.assertTrue(self.theirs.exists())
+
+    def test_the_right_one_behind_a_wrong_one_is_found(self):
+        self.listing("good")
+        self.theirs.write_bytes(bytes(len(BODY)))
+        self.theirs.with_name("the right one.safetensors").write_bytes(BODY)
+        self.assertEqual(self.get().state, "done")
+        self.assertEqual(self.server.log, [])
 
 
 class HowLong(unittest.TestCase):

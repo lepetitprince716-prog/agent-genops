@@ -83,6 +83,14 @@ def home(call: Call, kind: str) -> Path:
     raise Trouble("no_model_folder", Repair("check_computer"), kind=kind)
 
 
+_unlike: set[tuple[Path, int]] = set()
+"""Files elsewhere whose contents were read and are not what their size promised."""
+
+
+def is_unlike(path: Path) -> None:
+    _unlike.add((path, path.stat().st_mtime_ns))
+
+
 def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
     """Files of the right size in another ComfyUI on this computer, or in the browser's downloads. The hash is not checked here."""
     sizes = {file["bytes"]: file["id"] for file in wanted}
@@ -92,7 +100,7 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
     found: dict[str, Path] = {}
 
     def offer(path: Path, size: int) -> None:
-        if size in sizes and path.suffix != ".part" and not _below(path, own):
+        if size in sizes and path.suffix != ".part" and not _below(path, own) and (not _unlike or (path, path.stat().st_mtime_ns) not in _unlike):
             found.setdefault(sizes[size], path)
 
     downloads = downloads_folder()
