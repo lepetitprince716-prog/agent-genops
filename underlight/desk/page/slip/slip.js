@@ -1,7 +1,8 @@
 import { Marked } from './marked.js'
 import { inTwo } from '../names.js'
+import { slim } from '../knobs/slim.js'
 
-const css = new URL('slip.css', import.meta.url).href, apart_css = new URL('apart.css', import.meta.url).href
+const css = new URL('slip.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href, apart_css = new URL('apart.css', import.meta.url).href
 const icons = {
   pencil: '<path d="M4 20l1.2-5L16 4.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
   eraser: '<path d="M9 19.5l-4.7-4.7a2 2 0 0 1 0-2.8l7.7-7.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12.5 19.5z"/><path d="M8.5 7.8l7.7 7.7M9 19.5h11"/>',
@@ -25,7 +26,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${apart ? apart_css : css}">
+    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${apart ? apart_css : css}">
     <form class="paper">
       <div class="tools" role="toolbar">
         ${['pencil', 'eraser', 'undo'].map(tool => `<button type="button" id="${tool}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[tool]}</svg><span></span></button>`).join('')}
@@ -36,25 +37,20 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
       </div>
       <div class="line"><input id="words" autocomplete="off" maxlength="400"><button type="button" id="gone"></button><button id="done"></button></div>
       <div class="ways" role="group" hidden></div>
-      <div class="ruler" hidden><label for="denoise"></label><button type="button" id="back" disabled></button><span class="scale"><i></i><input id="denoise" type="range" min="0.3" max="1" step="0.05" value="1"><i></i></span></div>
+      <div class="turns" hidden></div>
     </form>`
   const roots = [root]
   if (apart) {
     host.words = document.createElement('div')
     const beside = host.words.attachShadow({ mode: 'open' }), form = document.createElement('form')
     form.className = 'beside'
-    form.append(...['.line', '.ways', '.ruler'].map(part => root.querySelector(part)))
-    beside.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: apart_css }), form)
+    form.append(...['.line', '.ways', '.turns'].map(part => root.querySelector(part)))
+    beside.append(...[knobs, apart_css].map(href => Object.assign(document.createElement('link'), { rel: 'stylesheet', href })), form)
     roots.push(beside)
   }
   const $$ = id => roots.flatMap(one => [...one.querySelectorAll(id)]), $ = id => $$(id)[0]
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
-  const denoise = $('#denoise'), number = $('#back'), [low, high] = $$('.scale i')
-  $('.ruler label').textContent = say('slip.denoise')
-  low.textContent = say('slip.keeps')
-  high.textContent = say('slip.new')
-  number.title = say('slip.back')
   $('#away span').textContent = say('slip.away')
   const press = (id, words, way) => $(id).replaceChildren(...[['span', words], ['small', way?.fetch ? say('desk.get_first', { size: way.fetch }) : '']].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })))
   if (apart) stage.style.setProperty('--shape', 'var(--ratio)')
@@ -64,7 +60,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   written.setAttribute('aria-label', say('slip.words'))
   written.value = words
 
-  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, turned = false, offered = [], way = null
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, denoise = null, offered = [], way = null
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
@@ -141,12 +137,9 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0] !== written) { event.preventDefault(); undo() }
   })
 
-  function turn(byHand) {
-    turned = byHand
-    number.disabled = !byHand
-    denoise.style.setProperty('--now', denoise.value)
-    number.textContent = (+denoise.value).toFixed(2)
-  }
+  const ruler = slim({ name: say('slip.denoise'), back: say('slip.back'), ends: [say('slip.keeps'), say('slip.new')], low: 0.3, high: 1, turned: value => { denoise = value === 1 ? null : value } })
+  ruler.set(1, 1)
+  $('.turns').append(ruler.element)
 
   const taken = () => offered.find(other => other.id === way) ?? offered.find(other => other.stands)
 
@@ -154,7 +147,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     press('#done', say('slip.done'), taken())
     press('#gone', say('slip.gone'), offered.find(other => other.id === way) ?? offered.find(other => other.takes_away))
     $('.ways').hidden = offered.length < 2
-    $('.ruler').hidden = !taken()?.denoise
+    $('.turns').hidden = !taken()?.denoise
     for (const button of $$('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
   }
 
@@ -179,10 +172,8 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   $('#eraser').onclick = () => choose('eraser')
   $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
   $('#away').onclick = () => away()
-  denoise.oninput = () => turn(true)
-  number.onclick = () => { denoise.value = denoise.defaultValue; turn(false); denoise.focus() }
   written.oninput = refresh
-  const finish = (words, given = {}) => marked?.any && words && done({ drawing: marked.drawing(), words, model: way, denoise: turned && taken()?.denoise ? +denoise.value : null, ...given })
+  const finish = (words, given = {}) => marked?.any && words && done({ drawing: marked.drawing(), words, model: way, denoise: taken()?.denoise ? denoise : null, ...given })
   for (const form of $$('form')) form.onsubmit = event => {
     event.preventDefault()
     finish(written.value.trim())
@@ -190,7 +181,6 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   $('#gone').onclick = () => finish(say('slip.gone'), { gone: true, denoise: null })
   choose('pencil')
   showWays()
-  turn(false)
   refresh()
   return host
 }

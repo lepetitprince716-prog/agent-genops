@@ -134,9 +134,19 @@
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: 204px; }
-  .tall .head { padding-inline: 10px }
-  .tall .head .acts { gap: 12px }
-  .tall .head .act:nth-child(3), .own .head .act:first-child { display: none }
+  .tall .head { height: auto; min-height: var(--head); padding: 5px 10px }
+  .tall .head h2 { display: none }
+  .tall .head .acts { margin: 0; flex-wrap: wrap; gap: 0 12px }
+  .tall .head .act { gap: 0 }
+  .tall .head .act svg { display: none }
+  /* nothing lies beside it: then what one does with it stands there */
+  .tall:not(.flanked, .opened, .dials, .connect, .taken, .circling) .picture {
+    --head: 0px;
+    & .head { position: absolute; left: calc(100% + 18px); top: 0; padding: 0; color: var(--text) }
+    & .acts { flex-direction: column; align-items: flex-start; gap: 4px }
+    & .act { gap: 8px; min-height: 42px }
+    & .act svg { display: block }
+  }
   .frame { inset: 26px }
   .likes { flex-direction: column; align-items: center }
   .likes label { flex: none; width: min(100%, 260px) }

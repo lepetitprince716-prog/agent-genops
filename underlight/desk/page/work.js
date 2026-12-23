@@ -71,7 +71,7 @@ function offered(at_once) {
 }
 function look(words) {
   read = words
-  const inHand = top() ? mover(top()) ?? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id !== 'own' || !isOwn(top()))) : null
+  const inHand = top() ? mover(top()) ?? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id === 'own' ? !isOwn(top()) : top()?.picture || !takes(other, 'solid'))) : null
   found = card && card !== inHand && !(onlyWords(card) && !top()) ? card : null
 }
 
@@ -184,7 +184,7 @@ view(() => {
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   const added = !mine && !since.prompt && !since.idea && version?.added
-  const folded = !desk.reads && who !== HERE && !wide.matches && !classes.contains('tall') && desk.prompt === null
+  const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall')) && desk.prompt === null
   fill(body, [spoken(), body.hidden, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && written], () => {
     if (body.hidden) return []
     const from = whose(who, mine), whole = on => () => { desk.reads = on; show() }
@@ -224,7 +224,8 @@ view(() => {
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
 
-const wide = matchMedia('(min-width: 1101px)')
+const wide = matchMedia('(min-width: 1101px)'), phone = matchMedia('(max-width: 560px)')
+new ResizeObserver(show).observe(form)
 let all = null
 
 /** The very words the model gets, open and in English. Whoever writes in them holds them. */
@@ -285,7 +286,13 @@ function shapes() {
 }
 
 /** A tool on the picture may have words of its own for the AI. */
-const hasWords = () => desk.speaks ? desk.speaks.said() : Boolean(desk.words.trim())
+const hasWords = () => desk.speaks ? desk.speaks.said() : Boolean(forAi().given.idea)
+
+/** What is written under a picture is for the card that would follow it, everything else for the picture itself. */
+function forAi() {
+  const follows = top()?.picture && desk.next.trim() && (mover(top()) ?? changer())
+  return follows ? { given: { idea: desk.next.trim(), card: follows.id, model: '', settings: {}, sheet: desk.sheet.id }, by: kindOf(follows).id } : { given: wanted(), by: model() }
+}
 
 function connect() {
   const answer = h('textarea', { id: 'answer', rows: 1, placeholder: say('desk.answer'), 'aria-label': say('desk.answer'), oninput: () => { go.hidden = !answer.value.trim(); place.classList.toggle('empty', !answer.value) } })
@@ -296,6 +303,6 @@ function connect() {
     h('div', {}, h('h2', {}, say('desk.title.chats')), h('p', { class: 'quiet' }, say(desk.letterOut ? desk.letterText ? 'desk.copy.by_hand' : 'desk.copied' : 'desk.chats')),
       desk.letterText && h('textarea', { id: 'letter', class: 'letter', readOnly: true, rows: 3, onfocus: event => event.target.select() }, desk.letterText),
       desk.letterOut && pictures(desk.speaks?.pictures?.() ?? []),
-      h('button', { type: 'button', class: 'key', disabled: !hasWords(), onclick: () => copyLetter() }, say('desk.copy')), place, go)
+      h('button', { type: 'button', class: 'key', disabled: !hasWords(), onclick: () => { const { given, by } = forAi(); copyLetter(given, by) } }, say('desk.copy')), place, go)
   ]
 }
