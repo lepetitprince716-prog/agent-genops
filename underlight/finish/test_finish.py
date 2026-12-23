@@ -16,11 +16,12 @@ from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
 from underlight.change.desk import what_moved
 from underlight.circle import bringing
 from underlight.finish import desk, places
-from underlight.hub import jobs, sheets
+from underlight.finish.broken import Damaged
+from underlight.hub import jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import PACK, Places
 from underlight.hub.troubles import Trouble
-from underlight.models import catalogue
+from underlight.models import catalogue, missing
 
 try:
     import torch
@@ -99,6 +100,13 @@ class Reading(unittest.TestCase):
         self.path.write_bytes(onnx([step("Einsum", ["in"], ["a"])], {}, ["a"]))
         with self.assertRaisesRegex(ValueError, "Einsum"):
             onnx_file.Network(self.path)
+
+    def test_a_file_that_is_cut_short_or_empty_says_that_it_is_damaged(self):
+        whole = onnx([step("Relu", ["in"], ["a"])], {"w": np.arange(40, dtype=np.float32)}, ["a"])
+        for broken in (b"", bytes(4096), whole[: len(whole) // 2], whole[:-1], whole[:-60] + bytes(60), whole[:40] + b"\xff" * 60):
+            self.path.write_bytes(broken)
+            with self.assertRaises(Damaged, msg=broken[:20]):
+                onnx_file.Network(self.path)
 
     def test_a_place_found_twice_counts_once_and_the_surer_one_stays(self):
         one, same, other = parts.Found("face", 0.1, 0.1, 0.3, 0.3, 0.7), parts.Found("face", 0.11, 0.1, 0.32, 0.31, 0.9), parts.Found("face", 0.6, 0.1, 0.8, 0.3, 0.8)
@@ -301,6 +309,57 @@ class Desk(unittest.TestCase):
                 files = [catalogue()["files"][file] for file in catalogue()["bundles"][choice.model]["files"]]
                 loaded = {value for node in shelf.card(card).graph(choice, {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith((".safetensors", ".pth"))}
                 self.assertLessEqual(loaded, {file["name"] for file in files}, f"{card} {choice.id}")
+
+
+@unittest.skipIf(torch is None, WHY)
+class Broken(unittest.TestCase):
+    """A file of the finder that arrived broken, met from both doors and in ComfyUI."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = root = Path(folder.name)
+        self.lying = root / "models" / "detection"
+        for path in (self.lying, root / "input", root / "output"):
+            path.mkdir(parents=True)
+        self.fill()
+        Image.new("RGB", (600, 400), (90, 120, 150)).save(root / "input" / "mine.png")
+        self.at = lambda door: Call("en", door, Places(PACK, root, root / "user", root / "input", root / "output", {"detection": [self.lying]}), mock.Mock())
+        self.sheet = bringing.bring_picture(self.at("page"), "mine.png", "").result["sheet"]
+
+    def fill(self):
+        """Every file has its right size and nothing in it, as a download leaves it that was broken off."""
+        for name in parts.NAMES:
+            with (self.lying / name).open("wb") as out:
+                out.truncate(next(file for file in catalogue()["files"].values() if file["name"] == name)["bytes"])
+
+    def refused(self, door, name="find_parts"):
+        answer = operations.run(name, {"sheet": self.sheet}, self.at(door))
+        self.assertFalse(answer["ok"], answer)
+        return answer["trouble"]
+
+    def test_both_doors_name_the_file_and_can_fetch_it_again(self):
+        for door in ("page", "chat"):
+            told = self.refused(door)
+            self.assertEqual((told["code"], told["facts"]["name"], told["repairs"][0]["do"]), ("network_damaged", parts.MANNER, "get_ready"), told)
+            self.assertIn(parts.MANNER, [file["name"] for file in missing(self.at(door), told["repairs"][0]["with"]["model"])], "the way out has something to fetch")
+            self.assertTrue([*self.lying.glob(f"{parts.MANNER}.damaged*")], "it is kept")
+            self.fill()
+
+    def test_every_network_says_it(self):
+        for name in parts.NAMES:
+            with self.subTest(name), self.assertRaises(Damaged):
+                parts._network(self.lying / name)
+
+    def test_a_node_that_met_it_tells_the_same(self):
+        broken = Damaged(self.lying / parts.NAMES[0])
+        told = jobs.explained(self.at("chat"), jobs.Failure("underlight.finish.broken.Damaged", str(broken)))
+        self.assertEqual((told.code, told.facts["name"], told.repairs[0].do), ("network_damaged", parts.NAMES[0], "get_ready"))
+
+    def test_a_picture_can_be_enlarged_although_the_file_that_tells_photos_is_broken(self):
+        call = self.at("page")
+        self.assertEqual(desk._material(call, self.sheet, "v1"), "")
+        self.assertEqual(desk._material(call, self.sheet, "v1"), "")
 
 
 if __name__ == "__main__":

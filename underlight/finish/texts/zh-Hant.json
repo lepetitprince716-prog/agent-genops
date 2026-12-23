@@ -15,6 +15,8 @@
  "trouble.no_parts.mark_place": "圈出來",
  "trouble.wrong_places": "看不懂要修的地方：{why}。",
  "trouble.wrong_places.find_parts": "重新找",
+ "trouble.network_damaged": "{name} 這個檔案壞了，讀不出來。重新下載一次就好，{size}。壞掉的檔案還留在旁邊。",
+ "trouble.network_damaged.get_ready": "重新下載",
  "trouble.large_enough": "這張圖已經有 {size} 像素，印什麼都夠大了。再放大，大多數電腦的記憶體不夠用。",
  "trouble.too_large": "放大 {scale} 倍會有 {size} 像素，記憶體放不下。",
  "trouble.too_large.make": "放大少一點",

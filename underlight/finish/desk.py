@@ -9,6 +9,8 @@ from ..cards import Taken, kind, loadable, not_here, on_top, shelf, timing
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 from ..models import index, missing, size_to_fetch, suits
+from . import broken
+from .broken import Damaged
 
 if TYPE_CHECKING:
     import numpy as np
@@ -103,8 +105,12 @@ def _material(call: Call, sheet: str, version: str) -> str:
     if parts.MANNER not in lying:
         return ""
     colours = _colours(_opened(call, sheet, version))
-    with _one_at_a_time:
-        return "photo" if parts.is_grainy(colours) or parts.manner(colours, lying.__getitem__) == "photo" else "drawing"
+    try:
+        with _one_at_a_time:
+            return "photo" if parts.is_grainy(colours) or parts.manner(colours, lying.__getitem__) == "photo" else "drawing"
+    except Damaged as damaged:  # the next one who looks for a face is told; enlarging can do without
+        broken.trouble(call, damaged.path)
+        return ""
 
 
 def _seen(call: Call, picture: Image.Image) -> list[Place]:
@@ -116,8 +122,11 @@ def _seen(call: Call, picture: Image.Image) -> list[Place]:
         choice = suits(call, card.choices)
         raise not_here(call, choice, missing(call, choice.model))
     colours = _colours(picture)
-    with _one_at_a_time:
-        return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__))
+    try:
+        with _one_at_a_time:
+            return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__))
+    except Damaged as damaged:
+        raise broken.trouble(call, damaged.path) from None
 
 
 def networks(call: Call) -> dict[str, Path]:

@@ -15,6 +15,8 @@
  "trouble.no_parts.mark_place": "囲む",
  "trouble.wrong_places": "直すところを読み取れません：{why}。",
  "trouble.wrong_places.find_parts": "もう一度さがす",
+ "trouble.network_damaged": "{name} が壊れていて読み込めません。もう一度ダウンロードすれば直ります（{size}）。壊れたファイルは同じ場所に残してあります。",
+ "trouble.network_damaged.get_ready": "もう一度ダウンロード",
  "trouble.large_enough": "この絵はもう {size} ピクセルあり、どんな印刷にも足ります。これ以上の拡大は、多くのパソコンでメモリが足りません。",
  "trouble.too_large": "{scale} 倍にすると {size} ピクセルになり、メモリに収まりません。",
  "trouble.too_large.make": "倍率を下げる",

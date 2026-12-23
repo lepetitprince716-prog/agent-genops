@@ -15,6 +15,8 @@
  "trouble.no_parts.mark_place": "圈出来",
  "trouble.wrong_places": "看不懂要修的地方：{why}。",
  "trouble.wrong_places.find_parts": "重新找",
+ "trouble.network_damaged": "{name} 这个文件坏了，读不出来。重新下载一次就好，{size}。坏掉的文件还留在旁边。",
+ "trouble.network_damaged.get_ready": "重新下载",
  "trouble.large_enough": "这张图已经有 {size} 像素，印什么都够大了。再放大，大多数电脑的内存不够用。",
  "trouble.too_large": "放大 {scale} 倍会有 {size} 像素，内存放不下。",
  "trouble.too_large.make": "放大少一点",

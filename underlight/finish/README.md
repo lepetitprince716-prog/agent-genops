@@ -6,6 +6,7 @@
 | `parts.py` | finds faces, hands and eyes on the processor, tells a drawing from a photo, and grain from flat colour |
 | `places.py` | what the desk keeps of a place, and the area it covers |
 | `nodes.py` | the nodes |
+| `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again |
 | `larger.py` | an enlarged picture in the numbers of its file: 8 or 16 bits, transparency, colour profile |
 | `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |
 | `desk.py` | what the cards take, and what a person and an AI see before anything is drawn |

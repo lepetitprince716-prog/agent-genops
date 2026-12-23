@@ -15,6 +15,8 @@
  "trouble.no_parts.mark_place": "표시하기",
  "trouble.wrong_places": "고칠 곳을 읽을 수 없어요: {why}.",
  "trouble.wrong_places.find_parts": "다시 찾기",
+ "trouble.network_damaged": "{name} 파일이 손상되어 읽을 수 없어요. 다시 받으면 됩니다({size}). 손상된 파일은 옆에 그대로 남겨 두었어요.",
+ "trouble.network_damaged.get_ready": "다시 받기",
  "trouble.large_enough": "이 그림은 이미 {size} 픽셀이라 어떤 인쇄에도 충분해요. 더 키우면 대부분의 컴퓨터에서 메모리가 모자라요.",
  "trouble.too_large": "{scale}배로 키우면 {size} 픽셀이라 메모리에 다 담을 수 없어요.",
  "trouble.too_large.make": "덜 키우기",

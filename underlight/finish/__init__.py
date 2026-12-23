@@ -10,6 +10,7 @@ def nodes() -> list:
 def faces(colours, call=None) -> list | None:
     """Every face in red, green and blue from 0 to 1, from left to right, each as left, top, right, bottom in shares of the picture. None when the files that find them are not here."""
     from . import parts
+    from .broken import Damaged
 
     if call is None:
         from .nodes import network
@@ -17,7 +18,7 @@ def faces(colours, call=None) -> list | None:
         network = desk.networks(call).__getitem__
     try:
         return [one.box for one in parts.find(colours, ("face",), network)]
-    except (FileNotFoundError, KeyError):
+    except (Damaged, FileNotFoundError, KeyError):
         return None
 
 

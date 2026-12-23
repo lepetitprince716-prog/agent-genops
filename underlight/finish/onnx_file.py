@@ -11,8 +11,14 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from .broken import Damaged
+
 _TYPES = {1: np.float32, 2: np.uint8, 3: np.int8, 6: np.int32, 7: np.int64, 9: np.bool_, 10: np.float16, 11: np.float64}
 _CASTS = {1: torch.float32, 6: torch.int32, 7: torch.int64, 9: torch.bool, 10: torch.float32, 11: torch.float64}
+
+
+class NotTaught(ValueError):
+    """The file is whole, and this reader does not know something in it."""
 
 
 @dataclass(frozen=True)
@@ -27,16 +33,19 @@ class Network:
     """The published file as it is: its weights, its steps, and the names of what goes in and comes out."""
 
     def __init__(self, path: Path) -> None:
-        graph = next(_children(path.read_bytes(), 7), None)
-        if graph is None:
-            raise ValueError(f"{path.name} is not an ONNX file.")
-        self.weights = dict(_tensor(piece) for piece in _children(graph, 5))
-        self.nodes = [_node(piece) for piece in _children(graph, 1)]
-        self.takes = next(name for name in (_text(piece, 1) for piece in _children(graph, 11)) if name not in self.weights)
-        self.gives = [_text(piece, 1) for piece in _children(graph, 12)]
+        try:
+            graph = next(_children(path.read_bytes(), 7))
+            self.weights = dict(_tensor(piece) for piece in _children(graph, 5))
+            self.nodes = [_node(piece) for piece in _children(graph, 1)]
+            self.takes = next(name for name in (_text(piece, 1) for piece in _children(graph, 11)) if name not in self.weights)
+            self.gives = [_text(piece, 1) for piece in _children(graph, 12)]
+        except NotTaught:
+            raise
+        except (ArithmeticError, AttributeError, LookupError, RuntimeError, StopIteration, TypeError, ValueError, struct.error):
+            raise Damaged(path) from None
         unknown = {node.kind for node in self.nodes} - _STEPS.keys()
         if unknown:
-            raise ValueError(f"{path.name} needs steps nobody taught this reader: {', '.join(sorted(unknown))}.")
+            raise NotTaught(f"{path.name} needs steps nobody taught this reader: {', '.join(sorted(unknown))}.")
 
     def __call__(self, picture: torch.Tensor) -> dict[str, torch.Tensor]:
         with torch.inference_mode():
@@ -57,6 +66,8 @@ def _fields(data: bytes) -> Iterator[tuple[int, Any]]:
     while at < end:
         key, at = _number(data, at)
         kind = key & 7
+        if key < 8:
+            raise ValueError("no field has the number 0")
         if kind == 0:
             value, at = _number(data, at)
         elif kind == 2:
@@ -65,6 +76,8 @@ def _fields(data: bytes) -> Iterator[tuple[int, Any]]:
         else:
             size = 4 if kind == 5 else 8
             value, at = data[at : at + size], at + size
+        if at > end:
+            raise ValueError("cut short")
         yield key >> 3, value
 
 
@@ -149,7 +162,7 @@ def _attribute(data: bytes) -> tuple[str, Any]:
         return name, list(np.frombuffer(b"".join(held.get(7, [])), "<f4"))
     if kind == 7:
         return name, _numbers(held.get(8, []))
-    raise ValueError(f"The attribute {name} is of a kind nobody taught this reader.")
+    raise NotTaught(f"The attribute {name} is of a kind nobody taught this reader.")
 
 
 def _padded(picture: torch.Tensor, pads: list[int] | None, auto: str, kernel: list[int], strides: list[int]) -> tuple[torch.Tensor, list[int] | int]:

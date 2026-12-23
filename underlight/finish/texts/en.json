@@ -15,6 +15,8 @@
  "trouble.no_parts.mark_place": "Mark the place",
  "trouble.wrong_places": "These places cannot be read: {why}.",
  "trouble.wrong_places.find_parts": "Find them again",
+ "trouble.network_damaged": "{name} is damaged and cannot be read. Fetched once more, {size}, it works again. The damaged file is kept beside it.",
+ "trouble.network_damaged.get_ready": "Fetch it again",
  "trouble.large_enough": "This picture is {size} pixels, large enough for any print. Enlarging it would take more memory than most computers have.",
  "trouble.too_large": "Enlarged {scale} times, this picture would be {size} pixels, more than this can hold in memory.",
  "trouble.too_large.make": "Enlarge it less",
