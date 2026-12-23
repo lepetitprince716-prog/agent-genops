@@ -1,5 +1,8 @@
 import ast
 import json
+import os
+import subprocess
+import sys
 import string
 import tempfile
 import threading
@@ -27,6 +30,27 @@ class Bench(unittest.TestCase):
     def during(self, patch):
         patch.start()
         self.addCleanup(patch.stop)
+
+
+class PlainPython(unittest.TestCase):
+    """The Python a person has before ComfyUI is there: 3.10 or newer, and nothing that has to be installed."""
+
+    BARE = """
+import runpy, sys
+class Bare:
+    def find_spec(self, name, path=None, target=None):
+        if name.partition(".")[0] not in {*sys.stdlib_module_names, "underlight"}:
+            raise ModuleNotFoundError(name)
+sys.meta_path.insert(0, Bare())
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+    def test_the_terminal_answers_without_any_other_package(self):
+        done = subprocess.run([sys.executable, "-B", "-c", self.BARE, str(places.PACK / "cli.py"), "help"], capture_output=True, timeout=120, env={**os.environ, "PYTHONUTF8": "1"})
+        self.assertEqual((done.returncode, done.stderr), (0, b""))
+        for name in ("open_desk", "add_to_comfyui", "check_computer"):
+            self.assertIn(name, done.stdout.decode("utf-8"))
 
 
 class Texts(unittest.TestCase):
