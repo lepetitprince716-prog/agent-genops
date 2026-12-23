@@ -1,0 +1,25 @@
+# export
+
+A finished picture leaves the desk: `save_as` writes one file for the place it goes to, and `show_save` shows the same thing on the page before it is written.
+
+| File | What is in it |
+|---|---|
+| `desk.py` | the operations `save_as`, `show_save` and `show_saved` |
+| `places.py` | the places a person can choose, taken from `sizes.json` |
+| `cut.py` | which part of the picture goes out, and what happens to the words of a poster then |
+| `press.py` | the PDF for a print shop: inks, bleed, cutting marks, letters as shapes |
+| `crop.py`, `sheet.py`, `files.py`, `pdf.py`, `inks.py`, `marks.py` | the same steps for a program that calls them one by one |
+| `../desk/page/saving/` | the slip on the page |
+
+## A new size
+
+Add it to `sizes.json` with the page where the size is written down. `save_as` takes its `id` at once. To put it on the page, name it in `SHOWN` in `places.py` and add `export.place.<id>` to the texts.
+
+## What bites
+
+- A copy for others is drawn anew and never copied. The file name counts too: it is made of the title on the poster and the place, not of the person's idea.
+- Words are never cut. The frame is moved so that they stay inside. If that would lose what the picture is about, they are set again on the part that goes out; if they fit nowhere, the poster gets more paper.
+- On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail, and the answer still says `soft`.
+- Letters go into the PDF as one-bit shapes at twice the resolution the browser drew them in. Small near-black type is printed with black ink alone and over the picture.
+- The printing profile (8.7 MB) is fetched when somebody first prints. `profiles.json` says which others exist and what their owners allow.
+- `mine` writes the bytes of the picture as they are. Anything that changes them loses the workflow inside.

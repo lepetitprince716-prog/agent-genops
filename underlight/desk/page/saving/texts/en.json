@@ -1,0 +1,20 @@
+{
+ "saving.away": "Put away",
+ "saving.keep": "Save",
+ "saving.reveal": "Show the folder",
+ "saving.enlarge": "Make it bigger first",
+ "saving.folder": "Folder",
+ "saving.where": "Where does it go?",
+ "saving.move": "The part that goes out. Drag it, or use the arrow keys.",
+ "saving.mine": "The picture as it is. Your words and settings stay inside the file.",
+ "saving.web": "The same picture without your words, settings or names in the file.",
+ "saving.layers": "The picture and every line of words lie on layers of their own, for Photoshop, Clip Studio and Krita.",
+ "saving.bleed": ", with bleed and cutting marks.",
+ "saving.soft_paper": "At this size it looks soft up close. It is sharp up to {size} cm.",
+ "saving.soft_screen": "The picture has fewer pixels than this, so it looks a little soft.",
+ "saving.sharp": "Sharp at this size.",
+ "saving.set_anew": "The words are set again for this shape.",
+ "saving.printed": "The colours are shown as the press prints them.",
+ "saving.kept": "Saved: {name}",
+ "saving.stop": "."
+}

@@ -1,0 +1,20 @@
+{
+ "saving.away": "접어 두기",
+ "saving.keep": "저장",
+ "saving.reveal": "폴더 열기",
+ "saving.enlarge": "먼저 크게 만들기",
+ "saving.folder": "저장할 곳",
+ "saving.where": "어디에 쓸까요?",
+ "saving.move": "쓰이는 부분이에요. 끌거나 화살표 키로 옮길 수 있어요.",
+ "saving.mine": "그림을 그대로 저장해요. 쓴 말과 설정도 파일에 남아요.",
+ "saving.web": "같은 그림이에요. 쓴 말, 설정, 이름은 파일에 들어가지 않아요.",
+ "saving.layers": "그림과 글줄이 각각 다른 레이어에 있어요. Photoshop, Clip Studio, Krita에서 열 수 있어요.",
+ "saving.bleed": ", 여백과 재단선 포함.",
+ "saving.soft_paper": "이 크기로 찍으면 가까이서 흐려 보여요. {size} cm까지는 또렷해요.",
+ "saving.soft_screen": "그림의 픽셀이 이보다 적어서 조금 흐려 보여요.",
+ "saving.sharp": "이 크기에서 또렷해요.",
+ "saving.set_anew": "글자를 이 모양에 맞춰 다시 짰어요.",
+ "saving.printed": "색은 인쇄했을 때의 모습이에요.",
+ "saving.kept": "저장했어요: {name}",
+ "saving.stop": "."
+}

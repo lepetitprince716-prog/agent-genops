@@ -8,6 +8,7 @@ import { lamp } from './lamp/lamp.js'
 import { letterButton, lettersOver } from './lettering/mount.js'
 import { coloursOver, drawingTools, moreFiles } from './colours/hook.js'
 import './colours/drop.js'
+import { saveButton, savingOver } from './saving/mount.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
 const measured = {}
@@ -33,11 +34,12 @@ view(() => {
   stack.classList.toggle('slipped', slipped)
   stack.classList.toggle('coloured', coloured)
   stack.classList.toggle('lamped', lamped)
-  stack.classList.toggle('lettered', lettered)
+  const leaving = Boolean(name) && desk.savingOn === name + version.picture
+  stack.classList.toggle('spread', lettered || leaving)
   // a slip in another language would be a new one, without what is drawn on it
-  fill(stack, [slipped || spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, lettered, coloured, desk.linesOn, coloured ? 0 : version?.pieces.length, Boolean(desk.circle), desk.light, desk.lettering], () => [
+  fill(stack, [slipped || spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, lettered, leaving, coloured, desk.linesOn, coloured ? 0 : version?.pieces.length, Boolean(desk.circle), desk.light, desk.lettering], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
-    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : lettered ? [lettersOver(version, name, widest())] : coloured ? [coloursOver(version)] : [picture(version, name), foot(version, name)])),
+    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : lettered ? [lettersOver(version, name, widest())] : leaving ? [savingOver(version, pictureAt(name, version.picture, widest()))] : coloured ? [coloursOver(version)] : [picture(version, name), foot(version, name)])),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
   ])
   if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
@@ -85,8 +87,8 @@ function foot(version, name) {
     desk.circle && h('button', { type: 'button', id: 'change-place', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
     desk.light && h('button', { type: 'button', id: 'hold-lamp', onclick: () => holdLamp(name + version.picture) }, say('desk.hold_lamp')),
     letterButton(version, name),
-    ...drawingTools(version, name),
-    h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')), ...moreFiles(version))
+    ...drawingTools(version, name), ...moreFiles(version),
+    saveButton(version, name))
 }
 
 /** The picture grows without the sheet being laid again. */
@@ -135,7 +137,5 @@ function showNotes() {
 }
 
 const widest = () => Math.min(2560, Math.ceil(table.clientWidth * devicePixelRatio / 320) * 320)
-
-const fileName = words => words.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 60) || 'underlight'
 
 stack.addEventListener('click', event => { if (event.target.closest('.under-1, .under-2')) flip(-1) })

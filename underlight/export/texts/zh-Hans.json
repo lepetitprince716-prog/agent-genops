@@ -1,0 +1,20 @@
+{
+ "export.place.mine": "留给自己",
+ "export.place.web": "发给别人",
+ "export.place.phone": "手机壁纸",
+ "export.place.square": "方图",
+ "export.place.story": "竖版全屏",
+ "export.place.banner": "横幅",
+ "export.place.a4": "A4",
+ "export.place.a3": "A3",
+ "export.place.b2": "B2",
+ "export.place.layers": "分层 PSD",
+ "export.layer.paper": "纸",
+ "export.layer.picture": "图",
+ "export.layer.before": "改之前（{version}）",
+ "export.next.bigger": "先放大",
+ "export.fetching": "印刷机的颜色表",
+ "trouble.colours_unreachable": "印刷机的颜色表没能从 {host} 取来。没有它，就不知道颜色印到纸上会是什么样。",
+ "trouble.colours_unreachable.save_as": "再试一次",
+ "trouble.saved_file_gone": "{name} 已经不在原来的地方了。再存一次就好。"
+}

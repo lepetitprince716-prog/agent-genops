@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import underlight.export.desk  # noqa: F401
 import underlight.hub.table  # noqa: F401
 from PIL import Image
 from underlight.hub import operations, pictures, places, saving, sheets

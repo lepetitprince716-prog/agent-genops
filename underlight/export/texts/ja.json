@@ -1,0 +1,20 @@
+{
+ "export.place.mine": "自分用",
+ "export.place.web": "人に送る",
+ "export.place.phone": "スマホの壁紙",
+ "export.place.square": "正方形の投稿",
+ "export.place.story": "ストーリーズ",
+ "export.place.banner": "横長のヘッダー",
+ "export.place.a4": "A4",
+ "export.place.a3": "A3",
+ "export.place.b2": "B2",
+ "export.place.layers": "レイヤー（PSD）",
+ "export.layer.paper": "紙",
+ "export.layer.picture": "絵",
+ "export.layer.before": "変更前（{version}）",
+ "export.next.bigger": "先に大きくする",
+ "export.fetching": "印刷機の色の表",
+ "trouble.colours_unreachable": "印刷機の色の表を {host} から取得できませんでした。これがないと、紙の上で色がどう出るかわかりません。",
+ "trouble.colours_unreachable.save_as": "もう一度試す",
+ "trouble.saved_file_gone": "{name} は保存した場所にもうありません。もう一度保存してください。"
+}

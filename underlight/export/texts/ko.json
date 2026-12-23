@@ -1,0 +1,20 @@
+{
+ "export.place.mine": "내 보관용",
+ "export.place.web": "남에게 보내기",
+ "export.place.phone": "휴대폰 배경화면",
+ "export.place.square": "정사각형 게시물",
+ "export.place.story": "스토리",
+ "export.place.banner": "가로 배너",
+ "export.place.a4": "A4",
+ "export.place.a3": "A3",
+ "export.place.b2": "B2",
+ "export.place.layers": "레이어(PSD)",
+ "export.layer.paper": "종이",
+ "export.layer.picture": "그림",
+ "export.layer.before": "바꾸기 전({version})",
+ "export.next.bigger": "먼저 크게 만들기",
+ "export.fetching": "인쇄기의 색상표",
+ "trouble.colours_unreachable": "인쇄기의 색상표를 {host}에서 받지 못했어요. 이 표가 없으면 종이에 색이 어떻게 나올지 알 수 없어요.",
+ "trouble.colours_unreachable.save_as": "다시 시도",
+ "trouble.saved_file_gone": "{name} 파일이 저장한 곳에 없어요. 한 번 더 저장해 주세요."
+}

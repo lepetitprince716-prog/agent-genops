@@ -1,0 +1,20 @@
+{
+ "saving.away": "しまう",
+ "saving.keep": "保存する",
+ "saving.reveal": "フォルダーを開く",
+ "saving.enlarge": "先に大きくする",
+ "saving.folder": "保存先",
+ "saving.where": "どこで使いますか？",
+ "saving.move": "使われる範囲です。ドラッグか矢印キーで動かせます。",
+ "saving.mine": "絵はそのまま。書いた言葉と設定もファイルに残ります。",
+ "saving.web": "同じ絵です。書いた言葉、設定、名前はファイルに入りません。",
+ "saving.layers": "絵と文字の行が別々のレイヤーになります。Photoshop、Clip Studio、Krita で開けます。",
+ "saving.bleed": "、塗り足しとトンボ付き。",
+ "saving.soft_paper": "この大きさでは、近くで見るとぼやけます。くっきり刷れるのは {size} cm までです。",
+ "saving.soft_screen": "絵の画素がこれより少ないので、少しぼやけて見えます。",
+ "saving.sharp": "この大きさでくっきり見えます。",
+ "saving.set_anew": "文字はこの形に合わせて組み直しました。",
+ "saving.printed": "色は印刷したときの見え方です。",
+ "saving.kept": "保存しました：{name}",
+ "saving.stop": "。"
+}

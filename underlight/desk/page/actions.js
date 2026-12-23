@@ -46,7 +46,7 @@ async function send(name, given) {
   desk.sending = false
   if (drawn) {
     desk.unsent = desk.letterOut = false
-    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = ''
+    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.savingOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
     $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })

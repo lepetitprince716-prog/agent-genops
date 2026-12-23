@@ -1,0 +1,557 @@
+from __future__ import annotations
+
+import base64
+import io
+import json
+import sys
+from collections.abc import Mapping
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets
+from ..hub.pictures import path_of
+from ..models import DownloadStopped, fetch_file
+from .places import PAPERS, SHOWN, Place, places, wanted_dpi
+
+PROFILE = "coated_fogra39"
+ENLARGE = "enlarge"
+_BLEED_ALSO = 1.02
+_SMOOTH_DPI = 200
+_saved: list[Path] = []
+
+
+@operation(writes=True, offline=True)
+def save_as(
+    call: Call,
+    sheet: Annotated[str, "Which sheet. Leave empty for the one last worked on."] = "",
+    version: Annotated[str, "Which version. Leave empty for the one on top."] = "",
+    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, a3, b2. layers is a PSD."] = "mine",
+    folder: Annotated[str, "Only when the person names one: its full path. It is remembered. Otherwise their Pictures folder."] = "",
+    number: Annotated[int, "One picture of a version that holds several."] = 0,
+) -> Answer:
+    """Save one file where the person finds it, cut and prepared for where it goes. Never replaces a file."""
+    goes = _known(place)
+    paper = sheets.read(call, sheet)
+    wanted = paper.version(version)
+    source = path_of(call, paper.id, wanted.id, number)
+    chosen = folder or settings.read(call).get("saving", {}).get("folder", "")
+    target = Path(chosen).expanduser() if chosen else saving.pictures_folder()
+    if not target.is_absolute():
+        raise Trouble("folder_unclear", given=folder)
+    again = {"sheet": paper.id, "version": wanted.id, "place": place, "number": number}
+    try:
+        target.mkdir(parents=not chosen, exist_ok=True)
+        if goes.kind == "mine":
+            ending, body, told = ".png", source.read_bytes() if source.suffix.lower() == ".png" else _png(source), {}
+        else:
+            ending, body, told = _made(call, paper, wanted, number, goes, again)
+        saved = saving.write_new(target, _name(call, paper, wanted, number, goes), ending, body)
+    except OSError as error:
+        elsewhere = saving.pictures_folder() if target != saving.pictures_folder() else call.places.output / "saved"
+        raise Trouble("cannot_save", Repair("save_as", {**again, "folder": str(elsewhere)}), folder=str(target), detail=error.strerror or type(error).__name__) from None
+    settings.change(call, "saving", place=place, **({"folder": str(target)} if folder else {}))
+    _saved.append(saved)
+    bigger = {"card": ENLARGE, "sheet": paper.id} if told.get("soft") and _can_enlarge() else None
+    following = Next("make", bigger, call.say("export.next.bigger")) if bigger else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
+    return Answer({"file": str(saved), **told}, following if call.door == "chat" else None)
+
+
+@operation(doors=("page",), writes=True)
+def show_save(
+    call: Call,
+    sheet: Annotated[str, "Which sheet."],
+    version: Annotated[str, "Which version."] = "",
+    place: Annotated[str, "Where it goes. Empty takes the place used last."] = "",
+    number: Annotated[int, "One picture of a version that holds several."] = 0,
+    at: Annotated[list[float], "Where the person put the frame: along and down, each from 0 to 1."] = [],  # noqa: B006
+) -> Answer:
+    """What will be saved, before it is saved: the picture with the part that goes out, its size, and how sharp it is there."""
+    known = settings.read(call).get("saving", {})
+    goes = places().get(place or known.get("place", "")) or places()["mine"]
+    paper = sheets.read(call, sheet)
+    wanted = paper.version(version)
+    told: dict[str, Any] = {
+        "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in SHOWN], "folder": known.get("folder") or str(saving.pictures_folder()),
+        "enlarge": ENLARGE if _can_enlarge() else "",
+    }
+    if goes.target is None:
+        return Answer({**told, "picture": "", "window": None})
+    if at:
+        _keep_place(call, _key(paper, wanted, number, goes), at)
+    picture, layout = _laid_out(call, paper, wanted, number, goes)
+    return Answer({**told, **_sharp(goes, picture, layout), **_seen(call, picture, layout, goes)})
+
+
+@operation(doors=("page",), writes=True)
+def show_saved(call: Call, file: Annotated[str, "A file that was saved just now."]) -> Answer:
+    """Open the folder on this computer's screen with the saved file marked."""
+    path = next((known for known in _saved if str(known) == file and known.is_file()), None)
+    if path is None:
+        raise Trouble("saved_file_gone", name=Path(file).name)
+    import subprocess
+
+    if sys.platform == "win32":
+        subprocess.Popen(f'explorer /select,"{path}"')
+    else:
+        subprocess.Popen(["open", "-R", str(path)] if sys.platform == "darwin" else ["xdg-open", str(path.parent)], start_new_session=True)
+    return Answer({"file": str(path)})
+
+
+def _known(place: str) -> Place:
+    if place not in places():
+        raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join(places()))
+    return places()[place]
+
+
+def _shape(place: Place) -> dict[str, Any]:
+    wide, high = (place.target.width, place.target.height) if place.target else (0, 0)
+    return {"id": place.id, "kind": place.kind, "wide": wide, "high": high}
+
+
+def _can_enlarge() -> bool:
+    from ..cards import shelf
+
+    return ENLARGE in shelf.cards()
+
+
+def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> str:
+    """The copy for oneself is called after the idea. Others see only what is written on the picture and what the file is for."""
+    if not goes.clean:
+        return saving.name_from(version.idea or paper.title)
+    composition = _composition(version, number)
+    title = next((block["words"] for block in composition["blocks"] if block["role"] == "title"), "") if composition else ""
+    if goes.kind == "web":
+        return saving.name_from(title or call.say("export.layer.picture"))
+    return saving.name_from(f"{title} {_label(call, goes)}")
+
+
+def _label(call: Call, goes: Place) -> str:
+    return call.say(f"export.place.{goes.id}") if goes.id in SHOWN else goes.target.en
+
+
+def _composition(version: sheets.Version, number: int) -> dict[str, Any] | None:
+    from ..poster.desk import CARD
+
+    shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
+    return shown[max(number, 1) - 1] if len(shown) >= max(number, 1) else None
+
+
+def _key(paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> str:
+    return f"{paper.id}/{version.id}/{number}/{goes.id}"
+
+
+def _keep_place(call: Call, key: str, at: list[float]) -> None:
+    cuts = settings.read(call).get("saving", {}).get("cuts", {})
+    cuts.pop(key, None)
+    settings.change(call, "saving", cuts=dict([*cuts.items(), (key, [round(min(max(float(side), 0), 1), 4) for side in at[:2]])][-60:]))
+
+
+def _picture(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, composition: Mapping[str, Any] | None) -> Any:
+    """The picture as eight-bit sRGB. With words on it that we set, the picture below them."""
+    from ..poster.desk import before_letters
+
+    bare = before_letters(paper, version) if composition else version
+    path = path_of(call, paper.id, bare.id, 0 if composition else number)
+    changed = path.stat()
+    return _opened(str(path), changed.st_mtime_ns, changed.st_size)
+
+
+@lru_cache(maxsize=2)
+def _opened(path: str, _changed: int, _size: int) -> Any:
+    import numpy as np
+    from PIL import Image, ImageCms
+
+    from ..circle import pixels
+    from .files import srgb_profile
+
+    read = pixels.read(Path(path))
+    values = read.values
+    if values.dtype != np.uint8:
+        values = np.rint(values.astype(np.float32) / read.most * 255).astype(np.uint8)
+    if values.shape[2] < 3:
+        values = np.concatenate([np.repeat(values[..., :1], 3, axis=2), values[..., 1:]], axis=2)
+    if read.profile:
+        try:
+            profile = ImageCms.ImageCmsProfile(io.BytesIO(read.profile))
+            if profile.profile.xcolor_space.strip() == "RGB" and "sRGB" not in ImageCms.getProfileDescription(profile):
+                colours = ImageCms.profileToProfile(Image.fromarray(values[..., :3]), profile, ImageCms.ImageCmsProfile(io.BytesIO(srgb_profile())), renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC)
+                values = np.concatenate([np.asarray(colours), values[..., 3:]], axis=2)
+        except (OSError, ImageCms.PyCMSError):
+            pass
+    values.flags.writeable = False
+    return values
+
+
+def _on_white(picture: Any) -> Any:
+    import numpy as np
+
+    if picture.shape[2] == 3:
+        return picture
+    cover = picture[..., 3:].astype(np.uint16)
+    return ((picture[..., :3] * cover + 255 * (255 - cover) + 127) // 255).astype(np.uint8)
+
+
+def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> tuple[Any, Any]:
+    from .cut import cut, whole
+
+    composition = _composition(version, number)
+    picture = _on_white(_picture(call, paper, version, number, composition))
+    height, width = picture.shape[:2]
+    layout = whole(width, height, composition)
+    if goes.target is None:
+        return picture, layout
+    wide, high = goes.target.size_for(*(round(side) for side in layout.size))
+    at = settings.read(call).get("saving", {}).get("cuts", {}).get(_key(paper, version, number, goes))
+    weight, paper_ink = _about(picture)
+    ink = _ink(call, composition, picture) if composition else []
+    return picture, cut(layout, wide / high, weight, ink=ink, at=tuple(at) if at else None, set_anew=lambda window: _set_anew(call, picture, composition, window), spare_paper=paper_ink)
+
+
+_abouts: dict[int, Any] = {}
+
+
+def _about(picture: Any) -> tuple[Any, str]:
+    import numpy as np
+
+    from ..poster import scene
+
+    known = _abouts.get(id(picture))
+    if known is None:
+        read = scene.read_scene(_small(picture).astype(np.float32) / 255)
+        grid = read["grid"]
+        figure, rough = (np.array(grid[name]).reshape(grid["rows"], grid["columns"]) for name in ("figure", "rough"))
+        # Smoke stands out as well, but what the picture is about has hard edges and seldom lies along the border.
+        down, along = (np.sin(np.pi * (np.arange(count) + 0.5) / count) for count in figure.shape)
+        known = picture, figure ** 2 * (0.1 + rough / max(float(rough.max()), 1e-6)) * down[:, None] * along + 1e-5, read["inks"]["paper"]
+        _abouts.clear()
+        _abouts[id(picture)] = known
+    return known[1:]
+
+
+def _small(picture: Any, side: int = 1200) -> Any:
+    import numpy as np
+    from PIL import Image
+
+    if max(picture.shape[:2]) <= side:
+        return picture
+    image = Image.fromarray(picture)
+    image.thumbnail((side, side))
+    return np.asarray(image)
+
+
+_inks: dict[str, list[tuple[float, float, float, float]]] = {}
+
+
+def _ink(call: Call, composition: Mapping[str, Any], picture: Any) -> list[tuple[float, float, float, float]]:
+    """Where the ink of the words lies. The browser is asked once for each poster."""
+    key = json.dumps(composition, sort_keys=True)
+    if key not in _inks:
+        _inks[key] = [_reach(one, 1) for one in _letters(call, composition, 1, picture)]
+        if len(_inks) > 32:
+            _inks.pop(next(iter(_inks)))
+    return _inks[key]
+
+
+def _reach(letters: Any, scale: float) -> tuple[float, float, float, float]:
+    import numpy as np
+
+    rows, columns = np.nonzero(letters.cover.max(axis=1) > 40)[0], np.nonzero(letters.cover.max(axis=0) > 40)[0]
+    if not len(rows):
+        return letters.x / scale, letters.y / scale, letters.x / scale, letters.y / scale
+    return (letters.x + columns[0]) / scale, (letters.y + rows[0]) / scale, (letters.x + columns[-1] + 1) / scale, (letters.y + rows[-1] + 1) / scale
+
+
+def _letters(call: Call, composition: Mapping[str, Any], scale: float, picture: Any, part: tuple[float, float, float, float] = (0, 0, 1, 1)) -> list[Any]:
+    import numpy as np
+
+    from ..poster import getting
+    from ..poster.browser import BrowserNotFound
+    from ..poster.scene import flat_figure
+    from ..poster.setting import letters
+
+    getting.here(call, composition["script"])
+    figure = None
+    if any(block.get("behind") for block in composition["blocks"]):
+        figure = flat_figure(_part(_small(picture, 2000), part).astype(np.float32) / 255)
+    try:
+        return letters(composition, getting.folder(call), scale, figure=figure)
+    except BrowserNotFound:
+        raise Trouble("browser_missing") from None
+
+
+def _part(picture: Any, part: tuple[float, float, float, float]) -> Any:
+    height, width = picture.shape[:2]
+    left, top, right, bottom = part
+    return picture[round(top * height):round(bottom * height), round(left * width):round(right * width)]
+
+
+def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], window: tuple[float, float, float, float]) -> dict[str, Any] | None:
+    left, top, right, bottom = window
+    asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
+    return _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], (left, top, right, bottom))
+
+
+class _Kept:
+    """An array that a cache can hold on to. Two are the same when they are the same array."""
+
+    def __init__(self, array: Any) -> None:
+        self.array = array
+
+    def __hash__(self) -> int:
+        return id(self.array)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _Kept) and self.array is other.array
+
+
+@lru_cache(maxsize=16)
+def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, window: tuple[float, float, float, float]) -> dict[str, Any] | None:
+    import numpy as np
+
+    from ..poster.compositions import read
+    from ..poster.setting import propose
+
+    words: dict[str, str] = {}
+    for role, said in json.loads(asked):
+        words[role] = f"{words[role]}\n{said}" if role in words else said
+    part = _part(_small(picture.array, 1600), window).astype(np.float32) / 255
+    language = {"hans": "zh-Hans", "hant": "zh-Hant", "latin": "en"}.get(script, script)
+    for wanted in dict.fromkeys((look if look not in ("apart", "sheet") else "", "")):
+        for found in read(propose(part, words, fonts, look=wanted, voice=voice, language=language)):
+            if not found["paper"]:
+                return found
+    return None
+
+
+def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
+    wide, high = goes.target.size_for(*(round(side) for side in layout.size))
+    pixels = picture.shape[1] * layout.share()
+    if goes.kind == "screen":
+        return {"size": [int(wide), int(high)], "unit": "px", "set_anew": layout.set_anew, "soft": bool(pixels < wide * 0.8), "times": round(wide / pixels, 1)}
+    dpi, needed = pixels / (wide / 25.4), wanted_dpi(goes.target)
+    ratio = high / wide
+    fine = [name for name in PAPERS if pixels / (sorted((places()[name].target.width, places()[name].target.height), reverse=ratio < 1)[0] / 25.4) >= wanted_dpi(places()[name].target)]
+    long = pixels / 220 * 2.54
+    return {
+        "size": [wide, high], "unit": "mm", "set_anew": layout.set_anew, "dots": round(dpi), "soft": bool(dpi < needed * 0.95), "times": round(needed / dpi, 1),
+        "sharp_paper": fine[-1] if fine else "", "sharp_cm": [round(long, 1), round(long * ratio, 1)],
+    }
+
+
+def _with_letters(call: Call, picture: Any, layout: Any, size: tuple[int, int] | None = None) -> tuple[Any, float, list[Any]]:
+    from .cut import ground
+
+    seen, scale, _ = ground(picture, layout, size)
+    if layout.composition is None:
+        return seen, scale, []
+    part = _window(layout) if layout.set_anew else (0, 0, 1, 1)
+    return seen, scale, [_moved(one, layout, scale) for one in _letters(call, layout.composition, scale, picture, part)]
+
+
+def _window(layout: Any) -> tuple[float, float, float, float]:
+    left, top, right, bottom = layout.picture
+    wide, high = right - left, bottom - top
+    return -left / wide, -top / high, (layout.size[0] - left) / wide, (layout.size[1] - top) / high
+
+
+def _moved(one: Any, layout: Any, scale: float) -> Any:
+    from dataclasses import replace
+
+    return replace(one, x=one.x - round(layout.frame[0] * scale), y=one.y - round(layout.frame[1] * scale))
+
+
+def _flat(call: Call, picture: Any, layout: Any, size: tuple[int, int]) -> Any:
+    from ..poster.setting import lay_over
+
+    seen, _, letters = _with_letters(call, picture, layout, size)
+    for one in letters:
+        lay_over(seen, one)
+    return seen
+
+
+def _seen(call: Call, picture: Any, layout: Any, goes: Place) -> dict[str, Any]:
+    """A small picture of the whole, and which part of it goes out. When the words were set again or stand on more paper, only what goes out."""
+    from dataclasses import replace
+
+    from .cut import whole
+
+    full = whole(picture.shape[1], picture.shape[0], layout.composition)
+    inside = not layout.set_anew and all(a >= b - 1 if n < 2 else a <= b + 1 for n, (a, b) in enumerate(zip(layout.frame, full.frame)))
+    shown = replace(full, picture=layout.picture) if inside else layout
+    share = 1100 / max(shown.size)
+    small = _flat(call, picture, shown, (max(1, round(shown.size[0] * share)), max(1, round(shown.size[1] * share))))
+    printed = goes.kind == "paper" and (profile := _profile(call, 6)) is not None
+    if printed:
+        small = _as_printed(small, profile)
+    wide, high = full.size
+    left, top, right, bottom = layout.frame
+    return {
+        "picture": "data:image/jpeg;base64," + base64.b64encode(_jpeg(small, 88)).decode(), "printed": printed, "at": layout.at, "room": layout.room,
+        "window": [left / wide, top / high, (right - left) / wide, (bottom - top) / high] if inside else None,
+    }
+
+
+def _as_printed(picture: Any, profile: Path) -> Any:
+    import numpy as np
+
+    from .inks import proof
+
+    return np.rint(proof(picture, profile).picture[..., :3] * 255).astype(np.uint8)
+
+
+def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place, again: dict[str, Any]) -> tuple[str, bytes, dict[str, Any]]:
+    if goes.kind == "web":
+        picture = _picture(call, paper, version, number, None)
+        if picture.shape[2] == 4 and picture[..., 3].min() < 255:
+            return ".png", _clean_png(picture), {}
+        return ".jpg", _jpeg(_on_white(picture), 95), {}
+    if goes.kind == "layers":
+        return ".psd", _layered(call, paper, version, number), {}
+    picture, layout = _laid_out(call, paper, version, number, goes)
+    told = _sharp(goes, picture, layout)
+    facts = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}
+    if layout.set_anew:
+        facts["words"] = "set again for this shape"
+    if told["soft"]:
+        facts["soft"] = f"needs {told['times']} times as many pixels" + (f"; sharp up to {told['sharp_cm'][0]} x {told['sharp_cm'][1]} cm" if goes.kind == "paper" else "")
+    if goes.kind == "screen":
+        return ".jpg", _jpeg(_flat(call, picture, layout, (int(goes.target.width), int(goes.target.height))), 95), facts
+    profile = _profile(call, min(call.patience, 40) - 5)
+    if profile is None:
+        raise Trouble("colours_unreachable", Repair("save_as", again), host="registry.color.org")
+    body = _printed(call, picture, layout, goes, profile)
+    return ".pdf", body, {**facts, "print": f"CMYK {_listed()['registered_as']}, {goes.target.bleed_mm:g} mm bleed, cut marks"}
+
+
+def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) -> bytes:
+    import tempfile
+
+    from .cut import ground
+    from .press import Shape, press_pdf
+
+    trim = goes.target.size_for(*(round(side) for side in layout.size))
+    mm = trim[0] / layout.size[0]
+    # A press shows few pixels as squares. Below this they are made finer first, softly.
+    finer = tuple(round(side / 25.4 * _SMOOTH_DPI) for side in trim) if picture.shape[1] * layout.share() < trim[0] / 25.4 * _SMOOTH_DPI else None
+    seen, _, edge = ground(picture, layout, finer, goes.target.bleed_mm / mm * _BLEED_ALSO)
+    shapes = []
+    if layout.composition:
+        fine = min(600, 8000 / (max(trim) / 25.4)) / 25.4 * mm
+        part = _window(layout) if layout.set_anew else (0, 0, 1, 1)
+        rows = {block["words"]: max(row["size"] for row in block["rows"]) for block in layout.composition["blocks"] if block["rows"]}
+        for one in _letters(call, layout.composition, fine, picture, part):
+            x, y = one.x / fine - layout.frame[0], one.y / fine - layout.frame[1]
+            shapes.append(Shape(one.cover, x * mm, y * mm, one.cover.shape[1] / fine * mm, one.cover.shape[0] / fine * mm, one.ink, rows.get(one.words, 100) * mm))
+    with tempfile.TemporaryDirectory(dir=call.places.data) as folder:
+        return press_pdf(Path(folder) / "page.pdf", seen, trim, goes.target.bleed_mm, profile, shapes, edge=edge, registered_as=_listed()["registered_as"]).read_bytes()
+
+
+def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> bytes:
+    """The picture, each line of words, and what the picture was before, each on a layer with a name."""
+    import tempfile
+
+    import numpy as np
+
+    from ..layers import Layer, write_psd
+    from .files import srgb_profile
+
+    composition = _composition(version, number)
+    picture = _picture(call, paper, version, number, composition)
+    from .cut import whole
+
+    layout = whole(picture.shape[1], picture.shape[0], composition)
+    layers = _older(call, paper, version, picture.shape[:2]) if composition is None else []
+    seen, _, letters = _with_letters(call, picture, layout)
+    height, width = seen.shape[:2]
+    if layout.paper:
+        sheet = np.empty((height, width, 4), np.uint8)
+        sheet[:] = [*(int(layout.paper[at:at + 2], 16) for at in (1, 3, 5)), 255]
+        layers.append(Layer(call.say("export.layer.paper"), sheet))
+        scale = picture.shape[1] / 1000
+        layers.append(Layer(call.say("export.layer.picture"), _opaque(picture), round(layout.picture[0] * scale), round(layout.picture[1] * scale)))
+    else:
+        layers.append(Layer(call.say("export.layer.picture"), _opaque(picture)))
+    for one in letters:
+        ink = np.empty((*one.cover.shape, 4), np.uint8)
+        ink[..., :3] = [int(one.ink[at:at + 2], 16) for at in (1, 3, 5)]
+        ink[..., 3] = one.cover
+        layers.append(Layer(" ".join(one.words.split())[:60], ink, one.x, one.y))
+    with tempfile.TemporaryDirectory(dir=call.places.data) as folder:
+        path = Path(folder) / "layers.psd"
+        write_psd(path, (width, height), layers, icc=srgb_profile())
+        return path.read_bytes()
+
+
+def _older(call: Call, paper: sheets.Sheet, version: sheets.Version, size: tuple[int, int]) -> list[Any]:
+    from ..layers import Layer
+
+    found, now = [], version
+    while now.source and len(found) < 3:
+        now = paper.version(now.source)
+        try:
+            picture = _picture(call, paper, now, 0, None)
+        except Trouble:
+            continue
+        if picture.shape[:2] == size:
+            found.append(Layer(call.say("export.layer.before", version=now.id), _opaque(picture), visible=False))
+    return found[::-1]
+
+
+def _opaque(picture: Any) -> Any:
+    import numpy as np
+
+    return picture if picture.shape[2] == 4 else np.dstack([picture, np.full(picture.shape[:2], 255, np.uint8)])
+
+
+def _listed() -> dict[str, Any]:
+    known = json.loads(Path(__file__).with_name("profiles.json").read_text(encoding="utf-8"))["profiles"]
+    return next(one for one in known if one["id"] == PROFILE)
+
+
+def _profile(call: Call, seconds: float) -> Path | None:
+    """The printing profile, fetched when somebody first prints. Nothing when it does not come in time."""
+    from ..hub import tasks
+
+    one = _listed()
+    path = call.places.data / "profiles" / one["url"].rsplit("/", 1)[1]
+    if path.is_file() and path.stat().st_size == one["bytes"]:
+        return path
+    going = next((task for task in tasks.recent("profile") if task.state == "running"), None)
+    going = going or tasks.start(call, "profile", lambda progress: _fetch(one, path, progress), total=one["bytes"], said={"text": "export.fetching"})
+    return path if tasks.wait(going.id, seconds).state == "done" else None
+
+
+def _fetch(one: dict[str, Any], path: Path, progress: Any) -> dict[str, Any]:
+    try:
+        fetch_file({"name": path.name, "bytes": one["bytes"], "sha256": one["sha256"], "sources": [{"host": "registry.color.org", "url": one["url"]}]}, path, lambda done, _doing: progress.at(done))
+    except DownloadStopped:
+        raise Trouble("colours_unreachable", host="registry.color.org") from None
+    return {}
+
+
+def _jpeg(picture: Any, quality: int) -> bytes:
+    from PIL import Image
+
+    from .files import srgb_profile
+
+    out = io.BytesIO()
+    Image.fromarray(picture).save(out, "JPEG", quality=quality, subsampling=0, optimize=True, icc_profile=srgb_profile())
+    return out.getvalue()
+
+
+def _clean_png(picture: Any) -> bytes:
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.fromarray(picture).save(out, "PNG")
+    return out.getvalue()
+
+
+def _png(source: Path) -> bytes:
+    from PIL import Image
+
+    out = io.BytesIO()
+    with Image.open(source) as image:
+        image.save(out, "PNG")
+    return out.getvalue()

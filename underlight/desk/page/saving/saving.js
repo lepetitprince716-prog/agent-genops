@@ -1,0 +1,133 @@
+const sheet = new URL('saving.css', import.meta.url).href
+const element = (tag, given = {}, ...inside) => {
+  const made = Object.assign(document.createElement(tag), given)
+  made.append(...inside)
+  return made
+}
+const between = value => Math.min(1, Math.max(0, value))
+
+/**
+ * Where a finished picture goes. Returns an element to put where the picture was.
+ *
+ * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does, `keep({ place, folder })` what `save_as` does; no answer means that
+ * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away.
+ */
+export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say, language }) {
+  const host = document.createElement('div')
+  const root = host.attachShadow({ mode: 'open' })
+  root.innerHTML = `
+    <link rel="stylesheet" href="${sheet}">
+    <form class="bench">
+      <div class="stage"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div></div>
+      <div class="told" role="status"><p></p><button type="button" id="enlarge" hidden></button></div>
+      <div class="places" role="radiogroup"></div>
+      <label class="folder"><span></span><input spellcheck="false" autocomplete="off"></label>
+      <div class="last"><button type="button" id="away"></button><p class="kept" role="status"></p><button type="button" id="reveal" hidden></button><button id="keep"></button></div>
+    </form>`
+  const $ = id => root.querySelector(id)
+  for (const id of ['away', 'keep', 'reveal', 'enlarge']) $(`#${id}`).textContent = say(`saving.${id}`)
+  $('.folder span').textContent = say('saving.folder')
+  $('.places').setAttribute('aria-label', say('saving.where'))
+  $('.view').setAttribute('aria-label', say('saving.move'))
+  const image = $('img'), frame = $('.window'), view = $('.view')
+  const number = value => value.toLocaleString(language, { maximumFractionDigits: 1, useGrouping: false })
+  let now = null, asked = 0
+
+  async function turn(place, at) {
+    const mine = ++asked
+    host.classList.add('busy')
+    const seen = await look({ place, at })
+    if (mine !== asked) return
+    host.classList.remove('busy')
+    if (!seen) return now && choose(now.place)
+    now = seen
+    lay()
+  }
+
+  function lay() {
+    if (!$('.places').children.length) $('.places').append(...now.places.map(tile))
+    choose(now.place)
+    const source = now.picture || picture
+    if (image.src !== source) image.src = source
+    frame.hidden = !now.window
+    if (now.window) put(now.window)
+    const free = now.room?.some(room => room > 0.01)
+    view.classList.toggle('free', Boolean(free))
+    view.tabIndex = free ? 0 : -1
+    if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = now.folder
+    $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
+    $('#enlarge').hidden = !(now.soft && now.enlarge)
+    kept()
+  }
+
+  const put = ([left, top, wide, high]) => Object.assign(frame.style, { left: `${left * 100}%`, top: `${top * 100}%`, width: `${wide * 100}%`, height: `${high * 100}%` })
+  const choose = place => { const wanted = $(`[value="${place}"]`); if (wanted) wanted.checked = true }
+
+  function sentences() {
+    const { kind, size, unit, soft, set_anew: anew, printed } = now
+    if (!size) return [say(`saving.${kind}`)]
+    const sides = size.map(number).join(' × ')
+    return [
+      `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
+      soft && (unit === 'mm' ? say('saving.soft_paper', { size: now.sharp_cm.map(number).join(' × ') }) : say('saving.soft_screen')),
+      !soft && say('saving.sharp'), anew && say('saving.set_anew'), printed && say('saving.printed')
+    ].filter(Boolean)
+  }
+
+  function tile({ id, kind, wide, high }) {
+    const shape = element('i', { className: kind })
+    shape.style.aspectRatio = wide ? `${wide} / ${high}` : String(ratio)
+    if (kind === 'paper') shape.style.height = `${{ a4: 58, a3: 76 }[id] ?? 96}%`
+    shape.classList.toggle('lying', wide ? wide > high : ratio > 1)
+    return element('label', {}, element('input', { type: 'radio', name: 'place', value: id, onchange: () => turn(id) }), element('span', { className: 'shape' }, shape), element('span', {}, say(`export.place.${id}`)))
+  }
+
+  function kept(file = '') {
+    $('.kept').textContent = file && say('saving.kept', { name: file.split(/[\\/]/).at(-1) })
+    $('#reveal').hidden = !file
+    $('#reveal').onclick = () => reveal(file)
+  }
+
+  view.addEventListener('pointerdown', event => {
+    if (!view.classList.contains('free') || event.button) return
+    view.setPointerCapture(event.pointerId)
+    const box = (now.window ? frame : image).getBoundingClientRect(), begun = [...now.at], from = [event.clientX, event.clientY], first = now.window && [...now.window]
+    let at = begun
+    const move = event => {
+      const gone = [(event.clientX - from[0]) / box.width, (event.clientY - from[1]) / box.height]
+      at = begun.map((start, side) => now.room[side] > 0.01 ? between(start + (first ? 1 : -1) * gone[side] / now.room[side]) : start)
+      if (first) put([0, 1, 2, 3].map(n => n < 2 ? first[n] + (at[n] - begun[n]) * now.room[n] * first[n + 2] : first[n]))
+      else image.style.translate = at.map((share, side) => `${(begun[side] - share) * now.room[side] * 100}%`).join(' ')
+    }
+    view.addEventListener('pointermove', move)
+    view.addEventListener('lostpointercapture', async () => {
+      view.removeEventListener('pointermove', move)
+      if (at !== begun && at.some((share, side) => share !== begun[side])) await turn(now.place, at)
+      image.style.translate = ''
+    }, { once: true })
+  })
+  view.addEventListener('keydown', event => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+    if (!step || !view.classList.contains('free')) return
+    event.preventDefault()
+    turn(now.place, now.at.map((share, side) => between(share + step[side] * 0.05)))
+  })
+  $('#away').onclick = away
+  $('#enlarge').onclick = () => enlarge(now.enlarge)
+  $('form').onsubmit = async event => {
+    event.preventDefault()
+    if (!now) return
+    const folder = $('.folder input').value.trim()
+    $('#keep').disabled = true
+    host.classList.add('busy')
+    const done = await keep({ place: now.place, folder: folder === now.folder ? '' : folder })
+    host.classList.remove('busy')
+    $('#keep').disabled = false
+    if (!done) return
+    now.folder = folder
+    kept(done.file)
+  }
+  image.src = picture
+  turn('')
+  return host
+}

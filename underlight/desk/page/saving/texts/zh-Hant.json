@@ -1,0 +1,20 @@
+{
+ "saving.away": "收起來",
+ "saving.keep": "儲存",
+ "saving.reveal": "開啟資料夾",
+ "saving.enlarge": "先放大",
+ "saving.folder": "存到",
+ "saving.where": "要放到哪裡？",
+ "saving.move": "會用到的部分。可以拖曳，也可以用方向鍵。",
+ "saving.mine": "圖原樣儲存，你寫的話和設定都留在檔案裡。",
+ "saving.web": "同一張圖，檔案裡不帶你寫的話、設定和名字。",
+ "saving.layers": "圖和每行字各在一層，可以用 Photoshop、Clip Studio 和 Krita 開啟。",
+ "saving.bleed": "，含出血和裁切線。",
+ "saving.soft_paper": "印這麼大，近看會糊。清楚到 {size} cm。",
+ "saving.soft_screen": "圖的像素比這少，看起來會有點糊。",
+ "saving.sharp": "這個大小很清楚。",
+ "saving.set_anew": "字依這個形狀重新排過。",
+ "saving.printed": "顏色已經是印出來的樣子。",
+ "saving.kept": "存好了：{name}",
+ "saving.stop": "。"
+}

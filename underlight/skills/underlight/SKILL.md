@@ -34,7 +34,7 @@ Then they say what they think, and the sheet goes on:
 - One place is wrong and the rest is good: take a card that changes only a marked place, if the desk has one. A new drawing changes everything.
 - Another try at the same thing: the same words again. No seed is needed.
 - Another idea: a new sheet.
-- They like it: `save_as` puts a copy where they find it. Tell them the folder.
+- They like it: ask where it goes, if they have not said, and call `save_as` once with that `place`. It cuts the picture, sets the words of a poster again when the shape asks for it, and prepares paper for the print shop. Tell them the folder. When the answer says that the picture is soft at that size, say up to what size it is sharp before anybody prints it.
 
 `read_sheet` tells you what the person did on the page since you last looked. Read it when they speak of something you did not do, or when you come back to a sheet. What they set by hand stays as they set it.
 

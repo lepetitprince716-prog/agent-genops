@@ -1,0 +1,20 @@
+{
+ "export.place.mine": "留給自己",
+ "export.place.web": "傳給別人",
+ "export.place.phone": "手機桌布",
+ "export.place.square": "方形貼文",
+ "export.place.story": "限時動態",
+ "export.place.banner": "橫幅",
+ "export.place.a4": "A4",
+ "export.place.a3": "A3",
+ "export.place.b2": "B2",
+ "export.place.layers": "分層 PSD",
+ "export.layer.paper": "紙",
+ "export.layer.picture": "圖",
+ "export.layer.before": "修改之前（{version}）",
+ "export.next.bigger": "先放大",
+ "export.fetching": "印刷機的色彩表",
+ "trouble.colours_unreachable": "印刷機的色彩表沒能從 {host} 取得。少了它，就無法知道顏色印在紙上會是什麼樣子。",
+ "trouble.colours_unreachable.save_as": "再試一次",
+ "trouble.saved_file_gone": "{name} 已經不在原本的位置了。再存一次就好。"
+}

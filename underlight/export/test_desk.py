@@ -1,0 +1,260 @@
+"""One file for each place: what is cut, what the words do, and what a copy for others gives away."""
+import base64
+import io
+import re
+import unittest
+import zlib
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+import underlight.export.desk  # noqa: F401
+import underlight.hub.table  # noqa: F401
+from PIL import Image, ImageDraw
+from PIL.PngImagePlugin import PngInfo
+from underlight.export import desk, press
+from underlight.export.cut import cut, ground, whole
+from underlight.export.places import SHOWN, places
+from underlight.export.test_export import cmyk_profile
+from underlight.hub import operations, settings, sheets
+from underlight.hub.test_pictures import Table
+from underlight.layers import read_psd
+from underlight.poster.setting import Letters
+
+
+def drawing(width=600, height=900, at=(420, 700)):
+    """Even ground with one thing on it."""
+    image = Image.new("RGB", (width, height), "#8fb0b8")
+    ImageDraw.Draw(image).rectangle((at[0] - 50, at[1] - 50, at[0] + 50, at[1] + 50), fill="#a01818", outline="black", width=6)
+    return image
+
+
+def poster(tall=1500, blocks=((60, 60, 700, 200),), paper="", canvas=None):
+    said = [{"role": "title" if n == 0 else "where", "words": f"Words {n}", "voice": "loud", "way": "across", "align": "left", "loud": n == 0, "ink": "#101010",
+             "rows": [{"text": f"Words {n}", "size": b - t, "x": l, "y": b}], "box": (l, t, r, b)} for n, (l, t, r, b) in enumerate(blocks)]
+    return {"look": "open", "voice": "loud", "script": "latin", "canvas": canvas or [1000, tall], "at": [0, 0], "tall": tall, "paper": paper, "blocks": said}
+
+
+def letters(_call, composition, scale, _picture, _part=(0, 0, 1, 1)):
+    """Blocks of ink instead of a browser."""
+    made = []
+    for block in composition["blocks"]:
+        left, top, right, bottom = (round(side * scale) for side in block["box"])
+        made.append(Letters(block["role"], block["words"], block["ink"], np.full((bottom - top, right - left), 255, np.uint8), left, top))
+    return made
+
+
+class Leaving(Table):
+    def setUp(self):
+        super().setUp()
+        (self.home / "user" / "underlight" / "profiles").mkdir(parents=True)
+        inks = cmyk_profile()
+        path = self.home / "user" / "underlight" / "profiles" / "small.icc"
+        path.write_bytes(inks)
+        listed = {"url": "https://example.org/small.icc", "bytes": len(inks), "sha256": "", "registered_as": "TEST"}
+        for name, value in (("_listed", lambda: listed), ("_letters", letters)):
+            patch = mock.patch.object(desk, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        desk._inks.clear()
+
+    def saved(self, sheet, place, **more):
+        answer = self.do("save_as", sheet=sheet, place=place, **more)
+        self.assertTrue(answer["ok"], answer)
+        return Path(answer["result"]["file"]), answer["result"]
+
+    def lettered(self, composition, image=None):
+        sheet = self.drawn(image or drawing(), idea="my secret idea")
+        self.drawn(image or drawing(), sheet=sheet, idea="my secret idea", source="v1", settings={"poster": {"words": "Words", "shown": [composition]}})
+        return sheet, sheets.change(self.call, sheet, "v2", card="lettering")
+
+    def seen(self, sheet, place, **more):
+        answer = operations.run("show_save", {"sheet": sheet, "place": place, **more}, self.call.__class__(self.call.language, "page", self.call.places, self.call.comfy))
+        self.assertTrue(answer["ok"], answer)
+        return answer["result"]
+
+    def test_a_copy_for_others_tells_nothing_and_one_for_oneself_keeps_all(self):
+        sheet = self.drawn(drawing(), idea="my secret idea")
+        told = PngInfo()
+        told.add_text("prompt", "my secret idea D:\\home")
+        source = self.call.places.output / f"{sheet}-v1-0.png"
+        drawing().save(source, pnginfo=told)
+        mine, _ = self.saved(sheet, "mine")
+        self.assertEqual(mine.read_bytes(), source.read_bytes())
+        self.assertEqual(mine.stem, "my secret idea")
+        for place in ("web", "phone", "square", "story", "banner", "a4"):
+            file, _ = self.saved(sheet, place)
+            self.assertNotIn("secret", file.name)
+            body = file.read_bytes()
+            for word in (b"secret", b"home", b"prompt", b"Exif"):
+                self.assertNotIn(word, body, place)
+
+    def test_every_screen_gets_its_own_size_and_keeps_what_the_picture_is_about(self):
+        sheet = self.drawn(drawing())
+        for place, size in (("phone", (1206, 2622)), ("square", (1080, 1080)), ("story", (1080, 1920)), ("banner", (1500, 500))):
+            file, _ = self.saved(sheet, place)
+            with Image.open(file) as image:
+                self.assertEqual(image.size, size)
+                pixels = np.asarray(image.convert("RGB")).astype(int)
+            red = (pixels[..., 0] > 130) & (pixels[..., 1] < 60)
+            share = red.sum() / (90 * 90 * (size[0] / 600 if place != "phone" and place != "story" else size[1] / 900) ** 2)
+            self.assertGreater(share, 0.9, place)
+
+    def test_a_picture_with_holes_stays_one_on_the_web(self):
+        image = drawing().convert("RGBA")
+        image.putalpha(Image.linear_gradient("L").resize(image.size))
+        sheet = self.drawn(image)
+        file, _ = self.saved(sheet, "web")
+        self.assertEqual(file.suffix, ".png")
+        np.testing.assert_array_equal(np.asarray(Image.open(file)), np.asarray(image))
+        self.assertEqual(self.saved(sheet, "square")[0].suffix, ".jpg")
+
+    def test_the_person_puts_the_frame_elsewhere_and_a_chat_saves_it_there(self):
+        sheet = self.drawn(drawing())
+        first = self.seen(sheet, "square")
+        self.assertGreater(first["room"][1], 0.4)
+        top = self.seen(sheet, "square", at=[0, 0])
+        self.assertEqual(top["window"][1], 0)
+        file, _ = self.saved(sheet, "square")
+        pixels = np.asarray(Image.open(file).convert("RGB")).astype(int)
+        self.assertFalse(((pixels[..., 0] > 130) & (pixels[..., 1] < 60)).any())
+
+    def test_what_was_used_last_comes_first(self):
+        sheet = self.drawn(drawing())
+        self.assertEqual(self.seen(sheet, "")["place"], "mine")
+        self.saved(sheet, "story")
+        self.assertEqual(self.seen(sheet, "")["place"], "story")
+        self.assertEqual([one["id"] for one in self.seen(sheet, "")["places"]], list(SHOWN))
+
+    def test_words_are_moved_with_the_frame_or_set_anew_but_never_cut(self):
+        sheet, _ = self.lettered(poster(blocks=((60, 700, 940, 900),)))
+        _, told = self.saved(sheet, "square")
+        self.assertNotIn("words", told)
+        wide = poster(blocks=((60, 40, 940, 200), (60, 1300, 500, 1400)))
+        sheet, _ = self.lettered(wide)
+        anew = {**poster(tall=1000, blocks=((60, 60, 400, 200),)), "voice": "book"}
+        with mock.patch.object(desk, "_set_anew", return_value=anew) as asked:
+            file, told = self.saved(sheet, "square")
+        self.assertEqual(told["words"], "set again for this shape")
+        left, top, right, bottom = asked.call_args.args[3]
+        self.assertAlmostEqual((right - left) * 600, (bottom - top) * 900, delta=1)
+        pixels = np.asarray(Image.open(file).convert("RGB")).astype(int)
+        self.assertLess(pixels[70:210, 70:425].max(), 60)
+        self.assertGreater(((pixels[..., 0] > 130) & (pixels[..., 1] < 60)).sum(), 20000)
+
+    def test_a_poster_that_cannot_be_set_anew_gets_more_paper(self):
+        sheet, _ = self.lettered(poster(blocks=((60, 40, 940, 200), (60, 1300, 500, 1400))))
+        with mock.patch.object(desk, "_set_anew", return_value=None):
+            file, _ = self.saved(sheet, "square")
+        pixels = np.asarray(Image.open(file).convert("RGB")).astype(int)
+        self.assertLess(np.ptp(pixels[:, :100].reshape(-1, 3), axis=0).max(), 12)
+        self.assertLess(pixels[60, 400].max(), 60)
+
+    def test_paper_is_told_how_sharp_it_will_be(self):
+        small, large = self.drawn(drawing()), self.drawn(drawing(2480, 3508, (1700, 2600)))
+        told = self.seen(small, "a4")
+        self.assertTrue(told["soft"])
+        self.assertAlmostEqual(told["sharp_cm"][1] / told["sharp_cm"][0], 297 / 210, delta=0.02)
+        self.assertEqual(told["enlarge"], "")
+        self.assertFalse(self.seen(large, "a4")["soft"])
+        self.assertEqual(self.seen(large, "b2")["sharp_paper"], "a3")
+        with mock.patch.object(desk, "_can_enlarge", return_value=True):
+            answer = self.do("save_as", sheet=small, place="a4")
+            self.assertEqual((answer["next"]["do"], answer["next"]["with"]["card"]), ("make", "enlarge"))
+            self.assertEqual(self.seen(small, "a4")["enlarge"], "enlarge")
+
+    def test_the_page_for_the_print_shop(self):
+        sheet, _ = self.lettered(poster(tall=1500, blocks=((60, 700, 940, 900), (60, 960, 400, 980))))
+        file, told = self.saved(sheet, "a3")
+        body = file.read_bytes()
+        self.assertEqual(told["print"], "CMYK TEST, 3 mm bleed, cut marks")
+        boxes = {name: [float(side) / press.POINT for side in re.search(rf"/{name} \[([^\]]+)\]".encode(), body)[1].split()] for name in ("MediaBox", "TrimBox", "BleedBox")}
+        self.assertAlmostEqual(boxes["TrimBox"][2] - boxes["TrimBox"][0], 297, delta=0.01)
+        self.assertAlmostEqual(boxes["TrimBox"][3] - boxes["TrimBox"][1], 420, delta=0.01)
+        self.assertAlmostEqual(boxes["BleedBox"][2] - boxes["TrimBox"][2], 3, delta=0.01)
+        self.assertAlmostEqual(boxes["TrimBox"][0], 9, delta=0.01)
+        streams = [zlib.decompress(found[1]) for found in re.finditer(rb"stream\n(.*?)\nendstream", body, re.S)]
+        page = streams[0].decode()
+        self.assertIn("1 1 1 1 K", page)
+        self.assertEqual(page.count("/Over gs 0 0 0 1 k"), 1, "only the small line is printed with black alone")
+        self.assertEqual(page.count("/Inks cs"), 1)
+        width = int(re.search(rb"/Width (\d+) /Height (\d+) /ImageMask", body)[1])
+        self.assertGreater(width / (880 / 1000 * 297 / 25.4), 900, "dots per inch of the letters")
+        image = re.search(rb"/Width (\d+) /Height (\d+) /ColorSpace", body)
+        self.assertGreaterEqual(int(image[1]) / (303 / 25.4), 199)
+
+    def test_the_layers_give_the_poster_when_they_are_put_together(self):
+        sheet, _ = self.lettered(poster(blocks=((60, 60, 700, 200), (60, 300, 400, 340))))
+        file, _ = self.saved(sheet, "layers")
+        document = read_psd(file)
+        self.assertEqual([layer.name for layer in document.layers], ["Picture", "Words 0", "Words 1"])
+        np.testing.assert_array_equal(document.layers[0].pixels[..., :3], np.asarray(drawing()))
+        self.assertEqual((document.layers[1].x, document.layers[1].y, document.layers[1].pixels.shape[:2]), (36, 36, (84, 384)))
+        with Image.open(file) as image:
+            self.assertLess(max(image.convert("RGB").getpixel((50, 50))), 30)
+
+    def test_what_the_picture_was_before_lies_hidden_below(self):
+        sheet = self.drawn(drawing())
+        self.drawn(drawing(at=(100, 100)), sheet=sheet, source="v1")
+        document = read_psd(self.saved(sheet, "layers")[0])
+        self.assertEqual([(layer.name, layer.visible) for layer in document.layers], [("Before (v1)", False), ("Picture", True)])
+
+    def test_troubles(self):
+        sheet = self.drawn(drawing())
+        trouble = self.do("save_as", sheet=sheet, place="the moon")["trouble"]
+        self.assertEqual(trouble["code"], "not_a_choice")
+        self.assertIn("banner", trouble["facts"]["choices"])
+        with mock.patch.object(desk, "_profile", return_value=None):
+            trouble = self.do("save_as", sheet=sheet, place="a4")["trouble"]
+        self.assertEqual(trouble["code"], "colours_unreachable")
+        repair = trouble["repairs"][0]
+        self.assertTrue(self.do(repair["do"], **repair["with"])["ok"])
+        page = self.call.__class__("en", "page", self.call.places, self.call.comfy)
+        self.assertEqual(operations.run("show_saved", {"file": "C:\\Windows\\win.ini"}, page)["trouble"]["code"], "saved_file_gone")
+
+    def test_a_poster_is_called_after_its_title(self):
+        sheet, _ = self.lettered(poster())
+        self.assertEqual(self.saved(sheet, "a4")[0].name, "Words 0 A4.pdf")
+        self.assertEqual(self.saved(sheet, "web")[0].name, "Words 0.jpg")
+
+    def test_the_picture_shown_before_is_what_is_saved(self):
+        sheet = self.drawn(drawing())
+        told = self.seen(sheet, "square")
+        shown = np.asarray(Image.open(io.BytesIO(base64.b64decode(told["picture"].split(",")[1]))).convert("RGB"), np.float32)
+        left, top, wide, high = told["window"]
+        height, width = shown.shape[:2]
+        part = Image.fromarray(shown[round(top * height):round((top + high) * height), round(left * width):round((left + wide) * width)].astype(np.uint8)).resize((200, 200))
+        saved = Image.open(self.saved(sheet, "square")[0]).convert("RGB").resize((200, 200))
+        self.assertLess(np.abs(np.asarray(part, np.float32) - np.asarray(saved, np.float32)).mean(), 2)
+
+    def test_places_are_remembered_for_the_last_sixty_only(self):
+        for n in range(70):
+            desk._keep_place(self.call, f"s/{n}", [0.5, 2])
+        cuts = settings.read(self.call)["saving"]["cuts"]
+        self.assertEqual((len(cuts), cuts["s/69"]), (60, [0.5, 1]))
+
+
+class Cutting(unittest.TestCase):
+    def test_own_pixels_stay_and_the_edge_is_mirrored_only_where_the_picture_ends(self):
+        picture = np.random.default_rng(3).integers(0, 255, (300, 200, 3), np.uint8)
+        layout = cut(whole(200, 300), 1.0, np.ones((30, 20)))
+        seen, scale, edge = ground(picture, layout, bleed=25)
+        self.assertEqual((seen.shape, scale, edge), ((210, 210, 3), 0.2, 5))
+        top = round(layout.frame[1] * scale)
+        np.testing.assert_array_equal(seen[:, 5:205], picture[top - 5:top + 205])
+        np.testing.assert_array_equal(seen[:, :5], seen[:, 5:10][:, ::-1])
+
+    def test_paper_goes_on_beyond_the_cut(self):
+        composition = poster(tall=1000, paper="#ff0000", canvas=[1000, 1400])
+        layout = cut(whole(100, 100, composition), 1.0, np.ones((10, 10)), ink=[(60, 60, 500, 200), (60, 1200, 500, 1300)])
+        seen, _, edge = ground(np.zeros((100, 100, 3), np.uint8), layout, bleed=30)
+        self.assertEqual(seen.shape[0], seen.shape[1])
+        self.assertEqual(tuple(seen[-1, edge + 50]), (255, 0, 0))
+
+    def test_every_place_is_known(self):
+        self.assertEqual(list(places())[: len(SHOWN)], list(SHOWN))
+        self.assertNotIn("badge_58", places())
+
+
+if __name__ == "__main__":
+    unittest.main()

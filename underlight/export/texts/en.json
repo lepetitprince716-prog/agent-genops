@@ -1,0 +1,20 @@
+{
+ "export.place.mine": "For myself",
+ "export.place.web": "For others",
+ "export.place.phone": "Phone wallpaper",
+ "export.place.square": "Square post",
+ "export.place.story": "Story",
+ "export.place.banner": "Banner",
+ "export.place.a4": "A4",
+ "export.place.a3": "A3",
+ "export.place.b2": "B2",
+ "export.place.layers": "Layers (PSD)",
+ "export.layer.paper": "Paper",
+ "export.layer.picture": "Picture",
+ "export.layer.before": "Before ({version})",
+ "export.next.bigger": "Make it bigger first",
+ "export.fetching": "Colours of the printing press",
+ "trouble.colours_unreachable": "The table with the colours of the printing press did not arrive from {host}. Without it nobody can tell how the colours come out on paper.",
+ "trouble.colours_unreachable.save_as": "Try again",
+ "trouble.saved_file_gone": "{name} is not where it was saved any more. Save it once more."
+}

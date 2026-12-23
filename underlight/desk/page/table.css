@@ -22,8 +22,8 @@
 .slipped .on-top { display: block; padding-bottom: 14px }
 .lamped { --foot: 222px; --room-y: 50px }
 .lamped .on-top { display: block; padding-bottom: 12px }
-.lettered { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
-.lettered .on-top { display: block; height: 100%; padding-bottom: 14px }
+.spread { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
+.spread .on-top { display: block; height: 100%; padding-bottom: 14px }
 .coloured { --foot: 236px; --room-y: 50px }
 .coloured .on-top { display: block; padding-bottom: 12px }
 .under-1 { transform: rotate(-2.1deg); cursor: pointer }
@@ -46,8 +46,7 @@
 .sheet footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 8px }
 .sheet footer :is(button, .button) { white-space: nowrap; padding-inline: clamp(10px, 2cqw, 18px) }
 .sheet footer p { margin-inline-end: auto; font-variant-numeric: tabular-nums }
-.sheet footer a { margin-inline-start: auto }
-.sheet footer a + a { margin-inline-start: 0 }
+#save-it { margin-inline-start: auto }
 .sheet button, .sheet .button, .note button { background: #DCEAE6; color: var(--ink) }
 .sheet button:hover, .sheet .button:hover, .note button:hover { background: #C9DDD7 }
 .sheet .main, .note .main, .proposal .main { background: var(--ink); color: #FFFFFF }
@@ -101,7 +100,7 @@
   #table { container-type: inline-size; padding: 34px 0; border-radius: 18px }
   #notes { position: fixed; inset: auto 0 0; padding: 0 14px 14px }
   .stack { --room-x: 64px; --wide: min(100cqw - 2 * var(--side) - var(--room-x), 62dvh * var(--shape)) }
-  .lettered { height: calc(100dvh - 92px) }
+  .spread { height: calc(100dvh - 92px) }
   .coloured { --wide: min(100cqw - 2 * var(--side) - var(--room-x), max(100dvh - 450px, 300px) * var(--shape)) }
 }
 @media (max-width: 1000px) { #first { margin-top: 0 }  .said-so { overflow: visible } }

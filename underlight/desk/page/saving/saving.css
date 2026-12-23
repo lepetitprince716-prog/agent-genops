@@ -1,0 +1,54 @@
+:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--ink, #1F2D33); font: 16px/1.4 var(--body, system-ui, sans-serif) }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+[hidden] { display: none !important }
+
+.bench { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; gap: 12px; height: 100% }
+.stage { display: grid; place-items: center; overflow: hidden; container-type: size }
+.view { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgb(20 36 42 / .3), 0 8px 20px rgb(20 36 42 / .18); outline-offset: 4px; transition: opacity .2s }
+.view img { display: block; max-width: 100cqw; max-height: calc(100cqh - 12px); user-select: none; -webkit-user-select: none }
+.view.free { cursor: grab; touch-action: none }
+.view.free:active { cursor: grabbing }
+:host(.busy) .view { opacity: .72 }
+.window { position: absolute; box-shadow: 0 0 0 4000px rgb(16 28 33 / .66); pointer-events: none }
+
+.told { display: flex; align-items: center; gap: 12px; min-height: 40px }
+.told p { font-variant-numeric: tabular-nums }
+
+.places { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
+.places label { position: relative; display: grid; grid-template-rows: 40px auto; gap: 6px; justify-items: center; align-content: start; text-align: center; padding: 8px 4px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1.25; text-wrap: balance }
+.places label:hover { background: #E4EFEB }
+.places label:has(:checked) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
+.places label:has(:focus-visible) { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+.places input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
+.shape { display: grid; place-items: center; height: 40px; width: 100% }
+.shape i { display: block; height: 38px; aspect-ratio: 5 / 7; border-radius: 2px; background: currentcolor; opacity: .78 }
+.shape i.lying { height: auto; width: 46px }
+.shape .screen[style*="1206"] { border-radius: 5px }
+.shape .layers { height: 28px; translate: -4px 4px; opacity: 1; background: #7C9794; box-shadow: 4px -4px 0 0 #A9BDBA, 8px -8px 0 0 var(--ink, #1F2D33) }
+
+.folder { display: flex; align-items: center; gap: 10px }
+.folder span { white-space: nowrap }
+.folder input { flex: 1; min-height: 40px; font: inherit; color: inherit; background: #EEF5F2; border: 0; border-radius: 4px; padding: 0 10px; text-overflow: ellipsis }
+
+.last { display: flex; align-items: center; gap: 10px }
+.kept { margin-inline: auto 0; overflow-wrap: anywhere }
+button { font: inherit; min-height: 40px; border: 0; border-radius: 5px; padding: 0 16px; background: #DCEAE6; color: inherit; cursor: pointer; white-space: nowrap }
+button:hover:not(:disabled) { background: #C9DDD7 }
+#keep { background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600; padding: 0 26px }
+#keep:hover:not(:disabled) { background: #34484F }
+#keep:disabled { opacity: .6; cursor: progress }
+:is(button, .folder input, .view):focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+
+@container (max-width: 860px) { .places { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
+@container (max-width: 480px) {
+  .bench { gap: 8px }
+  .places label { grid-template-rows: 30px auto; font-size: 14px; padding: 5px 2px }
+  .shape { height: 30px }
+  .shape i { height: 28px }
+  .shape i.lying { width: 38px }
+  .shape .layers { height: 20px }
+  .last { flex-wrap: wrap }
+  .kept { order: -1; flex: 1 0 100% }
+  #keep { margin-inline-start: auto }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
