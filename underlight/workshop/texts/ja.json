@@ -79,5 +79,10 @@
  "ask.make_card": "カード「{name}」を受け取りますか？ 作者：{by}。利用条件：{terms}。ここに足りないもの：{needs}。",
  "trouble.card_is_newer": "このカードは新しい Underlight で作られています。先に更新してください。",
  "trouble.card_damaged": "このカードは壊れているため、受け取りませんでした：{detail}",
- "trouble.own_card_lacks_cards": "「{card}」は、この机にないカードを使います：{cards}。"
+ "trouble.own_card_lacks_cards": "「{card}」は、この机にないカードを使います：{cards}。",
+ "workshop.editor.make": "このワークフローをカードにする",
+ "workshop.editor.read": "正確に読めました",
+ "workshop.editor.read_back": "このタブを閉じて、机に戻って続けられます。",
+ "trouble.no_editor_open": "ワークフローを開いたエディターから返事がありません。ブラウザーで開いて表示しておくか、ファイルを指定してください。",
+ "trouble.no_editor_open.read_workflow": "ファイルを指定する"
 }

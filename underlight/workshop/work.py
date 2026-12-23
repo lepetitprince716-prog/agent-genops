@@ -110,6 +110,12 @@ def again(call: Call, id: str = "") -> Work:
     return read(call, Carried(kept["document"], kept["ran"], kept["source"]["title"], kept.get("card")), Source(**kept["source"]), path.stem)
 
 
+def newest(call: Call) -> tuple[str, int]:
+    """The number of what was read last, and when."""
+    path = max(_folder(call).glob("w-*.json"), key=lambda path: path.stat().st_mtime_ns, default=None)
+    return (path.stem, path.stat().st_mtime_ns) if path else ("", 0)
+
+
 def _keep(call: Call, work: Work, carried: Carried) -> None:
     """`ran` is only there when somebody saw this very job run. Otherwise it is read from the document each time."""
     folder = _folder(call)

@@ -27,6 +27,17 @@ hear('cards', learnNames)
 hear('steps', ({ sheet, steps }) => { if (sheet === desk.sheet?.id) { desk.running = { sheet, steps }; waitForHand(); show() } })
 hear('workflow', ({ workflow }) => { if (workflow === desk.reading?.id) startReading({ workflow }) })
 
+/** ComfyUI's editor sends a workflow here and opens the page with its number. */
+let called = new URLSearchParams(location.search).get('workflow')
+view(() => {
+  if (!called || !desk.opened) return
+  const workflow = called, address = new URL(location)
+  called = ''
+  address.searchParams.delete('workflow')
+  history.replaceState(null, '', address)
+  startReading({ workflow })
+})
+
 let asked = ''
 /** Asked once for every picture that is finished: how far a card is on this sheet, and whether these steps could be kept. */
 async function follow() {

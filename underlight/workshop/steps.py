@@ -52,7 +52,7 @@ def _step(card: shelf.Card, version: Version) -> dict[str, Any]:
     settings = {name: value for name, value in card.spelled_out(version.settings, choice).items() if card.has(name, choice) and name != "seed" and value not in (None, [], "")}
     hand = [name for name, what in card.takes.items() if what in running.BY_HAND and name in settings]
     kept = {name: _for_another(card.takes.get(name), value) for name, value in settings.items() if card.takes.get(name) not in running.BY_HAND | _OF_ONE_PICTURE}
-    words = {name: value for name in _WORDS if (value := getattr(version, name))}
+    words = {name: value for name in _WORDS if "words" in card.takes.values() and (value := getattr(version, name))}
     return {"card": card.id, "model": choice.id, **words, "settings": kept, **({"hand": hand} if hand else {})}
 
 

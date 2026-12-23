@@ -79,5 +79,10 @@
  "ask.make_card": "Take in the card \"{name}\"? Made by: {by}. Their terms: {terms}. Still missing here: {needs}.",
  "trouble.card_is_newer": "This card was made with a newer Underlight. Bring yours up to date first.",
  "trouble.card_damaged": "This card is damaged, so it was left alone: {detail}",
- "trouble.own_card_lacks_cards": "\"{card}\" uses cards that this desk does not have: {cards}."
+ "trouble.own_card_lacks_cards": "\"{card}\" uses cards that this desk does not have: {cards}.",
+ "workshop.editor.make": "Make a card of this workflow",
+ "workshop.editor.read": "Read exactly",
+ "workshop.editor.read_back": "You can close this tab and go on at the desk.",
+ "trouble.no_editor_open": "No editor with a workflow answered. It has to be open and in view in the browser. Or name a file.",
+ "trouble.no_editor_open.read_workflow": "Name a file"
 }

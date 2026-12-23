@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
@@ -14,6 +15,7 @@ from .own_card import FOLDER, OwnCard, look_again, plainly
 
 _CARD = "The id of the card. Empty: the one made last."
 _NAME = "card.{}.name"
+_EDITOR_ANSWERS = 12
 
 
 @operation(offline=True)
@@ -28,14 +30,38 @@ def read_workflow(
     call: Call,
     file: Annotated[str, "Full path of a workflow (.json), or of a picture or clip that carries one. Empty: the one read last."] = "",
     workflow: Annotated[str, "Its number, w-..., to read it once more."] = "",
+    open_now: Annotated[bool, "Read the one that is open in ComfyUI's editor at this moment."] = False,
 ) -> Answer:
     """Read a ComfyUI workflow somebody found: what it takes and gives, which models and packs it needs and which of them are here, and every setting. Nothing runs and nothing is installed."""
+    if open_now:
+        workflow = _from_the_editor(call)
     found = work.read(call, carried.open_file(_found(call, file))) if file else work.again(call, workflow)
     if found.card:
         return Answer({"workflow": found.id, "card": giving.told(call, found.card)}, Next("make_card", {"workflow": found.id, "name": found.card["cards"][found.card["card"]]["card"]["own"]["name"]}, call.say("workshop.next.take")))
     if call.door == "page":
         return Answer({**gist.facts(found, call.language), "envelope": making.envelope(found), "outside": making_ids(found)})
     return Answer({"workflow": found.id, "gist": gist.told(found)}, Next("make_card", {"workflow": found.id, "name": "...", "outside": making_ids(found)}, call.say("workshop.next.choose")))
+
+
+def _from_the_editor(call: Call) -> str:
+    """Every open editor is asked, and the first that shows a workflow sends it."""
+    came = work.newest(call)
+    events.tell("send_workflow")
+    until = time.monotonic() + min(call.patience, _EDITOR_ANSWERS)
+    while time.monotonic() < until:
+        if (now := work.newest(call)) != came:
+            return now[0]
+        time.sleep(0.2)
+    raise Trouble("no_editor_open", Repair("read_workflow", {"file": "..."}))
+
+
+@operation(doors=("page",))
+def workflow_document(call: Call, workflow: Annotated[str, "Its number."]) -> Answer:
+    """The sheet of a workflow as its file has it, for the editor to open."""
+    document = work.again(call, workflow).document
+    if document is None:
+        raise Trouble("unknown_workflow", given=workflow)
+    return Answer({"document": document})
 
 
 @operation(doors=("page",))
