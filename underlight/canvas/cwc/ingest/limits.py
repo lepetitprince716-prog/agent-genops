@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 from itertools import accumulate
 from pathlib import Path
 from typing import Any
@@ -95,9 +94,10 @@ def parse_json(data: bytes, what: str) -> Any:
         raise input_error(Code.I1, f"{what} is not valid JSON: {exc}") from None
 
 
-_BRACKETS = re.compile(r"[\[\]{}]")
-_STEP = {"[": 1, "{": 1, "]": -1, "}": -1}
 _WINDOW = 1 << 20  # characters scanned at a time, so the scan's own memory stays small
+_SHAPES = bytes.maketrans(b"{}", b"[]")
+_REST = bytes(set(range(256)) - set(b'"[]{}'))
+_STEP = {ord("["): 1, ord("]"): -1}
 
 
 def exceeds_depth(text: str) -> bool:
@@ -111,23 +111,25 @@ def exceeds_depth(text: str) -> bool:
 
     The scan is linear and runs in C. Escaped backslashes and escaped quotes are cut out (of a
     run of backslashes the odd one is left, and that is the one that escapes), so every
-    remaining quote opens or closes a string. The text between a closing quote and the next
-    opening one lies outside all strings, and only its brackets are counted. The text is cut
-    into windows, with the open-or-closed state carried across, to keep the pieces few.
+    remaining quote opens or closes a string. Then only quotes and brackets are kept. Two quotes
+    side by side change nothing for what follows and go; what still stands between two quotes is
+    inside a string and goes too. Taking out every innermost pair of brackets lowers a balanced
+    document by one level, so one that is empty after ``MAX_DEPTH`` rounds is within the limit.
+    Only the others are counted bracket by bracket.
     """
     plain = text.replace("\\\\", "").replace('\\"', "")
-    inside = False
-    depth = 0
-    for start in range(0, len(plain), _WINDOW):
-        pieces = plain[start : start + _WINDOW].split('"')
-        outside = pieces[1::2] if inside else pieces[::2]
-        inside ^= len(pieces) % 2 == 0
-        brackets = _BRACKETS.findall("".join(outside))
-        levels = list(accumulate(map(_STEP.__getitem__, brackets), initial=depth))
-        if max(levels) > MAX_DEPTH:
-            return True
-        depth = levels[-1]
-    return False
+    windows = (plain[start : start + _WINDOW] for start in range(0, len(plain), _WINDOW))
+    marks = b"".join(window.encode("utf-8", "surrogatepass").translate(_SHAPES, _REST) for window in windows)
+    marks = marks.replace(b'""', b"")
+    if b'"' in marks:
+        marks = b"".join(marks.split(b'"')[::2])
+    left, before = marks, -1
+    for _ in range(MAX_DEPTH):
+        if len(left) in (0, before):
+            break
+        before = len(left)
+        left = left.replace(b"[]", b"")
+    return bool(left) and max(accumulate(map(_STEP.__getitem__, marks))) > MAX_DEPTH
 
 
 def reject_constant(name: str) -> Any:
