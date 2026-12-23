@@ -58,7 +58,14 @@ function fill(field, text) {
 
 sizing.add(sheet => sheet.contains(slipField) && fit(its.slip.classList.contains('ul-fresh')))
 
-let needed = 0
+let needed = 0, showed = ''
+/** A turned value says nothing new of the words, and asking for their height at every move costs more than all the rest. */
+const heard = now => {
+  const says = now && JSON.stringify([now.mark.sheet, now.mark.version, now.prompt, now.idea, now.older, now.by, now.wrote, now.mark.shown])
+  if (says === showed) return
+  showed = says
+  show(now)
+}
 function show(now) {
   if (!now) return
   const { mark, idea, older, by } = now
@@ -95,7 +102,7 @@ function show(now) {
   layAgain()
 }
 
-heed(show)
+heed(heard)
 new ResizeObserver(() => show(said())).observe(words)
 
 /** The field of ComfyUI's own is covered only on a sheet where ours stands. Without this rule it is back. */

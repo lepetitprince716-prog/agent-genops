@@ -10,12 +10,15 @@ import { said, step } from './said.js'
 import { current, facts, fields, giveBack, lay } from './sheet.js'
 import { sheets, standing } from './table.js'
 
-const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120
+const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120, HIDDEN = 100, RESTS = 150
 for (const href of ['/underlight/page/knobs/knobs.css', new URL('./rulers.css', import.meta.url)]) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }))
 
 const acts = new Set()
 /** The panel hears of everything: values, the run, and what this door finds out by asking. */
-export const tell = () => { stand(); for (const act of acts) act() }
+const tellNow = () => { clearTimeout(clock); cancelAnimationFrame(frame); clock = frame = 0; stand(); for (const act of acts) act() }
+let clock = 0, frame = 0
+/** Once a frame is enough, however many moves of a hand come in between. A hidden page has no frames, so a clock runs beside. */
+export const tell = () => { if (!clock) frame = requestAnimationFrame(tellNow), clock = setTimeout(tellNow, HIDDEN) }
 
 /** What `knobs_of` said last, and for what. Something new is asked when no picture is on its way, so that its seconds are known. */
 let told = null, asked = ''
@@ -40,12 +43,18 @@ async function askKnobs() {
   tell()
 }
 const askAgain = () => { asked = ''; askKnobs() }
+let resting = 0
+/** While a hand turns, nothing is asked. */
+const askSoon = () => { clearTimeout(resting); resting = setTimeout(askKnobs, RESTS) }
 
 /** Only what has a field in this file can be turned here, or it would change nothing. */
 const isHere = knob => knob.id === 'size' ? SIDES.every(side => fields(side).length) : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
+let here = {}
 function knobs() {
-  if (!told || told.card !== current()?.card) return null
-  return { ...told, knobs: told.knobs.filter(isHere) }
+  const mark = current()
+  if (!told || told.card !== mark?.card) return null
+  if (here.told !== told || here.mark !== mark) here = { told, mark, its: { ...told, knobs: told.knobs.filter(isHere) } }
+  return here.its
 }
 
 /** The sheets as the desk has them, for the picture that lay on top before. */
@@ -124,13 +133,14 @@ export const door = {
   key: () => key
 }
 
-let rows = null
+let rows = null, stoodFor = []
 const cover = document.head.appendChild(document.createElement('style'))
 
 /** The panel stands where the values are open and somebody has said what can be turned. Only then ComfyUI's own rows for the same values are away. */
 function stand() {
   const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
-  if (stands === 'ulKnobs' in page.dataset && !stands) return
+  if (stands === 'ulKnobs' in page.dataset && (!stands || (stoodFor[0] === told && stoodFor[1] === now.node))) return
+  stoodFor = [told, now.node]
   const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model'] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
   const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []
@@ -145,8 +155,8 @@ function stand() {
   layAgain()
 }
 
-heed(() => { askKnobs(); tell() })
-follow(() => { askKnobs(); askPaper(); tell() })
+heed(() => { askSoon(); tell() })
+follow(() => { askSoon(); askPaper(); tell() })
 new MutationObserver(tell).observe(page, { attributes: true, attributeFilter: ['data-ul-values', 'data-underlight-sheet'] })
 hear(news => {
   if (news.kind === 'sheet' && news.sheet.id === current()?.sheet) keep(news.sheet), tell()
@@ -155,9 +165,9 @@ hear(news => {
   // What an AI lays out or turns is seen at once.
   if (Object.values(news.turned).some(({ by }) => by !== 'person') || String(news.outside) !== String(facts()?.outside)) openValues()
 })
-standing((all, why) => {
-  if (why === 'left') return stand()
-  askKnobs()
-  askPaper()
-  tell()
+/** The sheet is seen only when its rulers stand, or it would grow under the eye. */
+standing(async (all, why) => {
+  here = {}
+  if (why !== 'left') await Promise.all([askKnobs(), askPaper()])
+  tellNow()
 })

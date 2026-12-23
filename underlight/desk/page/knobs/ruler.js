@@ -191,7 +191,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
 
   /** Under the line stands what one can go back to, at its number. The ends and plain numbers fill what is free. */
   function label() {
-    const room = said.offsetWidth, was = last(), is = beyond > Date.now()
+    const was = last(), is = beyond > Date.now()
     const state = JSON.stringify([room, was, same(its.value, was), is, knob.tested])
     if (!room || state === told) return
     told = state
@@ -207,7 +207,9 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
     said.replaceChildren(...words.map(word => word.element))
     standing(words.map(({ value, firm, element }) => ({ at: x(value), wide: element.offsetWidth, firm })), room).forEach((left, place) => left === null ? words[place].element.remove() : words[place].element.style.left = `${left.toFixed(1)}px`)
   }
-  new ResizeObserver(label).observe(said)
+  // asked for once, not at every move: in ComfyUI's page the answer costs more than the whole ruler
+  let room = 0
+  new ResizeObserver(() => { room = said.offsetWidth; label() }).observe(said)
   write()
 
   return {

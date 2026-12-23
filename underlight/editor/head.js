@@ -82,11 +82,14 @@ async function keep() {
 }
 
 /** On a narrow sheet the title is worth more than the words beside the signs. */
-const sheetsWide = new ResizeObserver(told => told.forEach(({ target }) => target.querySelector(':scope > .ul-head') && tighten(target.querySelector(':scope > .ul-head'))))
+const sheetsWide = new ResizeObserver(told => told.forEach(({ target }) => target.querySelector(':scope > .ul-head') && tighten(target.querySelector(':scope > .ul-head'), true)))
+const fitted = new WeakMap()
 
-function tighten(strip) {
+function tighten(strip, anew = false) {
   if (strip.parentElement) sheetsWide.observe(strip.parentElement)
-  const title = strip.parentElement?.querySelector('[data-part=node-title] .editable-text')
+  const title = strip.parentElement?.querySelector('[data-part=node-title] .editable-text'), says = [title?.textContent, ...[...strip.children].map(each => each.hidden || each.textContent)].join('|')
+  if (!anew && fitted.get(strip) === says) return
+  fitted.set(strip, says)
   strip.classList.remove('ul-tight')
   if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
 }
@@ -95,10 +98,15 @@ function tighten(strip) {
 const outside = () => app.canvas?.graph && app.canvas.graph === front() ? markOf(front()) : null
 
 const cover = document.head.appendChild(document.createElement('style'))
+let hides = '', hidden = ''
 
+/** While a value is pulled this runs at every move, and new rules or a question for a size would make the browser work out the whole page each time. */
 function show() {
-  const now = said(), mark = outside()
-  cover.textContent = ''
+  hides = ''
+  lookOver(said(), outside())
+  if (hides !== hidden) cover.textContent = hidden = hides
+}
+function lookOver(now, mark) {
   if (!mark || !document.documentElement.dataset.underlight) return
   showPictures(mark, Boolean(now))
   if (!now) return
@@ -111,10 +119,10 @@ function show() {
   values.ariaExpanded = isOpen()
   speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
   speak(enter, say('editor.inside'))
-  if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
-  if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
-  if (now.node.widgets.some(({ name, disabled }) => name === 'underlight_give_back' && disabled)) cover.textContent += ` ${node} [data-widget-name=underlight_give_back] { display: none; }`
-  if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
+  if (values.isConnected && more && !isOpen()) hides += `${rest} { display: none; }`
+  if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) hides += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
+  if (now.node.widgets.some(({ name, disabled }) => name === 'underlight_give_back' && disabled)) hides += ` ${node} [data-widget-name=underlight_give_back] { display: none; }`
+  if (enter.isConnected && now.node.subgraph) hides += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
   quiet.hidden = !more || isOpen() || !now.mark.shown
   if (!quiet.hidden) tellValues()
   if (enter.parentElement) tighten(enter.parentElement)
@@ -124,7 +132,7 @@ function show() {
 function showPictures(mark, canOpen) {
   for (const { node, role } of sheets()) {
     if (role === 'given' ? !fileOf(node) : role !== 'gives' || !canOpen) continue
-    if (!canOpen || !everything()) cover.textContent += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
+    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
     if (given.has(node)) speak(given.get(node), say('editor.swap'))
   }
   save.hidden = circle.hidden = moment().phase === 'drawing' || !mark.shown || !mark.sheet

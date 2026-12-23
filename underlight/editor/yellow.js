@@ -6,8 +6,11 @@ const EDGED = 'box-shadow: inset 5px 0 var(--ul-you);'
 /** The number of a setting lies on yellow, not the whole row; a text gets a yellow edge, because a page of yellow drowns the words. */
 export function markYellow(places) {
   const box = ([node, name]) => `:root[data-underlight] .lg-node[data-node-id="${node}"] [data-widget-name="${name}"]`
-  style.textContent = places.map(place => `${box(place)}:not(:has(textarea, [data-part=widget-value])) { ${FILLED} } ${box(place)} [data-part=widget-value]:not(input) { ${FILLED} ${VALUE} } ${box(place)} textarea { ${EDGED} }`).join('\n')
+  const rules = places.map(place => `${box(place)}:not(:has(textarea, [data-part=widget-value])) { ${FILLED} } ${box(place)} [data-part=widget-value]:not(input) { ${FILLED} ${VALUE} } ${box(place)} textarea { ${EDGED} }`).join('\n')
+  // even the same rules once more make the browser work out the style of the whole page anew
+  if (rules !== written) style.textContent = written = rules
 }
+let written = ''
 
 const LONGEST = 700
 

@@ -16,8 +16,20 @@ const root = () => app.graph.rootGraph ?? app.graph
 const hosts = () => root().nodes.filter(node => node.properties?.underlight)
 export const facts = () => laidOut.get(`${current()?.sheet} ${current()?.version}`)
 
+/** Finding a field asks ComfyUI for every row of every sheet, and a pull asks for all of them at every move. What was found is good for a moment. */
+const GOOD_FOR = 40
+let found = new Map(), until = 0, of = null
+function remembered(key, find) {
+  const mark = current()
+  if (mark !== of || performance.now() > until) found = new Map(), of = mark, until = performance.now() + GOOD_FOR
+  const its = found.get(key) ?? find()
+  if (its) found.set(key, its)
+  return its
+}
+
 /** The field a person changes, by the name the recipe gives it. A card of one part shows the part's own field. */
-export function widget(name) {
+export const widget = name => remembered(`one ${name}`, () => findWidget(name))
+function findWidget(name) {
   const [part, field] = current()?.recipe.bind?.[name]?.[0].split('.') ?? []
   for (const node of hosts()) {
     const found = node.widgets?.find(each => each.name === name || (each.name === field && node.properties.underlight === part))
@@ -34,7 +46,8 @@ function nodeOf(part) {
 }
 
 /** Every field a value stands in: the one outside, or those inside that it goes to. */
-export function fields(name) {
+export const fields = name => remembered(`all ${name}`, () => { const all = findFields(name); return all.length ? all : null }) ?? []
+function findFields(name) {
   const outside = widget(name)
   if (outside) return [outside.widget]
   return (current()?.recipe.bind?.[name] ?? []).map(place => {
@@ -44,7 +57,8 @@ export function fields(name) {
 }
 
 /** For each worn style the fields of its strength. A model in two halves wears each style twice, and one that is only words has none. */
-export function strengths() {
+export const strengths = () => remembered('strengths', findStrengths)
+function findStrengths() {
   const parts = Object.values(current()?.parts ?? {})
   let number = 0
   return (current()?.settings.styles ?? []).map(style => {
