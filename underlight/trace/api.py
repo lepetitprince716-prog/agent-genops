@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from importlib.util import find_spec
 from pathlib import Path
 from typing import Literal, get_args
@@ -10,6 +11,7 @@ from scipy import ndimage as ndi
 from .contours import calm_surface, clean_contours, find_contours, resize, working_shape
 from .paper import disc, lift_marks
 from .ridge import Scale
+from .sheet import find_sheet, looks_like_paper, rim, straighten
 from .strokes import recover_strokes
 from .tone import drop_tone
 
@@ -80,6 +82,32 @@ def trace(picture: np.ndarray, kind: Kind, detail: float = 0.5, weight: float = 
     else:
         line = find_contours(rgb, detail)
     return np.clip(_weigh(line, weight), 0, 1).astype(np.float32)
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """A person's own marks, taken off their paper. `marks` is straight-alpha RGBA; `cut_out` says that a sheet was found and laid straight."""
+
+    marks: np.ndarray
+    cut_out: bool
+
+    @property
+    def on_white(self) -> np.ndarray:
+        cover = self.marks[..., 3:]
+        return self.marks[..., :3] * cover + 1 - cover
+
+
+def from_paper(scan: np.ndarray) -> Drawing | None:
+    """The drawing on a scan or photo, straight and evenly lit. None for a picture that is no drawing on paper."""
+    rgb = _picture(scan, "scan")
+    found = find_sheet(rgb)
+    if found is None and not looks_like_paper(rgb):
+        return None
+    if found:
+        rgb = straighten(rgb, found)
+    left, top, right, bottom = rim(rgb)
+    rgb = rgb[top:rgb.shape[0] - bottom, left:rgb.shape[1] - right]
+    return Drawing(lift(rgb), found is not None)
 
 
 def lift(scan: np.ndarray, black: float = 0.12, white: float = 0.9) -> np.ndarray:

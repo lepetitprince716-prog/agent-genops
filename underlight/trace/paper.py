@@ -48,7 +48,8 @@ def paper_light(rgb: np.ndarray, tint: np.ndarray) -> np.ndarray:
     closed = ndi.grey_closing(padded, footprint=disc(reach))
     # The median keeps small specks of glare from lifting the paper level.
     closed = ndi.gaussian_filter(np.minimum(closed, ndi.median_filter(closed, 5) + 0.02), 1.0)[pad:-pad, pad:-pad]
-    return np.maximum(spread_out(closed, block, rgb.shape[:2]), 0.05)
+    # Under a large black shape no paper shows at all. No shadow takes more than two thirds of the light.
+    return np.maximum(spread_out(closed, block, rgb.shape[:2]), max(0.05, 0.33 * float(np.percentile(closed, 75))))
 
 
 def lift_marks(rgb: np.ndarray, black: float, white: float) -> np.ndarray:
