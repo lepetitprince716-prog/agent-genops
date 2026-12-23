@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
+from underlight.cards.drawing import list_cards
 from underlight.change.desk import what_moved
 from underlight.circle import bringing
 from underlight.finish import desk, places
@@ -21,7 +22,9 @@ from underlight.hub import jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import PACK, Places
 from underlight.hub.troubles import Trouble
-from underlight.models import catalogue, missing
+from underlight.models import catalogue, missing, suits
+from underlight.poster import compositions
+from underlight.poster.desk import before_letters
 
 try:
     import torch
@@ -34,7 +37,11 @@ else:
     WHY = ""
 
 HERE = Path(__file__).parent
-NODES = json.loads((HERE / "captured" / "object_info.json").read_text(encoding="utf-8"))
+NODES = {name: entry for part in ("finish", "poster") for name, entry in json.loads((HERE.parent / part / "captured" / "object_info.json").read_text(encoding="utf-8")).items()}
+POSTER = {
+    "look": "wall", "voice": "here", "script": "hans", "canvas": [1000, 666.67], "at": [0, 0], "tall": 666.67, "paper": "",
+    "blocks": [{"role": "title", "words": "夜市 Night Market", "voice": "here", "way": "across", "align": "left", "loud": False, "ink": "#ffffff", "rows": [{"text": "夜市 Night Market", "size": 90, "x": 40, "y": 200}]}],
+}
 FACE, HAND = {"part": "face", "box": [0.2, 0.2, 0.4, 0.5]}, {"part": "hand", "box": [0.35, 0.4, 0.5, 0.6]}
 
 
@@ -213,10 +220,16 @@ class Desk(unittest.TestCase):
     def sent(self, kind):
         return next(node["inputs"] for node in self.started.call_args.args[1].values() if node["class_type"] == kind)
 
-    def test_with_nothing_said_every_face_is_drawn_anew_and_no_hand(self):
+    def test_with_nothing_said_every_face_is_made_clear_and_no_hand(self):
         version = self.make(desk.CARD)
         self.assertEqual((version.settings["places"], version.choice, version.idea), ([FACE], "clear", "1 face"))
         self.assertEqual(json.loads(self.sent("UnderlightFindParts")["places"]), [FACE])
+
+    def test_an_ai_reads_what_happens_when_it_names_no_way(self):
+        card = shelf.card(desk.CARD)
+        stands = suits(self.chat, card.choices).id
+        self.assertIn(f"{stands} is taken when you name no model", list_cards(self.chat, desk.CARD).result["how"])
+        self.assertNotIn("anew", desk.find_parts(self.chat).next.say)
 
     def test_what_has_grain_goes_to_the_model_that_keeps_it_unless_somebody_names_one(self):
         self.assertEqual(self.finish(self.make(desk.ENLARGE)).choice, "drawing")
@@ -256,6 +269,65 @@ class Desk(unittest.TestCase):
         large = self.finish(self.make(desk.ENLARGE), (2400, 1600))
         self.assertEqual(self.make(desk.ENLARGE, settings={"picture": large.id, "scale": 2}).source, "v1")
         self.assertEqual(self.sent("UnderlightToSize")["scale"], 2)
+
+    def lettered(self, *looks):
+        """The picture with words on it, as the card for them leaves it."""
+        shown = compositions.read([{**POSTER, "look": look} for look in looks or ("wall",)])
+        version = sheets.add(self.page, self.sheet, card="lettering", choice="type", idea="夜市 Night Market", source=sheets.read(self.page).now, settings={"picture": "v1", "poster": {"words": "title: 夜市 Night Market", "shown": shown}})
+        return self.finish(version)
+
+    def drawn(self, version, size):
+        """ComfyUI has finished, and what the pack does by itself after that is done too."""
+        self.finish(version, size)
+        follows = desk.sets_letters_again(self.chat, self.sheet, version.id)
+        desk.set_letters_again(self.chat, self.sheet, version.id)
+        return follows, sheets.read(self.page).version()
+
+    def test_a_poster_grows_without_its_letters_and_the_same_are_set_on_it_anew(self):
+        worn = self.lettered()
+        for door, given in ((self.chat, {}), (self.page, {"settings": {"picture": worn.id, "scale": 2}})):
+            with self.subTest(door.door):
+                sheets.update(self.page, self.sheet, lambda paper: sheets.on_top(paper, worn.id))
+                large = self.make(desk.ENLARGE, door, **given)
+                self.assertEqual(large.source, "v1", "the picture under the letters is made larger")
+                self.assertIn("brought", self.sent("LoadImage")["image"])
+                follows, made = self.drawn(large, (2400, 1600))
+                self.assertTrue(follows, "who waits for the sheet stays between the two")
+                self.assertEqual((made.card, made.source, made.idea, made.settings["poster"]), ("lettering", large.id, worn.idea, worn.settings["poster"]))
+                self.assertIn(large.id, self.sent("LoadImage")["image"])
+                self.assertEqual(json.loads(self.sent("UnderlightLetters")["poster"]), worn.settings["poster"])
+        self.assertEqual(before_letters(sheets.read(self.page), made).id, large.id, "the words can still be changed, on the large picture")
+
+    def test_a_poster_that_is_large_grows_from_the_first_picture_and_three_stay_three(self):
+        worn = self.lettered("wall", "tower", "open")
+        _, made = self.drawn(self.make(desk.ENLARGE), (2400, 1600))
+        self.finish(made, (2400, 1600))
+        large = self.make(desk.ENLARGE, settings={"scale": 2})
+        self.assertEqual((large.source, large.settings["picture"]), ("v1", made.id))
+        _, again = self.drawn(large, (1200, 800))
+        self.assertEqual([one["look"] for one in again.settings["poster"]["shown"]], ["wall", "tower", "open"])
+        self.assertEqual(worn.settings["poster"], again.settings["poster"])
+
+    def test_a_picture_without_letters_stays_alone_when_it_has_grown(self):
+        self.lettered()
+        large = self.make(desk.ENLARGE, settings={"picture": "v1"})
+        self.assertEqual(self.drawn(large, (2400, 1600)), (False, sheets.read(self.page).version(large.id)))
+
+    def test_the_page_is_told_the_size_of_the_poster_and_sends_the_poster(self):
+        worn = self.lettered()
+        told = desk.ways_to_enlarge(self.page, self.sheet, worn.id).result
+        self.assertEqual((told["version"], told["source"]), (worn.id, "v1"))
+
+    def test_typefaces_that_are_gone_are_told_before_anything_grows(self):
+        self.lettered()
+        paper = sheets.read(self.page)
+        poster = paper.version().settings["poster"]
+        for block in poster["shown"][0]["blocks"]:
+            block["voice"] = "loud"
+        sheets.change(self.page, self.sheet, paper.now, settings={"poster": poster})
+        with self.assertRaises(Trouble) as raised:
+            self.make(desk.ENLARGE)
+        self.assertEqual((raised.exception.code, self.started.call_count), ("fonts_wanted", 0))
 
     def test_an_ai_hears_that_it_is_larger_and_not_that_nothing_happened(self):
         self.finish(sheets.read(self.page).version("v1"))

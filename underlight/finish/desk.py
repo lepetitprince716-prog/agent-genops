@@ -5,10 +5,12 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
-from ..cards import Taken, kind, loadable, not_here, on_top, shelf, timing
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ..cards import Taken, drawing, kind, loadable, not_here, on_top, shelf, timing
+from ..hub import Answer, Call, Next, Repair, Trouble, events, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import index, missing, size_to_fetch, suits
+from ..poster import getting
+from ..poster.desk import CARD as LETTERING
 from . import broken
 from .broken import Damaged
 
@@ -33,7 +35,7 @@ def find_parts(
     sheet: Annotated[str, "Empty: your last one."] = "",
     version: Annotated[str, "Empty: the one on top."] = "",
 ) -> Answer:
-    """Find the faces and hands of a picture, numbered from left to right, before they are drawn anew. Look at them, and leave out what is good already."""
+    """Find the faces and hands of a picture, numbered from left to right, before they are made clear or drawn anew. Look at them, and leave out what is good already."""
     paper = sheets.read(call, sheet)
     found = paper.version(version) if version else on_top(paper)
     picture = _opened(call, paper.id, found.id)
@@ -88,13 +90,45 @@ def _places(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 
 @kind("larger")
 def _larger(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
-    """A picture to enlarge: the version on top, or the one that was enlarged when it lies there already."""
-    version = paper.version(str(given)) if given else on_top(paper)
-    while version.card == ENLARGE and version.source:
+    """A picture to enlarge: the version on top, or the one that was enlarged when it lies there already.
+    Words set on it do not grow with it. What is kept is then the poster, so that its words are set anew on the larger picture."""
+    version, poster = paper.version(str(given)) if given else on_top(paper), None
+    while version.card in (ENLARGE, LETTERING) and version.source:
+        poster = poster or (version if version.card == LETTERING else None)
         version = paper.version(version.source)
+    for one in poster.settings["poster"]["shown"] if poster else ():
+        getting.here(call, one["script"], {block["voice"] for block in one["blocks"]})
     if version.width * version.height * 4 > MOST_PIXELS:
         raise Trouble("large_enough", size=f"{version.width} x {version.height}")
-    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_material(call, paper.id, version.id))
+    return Taken({name: (poster or version).id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_material(call, paper.id, version.id))
+
+
+def _poster_of(call: Call, sheet: str, version: str) -> sheets.Version | None:
+    """The poster that this larger picture was made for."""
+    paper = sheets.read(call, sheet)
+    large = paper.version(version)
+    poster = next((other for other in paper.versions if other.id == large.settings.get("picture")), None) if large.card == ENLARGE else None
+    return poster if poster and poster.card == LETTERING else None
+
+
+@jobs.follows
+def sets_letters_again(call: Call, sheet: str, version: str) -> bool:
+    return _poster_of(call, sheet, version) is not None
+
+
+@jobs.after
+def set_letters_again(call: Call, sheet: str, version: str) -> None:
+    """Letters are drawn from their outlines at any size, so a larger poster is as sharp as a small one, and its words can still be changed."""
+    if (poster := _poster_of(call, sheet, version)) is None:
+        return
+    try:
+        drawing.draw(call, {"idea": poster.idea, "card": LETTERING, "sheet": sheet, "settings": {"picture": version, "poster": poster.settings["poster"]}}, ())
+    except Trouble as trouble:
+        told = trouble.told(call.language)
+        sheets.change(call, sheet, version, trouble=told)
+        events.tell("trouble", trouble=told)
+    finally:
+        jobs.expect(sheet, False)
 
 
 def _material(call: Call, sheet: str, version: str) -> str:
@@ -144,8 +178,9 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     faces = _faces(call, paper, taken.source)
     small = 0 if _cleared(paper, taken.source) else sum((place.box[2] - place.box[0]) * taken.size[0] < SMALL_FACE for place in faces)
     largest = max(faces, key=lambda place: place.box[2] - place.box[0], default=None)
+    whole = paper.version(taken.kept["picture"])
     return Answer({
-        "version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": small,
+        "version": whole.id, "source": taken.source, "width": whole.width, "height": whole.height, "most": MOST_PIXELS, "small_faces": small,
         "look_at": _eye(largest.box) if largest else [0.5, 0.4],
         "ways": ways_of(call, ENLARGE, taken.choice, taken.size),
     })

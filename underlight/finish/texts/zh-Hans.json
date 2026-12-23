@@ -1,7 +1,7 @@
 {
  "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear never changes how many fingers there are; redraw does, not always for the better.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
- "finish.next.make": "重画选好的地方。",
+ "finish.next.make": "把选好的地方变清楚，还是同一个人。",
  "finish.done_one": "修了 1 处，别的地方原封不动。",
  "finish.done": "修了 {count} 处，别的地方原封不动。",
  "finish.and": "，",

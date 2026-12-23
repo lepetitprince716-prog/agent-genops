@@ -52,8 +52,8 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         poster = _proposed(call, paper, given)
     script = poster["shown"][0]["script"]
     getting.here(call, script, {block["voice"] for one in poster["shown"] for block in one["blocks"]})
-    more = {} if given.get("shown") or not (size := getting.size_of(call, script)) else {"more_typefaces": call.say("poster.more", script=script, size=size)}
-    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells=more)
+    size = "" if given.get("shown") or given.get("pick") else getting.size_of(call, script)
+    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells={"more_typefaces": call.say("poster.more", script=script, size=size)} if size else {})
 
 
 def _picked(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any]:

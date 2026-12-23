@@ -65,7 +65,7 @@ def save_as(
         raise Trouble("cannot_save", Repair("save_as", {**again, "folder": str(elsewhere)}), folder=str(target), detail=error.strerror or type(error).__name__) from None
     settings.change(call, "saving", **{"clip" if clip else "place": place}, **({"folder": str(target)} if folder else {}))
     _saved.append(saved)
-    bigger = {"card": ENLARGE, "sheet": paper.id} if told.get("soft") and _can_enlarge() else None
+    bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
     following = Next("make", bigger, call.say("export.next.bigger")) if bigger else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
     return Answer({"file": str(saved), **told}, following if call.door == "chat" else None)
 

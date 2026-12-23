@@ -1,7 +1,7 @@
 {
  "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear never changes how many fingers there are; redraw does, not always for the better.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
- "finish.next.make": "Draw the chosen places anew.",
+ "finish.next.make": "Make the chosen places clear. It stays the same person.",
  "finish.done_one": "One place is mended. Everything else is untouched.",
  "finish.done": "{count} places are mended. Everything else is untouched.",
  "finish.and": ", ",

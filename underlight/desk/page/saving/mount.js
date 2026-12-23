@@ -17,7 +17,7 @@ export function savingOver(version, picture) {
     reveal: file => act('show_saved', { file }),
     async enlarge(card) {
       const back = desk.entry
-      await sendOrKeep('draw', { idea: version.idea, card, sheet: desk.sheet.id })
+      await sendOrKeep('draw', { idea: version.idea, card, sheet: desk.sheet.id, settings: { picture: version.id } })
       if (back && !desk.trouble) desk.hand = back
     }
   })

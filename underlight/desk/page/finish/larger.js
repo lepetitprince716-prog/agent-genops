@@ -51,7 +51,7 @@ export function largerOver(version, name, width, card, away) {
   ask('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }).then(async answer => {
     if (!answer.ok) { await ask_for('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }); return away() }
     known = answer.result
-    aims[nameOf(desk.sheet.id, known.version)] = known.look_at
+    aims[nameOf(desk.sheet.id, known.source)] = known.look_at
     draw()
   })
   return { picture, beside }

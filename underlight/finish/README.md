@@ -49,6 +49,7 @@ A photo is searched by the network for photos alone, because the one for drawing
 ## What bites
 
 - A picture is enlarged from the version before it was enlarged, never twice.
+- Words that were set on a picture do not grow with it. The picture under them is enlarged, the version keeps the poster as its `picture`, and when it is finished `set_letters_again` sets the same words on it. So there are two new versions: the large picture and the large poster. `jobs.follows` holds whoever waits between the two.
 - Faces and hands come before enlarging. A small wrong face becomes a large wrong face.
 - ComfyUI's own Lanczos goes through eight bits; `Bring to size` does not.
 - A chat program and a terminal load the pack without ComfyUI. A part whose steps they should know has to stand in `underlight/__init__.py`, not only in `nodes.py`.

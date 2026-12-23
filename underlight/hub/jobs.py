@@ -92,6 +92,15 @@ def after(function: Callable[[Call, str, str], None]) -> Callable[[Call, str, st
     return function
 
 
+_follows: list[Callable[[Call, str, str], bool]] = []
+
+
+def follows(function: Callable[[Call, str, str], bool]) -> Callable[[Call, str, str], bool]:
+    """Offer a function that knows whether another drawing follows by itself on a version that is finished. An `after` begins it, and says `expect(sheet, False)` when it has."""
+    _follows.append(function)
+    return function
+
+
 def expect(sheet: str, more: bool) -> None:
     """Say that another drawing follows on this sheet by itself, or that none does. Whoever waits for the sheet then stays between the two."""
     with _changed:
@@ -532,6 +541,8 @@ def _end(job: Job, **known: Any) -> None:
             known |= _broken_off(job.call, sheets.read(job.call, job.sheet).version(job.version))
         try:
             sheets.change(job.call, job.sheet, job.version, **known)
+            if known.get("state") == "done" and any(function(job.call, job.sheet, job.version) for function in _follows):
+                _expected.add(job.sheet)
         finally:
             _running.pop(job.prompt)
             _previews.pop(job.sheet, None)
