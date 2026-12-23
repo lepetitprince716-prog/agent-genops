@@ -1,6 +1,6 @@
 ---
 name: model-picker
-description: Pick image models that fit the user's GPU memory and system RAM, with the exact files to download and the ComfyUI folder each one goes in. Use when the user asks which model to use for their graphics card or Mac, what fits 6, 8, 12, 16 or 24 GB, or whether a model is too big for their computer. Not for the settings of a model already chosen (comfyui skill) or for writing prompts (image-prompt skill). Read it before checking the hardware yourself: its script reads the GPU and RAM.
+description: Picks image models that fit a GPU and its system RAM from the command line, with the files to download, their ComfyUI folders and their terms. Use it for a ComfyUI without the Underlight desk, on a server, on another computer or on a Mac, when the user asks which model suits their card or whether one is too big. Not when the desk is connected (its tools list_models and get_ready answer for that computer and fetch the files), not for the settings of a model already chosen (comfyui skill) and not for writing prompts (picture-prompt skill). Read it before checking the hardware yourself, because its script reads the GPU and RAM.
 license: Apache-2.0
 ---
 
@@ -13,7 +13,8 @@ Python 3.10+ and the comfyui skill, which holds the model file table it reads: t
 repository already provide it; when copying skills by hand, copy the folder that holds the comfyui
 skill's `SKILL.md` and `scripts/` (`comfyui/skills/comfyui` in this repository) beside this skill's
 folder, keeping the name `comfyui`; the top-level `comfyui/` folder of the repository is not that
-folder.
+folder. A copy by hand also needs the model list, `underlight/models/models.json` of the repository,
+in this skill's `data/` folder. A link to this folder needs nothing more.
 
 When a NEXT line gives a command, alone or after a colon, the command is complete: run it as
 printed. On Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does
@@ -35,7 +36,7 @@ not read single quotes. A NEXT line in words tells you what to do first.
    itself. For another computer, or when it asks you to, use the user's numbers: `--vram 8 --ram 32`
    for a graphics card, `--mac 24` for a Mac with Apple silicon. Add `--want anime`,
    `--want general` or `--want edit` for one use only.
-2. Show the user what it printed: each use's OK line with its files, sizes and pages, and any line
+2. Show the user what it printed: each use's OK line with its files, sizes, pages and terms, and any line
    saying a build fits the GPU but needs more RAM. When a use has no OK line, pass its WARN line on
    as printed and suggest nothing else.
 3. After the user has downloaded a build into the folders shown, run the `preset --guess` line for
@@ -44,10 +45,11 @@ not read single quotes. A NEXT line in words tells you what to do first.
 
 ## How it decides
 
-A build fits when its diffusion model plus 1.5 GB of working memory fits in GPU memory, and all its
-files plus 4 GB fit in system RAM. For a single-file checkpoint only its UNet counts as the
-diffusion model. When the RAM is unknown the RAM check is skipped, and the output says so. The first
-build that fits is the pick; `data/picks.json` lists the builds in the order we would try them. A
-build marked GGUF needs the ComfyUI-GGUF custom node pack. A Mac with Apple silicon shares one
-memory between the system and the GPU: two thirds of it count as GPU memory, and all of it as
-system RAM.
+The builds, their files, sizes, needs and terms come from the model list the Underlight desk uses,
+`underlight/models/models.json`, in its order. A build with special terms comes after the others and
+says so. A build that leaves too little system RAM for other programs goes behind one that does not.
+
+A build marked untried is an estimate: its diffusion model plus 1.5 GB fits in GPU memory, and all
+its files plus 4 GB fit in system RAM. That covers every build on a Mac, where two thirds of the
+memory count as GPU memory, and the few builds in `data/picks.json` for cards larger or smaller than
+the list was made for. Tell the user when a pick is untried.

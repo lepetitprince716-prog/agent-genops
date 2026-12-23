@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import sys
 import urllib.parse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 if sys.version_info < (3, 10):
@@ -42,12 +42,22 @@ if COMFYUI is None:
              f"{SKILL.parent / 'comfyui'}, keeping the name comfyui")
 sys.path.insert(0, str(COMFYUI / "scripts"))
 
+# The one list of models, shared with the desk: inside this repository, or a copy in this skill's data folder.
+LISTS = [SKILL / "data" / "models.json"] + [here.parents[2] / "underlight" / "models" / "models.json"
+                                            for here in dict.fromkeys((SKILL, SCRIPT.resolve().parents[1]))
+                                            if len(here.parents) > 2]
+LIST = next((p for p in LISTS if p.is_file()), None)
+if LIST is None:
+    sys.exit(f"pick.py needs the model list and found none in {', '.join(map(str, LISTS))}: copy "
+             f"underlight/models/models.json of the repository to {LISTS[0]}, or link this skill's folder instead of copying it")
+
+from comfykit import presets  # noqa: E402
 from comfykit.client import Client, ServerError, find_local_server  # noqa: E402
 from comfykit.report import EXIT_USAGE, Report, shell_quote  # noqa: E402
 
 USES = ("anime", "general", "edit")
 GIB = 1024 ** 3
-GB = 1e9  # file sizes in files.json are in 10^9 bytes
+GB = 1e9  # file sizes are counted in 10^9 bytes
 PYTHON = "python" if os.name == "nt" else "python3"
 
 
@@ -55,6 +65,39 @@ PYTHON = "python" if os.name == "nt" else "python3"
 class Machine:
     vram: float  # bytes of memory the GPU can use
     ram: float | None  # bytes of system RAM; None when unknown
+    mac: bool = False
+
+
+@dataclass
+class Build:
+    name: str
+    files: list[dict]  # file, folder, size_gb, page
+    needs: dict = field(default_factory=dict)  # what the list says it takes; empty when nobody here tried it
+    terms: str = ""
+    marked: bool = False
+    gpu_gb: float = 0
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def size_gb(self) -> float:
+        return sum(f["size_gb"] for f in self.files)
+
+    def card_does(self, here: Machine, headroom_gb: float) -> bool:
+        """The list decides for graphics cards. It says nothing about Macs, and nothing about builds that are not in it."""
+        if self.needs and not here.mac:
+            return round(here.vram / GIB) >= self.needs["card_gb"]
+        return (self.gpu_gb + headroom_gb) * GB <= here.vram
+
+    def ram_gb(self, here: Machine, os_ram_gb: float) -> float:
+        """The system RAM it takes, in GiB."""
+        if self.needs and not here.mac:
+            return self.needs["memory_gb"]
+        return (self.size_gb + os_ram_gb) * GB / GIB
+
+
+def enough(ram: float | None, gb: float) -> bool:
+    # Part of the memory may be set aside for built-in graphics; the desk allows for the same tenth.
+    return ram is None or ram / GIB >= gb * 0.9
 
 
 def load_picks() -> dict:
@@ -65,23 +108,55 @@ def load_files() -> list[dict]:
     return json.loads((COMFYUI / "data" / "files.json").read_text(encoding="utf-8"))["files"]
 
 
-def resolve(build: dict, table: list[dict]) -> list[dict]:
-    """The build's files with folder, size and page."""
-    extra = {f["file"]: f for f in build.get("extra_files", [])}
+def page_of(file: dict) -> str:
+    if "login" in file:
+        return file["login"]
+    source = file["sources"][0]
+    if source["host"] == "huggingface":
+        return f"https://huggingface.co/{source['repo']}/blob/main/{urllib.parse.quote(source['path'])}"
+    if source["host"] == "civitai":
+        return f"https://civitai.com/api/download/models/{source['version']}"
+    return source["url"]
+
+
+def listed(use: dict) -> list[Build]:
+    """The builds of the shared list for this use, in its order; those with special terms come last."""
+    data = json.loads(LIST.read_text(encoding="utf-8"))
+    files, terms = ({entry["id"]: entry for entry in data[part]} for part in ("files", "terms"))
     out = []
-    for name in build["files"]:
-        if name in extra:
-            out.append(extra[name])
+    for bundle in data["bundles"]:
+        if use["job"] not in bundle["jobs"] or bundle.get("family") not in use["families"] or bundle["offer"] == "reserve":
             continue
-        rows = [f for f in table if f["file"] == name]
-        if not rows:
-            raise KeyError(f"{build['name']}: {name} is in neither files.json nor extra_files")
-        out.append(next((f for f in rows if build.get("source") in f["models"]), rows[0]))
+        parts = [files[name] for name in bundle["files"]]
+        notes = ["read its terms before you use it"] if bundle["offer"] == "marked" else []
+        if "comfyui" in bundle:
+            notes.append(f"needs ComfyUI {bundle['comfyui']} or newer")
+        if any("login" in f for f in parts):
+            notes.append("its page asks for a login")
+        out.append(Build(bundle["name"], [{"file": f["name"], "folder": f["folder"], "size_gb": f["bytes"] / GB,
+                                           "page": page_of(f)} for f in parts],
+                         bundle["needs"], terms[bundle["terms"]]["url"], bundle["offer"] == "marked",
+                         parts[0]["bytes"] / GB, notes))
+    return sorted(out, key=lambda b: b.marked)
+
+
+def wider(entries: list[dict], table: list[dict]) -> list[Build]:
+    """The builds outside the list, with folder, size and page from files.json."""
+    out = []
+    for entry in entries:
+        files = []
+        for name in entry["files"]:
+            rows = [f for f in table if f["file"] == name]
+            if not rows:
+                raise KeyError(f"{entry['name']}: {name} is not in files.json")
+            files.append(next((f for f in rows if entry["source"] in f["models"]), rows[0]))
+        out.append(Build(entry["name"], files, gpu_gb=entry.get("gpu_gb", files[0]["size_gb"]),
+                         notes=[entry["note"]] if "note" in entry else []))
     return out
 
 
-def gpu_bytes(build: dict, files: list[dict]) -> float:
-    return float(build.get("gpu_gb", files[0]["size_gb"])) * GB
+def runs_on_mac(build: Build) -> bool:
+    return not any("fp8" in f["file"] for f in build.files)  # Metal has no fp8
 
 
 def system_ram() -> float | None:
@@ -123,7 +198,7 @@ def nvidia_gpu() -> tuple[str, float] | None:
 
 def shared(total: float, ram: float | None = None) -> Machine:
     # Apple silicon shares one memory between the system and the GPU; macOS lets the GPU use about two thirds.
-    return Machine(total * 2 / 3, ram or total)
+    return Machine(total * 2 / 3, ram or total, mac=True)
 
 
 def same_computer(url: str) -> bool:
@@ -227,53 +302,66 @@ def pick(args) -> Report:
     report.data["gpu_gb"] = round(vram / GIB, 1)
     report.data["ram_gb"] = round(ram / GIB, 1) if ram else None
     picks, table = load_picks(), load_files()
-    headroom, os_ram = float(picks["headroom_gb"]) * GB, float(picks["os_ram_gb"]) * GB
-    rule = f"a build fits when its diffusion model plus {picks['headroom_gb']} GB of working memory fits in GPU memory"
-    if ram:
-        report.info(f"{rule}, and all its files plus {picks['os_ram_gb']} GB fit in system RAM")
-    else:
-        report.info(f"{rule}; system RAM unknown, so the RAM check is skipped (add --ram GB)")
+    headroom, os_ram = picks["estimate"]["headroom_gb"], picks["estimate"]["os_ram_gb"]
+    report.info(f"the model list says what each of its builds needs; one marked untried is offered when its "
+                f"diffusion model plus {headroom} GB fits in GPU memory"
+                + (f" and all its files plus {os_ram} GB fit in system RAM" if ram else ""))
+    if not ram:
+        report.info("system RAM unknown, so the RAM check is skipped (add --ram GB)")
     chosen = []
+    report.data["untried"] = {}
     for use in dict.fromkeys(args.want or USES):
-        builds = [(b, resolve(b, table)) for b in picks["uses"][use]]
-        fitting, ram_short = [], []
-        for build, files in builds:
-            if gpu_bytes(build, files) + headroom > vram:
-                continue
-            need = sum(f["size_gb"] for f in files) * GB + os_ram
-            if ram and need > ram:
-                if not fitting:
-                    ram_short.append((build, need))
-                continue
-            fitting.append((build, files))
-        report.data[use] = [b["name"] for b, _ in fitting]
-        if not fitting:
-            if ram_short:
-                build, need = min(ram_short, key=lambda bn: bn[1])
-                report.warn(f"{use}: nothing fits the system RAM; {build['name']} fits the GPU but needs about "
-                            f"{need / GIB:.0f} GB of RAM")
+        known = [(b, found.mac) for b in listed(picks["uses"][use])]
+        builds = [(b, untried) for b, untried in known + [(b, True) for b in wider(picks["wider"][use], table)]
+                  if not found.mac or runs_on_mac(b)]
+        needed = {b.name: b.ram_gb(found, os_ram) for b, _ in builds}
+        on_card = [(b, untried) for b, untried in builds if b.card_does(found, headroom)]
+        fits = [(b, untried) for b, untried in on_card
+                if (not ram or needed[b.name] * GIB <= ram if untried else enough(ram, needed[b.name]))]
+        short = [b for b, _ in on_card if b not in [fit for fit, _ in fits]]
+        # A build that leaves room for other programs goes before one that does not, as on the desk.
+        proven = sorted((b for b, untried in fits if not untried),
+                        key=lambda b: (b.marked, not enough(ram, b.needs["easy_memory_gb"])))
+        untried = [b for b, is_untried in fits if is_untried]
+        report.data[use] = [b.name for b in proven]
+        report.data["untried"][use] = [b.name for b in untried]
+        if not proven and not untried:
+            if short:
+                build = min(short, key=lambda b: needed[b.name])
+                report.warn(f"{use}: nothing fits the system RAM; {build.name} fits the GPU but needs about "
+                            f"{needed[build.name]:.0f} GB of RAM")
             else:
-                build, files = min(builds, key=lambda bf: gpu_bytes(*bf))
-                need = (gpu_bytes(build, files) + headroom) / GIB
-                report.warn(f"{use}: nothing fits; the smallest, {build['name']}, needs about {need:.1f} GB of GPU "
-                            f"memory")
+                least = [(b.needs["card_gb"] if b.needs and not found.mac else (b.gpu_gb + headroom) * GB / GIB, b.name)
+                         for b, _ in builds]
+                gb, name = min(least, key=lambda pair: pair[0])
+                report.warn(f"{use}: nothing fits; the smallest, {name}, needs about {gb:.1f} GB of GPU memory")
             continue
-        build, files = fitting[0]
-        total = sum(f["size_gb"] for f in files)
-        report.ok(f"{use}: {build['name']} ({gpu_bytes(build, files) / GB:.1f} GB on the GPU, {total:.1f} GB to "
-                  f"download)" + (f"; {build['note']}" if build.get("note") else ""))
-        for f in files:
+        build = (proven or untried)[0]
+        notes = list(build.notes)
+        if build in untried:
+            notes.insert(0, "untried on a computer like this one")
+        elif not enough(ram, build.needs["easy_memory_gb"]):
+            notes.insert(0, "close other programs first, the system RAM is just enough")
+        report.ok(f"{use}: {build.name} ({build.gpu_gb:.1f} GB in the diffusion model, {build.size_gb:.1f} GB to download)"
+                  + "".join(f"; {note}" for note in notes))
+        for f in build.files:
             report.info(f"  models/{f['folder']}/{f['file']}  {f['size_gb']:.1f} GB  {f['page']}")
-        for other, need in ram_short:
-            report.info(f"  {other['name']} fits the GPU but needs about {need / GIB:.0f} GB of system RAM")
-        if len(fitting) > 1:
-            report.info(f"  also fits: {', '.join(b['name'] for b, _ in fitting[1:])}")
-        chosen.append((use, files))
+        if build.terms:
+            report.info(f"  terms: {build.terms}")
+        for other in short:
+            report.info(f"  {other.name} fits the GPU but needs about {needed[other.name]:.0f} GB of system RAM")
+        for words, others in (("also fits", [b for b in proven if not b.marked]),
+                              ("also fits, with terms to read first", [b for b in proven if b.marked]),
+                              ("may fit, untried", untried)):
+            if others := [b.name for b in others if b is not build]:
+                report.info(f"  {words}: {', '.join(others)}")
+        chosen.append((use, build.files))
     if chosen:
         report.next("show the user these picks; download only the build the user chooses, each file from its page "
                     "into the ComfyUI models subfolder printed beside it")
         for use, files in chosen:
-            report.next(f"after downloading the {use} build: {PYTHON} {comfy} preset --guess {shell_quote(files[0]['file'])}")
+            if presets.guess(files[0]["file"]):
+                report.next(f"after downloading the {use} build: {PYTHON} {comfy} preset --guess {shell_quote(files[0]['file'])}")
     return report
 
 

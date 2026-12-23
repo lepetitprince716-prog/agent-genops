@@ -19,7 +19,7 @@ def main():
     count = 0
     for name, svg in (*exchange.pictures(), *pixels.pictures()):
         assert len(svg.encode()) < 300_000
-        (HERE / name).write_text(svg, encoding="utf-8")
+        (HERE / name).write_text(svg, encoding="utf-8", newline="\n")
         count += 1
     print(f"{count} pictures written")
 

@@ -19,8 +19,8 @@ CARDS = {
         "zh": ("comfyui", "查服务，查工作流，讲清报错怎么修；\n出图、扫参、局部重画。"),
     },
     "prompt-qa": {
-        "en": ("prompt-qa", "Writes the prompt each model reads.\nClick a flaw in the picture to repaint it."),
-        "zh": ("prompt-qa", "按模型读得懂的写法写提示词；\n成图哪里坏了，点哪里重画。"),
+        "en": ("prompt-qa", "Checks the prompt against its model.\nClick a flaw in the picture to repaint it."),
+        "zh": ("prompt-qa", "出图前按模型家族检查提示词；\n成图哪里坏了，点哪里重画。"),
     },
     "hardware": {
         "en": ("hardware", "Names the models that fit your graphics\ncard, with every file to download."),
@@ -132,8 +132,8 @@ def art_hardware():
     """An 8 GB card holding the model the picker names for it, its working memory, and the room left."""
     text = (INPUTS / "pick-8-16.txt").read_text(encoding="utf-8")
     vram = int(re.search(r"--vram (\d+)", text).group(1))
-    model = float(re.search(r"([\d.]+) GB on the GPU", text).group(1))
-    working = float(re.search(r"plus ([\d.]+) GB of working memory", text).group(1))
+    model = float(re.search(r"([\d.]+) GB in the diffusion model", text).group(1))
+    working = float(re.search(r"plus ([\d.]+) GB fits in GPU memory", text).group(1))
     columns = 37
     full, used = (round(columns * size / vram) for size in (model, model + working))
     cells = {}

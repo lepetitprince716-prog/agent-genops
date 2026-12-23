@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMFYUI_SKILL = ROOT.parent / "comfyui" / "skills" / "comfyui"
+MODEL_LIST = ROOT.parent / "underlight" / "models" / "models.json"
 IGNORE = shutil.ignore_patterns("__pycache__")
 
 
@@ -21,7 +22,9 @@ class InstallLayoutTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def copy_skill(self, into: Path) -> Path:
-        return Path(shutil.copytree(ROOT / "skills" / "model-picker", into / "model-picker", ignore=IGNORE))
+        skill = Path(shutil.copytree(ROOT / "skills" / "model-picker", into / "model-picker", ignore=IGNORE))
+        shutil.copy(MODEL_LIST, skill / "data")
+        return skill
 
     def start(self, skill: Path) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-B", str(skill / "scripts" / "pick.py"), "--help"],
@@ -31,6 +34,14 @@ class InstallLayoutTests(unittest.TestCase):
         shutil.copytree(COMFYUI_SKILL, self.dir / "comfyui", ignore=IGNORE)
         done = self.start(self.copy_skill(self.dir))
         self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_copy_without_the_model_list_says_where_to_get_it(self):
+        shutil.copytree(COMFYUI_SKILL, self.dir / "comfyui", ignore=IGNORE)
+        skill = self.copy_skill(self.dir)
+        (skill / "data" / "models.json").rename(self.dir / "elsewhere.json")
+        done = self.start(skill)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("copy underlight/models/models.json of the repository to " + str(skill / "data" / "models.json"), done.stderr)
 
     def test_a_copy_of_the_module_folder_names_the_folders_it_checked(self):
         shutil.copytree(COMFYUI_SKILL, self.dir / "comfyui" / "skills" / "comfyui", ignore=IGNORE)
