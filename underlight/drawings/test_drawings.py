@@ -209,7 +209,7 @@ class OnTheDesk(unittest.TestCase):
         paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")
         lying = catalogue()["files"]
         for absent, starts in ((["find-hands", "drawn-or-photo"], True), (["flux2-vae", "find-hands"], False)):
-            with self.subTest(absent=absent), mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[lying[file] for file in absent]):
+            with self.subTest(absent=absent), mock.patch.object(jobs, "start") as start, mock.patch.object(making, "fit", return_value="good"), mock.patch.object(making, "missing", return_value=[lying[file] for file in absent]):
                 if starts:
                     making.make(self.call, card="flat_colours", model="picture", sheet=paper.id, settings={"like": other.id})
                 else:
