@@ -35,7 +35,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question t
     if version.trouble:
         raise Trouble.again(version.trouble)
     if version.state in ("waiting", "drawing"):
-        raise jobs.lost_trouble(paper.id, version.id)
+        raise jobs.lost_trouble(paper, version.id)
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     return Answer({**told, "seconds": version.seconds}, _to_look(call, paper))
@@ -50,7 +50,7 @@ def look(
     part: Annotated[str, "Only one part, enlarged: left,top,right,bottom as shares of the whole, for example 0.4,0.1,0.7,0.5."] = "",
     number: Annotated[int, "One picture of a version that holds several."] = 0,
 ) -> Answer:
-    """See a finished picture. Say what you see against what the person asked for. Never promise that hands or small details are right."""
+    """See a finished picture yourself; the person does not see it by this. The picture is attached to the answer; if you cannot see it, say so, describe nothing and let the person look. Look before you speak of a picture, or say which of two is better. Compare it with what they asked for. Never promise that hands or small details are right."""
     if sheet == "test":
         return _test(call, version)
     paper = sheets.read(call, sheet)
@@ -71,7 +71,7 @@ def look(
 
 @operation(offline=True)
 def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
-    """Read what is on a sheet: the person's words, the version on top in full, the others in a line each, and any note the person left for you."""
+    """Read the words on a sheet: what the person said, the version on top in full, the others in a line each, what they changed on the page, and any note they left for you. It does not show the picture."""
     paper = sheets.read(call, sheet)
     if call.door == "page":
         return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
@@ -148,7 +148,7 @@ def _changed(before: sheets.Version, now: sheets.Version) -> str:
 
 def _answered(call: Call, request: requests.Request) -> Answer:
     if request.state == "no":
-        return Answer({"person_said": "no"})
+        return Answer({"person_said": "no", "say": call.say("hub.said_no")})
     if request.state != "yes" or request.answer is None:
         return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, call.say("hub.next.person_decides")))
     if not request.answer["ok"]:

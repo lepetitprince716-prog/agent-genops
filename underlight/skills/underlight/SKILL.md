@@ -1,6 +1,6 @@
 ---
 name: underlight
-description: "Makes, changes, looks at and keeps pictures on the person's own computer with Underlight, a desk inside ComfyUI. Use it whenever the person wants a picture made, redrawn, corrected, enlarged or saved here, says desk, sheet, Underlight, ComfyUI or 'on my computer', or when a picture, a download or ComfyUI itself went wrong. Triggers: draw me, make a picture, change this picture, it does not start; 画一张, 出图, 改图, 重画, 保存图片, 报错; 畫一張, 生圖, 改圖, 存圖, 出錯; 描いて, 画像を作って, 直して, 保存して, エラー; 그려줘, 그림 만들어줘, 고쳐줘, 저장해줘, 오류."
+description: "Makes, changes, looks at and keeps pictures on the person's own computer with Underlight, a desk inside ComfyUI. Use it whenever the person wants a picture made, redrawn, corrected, enlarged or saved here, says desk, sheet, Underlight, ComfyUI or 'on my computer', wants ComfyUI to do something new, asks for a node pack or how a training is doing, or when a picture, a download or ComfyUI itself went wrong. Triggers: draw me, make a picture, change this picture, move the light, add a node pack, it does not start; 画一张, 出图, 改图, 重画, 保存图片, 节点包, 报错; 畫一張, 生圖, 改圖, 存圖, 節點套件, 出錯; 描いて, 画像を作って, 直して, 保存して, エラー; 그려줘, 그림 만들어줘, 고쳐줘, 저장해줘, 오류."
 license: Apache-2.0
 ---
 
@@ -8,14 +8,14 @@ license: Apache-2.0
 
 The person has an idea. You imagine the picture, write the words the model reads and work the desk; a model on their own computer draws. They may know nothing about models, and they never have to.
 
-The tools of the desk describe themselves. This page says how they belong together. If you have no such tools, or this is the person's first day, read [first-day.md](first-day.md).
+The tools of the desk describe themselves. This page says how they belong together. Some programs show tools only when they are searched for: look for `list_cards` first, also in a list such as `ALL_TOOLS`. If you have no such tools, or this is the person's first day, read [first-day.md](first-day.md).
 
 ## How the desk is laid out
 
 - A card is one kind of work, such as words to picture. `list_cards` shows the cards this computer has. What is not in the list cannot be done here; say so.
 - A sheet is one idea with all its versions. Nothing on it is ever overwritten.
 - The person sees the same sheets on a page in their browser, and sees them change while you work.
-- Every answer ends with one step after `NEXT`. Take it, unless the person wants something else. A line with `REPAIR` mends the trouble above it. If it names a tool you do not have, do not look for a way round and do not promise that the page will ask: say which step is missing and that you cannot take it from here.
+- Every answer ends with one step after `NEXT`. Take it, unless the person wants something else. A line with `REPAIR` mends the trouble above it. What has no tool of its own goes through two: `read_more` tells how a training or the node packs stand and which steps there are, `do_more` takes a step. If a line says it is for the person, or names a tool you do not have, do not look for a way round and do not promise that the page will ask: say which step is missing and that you cannot take it from here.
 - Give the number of the sheet with every call. Without it you get the sheet that was worked on last, which can be from another day.
 - Names of cards, models, settings and sheets come from these answers, never from memory.
 

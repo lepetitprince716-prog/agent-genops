@@ -26,9 +26,10 @@ def list_packs(
     shown = [_told(call, one, state, own) for one in offers().values()]
     if find:
         words = {word for word in find.lower().split() if len(word) > 2}
-        shown = sorted(shown, key=lambda told: -sum(word in f"{told['name']} {told['does']} {told['id']}".lower() for word in words))[:3]
+        hits = {told["id"]: sum(word in f"{told['name']} {told['does']} {told['id']}".lower() for word in words) for told in shown}
+        shown = sorted((told for told in shown if hits[told["id"]] or not any(hits.values())), key=lambda told: -hits[told["id"]])[:3]
     waiting = sets.wanted(state) if state["next"] != state["now"] else None
-    first = next((told for told in shown if told["state"] in ("offered", "newer")), None) if find else None
+    first = next((told for told in shown if hits[told["id"]] and told["state"] in ("offered", "newer")), None) if find else None
     return Answer({
         "packs": shown,
         "yours": [told for pack in own if (told := _known(call, pack))["say"] or call.door == "page"],

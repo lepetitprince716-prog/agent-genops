@@ -13,7 +13,7 @@ _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]
 
 @operation()
 def list_cards(call: Call, card: Annotated[str, "Give one card's id to read everything about it, including how each of its models wants to be written to."] = "") -> Answer:
-    """List what this desk can do, or read one card. Pick the card that fits what the person wants; read it before you write for it."""
+    """Start here for pictures with Underlight or ComfyUI, on the person's own computer: list what can be done, or read one card. Pick the card that fits what the person wants; read it before you write for it."""
     if card:
         return Answer(shelf.told(call, shelf.card(card)), Next("make", {"card": card}, call.say("cards.next.make")))
     found = [{key: told[key] for key in ("id", "envelope", "name", "promise")} for told in (shelf.told(call, c) for c in shelf.cards().values())]
@@ -32,7 +32,7 @@ def make(
     sheet: Annotated[str, "Put a new version on this sheet instead of starting a new one. A card that changes a picture always does; empty means the sheet last worked on."] = "",
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
-    """Draw a picture. Returns at once with a sheet number; the picture arrives with wait."""
+    """Draw a picture with the person's own ComfyUI. Returns at once with a sheet number; the picture arrives with wait."""
     chosen = shelf.card(card)
     paper = sheets.read(call, sheet) if sheet or takes.needs_sheet(chosen.takes) else None
     thing = takes.take(call, chosen.takes, paper, settings)

@@ -27,16 +27,17 @@ _test_word = ""
 
 def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
     """The picture that stands for a version, or the picture with this number when a card made several."""
-    found = sheets.read(call, sheet).version(version)
+    paper = sheets.read(call, sheet)
+    found = paper.version(version)
     files = [piece.file for piece in found.pieces if piece.kind == "picture"]
     if number and not 1 <= number <= len(files):
-        raise Trouble("unknown_picture", sheet=sheet, version=found.id, given=number, count=len(files))
+        raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(files))
     file = files[number - 1] if number else found.picture
     path = (call.places.output / file).resolve() if file else None
     if path is None or not path.is_relative_to(call.places.output.resolve()) or not path.is_file():
         if found.state in ("waiting", "drawing"):
-            raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=sheet, version=found.id)
-        raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=sheet, version=found.id)
+            raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=paper.title)
+        raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=paper.title)
     return path
 
 

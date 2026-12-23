@@ -13,7 +13,7 @@ Write the API format: one entry per node, `{"class_type": ..., "inputs": {...}}`
 Take every node name, input name and allowed value from this ComfyUI, not from memory; they change between versions. `http://127.0.0.1:8188/object_info/<NodeClass>` answers for one node. File names of models must be exactly those in its lists.
 
 - Begin with a graph that runs: a sheet's own, or one of ComfyUI's templates. Change one part, run, go on.
-- Prefer nodes that come with ComfyUI. A node pack runs its own program code on the person's computer: name the pack, say what it is needed for, and let the person decide.
+- Prefer nodes that come with ComfyUI. A node pack runs its own program code on the person's computer: name the pack, say what it is needed for, and let the person decide. `read_more` with `node_packs` lists the ones that were tried here and can be taken out again.
 - Never touch a workflow of the person's in place. Write a new file beside it.
 
 ## Make it readable

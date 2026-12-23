@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import operations
+from . import operations, toolbox
 from .client import LONGEST, Desk, plain
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -22,9 +22,11 @@ _NAMES = {"claude-ai": "Claude", "claude-code": "Claude", "codex-mcp-client": "C
 _META = "io.modelcontextprotocol/"
 _WHO = {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0"}
 _MANNERS = (
+    "Underlight draws, changes and keeps pictures with ComfyUI on the person's own computer. Use these tools when they speak of Underlight, ComfyUI, or pictures, styles and models on this computer, not a picture service of your own. "
     "The person has the idea; you imagine the picture and write the words for the model. Start with list_cards, read the card you want, then make, wait and look. "
-    "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. Answer the person in their own language."
+    "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. What no tool is named for, such as training a style or adding node packs, begins with read_more. Answer the person in their own language."
 )
+_ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so in one sentence, describe nothing, and ask the person to look at the desk."
 _EMPTY = {"resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
 
 Message = dict[str, Any]
@@ -128,7 +130,7 @@ class McpDoor:
         if method == "tools/call":
             return self._call(params, client, going)
         if method == "tools/list":
-            return {"tools": [_tool(op) for op in operations.offered("chat")], **({"ttlMs": 300_000, "cacheScope": "private"} if client.stateless else {})}
+            return {"tools": [_tool(op) for op in toolbox.tools()], **({"ttlMs": 300_000, "cacheScope": "private"} if client.stateless else {})}
         if method == "initialize":
             self._client = _client(params.get("clientInfo"), params.get("capabilities"))
             wanted = params.get("protocolVersion")
@@ -146,17 +148,20 @@ class McpDoor:
         if not isinstance(name, str) or not isinstance(given, dict):
             raise Wrong(-32602, "tools/call needs a name and its arguments")
         if state := params.get("requestState"):
-            answer = self._after_question(str(state), params.get("inputResponses"), going)
+            return self._told(name, name, self._after_question(str(state), params.get("inputResponses"), going))
+        tool, (name, given) = name, toolbox.meant(name, given)
+        if operations.takes(name, "written_by") and not given.get("written_by"):
+            given = {**given, "written_by": client.name}
+        if tool == "read_more":
+            answer, more = toolbox.read(name, given, self._desk.do)
         else:
-            if name in ("make", "change") and not given.get("written_by"):
-                given = {**given, "written_by": client.name}
-            answer = self._patiently(name, given, going)
+            answer, more = self._patiently(name, given, going), ""
             if client.shows_questions and answer["ok"] and "asked" in answer["result"]:
                 if client.stateless:
                     asked = answer["result"]
                     return {"resultType": "input_required", "inputRequests": {"yes": {"method": "elicitation/create", "params": _window(asked["for_person"])}}, "requestState": asked["asked"]}
                 answer = self._ask_person(answer, going)
-        return self._told(answer)
+        return self._told(tool, name, answer, more)
 
     def _patiently(self, name: str, given: dict[str, Any], going: Going, until: Callable[[], bool] = lambda: False) -> Message:
         """Do an operation. Waiting is done in short steps, so that it can be cancelled and tells how far things are."""
@@ -209,15 +214,17 @@ class McpDoor:
         if method == "notifications/cancelled" and (going := self._going.get(params.get("requestId"))):
             going.cancelled.set()
 
-    def _told(self, answer: Message) -> Message:
-        content: list[Message] = [{"type": "text", "text": plain(answer)}]
+    def _told(self, tool: str, did: str, answer: Message, more: str = "") -> Message:
+        shown: list[Message] = []
         for picture in (answer.get("result") or {}).get("pictures", []):
             try:
                 body, kind = self._desk.picture(picture["path"])
-                content.append({"type": "image", "data": base64.b64encode(body).decode(), "mimeType": kind})
+                shown.append({"type": "image", "data": base64.b64encode(body).decode(), "mimeType": kind})
             except Exception as error:
-                content.append({"type": "text", "text": f"The picture could not be fetched ({type(error).__name__}). Do not describe it; open it by its file or ask the person."})
-        return {"content": content, "isError": not answer["ok"]}
+                shown.append({"type": "text", "text": f"The picture could not be fetched ({type(error).__name__}). Do not describe it; open it by its file or ask the person."})
+        attached = sum(piece["type"] == "image" for piece in shown)
+        said = [plain(answer, "chat"), attached and _ATTACHED.format(what="A picture is" if attached == 1 else f"{attached} pictures are"), more, toolbox.after(tool, did, answer)]
+        return {"content": [{"type": "text", "text": "\n".join(filter(None, said))}, *shown], "isError": not answer["ok"]}
 
     def _send(self, message: Any) -> None:
         with self._writing:
@@ -264,7 +271,7 @@ def _client(info: Any, abilities: Any, stateless: bool = False) -> Client:
 
 def _tool(op: operations.Operation) -> Message:
     return {
-        "name": op.name, "description": op.about, "inputSchema": op.schema,
+        "name": op.name, "description": op.about, "inputSchema": {name: value for name, value in op.schema.items() if value != []},
         "annotations": {"readOnlyHint": not op.writes, "destructiveHint": False, "openWorldHint": False},
     }
 

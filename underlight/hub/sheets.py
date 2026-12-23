@@ -75,14 +75,16 @@ class Sheet:
         for version in self.versions:
             if version.id == (wanted or self.now):
                 return version
-        raise Trouble("unknown_version", sheet=self.id, given=wanted, known=", ".join(v.id for v in self.versions))
+        raise Trouble("unknown_version", sheet=self.title, given=wanted, known=", ".join(v.id for v in self.versions))
 
     def told(self, language: str = "") -> dict[str, Any]:
         """Everything on the sheet. With a language, troubles are worded in it instead of the one they were written down in."""
         told = asdict(self)
         for version in told["versions"] if language else ():
-            if version["trouble"]:
-                version["trouble"] = Trouble.again(version["trouble"]).told(language)
+            if known := version["trouble"]:
+                # Written down before people saw titles, it holds the number of the sheet.
+                facts = {**known["facts"], "sheet": self.title} if known["facts"].get("sheet") == self.id else known["facts"]
+                version["trouble"] = Trouble.again({**known, "facts": facts}).told(language)
         return told
 
 
@@ -111,7 +113,7 @@ def read(call: Call, sheet: str = "") -> Sheet:
         return found[0]
     path = _folder(call) / f"{sheet}.json"
     if not sheet.isalnum() or not path.is_file():
-        raise Trouble("unknown_sheet", given=sheet, known=", ".join(s.id for s in recent(call, 5)))
+        raise Trouble("unknown_sheet", given=sheet, known=", ".join(s.title if call.door == "page" else f"{s.id} ({s.title})" for s in recent(call, 5)) or "-")
     return _open(path)
 
 
@@ -160,7 +162,7 @@ def _open(path: Path) -> Sheet:
         versions = tuple(_version(v) for v in data.pop("versions"))
         return Sheet(**_known(Sheet, data), versions=versions)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        raise Trouble("sheet_damaged", sheet=path.stem, file=str(path)) from None
+        raise Trouble("sheet_damaged", file=str(path)) from None
 
 
 def _version(data: dict[str, Any]) -> Version:

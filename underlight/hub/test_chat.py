@@ -8,7 +8,7 @@ import time
 import unittest
 
 import underlight.hub.table  # noqa: F401
-from underlight.hub import operations
+from underlight.hub import operations, toolbox
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
 
@@ -211,9 +211,78 @@ class Chat(unittest.TestCase):
             self.arrived.wait_for(lambda: self.lines, 5)
         self.assertEqual([answer["id"] for answer in self.lines[0]], [1, 2])
 
-    def test_making_a_picture_stands_at_the_top_of_the_list(self):
-        names = [op.name for op in operations.offered("chat")]
-        self.assertEqual(names[: names.index("open_desk") + 1], [name for name in operations._FIRST if name in names])
+    def test_the_list_of_tools_stays_small(self):
+        self.say("tools/list", 1)
+        tools = self.reply(1)["result"]["tools"]
+        self.assertEqual([tool["name"] for tool in tools][:4], ["list_cards", "make", "wait", "look"])
+        self.assertLessEqual(len(tools), 12)
+        size = sum(len(json.dumps({key: tool[key] for key in ("name", "description", "inputSchema")}, separators=(",", ":"))) for tool in tools)
+        self.assertLess(size, 8700, "4.35 characters of this list are one token, and 2000 tokens is what it may cost")
+
+    def test_all_the_chat_may_do_is_reached_through_the_list(self):
+        steps = next(tool for tool in toolbox.tools() if tool.name == "do_more").schema["properties"]["what"]["enum"]
+        alone = {tool.name for tool in toolbox.tools()}
+        for op in operations.offered("chat"):
+            self.assertTrue(op.name in alone or not op.writes or op.name in steps, op.name)
+            called = toolbox.spelled("chat", op.name, {"a": 1})
+            self.assertTrue(called.startswith(f"{op.name}(" if op.name in alone else ("do_more(" if op.writes else "read_more(")), called)
+
+    def test_what_a_step_takes_may_be_wrapped_written_as_text_or_stand_beside_it(self):
+        self.begin(CLAUDE_CODE)
+        for id, given in enumerate(({"with": {"pack": "a"}}, {"with": '{"pack": "a"}'}, {"pack": "a"}), 1):
+            self.call(id, "do_more", {"what": "add_pack", **given})
+            self.assertIn("did: add_pack", self.reply(id)["result"]["content"][0]["text"])
+        self.assertEqual(self.desk.asked, [("add_pack", {"pack": "a"})] * 3)
+
+    def test_the_question_of_a_step_opens_the_clients_window(self):
+        self.begin(CODEX)
+        self.desk.do = lambda name, given, patience=45, do=self.desk.do: do("get_ready" if name == "add_pack" else name, given, patience)
+        self.call(1, "do_more", {"what": "add_pack", "with": {"pack": "a"}})
+        window = self.answer(lambda line: line.get("method") == "elicitation/create")
+        self.say(id=window["id"], result={"action": "decline"})
+        self.assertIn("person_said: no", self.reply(1)["result"]["content"][0]["text"])
+
+    def test_the_next_step_is_told_the_way_the_chat_calls_it_and_with_what_it_takes(self):
+        self.begin(CLAUDE_CODE)
+        answers = {
+            "bring_picture": {"ok": True, "result": {}, "next": {"do": "train_check", "with": {"training": "a"}, "say": "Look."}},
+            "stop": {"ok": True, "result": {}, "next": {"do": "restart_comfyui", "with": {}, "say": "Restart it."}},
+            "repair": {"ok": False, "trouble": {"code": "argument_missing", "say": "It needs id.", "repairs": []}},
+        }
+        self.desk.do = lambda name, given, patience=45: answers[name]
+        said = {}
+        for id, name in enumerate(answers, 1):
+            self.call(id, "do_more", {"what": name})
+            said[name] = self.reply(id)["result"]["content"][0]["text"]
+        self.assertIn('NEXT: do_more(what="train_check", with={"training": "a"}) - Look.\nHOW train_check: ', said["bring_picture"])
+        self.assertIn("- leave_out (list of integers): ", said["bring_picture"])
+        self.assertEqual(said["stop"], "FOR THE PERSON, on the desk: Restart it.")
+        self.assertIn("HOW repair: ", said["repair"])
+
+    def test_how_a_training_stands_is_one_call_that_changes_nothing(self):
+        self.begin(CLAUDE_CODE)
+        self.assertFalse(next(tool for tool in toolbox.tools() if tool.name == "read_more").writes)
+        self.desk.do = lambda name, given, patience=45: {
+            "list_trainings": {"ok": True, "result": {"trainings": [{"name": "Ink"}]}, "next": {"do": "train_status", "with": {"training": "a"}, "say": ""}},
+            "train_status": {"ok": True, "result": {"step": 40, "of": 100}, "next": {"do": "train_status", "with": {"training": "a", "wait": True}, "say": ""}},
+        }[name]
+        self.call(1, "read_more", {"what": "training"})
+        said = self.reply(1)["result"]["content"][0]["text"]
+        for part in ("step: 40", 'NEXT: read_more(what="train_status"', "- train_run("):
+            self.assertIn(part, said)
+        self.assertLess(said.index("- train_pictures("), said.index("- train_keep("))
+
+    def test_an_answer_with_a_picture_says_so_and_one_without_does_not(self):
+        self.begin(CLAUDE_CODE)
+        self.call(1, "look")
+        content = self.reply(1)["result"]["content"]
+        self.assertIn("PICTURE: A picture is attached", content[0]["text"])
+        self.assertEqual(content[1]["type"], "image")
+        self.desk.picture = lambda path: open("gone")
+        self.call(2, "look")
+        content = self.reply(2)["result"]["content"]
+        self.assertNotIn("attached", content[0]["text"])
+        self.assertIn("could not be fetched", content[1]["text"])
 
     def test_no_operation_lets_an_ai_say_yes(self):
         for op in operations.offered("chat") + operations.offered("shell"):
@@ -236,7 +305,7 @@ class Program(unittest.TestCase):
 
     def test_only_answers_come_out_and_the_line_may_close_at_once(self):
         said = [{"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": CODEX}, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
-                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "look", "arguments": {"sheet": "没有"}}}]
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "do_more", "arguments": {"what": "没有"}}}]
         done = self.run_cli("mcp", said="\r\n".join(json.dumps(line, ensure_ascii=False) for line in said).encode())
         answers = {answer["id"]: answer for answer in map(json.loads, done.stdout.splitlines())}
         self.assertEqual(set(answers), {0, 1, 2}, done.stderr)

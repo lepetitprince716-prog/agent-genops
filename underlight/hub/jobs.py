@@ -115,7 +115,7 @@ def again(call: Call, sheet: str, version: str) -> None:
     try:
         kept = places.read(_kept(call, sheet, version))
     except (OSError, ValueError):
-        raise Trouble("nothing_to_repeat", sheet=sheet, version=version) from None
+        raise Trouble("nothing_to_repeat", sheet=sheets.read(call, sheet).title) from None
     sheets.change(call, sheet, version, state="waiting", picture="", pieces=(), seconds=0, trouble=None)
     graph = kept["graph"]
     linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
@@ -220,15 +220,16 @@ def recover(call: Call) -> None:
         return
     for sheet, version in lost:
         try:
-            if sheets.read(call, sheet).version(version).state in ("waiting", "drawing"):
-                sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(sheet, version).told(call.language))
+            paper = sheets.read(call, sheet)
+            if paper.version(version).state in ("waiting", "drawing"):
+                sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(paper, version).told(call.language))
         except Trouble as trouble:
             log.warning("could not mark %s %s as lost: %s", sheet, version, trouble.code)
     _remember(call)
 
 
-def lost_trouble(sheet: str, version: str) -> Trouble:
-    return Trouble("drawing_lost", Repair("draw_again", {"sheet": sheet, "version": version}), sheet=sheet, version=version)
+def lost_trouble(paper: sheets.Sheet, version: str) -> Trouble:
+    return Trouble("drawing_lost", Repair("draw_again", {"sheet": paper.id, "version": version}), sheet=paper.title)
 
 
 def _submit(job: Job, canvas: dict[str, Any] | None) -> None:

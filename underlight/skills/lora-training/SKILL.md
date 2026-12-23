@@ -21,7 +21,7 @@ Do not ask them which base model they want, unless they use one already. Propose
 
 ## With the desk, or without
 
-If you have the desk's training tools, `train_pictures` begins, and each answer names the next step. A training stays on the disk: `train_status` finds it again after a restart, days later, in another chat. This page tells you what to watch for on the way.
+If you have the desk's tools, `read_more` with `training` says how a training stands and which steps there are, `do_more` takes a step, and each answer names the next one. A training stays on the disk, so this finds it again after a restart, days later, in another chat. This page tells you what to watch for on the way.
 
 Without the desk the way is the same with any trainer. Starting values are in [practice.md](practice.md#configure-training), what each base model wants in [backbones.md](backbones.md).
 

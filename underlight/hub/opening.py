@@ -14,7 +14,7 @@ _PATIENCE = 40
 
 @operation(offline=True)
 def open_desk(call: Call, sheet: Annotated[str, "Open this sheet. Leave empty for the one last worked on."] = "") -> Answer:
-    """Open the desk in the person's browser. Starts ComfyUI first if it is closed."""
+    """Show the person a picture or a sheet: opens the desk in their browser. Starts ComfyUI first if it is closed."""
     comfy = call.comfy or _start(call)
     if comfy is None:
         return Answer({"starting": True}, Next("open_desk", {"sheet": sheet} if sheet else {}, call.say("hub.next.still_starting")))

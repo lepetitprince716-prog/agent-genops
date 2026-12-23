@@ -3,11 +3,12 @@ from __future__ import annotations
 import http.client
 import json
 from typing import Any
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from . import operations, pictures, places, texts
 from .call import Call, Door
 from .comfy import Comfy, Refused
+from .toolbox import spelled
 from .troubles import Repair, Trouble
 
 LONGEST = 45
@@ -48,7 +49,7 @@ class Desk:
             return operations.run(name, given, self._call(door, comfy, patience))
         try:
             return comfy.post(
-                f"/underlight/do/{name}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience)}
+                f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience)}
             )
         except (OSError, http.client.HTTPException, ValueError):
             trouble = Trouble("comfy_went_away", Repair("open_desk"))
@@ -61,16 +62,16 @@ class Desk:
         return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience)
 
 
-def plain(answer: dict[str, Any]) -> str:
+def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
         trouble = answer["trouble"]
         lines = [f"{trouble['code']}: {trouble['say']}"]
-        lines += [f"REPAIR: {r['do']}({_given(r['with'])}) - {r['say']}" for r in trouble["repairs"]]
+        lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
     lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]
     if following := answer["next"]:
-        lines.append(f"NEXT: {following['do']}({_given(following['with'])})" + (f" - {following['say']}" if following["say"] else ""))
+        lines.append(_step("NEXT", door, following))
     return "\n".join(lines)
 
 
@@ -83,5 +84,8 @@ def _short(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def _given(given: dict[str, Any]) -> str:
-    return ", ".join(f"{name}={json.dumps(value, ensure_ascii=False)}" for name, value in given.items())
+def _step(kind: str, door: Door, step: dict[str, Any]) -> str:
+    called = spelled(door, step["do"], step["with"])
+    if not called:
+        return f"FOR THE PERSON, on the desk: {step['say']}"
+    return f"{kind}: {called}" + (f" - {step['say']}" if step["say"] else "")

@@ -55,9 +55,13 @@ def operation(
 
 
 def offered(door: Door) -> list[Operation]:
-    """What making a picture takes comes first: small models choose from the top of the list."""
+    """What making a picture takes comes first."""
     known = [op for op in _known.values() if door in op.doors]
     return sorted(known, key=lambda op: _FIRST.index(op.name) if op.name in _FIRST else len(_FIRST))
+
+
+def takes(name: str, argument: str) -> bool:
+    return name in _known and argument in _known[name].schema["properties"]
 
 
 def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
@@ -147,4 +151,4 @@ def _value(name: str, field: dict[str, Any], value: Any) -> Any:
     return value
 
 
-__all__ = ["Answer", "Call", "Repair", "Trouble", "near", "offered", "operation", "run"]
+__all__ = ["Answer", "Call", "Repair", "Trouble", "near", "offered", "operation", "run", "takes"]

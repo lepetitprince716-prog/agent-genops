@@ -74,6 +74,16 @@ class List(unittest.TestCase):
             self.assertEqual(offers()["gguf"].registry, "ComfyUI-GGUF")
 
 
+class Finding(InAFolder):
+    def test_only_a_pack_that_does_what_was_asked_for_is_suggested(self):
+        with mock.patch.object(operations.theirs, "installed", return_value=[]), mock.patch.object(operations.standing, "refresh"):
+            found = operations.list_packs(self.call, "lamps on a picture")
+            nothing = operations.list_packs(self.call, "xylophone")
+        self.assertEqual((found.result["packs"][0]["id"], found.next.do), ("nkd-vfx-tools", "add_pack"))
+        self.assertGreater(len(nothing.result["packs"]), 1)
+        self.assertIsNone(nothing.next)
+
+
 class Archives(unittest.TestCase):
     def test_a_name_that_leaves_the_folder_is_refused(self):
         for name in ("../evil.py", "/evil.py", "C:/evil.py", "a/../../evil.py", "a/con.py", "a/b. /c.py", "..\\evil.py"):

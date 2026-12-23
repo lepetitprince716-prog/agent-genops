@@ -5,7 +5,7 @@ from pathlib import Path
 
 import underlight  # noqa: F401  registers the operations of every part
 from underlight.cards import shelf
-from underlight.hub import operations
+from underlight.hub import operations, toolbox
 from underlight.models import catalogue
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +25,7 @@ def head(skill: Path) -> dict[str, str]:
 
 
 def offered() -> dict[str, operations.Operation]:
-    return {op.name: op for door in ("chat", "shell") for op in operations.offered(door)}
+    return {op.name: op for op in (*toolbox.tools(), *operations.offered("chat"), *operations.offered("shell"))}
 
 
 class Folders(unittest.TestCase):
@@ -66,7 +66,7 @@ class Names(unittest.TestCase):
 
     def test_single_words_in_code_are_tools_arguments_or_ids(self):
         known = set(offered()) | {field for op in offered().values() for field in op.schema["properties"]} | {skill.name for skill in SKILLS}
-        known |= {card.id for card in shelf.cards().values()} | set(catalogue()["bundles"]) | NOT_OURS
+        known |= {card.id for card in shelf.cards().values()} | set(catalogue()["bundles"]) | set(toolbox.JOBS) | NOT_OURS
         for page in PAGES:
             if page.is_relative_to(HERE / "underlight"):
                 self.assertEqual(set(NAME.findall(page.read_text("utf-8"))) - known, set(), page.name)

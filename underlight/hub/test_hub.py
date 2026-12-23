@@ -5,11 +5,12 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
-from underlight.hub import operations, places, requests, sheets, tasks, texts
+from underlight.hub import jobs, operations, pictures, places, requests, sheets, tasks, texts
 from underlight.hub.call import Answer, Call
 from underlight.hub.troubles import Repair, Trouble
 
@@ -183,6 +184,31 @@ class Sheets(Bench):
         with self.assertRaises(Trouble) as caught:
             sheets.read(self.call, "../../secret")
         self.assertEqual(caught.exception.code, "unknown_sheet")
+
+
+class Words(Bench):
+    """People know a sheet by its title. Its number is for the AI and the terminal."""
+
+    def test_no_language_shows_a_person_the_number_of_a_sheet_or_a_task(self):
+        page = replace(self.call, door="page")
+        paper = sheets.new(self.call, "a fox at night")
+        sheets.add(self.call, paper.id, card="c", choice="m", state="drawing", trouble={"code": "drawing_lost", "facts": {"sheet": paper.id, "version": "v1"}, "repairs": []})
+        paper = sheets.read(self.call, paper.id)
+        found = [jobs.lost_trouble(paper, "v1")]
+        for act in (lambda: pictures.path_of(page, paper.id), lambda: pictures.path_of(page, paper.id, "", 9), lambda: jobs.again(page, paper.id, "v1"), lambda: paper.version("v7"),
+                    lambda: sheets.read(page, "zzzz"), lambda: tasks.read("t-123456"), lambda: requests.read("r-123456")):
+            with self.assertRaises(Trouble) as caught:
+                act()
+            found.append(caught.exception)
+        sheets.change(self.call, paper.id, "v1", state="done")
+        with self.assertRaises(Trouble) as caught:
+            pictures.path_of(page, paper.id)
+        found.append(caught.exception)
+        for language in texts.LANGUAGES:
+            said = [trouble.told(language)["say"] for trouble in found]
+            self.assertNotRegex(" ".join(said), rf"{paper.id}|zzzz|[tr]-123456", language)
+            self.assertGreaterEqual(sum("a fox at night" in line for line in said), 7, said)
+            self.assertIn("a fox at night", paper.told(language)["versions"][0]["trouble"]["say"])
 
 
 class Tasks(Bench):

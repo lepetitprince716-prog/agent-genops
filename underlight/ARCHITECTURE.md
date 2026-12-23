@@ -114,7 +114,9 @@ Every address answers only when it is asked for by this computer's own name or n
 
 ## The chat door
 
-It speaks the protocol versions with a handshake (`2024-11-05` to `2025-11-25`) and the one without (`2026-07-28`), where every request carries the client's abilities. Every tool call has a thread of its own, so `stop` works beside a `wait`. The answer is lines of text for the AI and, after `look`, one picture. Every tool costs an AI 100 to 350 tokens in every conversation, so an operation needs a good reason to be offered to the chat. The ones for making a picture come first in the list.
+It speaks the protocol versions with a handshake (`2024-11-05` to `2025-11-25`) and the one without (`2026-07-28`), where every request carries the client's abilities. Every tool call has a thread of its own, so `stop` works beside a `wait`. The answer is lines of text for the AI and, after `look`, one picture. Any answer with a picture says that one is attached and what to do when the AI cannot see it.
+
+Every client pays for the list of tools in every conversation, so it holds twelve at most and 2000 tokens at most (`hub/toolbox.py`, and a test). The ten that making a picture takes stand in it by name. Every other operation offered to the chat is a step of `do_more(what, with)`, or of `read_more(what, with)` when it changes nothing. This happens by itself: write the operation, and it is there. `read_more` with the name of a job, `training` or `node_packs`, says how the job stands and which steps it has. `NEXT` and `REPAIR` spell the call in full, and the answer brings what the next step takes, so an AI never has to guess and a client may read the list once. An operation the chat may not do is told as something for the person.
 
 ## State on disk
 

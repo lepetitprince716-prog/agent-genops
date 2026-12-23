@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import json
 import time
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, texts
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, spelled, texts
 from . import aside, report as reports
 from .around import Around
 from .checks import Looked, Wrong, look_over
@@ -78,7 +77,7 @@ def _for_page(call: Call, one: Wrong) -> dict[str, Any]:
 def _in_words(call: Call, one: Wrong) -> str:
     """The same for an AI: the sentence, then what to call."""
     told = one.trouble.told(call.language)
-    ways = [f"{way['do']}({', '.join(f'{name}={json.dumps(value, ensure_ascii=False)}' for name, value in way['with'].items())}): {way['say']}" for way in told["repairs"]]
+    ways = [f"{spelled(call.door, way['do'], way['with']) or 'for the person, on the desk'}: {way['say']}" for way in told["repairs"]]
     return " | ".join([told["say"], *ways])
 
 

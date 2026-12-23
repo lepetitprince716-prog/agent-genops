@@ -1,0 +1,148 @@
+"""The few tools a chat program sees, and how the rest of what the chat may do is reached through two of them.
+
+Every client pays for the list in every conversation, so it stays below twelve tools and 2000 tokens. An operation that is offered
+to the chat and is not named in `_ALONE` is a step of `do_more`, or of `read_more` when it changes nothing. Nothing else has to be written down.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from typing import Any
+
+from . import operations
+from .call import Door
+from .operations import Operation
+
+_ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
+JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",))}
+"""Work in several steps: the part whose operations are its steps, and what is read first to say how it stands."""
+_ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
+_WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")
+
+Answer = dict[str, Any]
+Do = Callable[[str, dict[str, Any]], Answer]
+
+
+def tools() -> list[Operation]:
+    known = _known()
+    return [*(known[name] for name in _ALONE if name in known), _read_more(), _do_more()]
+
+
+def meant(tool: str, given: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """The operation behind a call. What belongs into `with` may also stand beside it: some models leave the wrapping out."""
+    if tool not in ("read_more", "do_more"):
+        return tool, given
+    inside = given.get("with") or {}
+    if isinstance(inside, str):
+        try:
+            inside = json.loads(inside)
+        except ValueError:
+            pass
+    beside = {name: value for name, value in given.items() if name not in ("what", "with")}
+    return str(given.get("what") or ""), {**beside, **inside} if isinstance(inside, dict) else inside
+
+
+def spelled(door: Door, do: str, given: dict[str, Any]) -> str:
+    """How this door calls an operation. Nothing when it cannot, so that nobody looks for a tool that is not there."""
+    op = next((op for op in operations.offered(door) if op.name == do), None)
+    if op is None:
+        return ""
+    if door != "chat" or do in _ALONE:
+        return f"{do}({', '.join(f'{name}={_json(value)}' for name, value in given.items())})"
+    return f"{'do_more' if op.writes else 'read_more'}(what={_json(do)}{f', with={_json(given)}' if given else ''})"
+
+
+def read(what: str, given: dict[str, Any], do: Do) -> tuple[Answer, str]:
+    """What `read_more` answers: how a job stands and its steps, how one step is called, or what a reading step finds."""
+    known = _known()
+    if what in JOBS:
+        part, first = JOBS[what]
+        return _standing([known[name] for name in first if name in known], given, do), _steps(part)
+    if what in known and known[what].writes:
+        return {"ok": True, "result": {}, "next": None}, how(what)
+    return do(what, given), ""
+
+
+def after(tool: str, did: str, answer: Answer) -> str:
+    """What an AI has to know about the step that comes next, because the list of tools does not tell it."""
+    if not answer["ok"]:
+        if tool in ("read_more", "do_more") and answer["trouble"]["code"] in _WRONG_WORDS:
+            return how(did)
+        return next((how(way["do"]) for way in answer["trouble"]["repairs"] if way["do"] in _known() and not {*_known()[way["do"]].schema["required"]} <= {*way["with"]}), "")
+    following = (answer["next"] or {}).get("do", "")
+    return how(following) if following != did else ""
+
+
+def how(name: str) -> str:
+    op = _known().get(name)
+    if op is None or name in _ALONE:
+        return ""
+    return "\n".join([f"HOW {name}: {op.about}", *(f"- {field} ({_kind(op, field)}): {told.get('description', '')}" for field, told in op.schema["properties"].items())])
+
+
+def _standing(first: list[Operation], given: dict[str, Any], do: Do) -> Answer:
+    known, result, answer = _known(), {}, {"ok": True, "result": {}, "next": None}
+    for op in first:
+        answer = do(op.name, {name: value for name, value in given.items() if name in op.schema["properties"]})
+        if not answer["ok"]:
+            return answer
+        result |= {name: "none yet" if value == [] and name == "trainings" else value for name, value in answer["result"].items()}
+        following = (answer["next"] or {}).get("do")
+        if following in known and known[following].writes:
+            break
+    return {**answer, "result": result}
+
+
+def _steps(part: str) -> str:
+    steps = [op for op in _known().values() if op.writes and _part(op) == part]
+    steps.sort(key=lambda op: _ORDER.index(op.name) if op.name in _ORDER else len(_ORDER))
+    return "\n".join(["STEPS of do_more; read_more with the name of one says how it is called:", *(f"- {op.name}({', '.join(op.schema['properties'])}): {op.about.split('. ')[0].rstrip('.')}." for op in steps)])
+
+
+def _kind(op: Operation, field: str) -> str:
+    told = op.schema["properties"][field]
+    kind = f"one of {', '.join(told['enum'])}" if "enum" in told else f"list of {told['items']['type']}s" if told["type"] == "array" else told["type"]
+    return kind + (", needed" if field in op.schema["required"] else f", else {_json(told['default'])}" if told.get("default") not in (None, [], {}) else "")
+
+
+def _known() -> dict[str, Operation]:
+    return {op.name: op for op in operations.offered("chat")}
+
+
+def _part(op: Operation) -> str:
+    return op.function.__module__.split(".")[1]
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _read_more() -> Operation:
+    about = (
+        "How a longer job stands and what its steps are; nothing is changed. Ask here first about training a style or character of the person's own (a LoRA), also how a running one is doing, "
+        "and when they want ComfyUI to do something it cannot do yet: node_packs holds add-ons that were tried here."
+    )
+    return _tool("read_more", about, {
+        "what": {"type": "string", "description": "training, node_packs, or the name of a step, to read how it is called."},
+        "with": {"type": "object", "description": 'What it takes, by name. For node_packs: {"find": "what the person wants to do, in English"}.'},
+    }, writes=False)
+
+
+def _do_more() -> Operation:
+    about = (
+        "Do what no other tool here does: stop a drawing or a task, draw_again what was lost, bring_picture from a file on this computer, use_thing that find_things found, repair what check_computer found, "
+        "or take a step of training or node_packs. NEXT and REPAIR lines say when, with everything filled in. If something is missing, the answer says what the step takes."
+    )
+    return _tool("do_more", about, {
+        "what": {"type": "string", "enum": [op.name for op in _known().values() if op.writes and op.name not in _ALONE], "description": "The step."},
+        "with": {"type": "object", "description": "What the step takes, by name."},
+    }, writes=True)
+
+
+def _tool(name: str, about: str, fields: dict[str, Any], writes: bool) -> Operation:
+    schema = {"type": "object", "properties": fields, "required": ["what"], "additionalProperties": True}
+    return Operation(name, about, _not_run, schema, frozenset(("chat",)), writes, True, None)
+
+
+def _not_run(*_: Any) -> Any:
+    raise AssertionError("the chat door does the operation that is meant")
