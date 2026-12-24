@@ -329,6 +329,26 @@ class Joining(TwoHands):
             self.by_ai(sheet, settings={"steps": 24})
         self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (20, 24, "Claude")}))
 
+    def test_an_ai_does_not_turn_what_the_person_took_in_the_same_moment(self):
+        fitted, happens = turning._fitted, []
+
+        def meanwhile(*given, **more):
+            found = fitted(*given, **more)
+            if happens:
+                happens.pop()()
+            return found
+
+        with mock.patch.object(turning, "_fitted", meanwhile):
+            sheet = self.first()
+            happens.append(lambda: self.by_hand(sheet, cfg=5))
+            self.assertEqual(self.refused(lambda: self.by_ai(sheet, settings={"cfg": 2})).code, "person_holds")
+            self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"cfg": (3, 5, "person")}, ["cfg"]))
+            happens.append(lambda: self.by_hand(sheet, idea="a lighthouse in a storm"))
+            self.assertEqual(self.refused(lambda: self.by_ai(sheet, prompt="a calm lighthouse")).code, "person_wrote")
+            happens.append(lambda: self.by_hand(sheet, steps=24))
+            self.by_ai(sheet, settings={"cfg": 2}, asked_for=["cfg"])
+        self.assertEqual({name: to for name, (_, to, _) in self.pending(sheet).items()}, {"cfg": 2, "idea": "a lighthouse in a storm", "steps": 24})
+
     def test_letting_go_of_one_value_leaves_what_a_hand_turns_in_the_same_moment(self):
         sheet = self.first()
         self.by_hand(sheet, cfg=5)

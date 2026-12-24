@@ -50,6 +50,8 @@ def turn_values(
         start = _start(card, before)
 
         def turn(now: turned.Turned) -> turned.Turned:
+            if any(now.get(name) != before.turned.get(name) for name in {*new, *(["idea"] if "prompt" in new else [])} - asked):
+                raise sheets.Moved  # another hand was on it since, and the person is asked before theirs is turned
             for name, value in new.items():
                 now = turned.turn(now, {name: value}, start, written_by or call.ai or "AI", why, name in asked)
             return now
