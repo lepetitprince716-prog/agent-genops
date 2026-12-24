@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
@@ -275,6 +276,16 @@ class Cards(Case):
         self.assertIsInstance(result.gpus[0].vram_total_mb, Unknown)
         self.assertIsInstance(result.gpus[0].torch_builds, Unknown)
 
+    def test_a_card_on_the_driver_that_comes_with_windows_is_there(self):
+        self.host.cards = [
+            Adapter(NVIDIA, 0x2882, "Microsoft Basic Display Adapter", None, "10.0.26100.1"),
+            Adapter(INTEL, 0xA780, "Intel(R) UHD Graphics 770", 128, "31.0.101.5186"),
+        ]
+        self.host.smi = None
+        result = self.only()
+        self.assertEqual([c.vendor for c in result.gpus], ["nvidia", "intel"])
+        self.assertIn("driver is not installed", result.problems[0])
+
     def test_tool_fails_in_chinese(self):
         self.host.smi_code = 9
         self.host.smi_raw = "NVIDIA-SMI 无法运行，因为无法与驱动程序通信。\r\n".encode("gbk")
@@ -288,6 +299,20 @@ class Cards(Case):
         result = self.only()
         self.assertIn("did not answer", result.problems[0])
         self.assertEqual(result.gpus[0].name, "NVIDIA GeForce RTX 5080")
+
+    def test_a_slow_tool_has_no_more_time_for_three_questions_than_for_one(self):
+        now = [0.0]
+
+        def run(argv, timeout):
+            now[0] += min(1.25, timeout)
+            if timeout < 1.25:
+                raise subprocess.TimeoutExpired(argv, timeout)
+            return FakeHost.run(self.host, argv, timeout)
+
+        with mock.patch.object(self.host, "run", run), mock.patch("time.monotonic", lambda: now[0]):
+            card = graphics(self.host, timeout=3.0).gpus[0]
+        self.assertLessEqual(now[0], 3.0)
+        self.assertEqual((card.vram_total_mb, card.compute_capability), (16303, "12.0"))
 
     def test_nothing_can_be_read(self):
         self.host.broken = {"adapters"}
@@ -306,6 +331,26 @@ class Cards(Case):
         self.assertNotIn("cu126", tags(12.0))
         self.assertNotIn("cu128", tags(6.1))
         self.assertIn("cu126", tags(8.9))
+
+
+class Shortcuts(unittest.TestCase):
+    def link(self, path: bytes, rest: bytes = b"") -> bytes:
+        """As Windows writes it when its code page has every letter of the path."""
+        header = bytearray(76)
+        header[:4] = b"L\0\0\0"
+        struct.pack_into("<I", header, 20, 0x02)
+        info = struct.pack("<7I", 0x1C + len(path) + len(rest) + 2, 0x1C, 1, 0, 0x1C, 0, 0x1C + len(path) + 1)
+        return bytes(header) + info + path + b"\0" + rest + b"\0"
+
+    def test_a_target_is_read_in_the_code_page_of_this_computer(self):
+        for page, path in ((936, "D:\\图片\\Underlight.bat"), (932, "D:\\絵\\Underlight.bat"), (949, "D:\\그림\\Underlight.bat"), (950, "D:\\畫圖\\Underlight.bat")):
+            windows = SimpleNamespace(kernel32=SimpleNamespace(GetACP=lambda: page))
+            with self.subTest(page), mock.patch("os.name", "nt"), mock.patch("ctypes.windll", windows, create=True):
+                self.assertEqual(targets(self.link(path.encode(f"cp{page}"))), [path])
+
+    def test_a_target_in_a_folder_that_is_shared_is_read_to_its_end(self):
+        for share in (b"D:\\AI\\", b"D:\\AI"):
+            self.assertEqual(targets(self.link(share, b"desk\\Underlight.bat")), ["D:\\AI\\desk\\Underlight.bat"])
 
 
 class Installs(Case):
@@ -329,6 +374,13 @@ class Installs(Case):
         self.assertEqual((), look(host=self.host).comfyui.installs)
         mark.unlink()
         self.assertEqual(self.one_install().folder, self.shown(chosen / "ComfyUI_windows_portable"))
+
+    def test_one_right_in_a_folder_does_not_hide_the_others_beside_it(self):
+        code = comfy_code(self.host.drive / "AI" / "ComfyUI")
+        package = self.host.drive / "AI" / "ComfyUI_windows_portable"
+        comfy_code(package / "ComfyUI")
+        embedded(package / "python_embeded")
+        self.assertEqual({i.folder for i in look(host=self.host).comfyui.installs}, {self.shown(code), self.shown(package)})
 
     def test_aki(self):
         package = self.host.drive / "ComfyUI-aki-v3"
@@ -585,6 +637,12 @@ class Whole(Case):
             self.assertNotIn(secret, text)
         folders = {Path(i.folder).as_posix() for i in result.comfyui.installs}
         self.assertEqual(folders, {"~/Documents/ComfyUI"})
+
+    def test_who_set_the_page_file_is_told_also_to_a_person_called_user(self):
+        self.host.identity = lambda: ("User", COMPUTER)
+        self.host.registry[("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management")] = {
+            "PagingFiles": ["C:\\pagefile.sys 4096 8192"]}
+        self.assertEqual(look(host=self.host).memory.page_file.managed_by, "user")
 
     def test_redactor_leaves_versions_alone(self):
         redactor = Redactor([Path("C:/Users/you")], "you", "pc")

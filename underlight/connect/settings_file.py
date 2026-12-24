@@ -75,16 +75,18 @@ def _only_ours_differs(program: AiProgram, text: str, changed: str, entry: dict[
 
 
 def _before_ours(program: AiProgram) -> bytes | None:
-    """The newest dated copy, if the file is still exactly that copy with our entry added."""
+    """The newest dated copy without our entry, if the file is still exactly that copy with our entry added."""
     now = _read(program.file).decode("utf-8-sig", "replace")
+    form = _FORMATS[program.format]
     for copy in sorted(program.file.parent.glob(f"{program.file.name}.*.before-{NAME}"), reverse=True):
         raw = _read(copy)
         try:
-            again = _FORMATS[program.format].put(_text(raw), program.section, NAME, program.entry)
+            text = _text(raw)
+            # A copy from before an old place was corrected still holds our entry.
+            if form.take_out(text, program.section, NAME) == text and form.put(text, program.section, NAME, program.entry) == now:
+                return raw
         except ValueError:
             continue
-        if again != _text(raw) and again == now:
-            return raw
     return None
 
 
