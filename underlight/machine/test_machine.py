@@ -375,6 +375,13 @@ class Installs(Case):
         mark.unlink()
         self.assertEqual(self.one_install().folder, self.shown(chosen / "ComfyUI_windows_portable"))
 
+    def test_one_right_in_a_folder_does_not_hide_the_others_beside_it(self):
+        code = comfy_code(self.host.drive / "AI" / "ComfyUI")
+        package = self.host.drive / "AI" / "ComfyUI_windows_portable"
+        comfy_code(package / "ComfyUI")
+        embedded(package / "python_embeded")
+        self.assertEqual({i.folder for i in look(host=self.host).comfyui.installs}, {self.shown(code), self.shown(package)})
+
     def test_aki(self):
         package = self.host.drive / "ComfyUI-aki-v3"
         comfy_code(package / "ComfyUI", "0.30.2")
