@@ -135,6 +135,11 @@ class LookingOver(unittest.TestCase):
         self.assertIn((6, "strip", 0), found)
         self.assertEqual({number for number, _, _ in found}, {3, 4, 5, 6})
 
+    def test_a_thin_line_in_the_folder_hides_no_odd_picture(self):
+        usual = [drawing(seed, (600, 600)) for seed in range(12)]
+        odd = Image.effect_noise((600, 600), 120).convert("RGB")
+        self.assertIn((13, "more_detail", 0), self.found([*usual, odd, Image.new("RGB", (1500, 4), (90, 90, 90))]))
+
     def test_every_kind_of_file_becomes_a_plain_picture(self):
         with tempfile.TemporaryDirectory() as folder:
             place = Path(folder)

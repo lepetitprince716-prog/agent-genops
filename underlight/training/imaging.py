@@ -125,7 +125,7 @@ def traits(file: Path) -> dict[str, list[float]]:
     middle.thumbnail((256, 256), Image.Resampling.BOX)
     colours = np.asarray(middle, dtype=np.float32) / 255
     light = colours @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    detail = np.abs(np.diff(light, axis=0)).mean() + np.abs(np.diff(light, axis=1)).mean()
+    detail = sum(np.abs(np.diff(light, axis=axis)).mean() for axis in (0, 1) if light.shape[axis] > 1)
     counts = np.unique((colours * 15).round().astype(np.int32) @ np.array([256, 16, 1]), return_counts=True)[1]
     measures = [light.mean(), light.std(), (colours.max(2) - colours.min(2)).mean(), detail, counts.max() / counts.sum(), _frame(np.asarray(middle, dtype=np.float32))]
     return {"grey": [round(float(v)) for v in grey.ravel()], "colours": [round(float(v)) for v in patches.ravel()], "measures": [round(float(v), 4) for v in measures]}
