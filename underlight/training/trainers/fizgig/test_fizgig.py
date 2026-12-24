@@ -86,6 +86,12 @@ class Handed(Here):
         self.assertFalse(handing.takes(plan, "blocks_out", 26))
         self.assertTrue(handing.takes(self.plan("krea2-style"), "blocks_out", 26))
 
+    def test_a_base_that_is_not_to_be_squeezed_stays_whole(self):
+        """Left to itself it takes Krea 2 in eight or four bits on every card."""
+        for recipe in ("krea2-style", "anima-style", "illustrious-style"):
+            _, told = self.told(self.plan(recipe, values={"squeeze": "none"}))
+            self.assertEqual(told["--precision"], ["bf16"], recipe)
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")

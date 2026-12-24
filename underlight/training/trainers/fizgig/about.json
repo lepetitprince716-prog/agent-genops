@@ -31,7 +31,7 @@
    },
    "words": {
     "timesteps": {"as": {"krea2_shift": {}, "logit_normal": {}}},
-    "squeeze": {"as": {"none": {}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
+    "squeeze": {"as": {"none": {"--precision": "bf16"}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
    }
   },
   "anima": {
@@ -162,7 +162,7 @@
   },
   "warmup": {"to": "--lr_warmup_steps", "unless": [0]},
   "leave_out_words": {"to": "--caption_dropout", "unless": [0]},
-  "squeeze": {"as": {"none": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}},
+  "squeeze": {"as": {"none": {"--precision": "bf16"}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}},
   "checkpointing": {"to": "--gradient_checkpointing", "as": {"true": "on", "false": "auto"}},
   "blocks_out": {"to": "--blocks_to_swap", "unless": [0]},
   "average": {"to": "--ema_decay", "unless": [0]}
