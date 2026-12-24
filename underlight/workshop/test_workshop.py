@@ -85,6 +85,16 @@ class Reading(Bench):
         document["links"] = [[*link[:3], 20, 0, "MODEL"] if link[3] == 8 else [link[0], 21, *link[2:]] if link[1] == 8 else link for link in document["links"]]
         self.assertEqual(plain(job.read(document, self.nodes).graph), plain(ran()))
 
+    def test_a_wire_counts_where_a_part_names_it_and_not_where_the_list_beside_the_parts_still_holds_it(self):
+        document = heron()
+        draw = next(sheet for sheet in document["definitions"]["subgraphs"] if sheet["name"] == "Draw")
+        document["links"].append([90, 4, 0, 9, 2, "CONDITIONING"])
+        draw["links"] += [
+            {"id": 91, "origin_id": -10, "origin_slot": 3, "target_id": 31, "target_slot": 2, "type": "CONDITIONING"}, {"id": 92, "origin_id": 31, "origin_slot": 0, "target_id": -20, "target_slot": 0, "type": "LATENT"},
+        ]
+        next(link for link in document["links"] if link[0] == 7)[4] = 0
+        self.assertEqual(plain(job.read(document, self.nodes).graph), plain(ran()))
+
     def test_what_nothing_hangs_on_is_left_out(self):
         self.assertEqual({*ran()} - {*job.in_use(job.read(heron(), self.nodes).graph, self.nodes)}, {"13"})
 
