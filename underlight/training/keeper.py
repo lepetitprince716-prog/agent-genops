@@ -70,7 +70,6 @@ class Keeper:
         while True:
             self._have_the_card()
             why, who = self._one_part()
-            self.card.leave()
             if why in ("done", "failed"):
                 return
             if why == "eased":
@@ -113,6 +112,8 @@ class Keeper:
             code, why, who = self._run(command, part, step, log)
             if why or code:
                 break
+        # Free before the end is told: whoever begins anew at once would hear that another program has it.
+        self.card.leave()
         final = trainers.seen(self.plan, self.place, part)
         self._note(final)
         run = state.load(self.place).run
