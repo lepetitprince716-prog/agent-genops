@@ -104,6 +104,15 @@ class Listing(Shelf):
         self.page.places.models["loras"] = (self.loras, self.another_door(self.loras))
         self.assertEqual(len(files.listed(self.page, "style")), 1)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "there are no pipes among the files here")
+    def test_what_is_no_file_does_not_keep_the_drawer_shut(self):
+        self.style("fine"), self.style("other")
+        for name in ("fine.json", "fine.png", "gone.safetensors"):
+            (self.loras / name).symlink_to(self.root / "not there")
+        for name in ("pipe.safetensors", "other.json", "other.png"):
+            os.mkfifo(self.loras / name)
+        self.assertEqual([(thing.title, thing.read, thing.file.beside) for thing in self.look("style")], [("fine", True, ()), ("other", True, ())])
+
     def test_what_is_put_away_is_not_listed(self):
         self.style("_put_away/one")
         self.assertEqual(files.listed(self.page, "style"), [])
