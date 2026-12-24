@@ -567,7 +567,7 @@ class Changing(Bench):
         self.assertEqual(shelf.card(self.card).own["name"], "Heron at dawn 4")
 
     def test_a_card_without_a_promise_says_what_goes_in_and_out_and_with_what(self):
-        self.assertEqual(self.chat.say(f"card.{self.card}.line"), "a sentence → a picture · paper-v2")
+        self.assertEqual(self.chat.say(f"card.{self.card}.line"), "a prompt → a picture · paper-v2")
 
     def test_a_card_shows_the_first_picture_it_drew(self):
         sheet = drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"]

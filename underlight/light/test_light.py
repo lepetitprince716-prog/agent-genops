@@ -269,7 +269,7 @@ class RulersTest(GoingOn):
     def test_the_rulers_are_those_of_both_lamps_by_the_names_of_the_page(self) -> None:
         told = knobs.knobs_of(self.page, card="light").result
         self.assertEqual([(knob["at"], knob["id"]) for knob in told["knobs"] if knob.get("of") == "lamps"], [(at, name) for at in (0, 1) for name in lamps.NAMES])
-        self.assertEqual([place["name"] for place in told["places"]["lamps"]], ["Lamp 1", "Lamp 2"])
+        self.assertEqual([place["name"] for place in told["places"]["lamps"]], ["Key light", "Fill light"])
         self.assertEqual(told["places"]["lamps"][1]["begins"], self.OTHER)
         self.assertNotIn("places", knobs.knobs_of(self.page, card="text_to_picture").result)
 
