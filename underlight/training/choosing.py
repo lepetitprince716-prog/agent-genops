@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
+from ..hub import Answer, Call, Next, Repair, Trouble, lying, operation, tasks
 from . import beside, card, formats, state, ways
 from .files import read_json, write_json
 from .recipes import Recipe, choose, recipes
@@ -22,14 +22,15 @@ INCOMING = "incoming"
 
 
 def _asks(call: Call, folder: str, name: str, may_see: bool = True, training: str = "", **_: Any) -> dict[str, Any]:
-    count = sum(1 for _ in _pictures_in(_folder(folder)))
-    return {"count": count, "folder": Path(folder).name, "name": name, "seeing": {"text": "training.seeing.yes" if may_see else "training.seeing.no"}}
+    path, chosen = _folder(call, folder)
+    count = sum(1 for _ in _pictures_in(path))
+    return {"count": count, "folder": str(path) if chosen else path.name, "name": name, "seeing": {"text": "training.seeing.yes" if may_see else "training.seeing.no"}}
 
 
 @operation(writes=True, asks=_asks)
 def train_pictures(
     call: Call,
-    folder: Annotated[str, "The full path of the folder with the person's pictures. One picture's path works too."],
+    folder: Annotated[str, "The folder with the person's pictures: its full path, or only its name as they say it. Then it is looked for where people keep pictures."],
     name: Annotated[str, "What the person calls this style or character."],
     aim: Annotated[Literal["style", "character"], "style: how the pictures are drawn. character: who is in them."] = "style",
     base: Annotated[str, "The model it is made for: anima (drawings), illustrious (drawings), krea2 (photographs and materials), moss (anything). Empty takes the first that this graphics card can train."] = "",
@@ -39,7 +40,8 @@ def train_pictures(
     trainer_folder: Annotated[str, "The full path of a trainer the person has already. When they speak of their own, ask where it lies and name it here. Empty: the best one for this computer."] = "",
 ) -> Answer:
     """First of six steps to a style of the person's own (a LoRA): copy their pictures into a new training. Descriptions that lie beside them (.txt, .caption, metadata.jsonl) and folders like 10_name with their repeats are taken over. Their own files stay as they are. The person confirms that the pictures are theirs or that they may use them."""
-    sources = list(_pictures_in(_folder(folder)))
+    path, chosen = _folder(call, folder)
+    sources = list(_pictures_in(path))
     if not sources:
         raise Trouble("training_no_pictures", folder=folder)
     if len(sources) > _AT_MOST:
@@ -57,7 +59,7 @@ def train_pictures(
         raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
     state.change(place, lambda now: replace(now, may_be_seen=may_see if call.agreed else now.may_be_seen, looked_over=now.looked_over and not fresh, **({"hands": {"trainer": theirs.about.name, "folder": str(theirs.folder), "by": "ai"}} if theirs else {})))
     task = tasks.start(call, "training_pictures", lambda progress: _gather(place, fresh, progress), total=len(fresh), unit="steps", training=job.id, name=job.name)
-    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id, **({"who_trains": theirs.name} if theirs else {}), **state.page(call, job.id)}
+    told = {**chosen, "training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id, **({"who_trains": theirs.name} if theirs else {}), **state.page(call, job.id)}
     if tasks.wait(task.id, 0 if call.door == "page" else _PATIENCE).state == "running":
         return Answer(told, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
     if (ended := tasks.read(task.id)).trouble:
@@ -95,11 +97,13 @@ def _word(name: str) -> str:
     return f"{letters if len(letters) > 2 else 'mystyle'}{secrets.randbelow(90) + 10}"
 
 
-def _folder(given: str) -> Path:
+def _folder(call: Call, given: str) -> tuple[Path, dict[str, str]]:
+    if call.door != "page":
+        return lying.find(call, given, "train_pictures", "folder", formats.SUFFIXES, folder=True, page="/underlight/training/")
     path = Path(given.strip().strip('"')).expanduser()
     if not path.is_absolute() or not path.exists():
         raise Trouble("training_no_folder", given=given)
-    return path
+    return path, {}
 
 
 def file_at(given: str) -> Path:

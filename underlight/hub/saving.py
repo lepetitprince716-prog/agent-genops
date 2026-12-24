@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 _NOT_IN_NAMES = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
+_KNOWN = {"Pictures": "33E28130-4E1E-4676-835A-98395C3BC3BB", "Desktop": "B4BFCC3A-DB2C-424C-B029-7FE99A87C641", "Downloads": "374DE290-123F-4565-9164-39C4925E467B", "Documents": "FDD39AD0-238F-46AF-ADB4-6C85480369C7"}
+_XDG = {"Downloads": "DOWNLOAD"}
 _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)$", re.IGNORECASE)
 
 
@@ -24,18 +26,28 @@ def shortened(words: str, most: int) -> str:
 
 
 def pictures_folder() -> Path:
-    """The person's own Pictures folder, wherever they or OneDrive moved it."""
+    return known_folder("Pictures")
+
+
+def known_folder(name: str) -> Path:
+    """One of the person's own folders, wherever they or OneDrive moved it, and however their Linux calls it."""
     if sys.platform == "win32":
         import ctypes
         import uuid
 
         found = ctypes.c_wchar_p()
-        pictures_id = uuid.UUID("33E28130-4E1E-4676-835A-98395C3BC3BB").bytes_le
-        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.create_string_buffer(pictures_id, 16), 0, None, ctypes.byref(found)) == 0:
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.create_string_buffer(uuid.UUID(_KNOWN[name]).bytes_le, 16), 0, None, ctypes.byref(found)) == 0:
             folder = Path(found.value or "")
             ctypes.windll.ole32.CoTaskMemFree(found)
             return folder
-    return Path.home() / "Pictures"
+    elif sys.platform == "linux":
+        try:
+            said = (Path.home() / ".config" / "user-dirs.dirs").read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            said = ""
+        if moved := re.search(rf'^XDG_{_XDG.get(name, name.upper())}_DIR="\$HOME/([^"]+)"', said, re.M):
+            return Path.home() / moved[1]
+    return Path.home() / name
 
 
 def write_new(folder: Path, name: str, ending: str, body: bytes) -> Path:

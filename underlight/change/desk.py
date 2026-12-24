@@ -6,7 +6,7 @@ import shutil
 from typing import Annotated, Any
 
 from ..cards import Taken, kind, loadable
-from ..hub import Answer, Call, Next, Trouble, operation, path_of, sheets, texts
+from ..hub import Answer, Call, Next, Trouble, lying, operation, path_of, sheets, texts
 
 _STAYED, _ANEW = 0.05, 0.4
 
@@ -58,7 +58,7 @@ def named(call: Call, given: str) -> str:
         return loadable(call, sheet, version or sheets.read(call, sheet).now)
     folder = call.places.input.resolve()
     path = (folder / given).resolve()
-    if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
+    if not lying.is_there(path, "file") or call.door == "page" and not path.is_relative_to(folder):
         raise Trouble("no_example", given=given)
     if not path.is_relative_to(folder):
         kept = folder / "underlight" / f"example-{hashlib.sha256(path.read_bytes()).hexdigest()[:12]}{path.suffix.lower()}"

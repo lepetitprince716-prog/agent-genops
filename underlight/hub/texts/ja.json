@@ -100,5 +100,14 @@
  "trouble.no_answer_yet.wait": "結果を待つ",
  "hub.word.cfg": "CFG は、絵が言葉にどれだけ忠実かです。低いと自由に、高すぎると硬くどぎつくなります。",
  "hub.word.sampler": "サンプラーは、モデルがノイズから絵へ進む道すじです。変えると、同じ言葉でも線や細部が少し変わります。",
- "hub.word.lora": "LoRA は、モデルに足す小さなファイルです。画風や人物など、ひとつのことを新しく教えます。"
+ "hub.word.lora": "LoRA は、モデルに足す小さなファイルです。画風や人物など、ひとつのことを新しく教えます。",
+ "hub.lying.taken": "{path}。どれを使ったかを本人に伝えてください。",
+ "trouble.lies_nowhere": "ピクチャ、デスクトップ、ダウンロード、ドキュメントに「{given}」という名前のものはありません。場所を推測せず、本人にこのページへドラッグしてもらってください：{address}",
+ "trouble.several_lie_there": "「{given}」に近い名前のものが {count} 個あります。新しい順：{files}。名前とフォルダーで、どれかを本人に尋ねてください。",
+ "trouble.several_lie_there.bring_picture": "いちばん新しいものを使う",
+ "trouble.several_lie_there.bring_drawing": "いちばん新しいものを使う",
+ "trouble.several_lie_there.train_pictures": "いちばん新しいものを使う",
+ "trouble.is_a_folder": "{folder} はフォルダーで、中に画像が {count} 枚あります。ここで使うのは 1 枚です。いちばん新しいのは {newest} です。",
+ "trouble.is_a_folder.bring_picture": "いちばん新しい画像を使う",
+ "trouble.is_a_folder.bring_drawing": "いちばん新しい画像を使う"
 }

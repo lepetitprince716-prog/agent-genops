@@ -100,5 +100,14 @@
  "trouble.no_answer_yet.wait": "等结果",
  "hub.word.cfg": "CFG 是画面跟你的话跟得多紧：低一些更自由，太高会又硬又艳。",
  "hub.word.sampler": "采样器是模型把噪点一步步变成画的走法；换一个，同一句话画出来的线条和细节会有些不同。",
- "hub.word.lora": "LoRA 是加在模型上的一个小文件，教它多会一样东西，比如一种画风或一个人物。"
+ "hub.word.lora": "LoRA 是加在模型上的一个小文件，教它多会一样东西，比如一种画风或一个人物。",
+ "hub.lying.taken": "{path}。告诉本人用的是哪一个。",
+ "trouble.lies_nowhere": "图片、桌面、下载、文档里都没有叫“{given}”的东西。不要猜路径，请本人把它拖到这个页面上：{address}",
+ "trouble.several_lie_there": "叫“{given}”或差不多名字的有 {count} 个，最新的在前：{files}。用名字和文件夹问本人是哪一个。",
+ "trouble.several_lie_there.bring_picture": "用最新的那个",
+ "trouble.several_lie_there.bring_drawing": "用最新的那个",
+ "trouble.several_lie_there.train_pictures": "用最新的那个",
+ "trouble.is_a_folder": "{folder} 是一个文件夹，里面有 {count} 张图。这里一次只拿一张，最新的是 {newest}。",
+ "trouble.is_a_folder.bring_picture": "用最新的那张",
+ "trouble.is_a_folder.bring_drawing": "用最新的那张"
 }

@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 
 from ..cards import Taken, kind, loadable, on_top, shelf
 from ..change import named
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, lying, operation, path_of, sheets
 from . import chart
 
 CARD, LINES = "flat_colours", "picture_to_lines"
@@ -107,7 +107,7 @@ def _colours(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 @operation(writes=True, draws=True, anew=("file",))
 def bring_drawing(
     call: Call,
-    file: Annotated[str, "The full path of a scan, a phone photo, a PSD or a video clip on this computer, or the name of a file in ComfyUI's input folder."],
+    file: Annotated[str, "A scan, a phone photo, a PSD or a video clip: its full path, or only its name as the person says it. Then it is looked for where people keep pictures."],
     title: Annotated[str, "What to call the sheet, in the person's words. Empty takes the file's name."] = "",
     whole: Annotated[bool, "Keep the whole photo, with the table around the paper."] = False,
 ) -> Answer:
@@ -116,13 +116,13 @@ def bring_drawing(
     from ..moving import brought
     from . import files
 
-    path = _file(call, file)
+    path, chosen = _file(call, file)
     if path.suffix.lower() in brought.SUFFIXES:
         try:
             sheet, clip = brought.lay_down(call, path, title)
         except brought.NotAClip:
             raise Trouble("not_a_clip", given=path.name) from None
-        return Answer({"sheet": sheet, "version": clip.id, "size": f"{clip.width}x{clip.height}", "drawing": False}, Next("look", {"sheet": sheet}, call.say("moving.next.brought")))
+        return Answer({"sheet": sheet, "version": clip.id, "size": f"{clip.width}x{clip.height}", "drawing": False, **chosen}, Next("look", {"sheet": sheet}, call.say("moving.next.brought")))
     try:
         came = files.picture(path)
     except (OSError, ValueError, SyntaxError):
@@ -136,7 +136,7 @@ def bring_drawing(
         files.write(target, came.marks[..., :3], came)
     first = _laid_down(call, paper.id, target, came, ())
     drawn = None if whole or picture_file.read(path).texts.keys() & {"workflow", "prompt"} else files.drawing(target)  # what a program drew is no photo of paper
-    told = {"sheet": paper.id, "version": first.id, "size": "%dx%d" % came.size, "drawing": drawn is not None}
+    told = {"sheet": paper.id, "version": first.id, "size": "%dx%d" % came.size, "drawing": drawn is not None, **chosen}
     if drawn is None:
         return Answer(told, Next("look", {"sheet": paper.id}, call.say("drawings.next.whole" if whole else "drawings.next.picture")))
     lifted = target.with_name(f"drawing-{paper.id}.png")
@@ -197,13 +197,17 @@ def open_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
     })
 
 
-def _file(call: Call, file: str) -> Path:
+def _file(call: Call, file: str) -> tuple[Path, dict[str, str]]:
     """The page only names what was laid into the input folder. The person's own AI and the terminal can read the disk anyway."""
+    from ..moving import brought
+
+    if call.door != "page":
+        return lying.find(call, file, "bring_drawing", "file", (*lying.PICTURES, ".psd", *brought.SUFFIXES))
     folder = call.places.input.resolve()
     path = (folder / file.strip().strip('"').removesuffix(" [input]")).resolve()
-    if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
+    if not path.is_file() or not path.is_relative_to(folder):
         raise Trouble("no_such_picture", Repair("bring_drawing"), given=file)
-    return path
+    return path, {}
 
 
 def _piece(call: Call, path: Path) -> sheets.Piece:

@@ -100,5 +100,14 @@
  "trouble.no_answer_yet.wait": "결과 기다리기",
  "hub.word.cfg": "CFG는 그림이 말을 얼마나 엄격하게 따르는지입니다. 낮으면 자유롭고, 너무 높으면 딱딱하고 색이 거칠어집니다.",
  "hub.word.sampler": "샘플러는 모델이 노이즈에서 그림으로 나아가는 방식입니다. 바꾸면 같은 말로도 선과 세부가 조금 달라집니다.",
- "hub.word.lora": "LoRA는 모델에 얹는 작은 파일로, 그림체나 인물처럼 한 가지를 더 가르칩니다."
+ "hub.word.lora": "LoRA는 모델에 얹는 작은 파일로, 그림체나 인물처럼 한 가지를 더 가르칩니다.",
+ "hub.lying.taken": "{path}. 어느 것을 썼는지 본인에게 알려 주세요.",
+ "trouble.lies_nowhere": "사진, 바탕 화면, 다운로드, 문서에 “{given}”(이)라는 이름이 없습니다. 경로를 짐작하지 말고, 본인에게 이 페이지로 끌어다 놓아 달라고 하세요: {address}",
+ "trouble.several_lie_there": "“{given}”와 비슷한 이름이 {count}개 있습니다. 최신 순: {files}. 이름과 폴더로 어느 것인지 본인에게 물어보세요.",
+ "trouble.several_lie_there.bring_picture": "가장 최근 것을 쓰기",
+ "trouble.several_lie_there.bring_drawing": "가장 최근 것을 쓰기",
+ "trouble.several_lie_there.train_pictures": "가장 최근 것을 쓰기",
+ "trouble.is_a_folder": "{folder}은(는) 폴더이고 그림이 {count}장 들어 있습니다. 여기서는 한 장만 씁니다. 가장 최근 것은 {newest}입니다.",
+ "trouble.is_a_folder.bring_picture": "가장 최근 그림을 쓰기",
+ "trouble.is_a_folder.bring_drawing": "가장 최근 그림을 쓰기"
 }

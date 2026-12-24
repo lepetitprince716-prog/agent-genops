@@ -100,5 +100,14 @@
  "trouble.no_answer_yet.wait": "Wait for it",
  "hub.word.cfg": "CFG is how strictly the picture follows your words: low leaves it freedom, too high makes it hard and garish.",
  "hub.word.sampler": "A sampler is the way the model goes from noise to the picture; another one gives slightly other lines and details from the same words.",
- "hub.word.lora": "A LoRA is a small file put on top of a model that teaches it one more thing, such as a style or a person."
+ "hub.word.lora": "A LoRA is a small file put on top of a model that teaches it one more thing, such as a style or a person.",
+ "hub.lying.taken": "{path}. Say which one you took.",
+ "trouble.lies_nowhere": "There is nothing called “{given}” in Pictures, Desktop, Downloads or Documents. Do not guess a path. Ask the person to drag it onto this page: {address}",
+ "trouble.several_lie_there": "{count} are called something like “{given}”, the newest first: {files}. Ask the person which one, by its name and folder.",
+ "trouble.several_lie_there.bring_picture": "Take the newest",
+ "trouble.several_lie_there.bring_drawing": "Take the newest",
+ "trouble.several_lie_there.train_pictures": "Take the newest",
+ "trouble.is_a_folder": "{folder} is a folder with {count} pictures in it. This takes one of them; the newest is {newest}.",
+ "trouble.is_a_folder.bring_picture": "Take the newest",
+ "trouble.is_a_folder.bring_drawing": "Take the newest"
 }

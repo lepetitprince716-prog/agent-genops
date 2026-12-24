@@ -49,7 +49,7 @@ def _picture(call: Call, paper: sheets.Sheet, given: dict[str, Any]) -> tuple[st
     if file := str(given.get("file") or ""):
         folder = call.places.output if file.endswith(" [output]") else call.places.input
         path = (folder / file.removesuffix(" [output]").removesuffix(" [input]")).resolve()
-        if not path.is_file() or not path.is_relative_to(folder.resolve()):
+        if not path.is_relative_to(folder.resolve()) or not path.is_file():
             raise Trouble("no_such_picture", Repair("bring_picture"), given=file)
         return file, _size(path), {"file": file}
     its = sheets.read(call, str(given["sheet"])) if given.get("sheet") else paper

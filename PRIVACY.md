@@ -43,7 +43,8 @@ when you click them.
 
 Four things are outside of this:
 
-- **Your AI.** What you write to it, and every picture it looks at, goes to the company behind it.
+- **Your AI.** What you write to it, and every picture it looks at, goes to the company behind it. When you speak of a file by
+  its name, the desk looks through the file names in Pictures, Desktop, Downloads, Documents and your cloud folders, and tells it only those that match.
 - **ComfyUI and your own node packs.** What they ask for is up to them.
 - **Add-ons.** They lie in [`addons/`](addons/) and are off until you switch one on. The NovelAI one draws on NovelAI's
   computers: when you press its button, your words, your settings and your NovelAI key go to image.novelai.net, and
@@ -249,7 +250,7 @@ github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到�
 
 有四样不归上面管：
 
-- **你的 AI。** 你写给它的话，和它看过的每张图片，都会到提供它的公司那里。
+- **你的 AI。** 你写给它的话，和它看过的每张图片，都会到提供它的公司那里。你用名字说起一个文件时，画桌会在图片、桌面、下载、文档和你的云盘文件夹里看一遍文件名，只把对得上的告诉它。
 - **ComfyUI 和你自己装的节点包。** 它们要什么，由它们决定。
 - **附加件。** 放在 [`addons/`](addons/) 里，平时都关着，要你自己打开。NovelAI 附加件在 NovelAI 的电脑上画图：你按下它的按钮，
   你写的话、设置和你的 NovelAI 密钥就会发到 image.novelai.net，费用由 NovelAI 从你的账号里扣。填密钥、查余额的时候，
