@@ -201,14 +201,24 @@ class PosterTest(unittest.TestCase):
             self.assertEqual(started.call_count, 2, "a page beside an open one gets a browser of its own")
 
     def test_after_a_page_that_fails_or_hangs_the_next_one_gets_another_browser(self) -> None:
-        folder = self.work / f"shared-{os.getpid()}"
-        with mock.patch.object(browser, "_started", wraps=browser._started) as started, browser.one_browser(folder):
-            for html, error in (("<script>window.pageReady=Promise.reject(Error('broken page'))</script>", RenderError), ("<script>window.pageReady=new Promise(()=>{})</script>", RenderTimeout)):
+        folder, tried, page_of = self.work / f"shared-{os.getpid()}", [], browser._Browser.page
+
+        def page(one: browser._Browser, *given):
+            tried.append(one)
+            return page_of(one, *given)
+
+        def blue() -> None:
+            np.testing.assert_allclose(render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)[5, 10, :3], [0, 0, 1], atol=0.01)
+
+        with mock.patch.object(browser._Browser, "page", page), browser.one_browser(folder):
+            for html, error, seconds in (("<script>window.pageReady=Promise.reject(Error('broken page'))</script>", RenderError, 90), ("<script>window.pageReady=new Promise(()=>{})</script>", RenderTimeout, 4)):
                 with self.assertRaises(error):
-                    render(html, 20, 10, work_dir=folder, timeout=4)
-            page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
-            np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
-            self.assertEqual(started.call_count, 3)
+                    render(html, 20, 10, work_dir=folder, timeout=seconds)
+            blue()
+            self.assertEqual(len({id(one) for one in tried}), len(tried), "a browser in which something went wrong is used again")
+            before = len(tried)
+            blue()
+            self.assertIs(tried[before], tried[before - 1], "a page that went well leaves its browser to the next one")
         self.assertTrue(within(60, lambda: browsers_using(folder) == 0 and not list(folder.iterdir())))
 
     def test_missing_browser_is_explained(self) -> None:
