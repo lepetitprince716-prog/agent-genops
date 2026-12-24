@@ -85,6 +85,11 @@ class Look(unittest.TestCase):
                 for each in re.split(r",\s*(?![^()]*\))", rule.strip()):
                     self.assertRegex(each, r"^:root\[data-u|^\.ul-", f"{name}: {each}")
 
+    def test_no_rule_asks_the_whole_page_what_lies_in_it(self):
+        """The browser would look again at every change of the page. ComfyUI warns of such a rule and names the file."""
+        for name, code in CODE.items():
+            self.assertNotRegex(re.sub(r"/\*.*?\*/", "", code, flags=re.S), r"(?:(?<![\w-])(?:html|body)|:root)(?:\[[^\]]*\]|:(?!has)[\w-]+(?:\([^()]*\))?|[.#][\w-]+)*:has\((?!\s*[>+~])", name)
+
 
 if __name__ == "__main__":
     unittest.main()
