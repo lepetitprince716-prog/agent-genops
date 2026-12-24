@@ -26,7 +26,7 @@
  "batch.edit": "Edit",
  "batch.video": "Video",
  "batch.tip": "About {name}",
- "batch.tip.variety": "Variety\nHow far apart the images are.\n0\tsame composition, other details\n50\tother angles, distances and light\n100\teven another moment\nImage 1 always follows your words as they are.",
+ "batch.tip.variety": "Variety\nHow far apart the images are.\n0\tonly the seed differs, closest to each other\n50\tother angles, poses and light\n100\tfurthest apart, even another moment\nImage 1 always follows your words as they are.",
  "batch.tip.strength": "Style strength\nHow far the style takes over.\n0\tno effect\n1\tas its maker suggests\nHigher is stronger and breaks shapes sooner.",
  "batch.tip.vary": "Vary\nNew images that begin from this one.\nSubtle\tsame composition, other details\nStrong\tposes and layout move too\nReroll\tkeeps only the prompt",
  "batch.tip.enlarge": "Upscale\nUpscale only adds pixels and leaves the image as it is.\nHires fix also redraws the details, so small things may differ.",
