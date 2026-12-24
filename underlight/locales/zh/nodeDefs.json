@@ -301,22 +301,50 @@
   }
  },
  "UnderlightHand": {
+  "display_name": "用这种笔法",
+  "description": "在文字前面写明怎么画：铅笔、细钢笔、毛笔、等粗线，或者一笔画。",
   "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "画面里要有什么。笔、墨、纸不用写，笔法已经写明了。"
+   },
    "hand": {
-    "name": "谁的笔"
+    "name": "笔法",
+    "tooltip": "pencil：铅笔，下笔有轻有重。pen：细钢笔，线条细而利落。brush：毛笔，有粗有细。even：等粗线，轮廓都闭合，适合填色。one：一笔画，一条线从头到尾不断。"
    },
    "way": {
-    "name": "词的写法"
+    "name": "词的写法",
+    "tooltip": "看模型读什么：tags 是标签，Anima 读这种；sentences 是整句话，MOSS-Image 和 Krea 2 读这种。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "先是笔法，再是你的文字。接到读文字的节点，比如“CLIP文本编码”。"
    }
   }
  },
  "UnderlightInk": {
+  "display_name": "只留墨线",
+  "description": "去掉线稿上的纸色、晕染和杂点，只留下线条，放大到两倍。自己画的、模型画的都可以，不需要模型。",
   "inputs": {
+   "picture": {
+    "name": "图片",
+    "tooltip": "浅底深线的线稿。一次来了好几张时，只用第一张。"
+   },
    "hand": {
-    "name": "谁的笔"
+    "name": "笔法",
+    "tooltip": "这张线稿是用什么画的。pencil：画得比别处轻的线仍然浅一些。pen、brush：每条线都是全黑。even、one：每条线都是全黑，大块的黑变成轮廓线。"
    },
    "weight": {
-    "name": "线条粗细"
+    "name": "线条粗细",
+    "tooltip": "0.5 就是画出来时的粗细。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "线稿",
+    "tooltip": "只有线条，后面什么都没有。接到收线稿的节点，比如保存线稿的那个。"
    }
   }
  },

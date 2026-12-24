@@ -17,11 +17,15 @@ class Hand(io.ComfyNode):
             category="Underlight",
             description="Puts in front of the words how the drawing is made: in pencil, with a fine pen, a brush, an even line, or one line only.",
             inputs=[
-                io.String.Input("words", force_input=True),
-                io.Combo.Input("hand", options=[*HANDS], default="pen"),
-                io.Combo.Input("way", options=[*WAYS], default="tags", tooltip="What the model reads: tags, as Anima does, or whole sentences."),
+                io.String.Input("words", force_input=True, tooltip="What is to be seen. Nothing about pens, ink or paper: the hand says that."),
+                io.Combo.Input(
+                    "hand", options=[*HANDS], default="pen",
+                    tooltip="pencil: pressed harder here and lighter there. pen: thin and crisp. brush: from thick to thin. "
+                    "even: one width and closed outlines, for colouring. one: a single line that never breaks.",
+                ),
+                io.Combo.Input("way", options=[*WAYS], default="tags", tooltip="What the model reads: tags, as Anima does, or whole sentences, as MOSS-Image and Krea 2 do."),
             ],
-            outputs=[io.String.Output("text", display_name="words")],
+            outputs=[io.String.Output("text", display_name="words", tooltip="The hand and then your words, for the node that reads them, such as CLIP Text Encode.")],
         )
 
     @classmethod
@@ -36,13 +40,17 @@ class Ink(io.ComfyNode):
             node_id="UnderlightInk",
             display_name="Only the ink",
             category="Underlight",
-            description="Takes the paper and every grey wash from a drawn line drawing and leaves the lines, twice as large.",
+            description="Takes paper, washes and specks from a line drawing, your own or one that a model drew, and leaves the lines, twice as large. Needs no model.",
             inputs=[
-                io.Image.Input("picture"),
-                io.Combo.Input("hand", options=[*HANDS], default="pen"),
+                io.Image.Input("picture", tooltip="Dark lines on a light ground. Of several pictures only the first is taken."),
+                io.Combo.Input(
+                    "hand", options=[*HANDS], default="pen",
+                    tooltip="How it was drawn. pencil: a line pressed more lightly than the others stays lighter. pen, brush: every line comes out black. "
+                    "even, one: every line comes out black, and a large black shape becomes its outline.",
+                ),
                 io.Float.Input("weight", default=0.5, min=0, max=1, step=0.05, tooltip="How thick the lines are. 0.5 leaves them as they were drawn."),
             ],
-            outputs=[DrawingType.Output("drawing", display_name="drawing")],
+            outputs=[DrawingType.Output("drawing", display_name="drawing", tooltip="The lines with nothing behind them, for nodes that take a drawing, such as the one that saves lines.")],
         )
 
     @classmethod

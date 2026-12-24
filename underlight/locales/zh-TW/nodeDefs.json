@@ -301,22 +301,50 @@
   }
  },
  "UnderlightHand": {
+  "display_name": "用這種筆法",
+  "description": "在文字前面寫明怎麼畫：鉛筆、細鋼筆、毛筆、等粗線，或是一筆畫。",
   "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "畫面裡要有什麼。筆、墨、紙都不用寫，筆法已經寫明了。"
+   },
    "hand": {
-    "name": "誰的筆"
+    "name": "筆法",
+    "tooltip": "pencil：鉛筆，下筆有輕有重。pen：細鋼筆，線條細而俐落。brush：毛筆，有粗有細。even：等粗線，輪廓全部閉合，適合著色。one：一筆畫，一條線從頭到尾不斷。"
    },
    "way": {
-    "name": "詞的寫法"
+    "name": "詞的寫法",
+    "tooltip": "看模型讀什麼：tags 是標籤，Anima 讀這種；sentences 是完整的句子，MOSS-Image 和 Krea 2 讀這種。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "先是筆法，再來是你的文字。接到讀文字的節點，例如「CLIP 文字編碼（提示詞）」。"
    }
   }
  },
  "UnderlightInk": {
+  "display_name": "只留墨線",
+  "description": "拿掉線稿上的紙色、暈染和雜點，只留下線條，放大成兩倍。自己畫的、模型畫的都可以，不需要模型。",
   "inputs": {
+   "picture": {
+    "name": "圖片",
+    "tooltip": "淺底深線的線稿。一次傳來好幾張時，只用第一張。"
+   },
    "hand": {
-    "name": "誰的筆"
+    "name": "筆法",
+    "tooltip": "這張線稿是用什麼畫的。pencil：畫得比別處輕的線仍然淡一些。pen、brush：每條線都是全黑。even、one：每條線都是全黑，大塊的黑會變成輪廓線。"
    },
    "weight": {
-    "name": "線條粗細"
+    "name": "線條粗細",
+    "tooltip": "0.5 就是畫出來時的粗細。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "線稿",
+    "tooltip": "只有線條，後面什麼都沒有。接到收線稿的節點，例如儲存線稿的那一個。"
    }
   }
  },
