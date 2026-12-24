@@ -16,8 +16,8 @@
 @keyframes back { from { clip-path: inset(0 0 0 0) } }
 @keyframes run { from { left: 100% } }
 
-.with-words { --under: 88px; width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
-.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--under); padding: 8px var(--space-sheet) 10px }
+.with-words { --least: 88px; --under: max(var(--least), var(--told, 0px)); width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
+.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--least); padding: 8px var(--space-sheet) 10px }
 .what-moved p { text-wrap: pretty }
 @media (min-width: 561px) { .what-moved:not(:has(.may)) { flex-wrap: nowrap } }
 .what-moved > .act { flex: none }
@@ -28,8 +28,8 @@
 /* the sheet with the rulers needs its place */
 .dials .what-moved { display: none }
 @media (max-width: 560px) { .dials .glass { display: none } }
-@media (min-width: 761px) { .with-words { --under: 58px } }
-.tall .with-words { --under: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+@media (min-width: 761px) { .with-words { --least: 58px } }
+.tall .with-words { --least: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
 .tall .what-moved { align-content: center }
 @media (min-width: 1101px) {
   .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
@@ -46,10 +46,10 @@
 }
 .before .may { margin-inline-start: 0 }
 .taken .what-moved .may { display: none }
-.taken .with-words { --under: 58px }
+.taken .with-words { --least: 58px }
 .taken :is(.what-moved:not(:has(.may)), .glass) { display: none }
-.taken .with-words:not(:has(.may)) { --under: 0px }
+.taken .with-words:not(:has(.may)) { --least: 0px }
 .example { display: flex; align-items: center; gap: 12px; margin: 0 }
 .example img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px }
-body.opened .with-words { --under: 0px }
+body.opened .with-words { --least: 0px }
 @media (max-width: 1100px) { body.opened .with-words { width: min(100cqw, 100cqh * var(--ratio)) } }

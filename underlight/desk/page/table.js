@@ -56,6 +56,17 @@ function fromTheTop(name) {
 const table = $('table'), stage = $('stage'), root = document.documentElement
 const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread', five: 'spread five' }
 
+/** What is written under a picture takes as many lines as it needs, and the picture leaves it that much. */
+const written = new ResizeObserver(all => root.style.setProperty('--told', `${all.at(-1).target.offsetHeight}px`))
+let line = null
+function leaveRoom() {
+  const now = stage.querySelector('.what-moved')
+  if (now === line) return
+  if (line) written.unobserve(line)
+  line = now
+  if (now) written.observe(now)
+}
+
 view(() => {
   showNotes()
   table.hidden = desk.firstStart
@@ -78,6 +89,7 @@ view(() => {
   body.toggle('upright', low && isUpright)
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  leaveRoom()
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
