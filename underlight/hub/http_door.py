@@ -5,8 +5,9 @@ import ipaddress
 import json
 import mimetypes
 import socket
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from functools import wraps
 from typing import Any
 from urllib.parse import unquote, urlsplit
@@ -25,6 +26,22 @@ _DOORS: dict[str | None, Door] = {"chat": "chat", "shell": "shell"}
 # Threads of our own: waiting for a picture would otherwise use up the few that ComfyUI's own web server shares.
 _hands = ThreadPoolExecutor(48, "underlight")
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
+
+
+class _Beside:
+    def __init__(self, server: Any, routes: web.RouteTableDef) -> None:
+        self._server, self.routes = server, routes
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._server, name)
+
+
+@contextmanager
+def beside(server: Any) -> Iterator[Any]:
+    """The server on which the parts open their doors. What stands in ComfyUI's own table it serves without /api only for now, and warns of. The page of this desk has such an address, so its doors stand beside that table, under both."""
+    routes = web.RouteTableDef()
+    yield _Beside(server, routes)
+    server.app.add_routes([web.RouteDef(route.method, before + route.path, route.handler, route.kwargs) for route in routes if isinstance(route, web.RouteDef) for before in ("", "/api")])
 
 
 def open_door(server: Any) -> None:

@@ -1,10 +1,11 @@
 """What another device in the network may do, what an AI may name, and what a file cannot say in our place."""
+import sys
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest import mock
 
-import underlight  # noqa: F401
+import underlight
 from underlight.hub import operations, paths, requests, tasks, texts, watching
 from underlight.hub.call import Answer
 from underlight.hub.client import plain
@@ -79,6 +80,28 @@ class AnotherDevice(Fetching):
         for door in ("chat", "shell"):
             request = SimpleNamespace(headers={"X-Underlight-Door": door})
             self.assertEqual((http_door.door_of(request, True), http_door.door_of(request, False)), ("page", door))
+
+
+class InComfyui(Bench):
+    """ComfyUI goes through its table once all packs are loaded, gives each address in it a second one with /api, and warns whoever still asks for the first."""
+
+    def test_the_doors_stand_beside_its_table_under_both_addresses(self):
+        try:
+            from aiohttp import web
+
+            from underlight.hub import http_door
+        except ImportError:
+            self.skipTest("needs aiohttp")
+        server = SimpleNamespace(app=web.Application(), routes=web.RouteTableDef(), loop="its own")
+        self.during(mock.patch.dict(sys.modules, server=SimpleNamespace(PromptServer=SimpleNamespace(instance=server))))
+        self.assertEqual(underlight._opened_already(), "")
+        with http_door.beside(server) as beside:
+            beside.routes.get("/underlight/")(mock.AsyncMock())
+            beside.routes.post("/underlight/do/{name}")(mock.AsyncMock())
+            self.assertEqual((beside.loop, hasattr(beside, "port")), ("its own", False))
+        self.assertEqual(list(server.routes), [])
+        self.assertEqual({(route.method, route.resource.canonical) for route in server.app.router.routes()}, {(method, before + path) for before in ("", "/api") for method, path in (("GET", "/underlight/"), ("HEAD", "/underlight/"), ("POST", "/underlight/do/{name}"))})
+        self.assertTrue(underlight._opened_already(), "a second copy of the pack sees that the desk is open")
 
 
 class NamedByAnAi(Fetching):
