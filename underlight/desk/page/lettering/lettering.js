@@ -178,7 +178,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   function seat() {
     const wall = $('.wall'), frames = [...wall.querySelectorAll('.card .frame')]
     if (frames.length < 3 || !wall.clientWidth) return wall.classList.remove('led', 'under')
-    const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratios = frames.map(frame => Number(frame.style.getPropertyValue('--ratio'))), beside = Math.max(...ratios.slice(1))
+    const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratios = frames.map(frame => Number(frame.style.getPropertyValue('--ratio'))), beside = Math.min(...ratios.slice(1))
     const row = Math.min((wide - 40) / 3 / Math.max(...ratios), high), equal = Math.min(high, (wide - 20 + 10 * beside) / (ratios[0] + beside / 2)), small = (equal - 20) / 2 * beside * (equal < high ? .85 : 1), led = Math.min(high, (wide - 20 - small) / ratios[0])
     const low = Math.min(...ratios.slice(1)), half = (Math.min(wide, (high - 20 + 10 / low) / (1 / ratios[0] + .5 / low)) - 20) / 2 * .85, under = Math.min(wide / ratios[0], high - 20 - half / low), below = under > led
     wall.classList.toggle('led', Math.max(led, under) > row * 1.3)

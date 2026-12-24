@@ -34,7 +34,7 @@ export function ranked({ scene, words, voices, language = '', look = '', voice =
       for (const best of made(name, { ...page, voice: one, weight: voices[one].weight })) found.push({ ...best, cost: best.cost + cost * 1.6 - (name === like ? 1 : 0) })
     }
   }
-  return chosen(found, count, Boolean(look), Boolean(voice))
+  return chosen(found, count, Boolean(look), Boolean(voice)).map(({ form, ...one }) => one)
 }
 
 const unlike = (mood, picture) => mood ? 0.35 * Math.abs(mood.graphic - picture.graphic) + 0.3 * Math.abs(mood.dark - picture.dark) + 0.5 * Math.abs(mood.colour - picture.colour) + 0.6 * Math.max(0, picture.busy - mood.busy) : 0
@@ -43,7 +43,7 @@ const unlike = (mood, picture) => mood ? 0.35 * Math.abs(mood.graphic - picture.
 function chosen(found, count, oneLook, oneVoice) {
   const picked = []
   while (picked.length < count && found.length) {
-    const worth = one => one.cost + picked.reduce((sum, other) => sum + (!oneLook && other.look === one.look ? other.paper === one.paper ? 2.4 : 2 : 0) + (!oneVoice && other.voice === one.voice ? 1.5 : 0), 0)
+    const worth = one => one.cost + picked.reduce((sum, other) => sum + (!oneLook && other.look === one.look ? (other.form === one.form ? 2 : 1) + (other.paper === one.paper ? 0.4 : 0) : 0) + (!oneVoice && other.voice === one.voice ? 1.5 : 0), 0)
     picked.push(found.splice(found.reduce((best, one, place) => (worth(one) < worth(found[best]) ? place : best), 0), 1)[0])
   }
   return picked
@@ -53,15 +53,15 @@ function chosen(found, count, oneLook, oneVoice) {
 const TRIED = 8
 
 function made(look, page) {
-  const papers = {}
-  for (const option of BUILDERS[look](page)) (papers[option.ground.paper] ??= []).push({ ...option, cost: option.cost + option.ground.judge(option.blocks, page.weight) })
-  return Object.values(papers).map(options => options.sort((a, b) => a.cost - b.cost).slice(0, TRIED).map(option => finished(look, page, option)).reduce((best, one) => one.cost < best.cost ? one : best))
+  const ways = {}
+  for (const option of BUILDERS[look](page)) (ways[`${option.ground.paper} ${option.form}`] ??= []).push({ ...option, cost: option.cost + option.ground.judge(option.blocks, page.weight) })
+  return Object.values(ways).map(options => options.sort((a, b) => a.cost - b.cost).slice(0, TRIED).map(option => finished(look, page, option)).reduce((best, one) => one.cost < best.cost ? one : best))
 }
 
-function finished(look, page, { ground, blocks, cost }) {
+function finished(look, page, { ground, blocks, cost, form }) {
   ground.ink(blocks)
   return {
-    cost: cost + ground.pale(blocks), look, voice: page.voice, script: page.script, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
+    cost: cost + ground.pale(blocks), form, look, voice: page.voice, script: page.script, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
     blocks: blocks.map(({ boxes, ...block }) => block)
   }
 }
@@ -324,8 +324,8 @@ const BUILDERS = {
 
 /** The title across the whole top of the paper, the small texts down its left side, and the picture running out to the lower right. */
 function corner(page, papers) {
-  const { scene, script } = page, side = 330, wide = W + side, u = Math.sqrt(wide * (scene.tall + side)) / 100, m = 5 * u, found = []
-  const words = { ...page, u }, upright = !['latin', 'ko'].includes(script)
+  const { scene, script } = page, upright = !['latin', 'ko'].includes(script), side = 330, wide = W + side, u = Math.sqrt(wide * (scene.tall + side)) / 100, m = 5 * u, found = []
+  const words = { ...page, u }
   for (const count of counts(page).filter(count => count < 3)) {
     const set = titled(page, count), title = justified(page, set, wide - 2 * m, 34 * u, 1.6 * u)
     const sizes = title.block.rows.map(row => row.size), least = Math.min(...sizes), most = Math.max(...sizes), top = title.high + 1.9 * m
@@ -336,7 +336,7 @@ function corner(page, papers) {
     papers.forEach((paper, place) => {
       const ground = new Ground(scene, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
       const facts = [...(date ? [date.block] : head.at(m, top)), ...foot.at(m, top + scene.tall - m - foot.high)]
-      found.push({ ground, cost: (scene.tall < W ? 2.3 : 1.7) + place * 0.12 + set.lonely + shrunk(least, 15 * u) + (most > 2.2 * least ? 0.8 : 0) + (head && !head.fits ? 1 : 0), blocks: [moved(title, m, m), ...facts] })
+      found.push({ ground, form: 'corner', cost: (scene.tall < W ? 2.3 : 1.7) + place * 0.12 + set.lonely + shrunk(least, 15 * u) + (most > 2.2 * least ? 0.8 : 0) + (head && !head.fits ? 1 : 0), blocks: [moved(title, m, m), ...facts] })
     })
   }
   return found
