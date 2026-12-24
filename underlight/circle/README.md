@@ -39,7 +39,7 @@ Through a window the hour changes the light of the whole room, and klein paints 
 
 ## A mark
 
-A mark is one PNG in ComfyUI's input folder: the picture, see-through where it may change. `LoadImage` gives it as a mask and the mask editor opens it. What was marked out inside it is a trace less solid than the rest, and stays as it is whatever a model does there. A mark belongs to the version it was made on, so the same mark drawn again starts from the same picture.
+A mark is one PNG in ComfyUI's input folder: the picture, see-through where it may change. `LoadImage` gives it as a mask and the mask editor opens it. What was marked out inside it is a trace less solid than the rest, and stays as it is whatever a model does there. A mark belongs to the version it was made on, so the same mark drawn again starts from the same picture. An AI that made one and does not hand it on gets the last one of the version on top.
 
 `area.of(mark, width, height)` decides which pixels may change. The picture shown before drawing, the nodes and the tests all ask it.
 

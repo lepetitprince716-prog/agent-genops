@@ -98,7 +98,7 @@
  "trouble.no_free_port": "{port}번부터 모든 포트를 다른 프로그램이 쓰고 있습니다. 컴퓨터를 다시 시작한 뒤 다시 해 보세요.",
  "trouble.not_started_by_us": "이 ComfyUI는 여기에서 켠 것이 아닙니다. 먼저 그 검은 창을 닫아 주세요. 그런 창이 없으면 컴퓨터를 다시 시작하고 평소처럼 Underlight를 여세요.",
  "trouble.not_started_by_us.open_desk": "닫았으니 켜 주세요",
- "setup.ask_to_close": "본인에게 부탁하세요. 작업 관리자는 절대 쓰지 마세요. 다 했다고 말한 뒤에만 open_desk()를 부르세요.",
+ "setup.ask_to_close": "다시 시작해도 그림이 나아지지 않습니다. 정말 필요하면 본인에게 부탁하고, 작업 관리자는 쓰지 마세요. 다 했다고 말한 뒤에만 open_desk()를 부르세요.",
  "trouble.restart_first": "{folder}의 ComfyUI는 Underlight를 넣기 전부터 열려 있었습니다. 검은 창을 한 번 닫아 주세요. 그런 창이 없으면 컴퓨터를 다시 시작하세요.",
  "trouble.restart_first.open_desk": "닫았으니 켜 주세요",
  "setup.renew": "업데이트",
@@ -123,10 +123,10 @@
  "setup.remove.itself": "Underlight, {size}: {folder}. 도구도 함께 사라지므로 맨 마지막에.",
  "setup.remove.sheets": "종이, 설정, 학습, {size}: {folder}",
  "setup.remove.pictures": "그림, {size}: {folder}",
- "setup.remove.models": "모델(가장 큼), {size}: {folder}. ComfyUI나 다른 프로그램도 쓰고 있을 수 있습니다.",
+ "setup.remove.models": "모델(가장 큼), {size}: {folder}. ComfyUI나 다른 프로그램도 쓰므로, 이 컴퓨터에서 달리 쓰는 것이 없다고 본인이 확신할 때가 아니면 남겨 둡니다.",
  "setup.remove.stays": "빠지는 것은 Underlight뿐입니다. 종이, 그림, 모델, ComfyUI는 본인이 폴더를 지울 때까지 남습니다.",
  "setup.remove.one": "그림 한 장만이라면: {step}. 나중에 되돌릴 수 있습니다.",
- "setup.remove.theirs": "당신은 아무것도 지우지 않습니다. 본인이 지우며, 영영 사라지는 것이 무엇인지 먼저 알려 주세요. 폴더를 찾게 하지 말고 {step}로 하나씩 선택된 상태로 열어 주겠다고 먼저 제안하세요. 경로는 글자 그대로 옮기거나 쓰지 마세요. 이 폴더들의 위 폴더는 다른 것이 있으니 지우지 않습니다. 휴지통은 그대로 둡니다.",
- "setup.remove.marked": "“{name}” 폴더가 선택된 창이 열렸습니다. 본인이 거기서 Delete를 누르면 됩니다. 이 폴더 하나만 지웁니다. 휴지통에 들어가며 되돌릴 수 있습니다. 너무 커서 들어가지 않으면 Windows가 먼저 묻습니다.",
+ "setup.remove.theirs": "당신은 아무것도 지우지 않습니다. 본인이 지우며, 영영 사라지는 것이 무엇인지 먼저 알려 주세요. 폴더를 찾게 하지 말고 {step}로 한 번에 하나씩, 표시된 상태로 열어 주세요. 경로는 글자 그대로 옮기거나 쓰지 마세요. 이 폴더들의 위 폴더는 다른 것이 있으니 지우지 않습니다.",
+ "setup.remove.marked": "“{name}” 폴더가 표시된 창이 열렸습니다. 본인이 Delete를 누르면 됩니다. 이 폴더 하나만 지웁니다. 지웠다고 말하기 전에는 다음 폴더를 열지 마세요. 휴지통에 들어가면 충분합니다. 다른 것도 들어 있으니 휴지통을 비우게 하지 마세요.",
  "setup.remove.no_window": "여기서는 창을 열 수 없습니다. 위 경로를 글자 그대로 본인에게 전하세요. 그 폴더만 지우고, 위 폴더는 건드리지 않습니다."
 }

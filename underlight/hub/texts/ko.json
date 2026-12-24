@@ -107,7 +107,7 @@
  "trouble.several_lie_there.bring_picture": "가장 최근 것을 쓰기",
  "trouble.several_lie_there.bring_drawing": "가장 최근 것을 쓰기",
  "trouble.several_lie_there.train_pictures": "가장 최근 것을 쓰기",
- "trouble.is_a_folder": "{folder}는 그림 {count}장이 든 폴더이고, 여기서는 안을 훑어볼 수 없습니다. 원하는 그림을 Underlight 페이지에 올려 달라고 본인에게 부탁하세요. 끌어다 놓거나 빈 종이에서 “{button}”를 누르면 됩니다.",
+ "trouble.is_a_folder": "{folder}는 그림 {count}장이 든 폴더이고, 여기서는 안을 들여다볼 수 없습니다. 원하는 그림을 Underlight 페이지에 올려 달라고 본인에게 부탁하세요. 끌어다 놓거나 빈 종이에서 “{button}”를 누르면 됩니다.",
  "trouble.is_a_folder.open_desk": "페이지 열어 주기",
  "hub.page.sheet": "본인의 페이지에 “{sheet}”이(가) 열려 있습니다.",
  "hub.page.empty": "본인의 페이지에는 빈 종이가 열려 있습니다.",

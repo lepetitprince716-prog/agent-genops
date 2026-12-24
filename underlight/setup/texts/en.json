@@ -98,7 +98,7 @@
  "trouble.no_free_port": "Every port from {port} on is taken. Restart the computer, then try again.",
  "trouble.not_started_by_us": "This ComfyUI was not started from here. Close its black window first. No such window? Restart the computer and open Underlight as always.",
  "trouble.not_started_by_us.open_desk": "I closed it, start it",
- "setup.ask_to_close": "Ask the person to do this, never by the task manager. Only once they say it is done: open_desk().",
+ "setup.ask_to_close": "A restart makes no picture better. Where it has to be, ask the person, never by the task manager. Only once they say it is done: open_desk().",
  "trouble.restart_first": "The ComfyUI in {folder} has been open since before Underlight came. Close its black window once. No such window? Restart the computer.",
  "trouble.restart_first.open_desk": "I closed it, start it",
  "setup.renew": "Update it",
@@ -123,10 +123,10 @@
  "setup.remove.itself": "Underlight, {size}: {folder}. Last of all, because your tools go with it.",
  "setup.remove.sheets": "Sheets, settings and trainings, {size}: {folder}",
  "setup.remove.pictures": "Pictures, {size}: {folder}",
- "setup.remove.models": "Models, by far the largest, {size}: {folder}. ComfyUI and other programs may use them too.",
+ "setup.remove.models": "Models, by far the largest, {size}: {folder}. ComfyUI and other programs use them too, so they stay unless the person knows that nothing else here needs them.",
  "setup.remove.stays": "Taking Underlight out removes only itself. Sheets, pictures, models and ComfyUI stay until the person deletes their folders.",
  "setup.remove.one": "For a single picture: {step}. It can come back.",
- "setup.remove.theirs": "You delete nothing; the person does, and hears first what goes for good. They need not find a folder: offer to open each one for them, marked, with {step}. Copy a path letter by letter or leave it out. Nothing above these folders goes, because other things live there. The recycle bin is left as it is.",
- "setup.remove.marked": "A window opened with the folder “{name}” marked. They press Delete there, on this one folder only. It lies in the recycle bin then and can come back; Windows asks first when it is too large for that.",
+ "setup.remove.theirs": "You delete nothing; the person does, and hears first what goes for good. They need not find a folder: open them one at a time, marked, with {step}. Copy a path letter by letter or leave it out. Nothing above these folders goes, because other things live there.",
+ "setup.remove.marked": "A window opened with the folder “{name}” marked. They press Delete, on this one folder only. Open no other before they say it is gone. It lies in the recycle bin then, and that is enough: never have the bin emptied, their other things lie in it too.",
  "setup.remove.no_window": "No window can open here. Give the person the path above letter by letter; only that folder goes, nothing above it."
 }

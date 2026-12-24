@@ -114,7 +114,7 @@ The person says yes on the desk, because this adds one entry to your program's s
 
 ## Take it out again
 
-`CLI how_to_remove` says what lies where and how large it is. Ask the person first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
+`CLI how_to_remove` says what lies where and how large it is; with `--show pictures` that folder opens for the person, marked. Ask them first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "D:\Underlight\ComfyUI_windows_portable" -Language en

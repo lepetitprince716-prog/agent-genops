@@ -98,7 +98,7 @@
  "trouble.no_free_port": "從 {port} 開始的連接埠都被佔用了。請重新開機，再試一次。",
  "trouble.not_started_by_us": "這個 ComfyUI 不是從這裡啟動的，請先關閉它的黑色視窗。找不到這個視窗，就重新開機，再像平常一樣打開 Underlight。",
  "trouble.not_started_by_us.open_desk": "我關好了，啟動吧",
- "setup.ask_to_close": "請本人來做，絕不要用工作管理員。等他說做好了，再呼叫 open_desk()。",
+ "setup.ask_to_close": "重新啟動不會讓圖變好。非重新啟動不可時，請本人來做，不要用工作管理員。等他說做好了，再呼叫 open_desk()。",
  "trouble.restart_first": "{folder} 裡的 ComfyUI 在裝 Underlight 之前就開著了。把它的黑色視窗關掉一次。找不到這個視窗，就重新開機。",
  "trouble.restart_first.open_desk": "我關好了，啟動吧",
  "setup.renew": "更新",
@@ -123,10 +123,10 @@
  "setup.remove.itself": "Underlight，{size}：{folder}。放在最後，因為你的工具會跟著它一起消失。",
  "setup.remove.sheets": "畫紙、設定和訓練，{size}：{folder}",
  "setup.remove.pictures": "圖片，{size}：{folder}",
- "setup.remove.models": "模型，占得最多，{size}：{folder}。ComfyUI 和別的程式可能也在用。",
+ "setup.remove.models": "模型，占得最多，{size}：{folder}。ComfyUI 和別的程式也在用，所以留著，除非本人確定這台電腦上沒有別的程式要用。",
  "setup.remove.stays": "取出 Underlight 只會拿走它自己。畫紙、圖片、模型和 ComfyUI 都還在，要本人自己刪資料夾。",
  "setup.remove.one": "只要去掉一張圖：{step}。以後還能拿回來。",
- "setup.remove.theirs": "你不刪任何東西，由本人來刪，先告訴他哪些刪了就沒了。不用他自己找資料夾：先提出替他一個個打開並選取，用 {step}。路徑要嘛一字不差地照抄，要嘛不寫。這些資料夾的上一層不能刪，那裡還有別的東西。資源回收筒保持原樣。",
- "setup.remove.marked": "打開了一個視窗，資料夾「{name}」已經選取。請本人在那裡按 Delete，只刪這一個。它會進資源回收筒，還能拿回來；太大放不下時，Windows 會先問。",
+ "setup.remove.theirs": "你不刪任何東西，由本人來刪，先告訴他哪些刪了就沒了。不用他自己找資料夾：一次一個，用 {step} 替他打開並選取。路徑要一字不差地照抄，不然就別寫。它們外面那層資料夾不能刪，那裡還有別的東西。",
+ "setup.remove.marked": "打開了一個視窗，資料夾「{name}」已經選取。請本人按 Delete，只刪這一個。等他說刪掉了，再打開下一個。它會進資源回收筒，這樣就夠了：不要讓人清空資源回收筒，那裡還有他別的東西。",
  "setup.remove.no_window": "這裡打不開視窗。把上面的路徑一字不差地給本人；只刪那個資料夾，上一層不動。"
 }
