@@ -12,8 +12,10 @@ from typing import Any
 from ...files import read_json, write_json
 from .. import Plan, Seen, about, hearing, knowing
 
-_KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
+_KINDS = {**dict.fromkeys(("standard", "anima", "flux1", "lumina", "hunyuanimage-2.1", "lora", "locon"), "lora"), "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
 _COUNTS_WITH = {"shift": ("shift", "sigma", "truncated_logit_normal"), "timestep_scale": ("sigmoid", "shift", "flux_shift")}
+# For these the window of kohya_ss tells its trainer nothing of the small filters, though it saves a rank for them.
+_NO_SMALL_FILTERS = ("Standard", "Anima", "Flux1", "Flux1 OFT", "Lumina", "HunyuanImage-2.1", "LoRA-FA", "LyCORIS/iA3", "LyCORIS/Native Fine-Tuning")
 # The window of kohya_ss shows these for one family of models only. What it shows for the other families begins with their name.
 _FAMILIES = {
     "flux1": ("timestep_sampling", "discrete_flow_shift", "model_prediction_type", "guidance_scale", "model_type", "t5xxl_max_token_length", "train_blocks", "train_double_block_indices", "train_single_block_indices", "ggpo_beta", "ggpo_sigma"),
@@ -95,7 +97,7 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             idle["noise_offset"] = told.pop("noise_offset")
         kind = _KINDS.get(window.split("/")[-1].removeprefix("Kohya ").lower())
         filters = {name: told.pop(name) for name in ("conv_dim", "conv_alpha") if name in told}
-        if window in ("Standard", "Anima") or not kind:
+        if window in _NO_SMALL_FILTERS:
             idle |= filters
         else:
             arguments += [f"{name}={value}" for name, value in filters.items()]

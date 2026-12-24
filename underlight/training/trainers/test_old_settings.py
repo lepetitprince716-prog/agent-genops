@@ -64,6 +64,11 @@ class WindowOfKohya(Place):
     def test_words_for_the_optimizer_lose_the_quotes_a_person_typed_around_them(self):
         self.assertEqual(self.window("sdxl", optimizer_args='"weight_decay=0.01" betas=0.9,0.99').taken["optimizer_args"], ["weight_decay=0.01", "betas=0.9,0.99"])
 
+    def test_small_filters_count_only_for_the_kinds_that_are_told_of_them(self):
+        for kind, network, counts in (("Flux1", "lora", False), ("Kohya LoCon", "lora", True), ("LoCon", "lora", True), ("LyCORIS/GLoRA", None, True), ("LoRA-FA", None, False), ("LyCORIS/iA3", None, False), ("LyCORIS/Native Fine-Tuning", None, False)):
+            read = old_settings.read(self.text("ink.json", json.dumps({**self.EVERYTHING, "LoRA_type": kind, "conv_dim": 6, "conv_alpha": 3})), about.everyone(), 40)
+            self.assertEqual((read.taken.get("network"), read.taken.get("conv_rank"), "conv_dim" in read.idle), (network, 6 if counts else None, not counts), kind)
+
     def test_what_kohya_hands_to_its_trainer_for_lycoris_is_not_taken_for_another_trainers(self):
         told = ["preset=full", "conv_dim=4", "conv_alpha=2", "use_tucker=False", "rank_dropout=0", "bypass_mode=False", "dora_wd=False", "module_dropout=0", "factor=-1", "use_cp=False", "use_scalar=False", "decompose_both=False", "rank_dropout_scale=False", "algo=lokr", "train_norm=False"]
         read = self.read("config_lora-20260101-120000.toml", f"""
