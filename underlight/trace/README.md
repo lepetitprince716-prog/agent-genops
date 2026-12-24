@@ -16,7 +16,7 @@ Pictures are float RGB from 0 to 1. Nothing here needs a model or a graphics car
 
 - A dark shape on a sheet looks like a sheet on a dark table. `sheet.py` therefore asks that the paper is not much darker than what lies around it.
 - Lifting keeps pencil as pencil and blue as blue. Tracing draws new lines. A person's own drawing is lifted, never traced, unless they ask for ink.
-- A photo gives outlines where the light or the colour changes, because an animal on a beach may be as light as the sea behind it. An outline that only the colour gives is left out within 11 pixels of one that the light gives, or every edge would be two lines. So the tail before a wave can be missing.
+- A photo gives outlines where the light or the colour changes, because an animal on a beach may be as light as the sea behind it. An outline that only the colour gives is left out within about 1% of the picture's width from one that the light gives, or every edge would be two lines. So the tail before a wave can be missing.
 - Finding the sheet takes 1 to 3 s and lifting 1 to 4 s for 8 to 10 megapixels.
 
 `python underlight/check.py trace`

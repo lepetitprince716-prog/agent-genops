@@ -39,7 +39,7 @@ A `.cube` holds what the whole picture does. What was circled does not go into i
 - `UnderlightKeepGrade` writes its own file with 16 bits when the first one had them, and the first one's bytes when nothing was turned.
 - No `@` in `rule.py`: several threads work on one picture, and numpy's matrix library made them wait for each other, on one computer for good.
 - In a file with sound, nothing may be written before the picture stream is made. `clip.py` holds early sound back until then.
-- A table of 65 steps differs from the rule by less than one step of 255 for 999 of 1000 colours, and by up to nine for the strongest ones.
+- With a look, a table of 65 steps is less than one step of 255 off the rule for 998 of 1000 colours, and up to ten for the strongest.
 - A browser keeps few WebGL drawings at a time. `Graded.close()` gives one back.
 
 This part alone grades pictures and clips, and wears a look from a cube file.
