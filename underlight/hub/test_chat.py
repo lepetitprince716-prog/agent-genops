@@ -17,7 +17,7 @@ from unittest import mock
 
 import underlight.hub.table  # noqa: F401
 from underlight.hub import mcp_door, operations, sheets, texts, toolbox
-from underlight.hub.call import Answer, Missed, Next, Talk
+from underlight.hub.call import Answer, Call, Missed, Next, Talk
 from underlight.hub.client import Desk as Client, plain
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
@@ -335,6 +335,14 @@ class Chat(unittest.TestCase):
             self.call(id, "do_more", {"what": "add_pack", **given})
             self.assertIn("did: add_pack", self.reply(id)["result"]["content"][0]["text"])
         self.assertEqual(self.desk.asked, [("add_pack", {"pack": "a"})] * 3)
+
+    def test_what_is_no_group_of_values_is_refused_with_how_the_step_is_called(self):
+        self.begin(CLAUDE_CODE)
+        self.desk.do = lambda name, given, patience=45: operations.run(name, given, Call("en", "chat", None, None))
+        for id, inside in enumerate(([1], 7, "a word", "[" * 100_000), 1):
+            self.call(id, "read_more", {"what": "explain", "with": inside})
+            told = self.reply(id)["result"]["content"][0]["text"]
+            self.assertRegex(told, r"^unknown_argument: explain takes nothing called with(?s:.*)\nHOW explain: ")
 
     def test_what_a_single_step_takes_stands_in_the_list(self):
         """The first call of an AI is made from the list alone."""
