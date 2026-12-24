@@ -83,6 +83,13 @@ class Reading(unittest.TestCase):
         self.assertEqual(known_words("千夏が列車を待つ"), [("千夏", "Chinatsu"), ("列車", "train"), ("待つ", "waiting")])
         self.assertEqual(known_words("夏の海"), [("夏", "summer"), ("海", "sea")])
 
+    def test_what_counts_things_behind_a_number_is_no_thing(self):
+        for words, known in {
+            "3本の木": ["tree"], "2羽の鳥": ["bird"], "１２月の街": ["city"], "本と木": ["book", "tree"], "사과 3개": ["apple"], "사과 3 개": ["apple"], "두 개의 달": ["moon"], "초 여러 개": ["several"],
+            "개 두 마리": ["dog", "two"], "하얀 개": ["white", "dog"], "두 개구리": ["frog"],
+        }.items():
+            self.assertEqual([english for _, english in known_words(words)], known, words)
+
     def test_names_of_people_are_read_and_not_guessed(self):
         for words, people in {
             "陈默修一台旧收音机": ["Chen Mo"], "陳默在喝茶": ["Chen Mo"], "王小美在海边": ["Wang Xiaomei"], "猫和张晓明": ["Zhang Xiaoming"], "小红和小明在下棋": ["Xiaohong", "Xiaoming"],
@@ -153,6 +160,14 @@ class English(unittest.TestCase):
     def test_lettering_comes_through_letter_for_letter(self):
         for answer in (' A poster with the words "Good morning"\n', " A poster\n", ' A poster with the words "早安"\n'):
             self.assertEqual(self.said("一张海报写着「早安」", answer)[0], 'A poster with the words "早安"' if '"' in answer else 'A poster, with the words "早安"')
+
+    def test_an_apostrophe_is_no_quotation_mark(self):
+        for words, answer, good in (
+            ("女孩的帽子上写着「早安」", 'A girl\'s hat with the words "Good morning"', 'A girl\'s hat with the words "早安"'), ("写着「早安」的牌子和女孩的猫", 'A sign that says "Good morning" and the girl\'s cat', 'A sign that says "早安" and the girl\'s cat'),
+            ("牌子上写着「早安」", "A sign with the words 'Good morning'", 'A sign with the words "早安"'),
+        ):
+            said, asked = self.said(words, f" {answer}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
 
     def test_lettering_without_marks_comes_through_too_and_only_once(self):
         for words, answer in (("牌子上写着营业中", 'A sign with the words "Open" reads, "营业中"'), ("牌子上写着营业中", 'A sign that says "营业中"'), ("営業中と書かれた看板", 'A sign that says "Open"'), ("영업중이라고 적힌 간판", "A sign")):

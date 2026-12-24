@@ -28,7 +28,7 @@ _COUNTED = {
     "13": ("thirteen",), "14": ("fourteen",), "15": ("fifteen",), "16": ("sixteen",), "17": ("seventeen",), "18": ("eighteen",), "19": ("nineteen",), "20": ("twenty", "twenties"), "30": ("thirty", "thirties"), "40": ("forty", "forties"),
     "50": ("fifty", "fifties"), "60": ("sixty", "sixties"), "70": ("seventy", "seventies"), "80": ("eighty", "eighties"), "90": ("ninety", "nineties"), "100": ("hundred",), "1000": ("thousand",),
 }
-_QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']")
+_QUOTED = re.compile(r"(?:[\"“「『]|(?<!\w)')([^\"“”「」『』\n]*)(?:[\"”」』]|'(?!\w))")
 
 
 _TOO_MUCH = re.compile(r",? with the words? \"([^\"]*)\"")
