@@ -9,6 +9,7 @@ from typing import Any
 
 from ..cards import shelf
 from ..hub import Call
+from . import own
 from .gallery import gallery
 from .hand import painter
 from .library import library
@@ -45,5 +46,5 @@ def _plain(name: str) -> str:
 def _named(call: Call, kind: Any, names: Iterable[str]) -> list[dict[str, Any]]:
     things, _ = library(call).look(call, kind)
     titles = {_plain(thing.file.name): thing.title for thing in things}
-    return [{"id": name, "name": titles.get(name, name.rsplit(".", 1)[0].replace("_", " ")), "count": count} for name, count in Counter(names).most_common()]
+    return [{"id": name, "name": titles.get(name) or kind == "style" and own.called(call, name) or name.rsplit(".", 1)[0].replace("_", " "), "count": count} for name, count in Counter(names).most_common()]
 

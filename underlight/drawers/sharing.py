@@ -3,10 +3,12 @@ from __future__ import annotations
 import io
 import re
 import secrets
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble, private, unseen, upright
+from . import ours
 from .files import WEIGHTS
 from .gallery import SHARED, Picture
 from .library import library
@@ -89,11 +91,13 @@ def _public_name(call: Call, kind: Any, name: str) -> str:
 
     if not name:
         return ""
+    thing = library(call).find(call, kind, name)
+    if kind == "style" and (named := ours.named(thing.file) if thing else ours.name_of(name)):
+        return named
     file = re.split(r"[\\/]", name)[-1]
     if any(known["name"] == file for known in catalogue()["files"].values()):
         return file.rsplit(".", 1)[0]
-    thing = library(call).find(call, kind, name)
-    return thing.title if thing and (thing.facts.page or thing.words_for) else ""
+    return replace(thing, called="").title if thing and (thing.facts.page or thing.words_for) else ""
 
 
 def _without_names(text: str) -> str:

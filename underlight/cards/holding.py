@@ -145,7 +145,7 @@ def name_of(call: Call, card: Card, name: str) -> str:
 
 def _plainly(value: Any) -> str:
     if isinstance(value, list):
-        return ", ".join(f"{str(one.get('name', '')).replace(chr(92), '/').rsplit('/', 1)[-1].rsplit('.', 1)[0]} {one.get('strength', '')}" for one in value if isinstance(one, dict))
+        return ", ".join(f"{turned.style_called(one.get('name'))} {one.get('strength', '')}" for one in value if isinstance(one, dict))
     return "" if value is None else str(value)
 
 

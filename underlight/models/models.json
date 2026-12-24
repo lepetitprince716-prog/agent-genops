@@ -993,6 +993,7 @@
   },
   {
    "id": "anima-spot-manga",
+   "name": "Spot Manga Ink",
    "base": "anima",
    "likes": [
     "ink",
@@ -1007,6 +1008,7 @@
   },
   {
    "id": "anima-risograph",
+   "name": "Risograph",
    "base": "anima",
    "likes": [
     "print",
@@ -1021,6 +1023,7 @@
   },
   {
    "id": "anima-paper",
+   "name": "Paper Memories",
    "base": "anima",
    "likes": [
     "storybook"
@@ -1034,6 +1037,7 @@
   },
   {
    "id": "moss-last-light",
+   "name": "Last Light",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1049,6 +1053,7 @@
   },
   {
    "id": "moss-jewel-gouache",
+   "name": "Jewel Gouache",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1064,6 +1069,7 @@
   },
   {
    "id": "moss-icebrush",
+   "name": "IceBrush",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1079,6 +1085,7 @@
   },
   {
    "id": "moss-slateamber",
+   "name": "SlateAmber",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1094,6 +1101,7 @@
   },
   {
    "id": "moss-knifeoil",
+   "name": "KnifeOil",
    "base": "moss",
    "likes": [
     "painterly"
@@ -1108,6 +1116,7 @@
   },
   {
    "id": "moss-silvermist",
+   "name": "SilverMist",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1123,6 +1132,7 @@
   },
   {
    "id": "moss-silk-gongbi",
+   "name": "Silk Gongbi",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1138,6 +1148,7 @@
   },
   {
    "id": "moss-spot-manga",
+   "name": "Spot Manga Ink",
    "base": "moss",
    "likes": [
     "ink",
@@ -1153,6 +1164,7 @@
   },
   {
    "id": "moss-cyblue",
+   "name": "CyBlue",
    "base": "moss",
    "likes": [
     "print",
@@ -1168,6 +1180,7 @@
   },
   {
    "id": "moss-noirsepia",
+   "name": "NoirSepia",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1183,6 +1196,7 @@
   },
   {
    "id": "moss-retro-cel",
+   "name": "Retro Cel 90",
    "base": "moss",
    "likes": [
     "retro",
@@ -1199,6 +1213,7 @@
   },
   {
    "id": "moss-ccd-flash",
+   "name": "2004 CCD Flash",
    "base": "moss",
    "likes": [
     "photograph",
@@ -1214,6 +1229,7 @@
   },
   {
    "id": "moss-impressionism",
+   "name": "Impressionism",
    "base": "moss",
    "likes": [
     "painterly"
@@ -1227,6 +1243,7 @@
   },
   {
    "id": "moss-gouache",
+   "name": "Gouache",
    "base": "moss",
    "likes": [
     "painterly",
@@ -1242,6 +1259,7 @@
   },
   {
    "id": "moss-flat-colour",
+   "name": "Flat Color Lineart",
    "base": "moss",
    "likes": [
     "drawing",
@@ -1256,6 +1274,7 @@
   },
   {
    "id": "moss-kodachrome",
+   "name": "Kodachrome V2",
    "base": "moss",
    "likes": [
     "photograph",
@@ -1270,6 +1289,7 @@
   },
   {
    "id": "krea2-softwatercolor",
+   "name": "Soft Watercolor",
    "base": "krea2",
    "likes": [
     "watercolour",
@@ -1284,6 +1304,7 @@
   },
   {
    "id": "krea2-darkbrush",
+   "name": "Dark Brush",
    "base": "krea2",
    "likes": [
     "ink"
@@ -1297,6 +1318,7 @@
   },
   {
    "id": "krea2-dotmatrix",
+   "name": "Dot Matrix",
    "base": "krea2",
    "likes": [
     "print",
@@ -1311,6 +1333,7 @@
   },
   {
    "id": "krea2-retroanime",
+   "name": "Retro Anime",
    "base": "krea2",
    "likes": [
     "retro",
@@ -1325,6 +1348,7 @@
   },
   {
    "id": "krea2-kidsdrawing",
+   "name": "Kids Drawing",
    "base": "krea2",
    "likes": [
     "storybook",
@@ -1339,6 +1363,7 @@
   },
   {
    "id": "krea2-vintagetarot",
+   "name": "Vintage Tarot",
    "base": "krea2",
    "likes": [
     "print",

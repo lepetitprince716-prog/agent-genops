@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Trouble, lying, operation, operations, settings, sheets
-from . import memory, order, picture_file, search
+from . import memory, order, ours, picture_file, search
 from .gallery import Picture, gallery
 from .hand import of_sheet
-from .library import library
+from .library import library, name_worn
 from .on_sheets import with_sheet
 from .worn import trigger
 
@@ -34,7 +34,7 @@ def find_things(
         told = [{"id": base.thing.file.id, "name": base.thing.title, "kind": base.family.name if base.family else base.thing.facts.made_for or "unknown", "use": _way(base)} for base in found[after : after + BEST]]
         return Answer(_page(told, len(found), after, unread))
     found, unread = order.styles(call, lib, hand, words, 8)
-    told = [_style(style) for style in found[after : after + BEST]]
+    told = [_style(call, style) for style in found[after : after + BEST]]
     best = found[after] if found[after : after + 1] and found[after].fit.state == "fits" and not found[after].thing.facts.helper and words else None
     wear = {"idea": "...", "prompt": "...", **({"model": hand.choice} if hand.choice else {}), "settings": {"styles": [{"id": best.thing.file.id}]}} if best else {}
     return Answer({"for": hand.kind, **_page(told, len(found), after, unread)}, Next("make", wear, call.say("drawers.next.wear")) if best else None)
@@ -45,10 +45,10 @@ def _page(told: list[dict[str, Any]], total: int, after: int, unread: int) -> di
     return {"found": told, **({"more": more} if more else {}), **({"still_reading": unread} if unread else {})}
 
 
-def _style(style: order.Style) -> dict[str, Any]:
+def _style(call: Call, style: order.Style) -> dict[str, Any]:
     told, fit = style.thing.facts, style.fit
     return {
-        "id": style.thing.file.id, "name": style.thing.title, "fits": "no, this is a helper file and no style" if told.helper else "yes" if fit.state == "fits" else f"no, made for {fit.needs or 'another model'}" if fit.state == "other" else "not sure",
+        "id": style.thing.file.id, "name": style.thing.title, **({"good_for": good_for} if (good_for := ours.good_for(call, style.thing.file)) else {}), "fits": "no, this is a helper file and no style" if told.helper else "yes" if fit.state == "fits" else f"no, made for {fit.needs or 'another model'}" if fit.state == "other" else "not sure",
         **({"trigger": trigger(style.thing)} if told.triggers else {}), **({"strength": told.strength} if told.strength else {}),
         **({"made_for": told.made_for} if told.made_for and told.made_for != fit.needs else {}), **({"on_the_sheet": style.worn} if style.worn is not None else {}),
     }
@@ -85,7 +85,7 @@ def _picture(call: Call, picture: Picture) -> dict[str, Any]:
     return {
         **made, **({"sheet": f"{known.sheet} {known.version}", **({} if known.idea else _title(call, known.sheet))} if known.sheet else {}), **({"idea": known.idea[:160]} if known.idea else {}),
         **({"words": known.words[:240]} if known.words and known.words != known.idea else {}), **({"model": known.choice or known.base} if known.choice or known.base else {}),
-        **({"styles": [style["name"] for style in known.styles]} if known.styles else {}),
+        **({"styles": [name_worn(style["name"]) or style["name"] for style in known.styles]} if known.styles else {}),
     }
 
 

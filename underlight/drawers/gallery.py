@@ -13,7 +13,7 @@ from typing import Any
 from ..hub import Call
 from . import memory, picture_file, search, store
 from .files import PUT_AWAY, id_of, same
-from .library import READERS, library
+from .library import READERS, files_worn, library
 from .memory import Memory
 
 SHARED = "shared"
@@ -111,8 +111,10 @@ class Gallery:
 
     def _search(self, found: list[Picture], wanted: str) -> list[Picture]:
         parts = search.words(wanted)
-        question = " and ".join(["words like ? escape '~'"] * len(parts)) or "1"
-        given = [f"%{part.replace('~', '~~').replace('%', '~%').replace('_', '~_')}%" for part in parts]
+        either = [[part, *(search.plain(file.replace("_", " ")) for file in files_worn(part))] for part in parts]
+        like = "words like ? escape '~'"
+        question = " and ".join(f"({' or '.join([like] * len(one))})" for one in either) or "1"
+        given = [f"%{part.replace('~', '~~').replace('%', '~%').replace('_', '~_')}%" for one in either for part in one]
         answers = {path for path, in self._store.ask(f"select path from pictures where {question}", *given)}
         return [picture for picture in found if str(picture.path) in answers]
 

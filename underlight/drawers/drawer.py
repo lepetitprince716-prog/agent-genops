@@ -57,7 +57,7 @@ def open_drawer(
     if shelf:
         found = [one for one in found if one.thing.file.shelf == shelf]
     page = found[after : after + PAGE]
-    items = [_style(one, faces.there(one.thing, last)) if isinstance(one, order.Style) else _base(one, faces.there(one.thing, last)) for one in page]
+    items = [_style(call, one, faces.there(one.thing, last)) if isinstance(one, order.Style) else _base(one, faces.there(one.thing, last)) for one in page]
     return Answer({
         "items": items, "total": len(found), "unread": unread, "bytes": sum(one.thing.file.size for one in found),
         "hand": {"name": hand.kind, "choice": hand.choice, "known": bool(hand.thing or hand.family)},
@@ -79,7 +79,7 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
     family = library(call).family(thing)
     choice = choice_for(call, thing, family)
     return Answer({
-        "id": file.id, "choice": choice.id if choice else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker, "own": own.kept(call).get(same(file.name), {}).get("name", ""),
+        "id": file.id, "choice": choice.id if choice else "", "what": file.kind, "name": thing.title, "good_for": ours.good_for(call, file), "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker, "own": own.kept(call).get(same(file.name), {}).get("name", ""),
         "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "only_words": bool(thing.words_for), "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
     })
 
@@ -88,7 +88,7 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
 def list_put_away(call: Call) -> Answer:
     """What is put away and can come back."""
     notes = away.lying_away(call)
-    return Answer({"items": [{name: note[name] for name in ("id", "at", "kind", "name", "bytes")} for note in notes], "bytes": sum(note["bytes"] for note in notes)})
+    return Answer({"items": [{**{name: note[name] for name in ("id", "at", "kind", "bytes")}, "name": away.called(note)} for note in notes], "bytes": sum(note["bytes"] for note in notes)})
 
 
 @operation(doors=("page",), far=False)
@@ -119,10 +119,10 @@ def let_ai_read_pictures(call: Call, yes: Annotated[bool, "What the person chose
     return Answer({"tell_ai": yes})
 
 
-def _style(style: order.Style, face: bool) -> dict[str, Any]:
+def _style(call: Call, style: order.Style, face: bool) -> dict[str, Any]:
     facts = style.thing.facts
     return {
-        **_model(style.thing, face, style.used), "state": style.fit.state, "needs": style.fit.needs, "helper": facts.helper, "worn": style.worn is not None, "trigger": trigger(style.thing),
+        **_model(style.thing, face, style.used), "good_for": ours.good_for(call, style.thing.file), "state": style.fit.state, "needs": style.fit.needs, "helper": facts.helper, "worn": style.worn is not None, "trigger": trigger(style.thing),
         "strength": style.worn if style.worn is not None else facts.strength or 1, "made_for": facts.made_for if facts.made_for != style.fit.needs else "",
     }
 
@@ -146,7 +146,7 @@ def _picture(picture: Picture, begins: bool) -> dict[str, Any]:
 
 def _name(call: Call, kind: Literal["style", "base"], name: str) -> str:
     thing = library(call).find(call, kind, name) if name else None
-    return thing.title if thing else _stem(name)
+    return thing.title if thing else kind == "style" and own.called(call, name) or _stem(name)
 
 
 def _stem(name: str) -> str:

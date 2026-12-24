@@ -9,7 +9,7 @@ from comfy_api.latest import io
 from comfy_execution.graph_utils import ExecutionBlocker, GraphBuilder
 
 from ..hub import Call, Comfy, Trouble, places, texts
-from . import partners
+from . import own, partners
 from .blocks import of_base
 from .files import FOLDERS, Kind
 from .fit import measure
@@ -68,7 +68,7 @@ class ChooseStyle(io.ComfyNode):
         call = _call()
         if library(call).find(call, "style", style):
             return True
-        return call.say("trouble.style_gone", style=style, nearest=", ".join(like(call, library(call), style)))
+        return call.say("trouble.style_gone", style=own.called(call, style) or style, nearest=", ".join(like(call, library(call), style)))
 
     @classmethod
     def execute(cls, model: Any, style: str, strength: float, clip: Any = None) -> io.NodeOutput:

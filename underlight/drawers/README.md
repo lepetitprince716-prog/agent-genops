@@ -11,7 +11,7 @@ One panel with four drawers and one search box. It lists what is in ComfyUI's ow
 | `sharing.py` | a copy with nothing private in it |
 | `away.py` | putting away and bringing back. Nothing is deleted |
 | `hand.py`, `order.py`, `worn.py` | what belongs to the sheet in hand, and how a picture wears styles |
-| `ours.py` | a file of our list, known by name and size, has the words and the strength of `models.json`; a note beside the file goes before them. A file that only helps a model, such as a ControlNet, is told apart from the styles here and lies last |
+| `ours.py` | a file of our list, known by name and size, has the name, the words and the strength of `models.json`, and `models.for.<id>` as the line below its name; a note beside the file goes before them. What the person calls it (`own.py`) goes before all of this, then the name of the list, then what the file says, then the file: `Thing.title` decides. It is found by all of these, by its id and by that line in any language. A file that only helps a model, such as a ControlNet, is told apart from the styles here and lies last |
 | `word_styles.py` | styles of `models.json` that are only words. They are worn like the others, without a strength and without a loader |
 | `finding.py`, `acting.py` | `find_things` and `use_thing`, the two operations an AI has |
 | `drawer.py`, `door.py`, `faces.py` | what the page asks for, and the reduced pictures |

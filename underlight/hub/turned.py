@@ -10,6 +10,8 @@ import time
 from collections.abc import Callable, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
+from .handed import Handed
+
 if TYPE_CHECKING:
     from .sheets import Sheet, Version
 
@@ -21,6 +23,8 @@ LET_GO = 0.7
 _LOST = 5
 _LONGEST = 160
 Turned = dict[str, dict[str, Any]]
+drawers = Handed("drawers")
+"""Know what a style is called."""
 
 
 def alike(one: Any, other: Any) -> bool:
@@ -133,8 +137,14 @@ def parts_changed(name: str, was: list[dict[str, Any]], now: list[dict[str, Any]
     return ", ".join([*said, *(f"{name} {number} gone" for number in range(len(now) + 1, len(was) + 1))])
 
 
+def style_called(file: Any) -> str:
+    """By its name where the drawers know one, else by its file."""
+    file = str(file or "")
+    return (drawers.name_worn(file) if drawers else "") or file.replace(chr(92), "/").rsplit("/", 1)[-1].removesuffix(".safetensors")
+
+
 def _worn(style: Any) -> str:
-    return f"{str(style.get('name', style.get('id', ''))).replace(chr(92), '/').rsplit('/', 1)[-1].removesuffix('.safetensors')} {style.get('strength', '')}".strip() if isinstance(style, dict) else str(style)
+    return f"{style_called(style.get('name', style.get('id', '')))} {style.get('strength', '')}".strip() if isinstance(style, dict) else str(style)
 
 
 _moved = threading.Condition()

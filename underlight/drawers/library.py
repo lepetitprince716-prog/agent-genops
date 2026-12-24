@@ -5,14 +5,12 @@ import json
 import re
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..hub import Call
-from ..hub.texts import worded
-from ..models import called
 from . import facts as reading
 from . import files, ours, own, search, store
 from .blocks import Blocks
@@ -39,13 +37,13 @@ class Thing:
     fields: tuple[tuple[int, str], ...] = field(default=(), repr=False)
     words_for: str = ""
     called: str = ""
-    """What the person calls it, or else our list."""
+    """What the person calls it."""
 
     @property
     def title(self) -> str:
-        """What its maker calls it. Some write the word that calls a style there, which is no name."""
-        if self.called:
-            return self.called
+        """What the person calls it, else the name in our list, else what the file says, else the file. Some makers write the word that calls a style there, which is no name."""
+        if known := self.called or ours.named(self.file):
+            return known
         title = self.facts.title
         return title if title and not title.startswith("@") and title not in self.facts.triggers else Path(self.file.name).stem.replace("_", " ")
 
@@ -82,19 +80,21 @@ class Library:
                 self._changed.wait_for(lambda: kind not in self._reading, patience)
         things = [seen[1] if (seen := self._known.get(file.id)) and seen[0] == file.stamp else _nameless(file) for file in found]
         said = own.kept(call)
-        listed = {thing.file.id: worded(call.language, called(id)) for thing in things if kind == "style" and (id := ours.id_of(thing.file))}
-        its = {thing.file.id: {**({"name": listed[thing.file.id]} if thing.file.id in listed else {}), **said.get(same(thing.file.name), {})} for thing in things}
-        return [own.worn_by(thing, its[thing.file.id]) if its[thing.file.id] else thing for thing in things], sum(not thing.read for thing in things)
+        return [own.worn_by(thing, its) if (its := said.get(same(thing.file.name))) else thing for thing in things], sum(not thing.read for thing in things)
 
-    def find(self, call: Call, kind: Kind, wanted: str) -> Thing | None:
-        """One file by its id, or by the name ComfyUI's loader has for it."""
+    def find(self, call: Call, kind: Kind, wanted: str, rank: Callable[[Thing], int] = lambda thing: 0) -> Thing | None:
+        """One file by its id, by the name ComfyUI's loader has for it, or by what people call it. Of several called so the one with the lowest `rank`."""
         things, _ = self.look(call, kind, 5)
         if kind == "style":
             from .word_styles import word_styles
 
             things = [*things, *word_styles(call)]
         exactly = next((thing for thing in things if thing.file.id == wanted or same(thing.file.name) == same(wanted)), None)
-        return exactly or next((thing for thing in things if _loosely(wanted) and _loosely(wanted) in (_loosely(re.split(r"[\\/]", thing.file.name)[-1]), _loosely(thing.title))), None)
+        if exactly or not (said := _loosely(wanted)):
+            return exactly
+        by_file = [thing for thing in things if said in (_loosely(re.split(r"[\\/]", thing.file.name)[-1]), _loosely(thing.title), _loosely(thing.facts.title))]
+        by_list = [thing for thing in things if kind == "style" and (style := ours.style_of(thing.file)) and said in map(_loosely, ours.names(style))]
+        return min([*by_file, *by_list], key=rank, default=None)
 
     def blocks(self, thing: Thing) -> Blocks:
         return self._blocks.get(thing.sizes, {})
@@ -194,6 +194,27 @@ def close_all() -> None:
         _open.clear()
 
 
+def name_worn(name: str) -> str:
+    """What the person calls a style, or our list, by its file, where nobody knows which ComfyUI it lies in. Empty where neither does."""
+    with _lock:
+        folders = [*_open]
+    if called := next(filter(None, (own.kept_in(folder.parent).get(same(name), {}).get("name") for folder in folders)), ""):
+        return called
+    named = ours.name_of(name)
+    if not named:
+        return ""
+    with _lock:
+        lying = [thing for lib in _open.values() for _, thing in [*lib._known.values()] if thing.file.kind == "style" and same(thing.file.name) == same(name)]
+    return named if not lying or any(ours.style_of(thing.file) for thing in lying) else ""
+
+
+def files_worn(word: str) -> list[str]:
+    """The files of the styles that have this word in a name. Pictures remember only the file."""
+    with _lock:
+        folders = [*_open]
+    return [*ours.files_called(word), *(Path(file.replace("\\", "/")).stem for folder in folders for file, its in own.kept_in(folder.parent).items() if word in search.plain(its.get("name", "")))]
+
+
 def _loosely(name: str) -> str:
     """A name as somebody remembers it: a sheet shows it without its ending, a title has spaces where the file has none."""
     return re.sub(r"[\s_\-]+", "", search.plain(name).removesuffix(".safetensors"))
@@ -205,7 +226,8 @@ def _nameless(file: File) -> Thing:
 
 def dressed(thing: Thing) -> Thing:
     told, name = thing.facts, Path(thing.file.name)
+    style = ours.style_of(thing.file) if thing.file.kind == "style" else None
     fields = (
-        (3, f"{thing.called} {told.title} {name.stem}"), (3, " ".join(told.triggers)), (2, " ".join(told.words)), (1, f"{told.made_for} {told.maker}"), (1, " ".join(name.parts[:-1])),
+        (3, f"{thing.called} {ours.named(thing.file)} {told.title} {name.stem}"), (3, " ".join(told.triggers)), (2, " ".join(told.words)), (2, " ".join(ours.names(style)) if style else ""), (1, f"{told.made_for} {told.maker}"), (1, " ".join(name.parts[:-1])),
     )
     return replace(thing, fields=tuple((weight, search.plain(text.replace("_", " "))) for weight, text in fields if text.strip()))

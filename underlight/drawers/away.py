@@ -10,6 +10,7 @@ from typing import Any
 
 from ..cards import shelf
 from ..hub import Call, Repair, Trouble, sheets
+from . import ours
 from .files import PUT_AWAY, Kind, same, together
 from .gallery import Picture
 from .hand import painter
@@ -26,14 +27,14 @@ def put_away(call: Call, thing: Thing | Picture, anyway: bool = False) -> dict[s
     id = thing.id if isinstance(thing, Picture) else thing.file.id
     once_more = {"id": id, "do": "put_away", **({"anyway": True} if anyway else {})}
     if not anyway and (names := used_by(call, thing)):
-        raise Trouble("still_in_use", Repair("use_thing", {**once_more, "anyway": True}), name=path.name, sheets=", ".join(names[:3]))
+        raise Trouble("still_in_use", Repair("use_thing", {**once_more, "anyway": True}), name=_named(thing) or path.name, sheets=", ".join(names[:3]))
     if call.comfy and (call.comfy.get("/queue") or {}).get("queue_running"):
         raise Trouble("drawing_now", Repair("use_thing", once_more))
     if path.is_symlink():
         raise Trouble("only_a_link", Repair("show_in_folder", {"id": id}), name=path.name)
     aside = root.parent / PUT_AWAY / root.name
     moves = _targets(paths, root, aside)
-    note = {"id": f"a-{secrets.token_hex(4)}", "at": sheets.stamp(), "kind": what, "name": path.name, "bytes": sum(source.stat().st_size for source in paths), "moves": [[str(a), str(b)] for a, b in moves]}
+    note = {"id": f"a-{secrets.token_hex(4)}", "at": sheets.stamp(), "kind": what, "name": path.name, **({"called": named} if (named := _named(thing)) else {}), "bytes": sum(source.stat().st_size for source in paths), "moves": [[str(a), str(b)] for a, b in moves]}
     with _lock:
         _write(call, {**note, "state": "away"})
         _move(moves, path.name, once_more)
@@ -81,6 +82,15 @@ def lying_away(call: Call) -> list[dict[str, Any]]:
         except (ValueError, KeyError, TypeError):
             continue
     return [note for note in reversed(known.values()) if note["state"] == "away" and note.get("moves") and Path(note["moves"][0][1]).exists()]
+
+
+def called(note: dict[str, Any]) -> str:
+    """By the name it had for the person when it was put away, else by its file."""
+    return note.get("called") or note["name"]
+
+
+def _named(thing: Thing | Picture) -> str:
+    return (thing.called or ours.named(thing.file)) if isinstance(thing, Thing) else ""
 
 
 def used_by(call: Call, thing: Thing | Picture) -> list[str]:

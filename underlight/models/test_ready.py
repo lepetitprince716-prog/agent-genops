@@ -364,7 +364,7 @@ class Asking(Bench):
     def test_the_question_speaks_the_persons_language(self):
         with mock.patch.object(ready.settings, "language", lambda call: "zh-Hans"):
             asked = self.do("get_ready", door="chat", model="moss-gouache")["result"]
-        self.assertNotIn("Gouache", asked["for_person"])
+        self.assertTrue(asked["for_person"].startswith("要备好“Gouache”吗？"), "the name is the same everywhere, the rest is theirs: " + asked["for_person"])
 
     def test_what_this_computer_cannot_run_is_never_begun_without_a_word(self):
         for computer, said in ((Computer("", 0, 32), "This computer has none"), (Computer("a card", 6, 32), "This one has 6"), (Computer("a card", 16, 8), "This computer has 8")):

@@ -11,8 +11,9 @@ from PIL import Image
 
 from underlight.drawers import acting, faces, finding, gallery, made_up, memory, picture_file, sharing
 from underlight.drawers.test_library import Shelf
-from underlight.hub import lying, operations, requests, settings, sheets
+from underlight.hub import lying, operations, requests, settings, sheets, texts
 from underlight.hub.troubles import Trouble
+from underlight.models import catalogue
 
 GRAPH = {
     "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "painter.safetensors"}},
@@ -156,6 +157,17 @@ class Remembering(Pictures):
         self.assertEqual(names(narrow=True, among=["two.png"]), ["two.png"])
         self.assertEqual(names(narrow=True), [])
         self.assertNotIn("used", ask(after=1))
+
+    def test_pictures_are_found_and_told_by_the_name_of_their_style(self):
+        file = catalogue()["files"]["moss-jewel-gouache"]["name"]
+        self.drawn(settings={"styles": [{"name": file, "strength": 1}]})
+        chat = replace(self.page, door="chat")
+        for language in texts.LANGUAGES:
+            for words in ("Jewel Gouache", texts.say(language, "models.for.moss-jewel-gouache").split()[0]):
+                (found,) = finding.find_things(chat, "picture", words).result["found"]
+                self.assertEqual(found["styles"], ["Jewel Gouache"], words)
+        self.assertEqual(finding.find_things(chat, "picture", "Kodachrome").result["found"], [])
+        self.assertEqual([one["name"] for one in operations.run("open_drawer", {"what": "picture"}, self.page)["result"]["used"]["styles"]], ["Jewel Gouache"], "the file itself is not here")
 
     def test_a_style_without_a_picture_borrows_the_last_one_made_with_it(self):
         self.style("ink/rain")

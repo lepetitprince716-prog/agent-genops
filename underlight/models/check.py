@@ -60,6 +60,8 @@ def errors(data: dict[str, Any]) -> list[str]:
     for style in data["styles"]:
         if style["base"] not in families:
             found.append(f"{style['id']}: no model of the family {style['base']}")
+        if style["files"] and not style.get("name"):
+            found.append(f"{style['id']}: a file needs the name its maker gave it")
         if not style["files"] and not style["words"]:
             found.append(f"{style['id']}: neither a file nor words")
     used = {file for entry in data["bundles"] + data["styles"] for file in entry["files"]}

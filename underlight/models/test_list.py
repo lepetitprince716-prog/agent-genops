@@ -72,6 +72,7 @@ class Mistakes(unittest.TestCase):
 
     def test_words_that_nobody_wrote_are_named(self):
         self.refused(lambda d: d["bundles"][0].update(id="mine"), "no models.for.mine in texts/ja.json")
+        self.refused(lambda d: next(style for style in d["styles"] if style["files"]).pop("name"), "a file needs the name its maker gave it")
         for said in ("terms", "may"):
             self.refused(lambda d: d["terms"].append({"id": "mine", "url": "https://example.org"}) or d["bundles"][0].update(terms="mine"), f"no models.{said}.mine in texts/ko.json")
 

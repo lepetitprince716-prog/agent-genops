@@ -8,10 +8,12 @@ from ..cards import shelf, wearing
 from ..hub import Call, Repair, Trouble, near, sheets
 from .hand import Hand, of_choice
 from .files import Kind
+from . import own
 from .library import Library, Thing, library
 from .search import plain
 
 _LOADERS = {"UNETLoader": "unet_name", "CheckpointLoaderSimple": "ckpt_name", "UnderlightBase": "base"}
+_FITS = ("fits", "unsure", "other")
 _ENDED = r"""[.!?…]["”’)]*"""
 
 
@@ -31,13 +33,15 @@ class Wardrobe:
         hand = of_choice(call, card, choice, base)
         styles = []
         for one in self._styles(worn.get("styles") or []):
-            thing = lib.find(call, "style", one["style"])
+            thing = lib.find(call, "style", one["style"], lambda thing: _FITS.index(hand.fit(lib, thing).state))
             without = self._without(given, one["style"], thing)
             if thing is None:
-                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"], hand)))
+                raise Trouble("style_gone", Repair("make", without), style=own.called(call, one["style"]) or one["style"], nearest=", ".join(like(call, lib, one["style"], hand)))
             fit = hand.fit(lib, thing)
             if fit.state == "other":
                 raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or {"text": "drawers.another_model"}, model=hand.kind)
+            if thing.file.name in {style["name"] for style in styles}:
+                continue
             styles.append({"name": thing.file.name, **({} if thing.words_for else {"strength": strength(one.get("strength"), thing)}), "trigger": trigger(thing)})
         return {**fitted, **({"styles": styles} if styles else {})}
 
@@ -58,7 +62,7 @@ class Wardrobe:
 
     def known(self, call: Call, style: str) -> tuple[str, float | None]:
         thing = library(call).find(call, "style", style)
-        return (thing.title, thing.facts.strength) if thing else (Path(style.replace("\\", "/")).stem, None)
+        return (thing.title, thing.facts.strength) if thing else (own.called(call, style) or Path(style.replace("\\", "/")).stem, None)
 
     def is_here(self, call: Call, kind: Kind, name: str) -> bool:
         return library(call).find(call, kind, name) is not None

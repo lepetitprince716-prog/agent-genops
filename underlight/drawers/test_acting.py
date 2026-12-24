@@ -8,13 +8,13 @@ from unittest import mock
 
 from underlight import drawers
 from underlight.cards import drawing, shelf, trying, wearing
-from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, ours, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, ours, own, sharing, worn
 from underlight.drawers.hand import of_sheet
 from underlight.drawers.library import library
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
 from underlight.drawers.word_styles import word_styles
-from underlight.hub import jobs, operations, sheets
+from underlight.hub import jobs, operations, sheets, texts, turned
 from underlight.models import catalogue
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
@@ -331,6 +331,117 @@ class Wearing(Shelf):
                 self.assertEqual(strength, style["strength"], style["id"])
                 self.assertIn(json.dumps(", ".join(filter(None, ("a tram", style["words"]))), ensure_ascii=False)[1:-1], graph, style["id"])
                 self.assertNotIn("guessed_word", graph, style["id"])
+
+    def test_a_style_of_the_list_has_its_name_and_below_it_what_it_looks_like(self):
+        path = self.lay("moss-jewel-gouache")
+        self.style("mine_too", "moss")
+        for language in texts.LANGUAGES:
+            page, chat = replace(self.page, language=language), replace(self.chat, language=language)
+            looks = texts.say(language, "models.for.moss-jewel-gouache")
+            items = {one["file"]: one for one in drawer.open_drawer(page, "style", model="moss").result["items"]}
+            self.assertEqual((items[path.name]["name"], items[path.name]["good_for"], items["mine_too.safetensors"]["name"], items["mine_too.safetensors"]["good_for"]), ("Jewel Gouache", looks, "mine too", ""))
+            about = drawer.about_thing(page, path.name).result
+            self.assertEqual((about["name"], about["good_for"], about["file"]), ("Jewel Gouache", looks, path.name))
+            for said in ("jewel", "gouache", looks, "moss-jewel-gouache"):
+                self.assertIn(("Jewel Gouache", looks), [(one["name"], one.get("good_for")) for one in finding.find_things(chat, "style", words=said, model="moss").result["found"]], said)
+        words = {one["name"]: one["good_for"] for one in drawer.open_drawer(replace(self.page, language="zh-Hans"), "style", model="anima").result["items"] if one["file"] == "anima-watercolour"}
+        self.assertEqual(words, {"水彩": ""})
+
+    def test_a_style_is_put_on_by_every_name_it_has(self):
+        path = self.lay("moss-jewel-gouache")
+        wanted = {"moss-jewel-gouache", "Jewel Gouache", "jewel gouache", path.name, path.stem, *(texts.say(language, "models.for.moss-jewel-gouache") for language in texts.LANGUAGES)}
+        for call in self.page, self.chat:
+            for name in wanted:
+                for given in ({"name": name}, {"id": name}, name):
+                    drawing.make(call, "a tram", prompt="a tram", model="moss", settings={"styles": [given]}, written_by="An AI")
+                    self.assertEqual([one["name"] for one in sheets.read(self.page).version().settings["styles"]], [path.name], name)
+        drawing.make(self.chat, "a tram", prompt="a tram", model="moss", settings={"styles": ["Jewel Gouache", path.name]}, written_by="An AI")
+        self.assertEqual(len(sheets.read(self.page).version().settings["styles"]), 1)
+
+    def test_of_two_with_one_name_the_model_gets_its_own(self):
+        lying = {model: self.lay(f"{model}-spot-manga").name for model in ("anima", "moss")}
+        for model, file in lying.items():
+            for name in ("Spot Manga Ink", texts.say("ja", "models.for.moss-spot-manga")):
+                drawing.make(self.chat, "a tram", prompt="a tram", model=model, settings={"styles": [name]}, written_by="An AI")
+                self.assertEqual(sheets.read(self.page).version().settings["styles"][0]["name"], file)
+
+    def test_whoever_is_told_of_a_sheet_reads_the_name_and_the_file_name_nowhere(self):
+        path = self.lay("moss-jewel-gouache")
+        told = drawing.make(self.page, "a tram", model="moss", settings={"styles": [{"name": path.name, "strength": 0.4}]}).result
+        paper = sheets.read(self.page, told["sheet"])
+        self.assertIn("style Jewel Gouache 0.4", sheets.settings_of(paper.version()))
+        self.assertEqual(self.do_page("knobs_of", sheet=paper.id)["knobs"][0]["title"], "Jewel Gouache")
+        self.do_page("turn_by_hand", sheet=paper.id, settings={"styles": [{"name": path.name, "strength": 0.6}]})
+        now = sheets.read(self.page, paper.id).version()
+        self.assertIn("Jewel Gouache 0.6", turned.line(now.turned))
+        self.assertNotIn(path.stem, turned.line(now.turned) + sheets.settings_of(now))
+        with self.assertRaises(Trouble) as raised:
+            drawing.make(self.chat, sheet=paper.id, settings={"styles": [{"name": "Jewel Gouache", "strength": 1}]})
+        self.assertIn("Jewel Gouache 0.6", raised.exception.facts["held"])
+
+    def test_the_persons_name_goes_before_ours_and_ours_before_that_of_the_file(self):
+        path = self.lay("moss-jewel-gouache", {"modelspec.title": "Editorial Thing"})
+        path.with_suffix(".json").write_text(json.dumps({"model_name": "From a page"}))
+        library(self.page).look_again()
+        looks = self.page.say("models.for.moss-jewel-gouache")
+        told = lambda: next((one["name"], one["good_for"]) for one in drawer.open_drawer(self.page, "style", model="moss").result["items"] if one["file"] == path.name)
+        self.assertEqual(told(), ("Jewel Gouache", looks))
+        own.name_thing(self.page, path.name, "Sunday paint", 0.5)
+        self.assertEqual(told(), ("Sunday paint", looks))
+        for name in ("Sunday paint", "sunday PAINT", "moss-jewel-gouache", "Jewel Gouache", looks, path.name, path.stem):
+            sheet = drawing.make(self.chat, "a tram", prompt="a tram", model="moss", settings={"styles": [{"name": name}]}, written_by="An AI").result["sheet"]
+            (style,) = sheets.read(self.page, sheet).version().settings["styles"]
+            self.assertEqual((style["name"], style["strength"]), (path.name, 0.5), name)
+        self.assertIn("style Sunday paint 0.5", sheets.settings_of(sheets.read(self.page, sheet).version()))
+        self.assertEqual(sharing._public_name(self.page, "style", path.name), "Jewel Gouache", "a copy for others does not hold the person's own word")
+        thing = library(self.page).find(self.page, "style", "Sunday paint")
+        acting.use_thing(self.page, thing.file.id, "put_away", anyway=True)
+        self.assertEqual(drawer.list_put_away(self.page).result["items"][0]["name"], "Sunday paint")
+        with self.assertRaises(Trouble) as raised:
+            drawing.make(self.page, sheet=sheet, settings={"styles": [{"name": path.name}]})
+        self.assertEqual(raised.exception.facts["style"], "Sunday paint")
+
+    def test_a_name_of_the_persons_own_stays_out_of_a_copy(self):
+        path = self.style("rain", notes={})
+        own.name_thing(self.page, path.name, "for Anna")
+        self.assertEqual(sharing._public_name(self.page, "style", path.name), "")
+        self.assertIn("for Anna", turned.style_called(path.name))
+
+    def test_the_strength_of_a_style_is_tried_by_its_name(self):
+        path = self.lay("moss-jewel-gouache")
+        self.style("mine", "moss")
+        sheet = drawing.make(self.chat, "a tram", prompt="a tram", model="moss", settings={"styles": ["mine", "Jewel Gouache"]}, written_by="An AI").result["sheet"]
+        with mock.patch.object(trying, "missing", return_value=[]):
+            trying.try_values(self.chat, "strength", [0.2, 0.9], sheet, style="Jewel Gouache")
+        tried = {node["inputs"]["lora_name"]: {node["inputs"]["strength_model"]} for node in self.start.call_args.args[1].values() if node["class_type"] == "LoraLoaderModelOnly" and node["inputs"]["strength_model"] in (0.2, 0.9)}
+        self.assertEqual({*tried}, {path.name})
+
+    def test_a_style_that_went_away_keeps_its_name(self):
+        path = self.lay("moss-jewel-gouache")
+        sheet = drawing.make(self.page, "a tram", model="moss", settings={"styles": [{"name": path.name}]}).result["sheet"]
+        thing = library(self.page).find(self.page, "style", path.name)
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, thing.file.id, "put_away")
+        self.assertEqual(raised.exception.facts["name"], "Jewel Gouache")
+        self.assertEqual(acting.use_thing(self.page, thing.file.id, "put_away", anyway=True).result["name"], "Jewel Gouache")
+        self.assertEqual(drawer.list_put_away(self.page).result["items"][0]["name"], "Jewel Gouache")
+        with self.assertRaises(Trouble) as raised:
+            drawing.make(self.page, sheet=sheet, settings={"styles": [{"name": path.name}]})
+        self.assertEqual((raised.exception.code, raised.exception.facts["style"]), ("style_gone", "Jewel Gouache"))
+
+    def test_a_file_of_the_same_name_and_another_size_is_the_persons_own(self):
+        path = self.lay("moss-jewel-gouache")
+        self.known["files"]["moss-jewel-gouache"]["bytes"] += 1
+        library(self.page).look_again()
+        (item,) = (one for one in drawer.open_drawer(self.page, "style", model="moss").result["items"] if one["file"] == path.name)
+        self.assertEqual((item["name"], item["good_for"]), (path.stem.replace("_", " "), ""))
+        sheet = drawing.make(self.page, "a tram", model="moss", settings={"styles": [{"name": path.name}]}).result["sheet"]
+        self.assertIn(path.stem, sheets.settings_of(sheets.read(self.page, sheet).version()))
+
+    def do_page(self, name, **given):
+        answer = operations.run(name, given, self.page)
+        self.assertTrue(answer["ok"], answer)
+        return answer["result"]
 
     def test_the_person_and_a_note_beside_the_file_go_before_the_list(self):
         path = self.lay("moss-jewel-gouache")

@@ -7,12 +7,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..hub import Answer, Call, Trouble, operation, places
+from . import ours
 from .files import same
 
 if TYPE_CHECKING:
     from .library import Thing
 
 LONGEST, STRONGEST = 80, 2.0
+_NAME = "own_names.json"
 
 
 @operation(doors=("page",))
@@ -36,10 +38,20 @@ def name_thing(
 
 
 def kept(call: Call) -> dict[str, dict[str, Any]]:
-    if not _file(call).is_file():
+    return kept_in(call.places.data)
+
+
+def called(call: Call, file: str) -> str:
+    """The name of a style that is gone: the person's, else that of our list. Empty where neither has one."""
+    return kept(call).get(same(file), {}).get("name", "") or ours.name_of(file)
+
+
+def kept_in(folder: Path) -> dict[str, dict[str, Any]]:
+    path = folder / _NAME
+    if not path.is_file():
         return {}
     try:
-        told = places.read(_file(call))
+        told = places.read(path)
     except (OSError, ValueError):
         return {}
     return {file: known for file, its in told.items() if isinstance(its, dict) and (known := _read(its))} if isinstance(told, dict) else {}
@@ -58,4 +70,4 @@ def worn_by(thing: Thing, said: dict[str, Any]) -> Thing:
 
 
 def _file(call: Call) -> Path:
-    return call.places.data / "own_names.json"
+    return call.places.data / _NAME

@@ -5,7 +5,7 @@ import secrets
 from dataclasses import dataclass, replace
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, path_of, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, path_of, sheets, turned
 from ..models import missing
 from . import bringing, draft_wall, drawing, foreign, holding, laying, picking, shelf, takes, timing, wearing
 from .dials import with_facts
@@ -148,7 +148,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
         facts = [{"seed": value} for value in wanted or [secrets.randbelow(2**48) for _ in range(MOST)]]
     elif setting in ("strength", "styles") and not dial and (choice.writing or before.settings.get("styles")):
         worn = [one for one in before.settings.get("styles") or [] if "strength" in one]
-        named = [one for one in worn if one["name"] == style] or [one for one in worn if style.lower() in str(one["name"]).lower()]
+        named = [one for one in worn if one["name"] == style] or [one for one in worn if style.lower() in f"{one['name']} {turned.style_called(one['name'])}".lower()]
         if len(named) != 1:
             raise Trouble("strength_of_which", count=len(worn))
         name, now = named[0]["name"], named[0]["strength"]

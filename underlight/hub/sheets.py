@@ -204,7 +204,7 @@ def _said(name: str, value: Any) -> str:
     if name == "begins" and isinstance(value, dict):
         return f"begins from picture {', '.join(map(str, value['numbers']))} of {value['version']}, denoise {value['denoise']}"
     if name == "styles" and isinstance(value, list):
-        return ", ".join(f"style {_file_name(style.get('name'))} {style.get('strength', '')}".strip() for style in value)
+        return ", ".join(f"style {turned.style_called(style.get('name'))} {style.get('strength', '')}".strip() for style in value)
     if turned.has_parts(value):
         return f"{name} {turned.in_parts(value)}"
     if isinstance(value, (list, dict)):
@@ -230,7 +230,7 @@ def changed(before: Version, now: Version) -> str:
         one, other = then.get(name), new.get(name)
         if turned.alike(one, other) or all(value in (None, "", []) for value in (one, other)):
             continue
-        what = turned.parts_changed(name, one, other, " -> ") if turned.has_parts(one) and turned.has_parts(other) else name if name in turned.WORDS or len(f"{one}{other}") > 120 else _said(name, other) if one is None else f"{name} {one} -> {other}"
+        what = turned.parts_changed(name, one, other, " -> ") if turned.has_parts(one) and turned.has_parts(other) else name if name in turned.WORDS or len(f"{one}{other}") > 120 else _said(name, other) if one is None else f"{_said(name, one or []) or 'none'} -> {_said(name, other or []) or 'none'}" if name == "styles" else f"{name} {one} -> {other}"
         said.setdefault(now.by.get(name, now.by.get("", "")), []).append(what)
     return f"since {before.id}: " + ("; ".join(f"{', '.join(what)}{f', by {by}' if by else ''}" for by, what in said.items()) or "nothing")
 
@@ -238,10 +238,6 @@ def changed(before: Version, now: Version) -> str:
 def since_then(paper: Sheet, version: Version) -> dict[str, str]:
     before = since(paper, version)
     return {"changed": changed(before, version)} if before else {}
-
-
-def _file_name(path: Any) -> str:
-    return re.split(r"[\\/]", str(path or ""))[-1].removesuffix(".safetensors")
 
 
 def kind_of(file: str) -> Kind:

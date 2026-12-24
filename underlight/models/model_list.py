@@ -33,7 +33,7 @@ def files(wanted: str) -> list[dict[str, Any]]:
 
 
 def called(wanted: str) -> str | dict[str, str]:
-    """The name of a model or a style, as a fact for a text. The name of a style is a text itself."""
+    """The name of a model or a style, as a fact for a text. The name of a style that is only words is a text itself."""
     return bundle(wanted).get("name") or {"text": f"models.for.{wanted}"}
 
 
