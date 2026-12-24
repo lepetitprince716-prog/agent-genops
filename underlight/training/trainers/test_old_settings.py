@@ -50,6 +50,14 @@ class WindowOfKohya(Place):
         self.assertEqual([read.taken[name] for name in ("rank", "timesteps", "shift", "timestep_scale", "weighting", "looks", "save_after_looks")], [32, "sigma", 3.0, 1.3, "logit_normal", 24, 2])
         self.assertEqual((read.taken["learning_rate"], read.idle), (1e-4, {"learning_rate": 5e-5}), "the pace of the drawing part has a field of its own there")
 
+    def test_what_was_moved_for_another_family_or_overruled_there_does_not_count_in_the_newer_window(self):
+        noise = 'timestep_sampling = "shift"\ndiscrete_flow_shift = 5.0\nsigmoid_scale = 1.3\nweighting_scheme = "mode"\nblocks_to_swap = 9\n'
+        for first in ('architecture = "sdxl"\n', ""):
+            read = self.read("ink.toml", f'{first}lr_decay_steps = 0.0\nnetwork_module = "networks.lora"\nunet_lr = 0.0\n{noise}')
+            self.assertFalse({"timesteps", "shift", "timestep_scale", "weighting", "blocks_out"} & read.taken.keys(), first)
+            self.assertEqual((read.taken["rank"], read.taken["learning_rate"]), (8, 1e-4), first)
+        self.assertEqual(self.read("ink.toml", f'architecture = "anima"\nnetwork_module = "networks.lora_anima"\n{noise}').taken["blocks_out"], 9)
+
     def test_what_only_a_lost_list_of_pictures_knew_is_not_taken_from_the_newer_window(self):
         read = self.read("ink.toml", 'architecture = "sdxl"\ndataset_config = "D:/x/gone.toml"\nnetwork_module = "networks.lora"\n')
         self.assertEqual((read.not_there, read.taken["rank"]), (["gone.toml"], 8))

@@ -121,11 +121,13 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 
 def _filled(told: dict[str, Any]) -> dict[str, Any]:
     """The newer window saves only what was moved. What it tells the trainer of the network stands there too, so its own fields for that are not needed."""
-    if not told.get("architecture") or not told.get("network_module"):
+    # Its first family of models goes without a name. Then only this nought shows whose file it is.
+    if not told.get("network_module") or "architecture" not in told and told.get("lr_decay_steps") != 0:
         return dict(told)
-    rest = _AT_REST if told["architecture"] in ("sd15", "sd2", "sdxl") else {**_AT_REST, **_NOISE_AT_REST}
-    own = ("architecture", "LoRA_type", "conv_dim", "conv_alpha")
-    return {**{name: value for name, value in rest.items() if not told.get(_INSTEAD.get(name, ""))}, **{name: value for name, value in told.items() if name not in own}}
+    without_noise = told.get("architecture", "sd15") in ("sd15", "sd2", "sdxl")
+    rest = {**_AT_REST, **({} if without_noise else _NOISE_AT_REST), **({"learning_rate": 1e-4} if told.get("unet_lr") == 0 else {})}
+    left = {"architecture", "LoRA_type", "conv_dim", "conv_alpha", *((*_NOISE_AT_REST, "blocks_to_swap") if without_noise else ())}
+    return {**{name: value for name, value in rest.items() if not told.get(_INSTEAD.get(name, ""))}, **{name: value for name, value in told.items() if name not in left}}
 
 
 def _of_one_family(told: dict[str, Any]) -> dict[str, Any]:
