@@ -9,6 +9,8 @@ from . import settings_file
 from .programs import AiProgram
 
 LONGEST = 3600
+_latest: dict[str, object] = {}
+"""The latest choice for each program. Whoever still waits because of an earlier one leaves the file alone."""
 
 
 def is_open(program: AiProgram) -> bool:
@@ -16,16 +18,17 @@ def is_open(program: AiProgram) -> bool:
 
 
 def see_through_restart(program: AiProgram, wanted: bool) -> None:
-    """Waits until the program is closed and then makes sure that our entry is there, or gone, as the person chose."""
+    """Waits until the program is closed and then makes sure that our entry is there, or gone, as the person chose last."""
+    choice = _latest[program.id] = object()
     if is_open(program):
-        threading.Thread(target=_follow, args=(program, wanted), name="underlight connect", daemon=True).start()
+        threading.Thread(target=_follow, args=(program, wanted, choice), name="underlight connect", daemon=True).start()
 
 
-def _follow(program: AiProgram, wanted: bool) -> None:
+def _follow(program: AiProgram, wanted: bool, choice: object) -> None:
     import psutil
 
     _, left = psutil.wait_procs(_processes(program), timeout=LONGEST)
-    if left:
+    if left or _latest[program.id] is not choice:
         return
     try:
         if settings_file.connected(program) != wanted:

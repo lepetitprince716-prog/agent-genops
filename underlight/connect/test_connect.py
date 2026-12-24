@@ -1,8 +1,10 @@
 import json
 import os
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from dataclasses import replace
@@ -376,6 +378,29 @@ class KeptThroughRestart(Bench):
             while not settings_file.connected(program) and time.monotonic() < until:
                 time.sleep(0.05)
         self.assertTrue(settings_file.connected(program))
+
+
+class WhileItIsOpen(Bench):
+    def test_what_the_person_chose_last_holds_once_the_program_has_closed(self):
+        program, raw = self.placed("claude_desktop")
+        ends, followers, heard = (threading.Event(), threading.Event()), [], queue.Queue()
+
+        def wait_procs(found, timeout):
+            heard.put(threading.current_thread())
+            return (found, []) if found[0].wait(5) else ([], found)
+
+        with mock.patch.dict(sys.modules, {"psutil": mock.Mock(wait_procs=wait_procs)}):
+            for act, wanted, end in zip((settings_file.connect, settings_file.disconnect), (True, False), ends):
+                with mock.patch.object(keeping, "_processes", lambda _, end=end: [end]):
+                    act(program)
+                    keeping.see_through_restart(program, wanted)
+                    followers.append(heard.get(timeout=5))
+            # Whoever waits since the earlier choice wakes last.
+            for follower, end in reversed([*zip(followers, ends)]):
+                end.set()
+                follower.join(5)
+        self.assertFalse(settings_file.connected(program))
+        self.assertEqual(program.file.read_bytes(), raw)
 
 
 class Skills(Bench):
