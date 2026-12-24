@@ -65,6 +65,12 @@ class Looking(Table):
         self.assertEqual(large.size, (60, 90))
         self.assertEqual(Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "320", number="2")[0])).size, (60, 90))
 
+    def test_of_two_pictures_both_are_seen(self):
+        red, blue = (Image.new("RGB", (64, 64), colour) for colour in ("red", "blue"))
+        with Image.open(io.BytesIO(pictures.for_ai(self.call, self.drawn(red, blue), "v1")[0])) as shown:
+            colours = {pixel for _, pixel in shown.convert("RGB").resize((64, 64)).quantize(8).convert("RGB").getcolors()}
+        self.assertTrue(any(r > 200 and b < 60 for r, _, b in colours) and any(b > 200 and r < 60 for r, _, b in colours), colours)
+
     def test_a_card_shows_itself_in_the_language_of_the_page(self):
         here = self.call.places
         folder = here.data / "cards" / "mine"

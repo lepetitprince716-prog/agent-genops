@@ -15,7 +15,7 @@ from unittest import mock
 from underlight import machine
 from underlight.machine import Unknown, clients, environment, look, survey, version_in
 from underlight.machine.graphics import decode, graphics, number, torch_builds
-from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, Process, Ran
+from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, PosixHost, Process, Ran
 from underlight.machine.modelfiles import extra_model_paths
 from underlight.machine.privacy import Redactor
 from underlight.machine.shortcuts import targets
@@ -677,6 +677,14 @@ class Report(Case):
         done = subprocess.run([sys.executable, "-I", "-B", "machine", "--help"], cwd=pack, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("usage: python machine ", done.stdout)
+
+
+class LinuxMemory(unittest.TestCase):
+    def test_what_was_promised_counts_only_where_linux_keeps_to_its_limit(self):
+        info = "MemTotal: 100 kB\nMemFree: 10 kB\nMemAvailable: 40 kB\nSwapFree: 5 kB\nCommitLimit: 90 kB\nCommitted_AS: 70 kB\n"
+        for rule, free in (("0", 45), ("1", 45), ("2", 20)):
+            with mock.patch.object(Path, "read_text", autospec=True, side_effect=lambda path, *_, **__: info if path.name == "meminfo" else f"{rule}\n"):
+                self.assertEqual(PosixHost().memory(), MemoryNumbers(100 * 1024, 40 * 1024, 90 * 1024, free * 1024), rule)
 
 
 class ThisComputer(unittest.TestCase):

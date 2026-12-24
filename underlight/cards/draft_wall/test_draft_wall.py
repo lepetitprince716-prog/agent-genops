@@ -357,6 +357,12 @@ class Wall(Desk):
         told = letter.write_letter(self.page, "a harbour", CARD, "anima", sheet).result["letter"]
         self.assertIn("- 3: a pier\n  They like it best.\n- 1: [early / a gull / far / grey / ink] a gull\n  They do not keep it.\n  They said: “too dark”\nThey passed over:\n- 2: a boat\nThey have not judged 4 yet.", told)
 
+    def test_of_a_draft_that_was_passed_over_only_the_parts_are_told(self):
+        sheet = self.wall("[early / a gull / far / grey / ink] a gull that nobody wanted\na boat\na pier\na fog")
+        self.rate(sheet, best=3, kept=[3], passed=[[1, 2]])
+        told = letter.write_letter(self.page, "a harbour", CARD, "anima", sheet).result["letter"]
+        self.assertIn("They passed over:\n- 1: early, a gull, far, grey, ink\n", told)
+
     def test_the_answer_of_a_chat_without_tools_begins_from_what_was_kept(self):
         sheet = self.wall()
         self.rate(sheet, best=3, kept=[1, 3], said=[{"number": 3, "words": "no people"}])
