@@ -17,7 +17,7 @@ _FEW = 8
 _PICTURE = "\nWhat it begins with comes along as a picture. If you see none in this chat, ask me for it before you write.\n"
 _VIEWS = """VIEW {number}: {what}
 """
-_READINGS = ("all the words once more, for the same people and the same place seen from elsewhere: nearer, farther, from above, from behind", "all the words once more, for another moment of it, or another light", "all the words once more, for the reading of my idea that I would not have thought of")
+_READINGS = ("all the words once more, near to the first: the same place, light and moment, only seen from elsewhere or in another pose", "all the words once more, in another light or at another hour", "all the words once more, far from the others: from another place to stand, and above variety 80 the moment before or after (it stands at {variety})")
 Kind = Literal["imagine", "tune"]
 
 
@@ -53,7 +53,7 @@ def _about_words(call: Call, idea: str, card: str, model: str, sheet: str, setti
     others = reading.other_pictures(call, chosen, settings, paper.version() if paper else None)
     return _file("letter").format(
         idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(paper), reading.parts_of(choice.advice)[0]))),
-        views="".join(_VIEWS.format(number=number, what=what) for number, what in enumerate(_READINGS[:others], 2)),
+        views="".join(_VIEWS.format(number=number, what=what.format(variety=others.variety)) for number, what in enumerate(_READINGS, 2)) if others else "",
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
 

@@ -32,7 +32,7 @@ class Batch:
     @property
     def wants_views(self) -> bool:
         """Whether somebody who can write is asked for the words of the others."""
-        return self.count > 1 and self.variety > 0
+        return (self.count > 1 or self.quality == "draft") and self.variety > 0
 
     def told(self) -> dict[str, Any]:
         return asdict(self)
@@ -97,12 +97,18 @@ def views_of(version: sheets.Version | None, prompt: str) -> list[str]:
     return [*version.batch.get("views", ())] if version and version.prompt == prompt else []
 
 
+def how_many_count(variety: float) -> int:
+    """How many of the views are used at this place of the dial: one after the other, from near to far."""
+    return sum(variety >= place for place in _recipes()["views_from"])
+
+
 def pictures(choice: Choice, its: Batch, seed: int, views: list[str], apart: bool = True) -> list[dict[str, Any]]:
     """What sets each of them apart. The first one is the words and the seed as they are. `apart` is false for those that begin from a picture and are apart by that."""
     noise = recipe(choice).get("variety") if apart else None
+    used = views[: how_many_count(its.variety)]
     found = [{"seed": seed}]
     for place in range(1, its.count):
-        words = views[place - 1] if its.variety and place <= len(views) else ""
+        words = used[place - 1] if place <= len(used) else ""
         much = whole(round(its.variety * (noise["beside_views"] if words else 1), 1)) if noise else 0
         found.append({"seed": seed + place, **({"variety": much} if much else {}), **({"prompt": words} if words else {})})
     return found
@@ -130,7 +136,7 @@ def described(call: Call) -> list[dict[str, Any]]:
 
     return [
         {"id": "count", "name": call.say("cards.batch.count"), "kind": "number", "low": 1, "high": MOST, "step": 1, "default": "what the person chose last, else 4"},
-        {"id": "variety", "name": call.say("cards.batch.variety"), "kind": "number", "low": 0, "high": 100, "step": 1, "default": "what the person chose last, else 40", "does": "how much pictures 2 to 4 differ from the first"},
+        {"id": "variety", "name": call.say("cards.batch.variety"), "kind": "number", "low": 0, "high": 100, "step": 1, "default": "what the person chose last, else 40", "does": f"how much pictures 2 to 4 differ from the first. Their views are used from {', '.join(map(str, _recipes()['views_from']))} on, one after the other"},
         {"id": "quality", "name": call.say("cards.batch.quality"), "kind": "choice", "default": "standard", "options": names("quality", QUALITIES), "does": "draft: twenty small ones to choose from. hd: 4K"},
         {"id": "vary", "name": call.say("cards.batch.vary"), "kind": "choice", "options": names("vary", HOW_FAR), "does": "only with number: new ones that begin from that picture"},
     ]
@@ -141,9 +147,9 @@ def recipe(choice: Choice) -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
-def _recipes() -> dict[str, dict[str, Any]]:
+def _recipes() -> dict[str, Any]:
     path = Path(__file__).with_name(CARD) / "recipes.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"views_from": []}
 
 
 def said_again(trouble: Trouble, said: Mapping[str, Any], views: list[str]) -> Trouble:
@@ -168,5 +174,13 @@ def is_for(card: Card) -> bool:
     return card.id == CARD
 
 
-def advice() -> str:
+def advice(variety: int) -> str:
+    return _advice().format(variety=variety)
+
+
+def without_advice(text: str) -> str:
+    return text.partition(_advice().partition("\n")[0])[0]
+
+
+def _advice() -> str:
     return Path(__file__).with_name(CARD).joinpath("views.md").read_text(encoding="utf-8").strip()

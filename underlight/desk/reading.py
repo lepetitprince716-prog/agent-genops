@@ -48,14 +48,14 @@ def parts_of(advice: str) -> tuple[str, str]:
     return re.sub(r"\n{3,}", "\n\n", _ON_TURNING.sub("", advice)).strip(), "".join(_ON_TURNING.findall(advice)).strip()
 
 
-def other_pictures(call: Call, card: shelf.Card, own: dict[str, Any], top: sheets.Version | None) -> int:
-    """How many pictures of one press want words of their own beside the first."""
-    if not batch.is_for(card) or own.get("quality") == "draft" or "vary" in own:
-        return 0
+def other_pictures(call: Call, card: shelf.Card, own: dict[str, Any], top: sheets.Version | None) -> batch.Batch | None:
+    """What one press makes, when its other pictures want words of their own beside the first."""
+    if not batch.is_for(card) or "vary" in own:
+        return None
     turned_since = {name: its["to"] for name, its in top.turned.items() if name in batch.USUAL} if top else {}
     said = {name: batch.fitted(name, value) for name, value in {**turned_since, **own}.items() if name in batch.USUAL}
     its = batch.resolved(call, said, top)
-    return its.count - 1 if its.wants_views and its.quality != "draft" else 0
+    return its if its.wants_views else None
 
 
 def said(answer: str, labels: Iterable[str]) -> dict[str, str]:

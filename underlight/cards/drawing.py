@@ -59,13 +59,18 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None, a
     given = {"prompt": "", "added": "", "model": "", "settings": {}, "sheet": "", "asked_for": [], "written_by": "", **given}
     views = [*map(str, given.pop("views", ()))][: batch.MOST - 1]
     paper, chosen = _begun(call, given)
+    chosen = _pulled_on_a_wall(paper, chosen, given)
     if not batch.is_for(chosen):
-        return _draw(call, given, held, paper, chosen, {}, [], False)
+        kept = given.pop("batch", {})
+        return _draw(call, given, held, paper, chosen, {name: kept[name] for name in ("variety",) if name in kept}, kept.get("views", []), False, kept)
+    given, views = _words_of_a_wall(paper, given, views)
     said, rest = batch.split(given)
     since = {} if given.get("as_drawn") else batch.turned_on(holding.before(paper, chosen))
     wish = {**{name: its["to"] for name, its in since.items()}, **said}
     if wish.get("quality") == "draft":
-        return draw(call, _as_drafts(call, paper, chosen, given, rest), held)
+        answer = draw(call, _as_drafts(call, paper, chosen, given, rest, wish, views), held)
+        batch.remember(call, {name: value for name, value in said.items() if name == "variety"}, given["asked_for"], {name: its for name, its in since.items() if name == "variety"})
+        return answer
     try:
         answer = _draw(call, rest, held, paper, chosen, wish, views, as_usual)
     except Trouble as trouble:
@@ -114,28 +119,62 @@ def _beginning_from(call: Call, given: dict[str, Any], paper: sheets.Sheet, many
     return {**given, **own, "card": card.id, "sheet": given["sheet"] or paper.id, "settings": {**given["settings"], beginning.NAME: begins}}
 
 
-def _as_drafts(call: Call, paper: sheets.Sheet | None, card: shelf.Card, given: dict[str, Any], rest: dict[str, Any]) -> dict[str, Any]:
-    """The same wish for a wall of small ones, in the shape that was asked for."""
+def _pulled_on_a_wall(paper: sheets.Sheet | None, chosen: shelf.Card, given: dict[str, Any]) -> shelf.Card:
+    """Variety and quality are said to the card for pictures, also while the drafts it asked for lie on top."""
+    if chosen.id != batch.WALL or not {"variety", "quality"} & {*given["settings"]} or not (paper and paper.now and paper.version().batch):
+        return chosen
+    given |= {"card": batch.CARD, "settings": {"quality": "draft", **given["settings"]}}
+    return shelf.card(batch.CARD)
+
+
+def _words_of_a_wall(paper: sheets.Sheet | None, given: dict[str, Any], views: list[str]) -> tuple[dict[str, Any], list[str]]:
+    """Going on from a wall with the words its drafts go round through: the first line is the prompt, the views are kept beside it."""
+    top = paper.version() if paper and paper.now else None
+    if not top or top.card != batch.WALL or given["prompt"] or given["idea"] not in ("", top.idea):
+        return given, views
+    given = {**given, "idea": top.idea}
+    if not top.written_by or not top.batch:
+        return given, views
+    wrote = {"prompt": shelf.card(batch.WALL).each(top.prompt)[0], "written_by": top.written_by, "added": top.added}
+    return {**given, **wrote, "model": given["model"] or top.choice}, views or [*top.batch.get("views", ())]
+
+
+def _as_drafts(
+    call: Call, paper: sheets.Sheet | None, card: shelf.Card, given: dict[str, Any], rest: dict[str, Any], wish: dict[str, Any], views: list[str],
+) -> dict[str, Any]:
+    """The same wish for a wall of small ones, in the shape that was asked for. They go round through the plain words and the views that are used at this variety."""
     wall, before = shelf.card(batch.WALL), holding.before(paper, card)
     choice = chosen_for(call, wall, given, holding.before(paper, wall) or before)
     its = next((one for one in card.choices if one.id == choice.id), card.choices[0])
     small = batch.small(card, its, {**{name: value for name, value in (before.settings if before else {}).items() if name in SIZE}, **card.spelled_out(rest["settings"], its)})
     count = as_number("count", given["settings"].get("count") or 0)
     own = {name: value for name, value in for_another(wall, choice, rest)["settings"].items() if wall.has(name, choice) and name not in ("shape", *SIZE)}
+    if before and not rest["prompt"] and rest["idea"] in ("", before.idea) and before.prompt:
+        rest = {**rest, "idea": before.idea, "prompt": before.prompt, "added": rest["added"] or before.version.added, **{name: value for name, value in before.written.items() if name == "written_by"}}
+    top = paper.version() if paper and paper.now else None
+    dial = batch.resolved(call, wish, top if top and top.batch else before.version if before else None)
+    views = views or (batch.views_of(before.version, rest["prompt"]) if before else [])
+    used = batch.how_many_count(dial.variety)
+    settled = bool(rest["prompt"]) and bool(views or not dial.variety or call.door == "page" and len(wall.each(rest["prompt"])) == 1)
+    if settled:
+        plain, *others = (" ".join(words.split()) for words in (rest["prompt"], *views[:used]))
+        rest = {**rest, "prompt": "\n".join([plain, *others] if views else wall.spread(plain, {"others": used}))}
+    rest |= {"batch": {**dial.told(), "quality": "draft", **({"views": views} if views else {})}, "others": used, "settled": settled}
     return {**rest, "card": wall.id, "settings": {**small, **own, "count": int(count) if count > batch.MOST else batch.DRAFTS}}
 
 
-def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: sheets.Sheet | None, chosen: shelf.Card, wish: dict[str, Any], views: list[str], as_usual: bool) -> Answer:
+def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: sheets.Sheet | None, chosen: shelf.Card, wish: dict[str, Any], views: list[str], as_usual: bool, kept: dict[str, Any] = {}) -> Answer:
     as_drawn, only_one = given.pop("as_drawn", False), given.pop("only_one", False)
     anew = given.pop("anew", False) or as_drawn
-    if (answer := chosen.draw(call, given, held)) is not None:
+    others_of_four = given.pop("others", None)
+    if not given.pop("settled", False) and (answer := chosen.draw(call, given, held)) is not None:
         return answer
     paper = paper or (sheets.read(call) if chosen.needs_sheet(call, given) else None)
     given = chosen.asked(call, paper, given)
     before = holding.before(paper, chosen, as_drawn=as_drawn)
     lies = before.version if before else None
     its = batch.resolved(call, wish, lies) if as_usual else batch.Batch(**{"variety": 0, **{name: value for name, value in wish.items() if name != "vary"}})
-    kept_batch = its.told() if as_usual and not (only_one and lies and lies.batch) else dict(lies.batch) if lies else {}
+    kept_batch = its.told() if as_usual and not (only_one and lies and lies.batch) else dict(kept or (lies.batch if lies else {}))
     its = replace(its, count=1) if only_one else its
     _what_would_go(call, chosen, given, before, paper)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
@@ -166,8 +205,8 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
-        more = {"views": ["..."] * (its.count - 1)} if its.wants_views and "vary" not in wish else {}
-        advice = "\n\n".join([choice.advice, *([batch.advice()] if more else [])])
+        more = {"views": ["..."] * (batch.MOST - 1)} if its.wants_views and "vary" not in wish else {}
+        advice = "\n\n".join([choice.advice, *([batch.advice(its.variety)] if more else [])])
         return Answer({"drawn": False, "writing": advice, **now}, Next("make", batch.with_batch({**asked, "model": choice.id, "prompt": "...", **more}, wish, []), call.say("cards.next.write")))
     by_an_ai = bool(given["prompt"]) and (call.door == "chat" or given["written_by"] not in ("", BY))
     sentence = "" if (reads if by_an_ai or chosen.page else surely_reads)(choice, words) else words.removeprefix(choice.lead)
@@ -185,7 +224,7 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
     words = given["prompt"] or chosen.own_words(choice) or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
-    words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, set_to)))
+    words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, {**set_to, "others": others_of_four})))
     if "vary" in wish:
         set_to["seed"] = secrets.randbelow(2**48)
     elif set_to.get("seed", 0) is None:
@@ -193,6 +232,8 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     if before and set_to.get("seed") != before.drew.get("seed"):
         set_to.pop(varying.NAME, None)
     others = [] if "vary" in wish else [wearing.said(call, chosen.plain(view), set_to, given["sheet"]) for view in views] or batch.views_of(lies, words)
+    if shelf.card(chosen.id).gives == "drafts" and not kept and lies and lies.prompt != words:
+        kept_batch = {}
     kept_batch = {**{name: value for name, value in kept_batch.items() if name != "views"}, **({"views": others} if others else {})}
     pictures = batch.pictures(choice, its, set_to["seed"], others, "vary" not in wish and not foreign.is_careful(choice, [words, *others])) if its.count > 1 or its.quality == "hd" else []
     wanted = {

@@ -3,7 +3,7 @@
 | File | What it does |
 |---|---|
 | `lines.py` | which words, seed and starting picture each draft gets |
-| `views.json` | the other views half of the drafts get when no AI wrote the lines |
+| `views.json` | the other views some of the drafts get when no AI wrote the lines: none, one, two or three of every four, as the dial for variety says |
 | `rating.py` | what the person thinks of a wall, and the sentences an AI reads |
 | `node.py` | `Many small drafts`: reads all words first, then draws one after the other and hands each to its place on the sheet |
 | `wall.py` | what the card asks an AI for, `rate_wall`, a new wall between drafts somebody liked, and `large` |

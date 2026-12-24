@@ -92,7 +92,7 @@ class Wall(shelf.Card):
 
     def spread(self, words: str, settings: Mapping[str, Any]) -> list[str]:
         said = self.each(words)
-        return said if len(said) > 1 or settings.get(beginning.NAME) else seen_otherwise(said[0])
+        return said if len(said) > 1 or settings.get(beginning.NAME) else seen_otherwise(said[0], 2 if settings.get("others") is None else settings["others"])
 
     def several(self, words: str, settings: Mapping[str, Any], written: str = "", paper: sheets.Sheet | None = None) -> list[dict[str, Any]]:
         begins = settings.get(beginning.NAME) or {"files": [], "denoise": 1}

@@ -102,7 +102,6 @@ def laid(call: Call, given: dict[str, Any]) -> dict[str, Any]:
     theirs = [*own, *(["model"] if model and not given.get("model") else [])]
     return {
         **given, "card": batch.CARD, "model": given.get("model") or model, "settings": {**taken_off, **own, **said}, "asked_for": [*dict.fromkeys([*given.get("asked_for", ()), *theirs])],
-        **_words_of_a_wall(call, given),
     }
 
 
@@ -110,17 +109,6 @@ def line(call: Call) -> str:
     """The sets by name, for an AI that is about to draw."""
     known = [f"{_name_of(call, one)} ({', '.join(_holds(call, one))})" for one in _all(call)]
     return f'{", ".join(known)}. Asked for one of them: settings={{"set": name}}' if known else ""
-
-
-def _words_of_a_wall(call: Call, given: Mapping[str, Any]) -> dict[str, Any]:
-    """A wall is drawn by a card of its own, whose words the card for single pictures does not go on with."""
-    if given.get("idea") or given.get("prompt") or given.get("number"):
-        return {}
-    top = sheets.read(call, given.get("sheet", "")).version()
-    if top.card != batch.WALL:
-        return {}
-    alone = len(shelf.card(batch.WALL).each(top.prompt)) == 1
-    return {"idea": top.idea, **({"prompt": top.prompt, "written_by": top.written_by, "added": top.added} if alone else {})}
 
 
 def _cleaned(model: str, settings: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:

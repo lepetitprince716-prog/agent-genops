@@ -103,7 +103,7 @@ class Asking(Table):
         told = self.by(self.claude, "listen")
         self.assertIn("2 images 3:2", told["result"]["their_sets"])
         given = told["next"]["with"]
-        self.assertEqual((given["model"], given["settings"]["cfg"], given["settings"]["count"], "set" in given["settings"], len(given["views"])), ("moss-turbo", 2.2, 2, False, 1))
+        self.assertEqual((given["model"], given["settings"]["cfg"], given["settings"]["count"], "set" in given["settings"], len(given["views"])), ("moss-turbo", 2.2, 2, False, 3))
         self.assertTrue({"cfg", "model"} <= {*given["asked_for"]})
 
     def test_values_are_asked_for_a_picture_that_is_there(self):

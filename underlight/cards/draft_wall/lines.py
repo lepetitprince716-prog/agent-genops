@@ -124,11 +124,16 @@ def drafts(words: str, count: int, seed: int, pictures: int = 0, denoise: float 
     ]
 
 
-def seen_otherwise(sentence: str) -> list[str]:
-    """One sentence for a whole wall: every second draft has it as it stands, each one between them gets another view. A view the sentence already speaks of is left out."""
+def seen_otherwise(sentence: str, others: int = 2) -> list[str]:
+    """One sentence for a whole wall: of every four drafts so many `others` get another view, the rest have it as it stands. A view the sentence already speaks of is left out."""
     said = sentence.lower()
     views = [view["words"] for view in _views() if not any(_stands_in(word, said) for word in view["unless"])]
-    return [line for view in views for line in (sentence, f"{sentence}, {view}")] or [sentence]
+    seen = [f"{sentence.rstrip(' .')}, {view}" for view in views]
+    if not seen or not others:
+        return [sentence]
+    if others == 2:
+        return [line for one in seen for line in (sentence, one)]
+    return [line for start in range(0, len(seen), others) for line in (*[sentence] * (4 - others), *(seen[(start + place) % len(seen)] for place in range(others)))]
 
 
 def _stands_in(word: str, said: str) -> bool:

@@ -151,6 +151,99 @@ class Several(Desk):
                 self.assertEqual(repair.given["settings"]["count"], 2)
 
 
+THREE = ["safe, a cat from above", "safe, a cat at night", "safe, a cat that jumps down"]
+
+
+class Dial(Desk):
+    """The dial does something at every place, with views and without."""
+
+    def graphs(self, model, **given):
+        for variety in (0, 10, 30, 60, 90):
+            self.make(model=model, settings={"variety": variety, "seed": 7}, **given)
+            graph, _, saves = self.sent
+            yield [json.dumps(plain(graph, save)) for save in saves]
+
+    def test_every_place_is_another_graph_and_the_first_picture_is_the_same_at_each(self):
+        for model in MODELS:
+            its = batch.recipe(CARD.choice(model))
+            with mock.patch.dict(its["variety"], beside_views=0.5):
+                for given in ({}, {"views": THREE}):
+                    drawn = [*self.graphs(model, **given)]
+                    self.assertEqual((len({pictures[0] for pictures in drawn}), len({tuple(pictures[1:]) for pictures in drawn})), (1, 5), (model, given))
+
+    def test_each_view_counts_from_its_own_place(self):
+        for variety, used in ((0, 0), (9, 0), (10, 1), (20, 1), (30, 2), (40, 2), (59, 2), (60, 3), (100, 3)):
+            self.make(views=THREE, settings={"variety": variety})
+            _, facts, _ = self.sent
+            self.assertEqual([fact.get("prompt") for fact in facts], [None, *THREE[:used], *[None] * (3 - used)], variety)
+            self.assertEqual([fact.get("variety", 0) for fact in facts[used + 1 :]], [variety] * (3 - used))
+
+    def test_pulled_by_the_person_alone_it_uses_the_views_that_are_there(self):
+        sheet = self.make(views=THREE, settings={"variety": 0})["sheet"]
+        self.drawn(sheet)
+        for variety, used in ((60, 3), (10, 1), (40, 2)):
+            answer = operations.run("draw", {"idea": "a cat", "sheet": sheet, "settings": {"variety": variety}}, self.call("page"))
+            self.assertTrue(answer["ok"], answer)
+            self.assertEqual([fact["prompt"] for fact in self.sent[1] if "prompt" in fact], THREE[:used])
+            self.drawn(sheet)
+
+    def test_the_ai_is_told_the_number_and_asked_for_all_three(self):
+        for count in (2, 4):
+            answer = drawing.make(self.call(), "a cat", settings={"variety": 20, "count": count})
+            self.assertIn("variety stands at 20 of 100", answer.result["writing"])
+            self.assertEqual(len(answer.next.given["views"]), 3)
+
+    def drafts(self, door="page", **given):
+        settings = {"quality": "draft", **given.pop("settings", {})}
+        answer = operations.run("draw" if door == "page" else "make", {"idea": "a cat", **given, "settings": settings}, self.call(door))
+        self.assertTrue(answer["ok"], answer)
+        return answer["result"]["sheet"], [fact["prompt"] for fact in self.sent[1]]
+
+    def test_drafts_go_round_through_the_plain_words_and_the_views_that_count(self):
+        words = "safe, a cat on a wall"
+        for variety, used in ((0, 0), (20, 1), (40, 2), (80, 3)):
+            _, said = self.drafts("chat", prompt=words, views=THREE, written_by="Claude", settings={"variety": variety})
+            self.assertEqual(said, [[words, *THREE][place % (used + 1)] for place in range(20)])
+
+    def test_the_dial_is_pulled_on_a_wall_and_leads_back_to_four(self):
+        words = "safe, a cat on a wall"
+        sheet, _ = self.drafts("chat", prompt=words, views=THREE, written_by="Claude", settings={"variety": 20})
+        self.drawn(sheet, arrived=20)
+        seeds = [fact["seed"] for fact in self.sent[1]]
+        for door in ("page", "chat"):
+            for variety in (80, 0, 30):
+                _, said = self.drafts(door, sheet=sheet, settings={"variety": variety})
+                self.assertEqual(({*said}, len(said)), ({words, *THREE[: batch.how_many_count(variety)]}, 20))
+                self.assertEqual([fact["seed"] for fact in self.sent[1]], seeds)
+                self.drawn(sheet, arrived=20)
+        self.again(sheet, settings={"variety": 90})
+        self.assertEqual((self.top(sheet).card, {fact["prompt"] for fact in self.sent[1]}), ("draft_wall", {words, *THREE}))
+        self.drawn(sheet, arrived=20)
+        operations.run("draw", {"idea": "a cat", "sheet": sheet, "settings": {"quality": "standard", "variety": 60, "count": 4}}, self.call("page"))
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).written_by, [fact.get("prompt") for fact in self.sent[1]]), (words, "Claude", [None, *THREE]))
+
+    def test_drafts_after_four_have_their_words_and_views(self):
+        sheet = self.make(views=THREE, settings={"variety": 60})["sheet"]
+        self.drawn(sheet)
+        for door in ("page", "chat"):
+            _, said = self.drafts(door, sheet=sheet)
+            self.assertEqual({*said}, {"safe, a cat on a wall", *THREE})
+
+    def test_drafts_without_an_ai_follow_the_dial_too(self):
+        shares = []
+        for variety in (0, 10, 30, 60):
+            _, said = self.drafts(idea="a kite over a red roof", model="moss-turbo", settings={"variety": variety})
+            shares.append(sum(line == said[0] for line in said))
+        self.assertEqual(shares, [20, 15, 10, 5])
+
+    def test_drafts_of_words_without_views_follow_it_as_well(self):
+        sheet = self.make(settings={"variety": 0})["sheet"]
+        self.drawn(sheet)
+        for variety, kinds in ((0, 1), (60, 5)):
+            _, said = self.drafts(sheet=sheet, settings={"variety": variety})
+            self.assertGreaterEqual(len({*said}), kinds)
+
+
 class FromOne(Desk):
     def four(self, **given):
         sheet = self.make(settings={"count": 4, "variety": 60, "seed": 7}, **given)["sheet"]
