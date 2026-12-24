@@ -11,7 +11,7 @@
  "batch.save_all": "全部儲存",
  "batch.back": "返回本組",
  "batch.back.one": "返回",
- "batch.full": "看原圖",
+ "batch.full": "查看原圖",
  "batch.seed": "種子 {seed}",
  "batch.prompt_of": "第 {number} 張的提示詞",
  "batch.make": "生成 {count} 張",

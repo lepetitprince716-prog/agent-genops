@@ -57,7 +57,7 @@
  "drawers.group.fits": "{model} に合う",
  "drawers.group.unsure": "合うか不明",
  "drawers.group.other": "ほかのモデル用",
- "drawers.group.helper": "モデルを助けるファイル（画風ではありません）",
+ "drawers.group.helper": "補助ファイル（LoRA ではありません）",
  "drawers.group.all": "すべて",
  "drawers.group.in_hand": "いま使っているモデル",
  "drawers.group.ready": "すぐ描ける",
@@ -112,6 +112,6 @@
  "drawers.nothing": "ここで描いた画像に「{words}」に合うものはなく、ピクチャ、デスクトップ、ダウンロード、ドキュメントにもその名前のファイルはありません。本人の写真はファイル名でだけ見つかり、写っているものでは見つかりません。場所は聞かず、このページへドラッグしてもらってください：{address}",
  "drawers.next.bring_picture": "まだ Underlight の外にあります。これで紙の上に置きます。",
  "drawers.own_name": "名前",
- "drawers.usual": "いつもの強さ",
- "drawers.group.unknown": "合うベースモデルが不明"
+ "drawers.usual": "既定の強さ",
+ "drawers.group.unknown": "ベースモデル不明"
 }

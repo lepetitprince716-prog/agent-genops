@@ -15,7 +15,7 @@ import { handWords } from './set.js'
 import { onItsWay, aiAct } from '../asking/shows.js'
 import { near as nearAi, stage } from '../asking/asking.js'
 import { rewrite, asTheySaid } from './asked.js'
-import { APART, GAP, highOf, MARGIN, PAD, WORDS, widthOf } from './grid.js'
+import { APART, GAP, highOf, MARGIN, PAD, SPREAD, WORDS, widthOf } from './grid.js'
 
 const STEP = 160, FOUR = 4, SPEAKS = 250, TAKEN = 196, LINE = 23, ROOM = { zh: 208, ko: 214, ja: 262, en: 252 }
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -32,6 +32,9 @@ const timeOf = its => {
   const at = new Date(its.made_at), today = at.toDateString() === new Date().toDateString()
   return new Intl.DateTimeFormat(spoken(), today ? { hour: '2-digit', minute: '2-digit', hour12: false } : { month: 'short', day: 'numeric' }).format(at)
 }
+
+const halfOf = lines => lines && (lines.size - (lines.gap ?? GAP)) / 2
+const pressOf = lines => widthOf(lines) + 2 * (lines.pad ?? PAD)
 
 /** One press: its pictures on the lines all of them share, and its words with them. The element stays as long as the press lies in the feed. */
 export function group(first) {
@@ -69,7 +72,7 @@ export function group(first) {
       const one = cells.get(place), file = fileOf(its, piece), ratio = piece.width && piece.height ? piece.width / piece.height : (its.settings.width || 1) / (its.settings.height || 1)
       const isGrowing = going && (!file && one.number === at || Boolean(piece.facts.unfinished))
       one.count.textContent = many ? String(one.number) : ''
-      one.size = places.length > FOUR ? (lines?.size - GAP) / 2 : lines?.size
+      one.size = places.length > FOUR ? halfOf(lines) : lines?.size
       one.figure.style.setProperty('--ratio', ratio)
       one.frame.disabled = !file
       one.frame.classList.toggle('empty', !file)
@@ -131,9 +134,9 @@ export function group(first) {
       read && h('button', { type: 'button', class: 'read', lang: 'en', onclick: unfold }, read),
       h('p', { class: 'known' }, ...facts.map(fact => h('span', {}, fact))),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { onclick: () => stop(its.sheet) }) : [
-        card && act('again', say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), { onclick: () => sendOrKeep('draw', { idea: its.idea, card: its.card, sheet: nameOfIt(its), once_more: true }) }),
-        act('back', say('feed.reuse'), { onclick: reuse }),
-        files > 1 && act('save', say('batch.save_all'), { onclick: saveAll })])
+        card && act('again', say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), onclick: () => sendOrKeep('draw', { idea: its.idea, card: its.card, sheet: nameOfIt(its), once_more: true }) }),
+        act('back', say('feed.reuse'), { title: say('feed.reuse'), onclick: reuse }),
+        files > 1 && act('save', say('batch.save_all'), { title: say('batch.save_all'), onclick: saveAll })])
     ].filter(Boolean))
   }
 
@@ -172,15 +175,20 @@ export function group(first) {
       element.classList.toggle('lit', first)
       element.classList.toggle('arriving', isGoing(its))
       if (lines) {
-        const small = placesOf(its).length > FOUR
+        const small = placesOf(its).length > FOUR, press = pressOf(lines)
         element.dataset.words = lines.words
-        element.style.setProperty('--press', `${widthOf(lines) + 2 * PAD}px`)
+        element.style.setProperty('--press', `${press}px`)
         const own = { ...lines, across: Math.min(lines.across, placesOf(its).length) }
-        element.style.setProperty('--paper-wide', `${widthOf(own) + 2 * PAD}px`)
-        element.classList.toggle('twice', highOf(lines.words, widthOf(lines) + 2 * PAD) === WORDS.twice)
+        element.style.setProperty('--paper-wide', `${pressOf(own)}px`)
+        element.style.gridColumn = lines.cols ? `span ${lines.across}` : ''
+        element.classList.toggle('spread', Boolean(lines.cols))
+        element.classList.toggle('signs', Boolean(lines.cols) && press < SPREAD.signs)
+        element.classList.toggle('alone', Boolean(lines.alone))
+        element.classList.toggle('bare', Boolean(lines.cols) && press < SPREAD.bare)
+        element.classList.toggle('twice', !lines.cols && highOf(lines.words, press) === WORDS.twice)
         element.classList.toggle('few', lines.words === 'beside' && this.high() < SPEAKS)
         element.style.setProperty('--reads', Math.max(1, Math.min(isFirst ? 12 : 5, Math.floor((this.high() - TAKEN) / LINE))))
-        grid.style.cssText = `--columns:${small ? lines.across * 2 : lines.across};--wide:${small ? (lines.size - GAP) / 2 : lines.size}px`
+        grid.style.cssText = `--columns:${small ? lines.across * 2 : lines.across};--wide:${small ? halfOf(lines) : lines.size}px;column-gap:${lines.gap ?? GAP}px`
         grid.classList.toggle('narrow', (small ? lines.size / 2 : lines.size) < (ROOM[spoken().slice(0, 2)] ?? ROOM.en))
       }
       develop()
@@ -190,11 +198,11 @@ export function group(first) {
     comes(now) { if (near !== now) { near = now; if (near) develop() } },
     /** What it takes up before it was ever laid out, so that nothing jumps when it is. */
     high() {
-      const places = placesOf(its), small = places.length > FOUR, across = small ? lines.across * 2 : lines.across, wide = small ? (lines.size - GAP) / 2 : lines.size, { width, height } = places[0]
-      return Math.round(Math.ceil(places.length / across) * (wide * (height || 1) / (width || 1) + MARGIN) + PAD + highOf(lines.words, widthOf(lines) + 2 * PAD))
+      const places = placesOf(its), small = places.length > FOUR, across = small ? lines.across * 2 : lines.across, wide = small ? halfOf(lines) : lines.size, { width, height } = places[0]
+      return Math.round(Math.ceil(places.length / across) * (wide * (height || 1) / (width || 1) + MARGIN) + (lines.pad ?? PAD) + (lines.cols ? lines.alone ? 0 : WORDS.below : highOf(lines.words, pressOf(lines))))
     }
   }
 }
 
 /** The most one press takes with its words. */
-export const widthOfPress = lines => widthOf(lines) + 2 * PAD + (lines.words === 'beside' ? APART + WORDS.most : 0)
+export const widthOfPress = lines => pressOf(lines) + (lines.words === 'beside' ? APART + WORDS.most : 0)

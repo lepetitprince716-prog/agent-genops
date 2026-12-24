@@ -57,7 +57,7 @@
  "drawers.group.fits": "Fit {model}",
  "drawers.group.unsure": "May or may not fit",
  "drawers.group.other": "For other models",
- "drawers.group.helper": "Helper files, not styles",
+ "drawers.group.helper": "Helper files, not LoRAs",
  "drawers.group.all": "All",
  "drawers.group.in_hand": "Drawing with this one",
  "drawers.group.ready": "Ready to draw",
@@ -68,8 +68,8 @@
  "drawers.reading": "Reading {count} more",
  "drawers.none": "There is nothing here yet.",
  "drawers.none.words": "Nothing here matches “{words}”.",
- "drawers.put_on": "Put it on",
- "drawers.take_off": "Take it off",
+ "drawers.put_on": "Use",
+ "drawers.take_off": "Remove",
  "drawers.choose": "Choose this one",
  "drawers.draw_with": "Draw with it",
  "drawers.strength": "Strength",
@@ -112,6 +112,6 @@
  "drawers.nothing": "No picture made here matches “{words}”, and no file in Pictures, Desktop, Downloads or Documents has that name. A photo of their own is found only by its file name, not by what is on it. Do not ask for a path: ask them to drag it onto this page: {address}",
  "drawers.next.bring_picture": "It lies outside Underlight. This puts it on a sheet.",
  "drawers.own_name": "Name",
- "drawers.usual": "Usual strength",
+ "drawers.usual": "Default strength",
  "drawers.group.unknown": "Base model unknown"
 }

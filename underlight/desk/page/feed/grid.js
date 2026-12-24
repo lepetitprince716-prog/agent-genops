@@ -38,5 +38,19 @@ export function arrangedFew(pictures, ratio, wide, high) {
 }
 const FEW = .74
 
+/** With 8 or 16 at a glance everything lies in columns of one width: a press takes as many as it has pictures, and presses share a row as long as they fit. */
+export const SPREAD = { between: 14, rows: 26, close: 6, signs: 540, bare: 180 }
+export function columns(count, ratio, wide, high) {
+  // on a phone four lie side by side, and with 16 the pictures alone
+  if (wide < THIN) return { cols: FOUR, size: Math.floor((wide - SPREAD.between * (FOUR - 1)) / FOUR), alone: count > 8 }
+  const all = [4, 8].map(cols => {
+    const rows = Math.ceil(count / cols)
+    return { cols, size: Math.floor(Math.min((wide - SPREAD.between * (cols - 1)) / cols, ((high - SPREAD.rows * (rows - 1)) / rows - MARGIN - WORDS.below) * ratio)) }
+  })
+  const best = all.reduce((one, other) => other.size > one.size ? other : one)
+  return { ...best, size: Math.max(best.size, 40) }
+}
+export const taking = ({ cols, size, alone = false }, pictures) => ({ cols, size, alone, across: Math.min(cols, pictures > FOUR ? cols : pictures), words: 'below', gap: SPREAD.between, pad: 0 })
+
 /** The width of the pictures of one press. */
-export const widthOf = ({ across, size }) => across * size + GAP * (across - 1)
+export const widthOf = ({ across, size, gap = GAP }) => across * size + gap * (across - 1)

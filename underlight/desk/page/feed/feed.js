@@ -3,7 +3,7 @@ import { ask, say, spoken } from '../server.js'
 import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
-import { arranged, arrangedFew, BETWEEN, THIN } from './grid.js'
+import { arranged, arrangedFew, BETWEEN, columns, SPREAD, taking, THIN, widthOf } from './grid.js'
 import { countOf, group, widthOfPress } from './group.js'
 import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
@@ -105,6 +105,7 @@ const ratioOf = ({ width, height, settings }) => (width || settings.width || 832
 /** With four at a glance a press fills the view by itself, each in the way its shape is largest. With more of them all share the lines of the newest one. */
 const known = new Map()
 function linesOf(its) {
+  if (glance !== GLANCES[0]) return taking(lines.columns, countOf(its))
   const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, few = glance === GLANCES[0] && countOf(its) < 3 ? countOf(its) : 0, key = `${few} ${ratio.toFixed(2)}`
   if (!known.has(key)) known.set(key, few ? arrangedFew(few, ratio, lines.wide, lines.high) : arranged(glance, ratio, lines.wide, lines.high))
   return known.get(key)
@@ -114,15 +115,16 @@ function arrange() {
   const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingBottom) + ROUND
   if (wide < 1 || high < 1 || !order.length) return
   const now = { glance, wide, high, ratio: ratioOf(order[0].its) }
-  if (lines && JSON.stringify(now) === JSON.stringify(lines)) return
+  if (lines && Object.keys(now).every(name => now[name] === lines[name])) return
   const stays = held()
   lines = now
   known.clear()
+  lines.columns = glance !== GLANCES[0] && columns(glance, now.ratio, wide, high)
   for (const one of order) { one.show(undefined, linesOf(one.its)); size(one) }
-  const all = [...known.values()], { inRow } = linesOf(order[0].its)
-  const most = wide < THIN ? wide : Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
+  const all = [...known.values()], { cols, size: large } = lines.columns || {}, inRow = cols || linesOf(order[0].its).inRow
+  const most = cols ? widthOf({ across: cols, size: large, gap: SPREAD.between }) : wide < THIN ? wide : Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
   element.style.setProperty('--run', `${most}px`)
-  run.style.cssText = `--in-row:${inRow};--between:${BETWEEN}px`
+  run.style.cssText = `--in-row:${inRow};--between:${cols ? `${lines.columns.alone ? SPREAD.close : SPREAD.rows}px ${SPREAD.between}px` : `${BETWEEN}px`}`
   if (stays) rolls.scrollTop += stays.one.element.getBoundingClientRect().top - rolls.getBoundingClientRect().top - Math.min(stays.off, 0)
 }
 new ResizeObserver(arrange).observe(rolls)
@@ -174,7 +176,7 @@ function followAsks() {
 /** The newest press that was drawn. */
 export const newest = () => order.find(({ its }) => !its.asked)?.its ?? null
 /** The same, and `null` only as long as nobody knows it. */
-export const came = () => newest() ?? (below === null ? null : {})
+export const came = card => below === null ? null : order.find(({ its }) => !its.asked && its.card === card)?.its ?? {}
 
 let said = ''
 view(() => {

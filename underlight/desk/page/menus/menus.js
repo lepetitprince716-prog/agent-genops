@@ -43,10 +43,10 @@ export function openMenu(name) {
 const close = () => openMenu('')
 
 /** A word on the slip with what it stands for now. */
-export const opener = (name, words, small = []) => h('button', { type: 'button', class: 'opens', 'data-menu': name, 'aria-expanded': String(open === name),
+export const opener = (name, words, small = []) => h('button', { type: 'button', class: 'opens', 'data-menu': name, 'aria-label': words, 'aria-expanded': String(open === name),
   onclick: event => { openMenu(open === name ? '' : name); if (open && !event.detail) (body.querySelector('[aria-pressed=true]') ?? body.querySelector('button'))?.focus() },
   onpointerenter: event => { if (event.pointerType === 'mouse' && open && open !== name) soon = setTimeout(() => openMenu(name), NEIGHBOUR) }, onpointerleave: () => clearTimeout(soon) },
-h('span', {}, words), ...small.slice(0, 3).map(one => h('small', {}, one)), small.length > 0 && h('i', { class: 'was-set' }), icon('more'))
+name === 'settings' && icon('tune'), h('span', {}, words), ...small.slice(0, 3).map(one => h('small', {}, one)), small.length > 0 && h('i', { class: 'was-set' }), icon('more'))
 export const openers = () => [opener('base', base.name()), opener('style', style.name(), style.more()), opener('settings', say('feed.settings'), settings.changed())]
 export const openersKey = () => [open, base.name(), style.name(), style.more(), settings.changed()]
 
@@ -92,7 +92,7 @@ export function showMenus(there) {
   document.body.classList.toggle('settings-lie', Boolean(there && lies()))
   if (!desk.opened || !desk.card) return
   learn()
-  if (there) keepModel(came())
+  if (there) keepModel(came(desk.card.id))
   if (family !== model()) { family = model(); style.leaveOthers() }
   else if (there) style.leaveOthers()
   const shown = open || (there && lies() ? 'settings' : ''), menu = MENUS[shown], at = body.scrollTop

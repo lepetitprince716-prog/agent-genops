@@ -154,6 +154,19 @@ class Feed(unittest.TestCase):
         ])
 
 
+    def test_eight_and_sixteen_lie_in_columns_and_a_press_takes_as_many_as_it_has_pictures(self):
+        code = """
+            const { columns, taking, widthOf, SPREAD, MARGIN, WORDS } = await import('./feed/grid.js'), told = []
+            for (const [wide, high] of [[960, 860], [1376, 560], [860, 700]]) for (const ratio of [1.46, 1, .68]) for (const count of [8, 16]) {
+              const its = columns(count, ratio, wide, high), rows = Math.ceil(count / its.cols), lies = n => taking(its, n)
+              const whole = rows * (its.size / ratio + MARGIN + WORDS.below) + SPREAD.rows * (rows - 1) <= high + 1 && widthOf(lies(4)) <= wide
+              told.push(whole && [1, 2, 4].every(n => lies(n).across === n) && lies(20).across === its.cols && widthOf(lies(1)) * 2 + SPREAD.between === widthOf(lies(2)))
+            }
+            const phone = columns(16, .68, 360, 600)
+            console.log(JSON.stringify([told.every(Boolean), phone.cols, phone.alone, columns(8, .68, 360, 600).alone]))
+        """
+        self.assertEqual(self.played(code, {}), [True, 4, True, False])
+
     def test_loras_lie_under_the_base_model_they_were_made_for(self):
         code = """
             const { byBase } = await import('./drawers/by_base.js')
