@@ -144,7 +144,7 @@ class Repairing(Stage):
             chat = replace(self.call, door="chat")
             closed = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)
             self.assertEqual((closed["trouble"]["code"], closed["trouble"]["repairs"][0]["do"]), ("ask_on_the_desk", "open_desk"))
-            self.assertIn("python cli.py repair --id pack_twice:weather-nodes", closed["trouble"]["details"])
+            self.assertIn("cli.py repair --id pack_twice:weather-nodes", closed["trouble"]["details"])
             self.open()
             chat = replace(self.call, door="chat")
             asked = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)["result"]

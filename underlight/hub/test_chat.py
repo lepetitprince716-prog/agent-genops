@@ -1,6 +1,7 @@
 """The chat door as a program on the other end of the line sees it."""
 import json
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -8,6 +9,7 @@ import threading
 import time
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from typing import Annotated
 from unittest import mock
 
@@ -273,6 +275,15 @@ class Chat(unittest.TestCase):
             self.assertTrue(op.name in alone or not op.writes or op.name in named, op.name)
             called = toolbox.spelled("chat", op.name, {"a": 1})
             self.assertTrue(called.startswith(f"{op.name}(" if op.name in alone else ("do_more(" if op.writes else "read_more(")), called)
+
+    def test_a_terminal_is_told_a_line_that_runs_as_it_stands(self):
+        said = plain({"ok": True, "result": {}, "next": {"do": "wait", "with": {"id": "r-1"}, "say": "Only the person can say yes."}}).splitlines()
+        self.assertEqual("Only the person can say yes.", said[1])
+        words = shlex.split(said[0].removeprefix("NEXT: "))
+        self.assertEqual(["wait", "--id", "r-1"], words[3:])
+        self.assertTrue(Path(words[0]).is_file() and Path(words[2]).is_file(), words)
+        help = subprocess.run([*words[:4], "--help"], capture_output=True, encoding="utf-8")
+        self.assertIn("--id", help.stdout, help.stderr)
 
     def test_what_a_step_takes_may_be_wrapped_written_as_text_or_stand_beside_it(self):
         self.begin(CLAUDE_CODE)

@@ -245,7 +245,7 @@ class Operations(Bench):
         closed = replace(self.call, comfy=None)
         trouble = operations.run("fetch", {"size": 9, "more": {"a": 1}}, closed)["trouble"]
         self.assertEqual((trouble["code"], [way["do"] for way in trouble["repairs"]]), ("ask_on_the_desk", ["open_desk"]))
-        self.assertIn('python cli.py fetch --size 9 --more "{', trouble["details"])
+        self.assertIn('cli.py fetch --size 9 --more "{', trouble["details"])
         asked = operations.run("fetch", {"size": 9}, replace(closed, can_ask=True))["result"]["asked"]
         self.assertEqual(operations.run("wait", {"id": asked}, replace(closed, patience=0))["next"]["do"], "wait")
         operations.run("answer_request", {"id": asked, "yes": True}, replace(closed, door="page"))

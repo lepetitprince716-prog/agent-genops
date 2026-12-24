@@ -62,6 +62,8 @@ def spelled(door: Door, do: str, given: dict[str, Any]) -> str:
     op = next((op for op in operations.offered(door) if op.name == do), None)
     if op is None:
         return ""
+    if door == "shell":
+        return operations.typed(do, given)
     if door != "chat" or do in _ALONE:
         return f"{do}({', '.join(f'{name}={_json(value)}' for name, value in given.items())})"
     return f"{'do_more' if op.writes else 'read_more'}(what={_json(do)}{f', with={_json(given)}' if given else ''})"

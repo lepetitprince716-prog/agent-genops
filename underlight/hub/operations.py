@@ -5,12 +5,14 @@ import inspect
 import json
 import logging
 import subprocess
+import sys
 import typing
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import guests, orders, requests, texts
+from . import guests, orders, places, requests, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -132,7 +134,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             orders.surely_meant(call, parsed.get("sheet", ""), begins_anew(name, parsed))
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             if call.comfy is None and not call.can_ask:
-                raise Trouble("ask_on_the_desk", Repair("open_desk"), what=call.say(f"ask.{name}", **facts), command=_typed(name, parsed))
+                raise Trouble("ask_on_the_desk", Repair("open_desk"), what=call.say(f"ask.{name}", **facts), command=typed(name, parsed))
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
             guests.stops(name)
@@ -153,9 +155,10 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         return {"ok": False, "trouble": Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}").told(call.language)}
 
 
-def _typed(name: str, given: dict[str, Any]) -> str:
+def typed(name: str, given: dict[str, Any]) -> str:
+    """The whole line for a terminal. With forward slashes it runs in PowerShell, cmd and bash alike."""
     words = [word for key, value in given.items() for word in (f"--{key}", value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))]
-    return subprocess.list2cmdline(["python", "cli.py", name, *words])
+    return subprocess.list2cmdline([Path(sys.executable).as_posix(), "-s", (places.PACK / "cli.py").as_posix(), name, *words])
 
 
 def person_decides(call: Call, name: str) -> str:

@@ -139,4 +139,5 @@ def _step(kind: str, door: Door, step: dict[str, Any]) -> str:
     called = spelled(door, step["do"], step["with"])
     if not called:
         return f"FOR THE PERSON, on the desk: {step['say']}"
-    return f"{kind}: {called}" + (f" - {step['say']}" if step["say"] else "")
+    # in a terminal the words would be typed along with the command
+    return f"{kind}: {called}" + (f"{chr(10) if door == 'shell' else ' - '}{step['say']}" if step["say"] else "")
