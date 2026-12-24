@@ -85,6 +85,17 @@ class Finding(InAFolder):
         self.assertGreater(len(nothing.result["packs"]), 1)
         self.assertIsNone(nothing.next)
 
+    def test_a_copy_newer_than_the_one_we_tried_is_not_offered_as_an_update(self):
+        ours = offers()["nkd-vfx-tools"]
+        self.assertEqual(ours.version, "1.18.2")
+
+        def state(version):
+            copy = theirs.Theirs(self.root / "NKD", "comfyui-nkd-vfx-tools", version)
+            return operations._told(self.call, ours, at_start.read(self.home), [copy])["state"]
+
+        self.assertEqual([state(version) for version in ("1.9.0", "1.18.2", "1.18.10", "2.0")], ["newer", "yours", "yours", "yours"])
+        self.assertEqual([state(version) for version in ("", "nightly")], ["newer", "newer"])
+
 
 class Archives(unittest.TestCase):
     def test_a_name_that_leaves_the_folder_is_refused(self):
