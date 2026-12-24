@@ -107,6 +107,15 @@ class AlignTest(unittest.TestCase):
         self.assertLess(max(abs(fit.dx), abs(fit.dy)), 0.15)
         self.assertEqual(settle(inked(*scene(640)), fit, (800, 800)).shape, picture.shape)
 
+    def test_finds_the_shift_of_a_long_narrow_strip(self) -> None:
+        strip = gaussian_filter(np.random.default_rng(2).random((1600, 64, 3)), (3, 3, 0)).astype(np.float32)
+        strip = (strip - strip.min()) / np.ptp(strip)
+        for picture in (strip, strip.transpose(1, 0, 2)):
+            fit = align(picture, shifted(picture, 1.7, -2.3, 1.002))
+            self.assertAlmostEqual(fit.dx, 1.7, delta=0.15)
+            self.assertAlmostEqual(fit.dy, -2.3, delta=0.15)
+            self.assertTrue(fit.trusted)
+
     def test_does_not_trust_strangers_or_blanks(self) -> None:
         picture = inked(*scene())
         noise = gaussian_filter(np.random.default_rng(1).random((640, 640, 3)), (4, 4, 0)).astype(np.float32)
