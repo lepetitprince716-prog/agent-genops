@@ -246,6 +246,23 @@ class Slips(unittest.TestCase):
         self.assertEqual((found["enlarged"], found["kept"], found["shown"]), (["enlarge"], [{"place": "a4", "folder": "D:/Prints"}], ["C:\\Pictures\\a b.pdf"]))
         self.assertIn("a b.pdf", found["said"])
 
+    def test_nothing_lies_beside_the_print_before_its_size_is_known(self):
+        things = [{"id": "poster", "sizes": [{"place": "a4", "wide": 210, "high": 297}], "ways": ["press"]}]
+        found = self.seen(f"""
+          const {{ paper }} = await import('./saving/paper.js')
+          const {{ scene, begin, show }} = paper({{ things: {json.dumps(things)}, say: key => key, language: 'en', turn: () => {{}}, hands: new Set() }})
+          scene.style.cssText = 'position: relative; width: 600px; height: 500px'
+          document.getElementById('place').append(scene)
+          const lying = () => [...scene.children].filter(one => !one.hasAttribute('hidden')).map(one => one.getAttribute('class'))
+          begin('')
+          const before = lying()
+          show({{ size: [210, 297], picture: `{DOT}` }})
+          const small = lying()
+          show({{ size: [594, 841], picture: `{DOT}` }})
+          return {{ before, small, large: lying() }}
+        """)
+        self.assertEqual((found["before"], found["small"], found["large"]), ([], ["print", "pencil"], [None, "print"]))
+
 
 if __name__ == "__main__":
     unittest.main()

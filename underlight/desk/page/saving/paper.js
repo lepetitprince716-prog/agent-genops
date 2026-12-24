@@ -32,6 +32,7 @@ export function paper({ things, say, language, turn, hands }) {
   pencil.setAttribute('viewBox', `0 0 ${PENCIL.thick} ${PENCIL.long}`)
   pencil.innerHTML = PENCIL_DRAWN
   scene.append(room, print, pencil)
+  for (const one of scene.children) one.toggleAttribute('hidden', true)
   new ResizeObserver(place_).observe(scene)
 
   function side(name) {
@@ -77,6 +78,7 @@ export function paper({ things, say, language, turn, hands }) {
     scene.classList.toggle('wall', onWall)
     pencil.toggleAttribute('hidden', onWall)
     room.toggleAttribute('hidden', !onWall)
+    print.hidden = false
     const each = onWall ? box.height / ROOM : Math.min(box.width / (across + 24 + PENCIL.slot + 40), box.height / (Math.max(tall, PENCIL.long) + 40))
     const put = (what, left, top, wide, high) => Object.assign(what.style, { left: `${left}px`, top: `${top}px`, width: `${wide * each}px`, height: `${high * each}px` })
     if (onWall) {
