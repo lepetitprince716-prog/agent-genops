@@ -30,7 +30,7 @@
  "trouble.ai_settings_busy": "{name} 剛好在儲存設定，所以什麼都沒改。",
  "trouble.ai_settings_busy.connect_ai": "再試一次",
  "trouble.ai_settings_busy.disconnect_ai": "再試一次",
- "trouble.ai_settings_locked": "Windows 不允許寫入 {file}：{detail}。請先關閉 {name}。",
+ "trouble.ai_settings_locked": "{name} 的設定檔 {file} 現在改不了：{detail}。請先關閉 {name}。還是不行的話，看看這個檔案能不能寫入。",
  "trouble.ai_settings_locked.connect_ai": "關好了，再試一次",
  "trouble.ai_settings_locked.disconnect_ai": "關好了，再試一次"
 }

@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..hub import parsing
+
 _BLANK = re.compile(r"(?:[ \t\r\n]+|//[^\n]*|/\*.*?\*/)*", re.S)
 _REST_OF_LINE = re.compile(r"[ \t]*(?:/\*[^\n]*?\*/[ \t]*)*(?://[^\r\n]*)?(?=\r?\n|$)")
 _PLAIN = re.compile(r"[^\s,\]}/]+")
@@ -133,7 +135,9 @@ def _document(text: str) -> _Part:
     return part
 
 
-def _part(text: str, start: int) -> _Part:
+def _part(text: str, start: int, deep: int = 0) -> _Part:
+    if deep > parsing.DEEPEST:
+        raise ValueError(f"nested too deep at {start}")
     opening = text[start : start + 1]
     if opening not in ("{", "["):
         found = json.decoder.scanstring(text, start + 1) if opening == '"' else None
@@ -157,10 +161,10 @@ def _part(text: str, start: int) -> _Part:
             colon = _BLANK.match(text, end).end()
             if text[colon : colon + 1] != ":":
                 raise ValueError(f"a colon is missing at {colon}")
-            value = _part(text, _BLANK.match(text, colon + 1).end())
+            value = _part(text, _BLANK.match(text, colon + 1).end(), deep + 1)
             members.append(_Member(name, at, value))
         else:
-            value = _part(text, at)
+            value = _part(text, at, deep + 1)
             items.append(value.read)
         at = _BLANK.match(text, value.end).end()
         if text[at : at + 1] == ",":

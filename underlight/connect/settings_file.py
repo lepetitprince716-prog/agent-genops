@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import codecs
+import errno
 import os
 import shutil
+import stat
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ..hub import Repair, Trouble
+from ..hub import Repair, Trouble, parsing
 from . import jsonc, toml
 from .programs import NAME, AiProgram
 
@@ -40,7 +42,7 @@ def connect(program: AiProgram) -> Path | None:
 def disconnect(program: AiProgram) -> Path | None:
     """Takes our entry out. If nothing else was changed since, the file is byte for byte what it was before."""
     again = Repair("disconnect_ai", {"program": program.id})
-    raw = _read(program.file)
+    raw = _patiently(program, again, lambda: _read(program.file))
     before = _before_ours(program)
     if before is not None:
         return _swap(program, again, raw, before)
@@ -52,7 +54,7 @@ def disconnect(program: AiProgram) -> Path | None:
 
 
 def _change(program: AiProgram, again: Repair, edit: Any, entry: dict[str, Any] | None) -> Path | None:
-    raw = _read(program.file)
+    raw = _patiently(program, again, lambda: _read(program.file))
     try:
         text = _text(raw)
         changed = edit(text)
@@ -117,7 +119,7 @@ def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes) -> Path 
     return kept
 
 
-def _patiently(program: AiProgram, again: Repair, act: Callable[[], None]) -> None:
+def _patiently(program: AiProgram, again: Repair, act: Callable[[], Any]) -> Any:
     """Programs and virus scanners hold a settings file for a moment."""
     for left in range(20, -1, -1):
         try:
@@ -134,11 +136,17 @@ def _dated(file: Path) -> Path:
 
 
 def _read(file: Path) -> bytes:
+    """Nothing where no file is. Whoever reads a pipe waits for it without end."""
     try:
-        return file.read_bytes()
+        if not stat.S_ISREG(file.stat().st_mode):
+            raise OSError(errno.EISDIR, "it is no file")
+        with file.open("rb") as opened:
+            return opened.read(parsing.LARGEST + 1)
     except FileNotFoundError:
         return b""
 
 
 def _text(raw: bytes) -> str:
+    if len(raw) > parsing.LARGEST:
+        raise ValueError(f"more than {parsing.LARGEST} bytes")
     return raw.decode("utf-8-sig")

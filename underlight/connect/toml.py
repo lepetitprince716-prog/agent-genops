@@ -20,7 +20,10 @@ _HEADER = re.compile(r"^[ \t]*\[\[?[ \t]*([^\n\]]+?)[ \t]*\]\]?", re.M)
 
 def read(text: str) -> dict[str, Any] | None:
     """None where nothing here can read TOML."""
-    return tomllib.loads(text) if tomllib else None
+    try:
+        return tomllib.loads(text) if tomllib else None
+    except RecursionError:
+        raise ValueError("nested too deep") from None
 
 
 def put(text: str, section: str, name: str, entry: dict[str, Any]) -> str:

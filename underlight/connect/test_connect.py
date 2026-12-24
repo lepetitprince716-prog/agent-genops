@@ -233,6 +233,32 @@ class Refusals(Bench):
                 self.assertEqual(program.file.read_bytes(), wrong)
                 self.assertEqual([p.name for p in program.file.parent.iterdir() if p.is_file()], [program.file.name])
 
+    def test_a_file_nested_without_end_is_left_alone_and_the_other_programs_are_still_told(self):
+        call = Call("en", "page", places.guessed(), mock.Mock())
+        settings_file.connect(self.placed("zed")[0])
+        for name, endless in {"cursor": b'{"a": ' + b"[" * 100_000, "gemini_cli": b'{"a":' * 5_000 + b"1" + b"}" * 5_000, "codex": b"a = " + b"[" * 5_000 + b"]" * 5_000}.items():
+            program, _ = self.placed(name)
+            program.file.write_bytes(endless)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, program.file.read_bytes() == endless), ("ai_settings_unreadable", True))
+        with mock.patch.object(operations, "all_programs", lambda: programs.all_programs(self.host)), mock.patch.object(operations, "one", self.program):
+            told = operations.list_ai(call).result["programs"]
+        self.assertIn(("zed", True), [(program["id"], program["connected"]) for program in told])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "Windows has no pipes among the files")
+    def test_what_is_no_file_is_neither_read_nor_replaced(self):
+        for name, make in {"cursor": lambda file: os.mkfifo(file), "gemini_cli": lambda file: file.mkdir(), "zed": lambda file: file.symlink_to(file)}.items():
+            program, _ = self.placed(name)
+            program.file.unlink()
+            make(program.file)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, caught.exception.repairs[0].given), ("ai_settings_locked", {"program": name}))
+            self.assertEqual((settings_file.connected(program), [path.name for path in program.file.parent.iterdir()]), (False, [program.file.name]))
+
     def test_a_section_of_another_kind_is_left_alone(self):
         program, _ = self.placed("gemini_cli")
         program.file.write_text('{"mcpServers": []}', encoding="utf-8")
