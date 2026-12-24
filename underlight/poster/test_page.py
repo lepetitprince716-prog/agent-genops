@@ -68,6 +68,7 @@ class Slips(unittest.TestCase):
           await until(() => line(number).textContent.includes('Sunday'))
           const before = [$('.type').className, $('.inks').className]
           $('.inks button:nth-child(2)').click()
+          type($('.inks input[type=color]'), '#ffd84a')
           $('#done').click()
           return {{ words, moved: box.top - high.top, over: frame.top - high.top, before, after: $('.inks').className, kept, gone, tall: $('.foot').getBoundingClientRect().bottom }}
         """, **{"lettering/font.ttf": block_font("NightFridaySun"), "font.ttf": block_font("NightFridaySun")})
@@ -78,6 +79,7 @@ class Slips(unittest.TestCase):
         self.assertLess(found["over"], 1, "a line can be dragged off the picture")
         self.assertEqual((found["before"], found["after"]), (["type", "inks"], "inks yours"))
         self.assertIn("Sunday", found["kept"]["words"])
+        self.assertIn("#ffd84a", json.dumps(found["kept"]).lower(), "a colour the picture does not have can be taken")
         self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
         self.assertLessEqual(found["tall"], 801)
 

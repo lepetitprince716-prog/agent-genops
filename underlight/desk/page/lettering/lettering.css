@@ -51,6 +51,9 @@
 .ruler { flex: 1 1 260px }
 .inks .opt { width: 40px; min-width: 0; height: 40px; padding: 8px; justify-content: center }
 .inks .opt span { display: none }
+.inks .any { position: relative; display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; border-radius: 4px }
+.inks .any:focus-within { outline: 2px solid currentColor; outline-offset: -4px }
+.inks .any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .inks .opt::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
 
 :where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }

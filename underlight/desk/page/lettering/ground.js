@@ -67,8 +67,8 @@ export class Ground {
     return cost + (this.behind ? 8 * Math.max(0, 0.2 - hidden) : 0)
   }
 
-  /** The weakest contrast an ink has under these letters, but for a tenth of the cells. */
-  contrast(ink, boxes) {
+  /** The weakest contrast an ink has under these letters, but for a tenth of the cells. With a `share` of one half it is what most of the letters have. */
+  contrast(ink, boxes, share = 0.12) {
     const value = luminance(ink), { grid } = this.scene
     let worst = Infinity
     for (const box of boxes) {
@@ -80,7 +80,7 @@ export class Ground {
         own.push(Math.min(ratio(value, grid.low[cell]), ratio(value, grid.high[cell])))
       }
       own.sort((a, b) => a - b)
-      worst = Math.min(worst, own[Math.floor(own.length * 0.12)])
+      worst = Math.min(worst, own[Math.floor(own.length * share)])
     }
     return worst
   }
@@ -88,7 +88,11 @@ export class Ground {
   /** The title takes the picture's own strongest colour that can be read there; the small texts take what reads best. */
   ink(blocks) {
     const { inks } = this.scene, plain = [inks.light, inks.dark]
-    const best = boxes => plain.map(ink => ({ ink, value: this.contrast(ink, boxes) })).sort((a, b) => b.value - a.value)[0]
+    // where neither can be read everywhere, the one that most of the letters stand out in: a small light spot must not turn a line on a dark sky dark
+    const best = boxes => {
+      const both = plain.map(ink => ({ ink, value: this.contrast(ink, boxes), most: this.contrast(ink, boxes, 0.5) })), poor = both.every(one => one.value < 3)
+      return both.sort((a, b) => poor ? b.most - a.most : b.value - a.value)[0]
+    }
     const title = blocks.find(block => block.role === 'title')
     const own = inks.own.filter(one => one.strength > 0.085).map(one => this.readable(one, title.boxes)).filter(Boolean)
     title.ink = (own.sort((a, b) => b.strength * Math.min(b.value, 6) - a.strength * Math.min(a.value, 6))[0] ?? best(title.boxes)).ink

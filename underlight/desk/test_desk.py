@@ -673,6 +673,18 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [["check_computer"], ["draw_again", "check_computer"]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_small_words_on_a_dark_sky_stay_light_where_a_star_lies_under_them(self):
+        code = """
+            import { Ground } from './ground.js'
+            const columns = 100, rows = 100, sky = value => Array.from({ length: columns * rows }, (_, cell) => cell % 5 ? value : value + .9)
+            const flat = () => new Array(columns * rows).fill(0), scene = { tall: 1000, inks: { light: '#f5f0e6', dark: '#10131a', own: [] }, grid: { columns, rows, low: sky(.02), high: sky(.03), rough: flat(), figure: flat() } }
+            const block = (role, top) => ({ role, voice: 'one', boxes: [[100, top, 900, top + 100]] }), blocks = [block('title', 100), block('line', 400)]
+            new Ground(scene).ink(blocks)
+            console.log(JSON.stringify(blocks.map(({ ink }) => ink)))
+        """
+        self.assertEqual(self.played(code, {"ground.js": (self.PAGE / "lettering" / "ground.js").read_text("utf-8")}), ["#f5f0e6", "#f5f0e6"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

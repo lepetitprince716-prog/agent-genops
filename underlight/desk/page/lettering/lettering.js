@@ -1,3 +1,4 @@
+import { icon } from '../icons.js'
 import { slim as ruler } from '../knobs/slim.js'
 import { act, choice, heading, inTheirHand, look, penned } from '../tool/tool.js'
 import { compose, retold, reworded, saying } from './compose.js'
@@ -328,13 +329,21 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const inks = element('div', { className: block.inkByHand ? 'inks yours' : 'inks' }), known = [...new Set([block.ink, scene.inks.light, scene.inks.dark, ...scene.inks.own.map(own => own.ink)])].slice(0, 7)
     inks.setAttribute('role', 'group')
     inks.setAttribute('aria-label', say('lettering.ink'))
+    const inkIt = (ink, drop) => { Object.assign(one.blocks[at()], { ink, inkByHand: true }); settled(); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() }
     inks.append(...known.map(ink => {
-      const drop = choice([], { class: 'swatch', onclick: () => { Object.assign(one.blocks[at()], { ink, inkByHand: true }); settled(); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
+      const drop = choice([], { class: 'swatch', onclick: () => inkIt(ink, drop) })
       drop.style.setProperty('--ink-here', ink)
       drop.setAttribute('aria-label', `${say('lettering.ink')} ${ink}`)
       drop.setAttribute('aria-pressed', ink === block.ink)
       return drop
-    }))
+    }), anyInk())
+    function anyInk() {
+      const well = element('input', { type: 'color', value: block.ink }), drop = element('label', { className: 'any', title: say('lettering.ink.any') })
+      well.setAttribute('aria-label', say('lettering.ink.any'))
+      well.addEventListener('input', () => inkIt(well.value, drop))
+      drop.append(icon('plus'), well)
+      return drop
+    }
     const type = element('div', { className: 'type' })
     type.setAttribute('role', 'group')
     type.setAttribute('aria-label', say('lettering.voice'))
