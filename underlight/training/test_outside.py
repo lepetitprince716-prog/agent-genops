@@ -218,7 +218,7 @@ class Out(Home):
     def test_what_is_not_described_or_cannot_be_trained_there_is_refused(self):
         job = self.job()
         with self.assertRaises(Trouble) as caught:
-            self.out(job, trainer="moss-thin-core")
+            self.out(job, trainer="musubi-tuner")
         self.assertEqual(caught.exception.code, "training_trainer_lacks_base")
         state.save(state.folder(self.call, job.id), replace(job, pictures=tuple(replace(p, words="") for p in job.pictures)))
         with self.assertRaises(Trouble) as caught:

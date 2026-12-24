@@ -1566,12 +1566,6 @@
      "host": "civitai",
      "version": 3516060,
      "file": 3432994
-    },
-    {
-     "host": "huggingface",
-     "repo": "kefallrain/moss-image-base-turbo-experimental",
-     "path": "v1.1-s1150/moss_base_turbo_v11_s1150_int8_convrot.safetensors",
-     "revision": "78adbee748a359e39a6d1d511c8186e1f9f03abe"
     }
    ]
   },

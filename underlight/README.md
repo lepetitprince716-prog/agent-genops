@@ -95,8 +95,6 @@ How far each one was run:
 | SimpleTuner, diffusion-pipe | connected, not run |
 | ZenTrainer | not started from here; a style made with it can be brought in |
 
-moss-thin-core, a trainer for MOSS-Image, is still being written.
-
 ## Before you change something
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the parts fit, which may use which, and how to add an operation or a card.

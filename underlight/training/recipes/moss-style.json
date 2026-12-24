@@ -4,7 +4,7 @@
  "aim": "style",
  "base": "moss",
  "state": "trial",
- "source": "Settings of one passed run with 69 pictures and 1,400 steps on a 16 GB card.",
+ "source": "A starting point. No whole training was run with it from here yet.",
  "words": {
   "guide": "prose-style",
   "form": "prose",
@@ -36,12 +36,5 @@
   {
    "resolution": 768
   }
- ],
- "own": {
-  "moss-thin-core": {
-   "keys": {
-    "moss.json:train.preset": "lora_r32_fast"
-   }
-  }
- }
+ ]
 }

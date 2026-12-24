@@ -113,14 +113,6 @@ class Handed(Place):
             told = handing.hand(now).files["settings.toml"]
             self.assertEqual((told["lr_scheduler"], told["lr_warmup_steps"], type(told["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
 
-    def test_moss_gets_its_two_sizes_and_keeps_its_one_folder(self):
-        plan = plan_of(self.place, recipes.recipes()["moss-style"], "moss-thin-core", 16)
-        for part in (1, 2):
-            command, = trainers.commands(plan, self.place, part)
-        order = json.loads(Path(command.words[-1]).read_text(encoding="utf-8"))
-        self.assertEqual((order["prepare"]["resolutions"], order["train"]["preset"], order["train"]["steps"], order["train"]["out"]), ("768,1024", "lora_r32_fast", plan.total, handing.slashed(self.place / "run" / "all")))
-        self.assertEqual(command.environment["PYTHONPATH"] if command.environment.get("PYTHONPATH") else "", "")
-
     def test_words_that_are_ours_alone_or_unknown_are_told(self):
         plan = plan_of(self.place, recipes.recipes()["anima-style"], "sd-scripts", 16)
         plan = trainers.begin(replace(plan, values={**plan.values, "average": True, "noise_offset": 0.05, "blocks_out": 10, "network": "loha"}), self.place, 1)
