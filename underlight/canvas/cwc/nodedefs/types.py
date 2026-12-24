@@ -90,6 +90,7 @@ class WidgetSpec:
     input_name: str | None  # the InputSpec this widget belongs to
     default: Any = None
     to_prompt: bool = True  # False when options.serialize is false (kept out of the API prompt)
+    wrapped_as: str | None = None  # the type the prompt names beside the value, as for a curve
 
 
 @dataclass(frozen=True)

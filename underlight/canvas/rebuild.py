@@ -101,7 +101,7 @@ def _inputs(name: str, old: Reading, defs: NodeDefs, definitions: dict[str, Any]
         here = _here(value, _choices(definitions[node["type"]], widget.name))
         if here != value:
             moved[name, widget.name] = here
-        inputs[widget.name] = wrap_widget_value(here)
+        inputs[widget.name] = wrap_widget_value(here, widget.wrapped_as)
     return {**inputs, **{slot: [*source] for (part, slot), source in old.wires.items() if part == name}}
 
 

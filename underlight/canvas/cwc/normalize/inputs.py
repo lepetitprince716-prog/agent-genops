@@ -26,7 +26,7 @@ from ..normalize.surface import Kind, Surface, Target, surface
 from ..normalize.types import NodeIntent
 from ..prompt.bypass import is_valid_connection
 from ..prompt.dynamic import dynamic_widgets
-from ..prompt.model import VALUE_WRAPPER, wrap_widget_value
+from ..prompt.model import TYPE_WRAPPER, VALUE_WRAPPER, wrap_widget_value
 from ..report import Code
 
 LIST_HINT = 'a link is ["node_id", output]; a list value is written as {"__value__": [...]}'
@@ -56,7 +56,7 @@ def _split(node: RawNode, out: Findings) -> _Split:
         elif isinstance(raw, list):
             out.error(Code.E5, f"node {node.author_id!r} input {name!r} is a list that is not a link", [node.author_id], LIST_HINT)
         elif isinstance(raw, dict) and VALUE_WRAPPER in raw:
-            if set(raw) != {VALUE_WRAPPER} or not isinstance(raw[VALUE_WRAPPER], (list, dict)):
+            if not set(raw) <= {TYPE_WRAPPER, VALUE_WRAPPER} or not isinstance(raw[VALUE_WRAPPER], (list, dict)):
                 out.error(Code.E5, f"node {node.author_id!r} input {name!r} has a malformed {VALUE_WRAPPER} wrapper", [node.author_id], LIST_HINT)
             else:
                 split.literals[name] = raw[VALUE_WRAPPER]
@@ -275,12 +275,10 @@ def _prompt_inputs(
             continue
         if widget.name in linked:
             inputs[widget.name] = linked[widget.name]
-        elif index is None:
-            inputs[widget.name] = wrap_widget_value(copy.deepcopy(widget.default))
-        elif widget.name in accepted:
-            inputs[widget.name] = wrap_widget_value(accepted[widget.name])
+        elif index is not None and widget.name in accepted:
+            inputs[widget.name] = wrap_widget_value(accepted[widget.name], widget.wrapped_as)
         else:
-            inputs[widget.name] = wrap_widget_value(copy.deepcopy(widget.default))
+            inputs[widget.name] = wrap_widget_value(copy.deepcopy(widget.default), widget.wrapped_as)
     order = [slot.name for slot in slot_layout(nodedef, split.literals)] + list(surf.targets)
     for name in order:
         if name in linked and name not in inputs:

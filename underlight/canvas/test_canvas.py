@@ -339,6 +339,14 @@ class RebuildTest(unittest.TestCase):
         self.assertEqual((back["seen"]["inputs"]["compare_view"], back["mesh"]["inputs"]["image"]), ({"__value__": ["", ""]}, ""))
         self.assertEqual({name: set(node["inputs"]) for name, node in back.items()}, {document["extra"]["underlight"]["parts"][id]: set(node["inputs"]) for id, node in runs(document, known).items()})
 
+    def test_a_curve_on_a_sheet_goes_out_with_its_type(self):
+        core = json.loads((HERE / "cwc" / "data" / "core_nodedefs.json").read_text(encoding="utf-8"))["nodes"]
+        known = {**KNOWN, "CurveEditor": core["CurveEditor"]}
+        curve = {"__type__": "CURVE", "__value__": {"points": [[0, 0.2], [1, 0.8]], "interpolation": "linear"}}
+        document = sheet({**small(), "curve": {"class_type": "CurveEditor", "inputs": {"curve": curve}}}, known, str)
+        defs = of_types(known, set(known))
+        self.assertEqual(as_a_graph(Reading(document, defs), defs, known)[0]["curve"]["inputs"], {"curve": curve})
+
     def test_a_fresh_sheet_with_inner_cards_comes_back_as_it_was(self):
         document = sheet(GRAPHS["clip"], KNOWN, str)
         self.assertEqual(rebuild(document, KNOWN, str), document)
