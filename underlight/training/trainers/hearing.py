@@ -121,12 +121,13 @@ _KINDS = {
     "training_out_of_memory": r"CUDA out of memory|OOM during training step.*|OutOfMemoryError|CUDA error: out of memory|CUDA_ERROR_OUT_OF_MEMORY",
     "training_not_a_number": r"(?:loss|latents?)\S* (?:is|are|became|came out as) (?:nan|not finite)|NaN (?:loss|detected)|not a number",
     "training_word_unknown": r"unrecognized arguments: .*|invalid choice: .*|Invalid user config.*|unexpected keyword argument .*|extra keys not allowed.*",
-    "training_base_unreadable": r"size mismatch for .*|Missing keys? in checkpoint.*|Unexpected keys? in checkpoint.*|Error\(s\) in loading state_dict.*|SafetensorError.*|HeaderTooLarge.*|MetadataIncompleteBuffer.*",
-    "training_no_pictures_found": r"No data found.*|No training items found.*|\b0 train images.*|no images? (?:were )?found.*",
+    "training_base_unreadable": r"size mismatch for .*|Missing keys? in checkpoint.*|Unexpected keys? in checkpoint.*|Error\(s\) in loading state_dict.*|SafetensorError(?!.* serializing).*|HeaderTooLarge.*|MetadataIncompleteBuffer.*",
+    "training_no_pictures_found": r"No data found.*|No training items.*|\b0 train images.*|no images? (?:were )?found.*|Expected images\b.*",
     "training_python_broken": r"ModuleNotFoundError: .*|ImportError: .*|No module named .*|DLL load failed.*|No Python at .*|Torch not compiled with CUDA.*|no kernel image is available.*|init_fs_encoding.*",
     "training_file_missing": r"FileNotFoundError: .*|No such file or directory.*|LocalEntryNotFoundError.*|OfflineModeIsEnabled.*|couldn't connect to 'https://huggingface.*|cannot find the (?:requested|path|file).*|\S+ not found\.$",
 }
-_BUSY = re.compile(r"\d+%\||\d+/\d+ \[")
+# Lines that say nothing of the end: progress, a package it goes on without, and what bitsandbytes writes at every start on many newer processors.
+_BUSY = re.compile(r"\d+%\||\d+/\d+ \[|kernels-community|, continuing without ")
 
 
 def wrong(said: str) -> tuple[str, str, str]:

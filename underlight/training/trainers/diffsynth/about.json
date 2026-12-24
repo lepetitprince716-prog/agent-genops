@@ -8,7 +8,7 @@
    "name": "DiffSynth-Studio",
    "marks": ["diffsynth/version.py", "examples/anima/model_training/train.py"],
    "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
-   "version": ["diffsynth/version.py~__version__ = [\"']([^\"']+)[\"']"]
+   "version": ["pyproject.toml:project.version", "diffsynth/version.py~__version__ = [\"']([^\"']+)[\"']"]
   }
  ],
  "bases": {

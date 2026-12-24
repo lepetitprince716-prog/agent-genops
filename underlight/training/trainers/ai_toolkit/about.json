@@ -21,6 +21,15 @@
    "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"}
   },
   {
+   "name": "Next Trainer (ai-toolkit)",
+   "marks": ["VERSION", "mikazuki/engines", "extensions/ai_toolkit/source/run.py", "extensions/ai_toolkit/source/toolkit/job.py", "extensions/ai_toolkit/source/extensions_built_in/sd_trainer"],
+   "inside": "extensions/ai_toolkit/source",
+   "pythons": ["extensions/ai_toolkit/.venv"],
+   "version": ["VERSION"],
+   "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"},
+   "called": ["lora-scripts-next", "Next-Trainer"]
+  },
+  {
    "name": "ai-toolkit",
    "marks": ["run.py", "toolkit/job.py", "extensions_built_in/sd_trainer"],
    "pythons": [".venv", "venv", "env", "../python_embeded"],
@@ -118,6 +127,7 @@
  },
  "runs": [{"does": "train", "words": ["{python}", "run.py", "{here}/config.yaml"]}],
  "words": {
+  "network": {"to": "config.process.0.network.type", "as": {"lora": "lora", "lokr": "lokr"}},
   "rank": "config.process.0.network.linear",
   "alpha": "config.process.0.network.linear_alpha",
   "conv_rank": {"to": "config.process.0.network.conv", "unless": [0]},

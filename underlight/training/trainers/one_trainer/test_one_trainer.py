@@ -1,12 +1,13 @@
 import contextlib
 import io
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing, hearing
+from underlight.training.trainers import about, copies, handing, hearing
 from underlight.training.trainers.one_trainer import run_onetrainer
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
@@ -63,6 +64,41 @@ class OneTrainer(Place):
         source = self.copy(values={"ModelType": "STABLE_DIFFUSION_XL_10_BASE"}, folder="other")
         self.assertEqual(self.handed(self.plan(source=source))[0].lacks, ("config.json:model_type",), "it would train another model without a word")
 
+    def test_no_picture_is_left_out_because_it_is_alone_in_its_shape(self):
+        """It drops what does not fill a batch in each shape of picture, in every round the same one when it is alone. Every picture as often as a batch is large fills them all."""
+        words = Path(self.copy(folder="theirs")) / "modules" / "util" / "config" / "ConceptConfig.py"
+        words.write_text(words.read_text(encoding="utf-8") + '    data.append(("balancing", None, float, False))\n', encoding="utf-8")
+        for recipe, often in (("anima-style", 1), ("illustrious-style", 2)):
+            told = self.handed(self.plan(recipe, source=str(self.base / "theirs")))[1]
+            self.assertEqual((told["batch_size"], told["concepts"][0]["balancing"]), (often, often))
+
+    def whole(self) -> Path:
+        """The copy with all that tells whose it is."""
+        for mark in ("scripts/train.py", "modules/trainer/GenericTrainer.py"):
+            self.text(f"one/{mark}", "")
+        return Path(self.copy())
+
+    def test_its_python_is_where_its_installer_put_it_last(self):
+        """It went from conda to a venv and from there to pixi, and an update leaves the older folder where it is."""
+        folder, name = self.whole(), "python.exe" if os.name == "nt" else "bin/python"
+        for place in ("conda_env", "venv", ".pixi/envs/cuda12", ".pixi/envs/cuda13"):
+            python = self.text(f"one/{place}/{name}", "")
+            found, = copies.at(about.everyone(), folder)
+            self.assertEqual(found.python, python, place)
+
+    def test_its_version_is_the_commit_it_stands_at(self):
+        """It has no releases. Git packs its branches away now and then, and forgets old steps."""
+        folder, first, second, third = self.whole(), "a" * 40, "b" * 40, "c" * 40
+        self.text("one/pyproject.toml", '[project]\nname = "OneTrainer"\nversion = "0.1.0"\n')
+        self.text("one/.git/HEAD", "ref: refs/heads/master\n")
+        for file, text, version in (
+            ("packed-refs", f"# pack-refs with: peeled fully-peeled sorted\n{first} refs/heads/master\n{second} refs/remotes/origin/master\n", "aaaaaaaa"), ("refs/heads/master", f"{second}\n", "bbbbbbbb"),
+            ("logs/HEAD", "", "bbbbbbbb"), ("logs/HEAD", f"{'0' * 40} {second} x <x> 1 +0000\tclone\n{second} {third} x <x> 2 +0000\tcheckout: moving from master to {first}\n", "cccccccc"),
+        ):
+            self.text(f"one/.git/{file}", text)
+            found, = copies.at(about.everyone(), folder)
+            self.assertEqual(found.name, f"OneTrainer {version}", file)
+
     def test_a_slow_start_is_counted_in_batches(self):
         plan = self.plan("illustrious-style")
         for given, asked in ((0.1, 0.1), (50, 100)):
@@ -89,6 +125,27 @@ class OneTrainer(Place):
         told = json.loads(Path(command.words[2]).read_text(encoding="utf-8"))
         self.assertEqual((told["continue_last_backup"], len(list((work / "backup").iterdir())), (self.place / "run" / "stop").exists()), (True, 1, False))
 
+    def test_a_copy_from_before_december_2026_trains_too(self):
+        """It has other words for the last file and the names, starts TensorBoard unasked, and writes no name before the date of a state."""
+        source = self.copy("tensorboard_mode run_name run_name_mode final_output_dir huggingface_cache_dir")
+        words = Path(source) / "modules" / "util" / "config" / "TrainConfig.py"
+        words.write_text(words.read_text(encoding="utf-8") + "".join(f'    data.append(("{word}", None, str, True))\n' for word in ("output_model_destination", "save_filename_prefix", "tensorboard")), encoding="utf-8")
+        for recipe in ("anima-style", "illustrious-style"):
+            handed, told = self.handed(self.plan(recipe, source=source))
+            self.assertEqual((handed.lacks, told["output_model_destination"], told["save_filename_prefix"], told["tensorboard"]), ((), handing.slashed(self.place / "run" / "all" / "out" / "style.safetensors"), "style-", False))
+        house, = about.everyone()["OneTrainer"].houses
+        self.assertEqual(house.environment["HF_HUB_CACHE"], "{folder}/hub", "it has no word of its own for the small files")
+        plan = self.plan("illustrious-style", source=source, total=20, save_every=10)
+        backup = self.place / "run" / "all" / "work" / "backup"
+        for batches, whole in ((20, True), (30, False)):
+            (backup / f"2026-01-02_03-04-0{batches // 10}-backup-{batches}-1-0" / "onetrainer_config").mkdir(parents=True)
+            if whole:
+                (backup / "2026-01-02_03-04-02-backup-20-1-0" / "onetrainer_config" / "args.json").write_text("{}")
+        seen = trainers.seen(plan, self.place, 1)
+        self.assertEqual((seen.resume_step, Path(seen.resume).name), (10, "2026-01-02_03-04-02-backup-20-1-0"))
+        trainers.commands(plan, self.place, 2, seen.resume, 10)
+        self.assertEqual([state.name for state in backup.iterdir()], ["2026-01-02_03-04-02-backup-20-1-0"], "it would go on from the one that was cut off")
+
     def paced(self, batches: range, stop_at: int = 0) -> tuple[list, str]:
         asked, stop, said = [], self.base / "stop", io.StringIO()
         commands = SimpleNamespace(**{name: lambda name=name: asked.append((now.global_step, name)) for name in ("stop", "save", "backup")})
@@ -107,6 +164,21 @@ class OneTrainer(Place):
         self.assertEqual(hearing._bar(said, "style:")[0], 6)
         self.assertEqual(self.paced(range(9, 13))[0], [(12, "stop")], "going on after a pause")
         self.assertEqual(self.paced(range(1, 6), stop_at=2)[0][0], (2, "stop"))
+
+    def test_a_pause_waits_for_the_last_batch_of_a_step(self):
+        """It speaks before every batch. What it gathered so far would be lost, and the first step after the pause would be made of the rest alone."""
+        for appears, ends in ((0, 0), (5, 8), (8, 8)):
+            asked, stop, now = [], self.base / f"stop{appears}", SimpleNamespace(global_step=0)
+            pace = run_onetrainer.Pace(6, 2, 4, stop, SimpleNamespace(stop=lambda asked=asked, now=now: asked.append(now.global_step), save=lambda: None, backup=lambda: None))
+            with contextlib.redirect_stdout(io.StringIO()):
+                for batches in range(9):
+                    now.global_step = batches
+                    if batches == appears:
+                        stop.write_text("")
+                    if batches:
+                        pace.progress(now, 1, 1)
+                    pace.status("Training ...")
+            self.assertEqual(asked[0], ends, appears)
 
     def test_the_slope_follows_the_steps_that_will_be_made(self):
         def make(*, num_epochs, approximate_epoch_length, warmup_steps):

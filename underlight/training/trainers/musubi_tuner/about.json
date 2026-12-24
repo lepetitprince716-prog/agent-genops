@@ -21,6 +21,24 @@
    "environment": {"HF_HUB_CACHE": "{run}/hub"}
   },
   {
+   "name": "wwy-lora-trainer (musubi-tuner)",
+   "marks": ["version.json", "app/envsetup.py", "engines/musubi-tuner/src/musubi_tuner/training/parser_common.py"],
+   "inside": "engines/musubi-tuner",
+   "pythons": ["env"],
+   "version": ["version.json:version"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"},
+   "called": ["wwy-lora-trainer"]
+  },
+  {
+   "name": "Next Trainer (musubi-tuner)",
+   "marks": ["VERSION", "mikazuki/engines", "extensions/musubi_tuner/source/src/musubi_tuner/training/parser_common.py"],
+   "inside": "extensions/musubi_tuner/source",
+   "pythons": ["extensions/musubi_tuner/.venv"],
+   "version": ["VERSION"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub", "PYTHONPATH": "{source}/src"},
+   "called": ["lora-scripts-next", "Next-Trainer"]
+  },
+  {
    "name": "musubi-tuner",
    "marks": ["src/musubi_tuner/training/parser_common.py"],
    "pythons": [".venv", "venv", "env", "../env", "../.venv", "../venv"],
@@ -66,7 +84,8 @@
    "max_data_loader_n_workers": 2,
    "persistent_data_loader_workers": true,
    "no_metadata": true,
-   "metadata_title": "{title}"
+   "metadata_title": "{title}",
+   "metadata_reso": "{resolution},{resolution}"
   }
  },
  "runs": [
@@ -95,7 +114,7 @@
  "needs": ["train.toml:max_train_steps", "train.toml:dataset_config", "train.toml:network_module", "train.toml:output_dir", "data.toml:cache_directory"],
  "reports": {
   "bar": "steps:",
-  "loss": "avr_loss=([0-9.]+)",
+  "loss": "avr_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style-step{step}.safetensors",
   "last": "style.safetensors",
   "states": "style-step{step}-state",

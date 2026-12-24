@@ -8,7 +8,7 @@
    "name": "diffusion-pipe",
    "marks": ["train.py", "utils/saver.py", "models/base.py", "submodules/ComfyUI"],
    "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
-   "version": [".git/refs/heads/main~^([0-9a-f]{7})"],
+   "version": [".git/HEAD~^([0-9a-f]{7})", ".git/logs/HEAD~(?s).*[0-9a-f]{40} ([0-9a-f]{7})[0-9a-f]{33} ", ".git/refs/heads/main~^([0-9a-f]{7})"],
    "environment": {
     "RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "1",
     "NCCL_P2P_DISABLE": "1", "NCCL_IB_DISABLE": "1",
@@ -18,7 +18,7 @@
  ],
  "bases": {
   "anima": {
-   "program": "models/cosmos_predict2.py",
+   "program": "models/llm_adapter.py",
    "files": {"dit": "model.transformer_path", "vae": "model.vae_path", "text_encoder": "model.llm_path"},
    "networks": ["lora", "lokr"],
    "keys": {"model.type": "anima", "model.llm_adapter_lr": 0},
@@ -58,7 +58,7 @@
    "save_dtype": "bfloat16",
    "model": {"dtype": "bfloat16"},
    "adapter": {"type": "lora", "dtype": "bfloat16"},
-   "optimizer": {}
+   "optimizer": {"type": "adamw"}
   }
  },
  "runs": [
@@ -68,7 +68,7 @@
   "rank": "adapter.rank",
   "learning_rate": "optimizer.lr",
   "network": {"to": "adapter.type", "as": {"lora": "lora", "lokr": "lokr"}},
-  "optimizer": {"to": "optimizer.type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "automagic": "automagic"}},
+  "optimizer": {"to": "optimizer.type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "lion": "Lion", "prodigy": "Prodigy", "came": "CAME", "automagic": "automagic"}},
   "scheduler": {"to": "lr_scheduler", "as": {"constant": "constant", "constant_with_warmup": "constant", "linear": "linear", "cosine": "cosine"}},
   "warmup": {"to": "warmup_steps", "unless": [0]},
   "timesteps": {"to": "model.timestep_sample_method", "as": {"uniform": "uniform", "sigmoid": "logit_normal", "logit_normal": "logit_normal", "shift": "logit_normal"}},
@@ -82,7 +82,7 @@
  },
  "needs": ["settings.toml:output_dir", "settings.toml:dataset", "settings.toml:max_steps", "settings.toml:save_every_n_steps", "data.toml:resolutions", "data.toml:path"],
  "reports": {
-  "loss": "steps: \\d+ loss: ([0-9.]+)",
+  "loss": "steps: \\d+ loss: ([0-9.]+(?:e[+-]?[0-9]+)?)",
   "ended": "TRAINING COMPLETE!"
  },
  "folder": "one",

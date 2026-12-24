@@ -83,7 +83,7 @@ from . import about, handing, hearing  # noqa: E402  they build what stands abov
 
 
 def connect(told: about.About) -> ModuleType | None:
-    """The part of one of our trainers that data cannot say: any of counts(total, save_every, look), prepare(plan, files), leaves_out(plan), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part), as_today(told)."""
+    """The part of one of our trainers that data cannot say: any of counts(total, save_every, look), prepare(plan, files), leaves_out(plan), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part), put_there(plan), as_today(told)."""
     if told.ours and (Path(told.place) / "connect.py").is_file():
         return importlib.import_module(f"{__name__}.{Path(told.place).name}.connect")
     return None

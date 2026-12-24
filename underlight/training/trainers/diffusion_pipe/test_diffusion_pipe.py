@@ -55,6 +55,25 @@ class DiffusionPipe(Place):
         plan = self.plan()
         self.assertEqual(set(handing.hand(replace(plan, values={**plan.values, "alpha": 16})).left_out), {"alpha", "seed"})
 
+    def test_how_far_moments_stray_counts_only_where_they_have_a_middle(self):
+        plan = self.plan("anima-style")
+        for timesteps, told in (("sigmoid", False), ("shift", False), ("uniform", True)):
+            self.assertEqual("timestep_scale" in handing.hand(replace(plan, values={**plan.values, "timesteps": timesteps})).left_out, told, timesteps)
+
+    def test_the_optimizer_always_has_a_name(self):
+        plan = self.plan()
+        for chosen, named in (("adamw8bit", "adamw8bit"), ("prodigy", "Prodigy"), ("muon", "adamw")):
+            handed = handing.hand(replace(plan, values={**plan.values, "optimizer": chosen}))
+            self.assertEqual((handed.files["settings.toml"]["optimizer"]["type"], "optimizer" in handed.left_out), (named, chosen == "muon"), "it ends with KeyError: 'type' where there is none")
+
+    def test_a_copy_that_knows_no_lokr_trains_a_lora_and_says_so(self):
+        plan = self.plan("anima-style", source=str(self.base / "d"))
+        plan = replace(plan, values={**plan.values, "network": "lokr"})
+        for kinds, trained in (("'lora'", "lora"), ("'lora', 'lokr'", "lokr")):
+            self.text("d/models/base.py", f"KINDS = [{kinds}]\n")
+            handed = handing.hand(plan)
+            self.assertEqual((handed.files["settings.toml"]["adapter"]["type"], "network" in handed.left_out), (trained, trained == "lora"))
+
     def test_a_copy_is_asked_for_words_between_brackets_too(self):
         words = "output_dir dataset max_steps save_every_n_steps epochs micro_batch_size_per_gpu"
         self.text("d/train.py", "".join(f"config['{name}']\n" for name in words.split()) + "if 'type' in config: pass\nconfig.get('rank', 1)\n")
@@ -68,6 +87,33 @@ class DiffusionPipe(Place):
         self.assertEqual(handed.files["settings.toml"]["adapter"], {"type": "lora", "rank": 32})
         found, = copies.at(about.everyone(), self.base / "d")
         self.assertEqual((found.name, found.can("krea2"), found.can("anima")), ("diffusion-pipe", True, False))
+
+    def test_its_version_is_the_commit_that_lies_there(self):
+        main, older, mine = (one * 40 for one in "abc")
+        for name in ("train.py", "utils/saver.py", "models/base.py", "submodules/ComfyUI/x"):
+            self.text(f"d/{name}", "")
+
+        def version() -> str:
+            found, = copies.at(about.everyone(), self.base / "d")
+            return found.version
+
+        self.text("d/.git/refs/heads/main", main + "\n")
+        self.text("d/.git/HEAD", "ref: refs/heads/main\n")
+        self.assertEqual(version(), main[:7])
+        moved = f"{'0' * 40} {main} A <a@example.com> 1767000000 +0000\tclone: from there\n{main} {mine} A <a@example.com> 1767000100 +0000\tcheckout: moving from main to mine\n"
+        self.text("d/.git/logs/HEAD", moved)
+        self.text("d/.git/HEAD", "ref: refs/heads/mine\n")
+        self.assertEqual(version(), mine[:7], "a branch of its own")
+        self.text("d/.git/HEAD", older + "\n")
+        self.assertEqual(version(), older[:7], "an older one, taken out by itself")
+
+    def test_a_copy_from_before_anima_is_not_offered_for_it(self):
+        for name in ("train.py", "utils/saver.py", "models/base.py", "models/cosmos_predict2.py", "submodules/ComfyUI/x"):
+            self.text(f"d/{name}", "")
+        found, = copies.at(about.everyone(), self.base / "d")
+        self.assertFalse(found.can("anima"))
+        self.text("d/models/llm_adapter.py", "")
+        self.assertTrue(found.can("anima"))
 
     def test_its_steps_versions_and_state_are_heard(self):
         plan = self.plan(total=40, save_every=20)
@@ -103,10 +149,23 @@ class DiffusionPipe(Place):
         seen = trainers.seen(plan, self.place, 2)
         self.assertEqual((seen.ended, seen.step, [step for step, _ in seen.versions]), ("finished", 40, [20, 40]))
 
+    def test_an_order_to_stop_that_was_never_read_does_not_end_the_next_start(self):
+        here = self.folder()
+        (here / "save_quit").write_text("")
+        self.begin(2, str(here), 22)
+        self.assertFalse((here / "save_quit").exists())
+
     def test_a_loss_that_is_no_number_is_said(self):
         self.begin()
         self.log(line(3) + line(4, "nan"))
         self.assertEqual(trainers.seen(self.plan(), self.place, 1).error, "not a number")
+
+    def test_a_failure_while_the_pictures_are_read_is_heard(self):
+        self.begin()
+        for said, ended in (("", ""), ("Process Process-2:\nTraceback (most recent call last):\nOSError: image file is truncated\n", "failed"),
+                            ("  0%|          | 0/1 [00:00<?, ?it/s][rank0]: Traceback (most recent call last):\n[rank0]: torch.OutOfMemoryError: CUDA out of memory.\n", "failed")):
+            self.log("caching latents: (1.0, 1)\n" + said)
+            self.assertEqual(trainers.seen(self.plan(), self.place, 1).ended, ended, "one process waits for the other and never ends by itself")
 
     def test_windows_hears_why_not(self):
         told, job = about.everyone()["diffusion-pipe"], SimpleNamespace(id="x", recipe={"base": "krea2"})

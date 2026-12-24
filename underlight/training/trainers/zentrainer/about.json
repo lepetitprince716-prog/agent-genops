@@ -7,7 +7,8 @@
   {
    "name": "ZenTrainer",
    "marks": ["engine/zentrainer/spec.py", "engine/zentrainer/harness/trainer.py"],
-   "version": ["pyproject.toml:project.version"]
+   "version": ["pyproject.toml:project.version"],
+   "called": ["comfyui-zentrainer", "ComfyUI/custom_nodes/comfyui-zentrainer", "ComfyUI/custom_nodes/ZenTrainer"]
   }
  ],
  "bases": {

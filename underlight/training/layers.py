@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 LONGEST_HEADER = 100_000_000
-_PART = re.compile(r"\.(lora_(?:down|up|A|B)(?:\.default)?\.weight|lora\.(?:down|up)\.weight|alpha|dora_scale|(?:hada|lokr|oft|boft|glora)_[\w.]+|diff|diff_b)$")
+_PART = re.compile(r"\.(lora_(?:down|up|A|B)(?:\.default)?\.weight|lora(?:_linear_layer)?\.(?:down|up)\.weight|alpha|dora_scale|(?:hada|lokr|oft|boft|glora)_[\w.]+|diff|diff_b)$")
 _KINDS = (("lora_", "lora"), ("lora.", "lora"), ("hada_", "loha"), ("lokr_", "lokr"), ("oft_", "oft"))
 _INWARDS = re.compile(r"^(lora_down|lora_A|lora\.down|hada_w1_b)")
 _ROOTS = re.compile(r"^(lora_unet_|lora_transformer_|lycoris_|base_model\.model\.|model\.diffusion_model\.|diffusion_model\.|pipe\.(?:dit|unet)\.|transformer\.(?!blocks_)|unet\.|net\.)")
@@ -29,7 +29,7 @@ class Unfit(ValueError):
 
 @dataclass(frozen=True)
 class Layers:
-    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `step` and `epoch`, a look at all pictures: 0 when nothing tells. `trainer`: only when the file says so. `names`: what a layer is called in the file, and as ComfyUI finds it."""
+    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `step` and `epoch`, a look at all pictures: 0 when nothing tells. `trainer`: only when the file says so. `names`: what a layer is called in the file, and as ComfyUI finds it. `alphas`: how strongly a layer acts, under the name ComfyUI looks for, where only the notes of the file tell it."""
 
     base: str
     base_name: str
@@ -41,6 +41,7 @@ class Layers:
     epoch: int
     trainer: str
     names: dict[str, str]
+    alphas: dict[str, float]
 
 
 @lru_cache(maxsize=None)
@@ -84,7 +85,7 @@ def read(path: Path) -> Layers:
     base = _base(set(plain.values()), inwards)
     ranks = Counter(shape[0] for shape in inwards.values() if shape)
     names = {name: _loaded(name, base["as"]) if name in drawing else name for name in told} if base else {}
-    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), *_when(path, notes), _trainer(notes), names)
+    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), *_when(path, notes), _trainer(notes), names, _alphas(told, notes, split, names))
 
 
 def pairs(path: Path) -> tuple[int, int]:
@@ -122,15 +123,31 @@ def _loaded(name: str, root: str) -> str:
     return f"{root}{layer.replace('.', '_') if root.endswith('_') else layer}{part}"
 
 
+def _alphas(told: dict[str, Any], notes: dict[str, str], split: dict[str, tuple[str, str]], names: dict[str, str]) -> dict[str, float]:
+    """diffusers writes it into the notes alone, where ComfyUI does not look."""
+    said, found = _told(notes.get("lora_adapter_metadata")), {}
+    for name, (layer, part) in split.items():
+        of = layer.partition(".")[0]
+        alpha = said.get(f"{of}.lora_alpha")
+        plain = type(alpha) in (int, float) and 0 < alpha < 1 << 20 and not said.get(f"{of}.use_rslora") and not said.get(f"{of}.alpha_pattern")
+        if plain and _INWARDS.match(part) and told[name]["shape"][:1] != [alpha] and f"{layer}.alpha" not in told:
+            found[names.get(name, name).removesuffix(part) + "alpha"] = alpha
+    return found
+
+
 def _when(path: Path, notes: dict[str, str]) -> tuple[int, int]:
-    """The step and the look at all pictures it was kept after, from the names, else from the notes."""
+    """The step and the look at all pictures it was kept after. A note that is called step says it best: a name may hold a number of its own. Then the names, then the other notes."""
     folder, info = path.parent.name, _told(notes.get("training_info"))
-    step = _first(_STEP_FOLDER.match(folder), _STEP.search(path.stem)) or _whole(notes.get("ss_steps")) or _whole(next((value for name, value in notes.items() if name.endswith("_step")), "")) or _whole(info.get("step"))
+    step = _noted(notes, ".step") or _first(_STEP_FOLDER.match(folder), _STEP.search(path.stem)) or _whole(notes.get("ss_steps")) or _noted(notes, "_step") or _whole(info.get("step"))
     return step, _first(_EPOCH.fullmatch(folder), _EPOCH.search(path.stem)) or _whole(notes.get("ss_epoch"))
 
 
 def _first(*found: re.Match[str] | None) -> int:
     return next((int(number) for one in found if one for number in one.groups() if number), 0)
+
+
+def _noted(notes: dict[str, str], end: str) -> int:
+    return _whole(next((value for name, value in notes.items() if name.endswith(end)), ""))
 
 
 def _whole(told: Any) -> int:

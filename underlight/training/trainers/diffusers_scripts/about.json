@@ -7,14 +7,15 @@
   {
    "name": "diffusers scripts",
    "marks": ["src/diffusers/__init__.py", "examples/dreambooth/train_dreambooth_lora_sdxl.py"],
+   "inside": "examples/dreambooth",
    "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
    "version": ["src/diffusers/__init__.py~__version__ = \"([^\"]+)\""],
    "called": ["diffusers"]
   }
  ],
  "bases": {
-  "illustrious": {"program": "examples/dreambooth/train_dreambooth_lora_sdxl.py", "cannot": "form"},
-  "krea2": {"program": "examples/dreambooth/train_dreambooth_lora_krea2.py", "cannot": "form"}
+  "illustrious": {"program": "train_dreambooth_lora_sdxl.py", "cannot": "form"},
+  "krea2": {"program": "train_dreambooth_lora_krea2.py", "cannot": "form"}
  },
  "writes": {},
  "runs": [{"does": "train", "words": ["{python}", "{program}"]}],

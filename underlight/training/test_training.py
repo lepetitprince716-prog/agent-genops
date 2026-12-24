@@ -901,6 +901,16 @@ class Trained(Home):
         self.assertEqual(self.until("done", "failed").state, "done")
         self.assertIn("prepared", (self.place / "run" / "part1" / "log.txt").read_text(encoding="utf-8"))
 
+    @unittest.skipIf(os.name == "nt", "Windows says so in words")
+    def test_a_trainer_that_linux_ended_for_want_of_main_memory_is_told_as_that(self):
+        folder, told = self.base / "large", json.loads((Path(about.everyone()["sd-scripts"].place) / "about.json").read_text(encoding="utf-8"))
+        folder.mkdir()
+        (folder / "about.json").write_text(json.dumps({**told, "runs": [{"does": "train", "words": ["{python}", "-c", "import os; print('loading the model', flush=True); os.kill(os.getpid(), 9)"]}]}), encoding="utf-8")
+        plan = running.ways.plan
+        with mock.patch.object(running.ways, "plan", lambda *given, **more: replace(plan(*given, **more), about=str(folder))):
+            failed = self.fails("training_main_memory_full")
+        self.assertIn("loading the model", failed.trouble["say"])
+
     def test_the_card_is_free_before_the_end_of_a_training_is_told(self):
         taken, change = {}, state.change_run
 

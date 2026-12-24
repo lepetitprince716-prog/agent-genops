@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import struct
 from dataclasses import replace
 from itertools import islice
 from pathlib import Path
@@ -88,26 +89,26 @@ def train_bring_back(
 def _paths(given: list[str]) -> tuple[list[Path], list[str]]:
     """The files, and the folders below a named one that hold more of them and were not opened."""
     found: list[Path] = []
-    deeper: list[str] = []
+    deeper: dict[Path, str] = {}
     for one in given:
         path = Path(one.strip().strip('"'))
         if not path.is_absolute() or not path.exists():
             raise Trouble("training_no_such_file", given=one)
         here, below = _in(path) if path.is_dir() else ([path], [])
         found += here
-        deeper += below
+        deeper |= {path / name: name for name in below}
     if not found:
         raise Trouble("training_no_files_there", given=", ".join(given)[:200])
     if len(found) > _AT_MOST:
         raise Trouble("training_too_many_files", count=len(found), most=_AT_MOST)
-    return list(dict.fromkeys(found)), deeper
+    return list(dict.fromkeys(found)), [name for folder, name in deeper.items() if not set(folder.glob("*.safetensors")) <= set(found)]
 
 
 def _in(folder: Path) -> tuple[list[Path], list[str]]:
     """Some trainers give every version a folder of its own. Prepared pictures and kept states are passed over."""
     if here := sorted(folder.glob("*.safetensors")):
         below = (Path(at).relative_to(folder).as_posix() for at, _, names in islice(os.walk(folder), 1, _FOLDERS) if any(name.endswith(".safetensors") for name in names))
-        return here, [name for name in below if not _ASIDE.search(name)]
+        return here, sorted(name for name in below if not _ASIDE.search(name))
     return sorted(file for file in folder.glob("**/*.safetensors") if not _ASIDE.search(file.relative_to(folder).parent.as_posix())), []
 
 
@@ -136,13 +137,13 @@ def _taken(place: Path, job: state.Training, good: list[tuple[Path, layers.Layer
     before = job.run.versions if job.run else ()
     seen, same, fresh = {_weights(place / version.file) for version in before}, [], []
     for path, found in sorted(good, key=lambda one: (*_turn(one[1]), one[0].name)):
-        if (proof := _weights(path)) in seen:
+        if (proof := _weights(path, *found.alphas.values())) in seen:
             same.append(path.name)
             continue
         seen.add(proof)
         file = f"run/brought/{len(before) + len(fresh) + 1}.safetensors"
         (place / file).parent.mkdir(parents=True, exist_ok=True)
-        write_clean(path, place / file, {}, found.names)
+        write_clean(path, place / file, {}, found.names, found.alphas)
         fresh.append(state.Version("", found.step, file, f"{path.parent.name}/{path.name}" if path.stem in _NAMELESS else path.name, found.epoch))
     ordered = sorted((*before, *fresh), key=_turn)
     versions = tuple(replace(version, id=f"v{number}") for number, version in enumerate(ordered, 1))
@@ -157,11 +158,12 @@ def _turn(one: layers.Layers | state.Version) -> tuple[int, int]:
     return one.step or 1 << 60, one.epoch or 1 << 60
 
 
-def _weights(path: Path) -> str:
+def _weights(path: Path, *alphas: float) -> str:
     told, _ = layers.header(path)
     proof = hashlib.sha256()
     with open(path, "rb") as file:
         file.seek(-max(layer["data_offsets"][1] for layer in told.values()), 2)
         while piece := file.read(1 << 22):
             proof.update(piece)
+    proof.update(b"".join(struct.pack("<f", alpha) for alpha in alphas))
     return proof.hexdigest()

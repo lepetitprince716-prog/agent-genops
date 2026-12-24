@@ -156,9 +156,7 @@ def _start(call: Call, told: about.About, plan: Plan, seen: Any, runs: list[list
 
 
 def _word(word: str) -> str:
-    """For the shell. What lies in the folder is named in full there, because the trainer runs from its own."""
-    for begins, stands in (("./trainer", "$TRAINER"), (".", "$HERE")):
-        if word == begins or word.startswith(f"{begins}/"):
-            rest = re.sub(r'([\\"$`])', r"\\\1", word[len(begins):])
-            return f'"{stands}{rest}"'
-    return shlex.quote(word)
+    """For the shell. What lies in the folder is named in full there, because the trainer runs from its own. A word that is a list has its paths in quotes."""
+    safe = re.sub(r'([\\"$`])', r"\\\1", word)
+    named = re.sub(r'(?:^|(?<=\\"))\.(/trainer)?(?=/|\\"|$)', lambda found: "$TRAINER" if found[1] else "$HERE", safe)
+    return f'"{named}"' if named != safe else shlex.quote(word)

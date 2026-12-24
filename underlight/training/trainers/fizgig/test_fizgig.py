@@ -3,9 +3,11 @@ import os
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import about, copies, handing, knowing
+from underlight.training.trainers import about, copies, handing, knowing, old_settings
 from underlight.training.trainers import test_trainers as common
 from underlight.training.trainers.fizgig import connect
 
@@ -75,6 +77,68 @@ class Handed(Here):
         _, told = self.told(self.plan("krea2-style", values={"blocks_out": 12, "squeeze": "int8"}))
         self.assertEqual((told["--precision"], told["--blocks_to_swap"]), (["int8"], ["12"]))
 
+    def test_krea_2_keeps_eight_bits_when_parts_of_it_are_to_wait_in_main_memory(self):
+        """On a card with 16 GB it would choose four bits by itself, and then nothing waits there."""
+        _, told = self.told(self.plan("krea2-style"))
+        self.assertEqual((told["--precision"], told["--blocks_to_swap"]), (["int8"], ["16"]))
+
+    def test_of_a_base_in_four_bits_nothing_is_said_to_wait_in_main_memory(self):
+        plan = self.plan("krea2-style", values={"squeeze": "nf4"})
+        self.assertIn("blocks_out", handing.hand(plan).left_out)
+        self.assertFalse(handing.takes(plan, "blocks_out", 26))
+        self.assertTrue(handing.takes(self.plan("krea2-style"), "blocks_out", 26))
+
+    def test_a_base_that_is_not_to_be_squeezed_stays_whole(self):
+        """Left to itself it takes Krea 2 in eight or four bits on every card."""
+        for recipe in ("krea2-style", "anima-style", "illustrious-style"):
+            _, told = self.told(self.plan(recipe, values={"squeeze": "none"}))
+            self.assertEqual(told["--precision"], ["bf16"], recipe)
+
+    def test_a_lokr_has_one_size_there_and_the_rank_is_told_as_left_out(self):
+        for network, idle in (("lokr", {"rank", "alpha"}), ("lora", set())):
+            told = handing.hand(self.plan(values={"network": network}), look_only=True).left_out
+            self.assertEqual({"rank", "alpha"} & {*told}, idle, network)
+
+    def test_an_optimizer_with_a_pace_of_its_own_follows_no_schedule_and_that_is_told(self):
+        for optimizer, scheduler, idle in (("prodigy", "cosine", {"scheduler", "warmup"}), ("automagic", "constant", {"warmup"}), ("adamw8bit", "cosine", set())):
+            told = handing.hand(self.plan(values={"optimizer": optimizer, "scheduler": scheduler, "warmup": 20}), look_only=True).left_out
+            self.assertEqual({"scheduler", "warmup"} & {*told}, idle, optimizer)
+
+    def test_krea_2_always_draws_its_steps_with_its_own_shift(self):
+        for way, told in (("krea2_shift", False), ("logit_normal", True), ("shift", True)):
+            self.assertEqual("timesteps" in handing.hand(self.plan("krea2-style", values={"timesteps": way}), look_only=True).left_out, told, way)
+
+    def laid(self, plan):
+        """The word lists as Hugging Face's own library finds them, beside the names of the snapshot."""
+        runs, _ = self.told(replace(plan, environment=about.everyone()["Fizgig"].houses[0].environment))
+        (there,) = Path(runs[0].environment["HF_HUB_CACHE"]).iterdir()
+        snapshot = there / "snapshots" / (there / "refs" / "main").read_text(encoding="utf-8")
+        self.assertEqual(there.parent, self.place / "run" / "hub")
+        return there.name, {file.relative_to(snapshot).as_posix(): file.read_text(encoding="utf-8") for file in snapshot.rglob("*") if file.is_file()}
+
+    def test_the_word_lists_of_anima_come_from_comfyui_and_nothing_goes_online(self):
+        for name, folder in connect._FROM_COMFY.items():
+            self.text(f"comfy_here/comfy/text_encoders/{folder}/{name.split('/')[-1]}", name)
+        with mock.patch.object(connect.places, "last_start", lambda: SimpleNamespace(places=SimpleNamespace(comfy=self.base / "comfy_here"))):
+            self.assertEqual(self.laid(self.plan()), (connect._ANIMA, {name: name for name in connect._FROM_COMFY}))
+
+    def test_where_comfyui_lacks_them_the_word_lists_that_fizgig_fetched_before_do(self):
+        cache = self.text(f"cache/{connect._ANIMA}/refs/main", "abc").parents[1]
+        for name in ("tokenizer/tokenizer.json", "t5_tokenizer/tokenizer.json", "transformer/large.bin"):
+            self.text(f"cache/{connect._ANIMA}/snapshots/abc/{name}", name)
+        with mock.patch.object(connect.places, "last_start", lambda: SimpleNamespace(places=SimpleNamespace(comfy=self.base / "nowhere"))), mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(cache.parent)}):
+            self.assertEqual(self.laid(self.plan()), (connect._ANIMA, {name: name for name in ("tokenizer/tokenizer.json", "t5_tokenizer/tokenizer.json")}))
+
+    def test_the_small_files_of_sdxl_come_from_our_folder(self):
+        self.text("words/hub/models--sdxl/refs/main", "abc")
+        self.text("words/hub/models--sdxl/snapshots/abc/vae/config.json", "{}")
+        plan = self.plan("illustrious-style")
+        self.assertIn("folder", about.everyone()["Fizgig"].bases["illustrious"].files)
+        self.assertEqual(self.laid(replace(plan, files={**plan.files, "folder": str(self.base / "words")})), ("models--sdxl", {"vae/config.json": "{}"}))
+
+    def test_of_every_base_a_trial_knows_how_many_layers_a_whole_lora_has(self):
+        self.assertEqual({base: known.pairs.get("lora") for base, known in about.everyone()["Fizgig"].bases.items()}, {"krea2": 264, "anima": 280, "illustrious": 722})
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")
@@ -100,6 +164,30 @@ class Handed(Here):
         self.assertEqual((found.name, found.python is not None, found.can("anima"), found.can("illustrious"), found.can("nothing")), ("Fizgig 9.9.8", True, True, True, False))
         (folder / "src" / "fizgig" / "families" / "anima.py").unlink()
         self.assertFalse(found.can("anima"), "a copy from before this base")
+
+
+class Old(Here):
+    def read(self, **more):
+        told = {
+            "LEARNING_RATE": "5e-5", "NETWORK_DIM": "16", "NETWORK_ALPHA": "8", "NETWORK_TYPE": "LoRA (standard)", "MAX_TRAIN_EPOCHS": "30", "SAVE_EVERY_N_EPOCHS": "2", "SEED": "7", "DATASET_MEGAPIXELS": "1.0",
+            "FAMILY_EMA": "0.98 (recommended)", "FAMILY_PRECISION": "4-bit NF4 (smallest)", "BLOCKS_SWAP": "Auto (detect from GPU)", "OPTIMIZER_TYPE": "automagic4", "OPTIMIZER_ARGS": "", "LR_SCHEDULER": "cosine", "CAPTION_DROPOUT": "0.10 (strong)",
+            "SDXL_MIN_SNR": "5", "SDXL_NOISE_OFFSET": "0", "ADAPTIVE_LR": False, "SAVE_STATE": True, "ENABLE_BUCKET": True, "FAMILY_SLIDER_GUIDANCE": "3", "MAX_GRAD_NORM": "1.0", "FAMILY_FT": False,
+        }
+        return old_settings.read(Path(self.text("presets/mine.json", json.dumps({**told, **more}))), {"Fizgig": about.everyone()["Fizgig"]}, 40)
+
+    def test_a_preset_of_its_window_is_read(self):
+        """Its names are in capitals, its choices read as they do in the window, and most of it is for other kinds of training."""
+        old = self.read()
+        self.assertEqual(old.taken, {
+            "looks": 30, "save_after_looks": 2, "resolution": 1024, "rank": 16, "alpha": 8, "learning_rate": 5e-05, "network": "lora", "optimizer": "automagic", "scheduler": "cosine", "min_snr": 5, "leave_out_words": 0.1, "seed": 7,
+            "squeeze": "nf4", "blocks_out": 0, "average": 0.98,
+        })
+        self.assertEqual((old.refused, old.strange, old.idle, old.steps), ({}, {}, {}, 1200))
+
+    def test_what_a_preset_leaves_to_fizgig_or_has_no_counterpart_here_is_told(self):
+        old = self.read(ADAPTIVE_LR=True, FAMILY_PRECISION="Auto (fits your free VRAM)", MAX_GRAD_NORM="0.5", NETWORK_TYPE="LoKR (Kronecker)", LOKR_FACTOR="16")
+        self.assertEqual((old.refused, old.taken["network"], {*old.strange}), ({"squeeze": "auto"}, "lokr", {"ADAPTIVE_LR", "MAX_GRAD_NORM", "LOKR_FACTOR"}))
+        self.assertEqual((old.idle, {"learning_rate", "scheduler"} & old.taken.keys()), ({"LEARNING_RATE": "5e-5", "LR_SCHEDULER": "cosine"}, set()))
 
 
 class Heard(Here):

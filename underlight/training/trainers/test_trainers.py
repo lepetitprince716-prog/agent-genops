@@ -218,6 +218,12 @@ class Asked(Place):
             self.assertEqual((found.name, found.folder, found.python), ("kohya_ss 25.2.1", self.base / "k", None), folder)
         self.assertEqual(copies.at(about.everyone(), self.base / "job"), [])
 
+    def test_a_disk_that_a_linux_desktop_opened_is_one_of_the_usual_places(self):
+        there = {"/mnt": ["/mnt/c"], "/media": ["/media/me"], "/media/me": ["/media/me/Big 盘"], "/run/media": ["/run/media/me"], "/run/media/me": ["/run/media/me/Data"]}
+        with mock.patch.object(finding, "os", mock.Mock()) as system, mock.patch.object(finding, "_folders", lambda place: [Path(name) for name in there.get(place.as_posix(), ())]):
+            system.name = "posix"
+            self.assertEqual([place.as_posix() for place in finding.roots()][-3:], ["/mnt/c", "/media/me/Big 盘", "/run/media/me/Data"])
+
 
 SDXL = "sdxl_train_network.py", "train_network.py"
 OLDER = *SDXL, "anima_train_network.py"
@@ -233,6 +239,11 @@ HOUSES = {
     "训练/Next": (["gui.bat", "Next-Trainer/gui.py", "Next-Trainer/mikazuki/engines/x.py", "Next-Trainer/VERSION=3.3.1", *(f"Next-Trainer/vendor/sd-scripts/{name}" for name in OLDER)], "python_embeded", "Next Trainer 3.3.1", True),
     "fluxgym": (["app.py", "models.yaml", "sd-scripts/README.md=v0.9.1", *(f"sd-scripts/{name}" for name in OLDER)], "env", "fluxgym 0.9.1", True),
     "LoRA_Easy_Training_Scripts": (["main.py", "main_ui_files/x.py", "venv/pyvenv.cfg", *(f"backend/sd_scripts/{name}" for name in SDXL)], "backend/sd_scripts/venv", "LoRA Easy Training", False),
+    "Anima-Standalone-Trainer": (["training-ui/server.js", "README.md=v2.0.0", "library/train_util.py", "networks/lora.py", *OLDER], "venv", "Anima-Standalone-Trainer 2.0.0", True),
+    "Anima-TrainFlow": (["start_trainer.bat", "app.py", "README.md=Anima-TrainFlow-v1.1.0-Portable.7z", *(f"training/sd-scripts/{name}" for name in OLDER)], "python_embeded", "Anima-TrainFlow 1.1.0", True),
+    "citron-anima-lora-trainer-ui": (["app.py", "app_configs/accelerate_gpu.yaml", "sd-scripts/README.md=Version 0.13.1", *(f"sd-scripts/{name}" for name in OLDER)], ".venv", "Citron Anima LoRA Trainer 0.13.1", True),
+    "Anima-LoRA-Factory-v6.1": (["start.bat", "frontend/index.html=<p>v6.1</p>", "backend/setup_check.py", *(f"backend/sd-scripts/{name}" for name in OLDER)], "venv", "LoRA Factory 6.1", True),
+    "wwy-lora-trainer": (["app/envsetup.py", 'version.json={"version": "0.1.11"}', *(f"engines/sd-scripts/{name}" for name in OLDER)], "env", "wwy-lora-trainer 0.1.11", True),
     "Kohya_lora_trainer": (["Kohya_lora_trainer.exe", "../sd-scripts/README.md=v0.12.3", "../sd-scripts/library/train_util.py", "../sd-scripts/networks/lora.py", *(f"../sd-scripts/{name}" for name in OLDER)], "../sd-scripts/venv", "Kohya_lora_param_gui 0.12.3", True),
 }
 STABILITY, PINOKIO = "StabilityMatrix/Data/Packages/my kohya", "pinokio/api/fluxgym.git"
@@ -273,6 +284,28 @@ class Found(Place):
                 self.assertEqual((found.name, found.python, found.can("anima"), found.can("illustrious")), (name, python, anima, True))
                 self.assertIn(found.source, [copy.source for copy in self.found().values()])
 
+    def test_a_copy_that_knew_anima_first_gets_the_files_under_its_own_names(self):
+        self.house("Anima-Standalone-Trainer")
+        copy, = copies.at(about.everyone(), self.disk / "Anima-Standalone-Trainer")
+        names = "max_train_steps dataset_config network_module network_args output_dir pretrained_model_name_or_path vae"
+        for more, wanted in (("dit_path vae_path qwen3_path", {"dit_path": "anima", "vae_path": "vae", "qwen3_path": "qwen", "network_args": ["mod_dim=0"]}), ("qwen3", {"pretrained_model_name_or_path": "anima", "vae": "vae", "qwen3": "qwen"})):
+            self.text("disk/Anima-Standalone-Trainer/anima_train_network.py", "parser = setup_parser()\ndef setup_parser():\n" + "".join(f"    parser.add_argument('--{name}')\n" for name in f"{names} {more}".split()))
+            handed = handing.hand(plan_of(self.place, recipes.recipes()["anima-style"], "sd-scripts", 16, source=str(copy.source), files={"dit": "anima", "text_encoder": "qwen", "vae": "vae"}, shows=[], ours=False))
+            told = handed.files["settings.toml"]
+            self.assertEqual({name: value for name, value in told.items() if value in ("anima", "qwen", "vae") or name == "network_args"}, wanted)
+            self.assertEqual(handed.lacks, ())
+
+    def test_the_desktop_program_of_a_window_keeps_its_folders_one_level_further_in(self):
+        data = "disk/new folder/NextTrainerData"
+        for name in ("gui.py", "mikazuki/engines/x.py", "scripts/dev/train_network.py", "scripts/dev/anima_train_network.py", *(f"vendor/sd-scripts/{name}" for name in OLDER)):
+            self.text(f"{data}/{name}", "")
+        self.text(f"{data}/mikazuki/VERSION", "3.5.0\n")
+        python, source = self.python(f"{data}/extensions/kohya/.venv"), self.base / data / "vendor" / "sd-scripts"
+        for named in ("disk/new folder", data, f"{data}/vendor/sd-scripts"):
+            found, = copies.at(about.everyone(), self.base / named)
+            self.assertEqual((found.name, found.source, found.python), ("Next Trainer 3.5.0", source, python), named)
+        self.assertEqual([(copy.name, copy.source, copy.python) for copy in self.found().values()], [("Next Trainer 3.5.0", source, python)])
+
     def test_what_a_manager_put_away_is_found_whatever_it_is_called(self):
         self.house(STABILITY, "kohya_ss", "venv")
         self.house(PINOKIO, "fluxgym")
@@ -281,6 +314,14 @@ class Found(Place):
         self.text("home/.pinokio/config.json", json.dumps({"home": str(self.base / "p")}))
         self.house("../p/api/k.pinokio/app", "kohya_ss-master")
         self.assertEqual({copy.name for copy in self.found().values()}, {"kohya_ss 28.2.0", "fluxgym 0.9.1", "SD-Trainer 2.0.0-dev", "kohya_ss 25.2.1"})
+
+    def test_a_manager_that_keeps_its_folder_beside_itself_is_found_where_it_was_unpacked(self):
+        for place in ("StabilityMatrix-win-x64", "AI/Matrix 新"):
+            self.house(f"{place}/Data/Packages/my kohya", "kohya_ss", "venv")
+        self.assertEqual(self.found(), {})
+        for place in ("StabilityMatrix-win-x64", "AI/Matrix 新"):
+            self.text(f"disk/{place}/Data/.sm-portable", "")
+        self.assertEqual({folder.relative_to(self.disk).as_posix(): copy.name for folder, copy in self.found().items()}, dict.fromkeys(("StabilityMatrix-win-x64/Data/Packages/my kohya", "AI/Matrix 新/Data/Packages/my kohya"), "kohya_ss 28.2.0"))
 
     def test_a_start_file_tells_where_the_python_is(self):
         folder, venv = self.house("AI Training/kohya_ss", "kohya_ss", None), self.python("disk/AI Training/venvs/my kohya")
@@ -434,6 +475,20 @@ class Heard(Place):
         for kind in ({*hearing._KINDS, "training_failed"} - set(keeper._REPAIRS)) | {"training_card_held", "training_out_of_memory_anyway", "training_silent", "training_silent_again", "training_failed_again"}:
             self.assertTrue(texts.has(f"trouble.{kind}.train_run") and texts.has(f"trouble.{kind}.train_try"), kind)
 
+    def test_a_trainer_that_failed_and_never_goes_is_ended(self):
+        import sys
+
+        from underlight.training import keeper
+
+        mine = keeper.Keeper.__new__(keeper.Keeper)
+        mine.place, mine.plan, mine.ends_it, mine.comfy, mine._answered = self.place, None, False, None, 0.0
+        waits = trainers.Command([sys.executable, "-c", "import time; time.sleep(20)"], str(self.base))
+        with mock.patch.multiple(keeper, _TICK=0.05, _TO_GO=-1), mock.patch.object(keeper.state, "change_run"), mock.patch.object(keeper.card, "Watch"), \
+                mock.patch.multiple(mine, _note=mock.Mock(), _drawing=lambda: True, _let_go=lambda tied, *_: tied.end()), \
+                mock.patch.object(keeper.trainers, "seen", lambda *_: trainers.Seen("preparing", ended="failed")):
+            code, why, _ = mine._run(waits, 1, 0, self.base / "log.txt")
+        self.assertEqual((why, code != 0), ("broken", True))
+
     def test_trouble_comes_back_in_kinds(self):
         for said, kind in (
             ("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20 MiB", "training_out_of_memory"),
@@ -450,6 +505,28 @@ class Heard(Place):
             self.assertEqual(hearing.wrong(f"loading\n{said}\nsteps:  10%| | 3/30 [00:01<00:02]\n")[0], kind, said)
         self.assertEqual(hearing.wrong("\n\r\n")[0], "training_silent")
         self.assertEqual(hearing._loss("avr_loss=0.1]\ravr_loss=nan]", "avr_loss=([0-9.]+)"), (0.1, True))
+
+    def test_a_trainer_that_has_nothing_to_train_with_misses_the_pictures(self):
+        said = "RuntimeError: No training items - run the cache stages (families/cache.py) first."
+        self.assertEqual(hearing.wrong(said)[0], "training_no_pictures_found")
+
+    def test_a_loss_far_from_one_is_read_with_its_power_of_ten(self):
+        for told in about.everyone().values():
+            if pattern := told.reports.loss if told.reports else "":
+                line = pattern.split("(")[0].replace("\\d+", "3")
+                for shown, loss in (("0.0143", 0.0143), ("1.52e+3", 1520), ("9.54e-05", 0.0000954)):
+                    self.assertEqual(hearing._loss(f"{line}{shown}]", pattern), (loss, False), told.name)
+
+    def test_a_package_a_trainer_goes_on_without_is_not_the_trouble(self):
+        warned = "No module named 'triton', continuing without triton"
+        self.assertEqual(hearing.wrong(f"{warned}\nException: could not load model\n")[:2], ("training_failed", "Exception: could not load model"))
+        self.assertEqual(hearing.wrong("ModuleNotFoundError: No module named 'triton'\n")[0], "training_python_broken")
+
+    def test_a_warning_that_comes_with_the_processor_is_not_the_trouble(self):
+        """bitsandbytes misses a package there that nobody needs, and goes on."""
+        warned = "Failed to load CPU gemm_4bit_forward from kernels-community: No module named 'kernels'. Please make sure you already `pip install kernels`"
+        self.assertEqual(hearing.wrong(f"{warned}\nValueError: something else\n")[:2], ("training_failed", "ValueError: something else"))
+        self.assertEqual(hearing.wrong(f"{warned}\nModuleNotFoundError: No module named 'kernels'\n")[0], "training_python_broken")
 
 
 def style_file(path: Path) -> None:
@@ -541,6 +618,13 @@ class Values(unittest.TestCase):
             with self.assertRaises(Trouble, msg=str(wrong)):
                 values.with_changes(shipped, {}, wrong)
         self.assertEqual(values.with_changes(shipped, {}, {"optimizer": "prodigy", "learning_rate": 1}), {"optimizer": "prodigy", "learning_rate": 1})
+
+    def test_prodigy_is_told_a_learning_rate_of_one_until_somebody_sets_another(self):
+        """On a small problem prodigyopt 1.1.2 learned nothing in 3000 steps with 5e-05, and all of it in 100 with 1."""
+        shipped = recipes.recipes()["anima-style"].shipped(16)
+        self.assertEqual(values.together(shipped, {"optimizer": "prodigy"})["learning_rate"], 1)
+        self.assertEqual(values.together(shipped, {"optimizer": "prodigy", "learning_rate": 0.5})["learning_rate"], 0.5)
+        self.assertEqual(values.together(shipped, {"optimizer": "adafactor"})["learning_rate"], shipped["learning_rate"])
 
     def test_only_words_of_ours_stand_in_recipes(self):
         for name, recipe in recipes.recipes().items():
