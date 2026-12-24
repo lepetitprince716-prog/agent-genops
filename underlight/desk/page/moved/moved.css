@@ -33,14 +33,21 @@
 .tall .what-moved { align-content: center }
 @media (min-width: 1101px) {
   .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+  .tall:not(.opened, .taken) .with-words { width: max(440px, (var(--h) - var(--head) - var(--under)) * var(--ratio)); & .view { width: min(100%, (var(--h) - var(--head) - var(--under)) * var(--ratio)); margin-inline: auto } }
 }
 @media (max-width: 560px) {
   .with-words { width: 100cqw }
   .tall .with-words { width: min(100cqw, 44dvh * var(--ratio)) }
+  .tall:not(.opened, .dials, .connect, .taken, .circling) {
+    & #table:has(.with-words) { flex: 1 0 auto }
+    & .with-words { width: 100% }
+    & .with-words .view { width: min(100%, 44dvh * var(--ratio)); margin-inline: auto }
+  }
   .tall #table:has(.with-words) { grid-template-columns: minmax(0, 1fr); justify-items: center }
   .tall #table:has(.with-words) :is(.stage, .words) { grid-column: 1; width: 100% }
   .tall .stage:has(.with-words) { display: flex; justify-content: center }
   #table:has(.with-words) #beside { display: none }
+  .taken .with-words { --least: 0px; & .what-moved { display: none } }
   .may { gap: 0 }
   .may .opt { padding-inline: 6px }
 }

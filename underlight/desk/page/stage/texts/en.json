@@ -23,7 +23,7 @@
  "stage.all_back": "Give it all back to the AI",
  "stage.lens": "Lens",
  "stage.camera_height": "Camera height",
- "stage.lamp_from": "Light {where}",
+ "stage.lamp_from": "Lit {where}",
  "stage.from.front": "from the front",
  "stage.from.front_right": "from front right",
  "stage.from.right": "from the right",
