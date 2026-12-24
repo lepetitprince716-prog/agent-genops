@@ -3,7 +3,7 @@ from dataclasses import asdict, replace
 
 from underlight.training import keeper, recipes, trainers
 from underlight.training.files import write_json
-from underlight.training.trainers import about, handing, hearing, old_settings
+from underlight.training.trainers import about, copies, handing, hearing, old_settings
 from underlight.training.trainers.moss_thin_core import run_moss
 from underlight.training.trainers.test_trainers import Place, plan_of
 
@@ -102,3 +102,9 @@ class MossThinCore(Place):
 
     def test_a_plain_file_of_another_trainer_stays_that_ones(self):
         self.assertNotEqual(self.old("theirs.toml", 'network_module = "networks.lora_krea2"\nnetwork_dim = 16\nlearning_rate = 1e-4\nseed = 3\ndit = "a.safetensors"\n').trainer, "moss-thin-core")
+
+    def test_a_copy_from_before_its_present_command_is_found_and_called_too_old(self):
+        for name in ("pyproject.toml", "moss_core/cache.py", "moss_core/lora.py", "moss_core/train.py"):
+            self.text(f"older/{name}", '[project]\nversion = "0.2.0"\n')
+        found, = copies.at(about.everyone(), self.base / "older")
+        self.assertEqual((found.name, found.can("moss")), ("moss-thin-core 0.2.0", False))

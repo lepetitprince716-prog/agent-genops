@@ -6,7 +6,7 @@
  "houses": [
   {
    "name": "moss-thin-core",
-   "marks": ["moss_core/engine.py", "moss_core/recipe.py"],
+   "marks": ["moss_core/cache.py", "moss_core/lora.py"],
    "pythons": [".venv", "venv", "../env"],
    "version": ["pyproject.toml:project.version"],
    "environment": {"PYTHONPATH": "{source}"}
