@@ -18,7 +18,7 @@ from underlight.cards.pretend import with_cards
 from underlight.circle import bringing
 from underlight.finish import desk, places
 from underlight.finish.broken import Damaged
-from underlight.hub import jobs, operations, sheets
+from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.places import PACK, Places
 from underlight.hub.troubles import Trouble
@@ -196,6 +196,7 @@ class Desk(unittest.TestCase):
             mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(desk, "missing", return_value=[]),
             mock.patch.object(desk, "_seen", side_effect=lambda call, picture: places.read(self.seen)),
             mock.patch.object(desk, "_material", side_effect=lambda *_: self.material),
+            mock.patch.object(texts, "computers", return_value="en"),
         )
         for patch in patches:
             patch.start()

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from typing import BinaryIO
 
-from ..hub import Call, Trouble
+from ..hub import Call, Trouble, upright
 from . import facts
 from .files import same
 from .gallery import Picture, gallery
@@ -41,14 +41,14 @@ def there(thing: Thing, last: dict[str, Picture]) -> bool:
 
 
 def reduced(source: Path | BinaryIO, width: int) -> bytes:
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     try:
         with Image.open(source) as opened:
             if opened.width * opened.height > _LARGEST:
                 raise Trouble("no_picture_yet")
             opened.draft("RGB", (width, width * 4))
-            image = ImageOps.exif_transpose(opened).convert("RGB")
+            image = upright(opened).convert("RGB")
             image.thumbnail((width, width * 4), Image.Resampling.LANCZOS)
             out = io.BytesIO()
             image.save(out, "WEBP", quality=84, method=2)

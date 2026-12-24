@@ -156,11 +156,23 @@ def _numbered(call: Call, sheet: str, version: str, there: list[int]) -> list[st
     return [f"{number}   {value}" if value and len(value) <= 24 else str(number) for number, value in zip(there, said)]
 
 
-def _opened(path: Path) -> Image:
+def upright(opened: Image) -> Image:
+    """An opened picture the way the camera was held. Grey of sixteen bits comes in eight: Pillow makes everything above 255 white when it turns that into colours."""
     from PIL import Image, ImageOps
 
+    image = ImageOps.exif_transpose(opened)
+    if image.mode.startswith("I"):
+        import numpy
+
+        image = Image.fromarray((numpy.asarray(image).clip(0, 65535) / 257).round().astype(numpy.uint8))
+    return image
+
+
+def _opened(path: Path) -> Image:
+    from PIL import Image
+
     with Image.open(path) as opened:
-        image = ImageOps.exif_transpose(opened)
+        image = upright(opened)
     if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
         image = image.convert("RGBA")
         paper = Image.new("RGBA", image.size, "white")

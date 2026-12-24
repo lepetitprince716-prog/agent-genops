@@ -13,7 +13,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.hub import Trouble, sheets
+from underlight.hub import Trouble, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.solid import bones, desk, drawing, form, glb, keeping, likeness, made
@@ -349,9 +349,9 @@ class Posed(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        output = mock.patch.object(keeping, "_output", return_value=self.folder)
-        output.start()
-        self.addCleanup(output.stop)
+        for patch in (mock.patch.object(keeping, "_output", return_value=self.folder), mock.patch.object(texts, "computers", return_value="en")):
+            patch.start()
+            self.addCleanup(patch.stop)
         self.call = Call("en", "chat", Places(self.folder / "pack", self.folder, self.folder / "user", self.folder / "input", self.folder, {}), mock.Mock())
         self.diver, self.jug = self.on_a_sheet("diver", form.sized(person(), 18)), self.on_a_sheet("jug", form.standing(form.with_looks(made.jug()), 24))
 

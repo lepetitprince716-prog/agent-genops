@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from ..cards import Taken, kind, loadable, on_top, timing
 from ..finish import desk as finishing
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets, upright
 from ..poster import before_letters
 from . import papers
 
@@ -110,10 +110,10 @@ def _is_clear(call: Call, sheet: str, version: str) -> bool:
 def _shown(call: Call, sheet: str, version: str, laid: papers.Paper) -> str:
     """The picture on its new paper, for an AI that cannot pull at it."""
     import folder_paths
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     with Image.open(path_of(call, sheet, version)) as opened:
-        picture = ImageOps.exif_transpose(opened).convert("RGB")
+        picture = upright(opened).convert("RGB")
     paper = Image.new("RGB", laid.size(*picture.size), (250, 249, 243))
     paper.paste(picture, (laid.left, laid.top))
     paper.thumbnail((1024, 1024))

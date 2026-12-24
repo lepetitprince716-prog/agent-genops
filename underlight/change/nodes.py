@@ -6,9 +6,10 @@ import folder_paths
 import numpy as np
 import torch
 from comfy_api.latest import io
-from PIL import Image, ImageOps
+from PIL import Image
 
 from .. import finish
+from ..hub import upright
 from .taking_over import MAY, take_over, told
 
 _GRID = 16
@@ -74,7 +75,7 @@ class Example(io.ComfyNode):
         if not picture.strip():
             return io.NodeOutput(None)
         with Image.open(_there(picture)) as opened:
-            colours = ImageOps.exif_transpose(opened).convert("RGB")
+            colours = upright(opened).convert("RGB")
         scale = min(1.0, (megapixels * 1024 * 1024 / (colours.width * colours.height)) ** 0.5)
         size = [max(1, round(side * scale / _GRID)) * _GRID for side in colours.size]
         return io.NodeOutput(torch.from_numpy(np.asarray(colours.resize(size, Image.Resampling.LANCZOS), np.float32) / 255)[None])

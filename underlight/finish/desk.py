@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, drawing, kind, loadable, not_here, on_top, shelf, timing
-from ..hub import Answer, Call, Next, Repair, Trouble, events, jobs, operation, path_of, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, events, jobs, operation, path_of, sheets, upright
 from ..models import index, missing, size_to_fetch, suits
 from ..poster import CARD as LETTERING, before_letters, getting
 from . import broken
@@ -282,14 +282,10 @@ def ways_of(call: Call, card_id: str, manner: str, size: tuple[int, int], **sett
 
 
 def _opened(call: Call, sheet: str, version: str) -> Image.Image:
-    import numpy as np
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     with Image.open(path_of(call, sheet, version)) as opened:
-        picture = ImageOps.exif_transpose(opened)
-    if picture.mode.startswith("I"):  # sixteen bits of grey: Pillow makes white of all that is above 255
-        picture = Image.fromarray(np.rint(np.asarray(picture, np.float32) / 257).astype(np.uint8))
-    return picture.convert("RGB")
+        return upright(opened).convert("RGB")
 
 
 def _colours(picture: Image.Image) -> np.ndarray:

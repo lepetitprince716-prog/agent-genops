@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 from PIL import Image
 
 from underlight import finish
@@ -149,6 +150,13 @@ class Changing(unittest.TestCase):
         version = self.finish(self.make("make it winter"))
         document = on_the_canvas.lay_sheet(self.call).result["document"]
         self.assertEqual(document["extra"]["underlight"]["version"], version.id)
+
+    def test_two_grey_pictures_of_sixteen_bits_are_compared_as_grey_as_they_are(self):
+        for name, grey in (("mine.png", 60), ("other.png", 200)):
+            Image.fromarray(np.full((20, 30), grey * 257, np.uint16)).save(self.root / "output" / name)
+        sheets.change(self.call, self.sheet, "v1", picture="mine.png")
+        second = sheets.add(self.call, self.sheet, card="change_by_words", choice="klein", idea="lighter", state="done", picture="other.png")
+        self.assertEqual([round(float(one.mean()) * 255) for one in desk._opened(self.call, self.sheet, "v1", second.id)], [60, 200])
 
     def test_an_ai_that_sees_nothing_hears_what_became_of_a_face(self):
         old, hand = inked(*scene(800)), inked(*scene(800, without="hand"))

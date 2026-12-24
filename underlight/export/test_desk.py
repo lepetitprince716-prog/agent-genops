@@ -60,6 +60,10 @@ class Leaving(Table):
             patch = mock.patch.object(desk, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+        # The Python of a portable ComfyUI finds this one, and what an AI is to look at first would lie in the person's own temp folder.
+        closed = mock.patch.dict("sys.modules", {"folder_paths": None})
+        closed.start()
+        self.addCleanup(closed.stop)
         desk._inks.clear()
 
     def saved(self, sheet, place, **more):

@@ -81,7 +81,7 @@
  "cards.give_back_all": "모두 AI에게 맡기기",
  "cards.next.hand": "아직 그리지 않았어요. 이제 직접 돌릴 수 있고, 손을 떼면 여기에 전해져요. make로 그려요.",
  "trouble.person_holds.turn_values": "바꾸기",
- "trouble.person_wrote": "그 뒤에 글을 직접 고쳐 쓰셨어요: {words}",
+ "trouble.person_wrote": "그 뒤에 본인이 글을 직접 고쳐 썼어요: {words}",
  "trouble.person_wrote.make": "이 글로 다시 쓰기",
  "trouble.person_wrote.turn_values": "이 글로 다시 쓰기",
  "cards.at_once": "손을 떼면 그리기",

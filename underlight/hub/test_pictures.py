@@ -65,6 +65,17 @@ class Looking(Table):
         self.assertEqual(large.size, (60, 90))
         self.assertEqual(Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "320", number="2")[0])).size, (60, 90))
 
+    def test_a_grey_picture_of_sixteen_bits_is_as_grey_as_it_is(self):
+        sheet = self.drawn(Image.new("I;16", (64, 64), 90 * 257))
+        self.assertLess(abs(self.seen(sheet).convert("RGB").getpixel((30, 30))[0] - 90), 3)
+
+    def test_every_kind_of_sixteen_bits_is_read(self):
+        for kind in ("I", "I;16", "I;16B"):
+            deep = Image.new(kind, (4, 2), 0)
+            deep.putpixel((1, 0), 90 * 257)
+            deep.putpixel((2, 0), 65535)
+            self.assertEqual([pictures.upright(deep).convert("RGB").getpixel((x, 0))[0] for x in range(3)], [0, 90, 255], kind)
+
     def test_of_two_pictures_both_are_seen(self):
         red, blue = (Image.new("RGB", (64, 64), colour) for colour in ("red", "blue"))
         with Image.open(io.BytesIO(pictures.for_ai(self.call, self.drawn(red, blue), "v1")[0])) as shown:

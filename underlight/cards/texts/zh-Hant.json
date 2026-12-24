@@ -81,7 +81,7 @@
  "cards.give_back_all": "都交給 AI",
  "cards.next.hand": "還沒有畫。現在可以動手調；調完放手，這裡就會知道。用 make 畫出來。",
  "trouble.person_holds.turn_values": "改",
- "trouble.person_wrote": "這段字你後來自己改過：{words}",
+ "trouble.person_wrote": "這段字本人後來自己改過：{words}",
  "trouble.person_wrote.make": "照這段字重寫",
  "trouble.person_wrote.turn_values": "照這段字重寫",
  "cards.at_once": "放手就畫",

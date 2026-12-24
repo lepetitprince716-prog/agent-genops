@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..cards import shelf
-from ..hub import Call, events, jobs, sheets
+from ..hub import Call, events, jobs, sheets, upright
 from .own_card import FOLDER, OwnCard, look_again
 
 _SIZE = (720, 540)
@@ -42,7 +42,7 @@ def _cut(source: Path, target: Path, whole: bool = False) -> None:
     from PIL import Image, ImageOps
 
     with Image.open(source) as opened:
-        picture = ImageOps.exif_transpose(opened)
+        picture = upright(opened)
         if picture.mode in ("RGBA", "LA", "PA"):
             paper = Image.new("RGBA", picture.size, "white")
             paper.alpha_composite(picture.convert("RGBA"))

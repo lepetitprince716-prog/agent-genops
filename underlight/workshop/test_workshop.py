@@ -559,6 +559,15 @@ class Changing(Bench):
         with Image.open(shelf.card(self.card).folder / "to.webp") as shown:
             self.assertGreater(shown.convert("L").getpixel((9, 9)), 200)
 
+    def test_a_first_picture_in_sixteen_bits_of_grey_is_as_grey_as_it_is(self):
+        sheet = drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"]
+        self.where.output.mkdir()
+        Image.new("I;16", (9, 6), 90 * 257).save(self.where.output / "a.png")
+        sheets.change(self.chat, sheet, "v1", state="done", picture="a.png", pieces=(sheets.Piece("a.png"),), width=9, height=6)
+        faces.first_picture(self.chat, sheet, "v1")
+        with Image.open(shelf.card(self.card).folder / "to.webp") as shown:
+            self.assertLess(abs(shown.convert("L").getpixel((9, 9)) - 90), 3)
+
     def test_a_step_at_the_end_follows_by_itself(self):
         read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]
         enlarges = desk.make_card(self.chat, name="Bigger", workflow=read, outside=["upscale"]).result["card"]

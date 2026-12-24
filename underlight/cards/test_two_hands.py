@@ -272,6 +272,8 @@ class Words(TwoHands):
         self.assertIn("the prompt is now “a lighthouse, a storm”, by the person", table.read_sheet(self.chat, sheet).result["turned_and_not_drawn_yet"])
         trouble = self.refused(lambda: self.make(sheet=sheet, prompt="a calm lighthouse"))
         self.assertEqual((trouble.code, trouble.facts["words"]), ("person_wrote", "a lighthouse, a storm"))
+        for language, person in {"en": "The person", "zh-Hans": "对方", "zh-Hant": "本人", "ja": "本人", "ko": "본인"}.items():
+            self.assertIn(person, texts.say(language, "trouble.person_wrote", words=""), "an AI reads this, and it did not write them")
         self.make(sheet=sheet)
         top = self.top(sheet)
         self.assertEqual((top.prompt, top.wrote, top.idea, self.pending(sheet)), ("a lighthouse, a storm", "a lighthouse", "a lighthouse in fog", {}))

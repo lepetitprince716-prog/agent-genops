@@ -6,7 +6,7 @@ import secrets
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Repair, Trouble, private, unseen
+from ..hub import Call, Repair, Trouble, private, unseen, upright
 from .files import WEIGHTS
 from .gallery import SHARED, Picture
 from .library import library
@@ -33,14 +33,14 @@ def share(call: Call, picture: Picture, with_words: bool = False) -> dict[str, A
 def clean(source: Path, how: str = "", id: str = "") -> bytes:
     """The pixels, written anew. Nothing of the old file is copied, not even what some programs hide in the last bit of the pixels."""
     import numpy
-    from PIL import Image, ImageCms, ImageOps, PngImagePlugin
+    from PIL import Image, ImageCms, PngImagePlugin
 
     try:
         with Image.open(source) as opened:
             if opened.width * opened.height > _LARGEST:
                 raise Trouble("cannot_copy", Repair("show_in_folder", {"id": id}), name=source.name)
             profile = opened.info.get("icc_profile")
-            image = ImageOps.exif_transpose(opened)
+            image = upright(opened)
             clear = "A" in image.getbands() or "transparency" in image.info
             image = image.convert("RGBA" if clear else "RGB")
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):

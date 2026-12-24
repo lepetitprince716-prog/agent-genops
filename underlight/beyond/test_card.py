@@ -9,7 +9,7 @@ from PIL import Image
 
 from underlight.beyond import desk
 from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf
-from underlight.circle import bringing
+from underlight.circle import area, bringing  # noqa: F401  `area` brings scipy, which cannot be loaded a second time after `sys.modules` was put back
 from underlight.hub import jobs, operations, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -102,6 +102,13 @@ class Beyond(unittest.TestCase):
         made = operations.run(answer.next.do, {**answer.next.given, "idea": "wallpaper", "prompt": "calm sky above"}, self.call)
         self.assertTrue(made["ok"], made)
         self.assertEqual(self.sides(), (0, 500, 0, 0))
+
+    def test_a_grey_picture_of_sixteen_bits_lies_on_the_paper_as_grey_as_it_is(self):
+        Image.fromarray(np.full((800, 600), 90 * 257, np.uint16)).save(self.root / "output" / "deep.png")
+        sheets.change(self.call, self.sheet, "v1", picture="deep.png")
+        desk.lay_paper(self.at("chat"), {"shape": "phone", "at": [0.5, 1]}, sheet=self.sheet)
+        with Image.open(next((self.root / "temp").glob("*.jpg"))) as shown:
+            self.assertLess(abs(shown.getpixel((shown.width // 2, shown.height - 10))[0] - 90), 3)
 
     def test_a_shape_a_few_pixels_away_is_drawn_as_it_was_shown_and_again_with_other_words(self):
         self.sheet = self.bring(Image.new("RGB", (800, 796)))

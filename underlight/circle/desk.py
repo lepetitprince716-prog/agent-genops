@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 from urllib.parse import quote
 
 from ..cards import Taken, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets, upright
 from ..models import missing, size_to_fetch, suits
 
 if TYPE_CHECKING:
@@ -94,15 +94,12 @@ def _made_on(paper: sheets.Sheet, mark: str) -> str:
 
 
 def _picture(call: Call, sheet: str, version: str) -> tuple[sheets.Sheet, sheets.Version, Image.Image]:
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     paper = sheets.read(call, sheet)
     found = paper.version(version) if version else on_top(paper)
     with Image.open(path_of(call, paper.id, found.id)) as opened:
-        picture = ImageOps.exif_transpose(opened)
-    if picture.mode in ("I", "I;16"):  # grey of 16 bits, and Pillow would make everything above 255 white
-        picture = picture.point(lambda value: value / 256)
-    return paper, found, picture.convert("RGB")
+        return paper, found, upright(opened).convert("RGB")
 
 
 def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray, kept: np.ndarray | None = None) -> Answer:

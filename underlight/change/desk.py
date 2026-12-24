@@ -6,7 +6,7 @@ import shutil
 from typing import Annotated, Any
 
 from ..cards import Taken, kind, loadable
-from ..hub import Answer, Call, Next, Trouble, lying, operation, path_of, sheets, texts
+from ..hub import Answer, Call, Next, Trouble, lying, operation, path_of, sheets, texts, upright
 
 _STAYED, _ANEW = 0.05, 0.4
 
@@ -89,12 +89,12 @@ def _box(name: str, given: Any) -> tuple[float, float, float, float]:
 def _opened(call: Call, sheet: str, first: str, second: str) -> list:
     """Both in the size of the first, and small enough to answer at once."""
     import numpy as np
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     pictures = []
     for version in (first, second):
         with Image.open(path_of(call, sheet, version)) as opened:
-            picture = ImageOps.exif_transpose(opened).convert("RGB")
+            picture = upright(opened).convert("RGB")
         if pictures:
             picture = picture.resize(pictures[0].size, Image.Resampling.LANCZOS)
         else:

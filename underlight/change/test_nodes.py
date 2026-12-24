@@ -58,6 +58,15 @@ class Nodes(unittest.TestCase):
         looked = LookAtExample.execute([["words", {"reference_latents": ["first"]}]], SimpleNamespace(encode=lambda pixels: "second"), picture).args[0]
         self.assertEqual(looked[0][1]["reference_latents"], ["first", "second"])
 
+    def test_a_second_picture_in_sixteen_bits_of_grey_is_as_grey_as_it_is(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before = folder_paths.get_input_directory()
+            folder_paths.set_input_directory(folder)
+            self.addCleanup(folder_paths.set_input_directory, before)
+            Image.fromarray(np.full((64, 64), 90 * 257, np.uint16)).save(Path(folder) / "deep.png")
+            picture = Example.execute("deep.png", 1.0).args[0]
+        self.assertAlmostEqual(float(picture.mean()) * 255, 90, delta=0.1)
+
 
 if __name__ == "__main__":
     unittest.main()

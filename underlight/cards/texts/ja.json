@@ -81,7 +81,7 @@
  "cards.give_back_all": "すべて AI にまかせる",
  "cards.next.hand": "まだ描いていません。手で動かせます。動かして手を離すと、ここに伝わります。make で描きます。",
  "trouble.person_holds.turn_values": "変える",
- "trouble.person_wrote": "そのあと、ご自分で言葉を書き直しています：{words}",
+ "trouble.person_wrote": "そのあと、ご本人が言葉を書き直しています：{words}",
  "trouble.person_wrote.make": "この言葉から書き直す",
  "trouble.person_wrote.turn_values": "この言葉から書き直す",
  "cards.at_once": "手を離すと描く",

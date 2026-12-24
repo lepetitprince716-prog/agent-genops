@@ -6,6 +6,8 @@ import secrets
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from ..hub import upright
+
 if TYPE_CHECKING:
     import numpy as np
     from PIL import Image
@@ -59,13 +61,10 @@ def _keep(path: Path, figure: Image.Image) -> None:
 
 
 def _whole(file: Path) -> Image.Image:
-    import numpy as np
-    from PIL import Image, ImageOps
+    from PIL import Image
 
     with Image.open(file) as opened:
-        whole = ImageOps.exif_transpose(opened)
-        if whole.mode.startswith("I"):  # 16 bits of grey: Pillow makes white of everything above 255
-            whole = Image.fromarray(np.clip(np.rint(np.asarray(whole) / 257), 0, 255).astype(np.uint8))
+        whole = upright(opened)
         whole = whole.convert("RGBA" if whole.has_transparency_data else "RGB")
     whole.thumbnail((LONGEST * 2, LONGEST * 2), Image.Resampling.LANCZOS)
     return whole

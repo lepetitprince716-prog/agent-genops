@@ -81,7 +81,7 @@
  "cards.give_back_all": "Leave everything to the AI",
  "cards.next.hand": "Nothing is drawn. The person can turn it now. This ends when they have turned something and let go; make with the sheet draws it.",
  "trouble.person_holds.turn_values": "Yes, change it",
- "trouble.person_wrote": "You rewrote the words yourself since then: {words}",
+ "trouble.person_wrote": "The person has rewritten the words since then: {words}",
  "trouble.person_wrote.make": "Write it again from these words",
  "trouble.person_wrote.turn_values": "Write it again from these words",
  "cards.at_once": "Draw at once",

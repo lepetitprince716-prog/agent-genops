@@ -221,6 +221,15 @@ class Sharing(Pictures):
             for plane in ([clean[..., 3].T] if clean.shape[2] == 4 else []) + [clean.transpose(1, 0, 2)]:
                 self.assertNotIn(b"secretgarden", numpy.packbits(plane.reshape(-1) & 1).tobytes(), bands)
 
+    def test_a_grey_picture_of_sixteen_bits_keeps_its_grey_in_the_drawer_and_in_the_copy(self):
+        import numpy
+
+        path = self.root / "output" / "deep.png"
+        Image.fromarray(numpy.full((40, 30), 90 * 257, numpy.uint16)).save(path)
+        for made in (faces.reduced(path, 30), sharing.clean(path)):
+            with Image.open(io.BytesIO(made)) as shown:
+                self.assertLess(abs(shown.convert("RGB").getpixel((9, 9))[0] - 90), 3)
+
     def test_shared_copies_do_not_come_back_as_pictures(self):
         picture, _ = self.drawn()
         self.shared(picture)

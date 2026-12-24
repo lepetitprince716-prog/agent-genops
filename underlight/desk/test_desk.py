@@ -19,7 +19,7 @@ from underlight.desk import letter, noted, opening, waiting
 from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks, texts
 from underlight.hub.call import Call
 from underlight.machine import Computer
-from underlight.models import choosing, files, told_size
+from underlight.models import choosing, files, folders, told_size
 
 CARD = "text_to_picture"
 
@@ -150,9 +150,12 @@ class Drawing(Desk):
 class Waiting(Desk):
     def setUp(self):
         super().setUp()
-        able = mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 32))
-        able.start()
-        self.addCleanup(able.stop)
+        for patch in (
+            mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 32)),
+            mock.patch.object(folders, "model_folders", list), mock.patch.object(folders, "downloads_folder", lambda: None),  # not those of whoever runs this
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
         with waiting._waiter:  # whoever waited in the test before is gone
             pass
 
