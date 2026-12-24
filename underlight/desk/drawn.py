@@ -55,7 +55,7 @@ def like(
 
 def _all(call: Call) -> Iterator[tuple[str, sheets.Sheet, sheets.Version]]:
     """With a place that sorts by time. Two of one second stand in the order they were begun in."""
-    lying = [(f"{version.made_at} {paper.id} {_number(version):06d}", paper, version) for paper in _papers(call) for version in paper.versions if _is_drawn(version)]
+    lying = [(f"{version.made_at} {paper.id} {_number(version):06d}", paper, version) for paper in _papers(call) for version in paper.versions if _is_drawn(version) and not _is_picked(paper, version)]
     yield from sorted(lying, key=lambda one: one[0], reverse=True)
 
 
@@ -86,6 +86,12 @@ def _number(version: sheets.Version) -> int:
 def _is_drawn(version: sheets.Version) -> bool:
     """Made by a card, or being made. A picture the person brought was not drawn, and neither was a try without anything to show."""
     return bool(version.card) and (version.state in ("waiting", "drawing") or any(piece.file for piece in version.pieces))
+
+
+def _is_picked(paper: sheets.Sheet, version: sheets.Version) -> bool:
+    """One of several, laid on top to go on with. It lies in its group already."""
+    source = next((its for its in paper.versions if its.id == version.source), None)
+    return bool(source and version.pieces) and {piece.file for piece in version.pieces} <= {piece.file for piece in source.pieces}
 
 
 def _told(call: Call, paper: sheets.Sheet, version: sheets.Version, liked: list[int]) -> dict[str, Any]:

@@ -63,6 +63,12 @@ class Drawn(unittest.TestCase):
         self.draw(self.first, 4, state="drawing", picture="", pieces=(sheets.Piece(""), sheets.Piece("")))
         self.assertEqual(self.lying()[0], ["a cat v4", "a cat v3"])
 
+    def test_one_that_was_only_laid_on_top_comes_once(self):
+        four = self.draw(self.first, 1)
+        self.draw(self.first, 2, source=four, picture="two.png", pieces=(sheets.Piece("two.png"),))
+        self.draw(self.first, 3, source="v2", picture="large.png", pieces=(sheets.Piece("large.png"),))
+        self.assertEqual(self.lying()[0], ["a cat v3", "a cat v1"])
+
     def test_a_group_brings_what_it_needs_to_lie_there(self):
         self.draw(self.first, 1, settings={"seed": 1, "cfg": 3.0}, touched=("cfg",), written_by="Claude")
         (group,) = self.do("list_drawn")["groups"]
