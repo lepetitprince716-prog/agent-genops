@@ -13,6 +13,8 @@ LOSES = 0.7
 """Where words have to be set anew, the frame may go so far that only this much is left of it."""
 WIDER = 1.12
 """A poster on paper of its own gets more of it before its words are set anew."""
+CORNERED = 1.02
+"""The same where it lies above and to the left of the picture. More would push the words away from its edge."""
 WIDER_ROUND = 1.7
 """The same where the paper lies all around the picture."""
 STRIP = 0.36
@@ -102,7 +104,7 @@ def cut(
     full_w = max(wide, high * aspect)
     full_h = full_w / aspect
     bleeds_sideways = layout.picture[0] <= left + 1 and layout.picture[2] >= right - 1
-    if layout.paper and full_w * full_h <= (WIDER_ROUND if hangs else WIDER) * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
+    if layout.paper and full_w * full_h <= (WIDER_ROUND if hangs else CORNERED if in_the_corner(layout.composition) else WIDER) * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
         return replace(layout, frame=_with_more_paper(layout, full_w, full_h))
     part_w = min(inside[2] - inside[0], (inside[3] - inside[1]) * aspect)
     bare = Layout(layout.picture, layout.picture)
@@ -187,6 +189,12 @@ def _caught(layout: Layout, frame: Box, weight: np.ndarray) -> float:
     across = np.clip(np.minimum(np.arange(columns) + 1, x1) - np.maximum(np.arange(columns), x0), 0, 1)
     down = np.clip(np.minimum(np.arange(rows) + 1, y1) - np.maximum(np.arange(rows), y0), 0, 1)
     return float(down @ weight @ across / weight.sum())
+
+
+def in_the_corner(composition: Mapping[str, Any]) -> bool:
+    """The picture runs out to the lower right of its paper, with words above it and to its left."""
+    (left, top), (wide, high) = composition["at"], composition["canvas"]
+    return bool(composition["paper"]) and left > 1 and top > 1 and left + 1000 >= wide - 1 and top + composition["tall"] >= high - 1
 
 
 def _has_a_strip(layout: Layout) -> bool:

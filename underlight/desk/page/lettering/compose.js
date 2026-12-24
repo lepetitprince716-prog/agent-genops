@@ -148,8 +148,8 @@ const filling = (page, set, wide, most) => stacked(page, set, Math.min(wide / Ma
 
 const moved = ({ block }, x, y) => ({ ...block, rows: block.rows.map(({ box, ...row }) => ({ ...row, x: row.x + x, y: row.y + y })), boxes: block.rows.map(({ box: [left, top, wide, high] }) => [left + x, top + y, left + x + wide, top + y + high]) })
 
-/** Who says the date. Small capitals of a black letter are riddles, and so are the heaviest Hangul when they are small, so there the plain voice does. */
-const dated = page => page.script === 'latin' && page.voice === 'tale' || page.script === 'ko' && page.voice === 'loud' ? 'plain' : page.voice
+/** Who says the date. Small capitals of a black letter are riddles, and so are the heaviest and the brushed Hangul when they are small, so there the plain voice does. */
+const dated = page => page.script === 'latin' && page.voice === 'tale' || page.script === 'ko' && ['loud', 'cut'].includes(page.voice) ? 'plain' : page.voice
 
 /** One of the small texts, broken where it has to be. */
 function small(page, role, size, wide, align, strong) {
@@ -327,6 +327,7 @@ const BUILDERS = {
     const { scene, u } = page, tight = Boolean(page.sheet), m = (tight ? 4 : 5) * u, found = [], beside = page.sheet?.[0] > W, given = page.sheet && (beside ? page.sheet[1] : page.sheet[1] - scene.tall)
     const left = beside ? W + m : m, right = (beside ? page.sheet[0] : W) - m, from = beside ? 0 : scene.tall
     const papers = papersOf(page)
+    if (beside && page.sheet[1] > scene.tall + 1) return corner(page, papers)
     for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48] : [1]) {
       const set = titled(page, count), wide = (right - left) * s
       const title = page.weight > 0.6 ? filling(page, set, wide, 40 * u) : stacked(page, set, Math.min(wide / Math.max(...set.lines.map(line => line.long)), 26 * u), 'left', leadingOf(page, set, 0.24))
@@ -501,16 +502,16 @@ const widest = (page, role) => Math.max(...page.words[role].split('\n').flatMap(
 
 /** The title across the whole top of the paper, the small texts down its left side, and the picture running out to the lower right. */
 function corner(page, papers) {
-  const { scene } = page, side = FACTS.some(role => page.words[role]) ? 470 : 250, wide = W + side, u = Math.sqrt(wide * (scene.tall + side)) / 100, m = 5 * u, found = []
+  const { scene, sheet } = page, side = sheet ? sheet[0] - W : FACTS.some(role => page.words[role]) ? 470 : 250, wide = W + side, u = Math.sqrt(wide * (sheet ? sheet[1] : scene.tall + side)) / 100, m = (sheet ? 4.2 : 5) * u, found = []
   const words = { ...page, u }
   for (const count of counts(page).filter(count => count < 3)) {
-    const set = titled(page, count), title = filling(page, set, wide - 2 * m, 34 * u), { size } = title.block.rows[0], top = title.high + 1.9 * m
-    if (size < 8 * u || top > scene.tall * 0.62) continue
+    const set = titled(page, count), title = filling(page, set, wide - 2 * m, 34 * u), { size } = title.block.rows[0], needed = title.high + 1.9 * m, top = sheet ? sheet[1] - scene.tall : needed
+    if (size < 8 * u || needed > top + 1 || !sheet && top > scene.tall * 0.62) continue
     const facts = credits(words, { wide: side - 1.6 * m, size: 3.7 * u })
     if (!facts.fits || facts.high + m > scene.tall - m) continue
     papers.forEach((paper, place) => {
       const ground = groundOf(page, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
-      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
+      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u) + (sheet ? 2 * (top - needed) / top : 0), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
     })
   }
   return found
@@ -562,7 +563,10 @@ function boxesOf(script, block) {
 /** What a poster costs as it stands. Words on each other, over the edge or over the figure cost more than any other flaw. */
 function judged({ scene, voices }, { paper, canvas, at, script, voice, blocks }) {
   const ground = groundOf({ scene, script }, { paper, canvas, at, behind: blocks.some(block => block.behind) })
-  return ground.judge(blocks.filter(block => block.rows.length).map(block => ({ ...block, boxes: boxesOf(script, block) })), voices[voice]?.weight ?? 0.6)
+  const standing = blocks.filter(block => block.rows.length).map(block => ({ ...block, boxes: boxesOf(script, block) }))
+  // words that began on paper stay on it
+  const over = paper ? standing.flatMap(block => block.boxes).filter(box => ground.onPicture(box)).length : 0
+  return ground.judge(standing, voices[voice]?.weight ?? 0.6) + 20 * over
 }
 
 const WORSE = 3
@@ -588,7 +592,8 @@ export function reworded(page, was, { number, words, voice = was.voice, byHand }
   if (!other && !was.blocks[number].apart && judged(page, same) <= most) return same
   if (!byHand && all.title) {
     const speaks = writes(voice, script, said)
-    const [again] = ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look: was.look, paper: was.paper, voice: speaks ? voice : '', count: 1 })
+    const looks = was.paper && script !== 'latin' ? [was.look, 'sheet'] : [was.look]
+    const again = looks.reduce((found, look) => found ?? ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look, paper: was.paper, voice: speaks ? voice : '', count: 1 })[0], undefined)
     if (again) return withInks(again, was)
   }
   return [1, 0.85, 0.72, 0.6, 0.5, 0.4, 0.3].map(like).reduce((best, one) => judged(page, one) < judged(page, best) - 0.5 ? one : best)

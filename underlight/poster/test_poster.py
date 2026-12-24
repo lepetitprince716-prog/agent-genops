@@ -333,6 +333,17 @@ class LetteringTest(unittest.TestCase):
                     unit = (one["canvas"][0] * one["canvas"][1]) ** 0.5 / 100
                     self.assertGreater(min(row["size"] for block in one["blocks"] for row in block["rows"]), 3.1 * unit)
 
+    def test_longer_words_never_leave_their_paper_for_the_picture(self) -> None:
+        picture, _ = poster_picture(720, 480)
+        for language, title, longer in (("ko", "등대지기의 밤", "등대지기의 밤 한밤의 빵집"), ("ja", "灯台守の夜", "灯台守の夜と真夜中のパン屋と雨の地図")):
+            was = self.propose(picture, f"title: {title}\nwhen: 12월 24일 19:00" if language == "ko" else f"title: {title}\nwhen: 12月24日 19:00", language=language, look="spine", count=1)[0]
+            made = reword(picture, was, f"title: {longer}\nwhen: {was['blocks'][1]['words']}", self.fonts, language=language, work_dir=self.work)
+            with self.subTest(language):
+                self.assertEqual(was["look"], "spine")
+                if made["look"] == "spine":
+                    self.assertGreater(min(row["x"] for row in made["blocks"][0]["rows"]), 1000)
+                self.assertTrue(made["paper"])
+
     def test_a_weekday_stays_with_its_day_a_number_with_its_counter_and_every_comma_on_the_poster(self) -> None:
         picture, _ = poster_picture(720, 480)
         for language, title, line, when, halves in (
@@ -467,7 +478,7 @@ class OurVoicesTest(unittest.TestCase):
                     self.assertGreater(sizes["title"], 1.3 * sizes["when"])
 
     def test_a_chinese_title_hangs_or_runs_across_on_a_sheet_that_lies_and_never_on_its_side(self) -> None:
-        picture, _ = poster_picture(400, 600)
+        picture, _ = poster_picture(600, 400)
         scene = read_scene(picture)
         words = {"title": "写给小行星的信", "line": "两幕剧", "when": "12月24日 19:00", "where": "老码头剧场", "by": ""}
         with ForNow(prefix="voices ") as holder:

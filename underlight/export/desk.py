@@ -397,19 +397,21 @@ _Box = tuple[float, float, float, float]
 def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], papered: Mapping[_Box, float], aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
     """The words on the best of the parts that may go out, or on coloured paper beside or below the picture. `chosen` says that the person picked the part.
     A poster that stands on paper already keeps its colour, and the picture stays whole on it."""
-    from .cut import LYING
+    from .cut import LYING, in_the_corner
 
     asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
     parts = [(window, (0.0, 0.0), _LOSS * lost) for window, lost in windows.items()]
-    on_paper = []
+    on_paper, cornered = [], in_the_corner(composition)
     for part, lost in papered.items() if not chosen else ():
         tall = 1000 * (part[3] - part[1]) * picture.shape[0] / ((part[2] - part[0]) * picture.shape[1])
         beside, below = (tall * aspect, tall), (1000, 1000 / aspect)
+        if cornered and lost == 0:
+            on_paper += [(part, (wide, wide / aspect), 0.0) for wide in (1330, 1400, 1480, 1560) if 1.2 * tall < wide / aspect < 1.85 * tall]
         fits = [sheet for sheet in ((beside, below) if aspect > LYING else (below, beside)) if sheet[0] * sheet[1] > 1.14 * 1000 * tall]
         if fits and (composition["paper"] or fits[0] == (beside if aspect > LYING else below)):
             on_paper.append((part, fits[0], _LOSS * lost))
     kept = [one for one in on_paper if one[2] == 0] if composition["paper"] else []
-    for tries in filter(None, (kept[:1], on_paper if composition["paper"] else [], parts + on_paper)):
+    for tries in filter(None, (kept if cornered else kept[:1], on_paper if composition["paper"] else [], parts + on_paper)):
         found = _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], composition["paper"], tuple(tries))
         if found:
             return found[0], _with_its_inks(found[1], composition)
@@ -448,7 +450,7 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
     figure, small, tries = Image.fromarray(_about(picture.array).figure.astype(np.float32)), _small(picture.array, 1600), []
     for part, sheet, cost in parts:
         seen = _part(small, part).astype(np.float32) / 255
-        box = [share * figure.size[n % 2] for n, share in enumerate(part)]
+        box = [min(max(share, 0), 1) * figure.size[n % 2] for n, share in enumerate(part)]
         own = np.asarray(figure.resize((seen.shape[1], seen.shape[0]), Image.Resampling.BILINEAR, box=box))
         tries.append({"scene": read_scene(seen, figure=own), "sheet": sheet if sheet[0] else None, "like": look, "cost": cost})
     found = propose_for(tries, words, fonts, voice=voice, paper=paper, language=_LANGUAGES.get(script, "en"))

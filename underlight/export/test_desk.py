@@ -195,6 +195,17 @@ class Leaving(Table):
                     layout = laid.call_args.args[2]
                     self.assertEqual({block["ink"] for block in layout.composition["blocks"]}, {"#fdeff0"})
 
+    def test_a_picture_in_the_corner_of_its_paper_stays_there_on_a_sheet_that_stands(self):
+        composition = {**poster(tall=1500, canvas=[1470, 2340], paper="#4350a6", blocks=((60, 60, 1400, 500),)), "look": "sheet", "at": [470, 840]}
+        asked = []
+        desk._anew.cache_clear()
+        with mock.patch("underlight.poster.setting.propose_for", side_effect=lambda tries, *_, **__: asked.append([one["sheet"] for one in tries])):
+            desk._set_anew(self.call, np.zeros((900, 600, 3), np.uint8), composition, {(0, 0, 1, 1): 0.0}, {(0, 0, 1, 1): 0.0}, 210 / 297)
+        self.assertTrue(asked[0])
+        for wide, high in asked[0]:
+            self.assertGreater(wide, 1300)
+            self.assertGreater(high, 1.2 * 1500)
+
     def test_a_cut_goes_through_no_head(self):
         weight = np.ones((60, 40))
         weight[40:, 10:30] = 20
