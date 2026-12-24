@@ -15,7 +15,8 @@
  "trouble.no_blender_file": "{sheet} はまだ Blender で開いていません。",
  "trouble.no_blender_file.open_in_blender": "Blender で開く",
  "trouble.blender_failed": "Blender が途中で止まりました：{detail}",
- "trouble.not_from_blender": "Blender で保存したものを読み込めませんでした。{why}",
+ "trouble.not_from_blender": "Blender で保存したものを読み込めませんでした。",
+ "trouble.not_from_blender.details": "{why}",
  "trouble.not_from_blender.bring_from_blender": "もう一度読み込む",
  "trouble.stage_held": "これはご自分で置いたものです：{names}。変えますか。",
  "trouble.stage_held.set_stage": "変える"

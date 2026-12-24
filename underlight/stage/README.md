@@ -14,7 +14,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `telling.py` | what one sees, in words, and what is probably not meant |
 | `wording.py` | the sentences for the prompt: which way large things run and what lies on what |
 | `ways.py`, `ways.json` | one way of drawing for the whole picture; a new one is a line with the words people have for it |
-| `blending.py` | Blender on this computer: found, opened, heard when somebody saves there; `solid/` uses it too |
+| `blending.py` | Blender on this computer: found, opened, heard when somebody saves there. A save that cannot be read lies on the sheet as a failed version until one can; `solid/` uses it too |
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
 | `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `places.js` where things land and new ones stand, `draw.js` WebGL and a plain way without |

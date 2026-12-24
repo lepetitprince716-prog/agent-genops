@@ -15,7 +15,8 @@
  "trouble.no_blender_file": "{sheet}은(는) 아직 Blender에서 연 적이 없습니다.",
  "trouble.no_blender_file.open_in_blender": "Blender에서 열기",
  "trouble.blender_failed": "Blender가 끝나기 전에 멈췄습니다: {detail}",
- "trouble.not_from_blender": "Blender에서 저장한 것을 가져오지 못했습니다. {why}",
+ "trouble.not_from_blender": "Blender에서 저장한 것을 가져오지 못했습니다.",
+ "trouble.not_from_blender.details": "{why}",
  "trouble.not_from_blender.bring_from_blender": "다시 읽기",
  "trouble.stage_held": "직접 놓은 것입니다: {names}. 바꿀까요?",
  "trouble.stage_held.set_stage": "바꾸기"

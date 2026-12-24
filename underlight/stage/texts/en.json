@@ -15,7 +15,8 @@
  "trouble.no_blender_file": "{sheet} was not opened in Blender yet.",
  "trouble.no_blender_file.open_in_blender": "Open it there",
  "trouble.blender_failed": "Blender stopped before it was done: {detail}",
- "trouble.not_from_blender": "What was saved in Blender did not come over. {why}",
+ "trouble.not_from_blender": "What was saved in Blender did not come over.",
+ "trouble.not_from_blender.details": "{why}",
  "trouble.not_from_blender.bring_from_blender": "Read it again",
  "trouble.stage_held": "The person put this there by hand: {names}. Should it be changed?",
  "trouble.stage_held.set_stage": "Yes, change it"
