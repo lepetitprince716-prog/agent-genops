@@ -4,6 +4,8 @@ import contextlib
 import json
 import os
 import re
+import select
+import signal
 import socket
 import subprocess
 import sys
@@ -305,6 +307,34 @@ class Port(unittest.TestCase):
             door.accept()[0].close()
         page.close()
         self.assertEqual(port, starting.free_port("127.0.0.1", port))
+
+
+@unittest.skipIf(sys.platform == "win32", "there ComfyUI has a window of its own")
+class ByItself(InAFolder):
+    def test_comfyui_holds_nothing_of_whoever_started_it_and_goes_on_without_them(self):
+        (self.home / "main.py").write_text("import os, time\nwindow = os.getppid()\nprint('loading', flush=True)\nwhile os.getppid() == window: time.sleep(0.05)\n", encoding="utf-8")
+        here = places.Places(self.home, self.home, self.home / "user", self.home, self.home, {})
+        last = places.LastStart("http://127.0.0.1:1", 0, sys.executable, (), str(self.home), here)
+        clock = mock.Mock(Process=lambda pid: mock.Mock(create_time=lambda: 1.0))
+        answer, pipe = os.pipe()
+        own = os.dup(1)
+        self.addCleanup(os.close, answer)
+        with mock.patch.dict(sys.modules, psutil=clock), mock.patch.object(starting, "_NOTE", self.home / "starting.json"), mock.patch.object(subprocess, "Popen", side_effect=subprocess.Popen) as begun:
+            os.dup2(pipe, 1)
+            try:
+                started = starting._launch(Call("en", "shell", here, None), last, ("main.py",), last.url)
+            finally:
+                os.dup2(own, 1)
+                os.close(own)
+                os.close(pipe)
+        self.addCleanup(lambda: (os.kill(started.pid, signal.SIGKILL), os.waitpid(started.pid, 0)))
+        self.assertTrue(select.select([answer], [], [], 20)[0], "an AI program waits for the end of the answer for as long as ComfyUI runs")
+        self.assertEqual(b"", os.read(answer, 1000), "what ComfyUI says is no part of the answer")
+        self.assertTrue(begun.call_args.kwargs["start_new_session"], "a terminal that closes ends what belongs to it")
+        until = time.monotonic() + 20
+        while not (seen := starting.window(starting.log_file(here))) or "loading" not in seen.text:
+            self.assertLess(time.monotonic(), until)
+            time.sleep(0.05)
 
 
 @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
