@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import math
+import os
 import re
+import shutil
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from ....hub import places
 from ...files import write
 from .. import Plan, Seen, hearing
 
@@ -18,6 +21,9 @@ _SAME = ("NETWORK_DIM", "NETWORK_ALPHA", "NETWORK_TYPE", "LEARNING_RATE", "OPTIM
 _OTHERWISE = {"GRADIENT_ACCUMULATION": "gradient_accumulation_steps", "FAMILY_EMA": "ema_decay", "FAMILY_PRECISION": "precision", "BLOCKS_SWAP": "blocks_to_swap"}
 _USUAL = {"MAX_GRAD_NORM": ("", "1", "1.0"), "STAGE_MP": ("", "off"), "CONTEXT_LORA_PATH": ("",)}
 _ASIDE = ("SAVE_STATE", "SAVE_STATE_ON_TRAIN_END", "ENABLE_CACHE", "RECAPTION_REVISE", "FAMILY_FT_FUSED", "FAMILY_MP_FACECROPS_FIRST")
+# The word lists that Anima needs, and the folders in which ComfyUI has the same ones.
+_ANIMA = "models--circlestone-labs--Anima-Base-v1.0-Diffusers"
+_FROM_COMFY = {**{f"tokenizer/{name}": "qwen25_tokenizer" for name in ("vocab.json", "merges.txt", "tokenizer_config.json")}, "t5_tokenizer/tokenizer.json": "t5_tokenizer"}
 
 
 def counts(total: int, save_every: int, look: float) -> tuple[int, int]:
@@ -33,7 +39,35 @@ def looks(plan: Plan) -> tuple[int, int]:
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     if plan.shows:
         write(_prompts(plan), "".join(" ".join(show["prompt"].split()).lstrip("# ") + "\n" for show in plan.shows))
+    if plan.run and not plan.practice:
+        _word_lists(plan, Path(plan.run) / "hub")
     return files
+
+
+def _word_lists(plan: Plan, hub: Path) -> None:
+    """It asks Hugging Face for the word lists of Anima and SDXL. ComfyUI brings those of Anima, those of SDXL lie in our folder. They are laid where the trainer looks first, and nothing goes online."""
+    if plan.files.get("folder") and (ours := Path(plan.files["folder"]) / "hub").is_dir():
+        shutil.copytree(ours, hub, dirs_exist_ok=True)
+    if plan.base == "anima":
+        last = places.last_start()
+        comfy = (last.places if last else places.guessed()).comfy / "comfy" / "text_encoders"
+        lists = {name: comfy / folder / name.split("/")[-1] for name, folder in _FROM_COMFY.items()}
+        lists = lists if all(file.is_file() for file in lists.values()) else _fetched_before()
+        for name, file in lists.items():
+            (there := hub / _ANIMA / "snapshots" / "here" / name).parent.mkdir(parents=True, exist_ok=True)
+            there.write_bytes(file.read_bytes())
+        if lists:
+            write(hub / _ANIMA / "refs" / "main", "here")
+
+
+def _fetched_before() -> dict[str, Path]:
+    """What Fizgig itself has laid into the cache of this computer."""
+    cache = Path(os.environ.get("HF_HUB_CACHE") or Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub") / _ANIMA
+    try:
+        there = cache / "snapshots" / (cache / "refs" / "main").read_text(encoding="utf-8").strip()
+    except OSError:
+        return {}
+    return {file.relative_to(there).as_posix(): file for name in ("tokenizer", "t5_tokenizer") for file in (there / name).glob("*") if file.is_file()}
 
 
 def _prompts(plan: Plan) -> Path:

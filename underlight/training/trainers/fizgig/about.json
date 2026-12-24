@@ -8,7 +8,8 @@
    "name": "Fizgig",
    "marks": ["fizgig.py", "src/fizgig/families/train.py"],
    "pythons": ["venv", ".venv", "env"],
-   "version": ["README.md~Fizgig (\\d+\\.\\d+\\.\\d+)"]
+   "version": ["README.md~Fizgig (\\d+\\.\\d+\\.\\d+)"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"}
   }
  ],
  "bases": {
@@ -55,7 +56,7 @@
   },
   "illustrious": {
    "program": "src/fizgig/families/sdxl.py",
-   "files": {"checkpoint": "--dit"},
+   "files": {"checkpoint": "--dit", "folder": ""},
    "networks": ["lora", "lokr"],
    "keys": {
     "--family": "sdxl",

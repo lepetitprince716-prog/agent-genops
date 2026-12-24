@@ -3,6 +3,8 @@ import os
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 from underlight.training import recipes, trainers
 from underlight.training.trainers import about, copies, handing, knowing, old_settings
@@ -105,6 +107,34 @@ class Handed(Here):
     def test_krea_2_always_draws_its_steps_with_its_own_shift(self):
         for way, told in (("krea2_shift", False), ("logit_normal", True), ("shift", True)):
             self.assertEqual("timesteps" in handing.hand(self.plan("krea2-style", values={"timesteps": way}), look_only=True).left_out, told, way)
+
+    def laid(self, plan):
+        """The word lists as Hugging Face's own library finds them, beside the names of the snapshot."""
+        runs, _ = self.told(replace(plan, environment=about.everyone()["Fizgig"].houses[0].environment))
+        (there,) = Path(runs[0].environment["HF_HUB_CACHE"]).iterdir()
+        snapshot = there / "snapshots" / (there / "refs" / "main").read_text(encoding="utf-8")
+        self.assertEqual(there.parent, self.place / "run" / "hub")
+        return there.name, {file.relative_to(snapshot).as_posix(): file.read_text(encoding="utf-8") for file in snapshot.rglob("*") if file.is_file()}
+
+    def test_the_word_lists_of_anima_come_from_comfyui_and_nothing_goes_online(self):
+        for name, folder in connect._FROM_COMFY.items():
+            self.text(f"comfy_here/comfy/text_encoders/{folder}/{name.split('/')[-1]}", name)
+        with mock.patch.object(connect.places, "last_start", lambda: SimpleNamespace(places=SimpleNamespace(comfy=self.base / "comfy_here"))):
+            self.assertEqual(self.laid(self.plan()), (connect._ANIMA, {name: name for name in connect._FROM_COMFY}))
+
+    def test_where_comfyui_lacks_them_the_word_lists_that_fizgig_fetched_before_do(self):
+        cache = self.text(f"cache/{connect._ANIMA}/refs/main", "abc").parents[1]
+        for name in ("tokenizer/tokenizer.json", "t5_tokenizer/tokenizer.json", "transformer/large.bin"):
+            self.text(f"cache/{connect._ANIMA}/snapshots/abc/{name}", name)
+        with mock.patch.object(connect.places, "last_start", lambda: SimpleNamespace(places=SimpleNamespace(comfy=self.base / "nowhere"))), mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(cache.parent)}):
+            self.assertEqual(self.laid(self.plan()), (connect._ANIMA, {name: name for name in ("tokenizer/tokenizer.json", "t5_tokenizer/tokenizer.json")}))
+
+    def test_the_small_files_of_sdxl_come_from_our_folder(self):
+        self.text("words/hub/models--sdxl/refs/main", "abc")
+        self.text("words/hub/models--sdxl/snapshots/abc/vae/config.json", "{}")
+        plan = self.plan("illustrious-style")
+        self.assertIn("folder", about.everyone()["Fizgig"].bases["illustrious"].files)
+        self.assertEqual(self.laid(replace(plan, files={**plan.files, "folder": str(self.base / "words")})), ("models--sdxl", {"vae/config.json": "{}"}))
 
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
