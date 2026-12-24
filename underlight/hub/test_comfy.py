@@ -272,14 +272,14 @@ class Running(unittest.TestCase):
         self.assertEqual(self.home.do("wait", {"id": sheet})["result"]["state"], "done")
 
     def test_twenty_waits_do_not_stop_the_desk(self):
-        sheet = self.home.made("trial_draw", {"seconds": 4})["sheet"]
+        sheet = self.home.made("trial_draw", {"seconds": 600})["sheet"]
         waits = [threading.Thread(target=self.home.do, args=("wait", {"id": sheet})) for _ in range(20)]
         [w.start() for w in waits]
-        time.sleep(0.3)
-        began = time.monotonic()
+        self.home.until(sheet, "drawing")
         self.home.do("read_sheet", {"sheet": sheet})
         self.home.comfy.get("/system_stats")
-        self.assertLess(time.monotonic() - began, 1.5)
+        self.assertTrue(all(w.is_alive() for w in waits), "the desk answered before one of them did")
+        self.home.do("stop", {"id": sheet})
         [w.join() for w in waits]
 
     def ask(self, method, path, headers, body=b"{}"):
