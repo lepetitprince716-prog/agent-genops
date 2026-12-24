@@ -83,6 +83,13 @@ class Reading(unittest.TestCase):
         self.assertEqual(known_words("千夏が列車を待つ"), [("千夏", "Chinatsu"), ("列車", "train"), ("待つ", "waiting")])
         self.assertEqual(known_words("夏の海"), [("夏", "summer"), ("海", "sea")])
 
+    def test_what_counts_things_behind_a_number_is_no_thing(self):
+        for words, known in {
+            "3本の木": ["tree"], "2羽の鳥": ["bird"], "１２月の街": ["city"], "本と木": ["book", "tree"], "사과 3개": ["apple"], "사과 3 개": ["apple"], "두 개의 달": ["moon"], "초 여러 개": ["several"],
+            "개 두 마리": ["dog", "two"], "하얀 개": ["white", "dog"], "두 개구리": ["frog"],
+        }.items():
+            self.assertEqual([english for _, english in known_words(words)], known, words)
+
     def test_names_of_people_are_read_and_not_guessed(self):
         for words, people in {
             "陈默修一台旧收音机": ["Chen Mo"], "陳默在喝茶": ["Chen Mo"], "王小美在海边": ["Wang Xiaomei"], "猫和张晓明": ["Zhang Xiaoming"], "小红和小明在下棋": ["Xiaohong", "Xiaoming"],
