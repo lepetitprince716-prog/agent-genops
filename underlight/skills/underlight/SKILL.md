@@ -23,14 +23,15 @@ The tools of the desk describe themselves. This page says how they belong togeth
 
 1. **Choose the card** that fits what they want, and read it once with `list_cards(card=...)`. It holds the settings, the models, and how each model wants to be written to.
 2. **Write the words** as the skill `picture-prompt` describes. Without that skill: what the person said is fixed, what they left open is yours to imagine, and the model's writing card decides language and form.
-3. **`make`**, with their own words as `idea`, unchanged and in their language, yours as `prompt`, and one line about what you added. Settings only where they asked for something. One picture, unless they asked for more.
+3. **`make`**, with their own words as `idea`, unchanged and in their language, yours as `prompt`, and one line about what you added. Settings only where they asked for something. It draws four pictures, so send `views` along: three more whole prompts of the same scene, as the card says. How far the four lie apart is the `variety` the person has set. `count` 1 when they want a single one, `quality` `draft` for twenty small ones while they are still looking for the idea.
 4. **`wait`** until it is done, and again if it says so.
-5. **`look`**, and tell them what you see: what they asked for, whether it is there, what you would change. [looking.md](looking.md) says how. If the answer brings facts but no picture that you can see, nothing is broken: your program does not show you pictures. Say so, open the desk, and let the person tell you what is there. Do not look again, do not draw again, do not describe it.
+5. **`look`**, with `number` for one of several, and tell them what you see: what they asked for, whether it is there, what you would change. Of four, say in a few words what sets each apart and which comes closest to what they said, and let them choose. [looking.md](looking.md) says how. If the answer brings facts but no picture that you can see, nothing is broken: your program does not show you pictures. Say so, open the desk, and let the person tell you what is there. Do not look again, do not draw again, do not describe it.
 6. **Show it**, once in a conversation; after that the open page shows every new version by itself. If you have a tool that opens an address in a browser pane beside this chat, call `open_desk(beside=true)` and open the address you get there: the sheet then hangs next to your words, the person turns its parameters while you talk, and both of you work on the same values. Without such a tool `open_desk` uses their browser. The second address in the answer is the same sheet as a workflow in ComfyUI's editor, for people who want to see how it is made.
 
 Then they say what they think, and the sheet goes on:
 
-- Something is to be different: `make` again with the same `sheet`. Change the words for that one thing and leave the rest as they were.
+- Something is to be different: `make` again with the same `sheet`, and `number` for the picture they mean. Change the words for that one thing and leave the rest as they were.
+- They like number 3 and want more like it: `make` with `number` 3 and `vary` `slight` or `strong`. The same picture in 4K: `quality` `hd`.
 - One place is wrong and the rest is good: take a card that changes only a marked place, if the desk has one. A new drawing changes everything.
 - Another try at the same thing: the same words again. No seed is needed.
 - Another idea: a new sheet.

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 import underlight  # noqa: F401  registers the operations of every part
-from underlight.cards import shelf
+from underlight.cards import batch, shelf
 from underlight.hub import operations, places, toolbox
 from underlight.models import catalogue
 
@@ -67,7 +67,7 @@ class Names(unittest.TestCase):
     @unittest.skipIf((places.PACK / "piece.json").exists(), "the pages speak of the whole pack")
     def test_single_words_in_code_are_tools_arguments_or_ids(self):
         known = set(offered()) | {field for op in offered().values() for field in op.schema["properties"]} | {skill.name for skill in SKILLS}
-        known |= {card.id for card in shelf.cards().values()} | set(catalogue()["bundles"]) | set(toolbox.JOBS) | NOT_OURS
+        known |= {card.id for card in shelf.cards().values()} | set(catalogue()["bundles"]) | set(toolbox.JOBS) | {*batch.NAMES, *batch.QUALITIES, *batch.HOW_FAR} | NOT_OURS
         for page in PAGES:
             if page.is_relative_to(HERE / "underlight"):
                 self.assertEqual(set(NAME.findall(page.read_text("utf-8"))) - known, set(), page.name)
