@@ -1,7 +1,7 @@
 {
  "card.make_it_move.name": "讓它動",
  "card.make_it_move.line": "雨、風、頭髮、燈光動起來，幾秒的短片。",
- "card.make_it_move.example": "風吹過麥田，燈塔的光轉了一圈",
+ "card.make_it_move.example": "山坡上起風了，衣角飄起來",
  "card.make_it_move.doing": "正在讓圖動起來",
  "card.make_it_move.model.small": "小一點的模型（Wan 2.2 5B）",
  "card.make_it_move.card.picture": "你的圖",

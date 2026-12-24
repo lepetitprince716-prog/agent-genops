@@ -1,7 +1,7 @@
 {
  "card.flat_colours.name": "下塗り",
  "card.flat_colours.line": "区切りごとに平らな色を一つ。触れた所だけ変えられます。",
- "card.flat_colours.example": "赤いマフラー、灰色の髪、緑の上着",
+ "card.flat_colours.example": "ピンクのコート、白い髪、すみれ色の空",
  "card.flat_colours.doing": "下塗りをしています",
  "card.flat_colours.kind": "色の決め方",
  "card.flat_colours.model.words": "言葉で（Anima）",

@@ -1,7 +1,7 @@
 {
  "card.circle_it.name": "한 곳 고치기",
  "card.circle_it.line": "지우고, 더하고, 바꿔요. 나머지는 그대로예요.",
- "card.circle_it.example": "쿠키를 지워 줘",
+ "card.circle_it.example": "불 켜진 둥근 창으로 바꿔 줘",
  "card.circle_it.doing": "한 곳을 고치는 중",
  "card.circle_it.kind": "바꾸는 방법",
  "card.circle_it.model.anima": "그 자리에 다른 것(Anima Inpainting)",

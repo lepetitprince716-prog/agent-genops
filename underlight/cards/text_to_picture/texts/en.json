@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "New picture",
  "card.text_to_picture.line": "Write a line, get the picture.",
- "card.text_to_picture.example": "A lighthouse in a wheat field",
+ "card.text_to_picture.example": "A family darning a sock as big as a hill",
  "card.text_to_picture.kind": "Kind of picture",
  "card.text_to_picture.model.anima": "A drawing (Anima)",
  "card.text_to_picture.model.moss-turbo": "Anything you like (MOSS-Image)",

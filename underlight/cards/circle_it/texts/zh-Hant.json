@@ -1,7 +1,7 @@
 {
  "card.circle_it.name": "圈一處改",
  "card.circle_it.line": "拿掉、加上、換掉，其他地方不動。",
- "card.circle_it.example": "把餅乾拿掉",
+ "card.circle_it.example": "換成一扇亮著燈的圓窗",
  "card.circle_it.doing": "正在改那一處",
  "card.circle_it.kind": "怎麼改",
  "card.circle_it.model.anima": "原地換成別的東西（Anima Inpainting）",

@@ -1,7 +1,7 @@
 {
  "card.make_it_move.name": "움직이게 하기",
  "card.make_it_move.line": "비, 바람, 머리카락, 빛. 그림이 몇 초 동안 살아나요.",
- "card.make_it_move.example": "밀밭에 바람이 불고 등대 불빛이 돈다",
+ "card.make_it_move.example": "언덕에 바람이 불고 외투 자락이 날린다",
  "card.make_it_move.doing": "그림을 움직이고 있어요",
  "card.make_it_move.model.small": "더 작은 모델 (Wan 2.2 5B)",
  "card.make_it_move.card.picture": "내 그림",

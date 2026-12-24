@@ -1,7 +1,7 @@
 {
  "card.circle_it.name": "一か所直す",
  "card.circle_it.line": "消す、足す、替える。ほかはそのままです。",
- "card.circle_it.example": "クッキーを消して",
+ "card.circle_it.example": "明かりのともる丸窓にして",
  "card.circle_it.doing": "一か所を直しています",
  "card.circle_it.kind": "変え方",
  "card.circle_it.model.anima": "そこを別の物にする（Anima Inpainting）",
