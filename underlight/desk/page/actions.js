@@ -65,6 +65,8 @@ const putBack = (sheet, version) => act('put_on_top', { sheet, version })
 /** `known` is what the websocket had last told of the sheet when it was asked for. Whatever it told since then is newer than the answer. */
 export function lay(sheet, known = desk.heard[sheet?.id], taken = false) {
   const arrives = sheet?.id !== desk.sheet?.id || sheet?.versions.length !== desk.sheet?.versions.length
+  // somebody else got it drawn
+  if (desk.trouble?.tried === 'draw' && sheet?.id === desk.sheet?.id && sheet?.versions.length > desk.sheet?.versions.length) desk.trouble = null
   const change = () => {
     desk.sheet = received(desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id], taken)
     followTop()

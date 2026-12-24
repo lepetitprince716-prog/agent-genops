@@ -362,6 +362,20 @@ class Page(unittest.TestCase):
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_trouble_is_gone_once_somebody_else_got_the_sheet_drawn(self):
+        said = self.played("""
+            globalThis.document = { hidden: true }
+            globalThis.matchMedia = () => ({ matches: true })
+            globalThis.location = { pathname: '', search: '' }
+            globalThis.history = { replaceState() {} }
+            const { desk } = await import('./state.js'), { lay } = await import('./actions.js')
+            const paper = (id, ...ids) => ({ id, now: ids.at(-1), versions: ids.map(id => ({ id, card: 'c', state: 'done' })) })
+            const after = async sheet => { desk.sheet = paper('a', 'v1'); desk.trouble = { code: 'x', tried: 'draw' }; lay(sheet); return desk.trouble === null }
+            console.log(JSON.stringify([await after(paper('a', 'v1')), await after(paper('b', 'v1', 'v2')), await after(paper('a', 'v1', 'v2'))]))
+        """)
+        self.assertEqual(said, [False, False, True])
+
     def played(self, code, instead={}):  # noqa: B006
         """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""
         with tempfile.TemporaryDirectory() as folder:
