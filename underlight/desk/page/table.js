@@ -71,11 +71,11 @@ view(() => {
   body.toggle('tooled', Boolean(picking || tool && !liesBeside(tool)))
   body.toggle('picking', Boolean(picking))
   body.toggle('circling', liesBeside(tool))
-  const isShown = Boolean(version || coming) && !tool, isUpright = ratio < .98, low = (isShown || liesBeside(tool) && isPane()) && !desk.open && isLow(ratio, desk.turning && !isUpright), beside = low && isPane() && !(desk.turning && isUpright)
+  const isShown = Boolean(version || coming) && !tool, isUpright = ratio < .98, low = (isShown || liesBeside(tool)) && !desk.open && isLow(ratio, desk.turning && !isUpright), beside = low && isPane() && !(desk.turning && isUpright)
   body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && isUpright || beside)
   body.toggle('low', low)
   body.toggle('flat', beside)
-  body.toggle('upright', low && isPane() && isUpright)
+  body.toggle('upright', low && isUpright)
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild

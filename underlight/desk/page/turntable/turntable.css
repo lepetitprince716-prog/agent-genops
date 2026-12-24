@@ -49,3 +49,5 @@
   .saver .saves { flex-wrap: wrap }
   .below .lengths { flex: 1 1 auto }
 }
+/* in a low window it lies wider than high, and the thing has the height that what one turns leaves it */
+.low .picture.solid { display: flex; flex-direction: column; width: max((var(--h) - var(--head) - var(--strip)) * var(--ratio), 400px); height: var(--h); & .view { flex: 1; aspect-ratio: auto } & .below { height: auto; min-height: var(--strip); padding: 4px 13px } }

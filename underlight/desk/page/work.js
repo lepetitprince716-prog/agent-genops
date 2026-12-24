@@ -65,7 +65,8 @@ function wholeLines() {
   prompt.style.removeProperty('--fits')
   prompt.style.setProperty('--fits', Math.max(1, Math.floor((prompt.clientHeight + 1) / parseFloat(getComputedStyle(prompt).lineHeight))))
 }
-new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() }).observe(form)
+const whenRoomChanges = new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() })
+for (const one of [form, ...form.children]) whenRoomChanges.observe(one)
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
@@ -210,7 +211,8 @@ view(() => {
   fill(offerPlace, better && !aside && [spoken(), better], () => better && !aside ? offer(better, said, leads(better)) : [])
   const [noteKey, note] = kind === 'made' && wallNote(version) || []
   fill(wallPlace, note && [spoken(), version.id, noteKey], () => note ? note() : [])
-  fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
+  const notes = kind === 'made' && !(classes.contains('tall') && !classes.contains('flat')) && isOwn(version)
+  fill(paperPlace, notes && [spoken(), version.id], () => notes && paperNote() || [])
   fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? [kind === 'hand' && h('div', { class: 'lack' }, lackAct()), lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape))] : [])
   const theirs = kind === 'rest' ? called() : null
   before.hidden = kind !== 'hand' && kind !== 'tool' && !theirs

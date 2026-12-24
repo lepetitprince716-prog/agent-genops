@@ -42,6 +42,7 @@
 .with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 40px)) }
 .with-tool:is(.lamped, .coloured) { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100% }
 .with-tool.coloured { min-width: min(100cqw, 736px) }
+@media (min-width: 700px) and (max-height: 560px) { .with-tool.lamped { min-width: min(100cqw, 800px) } }
 @media (min-width: 1101px) { .with-tool.coloured:has(.upright) { width: min(100cqw, var(--high-enough) * var(--ratio) + 460px) } }
 .sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
@@ -277,15 +278,16 @@
 .flat.circling {
   &:has(.papered, .row-of) { & #table { grid-template-columns: minmax(0, 1fr) 340px } & .stage { container-type: size } & .picture { width: 100cqw } }
 }
-@media (min-width: 561px) and (max-height: 799px) { .circling .before .foot { position: sticky; z-index: 1; bottom: -12px; margin: 0 calc(-1 * var(--space-sheet)) -12px; padding: 6px var(--space-sheet) 12px; background: var(--leaf) } }
 /* a telephone on its side: what one does goes before what explains it */
 @media (max-height: 430px) { .flat.circling :is(.giving, .under-words .hint) { display: none } }
 .flat .wall.picture { width: calc(100vw - 2 * var(--side-gap) - var(--gap) - 308px); height: var(--h) }
-.flat.taken, .upright.dials { --head: 0px; & .head { display: none } }
+.flat.taken { --head: 0px; & .head { display: none } }
+@media (max-width: 1100px) { .upright.dials { --head: 0px; & .head { display: none } } }
 /* over a narrow picture there is no room for what one does with it: it stands over the words, and the picture gets the whole height */
-.flat.upright:not(.dials, .taken, .circling) {
-  & .picture:not(.solid) { --head: var(--line, 0px) }
-  & .picture:not(.solid) .head { container: none; position: absolute; left: calc(100% + var(--gap)); top: 0; height: 40px; padding: 0 var(--space-sheet); color: var(--text) }
-  & .picture:not(.solid) .head h2 { display: none }
-  &:not(:has(.picture.solid)) .words { margin-top: 40px; max-height: calc(var(--h) - 40px) }
+.upright:not(.dials, .taken, .circling):not(:has(.picture.solid)) {
+  & .picture { --head: var(--line, 0px) }
+  & .picture .head { container: none; position: absolute; left: calc(100% + var(--gap)); top: 0; height: 40px; padding: 0 var(--space-sheet); color: var(--text); --quiet: var(--soft) }
+  & .picture .head h2 { display: none }
+  & .words { margin-top: 40px; --room: calc(var(--h) - 40px) }
+  @media (min-width: 1101px) { & .picture .head { left: auto; right: calc(100% + 28px) } }
 }

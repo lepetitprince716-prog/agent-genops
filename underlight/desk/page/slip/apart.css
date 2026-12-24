@@ -38,4 +38,6 @@ svg:not(.pen) { width: 18px; height: 18px; fill: none; stroke: currentColor; str
 
 @container (max-width: 379px) { .tools { gap: 0; padding-inline: 8px } .tools svg:not(.pen) { display: none } }
 /* in a low window what stands over the button rolls, and the button stays */
-@media (min-width: 561px) and (max-height: 560px) { .beside > .foot { position: sticky; z-index: 1; bottom: -12px; margin-bottom: -12px; padding-bottom: 12px; background: var(--leaf) } }
+.beside > .foot { --by: var(--foot-below, 0px); position: var(--foot, static); z-index: 1; bottom: calc(-1 * var(--by)); margin-bottom: calc(-1 * var(--by)); padding-bottom: var(--by); background: var(--foot-ground, none) }
+.beside > .foot::before { content: var(--foot-fade, none); position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--leaf)); pointer-events: none; opacity: 0; animation: goes-on 1ms linear; animation-timeline: scroll() }
+@keyframes goes-on { 0%, 80% { opacity: 1 } }

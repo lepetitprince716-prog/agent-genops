@@ -75,6 +75,7 @@
   .tall.circling .grades { --disc: 76px; gap: 10px }
   .tall.circling .tones { height: 34px }
 }
+.flat .further { column-gap: 14px }
 @media (min-width: 1101px) {
   .grades { --disc: 76px; gap: 10px }
   .by-hand { grid-template-columns: minmax(0, 1fr); row-gap: 10px }

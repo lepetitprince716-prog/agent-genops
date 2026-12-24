@@ -551,7 +551,12 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [[True, True]] * 7 + [[False, False]] * 4)
         rulers = "const { isLow } = await import('./low.js'); console.log(JSON.stringify([[980, 1000], [980, 1163], [670, 600]].map(([width, height]) => isLow(1.5, true, width, height))))"
         self.assertEqual(self.played(rulers), [True, False, False])
-        self.assertIn("body.toggle('low', low)", (self.PAGE / "table.js").read_text(encoding="utf-8"))
+        table = (self.PAGE / "table.js").read_text(encoding="utf-8")
+        for name in ("'low', low", "'upright', low && isUpright"):
+            self.assertIn(f"body.toggle({name})", table)
+        beside = "@media (min-width: 700px) and (max-height: 560px)"
+        for path in ("table.css", "lamp/lamp.css"):
+            self.assertIn(beside, (self.PAGE / path).read_text(encoding="utf-8"), "the sheet of the lamp and what lies on it turn at the same height")
         self.assertEqual([path.name for path in self.PAGE.glob("*.js") if re.search(r"innerHeight\s*[-<>]", path.read_text(encoding="utf-8"))], [])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
