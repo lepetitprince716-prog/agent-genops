@@ -90,6 +90,8 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .note p a { text-underline-offset: 4px }
 .note .choices { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .note .key, .task .key { min-height: 44px; font: var(--type-word) }
+/* the ways out begin at one left edge, the one with a surface first */
+#notes .note:has(> .choices) { flex-flow: column; align-items: flex-start; & > p { flex: none } & > .choices { gap: 4px 20px } & .key { width: auto; min-width: 0 } & .key.low { padding-inline: 0; min-height: 40px; justify-content: flex-start } }
 .task { gap: 2px 16px }
 .task .name { flex: 1 1 14em }
 .task .how-far { font-family: var(--values); color: var(--quiet); font-variant-numeric: tabular-nums }

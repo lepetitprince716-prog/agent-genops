@@ -9,6 +9,14 @@
 .menu-only { font: var(--type-small); color: var(--quiet); margin-left: auto }
 .menu-none { margin: 0; padding: 14px 8px; color: var(--quiet); min-height: 48px }
 
+/* laid down for good: the pictures and the slip make room for it */
+.menu-glass.lies-there { position: fixed; right: var(--side-gap); left: auto; width: 372px; max-height: none; box-shadow: none; & > .menu-body { flex: 1 } }
+.settings-lie.feeding #table { padding-inline-end: 392px }
+.settings-lie.slip-low.feeding #work { right: 392px }
+.settings-lie .opens[data-menu=settings] { display: none }
+
+.pins { margin-inline-start: auto; &[aria-pressed=true] svg { fill: currentColor } }
+
 .menu-list { list-style: none; margin: 0; padding: 0 }
 .menu-gap { height: 12px }
 .menu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; align-items: center; border-radius: 5px }
@@ -49,11 +57,18 @@
 .opens { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 36px; color: inherit; white-space: nowrap; & span { min-width: 0; overflow: hidden; text-overflow: ellipsis } & small { font: var(--type-small); margin-inline-start: 5px } & svg { flex: none; width: 17px; height: 17px; opacity: .75 } }
 .opens[aria-expanded=true] { background: linear-gradient(currentColor, currentColor) bottom / 100% 2px no-repeat }
 .opens:hover svg { opacity: 1 }
-.opens:is([data-menu=base], [data-menu=settings]) { flex: none }
-.dock > .foot > .key { margin-inline-start: auto }
-
-.opens[data-menu=style] { flex: 0 1 auto }
-@media (max-width: 860px) { .opens[data-menu=base] { flex: 0 4 auto } .opens[data-menu=style] { flex: 0 0 auto; max-width: 9em } .dock .lays span { display: none } }
+.at-hand { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 20px; & > * { flex: none } }
+.was-set { display: none; width: 7px; height: 7px; border-radius: 4px; background: currentColor; margin-inline-start: 2px }
+/* what gives way when the line is too long, in this order: `GIVES` in dock.js */
+.gives-two .opens[data-menu=settings] small:nth-of-type(n+3), .gives-one .opens[data-menu=settings] small:nth-of-type(n+2), .gives-none .opens[data-menu=settings] small { display: none }
+.gives-none .was-set { display: block }
+.gives-none .opens[data-menu=style] .was-set { display: none }
+.gives-sign .lays span { display: none }
+.gives-seconds > .key small { display: none }
+.gives-close { & > .at-hand { gap: 12px } &.foot.foot { gap: 12px } & > .key { padding-inline: 10px } }
+.gives-short .opens[data-menu=style] > span { max-width: 15ch }
+.gives-ten .opens[data-menu=style] > span { max-width: 10ch }
+.gives-all > .at-hand > .opens { flex: 0 1 auto }
 
 @media (prefers-reduced-transparency: reduce) { .menu-glass { background: var(--sheet); backdrop-filter: none } }
 @supports not (backdrop-filter: blur(1px)) { .menu-glass { background: var(--sheet) } }
@@ -63,8 +78,7 @@
   .menu-glass { position: fixed; z-index: 20; inset: auto 0 0; max-height: 74dvh; border-radius: 12px 12px 0 0; padding: 14px 12px max(12px, env(safe-area-inset-bottom)) }
   .dock > .foot { flex-wrap: wrap; column-gap: 18px; row-gap: 4px; & > .key { flex: 1 1 40%; padding-inline: 8px } & > .key + .key { margin-inline-start: -8px } }
   .dock > .foot { justify-content: flex-start }
+  .dock .at-hand { flex: 1 0 100% }
   .dock .lays { min-width: 36px; & span { display: none } }
-  .opens { min-width: 0; flex: 0 1 auto; &:is([data-menu=base], [data-menu=settings]) { flex: 0 1 auto } }
-  .opens small { display: none }
 }
 .feeding #work:has(> .menu-glass:not([hidden])) { z-index: 9 }

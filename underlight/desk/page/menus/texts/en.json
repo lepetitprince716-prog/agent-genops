@@ -18,5 +18,7 @@
  "menus.more": "More",
  "menus.less": "Less",
  "menus.undo": "Undo",
- "menus.lacks": "{size} to download"
+ "menus.lacks": "{size} to download",
+ "menus.pin": "Pin to the right",
+ "menus.unpin": "Unpin"
 }

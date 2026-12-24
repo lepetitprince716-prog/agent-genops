@@ -26,11 +26,11 @@ function learnModels(again) {
 const wayOf = id => desk.cards.find(({ id }) => id === 'text_to_picture')?.models.find(({ loads }) => loads === id)
 const ours = () => told?.models.filter(({ id }) => desk.models.includes(id)) ?? []
 
-function line(all, { act, close, pick, items }) {
+function line(all, { act, close, pick, items, covers }) {
   const [first] = all, lacks = all.find(one => !one.ready), way = wayOf(first.id), file = items().find(({ belongs }) => belongs === first.id), isNow = way && way.id === model() && !valueOf('base')
-  const least = all.toSorted((one, other) => (one.fit.least ?? Infinity) - (other.fit.least ?? Infinity))[0], item = { name: first.name, loved: way?.id ?? first.id }
+  const least = all.toSorted((one, other) => (one.fit.least ?? Infinity) - (other.fit.least ?? Infinity))[0], item = { name: first.name, loved: way?.id ?? first.id }, picture = file?.face ? file : covers().includes(first.id) && { id: first.id, face: 'ours' }
   return h('li', { class: lacks ? 'absent' : '' },
-    h('span', { class: 'sample' }, file?.face ? h('img', { src: pictureOf(file, 240), alt: '', loading: 'lazy' }) : face(first)),
+    h('span', { class: 'sample' }, picture ? h('img', { src: pictureOf(picture, 240), alt: '', loading: 'lazy' }) : face(first)),
     h('div', {},
       file ? press(first.name, { class: 'name', onclick: () => pick(file) }) : h('span', { class: 'name' }, first.name),
       h('p', {}, does(all)),

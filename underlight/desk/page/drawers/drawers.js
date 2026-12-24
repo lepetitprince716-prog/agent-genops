@@ -91,14 +91,14 @@ function drawer(host, given, offers) {
     alone?.hears?.(answer.result)
     const kept = after ? [...state.items.slice(0, after), ...items] : items
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
-    Object.assign(state, { items: kept, total, unread, hand, tellAi: tell_ai })
+    Object.assign(state, { items: kept, covers: answer.result.covers, total, unread, hand, tellAi: tell_ai })
     if (alone?.byBase && !unread && kept.length < total && items.length) return load(kept.length)
     if (changed || !after || alone) lay()
     if (unread) follow()
   }
 
   /** What lies above the files belongs to the desk and comes from there. */
-  const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
+  const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, covers: () => state.covers ?? [], words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
   function lay() {
     if (state.one) return
     tools.replaceChildren(...(alone?.tools?.(api) ?? []).filter(Boolean))

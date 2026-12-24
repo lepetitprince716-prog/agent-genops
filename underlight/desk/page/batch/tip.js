@@ -2,6 +2,9 @@ import { h } from '../dom.js'
 import { say } from '../server.js'
 
 const RESTS = 400, LEAVES = 160
+/** The same poster four times, as the dial makes it at this value. */
+const SEEN = { variety: ['0', '100'] }
+const strip = (key, value) => SEEN[key]?.includes(value) && h('img', { class: 'seen', src: new URL(`seen/${key}-${value}.webp`, import.meta.url).href, alt: '', width: 400, height: 145 })
 let open = null
 
 function close() {
@@ -14,7 +17,7 @@ function lay(sign, key) {
   close()
   const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'answer', popover: 'manual', role: 'tooltip', id: `tip-${key}` }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
     const [value, words] = line.split('\t')
-    return words ? h('p', { class: 'at' }, h('span', {}, value), h('span', {}, words)) : h('p', {}, line)
+    return words ? h('p', { class: 'at' }, h('span', {}, value), h('span', {}, words), strip(key, value)) : h('p', {}, line)
   }))
   const row = sign.closest('.deal')
   row.append(place)

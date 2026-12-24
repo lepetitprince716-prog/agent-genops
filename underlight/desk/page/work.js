@@ -14,7 +14,7 @@ import { laysOut } from './batch/layout.js'
 import { isBatch, openedIn, picturesOf, promptOf, readOther } from './brothers.js'
 import { atFeed, lastSaid } from './at_feed.js'
 import { newest } from './feed/feed.js'
-import { line, lineKey } from './feed/dock.js'
+import { fitLine, line, lineKey } from './feed/dock.js'
 import { glass, showMenus } from './menus/menus.js'
 import { aiAct } from './asking/shows.js'
 import { near } from './asking/asking.js'
@@ -327,7 +327,8 @@ view(() => {
 
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !['rest', 'hand'].includes(kind)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model, feeding && lineKey()], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : feeding ? line(button()) : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  const refilled = fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model, feeding && lineKey()], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : feeding ? line(button()) : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  if (refilled && feeding) fitLine()
   showMenus(feeding)
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())

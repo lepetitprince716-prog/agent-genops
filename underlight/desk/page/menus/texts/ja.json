@@ -18,5 +18,7 @@
  "menus.more": "その他",
  "menus.less": "閉じる",
  "menus.undo": "元に戻す",
- "menus.lacks": "あと {size} のダウンロード"
+ "menus.lacks": "あと {size} のダウンロード",
+ "menus.pin": "右に固定",
+ "menus.unpin": "固定を外す"
 }

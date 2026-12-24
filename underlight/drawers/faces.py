@@ -37,13 +37,23 @@ def of(call: Call, id: str, width: int) -> bytes:
     return small
 
 
-def there(thing: Thing, last: dict[str, Picture]) -> bool:
-    return its_own(thing, last) or _cover(thing) is not None
+def there(thing: Thing, last: dict[str, Picture]) -> str:
+    """A mark of the picture that stands for a thing: another picture has another one. Empty without any."""
+    if cover := _cover(thing):
+        return _marked(cover)
+    if picture := last.get(same(thing.file.name)):
+        return picture.stamp[-12:]
+    return thing.file.stamp[-12:] if thing.file.face or thing.facts.has_picture else ""
 
 
 def its_own(thing: Thing, last: dict[str, Picture]) -> bool:
     """A picture of the person's or its maker's. Ours puts no file before another."""
     return bool(thing.file.face or thing.facts.has_picture or last.get(same(thing.file.name)))
+
+
+def covers() -> list[str]:
+    """What of our list has a picture of ours, also what is not on this computer yet."""
+    return sorted(path.stem for path in COVERS.glob("*.webp"))
 
 
 def reduced(source: Path | BinaryIO, width: int) -> bytes:
@@ -69,15 +79,12 @@ def _source(call: Call, id: str) -> Path | bytes | None:
     lib = library(call)
     for kind in ("style", "base"):
         if thing := lib.find(call, kind, id):
-            if thing.file.face:
-                return thing.file.face
             if cover := _cover(thing):
                 return cover
-            if thing.facts.has_picture and (inside := facts.picture_inside(thing.file)):
-                return inside
-            last = gallery(call).last_with().get(same(thing.file.name))
-            return last.path if last else None
-    return None
+            if last := gallery(call).last_with().get(same(thing.file.name)):
+                return last.path
+            return thing.file.face or (facts.picture_inside(thing.file) if thing.facts.has_picture else None)
+    return COVERS / f"{id}.webp" if id in covers() else None
 
 
 def _cover(thing: Thing) -> Path | None:
@@ -85,6 +92,10 @@ def _cover(thing: Thing) -> Path | None:
     id = thing.words_for and thing.file.id or ours.id_of(thing.file)
     path = COVERS / f"{id}.webp"
     return path if id and path.is_file() else None
+
+
+def _marked(path: Path) -> str:
+    return hashlib.sha256(_state(path).encode()).hexdigest()[:12]
 
 
 def _state(path: Path) -> str:

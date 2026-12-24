@@ -9,16 +9,18 @@ const groupOf = { style: item => item.worn ? 'worn' : item.helper ? 'helper' : i
 export function tiles(place, state, { pick, more, node, allow, away, teach }) {
   const picture = state.on === 'picture'
   let group = '', own = teach && state.on === 'style' && (!state.words || !state.items.length) && teaching(teach)
+  const sittings = picture ? dated(state.items) : new Map()
   const parts = state.items.flatMap(item => {
-    const title = state.alone ? state.on === 'picture' ? item.begins && when(item.made) : item.group : picture ? item.begins && when(item.made) : heading(state, groupOf[state.on](item), node)
+    const title = picture ? sittings.get(item) : state.alone ? item.group : heading(state, groupOf[state.on](item), node)
     const begins = title && title !== group
     if (title) group = title
     // Beside the styles somebody could take, never among those that are worn or are none.
     const first = begins && !item.worn && own
     if (first) own = null
-    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick, state.alone?.picked?.(item)) : state.alone?.hearts ? h('div', { class: 'thing' }, tile(item, state.on, pick), heart(item, state.alone.hearts)) : tile(item, state.on, pick)].filter(Boolean)
+    return [first && item.helper && first, begins && picture && item !== state.items[0] && REST(), begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick, state.alone?.picked?.(item)) : state.alone?.hearts ? h('div', { class: 'thing' }, tile(item, state.on, pick), heart(item, state.alone.hearts)) : tile(item, state.on, pick)].filter(Boolean)
   })
   if (own) parts.push(own)
+  if (picture) parts.push(REST())
   const end = h('div', { class: 'end' },
     state.unread > 0 && h('p', { class: 'soft', role: 'status' }, say('drawers.reading', { count: state.unread })),
     picture && !node && state.items.length > 0 && h('label', {}, h('input', { type: 'checkbox', checked: state.tellAi, onchange: event => allow(event.target.checked) }), say('drawers.tell_ai')),
@@ -47,7 +49,7 @@ export function heart(item, { is, turn, words }) {
 }
 
 function tile(item, on, pick) {
-  const below = on === 'base' ? item.kind : item.group ? '' : item.state === 'other' ? say('drawers.needs', { model: item.needs || say('drawers.another_model') }) : item.state === 'unsure' ? item.made_for : ''
+  const below = on === 'base' ? item.kind : item.group || item.good_for ? item.good_for : item.state === 'other' ? say('drawers.needs', { model: item.needs || say('drawers.another_model') }) : item.state === 'unsure' ? item.made_for : ''
   return h('button', { type: 'button', class: 'tile', 'data-id': item.id, onclick: () => pick(item) },
     h('span', { class: item.face ? 'face' : 'face bare' }, item.face ? h('img', { src: face(item, 480), alt: '', loading: 'lazy', decoding: 'async', onerror: event => event.target.replaceWith(say('drawers.no_picture')) }) : say('drawers.no_picture')),
     h('span', {}, h('span', { class: 'name' }, item.name), below && h('span', { class: 'soft' }, below)))
@@ -61,7 +63,16 @@ function teaching(teach) {
   return h('button', { type: 'button', class: 'tile', 'data-id': 'teach', onclick: teach }, face, h('span', {}, h('span', { class: 'name' }, say('drawers.teach')), h('span', { class: 'soft' }, say('drawers.teach.from'))))
 }
 
-const painting = (item, pick, picked) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, 'aria-pressed': picked === null || picked === undefined ? null : String(picked), style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.5), 2.4)}`, onclick: () => pick(item) },
+const painting = (item, pick, picked) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, 'aria-pressed': picked === null || picked === undefined ? null : String(picked), style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.3), 4).toFixed(4)}`, onclick: () => pick(item) },
   h('img', { src: face(item, 480), alt: item.says || say('drawers.a_picture'), loading: 'lazy', decoding: 'async' }))
 
-const when = made => new Intl.DateTimeFormat(spoken(), { dateStyle: 'long', timeStyle: 'short' }).format(new Date(made * 1000))
+/** A day is said once. Only where it has several sittings their times are said as well. */
+function dated(items) {
+  const said = (made, how) => new Intl.DateTimeFormat(spoken(), how).format(new Date(made * 1000)), year = new Date().getFullYear()
+  const dayOf = ({ made }) => said(made, { month: 'long', day: 'numeric', ...new Date(made * 1000).getFullYear() !== year && { year: 'numeric' } }), timeOf = ({ made }) => said(made, { timeStyle: 'short' })
+  const begun = items.filter(({ begins }) => begins), many = day => begun.filter(one => dayOf(one) === day).length > 1
+  return new Map(begun.map((one, n) => { const day = dayOf(one); return [one, [(!n || dayOf(begun[n - 1]) !== day) && day, many(day) && timeOf(one)].filter(Boolean).join('  ')] }))
+}
+
+/** What is left of the last row of a sitting, so that its pictures do not grow into it. */
+const REST = () => h('i', { class: 'rest', 'aria-hidden': 'true' })

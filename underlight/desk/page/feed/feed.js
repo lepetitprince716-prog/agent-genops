@@ -173,6 +173,8 @@ function followAsks() {
 
 /** The newest press that was drawn. */
 export const newest = () => order.find(({ its }) => !its.asked)?.its ?? null
+/** The same, and `null` only as long as nobody knows it. */
+export const came = () => newest() ?? (below === null ? null : {})
 
 let said = ''
 view(() => {

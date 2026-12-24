@@ -59,7 +59,7 @@ def open_drawer(
     page = found[after : after + PAGE]
     items = [_style(call, one, faces.there(one.thing, last)) if isinstance(one, order.Style) else _base(one, faces.there(one.thing, last)) for one in page]
     return Answer({
-        "items": items, "total": len(found), "unread": unread, "bytes": sum(one.thing.file.size for one in found),
+        "items": items, **({"covers": faces.covers()} if what == "base" else {}), "total": len(found), "unread": unread, "bytes": sum(one.thing.file.size for one in found),
         "hand": {"name": hand.kind, "choice": hand.choice, "known": bool(hand.thing or hand.family)},
     })
 
@@ -119,7 +119,7 @@ def let_ai_read_pictures(call: Call, yes: Annotated[bool, "What the person chose
     return Answer({"tell_ai": yes})
 
 
-def _style(call: Call, style: order.Style, face: bool) -> dict[str, Any]:
+def _style(call: Call, style: order.Style, face: str) -> dict[str, Any]:
     facts = style.thing.facts
     return {
         **_model(style.thing, face, style.used), "good_for": ours.good_for(call, style.thing.file), "state": style.fit.state, "needs": style.fit.needs, "helper": facts.helper, "worn": style.worn is not None, "trigger": trigger(style.thing),
@@ -127,13 +127,13 @@ def _style(call: Call, style: order.Style, face: bool) -> dict[str, Any]:
     }
 
 
-def _base(base: order.Base, face: bool) -> dict[str, Any]:
+def _base(base: order.Base, face: str) -> dict[str, Any]:
     kind = base.thing.facts.made_for or (base.family.name if base.family else "")
     return {**_model(base.thing, face, base.used), "way": base.way, "belongs": (ours.model_of(base.thing.file) or {}).get("id", ""), "choice": base.choice, "kind": kind, "bytes": base.thing.file.size}
 
 
-def _model(thing: Thing, face: bool, used: float) -> dict[str, Any]:
-    return {"id": thing.file.id, "name": thing.title, "file": thing.file.name, "shelf": thing.file.shelf, "face": thing.file.stamp[-12:] if face else "", "read": thing.read, "used": used}
+def _model(thing: Thing, face: str, used: float) -> dict[str, Any]:
+    return {"id": thing.file.id, "name": thing.title, "file": thing.file.name, "shelf": thing.file.shelf, "face": face, "read": thing.read, "used": used}
 
 
 def _picture(picture: Picture, begins: bool) -> dict[str, Any]:

@@ -18,5 +18,7 @@
  "menus.more": "더 보기",
  "menus.less": "접기",
  "menus.undo": "되돌리기",
- "menus.lacks": "{size} 더 받아야 함"
+ "menus.lacks": "{size} 더 받아야 함",
+ "menus.pin": "오른쪽에 고정",
+ "menus.unpin": "고정 해제"
 }

@@ -63,13 +63,14 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .name { font-family: var(--file); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
 .wide .face, .tiles:not(:has(img)) .face { aspect-ratio: 3 / 2 }
 
-.sittings { display: flex; flex-wrap: wrap; gap: 8px }
-.sittings h3 { flex: 1 0 100%; padding: 14px 0 4px }
+.sittings { --row: 196px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px }
+.sittings h3 { flex: 1 0 100%; padding: 18px 0 2px; font: var(--type-small); color: var(--soft) }
 .sittings h3:first-child { padding-top: 0 }
-.sittings .tile { height: 210px; flex: calc(var(--shape) * 100) 1 calc(var(--shape) * 210px); max-width: 100%; overflow: hidden }
+/* every row is as high as its pictures make it when they fill it together, so each keeps its own shape */
+.sittings .tile { flex: var(--shape) 1 calc(var(--shape) * var(--row)); aspect-ratio: var(--shape); max-width: 100%; overflow: hidden }
+.sittings .rest { flex: 100000 0 0; margin-inline-start: -8px }
 .sittings .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .15s }
 .sittings .tile:hover img { filter: brightness(1.12) }
-.sittings::after { content: ''; flex: 1000 0 0 }
 
 .one { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 32px; align-items: start }
 .back { grid-column: 1 / -1; justify-self: start; margin: -8px 0 -20px }
@@ -109,7 +110,6 @@ footer { padding: 14px 32px; background: var(--room); display: flex; flex-wrap: 
   .one { grid-template-columns: minmax(0, 1fr); gap: 20px }
   .one figure { position: static }
   .one figure img { max-height: 60dvh }
-  .sittings .tile { height: 150px; flex-basis: calc(var(--shape) * 150px) }
 }
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { transition: none !important; animation: none !important } }
 .services { border: 0; padding-top: 34px; gap: 14px !important }
@@ -160,6 +160,6 @@ select:hover { background: var(--over) }
   .tools { gap: 4px 16px }
   .which { gap: 0 16px }
   select { max-width: 40vw }
-  .sittings { gap: 6px }
-  .sittings .tile { height: 112px; flex-basis: calc(var(--shape) * 112px) }
+  .sittings { --row: 116px; gap: 6px }
+  .sittings .rest { margin-inline-start: -6px }
 }

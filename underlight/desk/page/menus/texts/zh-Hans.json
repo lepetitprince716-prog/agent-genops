@@ -18,5 +18,7 @@
  "menus.more": "更多",
  "menus.less": "收起",
  "menus.undo": "撤回",
- "menus.lacks": "还差 {size}"
+ "menus.lacks": "还差 {size}",
+ "menus.pin": "固定在右边",
+ "menus.unpin": "取消固定"
 }

@@ -27,6 +27,7 @@ function style(item, { act, given, state, wear, choose, back, drawWith }) {
   const fits = item.state !== 'other'
   return [
     called ? h('label', { class: 'called' }, h('span', { class: 'soft' }, say('drawers.own_name')), called) : h('h2', {}, item.name),
+    item.good_for && h('p', { class: 'soft' }, item.good_for),
     !fits && h('p', {}, say('drawers.needs', { model: item.needs || say('drawers.another_model') })),
     !fits && given.drawWith && item.choice && h('button', { type: 'button', class: 'main', onclick: () => drawWith({ model: item.choice, base: '', styles: [{ name: item.file, strength: item.strength ?? 1 }] }) }, say('drawers.draw_with.model', { model: item.needs })),
     (fits || own) && !item.only_words && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say(own ? 'drawers.usual' : 'drawers.strength')), strength, shown),

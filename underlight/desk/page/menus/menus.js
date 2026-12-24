@@ -1,4 +1,5 @@
-import { fill, h } from '../dom.js'
+import { fill, h, remember, remembered } from '../dom.js'
+import { act } from '../sign.js'
 import { say, spoken } from '../server.js'
 import { desk, model, show } from '../state.js'
 import { icon } from '../icons.js'
@@ -6,6 +7,8 @@ import * as base from './base.js'
 import * as style from './style.js'
 import * as settings from './settings.js'
 import { learn } from './server_side.js'
+import { keepModel } from './last.js'
+import { came } from '../feed/feed.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('menus.css', import.meta.url).href }))
 
@@ -13,6 +16,17 @@ const MENUS = { base: base.menu, style: style.menu, settings: settings.menu }
 const NEIGHBOUR = 120, GAP = 6, EDGE = 12
 const HOLDS = '.menu-glass, .opens, .knob-list, dialog, .answer, .drawers'
 let open = '', soon = 0
+/** Whoever turns a lot has the settings lie at the right edge for good. The other two menus come in their place and go again. */
+const PINNED = 'underlight-pinned', roomy = matchMedia('(min-width: 900px)')
+let pinned = remembered(PINNED) === 'yes'
+const lies = () => pinned && roomy.matches
+function pin() {
+  pinned = !pinned
+  remember(PINNED, pinned ? 'yes' : 'no')
+  open = pinned ? '' : 'settings'
+  show()
+  foot.querySelector('.pins')?.focus()
+}
 export const isOpen = () => open
 
 const head = h('div', { class: 'menu-head' }), body = h('div', { class: 'menu-body' }), foot = h('div', { class: 'menu-foot' })
@@ -32,9 +46,9 @@ const close = () => openMenu('')
 export const opener = (name, words, small = []) => h('button', { type: 'button', class: 'opens', 'data-menu': name, 'aria-expanded': String(open === name),
   onclick: event => { openMenu(open === name ? '' : name); if (open && !event.detail) (body.querySelector('[aria-pressed=true]') ?? body.querySelector('button'))?.focus() },
   onpointerenter: event => { if (event.pointerType === 'mouse' && open && open !== name) soon = setTimeout(() => openMenu(name), NEIGHBOUR) }, onpointerleave: () => clearTimeout(soon) },
-h('span', {}, words), ...small.slice(0, 3).map(one => h('small', {}, one)), icon('more'))
-export const openers = () => [opener('base', base.name()), opener('style', style.name()), opener('settings', say('feed.settings'), settings.changed())]
-export const openersKey = () => [open, base.name(), style.name(), settings.changed()]
+h('span', {}, words), ...small.slice(0, 3).map(one => h('small', {}, one)), small.length > 0 && h('i', { class: 'was-set' }), icon('more'))
+export const openers = () => [opener('base', base.name()), opener('style', style.name(), style.more()), opener('settings', say('feed.settings'), settings.changed())]
+export const openersKey = () => [open, base.name(), style.name(), style.more(), settings.changed()]
 
 addEventListener('pointerdown', event => { if (open && !event.target.closest?.(HOLDS)) close() }, true)
 addEventListener('keydown', event => {
@@ -52,12 +66,17 @@ addEventListener('keydown', event => {
   const now = rows.findIndex(row => row.parentElement.contains(document.activeElement))
   rows[Math.min(rows.length - 1, Math.max(0, now + by))].focus()
 }, true)
-addEventListener('resize', () => { if (open) show() })
+addEventListener('resize', () => { laidFor = ''; if (open || pinned) show() })
 
 const phone = matchMedia('(max-width: 700px)')
-/** Under its word or over it, on the side with more room, and never past the edge of the window. */
+let laidFor = ''
+/** Under its word or over it, on the side with more room, and never past the edge of the window. There it stays until it is closed, whatever becomes of the word. */
 function lay(menu) {
-  const word = document.querySelector(`.opens[data-menu=${open}]`)
+  const word = open && document.querySelector(`.opens[data-menu=${open}]`)
+  const now = `${open} ${lies()}`
+  if (now === laidFor) return
+  laidFor = now
+  if (lies()) return void (glass.style.cssText = `top:${document.getElementById('bar').getBoundingClientRect().bottom + 4}px;bottom:${document.documentElement.clientHeight - document.getElementById('bags').getBoundingClientRect().top + 8}px`)
   if (!word || phone.matches) return void (glass.style.cssText = '')
   // the glass lies beside the slip and not in it: a surrounding that is a layer of its own would keep the pictures from it
   const form = glass.offsetParent.getBoundingClientRect(), slip = glass.previousElementSibling.getBoundingClientRect(), its = word.getBoundingClientRect(), wide = Math.min(menu.wide, document.documentElement.clientWidth - 2 * EDGE)
@@ -70,18 +89,22 @@ let family = ''
 /** Called once with every drawing of the page, after the line on the slip. */
 export function showMenus(there) {
   if (!there) open = ''
+  document.body.classList.toggle('settings-lie', Boolean(there && lies()))
   if (!desk.opened || !desk.card) return
   learn()
+  if (there) keepModel(came())
   if (family !== model()) { family = model(); style.leaveOthers() }
   else if (there) style.leaveOthers()
-  glass.hidden = !open
-  if (!open) return
-  const menu = MENUS[open], at = body.scrollTop
-  glass.dataset.menu = open
+  const shown = open || (there && lies() ? 'settings' : ''), menu = MENUS[shown], at = body.scrollTop
+  glass.hidden = !shown
+  if (!shown) return void (laidFor = '')
+  glass.classList.toggle('lies-there', lies())
+  if (glass.dataset.menu !== shown && !open) menu.opens()
+  glass.dataset.menu = shown
   const search = menu.head?.() ?? null
   if (head.firstElementChild !== search) head.replaceChildren(...search ? [search] : [])
-  if (!menu.busy?.() && fill(body, [open, ...menu.key()], () => menu.make(close))) body.scrollTop = at
+  if (!menu.busy?.() && fill(body, [shown, ...menu.key()], () => menu.make(close))) body.scrollTop = at
   menu.after?.(body)
-  fill(foot, [spoken(), open, menu.footKey?.()], () => menu.foot(close))
+  fill(foot, [spoken(), shown, menu.footKey?.(), lies(), roomy.matches], () => [...menu.foot(close), shown === 'settings' && roomy.matches && act('pin', say(pinned ? 'menus.unpin' : 'menus.pin'), { class: 'pins', 'aria-pressed': String(pinned), onclick: pin })])
   lay(menu)
 }

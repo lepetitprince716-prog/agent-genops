@@ -50,6 +50,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #work > .top > .contents { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; & > h2 { flex: 1 } & > :is(.said, .acts:has(.hold)) { flex: 1 0 100% } }
 .batch #work > .told { flex: 0 1 auto; min-height: 74px; display: flex; flex-direction: column; margin-top: 12px; --lines: 7 }
 .batch #work > .told > * { flex: none }
+.answer .at > .seen { grid-column: 2; display: block; width: 100%; height: auto; margin: 2px 0 6px; border-radius: 2px }
 .batch #work .said textarea { max-height: 6lh; overflow-y: hidden; scrollbar-width: thin; &.scrolls { overflow-y: auto } }
 .batch #work .told > .act.reads { align-self: flex-end; min-height: 30px }
 .batch #work .told > .prompt { flex: 0 1 auto; min-height: 2lh; max-height: none }
@@ -59,7 +60,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #work > .slip.first textarea { height: 100%; max-height: 100% }
 .batch #work > :is(.say, .foot) { margin: auto calc(-1 * var(--space-reach)) 0; padding-top: 14px; display: flex; flex-flow: column nowrap; gap: 12px; align-items: stretch }
 .batch #work > .say > .slip { flex: none; margin: 0; min-height: 74px }
-.batch #work .key { width: 100%; min-height: 58px; margin: 0; opacity: 1 }
+.batch #work :not(.choices, .note) > .key { width: 100%; min-height: 58px; margin: 0; opacity: 1 }
 .batch #work .key:disabled { opacity: .5 }
 .batch #work > .anew { margin-top: 6px }
 .batch #work > .rows { margin-top: 10px }

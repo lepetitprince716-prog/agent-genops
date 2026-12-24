@@ -14,9 +14,10 @@ const MANY = 8, PAUSE = 160
 const worn = () => valueOf('styles') ?? []
 const nice = strength => strength === 1 ? '' : ` ${Math.round(strength * 100) / 100}`
 export function name() {
-  const [first, ...more] = worn()
-  return first ? `${titleOf(first.name)}${nice(first.strength)}${more.length ? ` +${more.length}` : ''}` : 'LoRA'
+  const [first] = worn()
+  return first ? `${titleOf(first.name)}${nice(first.strength)}` : 'LoRA'
 }
+export const more = () => worn().length > 1 ? [`+${worn().length - 1}`] : []
 
 export function wear(styles, still = false) {
   if (still) return door.turn({ styles }, { still })
@@ -53,7 +54,7 @@ export function leaveOthers() {
 export const menu = {
   wide: 348,
   opens() { order = null; words = search.value = '' },
-  key: () => [spoken(), all().map(({ id, name, face, state }) => [id, name, face, state]), worn().map(({ name }) => name), loved.style, words, Boolean(told())],
+  key: () => [spoken(), all().map(({ id, name, good_for, face, state }) => [id, name, good_for, face, state]), worn().map(({ name }) => name), loved.style, words, Boolean(told())],
   head() {
     finds.hidden = !words && all().length <= MANY
     search.placeholder = search.ariaLabel = say('menus.find', { count: all().length })
@@ -66,7 +67,7 @@ export const menu = {
     if (!its.top.length && !its.rest.length) return h('p', { class: 'menu-none' }, say(words ? 'menus.nothing' : 'menus.none', { name: told().hand.name ?? '' }))
     return laid(its, one => {
       const isOn = on.includes(one.file), item = { ...one, id: one.thing }
-      return row({ kind: 'style', id: one.file, name: one.name, picture: face(item), on: isOn,
+      return row({ kind: 'style', id: one.file, name: one.name, line: one.good_for ?? '', picture: face(item), on: isOn,
         take: () => wear(isOn ? worn().filter(({ name }) => name !== one.file) : [{ name: one.file, strength: one.strength || 1 }]),
         add: !isOn && on.length > 0 && (() => wear([...worn(), { name: one.file, strength: one.strength || 1 }])),
         inside: isOn && ruler(one) })
