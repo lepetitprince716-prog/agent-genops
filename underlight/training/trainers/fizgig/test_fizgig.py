@@ -147,6 +147,9 @@ class Handed(Here):
         self.assertEqual((handing.hand(plan, look_only=True).left_out, handing.hand(replace(plan, values={**plan.values, "timesteps": "sigmoid"}), look_only=True).left_out), ((), ("timesteps",)))
         self.assertEqual(self.laid(replace(plan, files={**plan.files, "folder": str(self.base / "words")})), ("models--OpenMOSS-Team--MOSS-Image-Base", {"tokenizer/tokenizer.json": "list"}))
 
+    def test_of_every_base_a_trial_knows_how_many_layers_a_whole_lora_has(self):
+        self.assertEqual({base: known.pairs.get("lora") for base, known in about.everyone()["Fizgig"].bases.items()}, {"krea2": 264, "anima": 280, "illustrious": 722, "moss": 252})
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")
