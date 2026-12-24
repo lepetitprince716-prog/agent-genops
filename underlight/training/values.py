@@ -56,11 +56,13 @@ def with_changes(shipped: dict[str, Any], mine: dict[str, Any], change: dict[str
 
 
 def together(shipped: dict[str, Any], mine: dict[str, Any], *eased: dict[str, Any]) -> dict[str, Any]:
-    """What counts. Alpha keeps its share of the rank until somebody touches it."""
+    """What counts. Alpha keeps its share of the rank until somebody touches it. Prodigy finds the learning rate itself and is told 1: with the small one of another optimizer it learns nothing."""
     values = {**shipped, **mine}
     if "rank" in mine and "alpha" not in mine and shipped.get("rank") and "alpha" in shipped:
         share = mine["rank"] * shipped["alpha"] / shipped["rank"]
         values["alpha"] = int(share) if share == int(share) else share
+    if mine.get("optimizer") == "prodigy" and "learning_rate" not in mine:
+        values["learning_rate"] = 1
     for change in eased:
         values |= change
     return values

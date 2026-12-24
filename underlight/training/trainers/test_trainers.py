@@ -549,6 +549,13 @@ class Values(unittest.TestCase):
                 values.with_changes(shipped, {}, wrong)
         self.assertEqual(values.with_changes(shipped, {}, {"optimizer": "prodigy", "learning_rate": 1}), {"optimizer": "prodigy", "learning_rate": 1})
 
+    def test_prodigy_is_told_a_learning_rate_of_one_until_somebody_sets_another(self):
+        """On a small problem prodigyopt 1.1.2 learned nothing in 3000 steps with 5e-05, and all of it in 100 with 1."""
+        shipped = recipes.recipes()["anima-style"].shipped(16)
+        self.assertEqual(values.together(shipped, {"optimizer": "prodigy"})["learning_rate"], 1)
+        self.assertEqual(values.together(shipped, {"optimizer": "prodigy", "learning_rate": 0.5})["learning_rate"], 0.5)
+        self.assertEqual(values.together(shipped, {"optimizer": "adafactor"})["learning_rate"], shipped["learning_rate"])
+
     def test_only_words_of_ours_stand_in_recipes(self):
         for name, recipe in recipes.recipes().items():
             told = [recipe.values, *recipe.ladder, *(own.get("values", {}) for own in recipe.own.values()), *({n: v for n, v in card.items() if n != "shows"} for card in recipe.cards.values())]
