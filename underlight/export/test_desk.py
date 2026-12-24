@@ -1,5 +1,6 @@
 """One file for each place: what is cut, what the words do, and what a copy for others gives away."""
 import base64
+import errno
 import io
 import re
 import unittest
@@ -531,6 +532,27 @@ class Saving(Table):
         lies = sheets.read(self.call, sheet).version("")
         sheets.add(self.call, sheet, card="circle_it", choice="", idea="without the tree", source=lies.id, state="done", picture=lies.picture, pieces=lies.pieces, width=8, height=8)
         self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).name, "A fox in the snow.png")
+
+    def test_a_file_has_its_name_only_when_it_is_whole(self):
+        sheet, folder = self.drawn(noise(8, 8), idea="fox"), self.home / "Pictures"
+        with mock.patch.object(saving.os, "fsync", side_effect=OSError(errno.ENOSPC, "No space left on device")):
+            self.assertEqual(self.do("save_as", sheet=sheet)["trouble"]["code"], "cannot_save")
+        self.assertEqual([*folder.iterdir()], [])
+
+    def test_what_has_the_name_already_is_left_alone_on_every_drive(self):
+        folder = self.home / "Pictures"
+        (folder / "fox.png").mkdir()
+        (folder / "fox 2.png").write_bytes(b"mine")
+        try:
+            (folder / "fox 3.png").symlink_to(self.home / "nowhere")
+        except OSError:  # Windows allows links only to developers
+            (folder / "fox 3.png").touch()
+        self.assertEqual(saving.write_new(folder, "fox", ".png", b"new").name, "fox 4.png")
+        with mock.patch.object(saving.os, "link", side_effect=PermissionError(errno.EPERM, "no second names here")):
+            self.assertEqual(saving.write_new(folder, "fox", ".png", b"newer").name, "fox 5.png")
+        self.assertEqual(sorted(file.name for file in folder.iterdir()), ["fox 2.png", "fox 3.png", "fox 4.png", "fox 5.png", "fox.png"])
+        self.assertEqual([(folder / f"fox {n}.png").read_bytes() for n in (2, 4, 5)], [b"mine", b"new", b"newer"])
+        self.assertFalse((self.home / "nowhere").exists())
 
     def test_names_windows_takes(self):
         for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60), ("a lighthouse keeper paints the railing while seagulls watch him closely", "a lighthouse keeper paints the railing while seagulls watch"), ("雨" * 40 + "，" + "雪" * 40, "雨" * 40)):
