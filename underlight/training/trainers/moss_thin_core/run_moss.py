@@ -1,5 +1,6 @@
 """Runs in the trainer's own Python: prepares the pictures, trains, and adds what the trainer lacks, a way to save and end when asked."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -9,8 +10,20 @@ def words(given: dict) -> list[str]:
     return [word for name, value in given.items() for word in ([f"--{name}" if value else f"--no-{name}"] if isinstance(value, bool) else [f"--{name}", str(value)])]
 
 
+def from_here(order: dict) -> dict:
+    """All of it is named from the folder of this training: a comma in the path would part the prepared pictures in two, and a state is refused as soon as one of the names is another, as after a move."""
+    here = Path(order["stop"]).parent
+    os.chdir(here)
+    prepare, train = dict(order["prepare"]), dict(order["train"])
+    prepare["cache"] = train["cache"] = os.path.relpath(train["cache"], here)
+    train["out"] = os.path.relpath(train["out"], here)
+    if os.path.splitdrive(train["dit"])[0] == os.path.splitdrive(here)[0]:
+        train["dit"] = os.path.relpath(train["dit"], here)
+    return {**order, "prepare": prepare, "train": train}
+
+
 def main() -> None:
-    order = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    order = from_here(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
     stop = Path(order["stop"])
     saved = stop.with_name("stop.saved")
     stop.unlink(missing_ok=True)

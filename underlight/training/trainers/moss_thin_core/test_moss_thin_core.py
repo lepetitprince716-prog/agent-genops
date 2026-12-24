@@ -1,5 +1,7 @@
 import json
+import os
 from dataclasses import asdict, replace
+from pathlib import Path
 
 from underlight.training import keeper, recipes, trainers
 from underlight.training.files import write_json
@@ -111,3 +113,16 @@ class MossThinCore(Place):
 
     def test_a_try_knows_how_many_layers_moss_has_to_learn_in(self):
         self.assertEqual(about.everyone()["moss-thin-core"].bases["moss"].pairs, {"lora": 42 * 6, "lokr": 42 * 6})
+
+    def test_the_prepared_pictures_keep_their_name_in_a_folder_with_a_comma_and_after_a_move(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        named = []
+        for home in ("Doe, Jo", "elsewhere"):
+            run = self.base / home / "one" / "run"
+            run.mkdir(parents=True)
+            order = {"prepare": {"cache": str(run / "prepared")}, "train": {"cache": str(run / "prepared"), "out": str(run / "all"), "dit": str(self.base / home / "model" / "transformer")}, "stop": str(run / "stop")}
+            told = run_moss.from_here(order)
+            self.assertEqual(told["prepare"]["cache"], "prepared")
+            self.assertEqual(Path(told["train"]["dit"]).resolve(), (self.base / home / "model" / "transformer").resolve())
+            named.append(told["train"])
+        self.assertEqual(named[0], named[1])
