@@ -3,18 +3,12 @@
   "lettering/from.webp"
  ],
  "make": {
-  "idea": "Mending Day, Saturday from three",
+  "idea": "Mending Day, large on yellow paper",
   "settings": {
    "poster": {
-    "words": "title: Mending Day\nline: One sock, one hill, everybody\nwhen: Saturday, from three",
-    "keep_clear": [
-     [
-      0.55,
-      0.02,
-      0.95,
-      0.86
-     ]
-    ]
+    "words": "title: Mending Day",
+    "look": "sheet",
+    "voice": "loud"
    }
   }
  },
