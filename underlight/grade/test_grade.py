@@ -157,6 +157,15 @@ class CubeTest(unittest.TestCase):
             np.testing.assert_allclose(cube.read(text).on(colours), colours, atol=1e-5)
         self.assertFalse(np.allclose(cube.read(f"LUT_3D_SIZE 2\n{swap}").on(colours), colours))
 
+    def test_a_table_stands_for_a_range_that_can_be_reckoned_with(self) -> None:
+        body = "0.5 0.5 0.5\n" * 8
+        greys = np.linspace(0, 1, 9, dtype=np.float32)[:, None].repeat(3, 1)
+        for low, high in (("-0.1", "1.1"), ("0", "1000"), ("-0.0729", "1.09")):
+            np.testing.assert_allclose(cube.read(f"LUT_3D_SIZE 2\nLUT_3D_INPUT_RANGE {low} {high}\n{body}").on(greys), 0.5, atol=1e-6)
+        for low, high in (("0", "inf"), ("-inf", "1"), ("0", "1e999"), ("0", "1e300"), ("0", "1e-300"), ("1", "1.0000000001"), ("999999", "999999.001"), ("nan", "1"), ("1", "0"), ("1", "1")):
+            with self.assertRaises(cube.NotACube, msg=f"{low} {high}"):
+                cube.read(f"LUT_3D_SIZE 2\nDOMAIN_MIN {low} {low} {low}\nDOMAIN_MAX {high} {high} {high}\n{body}")
+
     def test_what_is_no_cube_is_refused(self) -> None:
         for text in ("", "hello", "LUT_3D_SIZE 2\n0 0 0", "LUT_3D_SIZE two\n0 0 0", "LUT_3D_SIZE 500\n", "LUT_3D_SIZE 2\n" + "nan 0 0\n" * 8, "LUT_3D_SIZE 2\nDOMAIN_MAX 0 0 0\n" + "0 0 0\n" * 8):
             with self.assertRaises(cube.NotACube, msg=text[:30]):

@@ -9,6 +9,8 @@ from itertools import product
 import numpy as np
 
 MOST = 129
+_NEAR, _FAR = 1e-6, 1e6
+"""How close together and how far out the colours may lie that the ends of a table stand for. Beyond that no graphics card tells them apart."""
 
 
 class NotACube(ValueError):
@@ -74,14 +76,15 @@ def read(text: str) -> Cube:
                 ends = {"DOMAIN_MIN": (float(words[1]),) * 3, "DOMAIN_MAX": (float(words[2]),) * 3}
             elif re.match(r"[-+.\d]", words[0]):
                 rows.append([float(word) for word in words[:3]])
-        table = np.array(rows, np.float32)
+        with np.errstate(over="ignore"):
+            table, reach = np.array(rows, np.float32), np.array([*ends.values()], np.float32)
     except (ValueError, IndexError):
         raise NotACube from None
     if len(sizes) != 1 or table.ndim != 2 or table.shape[1:] != (3,) or not np.isfinite(table).all():
         raise NotACube
-    low, high = ends["DOMAIN_MIN"], ends["DOMAIN_MAX"]
-    if len(low) != 3 or len(high) != 3 or not all(one < other for one, other in zip(low, high)):
+    if reach.shape != (2, 3) or not (np.abs(reach) < _FAR).all() or not (reach[1] - reach[0] > _NEAR).all():
         raise NotACube
+    low, high = ends["DOMAIN_MIN"], ends["DOMAIN_MAX"]
     kind, size = next(iter(sizes.items()))
     if kind == "LUT_3D_SIZE":
         if not 2 <= size <= MOST or len(table) != size**3:
