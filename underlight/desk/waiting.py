@@ -23,7 +23,7 @@ def draw_when_ready(
     return Answer({"waiting": kept(call)})
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def forget_waiting(call: Call) -> Answer:
     """The person changed their mind about the idea that waits for its model."""
     _remember(call, None)

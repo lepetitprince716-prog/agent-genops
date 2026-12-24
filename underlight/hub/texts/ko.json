@@ -107,9 +107,7 @@
  "trouble.several_lie_there.bring_picture": "가장 최근 것을 쓰기",
  "trouble.several_lie_there.bring_drawing": "가장 최근 것을 쓰기",
  "trouble.several_lie_there.train_pictures": "가장 최근 것을 쓰기",
- "trouble.is_a_folder": "{folder}은(는) 폴더이고 그림이 {count}장 들어 있습니다. 여기서는 한 장만 씁니다. 가장 최근 것은 {newest}입니다.",
- "trouble.is_a_folder.bring_picture": "가장 최근 그림을 쓰기",
- "trouble.is_a_folder.bring_drawing": "가장 최근 그림을 쓰기",
+ "trouble.is_a_folder": "{folder}은(는) 폴더이고 그림이 {count}장 들어 있습니다. 여기서는 한 장만 씁니다. 어느 것인가요?",
  "hub.page.sheet": "본인의 페이지에 “{sheet}”이(가) 열려 있습니다.",
  "hub.page.empty": "본인의 페이지에는 빈 종이가 열려 있습니다.",
  "hub.page.says": "페이지가 본인에게 하는 말: {says}",
@@ -119,5 +117,7 @@
  "hub.opened": "본인의 브라우저에서 열렸습니다.",
  "hub.not_opened": "여기서는 브라우저가 열리지 않았습니다. 주소를 본인에게 주세요.",
  "hub.ran_already": "이미 실행 중이었습니다. 새로 시작한 것은 없습니다.",
- "hub.ask_in_the_chat": "페이지를 연 사람이 없어 질문을 올리지 않았습니다. 이 대화에서 물어보세요."
+ "hub.ask_in_the_chat": "페이지를 연 사람이 없어 질문을 올리지 않았습니다. 이 대화에서 물어보세요.",
+ "trouble.at_the_computer": "이 작업은 컴퓨터 본체에서 합니다.",
+ "trouble.on_another_computer": "{given}은(는) 다른 컴퓨터에 있어 AI가 열지 않습니다. 본인이 페이지에서 고르거나 그 폴더에 드라이브 문자를 지정하세요."
 }

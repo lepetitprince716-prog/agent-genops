@@ -45,7 +45,7 @@ def open_door(server: Any) -> None:
             patience = min(max(float(request.headers.get("X-Underlight-Patience", 45)), 0), 45)
         except ValueError:
             patience = 45
-        return Call(texts.nearest(language), _DOORS.get(request.headers.get("X-Underlight-Door"), "page"), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")))
+        return Call(texts.nearest(language), _DOORS.get(request.headers.get("X-Underlight-Door"), "page"), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")), far=from_afar(request))
 
     async def off_the_loop(act: Callable[..., Any], *given: Any) -> Any:
         return await asyncio.get_running_loop().run_in_executor(_hands, act, *given)
@@ -132,6 +132,17 @@ def ours(handler: Handler) -> Handler:
         return await handler(request)
 
     return guarded
+
+
+def from_afar(request: web.Request) -> bool:
+    """Whether another device in the network asks. A proxy on this computer looks like this computer."""
+    own = request.transport.get_extra_info("sockname") if request.transport else None
+    try:
+        asks = ipaddress.ip_address((request.remote or "127.0.0.1").partition("%")[0])
+        asks = getattr(asks, "ipv4_mapped", None) or asks
+        return not asks.is_loopback and not (own and request.remote == own[0])
+    except ValueError:
+        return True
 
 
 def _is_this_computer(name: str) -> bool:

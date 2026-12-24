@@ -56,7 +56,7 @@ def choose(
     return Answer(settings.change(call, "desk", **{name: value for name, value in given.items() if value}))
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def put_on_top(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
     """Lay another version of a sheet on top. The next picture starts from it, and an AI that reads the sheet sees it."""
     return Answer(sheets.update(call, sheet, lambda paper: sheets.on_top(paper, version)).told())

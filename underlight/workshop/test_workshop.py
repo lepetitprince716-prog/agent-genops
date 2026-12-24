@@ -12,6 +12,7 @@ from PIL.PngImagePlugin import PngInfo
 from underlight import models
 from underlight.cards import drawing, giving as cards_giving, holding, laying, shelf, trying
 from underlight.cards.pretend import with_cards
+from underlight.drawers import gallery, library
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -92,6 +93,19 @@ class Reading(Bench):
         document["nodes"][9]["properties"] = {"cnr_id": "strange-pack"}
         answer = desk.read_workflow(self.chat, self.file(document)).result
         self.assertIn("PACK strange-pack: missing, https://registry.comfy.org/nodes/strange-pack", answer["gist"])
+
+    def test_words_in_a_picture_of_the_persons_own_are_read_to_an_ai_after_their_yes(self):
+        info = PngInfo()
+        info.add_text("prompt", json.dumps(ran()))
+        self.addCleanup(lambda: (gallery.close_all(), library.close_all()))
+        self.where.output.mkdir()
+        Image.new("RGB", (8, 8)).save(self.where.output / "mine.png", pnginfo=info)
+        mine = {"file": str(self.where.output / "mine.png")}
+        asked = operations.run("read_workflow", mine, self.chat)["result"]
+        self.assertIn("words written in this picture", asked["question"])
+        answer = operations.run("answer_request", {"id": asked["asked"], "yes": True}, self.call("page"))
+        self.assertIn("gist", answer["result"]["request"]["answer"]["result"])
+        self.assertNotIn("asked", operations.run("read_workflow", {"file": self.file(heron())}, self.chat)["result"])
 
     def test_a_picture_carries_its_workflow_and_the_job_that_drew_it(self):
         info = PngInfo()

@@ -254,7 +254,7 @@ def _own(call: Call, card: str) -> OwnCard:
     return own[card]
 
 
-@operation(writes=True)
+@operation(writes=True, far=True)
 def skip_step(call: Call, sheet: Annotated[str, "Empty: the last one."] = "") -> Answer:
     """A card that runs several steps waits for a hand, or could not do one: leave this step out and go on with the next."""
     paper = sheets.read(call, sheet)
@@ -434,6 +434,6 @@ def _found(call: Call, file: str) -> Path:
     """The page only names what was laid into the input folder. The person's own AI and the terminal can read the disk anyway."""
     folder = call.places.input.resolve()
     path = (folder / file.strip().strip('"')).resolve()
-    if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
+    if not path.is_file() or call.door == "page" and not call.agreed and not path.is_relative_to(folder):
         raise Trouble("no_such_file", Repair("read_workflow", {"file": "..."}), given=file)
     return path

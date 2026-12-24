@@ -17,7 +17,7 @@ _GIVES_WAY = 60
 Laid = TypeVar("Laid")
 
 
-@operation(writes=True)
+@operation(writes=True, far=True)
 def turn_values(
     call: Call,
     settings: Annotated[dict[str, Any], "Settings and dials by name."] = {},
@@ -62,7 +62,7 @@ def turn_values(
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.hand")))
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def turn_by_hand(
     call: Call,
     sheet: Annotated[str, "Which sheet."],
@@ -93,7 +93,7 @@ def turn_by_hand(
     return Answer({"sheet": paper.id, "version": before.version.id, "turned": paper.version(before.version.id).turned, "outside": paper.outside, "turns": paper.turns})
 
 
-@operation(writes=True)
+@operation(writes=True, far=True)
 def give_back(
     call: Call,
     settings: Annotated[list[str], "Names of settings the person lets go of. Empty: everything they hold."] = [],

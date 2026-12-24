@@ -81,7 +81,7 @@ def list_put_away(call: Call) -> Answer:
     return Answer({"items": [{name: note[name] for name in ("id", "at", "kind", "name", "bytes")} for note in notes], "bytes": sum(note["bytes"] for note in notes)})
 
 
-@operation(doors=("page",))
+@operation(doors=("page",), far=False)
 def show_in_folder(call: Call, id: Annotated[str, "A thing, or something that is put away. Empty shows the shared copies."] = "") -> Answer:
     """Open the folder in the person's file manager."""
     note = next((note for note in away.lying_away(call) if note["id"] == id), None)

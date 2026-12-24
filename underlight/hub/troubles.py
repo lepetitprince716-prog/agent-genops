@@ -38,7 +38,7 @@ class Trouble(Exception):
             "facts": self.facts,
             "say": texts.say(language, f"trouble.{self.code}", **self.facts),
             # For whoever wants to know it exactly: the words of a program, a file, a path. The sentence itself does without.
-            **({"details": texts.say(language, exact, **self.facts)} if texts.has(exact := f"trouble.{self.code}.details") else {}),
+            **({"details": texts.say(language, exact, **self.facts)} if texts.has(exact := f"trouble.{self.code}.details") and self.facts.get("command") != "" else {}),
             **({"beside": [*self.beside]} if self.beside else {}),
             "repairs": [
                 {"do": repair.do, "with": repair.given, "say": texts.say(language, f"trouble.{self.code}.{repair.do}", **self.facts)}

@@ -107,9 +107,7 @@
  "trouble.several_lie_there.bring_picture": "いちばん新しいものを使う",
  "trouble.several_lie_there.bring_drawing": "いちばん新しいものを使う",
  "trouble.several_lie_there.train_pictures": "いちばん新しいものを使う",
- "trouble.is_a_folder": "{folder} はフォルダーで、中に画像が {count} 枚あります。ここで使うのは 1 枚です。いちばん新しいのは {newest} です。",
- "trouble.is_a_folder.bring_picture": "いちばん新しい画像を使う",
- "trouble.is_a_folder.bring_drawing": "いちばん新しい画像を使う",
+ "trouble.is_a_folder": "{folder} はフォルダーで、中に画像が {count} 枚あります。ここで使うのは 1 枚です。どれですか。",
  "hub.page.sheet": "本人のページには「{sheet}」が開いています。",
  "hub.page.empty": "本人のページには白い紙が開いています。",
  "hub.page.says": "ページが本人に伝えていること：{says}",
@@ -119,5 +117,7 @@
  "hub.opened": "本人のブラウザーで開きました。",
  "hub.not_opened": "ここではブラウザーが開きませんでした。アドレスを本人に渡してください。",
  "hub.ran_already": "すでに動いていました。起動し直してはいません。",
- "hub.ask_in_the_chat": "ページを開いている人がいないので、質問は出していません。このチャットで尋ねてください。"
+ "hub.ask_in_the_chat": "ページを開いている人がいないので、質問は出していません。このチャットで尋ねてください。",
+ "trouble.at_the_computer": "これはパソコン本体で行います。",
+ "trouble.on_another_computer": "{given} は別のパソコンにあり、AI は開きません。本人がページで選ぶか、そのフォルダーにドライブ文字を割り当ててください。"
 }

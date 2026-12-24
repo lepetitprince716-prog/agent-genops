@@ -160,7 +160,7 @@ def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated
     return Answer({"sheet": paper.id, "version": wanted.id}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
 
 
-@operation(writes=True)
+@operation(writes=True, far=True)
 def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. Empty: the sheet last worked on."] = "") -> Answer:
     """Stop our own drawing or task. Work that somebody else started in ComfyUI is left alone."""
     if id.startswith("t-"):
@@ -177,7 +177,7 @@ def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. 
 @operation(doors=("page",))
 def list_requests(call: Call) -> Answer:
     """Questions that wait for the person."""
-    return Answer({"requests": [request.told(call) for request in requests.waiting()]})
+    return Answer({"requests": [] if call.far else [request.told(call) for request in requests.waiting()]})
 
 
 @operation(doors=("chat", "shell"), writes=True)

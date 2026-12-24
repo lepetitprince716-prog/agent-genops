@@ -112,7 +112,7 @@ def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -
     }
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def keep_stage(
     call: Call,
     stage: Annotated[dict[str, Any], "The whole stage."],

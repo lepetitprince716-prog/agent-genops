@@ -32,8 +32,9 @@ def page_shows(
     says: Annotated[str, "What went wrong, as it stands there."] = "",
     buttons: Annotated[list[dict], "What can be pressed under it."] = [],
 ) -> Answer:
-    """What a page shows now, told by the page itself."""
-    _pages[page] = Page(sheet, says, tuple(one for one in buttons if isinstance(one.get("do"), str) and isinstance(one.get("with"), dict)), time.monotonic())
+    """What a page shows now, told by the page itself. An AI hears it as what the person sees, so only a page at the computer counts."""
+    if not call.far:
+        _pages[page] = Page(sheet, says, tuple(one for one in buttons if isinstance(one.get("do"), str) and isinstance(one.get("with"), dict)), time.monotonic())
     return Answer({})
 
 

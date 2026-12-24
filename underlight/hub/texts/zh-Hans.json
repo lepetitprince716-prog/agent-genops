@@ -107,9 +107,7 @@
  "trouble.several_lie_there.bring_picture": "用最新的那个",
  "trouble.several_lie_there.bring_drawing": "用最新的那个",
  "trouble.several_lie_there.train_pictures": "用最新的那个",
- "trouble.is_a_folder": "{folder} 是一个文件夹，里面有 {count} 张图。这里一次只拿一张，最新的是 {newest}。",
- "trouble.is_a_folder.bring_picture": "用最新的那张",
- "trouble.is_a_folder.bring_drawing": "用最新的那张",
+ "trouble.is_a_folder": "{folder} 是一个文件夹，里面有 {count} 张图。这里一次只拿一张：是哪一张？",
  "hub.page.sheet": "本人的页面上开着“{sheet}”。",
  "hub.page.empty": "本人的页面上是一张空白的纸。",
  "hub.page.says": "页面对本人说：{says}",
@@ -119,5 +117,7 @@
  "hub.opened": "已经在本人的浏览器里打开。",
  "hub.not_opened": "这里没能打开浏览器，把地址给本人。",
  "hub.ran_already": "它本来就开着，没有重新启动。",
- "hub.ask_in_the_chat": "没有人开着页面，问题没有放上去。就在聊天里问。"
+ "hub.ask_in_the_chat": "没有人开着页面，问题没有放上去。就在聊天里问。",
+ "trouble.at_the_computer": "这件事要在电脑本机上做。",
+ "trouble.on_another_computer": "{given} 在另一台电脑上，AI 不会打开它。本人可以在页面上选它，或者给那个文件夹分配一个盘符。"
 }

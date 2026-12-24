@@ -115,7 +115,7 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
         trouble = answer["trouble"]
-        lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")]), *trouble.get("beside", ())]
+        lines = [f"{trouble['code']}: {_held(trouble['say'])}", *map(_held, filter(None, [trouble.get("details"), *trouble.get("beside", ())]))]
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
     # what is meant for the person stands where a reader stops
@@ -129,18 +129,23 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     return "\n".join(lines)
 
 
+def _held(text: str) -> str:
+    """Words out of a file may hold a line of their own that reads like a next step from us, so only the first line stands at the edge."""
+    return "\n  ".join(text.splitlines())
+
+
 def _short(value: Any) -> str:
     if isinstance(value, str):
-        return value
+        return _held(value)
     if isinstance(value, list) and value:
-        items = [item if isinstance(item, str) else json.dumps(item, ensure_ascii=False) for item in value]
+        items = [_held(item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)) for item in value]
         return items[0] if len(items) == 1 else "".join(f"\n- {item}" for item in items)
-    return json.dumps(value, ensure_ascii=False)
+    return _held(json.dumps(value, ensure_ascii=False))
 
 
 def _step(kind: str, door: Door, step: dict[str, Any]) -> str:
-    called = spelled(door, step["do"], step["with"])
+    called = " ".join(spelled(door, step["do"], step["with"]).splitlines())
     if not called:
-        return f"FOR THE PERSON, on the desk: {step['say']}"
+        return f"FOR THE PERSON, on the desk: {_held(step['say'])}"
     # in a terminal the words would be typed along with the command
-    return f"{kind}: {called}" + (f"{chr(10) if door == 'shell' else ' - '}{step['say']}" if step["say"] else "")
+    return f"{kind}: {called}" + (f"{chr(10) if door == 'shell' else ' - '}{_held(step['say'])}" if step["say"] else "")

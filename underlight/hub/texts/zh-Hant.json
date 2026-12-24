@@ -107,9 +107,7 @@
  "trouble.several_lie_there.bring_picture": "用最新的那個",
  "trouble.several_lie_there.bring_drawing": "用最新的那個",
  "trouble.several_lie_there.train_pictures": "用最新的那個",
- "trouble.is_a_folder": "{folder} 是一個資料夾，裡面有 {count} 張圖。這裡一次只拿一張，最新的是 {newest}。",
- "trouble.is_a_folder.bring_picture": "用最新的那張",
- "trouble.is_a_folder.bring_drawing": "用最新的那張",
+ "trouble.is_a_folder": "{folder} 是一個資料夾，裡面有 {count} 張圖。這裡一次只拿一張：是哪一張？",
  "hub.page.sheet": "本人的頁面上開著「{sheet}」。",
  "hub.page.empty": "本人的頁面上是一張空白的紙。",
  "hub.page.says": "頁面對本人說：{says}",
@@ -119,5 +117,7 @@
  "hub.opened": "已經在本人的瀏覽器裡打開。",
  "hub.not_opened": "這裡沒能打開瀏覽器，把網址給本人。",
  "hub.ran_already": "它本來就開著，沒有重新啟動。",
- "hub.ask_in_the_chat": "沒有人開著頁面，問題沒有放上去。就在聊天裡問。"
+ "hub.ask_in_the_chat": "沒有人開著頁面，問題沒有放上去。就在聊天裡問。",
+ "trouble.at_the_computer": "這件事要在電腦本機上做。",
+ "trouble.on_another_computer": "{given} 在另一台電腦上，AI 不會打開它。本人可以在頁面上選它，或者給那個資料夾分配一個磁碟機代號。"
 }

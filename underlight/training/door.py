@@ -30,7 +30,7 @@ def open_door(server: Any, home: Path) -> None:
     @http_door.ours
     async def incoming(request: web.Request) -> web.StreamResponse:
         batch, name = request.match_info["batch"], Path(request.query.get("name", "")).name
-        if request.headers.get("X-Underlight") != "1" or not batch.isalnum() or Path(name).suffix.lower() not in formats.SUFFIXES | set(beside.SUFFIXES) and name != beside.LIST:
+        if request.headers.get("X-Underlight") != "1" or http_door.from_afar(request) or not batch.isalnum() or Path(name).suffix.lower() not in formats.SUFFIXES | set(beside.SUFFIXES) and name != beside.LIST:
             raise web.HTTPForbidden()
         folder = home / INCOMING / batch / Path(request.query.get("folder", "")).name
         folder.mkdir(parents=True, exist_ok=True)

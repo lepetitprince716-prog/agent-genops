@@ -107,9 +107,7 @@
  "trouble.several_lie_there.bring_picture": "Take the newest",
  "trouble.several_lie_there.bring_drawing": "Take the newest",
  "trouble.several_lie_there.train_pictures": "Take the newest",
- "trouble.is_a_folder": "{folder} is a folder with {count} pictures in it. This takes one of them; the newest is {newest}.",
- "trouble.is_a_folder.bring_picture": "Take the newest",
- "trouble.is_a_folder.bring_drawing": "Take the newest",
+ "trouble.is_a_folder": "{folder} is a folder with {count} pictures in it. This takes one of them: which one?",
  "hub.page.sheet": "“{sheet}” lies open on their page.",
  "hub.page.empty": "An empty sheet lies open on their page.",
  "hub.page.says": "The page says to them: {says}",
@@ -119,5 +117,7 @@
  "hub.opened": "It opened in their browser.",
  "hub.not_opened": "No browser opened here. Give the person the address.",
  "hub.ran_already": "It was running already. Nothing was started anew.",
- "hub.ask_in_the_chat": "Nobody has the page open, so the question was not put there. Ask it here in the chat."
+ "hub.ask_in_the_chat": "Nobody has the page open, so the question was not put there. Ask it here in the chat.",
+ "trouble.at_the_computer": "This is done at the computer itself.",
+ "trouble.on_another_computer": "{given} lies on another computer. An AI does not open that. The person can pick it on the page, or give the folder a drive letter."
 }

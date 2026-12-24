@@ -4,6 +4,7 @@ import difflib
 import inspect
 import json
 import logging
+import re
 import subprocess
 import sys
 import typing
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import guests, orders, places, requests, texts
+from . import guests, orders, paths, places, requests, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -36,17 +37,21 @@ class Operation:
     asks_page: bool = False
     draws: bool = False
     anew: tuple[str, ...] = ()
+    far: bool = False
 
 
 _ASK_ON = ("ask_person", "open_desk", "stop")
 """An AI that does anything else has its answer from somewhere, and its open question to the person is over."""
 _FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
 _known: dict[str, Operation] = {}
+_ACTED_ON = re.compile(r"""[\x00-\x1f$`%!"\u201c-\u201f]""")
+"""Even between quotes. Outside of them these count as well."""
+_BARE = re.compile(r"[&|<>^;'()@#*?\u2018-\u201b]")
 
 
 def operation(
     *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None,
-    asks_page: bool = False, draws: bool = False, anew: tuple[str, ...] = (),
+    asks_page: bool = False, draws: bool = False, anew: tuple[str, ...] = (), far: bool | None = None,
 ) -> Callable:
     """Offer a function through the doors. Its docstring and annotations are what the AI reads.
 
@@ -54,6 +59,7 @@ def operation(
     question `ask.<name>` when only the person may allow this, or None when nothing needs asking.
     `asks_page`: what is asked does not stand beside the button on the page, so a click there is no yes yet.
     `draws`: a picture comes of it, so `wait` says when it was refused instead.
+    `far`: whether another device in the network may do this. Left out, it may when nothing is asked and nothing but a picture is made.
     `anew`: with one of these arguments and no sheet it begins a sheet of its own; without them it goes on with the last one.
     """
 
@@ -61,7 +67,7 @@ def operation(
         name = function.__name__
         if name in _known:
             raise ValueError(f"two operations are called {name}")
-        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, asks_page, draws, anew)
+        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, asks_page, draws, anew, asks is None and (draws or not writes if far is None else far))
         return function
 
     return register
@@ -132,6 +138,10 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         if not isinstance(given, dict):
             raise Trouble("wrong_argument", argument=name, wanted="object", given=str(given)[:80])
         parsed = _parse(op, given)
+        if call.far and (not op.far or paths.whole(parsed)):
+            raise Trouble("at_the_computer")
+        if call.door == "chat" and not call.agreed and (path := paths.elsewhere(parsed)):
+            raise Trouble("on_another_computer", given=path)
         if call.door == "chat":
             guests.comes(call, name, parsed)
         if op.draws and takes(name, "sheet"):
@@ -162,9 +172,28 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
 
 
 def typed(name: str, given: dict[str, Any]) -> str:
-    """The whole line for a terminal. With forward slashes it runs in PowerShell, cmd and bash alike."""
-    words = [word for key, value in given.items() for word in (f"--{key}", value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))]
-    return subprocess.list2cmdline([Path(sys.executable).as_posix(), "-s", (places.PACK / "cli.py").as_posix(), name, *words])
+    """The whole line for a terminal. With forward slashes it runs in PowerShell, cmd and bash alike. Empty when a value holds a sign that one of them would act on."""
+    words = [word for key, value in given.items() for word in (f"--{key}", _word(value))]
+    return " ".join([subprocess.list2cmdline([Path(sys.executable).as_posix(), "-s", (places.PACK / "cli.py").as_posix(), name]), *words]) if all(words) else ""
+
+
+def _word(value: Any) -> str:
+    if isinstance(value, str):
+        if _ACTED_ON.search(value):
+            return ""
+        return value if re.fullmatch(r"[\w./:\\,=+-]+", value) else f'"{value}{_slashes_at_the_end(value)}"'
+    # The marks inside end the quotes for one terminal and not for another.
+    return "" if any(_ACTED_ON.search(text) or _BARE.search(text) for text in _leaves(value)) else subprocess.list2cmdline([json.dumps(value, ensure_ascii=False)])
+
+
+def _slashes_at_the_end(value: str) -> str:
+    return value[len(value.rstrip("\\")) :]
+
+
+def _leaves(value: Any) -> list[str]:
+    if isinstance(value, dict):
+        value = [*value, *value.values()]
+    return [text for each in value for text in _leaves(each)] if isinstance(value, list) else [str(value)]
 
 
 def person_decides(call: Call, name: str) -> str:

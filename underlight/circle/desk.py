@@ -19,7 +19,7 @@ _VERSION = "Empty: the one on top."
 _TOO_MUCH = 0.8
 
 
-@operation(writes=True)
+@operation(writes=True, far=True)
 def mark_place(
     call: Call,
     change: Annotated[list[list[float]], "Boxes around what may change, a little larger than the thing: [left, top, right, bottom], shares of the picture from 0 to 1."],
@@ -36,7 +36,7 @@ def mark_place(
     return _marked(call, paper.id, found.id, picture, marked, marks.from_boxes(*picture.size, keep, []))
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def mark_drawn(call: Call, drawing: Annotated[str, "A PNG as a data address: solid where the person marked, see-through elsewhere."], sheet: Annotated[str, _SHEET] = "", version: Annotated[str, _VERSION] = "") -> Answer:
     """Keep the place a person circled or painted on the page."""
     from . import marks

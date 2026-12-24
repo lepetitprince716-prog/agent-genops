@@ -8,7 +8,7 @@ from ..models import suits
 from ..words import BY
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, far=True)
 def draw(
     call: Call,
     idea: Annotated[str, "The person's words. Empty: the card does what it does without any."] = "",

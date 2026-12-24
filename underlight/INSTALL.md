@@ -33,7 +33,7 @@ In ComfyUI 0.46 itself the nodes in the editor have no rulers.
 
 ## 3. Install it there
 
-A ComfyUI of its own in a new folder. `D:\Underlight` is an example:
+A ComfyUI of its own in a new folder. `D:\Underlight` is an example; on a computer that several people use, choose a folder below the person's own:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en
