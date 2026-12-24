@@ -22,6 +22,7 @@
 
 .wall { display: flex; gap: 20px; align-items: center; justify-content: safe center; padding: 4px 0 }
 .frame { width: min((100cqw - (var(--count, 1) - 1) * 20px) / var(--count, 1), (100cqh - 12px) * var(--ratio)) }
+.card .frame { width: calc(var(--row, 100cqh) * var(--ratio)) }
 .card { flex: none; display: block; padding: 0; background: none; border: 0; border-radius: 2px; cursor: pointer; transition: transform .16s }
 .led { display: grid; grid-template: auto auto / auto auto; place-content: center; gap: 20px }
 .led .card:first-child { grid-row: 1 / 3 }
