@@ -4,6 +4,7 @@ import io
 import re
 import unittest
 import zlib
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -102,13 +103,18 @@ class Leaving(Table):
             share = red.sum() / (90 * 90 * (size[0] / 600 if place != "phone" and place != "story" else size[1] / 900) ** 2)
             self.assertGreater(share, 0.9, place)
 
-    def test_a_picture_with_holes_stays_one_on_the_web(self):
+    def test_a_picture_with_holes_stays_one_on_the_web_and_tells_nothing_of_what_lay_there(self):
         image = drawing().convert("RGBA")
         image.putalpha(Image.linear_gradient("L").resize(image.size))
         sheet = self.drawn(image)
         file, _ = self.saved(sheet, "web")
         self.assertEqual(file.suffix, ".png")
-        np.testing.assert_array_equal(np.asarray(Image.open(file)), np.asarray(image))
+        now, before = np.asarray(Image.open(file)).astype(int), np.asarray(image).astype(int)
+        holes = before[..., 3] <= 1
+        self.assertTrue(holes.any() and before[holes].any())
+        self.assertFalse(now[holes].any())
+        np.testing.assert_array_equal(now[~holes][:, :3], before[~holes][:, :3])
+        self.assertLessEqual(np.abs(now - before)[..., 3].max(), 1)
         self.assertEqual(self.saved(sheet, "square")[0].suffix, ".jpg")
 
     def test_the_person_puts_the_frame_elsewhere_and_a_chat_saves_it_there(self):
@@ -351,11 +357,11 @@ class Leaving(Table):
         sheets.change(self.call, sheet, version.id, pieces=(*version.pieces, sheets.Piece("own.psd", "other", {})))
         self.assertEqual(self.saved(sheet, "layers")[0].read_bytes(), b"8BPS")
 
-    def test_what_the_picture_was_before_lies_hidden_below(self):
+    def test_what_the_picture_was_before_stays_here(self):
         sheet = self.drawn(drawing())
         self.drawn(drawing(at=(100, 100)), sheet=sheet, source="v1")
         document = read_psd(self.saved(sheet, "layers")[0])
-        self.assertEqual([(layer.name, layer.visible) for layer in document.layers], [("Before (v1)", False), ("Picture", True)])
+        self.assertEqual([(layer.name, layer.visible) for layer in document.layers], [("Picture", True)])
 
     def test_troubles(self):
         sheet = self.drawn(drawing())
@@ -486,8 +492,15 @@ class Saving(Table):
 
     def test_the_folder_the_person_named_is_remembered(self):
         sheet, mine = self.drawn(noise(8, 8)), self.home / "foxes"
+        self.call = replace(self.call, door="page")
         self.assertEqual(Path(self.do("save_as", sheet=sheet, folder=str(mine))["result"]["file"]).parent, mine)
         self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).parent, mine)
+
+    def test_a_folder_an_ai_names_counts_for_that_picture_alone(self):
+        sheet, chat = self.drawn(noise(8, 8)), replace(self.call, door="chat")
+        said = operations.run("save_as", {"sheet": sheet, "folder": str(self.home / "elsewhere")}, chat)["result"]
+        self.assertEqual(Path(said["file"]).parent, self.home / "elsewhere")
+        self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).parent, self.home / "Pictures")
 
     def test_a_folder_that_cannot_be_used_leads_to_one_that_can(self):
         sheet = self.drawn(noise(8, 8))

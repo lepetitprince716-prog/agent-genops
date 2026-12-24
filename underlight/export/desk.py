@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts, watching
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts, unseen, watching
 from ..models import DownloadStopped, fetch_file
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
@@ -70,7 +70,7 @@ def save_as(
         elsewhere = saving.pictures_folder() if target != saving.pictures_folder() else call.places.output / "saved"
         raise Trouble("cannot_save", Repair("save_as", {**again, "folder": str(elsewhere)}), folder=str(target), detail=error.strerror or type(error).__name__) from None
     on_the_page = {"clip" if clip else "place": place} if clip or goes.id in SHOWN or goes.kind in ("paper", *DRAWN) else {}
-    settings.change(call, "saving", **on_the_page, **({"folder": str(target)} if folder else {}))
+    settings.change(call, "saving", **on_the_page, **({"folder": str(target)} if folder and call.door == "page" else {}))
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
     following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else None if watching.in_front() else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
@@ -654,7 +654,7 @@ def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) 
 
 
 def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> bytes:
-    """The picture, each line of words, and what the picture was before, each on a layer with a name."""
+    """The picture and each line of words, each on a layer with a name. What the picture was before may show what was taken out of it, so it stays here."""
     import tempfile
 
     import numpy as np
@@ -667,7 +667,7 @@ def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: i
     from .cut import whole
 
     layout = whole(picture.shape[1], picture.shape[0], composition)
-    layers = _older(call, paper, version, picture.shape[:2]) if composition is None else []
+    layers = []
     seen, _, letters = _with_letters(call, picture, layout)
     height, width = seen.shape[:2]
     if layout.paper:
@@ -689,25 +689,10 @@ def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: i
         return path.read_bytes()
 
 
-def _older(call: Call, paper: sheets.Sheet, version: sheets.Version, size: tuple[int, int]) -> list[Any]:
-    from ..layers import Layer
-
-    found, now = [], version
-    while now.source and len(found) < 3:
-        now = paper.version(now.source)
-        try:
-            picture = _picture(call, paper, now, 0, None)
-        except Trouble:
-            continue
-        if picture.shape[:2] == size:
-            found.append(Layer(call.say("export.layer.before", version=now.id), _opaque(picture), visible=False))
-    return found[::-1]
-
-
 def _opaque(picture: Any) -> Any:
     import numpy as np
 
-    return picture if picture.shape[2] == 4 else np.dstack([picture, np.full(picture.shape[:2], 255, np.uint8)])
+    return unseen.without_hidden(picture) if picture.shape[2] == 4 else np.dstack([picture, np.full(picture.shape[:2], 255, np.uint8)])
 
 
 def _listed() -> dict[str, Any]:
@@ -750,7 +735,7 @@ def _clean_png(picture: Any) -> bytes:
     from PIL import Image
 
     out = io.BytesIO()
-    Image.fromarray(picture).save(out, "PNG")
+    Image.fromarray(unseen.without_hidden(picture)).save(out, "PNG")
     return out.getvalue()
 
 

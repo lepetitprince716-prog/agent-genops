@@ -73,6 +73,7 @@ class OnTheDesk(unittest.TestCase):
         self.assertEqual((second.source, paper.now), (first.id, "v2"))
         marks = pixels.read(files.clear_beside(self.path(second))).values
         self.assertEqual(marks[60, 60, 3], 0)
+        self.assertFalse(marks[marks[..., 3] <= 1].any(), "colours under clear places would show the picture to whoever gets the lines")
         line = marks[200, 80]
         self.assertGreater(line[3], 200)
         self.assertGreater(int(line[2]), int(line[0]) + 90)

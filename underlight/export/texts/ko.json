@@ -11,7 +11,6 @@
  "export.place.layers": "레이어(PSD)",
  "export.layer.paper": "종이",
  "export.layer.picture": "그림",
- "export.layer.before": "바꾸기 전({version})",
  "export.next.bigger": "먼저 크게 만들기",
  "export.next.faces_first": "너무 작아서 키워도 흐린 얼굴이 {count}개 있어요. 얼굴을 먼저 또렷하게 한 다음 크게 만들어요.",
  "export.next.if_right": "아직 저장하지 않았어요. 중요한 것이 모두 들어 있나요? 그렇다면 이대로 저장해요. 아니면 다른 용도나 비율로 하거나 상대에게 물어보세요.",

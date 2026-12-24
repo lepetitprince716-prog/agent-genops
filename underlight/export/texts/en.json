@@ -11,7 +11,6 @@
  "export.place.layers": "Layers (PSD)",
  "export.layer.paper": "Paper",
  "export.layer.picture": "Picture",
- "export.layer.before": "Before ({version})",
  "export.next.bigger": "Make it bigger first",
  "export.next.faces_first": "Faces too small to grow well: {count}. Make them clear first, then make the picture bigger.",
  "export.next.if_right": "Nothing is saved yet. Is everything that matters still on it? Then save it like this. If not, take another place or shape, or ask the person.",

@@ -200,18 +200,15 @@ class ForTheAi(Pictures):
         self.assertIn("a tram in the rain", json.dumps(self.found(self.chat)))
         self.assertIsNone(acting._asks(self.chat, id=picture.id, do="carry_on"))
 
-    def test_words_that_stay_here_are_not_guessed_by_searching_nor_read_from_the_copy_or_the_file(self):
+    def test_words_that_stay_here_are_not_guessed_by_searching_nor_read_from_the_copy(self):
         picture = self.picture("old_night.png", {"prompt": json.dumps(GRAPH)})
-        from underlight.workshop import desk as workshop
-
         for allowed in (False, True):
             settings.change(self.chat, "drawers", tell_ai=allowed)
             with mock.patch.object(operations, "takes", return_value=False):
                 self.assertEqual(len(self.found(self.chat, words="tram")), allowed)
             self.assertEqual((len(self.found(self.chat, words="old night")), len(self.found(self.page, words="tram"))), (1, 1))
             self.assertIsNone(acting._asks(self.chat, id=picture.id, do="share"))
-            for asked in (acting._asks(self.chat, id=picture.id, do="share", with_words=True), workshop._tells_words(self.chat, str(picture.path))):
-                self.assertEqual(asked is None, allowed)
+            self.assertEqual(acting._asks(self.chat, id=picture.id, do="share", with_words=True) is None, allowed)
 
     def test_the_words_of_the_desk_are_told(self):
         self.drawn()

@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import getpass
 import io
 import re
 import secrets
-import socket
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Repair, Trouble
+from ..hub import Call, Repair, Trouble, private, unseen
 from .files import WEIGHTS
 from .gallery import SHARED, Picture
 from .library import library
@@ -18,9 +16,6 @@ from .worn import only_words
 _LETTERS = "bcdfghjkmnpqrstvwxz23456789"
 _LARGEST = 200_000_000
 _TAG = re.compile(r"<(?:lora|lyco|hypernet):[^>]*>", re.I)
-_PATH = re.compile(r"(?:\b[a-z]:[\\/]|\\\\|(?<![\w/])/(?:home|users|mnt|media|root|tmp|var|volumes)/)[^\s,;\"'<>|]*", re.I)
-_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-_HIDDEN = (b"stealth_pnginfo", b"stealth_pngcomp", b"stealth_rgbinfo", b"stealth_rgbcomp")
 
 
 def share(call: Call, picture: Picture, with_words: bool = False) -> dict[str, Any]:
@@ -37,6 +32,7 @@ def share(call: Call, picture: Picture, with_words: bool = False) -> dict[str, A
 
 def clean(source: Path, how: str = "", id: str = "") -> bytes:
     """The pixels, written anew. Nothing of the old file is copied, not even what some programs hide in the last bit of the pixels."""
+    import numpy
     from PIL import Image, ImageCms, ImageOps, PngImagePlugin
 
     try:
@@ -54,7 +50,7 @@ def clean(source: Path, how: str = "", id: str = "") -> bytes:
             image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode=image.mode)
         except (ImageCms.PyCMSError, OSError, ValueError):
             pass
-    fresh = Image.frombytes(image.mode, image.size, _without_hidden(image))
+    fresh = Image.fromarray(unseen.without_hidden(numpy.asarray(image)))
     if clear and fresh.getchannel("A").getextrema()[0] >= 254:
         fresh = fresh.convert("RGB")
     note = PngImagePlugin.PngInfo()
@@ -63,23 +59,6 @@ def clean(source: Path, how: str = "", id: str = "") -> bytes:
     out = io.BytesIO()
     fresh.save(out, "PNG", pnginfo=note, compress_level=6)
     return out.getvalue()
-
-
-def _without_hidden(image: Any) -> bytes:
-    """Without texts hidden in the last bit of the alpha channel or of the colours, and without what lies under fully clear places.
-    Alpha loses its last bit always, colours only when a text is found."""
-    import numpy
-
-    pixels = numpy.array(image)
-    if pixels.shape[2] == 4:
-        clear = pixels[..., 3] <= 1
-        pixels[..., 3] |= 1
-        pixels[clear] = 0
-    start = max(map(len, _HIDDEN)) * 8
-    bits = (pixels[..., :3].transpose(1, 0, 2).reshape(-1)[:start] & 1).astype(numpy.uint8)
-    if numpy.packbits(bits).tobytes().startswith(_HIDDEN):
-        pixels[..., :3] &= 0xFE
-    return pixels.tobytes()
 
 
 def told(call: Call, memory: Memory, picture: Picture) -> str:
@@ -94,14 +73,14 @@ def told(call: Call, memory: Memory, picture: Picture) -> str:
         if not name and (thing := library(call).find(call, "style", style["name"])):
             for word in thing.facts.triggers:
                 words = words.replace(word, "")
-    words, negative = _without_names(call, words), _without_names(call, negative)
+    words, negative = _without_names(words), _without_names(negative)
     settings = memory.settings
     facts = {
         "Steps": settings.get("steps"), "Sampler": settings.get("sampler_name"), "CFG scale": settings.get("cfg"), "Seed": memory.seed,
         "Size": f"{picture.width}x{picture.height}" if picture.width else None, "Model": _public_name(call, "base", memory.base) or None, "Styles": f'"{", ".join(styles)}"' if styles else None,
     }
     line = ", ".join(f"{name}: {value}" for name, value in facts.items() if isinstance(value, (int, float)) or (isinstance(value, str) and value))
-    return "\n".join(filter(None, [words, negative and f"Negative prompt: {negative}", _without_names(call, line)]))
+    return "\n".join(filter(None, [words, negative and f"Negative prompt: {negative}", _without_names(line)]))
 
 
 def _public_name(call: Call, kind: Any, name: str) -> str:
@@ -117,18 +96,7 @@ def _public_name(call: Call, kind: Any, name: str) -> str:
     return thing.title if thing and (thing.facts.page or thing.words_for) else ""
 
 
-def _without_names(call: Call, text: str) -> str:
-    text = _ADDRESS.sub("", _PATH.sub("", _TAG.sub("", text)))
+def _without_names(text: str) -> str:
+    text = private.cleaned(_TAG.sub("", text))
     text = re.sub(rf"[^\s,;\"']*(?:{'|'.join(map(re.escape, WEIGHTS))})\b", "", text, flags=re.I)
-    for name in names_of_this_computer(call):
-        text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "", text, flags=re.I)
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"(?:,\s*){2,}", ", ", text)).strip(" ,\n")
-
-
-def names_of_this_computer(call: Call) -> set[str]:
-    found = {socket.gethostname(), Path.home().name}
-    try:
-        found.add(getpass.getuser())
-    except (OSError, KeyError, ImportError):
-        pass
-    return {name for name in found if len(name) > 1}

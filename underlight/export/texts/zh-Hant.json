@@ -11,7 +11,6 @@
  "export.place.layers": "分層 PSD",
  "export.layer.paper": "紙",
  "export.layer.picture": "圖",
- "export.layer.before": "修改之前（{version}）",
  "export.next.bigger": "先放大",
  "export.next.faces_first": "有 {count} 張臉太小，放大了也糊。先修清楚，再放大。",
  "export.next.if_right": "還沒有存。要緊的東西都還在畫面裡嗎？都在，就照這樣存。不在，就換個用途或比例，或者問問對方。",

@@ -11,7 +11,6 @@
  "export.place.layers": "レイヤー PSD",
  "export.layer.paper": "紙",
  "export.layer.picture": "絵",
- "export.layer.before": "変更前（{version}）",
  "export.next.bigger": "先に大きくする",
  "export.next.faces_first": "小さすぎて拡大してもぼやける顔が {count} つあります。先に顔をはっきりさせてから、大きくします。",
  "export.next.if_right": "まだ保存していません。大事なものは全部入っていますか。入っていれば、このまま保存します。入っていなければ、別の用途か比率にするか、相手に聞きます。",

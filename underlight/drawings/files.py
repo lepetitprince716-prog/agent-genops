@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageCms
 
 from ..circle import pixels
+from ..hub import unseen
 from ..trace import from_paper, ink, trace, weigh
 
 CLEAR, OWN = ".clear.png", ".own.png"
@@ -89,7 +90,7 @@ def own_cover(path: Path) -> np.ndarray:
 def keep(path: Path, drawn: Drawing, texts: dict[str, str] | None = None) -> None:
     """On white paper at `path`, and see-through beside it."""
     write(path, drawn.on_white, drawn, texts)
-    write(clear_beside(path), drawn.marks, drawn)
+    write(clear_beside(path), drawn.marks, drawn)  # "Only the lines" hands this one out.
     if drawn.own is not None:
         write(path.with_name(path.stem + OWN), np.repeat(drawn.own[..., None], 3, 2), drawn)
 
@@ -97,7 +98,7 @@ def keep(path: Path, drawn: Drawing, texts: dict[str, str] | None = None) -> Non
 def write(path: Path, colours: np.ndarray, like: Drawing, texts: dict[str, str] | None = None) -> None:
     kind = np.uint16 if like.deep else np.uint8
     values = np.rint(np.clip(colours, 0, 1).astype(np.float64) * np.iinfo(kind).max).astype(kind)
-    pixels.write(path, pixels.Pixels(values, profile=like.profile, dots=like.dots, texts=texts or {}))
+    pixels.write(path, pixels.Pixels(unseen.without_hidden(values) if values.shape[2] == 4 else values, profile=like.profile, dots=like.dots, texts=texts or {}))
 
 
 def _off_white(rgb: np.ndarray) -> np.ndarray:

@@ -5,19 +5,14 @@ import re
 from typing import Any
 
 from .. import machine
-from ..hub import Call, texts
+from ..hub import Call, private, texts
 from .around import Around
 from .checks import Looked
 from .last_end import ended
 from .last_run import last_run
 
-_SECRET = re.compile(
-    r"\b(hf_|sk-|sk_|ghp_|gho_|github_pat_|glpat-|AIza|xox[abp]-|civitai_)[\w-]{8,}|(?i:bearer\s+)[\w.~+/=-]{8,}"
-    r"|(?i:\b[\w-]*(?:token|api[_-]?key|secret|password|passwd|cookie)\b[\"']?\s*[=:]\s*[\"']?)[^\s\"'&,;]+|(?<=://)[^/\s@]+@"
-)
-_ADDRESS = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])|(?<![\w:])(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}(?![\w:])|(?<![\w:])(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?(?![\w:])", re.I)
-_MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-_PATH = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\|(?<![\w.:/])/(?=[\w.-]+/))[^\"'<>|*?\r\n]*")
+# What a program was given under such a name. In the words of a picture the same signs are only words.
+_GIVEN = re.compile(r"\b[\w-]*(?:token|api[_-]?key|secret|password|passwd|cookie)\b[\"']?\s*[=:]\s*[\"']?[^\s\"'&,;]+", re.I)
 _KEEP_WORDS = {"--port", "--listen", "--base-directory", "--user-directory", "--output-directory", "--input-directory", "--temp-directory", "--extra-model-paths-config", "--database-url", "--tls-keyfile", "--tls-certfile", "--front-end-root"}
 
 
@@ -50,19 +45,17 @@ def write(call: Call, around: Around, looked: Looked) -> str:
 
 def without_private(text: str) -> str:
     """Takes out names, folders, addresses and keys. Of a path only the last name stays."""
-    text = _SECRET.sub("<key>", text)
-    text = _PATH.sub(_last_name, text)
-    text = _MAIL.sub("<mail>", text)
-    text = _ADDRESS.sub("<address>", text)
-    return machine.redactor().text(text)
+    return private.cleaned(machine.redactor().text(_GIVEN.sub("<key>", text)), _instead)
 
 
-def _last_name(found: re.Match[str]) -> str:
-    whole = found[0]
-    path, stop, rest = re.match(r"(.*?\.\w{1,12})((?=[\s,;:)\]]|$))(.*)$", whole, re.S).groups() if re.match(r".*?\.\w{1,12}(?=[\s,;:)\]]|$)", whole) else (whole, "", "")
+def _instead(kind: str, found: str) -> str:
+    return _last_name(found) if kind == "folders" else {"keys": "<key>", "names": "<name>", "addresses": "<address>"}[kind]
+
+
+def _last_name(path: str) -> str:
     parts = [part for part in re.split(r"[\\/]+", path.rstrip("\\/ ")) if part]
     pack = next((n for n, part in enumerate(parts[:-1]) if part == "custom_nodes"), None)
-    return (".../" + "/".join(parts[pack:]) if pack is not None else f".../{parts[-1]}" if parts else "...") + rest
+    return ".../" + "/".join(parts[pack:]) if pack is not None else f".../{parts[-1]}" if parts else "..."
 
 
 def _steps(trace: str) -> list[str]:
