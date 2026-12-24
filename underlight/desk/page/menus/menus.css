@@ -1,6 +1,6 @@
 /* three menus of frosted glass at the slip. The pictures shine through as colour only: their span of light is pressed together first, so that the words stay readable on every one of them */
 .menu-glass { position: absolute; z-index: 8; box-sizing: border-box; padding: 10px; display: flex; flex-direction: column; border-radius: 8px; container: none; color: var(--text); --here: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --tick: var(--tick-off); --leaf: var(--sheet); --yours: var(--slip-off); --knob-paper: var(--sheet); --knob-text: var(--text); --knob-quiet: var(--soft); --knob-mark: var(--lead-off); --knob-tick: var(--tick-off); --focus: #8CBBFF; --raised: color-mix(in srgb, var(--text) 15%, transparent);
-  background: color-mix(in srgb, var(--sheet) 52%, transparent); backdrop-filter: blur(28px) contrast(.5) brightness(calc(.5 + 1 * var(--bright))) saturate(3); box-shadow: 0 24px 64px rgb(0 8 12 / .6), inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent) }
+  background: color-mix(in srgb, var(--sheet) 62%, transparent); backdrop-filter: blur(28px) contrast(.5) brightness(calc(.5 + 1 * var(--bright))) saturate(3); box-shadow: 0 24px 64px rgb(0 8 12 / .6), inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent) }
 .menu-glass[hidden] { display: none }
 .menu-glass > :empty { display: none }
 .menu-glass .act { color: var(--here) }

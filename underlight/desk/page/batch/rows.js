@@ -2,7 +2,7 @@ import { fill, h } from '../dom.js'
 import { say, size, spoken } from '../server.js'
 import { act } from '../sign.js'
 import { desk, drawnFromWords, model, top, turnedSince } from '../state.js'
-import { presets, said, set, valueOf, wordOf } from '../dials.js'
+import { notTheirs, presets, said, set, valueOf, wordOf } from '../dials.js'
 import { door } from '../rulers.js'
 import { writings } from '../controls.js'
 import { turn } from '../live.js'
@@ -103,8 +103,8 @@ function newRows() {
   return h('div', { class: 'half' }, ...made.filter(Boolean))
 }
 const nowOf = id => id === 'variety' ? valueNow(id) : valueOf(id)
-const dialRow = (id, knob, why = '') => rulerRow(id, knob.name, why, knob, nowOf(id), id in desk.touched, (value, still) => turnTo(id, value, still), () => letGo(id))
-const turnTo = (name, value, still) => { desk.touched = { ...desk.touched, [name]: value }; desk.unsent = true; turn({ [name]: value }, { still }) }
+const dialRow = (id, knob, why = '') => rulerRow(id, knob.name, why, knob, nowOf(id), mineOf(id).length > 0, (value, still) => turnTo(id, value, still), () => letGo(id), { by: by(id) })
+const turnTo = (name, value, still) => { notTheirs([name]); desk.touched = { ...desk.touched, [name]: value }; desk.unsent = true; turn({ [name]: value }, { still }) }
 const letGo = name => door.giveBack([name])
 
 /** What can be made of the one picture that lies there. */
@@ -136,6 +136,6 @@ export function layRows(version, number) {
   const key = number ? ['one', version.id, number, valueNow('count')] : ['new', valueNow('quality'), countNow(), valueOf('width'), valueOf('height'), model(), Object.keys(desk.touched), desk.tuned?.names, unfolded, dealt, dealt.filter(({ kind }) => kind !== 'number').map(({ id }) => valueOf(id)), desk.touched.seed, said().length, Object.entries(turned).map(([name, its]) => [name, its.by])]
   if (!anyBusy()) fill(place, [spoken(), desk.card?.id, batch, desk.cards.length, ...key], () => number ? oneRows(version, number) : newRows())
   if (number) return
-  if (batch?.variety) moveRuler(place, 'variety', valueNow('variety'), batch.variety.tested, 'variety' in desk.touched)
-  for (const knob of dealt) if (knob.kind === 'number') moveRuler(place, knob.id, valueOf(knob.id), knob.tested, knob.id in desk.touched)
+  if (batch?.variety) moveRuler(place, 'variety', valueNow('variety'), batch.variety.tested, mineOf('variety').length > 0)
+  for (const knob of dealt) if (knob.kind === 'number') moveRuler(place, knob.id, valueOf(knob.id), knob.tested, mineOf(knob.id).length > 0)
 }

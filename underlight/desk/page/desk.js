@@ -11,7 +11,7 @@ import './first.js'
 import './table.js'
 import { goesOn } from './going.js'
 import { inUse } from './hand.js'
-import { belongsToFeed, wantsTable } from './at_feed.js'
+import { atFeed, belongsToFeed, wantsTable } from './at_feed.js'
 import { take, takeAgain } from './taking.js'
 import './envelopes.js'
 import './beside.js'
@@ -150,7 +150,7 @@ hear('settings', ({ settings }) => {
 
 /** An empty slip shows a caret, so what is typed goes there without a touch first. */
 addEventListener('keydown', event => {
-  const on = document.activeElement, letter = event.key.length === 1 && event.key !== ' ' || event.key === 'Process'
+  const on = document.activeElement, letter = event.key.length === 1 && event.key !== ' ' && !(atFeed() && /[1-4]/.test(event.key)) || event.key === 'Process'
   if (!letter || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isWall(top()) || on !== document.body && !on?.closest('#bags')) return
   const slip = [...document.querySelectorAll('#work .slip.empty textarea')].find(text => text.checkVisibility())
   slip?.focus({ preventScroll: true })

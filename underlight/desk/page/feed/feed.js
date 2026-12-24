@@ -3,10 +3,12 @@ import { ask, say, spoken } from '../server.js'
 import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
-import { arranged, arrangedFew, BETWEEN } from './grid.js'
+import { arranged, arrangedFew, BETWEEN, THIN } from './grid.js'
 import { countOf, group, widthOfPress } from './group.js'
 import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
+import { arrives, leaves } from './flying.js'
+import { openFrom } from './opening.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
 
@@ -49,7 +51,7 @@ function put(its) {
   const before = run.scrollHeight, looks = next && rolls.scrollTop > ROUND && next.getBoundingClientRect().top < rolls.getBoundingClientRect().top
   run.insertBefore(made.element, next)
   size(made)
-  if (made === order[0] && performance.now() - sentAt < SOON) rolls.scrollTop = at = 0
+  if (made === order[0] && performance.now() - sentAt < SOON) { rolls.scrollTop = at = 0; made.show(undefined, undefined, true); arrives(made.element) }
   else if (looks) rolls.scrollTop += run.scrollHeight - before
   nearing.observe(made.element)
 }
@@ -118,7 +120,7 @@ function arrange() {
   known.clear()
   for (const one of order) { one.show(undefined, linesOf(one.its)); size(one) }
   const all = [...known.values()], { inRow } = linesOf(order[0].its)
-  const most = Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
+  const most = wide < THIN ? wide : Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
   element.style.setProperty('--run', `${most}px`)
   run.style.cssText = `--in-row:${inRow};--between:${BETWEEN}px`
   if (stays) rolls.scrollTop += stays.one.element.getBoundingClientRect().top - rolls.getBoundingClientRect().top - Math.min(stays.off, 0)
@@ -212,4 +214,14 @@ export function feed() {
   return element
 }
 /** What was just sent is looked at. */
-desk.looksUp = () => { sentAt = performance.now(); at = 0; rolls.scrollTop = 0 }
+desk.looksUp = words => { sentAt = performance.now(); at = 0; rolls.scrollTop = 0; if (words) leaves(words) }
+
+/** 1 to 4 open a picture of the press that is looked at. */
+addEventListener('keydown', event => {
+  const number = Number(event.key)
+  if (!(number >= 1 && number <= 4) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !atFeed() || event.target.closest?.('input, textarea, select, dialog, .menu-glass')) return
+  const edge = rolls.getBoundingClientRect().top, one = order.find(({ element }) => element.getBoundingClientRect().bottom > edge + 60)
+  if (!one || one.its.asked || !(one.its.pieces[number - 1]?.file ?? (number === 1 && one.its.picture))) return
+  event.preventDefault()
+  openFrom(one.its, number)
+})

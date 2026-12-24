@@ -4,7 +4,7 @@ import { desk, show, view } from '../state.js'
 import { act as send, copyLetter, sendOrKeep } from '../actions.js'
 import { button, ruler, styled } from '../finish/beside.js'
 import { drawPens } from '../pens.js'
-import { inTwo } from '../names.js'
+import { inTwo, named } from '../names.js'
 import { choice, written } from '../tool/tool.js'
 import { act } from '../sign.js'
 import { toolOn } from '../hand.js'
@@ -76,7 +76,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
     const deep = desk.depth === 'first' ? [] : model().dials.filter(({ tried }) => !tried)
     rest.replaceChildren(...[
       ...more(draw),
-      h('div', { class: 'ways-of' }, h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...offered().map(one => choice(inTwo(one.name).wish, { chosen: one === model(), yours: its.way !== null, onclick: () => { its.way = one.id; draw() } }))), beside(draw)),
+      h('div', { class: 'ways-of' }, h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...offered().map(one => choice(named(one.good_for ? inTwo(one.name).wish : one.name, one.good_for), { chosen: one === model(), yours: its.way !== null, onclick: () => { its.way = one.id; draw() } }))), beside(draw)),
       h('div', { class: 'rulers' }, long && number(long), ...deep.map(number), h('div', { class: 'several may', role: 'group', 'aria-label': large.name }, h('span', { class: 'quiet' }, large.name), ...Object.entries(large.options).map(([id, name]) =>
         choice(name, { chosen: id === value('size', large.default), yours: 'size' in its.mine, onclick: () => { set('size', id); draw() } })),
         goesRound && h('label', { class: `goes-round ${'loop' in its.mine ? 'yours' : ''}` }, h('input', { type: 'checkbox', checked: Boolean(value('loop', round.default)), onchange: event => { set('loop', event.target.checked); draw() } }), h('span', {}, round.name)))),

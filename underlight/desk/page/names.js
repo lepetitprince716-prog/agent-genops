@@ -6,7 +6,8 @@ export const inTwo = name => { const [, wish, behind] = name.match(/^(.*?)\s*[ï¼
 /** What a file is called without its folder and ending. */
 export const fileName = path => path.split(/[\\/]/).at(-1).replace(/\.[^.]+$/, '')
 
-export function named(name) {
+/** `suits`: what a model is good for and what its licence allows, on a line of its own. */
+export function named(name, suits = '') {
   const { wish, behind } = inTwo(name)
-  return [h('span', {}, wish), behind && h('small', {}, behind)]
+  return [h('span', {}, wish), behind && h('small', {}, behind), suits && suits !== wish && h('small', { class: 'for-what' }, suits)]
 }

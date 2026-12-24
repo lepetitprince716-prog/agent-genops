@@ -11,8 +11,8 @@ export function styled() {
 }
 
 /** The models that can do it, as choices circled by hand. */
-export const ways = (known, now, choose, yours) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
-  choice(named(name), { chosen: id === now?.id, yours, onclick: () => choose(id) })))
+export const ways = (known, now, choose, yours) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name, good_for }) =>
+  choice(named(name, good_for), { chosen: id === now?.id, yours, onclick: () => choose(id) })))
 
 /** The one number that says how much changes with this model: a setting of the card, or a dial of the model. */
 export function strengthOf(card, way) {

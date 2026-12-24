@@ -48,8 +48,14 @@ export function stylesWith(chosen) {
   return []
 }
 
+/** What the person turns after an AI did is the person's from then on. */
+export function notTheirs(names) {
+  if (desk.tuned) desk.tuned = { ...desk.tuned, names: desk.tuned.names.filter(name => !names.includes(name)) }
+}
+
 export function set(values, model = desk.model) {
   const other = model !== desk.model
+  notTheirs(Object.keys(values))
   Object.assign(desk, { touched: { ...desk.touched, ...values }, model, letGo: null, unsent: true })
   turn({ ...values, ...other && { model } })
 }

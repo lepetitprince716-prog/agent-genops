@@ -162,7 +162,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
   Promise.resolve(ways).then(known => {
     offered = known ?? []
     $('.several').setAttribute('aria-label', say('slip.ways'))
-    $('.several').replaceChildren(...offered.map(({ id, name, time }) => choice([...named(name), time && h('small', {}, time)], { value: id, onclick: () => { way = id; showWays(); keep() } })))
+    $('.several').replaceChildren(...offered.map(({ id, name, good_for, time }) => choice([...named(name), time && h('small', {}, time), named('', good_for)[2]], { value: id, onclick: () => { way = id; showWays(); keep() } })))
     showWays()
   })
 

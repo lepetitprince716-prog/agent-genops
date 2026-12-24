@@ -92,6 +92,13 @@
 .dock > .foot .key.second { background: color-mix(in srgb, currentColor 13%, transparent); color: inherit }
 .dock > .foot .key + .key { margin-inline-start: -8px }
 
+@media (max-width: 560px) {
+  .press.twice[data-words=below] > .its-words { width: auto; padding-inline: 2px }
+  .press.twice .its-words .acts { gap: 0 14px }
+}
+
+.flies { font: var(--type-sentence); position: fixed; z-index: 7; box-sizing: border-box; overflow: hidden; background: var(--you); color: var(--you-ink); border-radius: 2px; pointer-events: none }
+
 .press .heart { padding: 0 2px; & svg { width: 17px; height: 17px } }
 .heart[aria-pressed=true] svg { fill: currentColor }
 @media (hover: hover) {

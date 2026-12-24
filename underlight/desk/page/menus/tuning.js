@@ -15,8 +15,9 @@ whenDone(done => {
   const version = desk.heard[done.sheet]?.versions.find(({ id }) => id === done.version), turned = Object.entries(version?.turned ?? {}).filter(([name]) => !NOT_VALUES.includes(name))
   if (!turned.length) return
   const before = { touched: desk.touched, model: desk.model }, { model = desk.model, ...values } = Object.fromEntries(turned.map(([name, { to }]) => [name, to]))
-  desk.tuned = { who: done.who, why: done.why, names: turned.map(([name]) => name), before, sheet: done.sheet }
   set(values, model === desk.card.model ? '' : model)
+  desk.tuned = { who: done.who, why: done.why, names: turned.map(([name]) => name), before, sheet: done.sheet }
+  show()
 })
 function undo() {
   const { before, names, sheet } = desk.tuned

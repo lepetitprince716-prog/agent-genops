@@ -12,10 +12,10 @@ const FOUR = 4
 export async function imagine() {
   const { idea, card, model: chosen, settings } = wanted()
   if (!idea) return
+  desk.looksUp?.(idea)
   const ask = await askAi('imagine', { idea, card, model: chosen, settings })
   if (!ask) return
   sent(idea)
-  desk.looksUp?.()
 }
 export const rewrite = its => ({ idea: its.idea || its.title, sheet: its.sheet, card: its.card, model: its.choice, settings: its.by_hand })
 

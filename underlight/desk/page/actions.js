@@ -125,13 +125,14 @@ async function send(name, given) {
   desk.sending = true
   show()
   const tool = toolOn(), { hand } = desk, on = (tool || hand && top()) && nameOf(desk.sheet.id, top().id)
+  // the news of it may be here before the answer is
+  if (!desk.sheet && !hand && !tool) desk.looksUp?.(given.idea)
   // most cards begin from what lies on top, and that is what the person sees
   if (tool && desk.stays && given.sheet === desk.sheet.id) await putBack(desk.sheet.id, desk.stays)
   const drawn = await act(name, given), stays = !desk.sheet && !hand && !tool
   desk.sending = false
   if (drawn && stays) {
     sent(given.idea)
-    desk.looksUp?.()
   } else if (drawn) {
     if (tool) made(tool, on)
     if (hand) made(`words ${hand}`, on || '')

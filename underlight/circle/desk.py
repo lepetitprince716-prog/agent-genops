@@ -63,7 +63,7 @@ def _ways(call: Call, version: sheets.Version) -> list[dict[str, Any]]:
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
         time = "" if absent else known["time"] if known.get("seconds") else call.say("circle.way.unknown")
-        told.append({"id": choice.id, "name": known["name"], "time": time, "here": not absent, "fetch": size_to_fetch(call, choice.model) if absent else "", "takes_away": bool(choice.gone), "stands": choice == stands, "denoise": "denoise" in card.recipe(choice)["bind"]})
+        told.append({"id": choice.id, "name": known["name"], "good_for": known.get("good_for", ""), "time": time, "here": not absent, "fetch": size_to_fetch(call, choice.model) if absent else "", "takes_away": bool(choice.gone), "stands": choice == stands, "denoise": "denoise" in card.recipe(choice)["bind"]})
     return told
 
 

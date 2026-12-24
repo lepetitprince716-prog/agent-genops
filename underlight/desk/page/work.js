@@ -12,7 +12,8 @@ import { change } from './batch/going_on.js'
 import { countNow, qualityNow } from './batch/values.js'
 import { laysOut } from './batch/layout.js'
 import { isBatch, openedIn, picturesOf, promptOf } from './brothers.js'
-import { atFeed } from './at_feed.js'
+import { atFeed, lastSaid } from './at_feed.js'
+import { newest } from './feed/feed.js'
 import { line, lineKey } from './feed/dock.js'
 import { glass, showMenus } from './menus/menus.js'
 import { aiAct } from './asking/shows.js'
@@ -82,6 +83,16 @@ function wholeLines() {
 const whenRoomChanges = new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() })
 for (const one of [form, ...form.children]) whenRoomChanges.observe(one)
 
+/** Arrow up in the empty slip brings the last sentence back. */
+form.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowUp' || event.target.id !== 'words' || event.target.value || !atFeed()) return
+  const words = lastSaid(newest()?.idea)
+  if (!words) return
+  event.preventDefault()
+  Object.assign(desk, { words, unsent: true })
+  show()
+  event.target.setSelectionRange(words.length, words.length)
+})
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), signPlace = h('div', { class: 'contents' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
@@ -235,7 +246,7 @@ view(() => {
     if (setPlace.parentElement !== form) signPlace.after(setPlace)
     setPlace.hidden = !batch || !['made', 'offered', 'asked'].includes(kind)
     if (!setPlace.hidden) layRows(version, number)
-  }
+  } else if (setPlace.parentElement === form) setPlace.hidden = true
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
@@ -273,9 +284,9 @@ view(() => {
   fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain, own && number, number && near()], () => {
     if (body.hidden) return []
     const from = own ? say('batch.prompt_of', { number }) : whose(who, mine, version), whole = on => () => { desk.reads = on; show() }
-    all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
+    all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: `reads ${desk.reads ? 'less' : ''}`, onclick: whole(!desk.reads) })
     return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, plain), all)
-      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, number > 0 && version.idea && !isDrawing() && aiAct('again', 'imagine', () => ({ idea: version.idea, sheet: desk.sheet.id, number, card: version.card }), toFeed), all)), prompt], under(version, who, mine)]
+      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, number > 0 && version.idea && !isDrawing() && aiAct('again', 'imagine', () => ({ idea: version.idea, sheet: desk.sheet.id, number, card: version.card }), toFeed), !number && all)), prompt, number > 0 && all], under(version, who, mine)]
   })
   const drawn = kind === 'made' && version.state === 'done' && version.card && version
   fill(signPlace, drawn && [spoken(), version.id, notedKey(drawn)], () => drawn ? letters(drawn) : [])
@@ -397,7 +408,7 @@ function taken(card, version) {
     ...(version?.picture || drawsAgain(card)) && !doing ? choicesOf(card) : [],
     drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name), Boolean(pickedFor(card).shape)),
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
-    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => choice(named(one.name), { chosen: one.id === desk.kind, yours: chosenWay() === one.id, onclick: () => chooseWay(one.id) }))),
+    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => choice(named(one.name, one.good_for), { chosen: one.id === desk.kind, yours: chosenWay() === one.id, onclick: () => chooseWay(one.id) }))),
     !doing && linesRulers(card, version, desk.kind),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card, kindOf(card))
   ]

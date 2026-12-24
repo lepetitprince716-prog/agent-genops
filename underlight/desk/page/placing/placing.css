@@ -13,8 +13,8 @@
 .feeding #work:has([aria-expanded=true]) { z-index: 9 }
 
 /* away from the upper edge it is one line high, until somebody comes or writes */
-:is(.slip-low, .slip-free) .dock > .foot { overflow: clip; overflow-clip-margin: 6px; max-height: 60px; transition: max-height .16s, margin .16s, min-height .16s }
-:is(.slip-low, .slip-free):not(.slip-moves) .dock:not(.has-words, :hover, :focus-within, :has([aria-expanded=true])) > .foot { max-height: 0; min-height: 0; margin: 0; visibility: hidden; transition-delay: .4s; overflow-clip-margin: 0px }
+:is(.slip-low, .slip-free) .dock > .foot { overflow: clip; overflow-clip-margin: 6px; max-height: 60px; transition: max-height .16s }
+:is(.slip-low, .slip-free):not(.slip-moves) .dock:not(.has-words, :hover, :focus-within, :has([aria-expanded=true])) > .foot { max-height: 0; min-height: 0; margin: 0; visibility: hidden; transition: none; overflow-clip-margin: 0px }
 @media (max-width: 700px) { :is(.slip-low, .slip-free) .dock > .foot { max-height: 100px } .slip-low.feeding #work { bottom: 88px } }
 @media (prefers-reduced-motion: reduce) { :is(.slip-low, .slip-free) .dock > .foot, .slip-holds #work { transition: none } }
 /* where the hand goes to take it */

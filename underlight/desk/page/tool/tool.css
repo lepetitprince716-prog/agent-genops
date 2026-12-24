@@ -36,6 +36,7 @@
 .pen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
 .ring-line path { fill: none; stroke: var(--mark); stroke-width: 2.2; stroke-linecap: round; filter: url(#lead) }
 .opt:not(:has(:checked), [aria-pressed=true]) > .pen { display: none }
+.several .opt:has(.for-what) { display: flex; flex-flow: row wrap; align-items: baseline; justify-content: flex-start; gap: 0 7px; height: auto; min-height: 40px; padding-block: 7px; white-space: normal; text-align: start; & > .for-what { flex: 0 0 100% } }
 .several, .shapes { display: flex; flex-wrap: wrap; gap: 4px }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */
 .slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink) }

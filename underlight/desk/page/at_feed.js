@@ -22,7 +22,8 @@ export function comesHome() {
 
 /** The slip is free for the next sentence; what was set stays, as it does with every press. */
 let last = ''
-export const lastSaid = () => last
+/** The sentence of this visit that went out last, or else `newest`. */
+export const lastSaid = (newest = '') => last || newest
 export function sent(idea) {
   last = idea || last
   Object.assign(desk, { words: '', prompt: null, unsent: Boolean(desk.model || Object.keys(desk.touched).length) })
