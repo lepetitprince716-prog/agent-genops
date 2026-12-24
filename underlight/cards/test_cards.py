@@ -10,7 +10,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight import canvas
-from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing, turning
+from underlight.cards import drawing, from_editor, holding, laying, on_the_canvas, pretend, shelf, takes, timing, turning
 from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, operations, places, settings, sheets, texts
 from underlight.hub.call import Call
@@ -143,6 +143,16 @@ class Shelf(unittest.TestCase):
             path.write_text(json.dumps({"id": "old", "envelope": "edit", "takes": {}, "gives": "picture", "controls": [], "choices": []}), encoding="utf-8")
             card = shelf._read(path)
         self.assertEqual((card.envelope, card.wishes, card.pictures()), ("change", {}, []))
+
+
+class GoingOn(unittest.TestCase):
+    def test_a_model_that_only_one_card_of_the_sheet_has_means_that_card(self):
+        first = sheets.Version("v1", "text_to_picture", "anima")
+        paper = sheets.Sheet("s", "a fox", "v2", (first, replace(first, id="v2", card="change_by_words", choice="klein-4b", source="v1")))
+        its = next(choice.id for choice in shelf.cards()["change_by_words"].choices if all(choice.id != other.id for other in shelf.cards()["text_to_picture"].choices))
+        self.assertEqual(holding.card_of(paper, True), "text_to_picture")
+        self.assertEqual(holding.card_of(paper, True, its), "change_by_words")
+        self.assertEqual(holding.card_of(paper, True, "anima"), "text_to_picture")
 
 
 class Writing(unittest.TestCase):
@@ -584,14 +594,10 @@ class Times(Desk):
                 self.assertEqual((made.prompt, made.settings["cfg"]), ("a cat", 2))
                 sheets.update(call, f"{paper}/v2", lambda its: its)
 
-    def test_an_ai_hears_before_the_picture_that_nobody_tried_so_small_a_card(self):
-        choice = replace(CARD.choice("moss-turbo"), smallest_card=16)
-        for card, size, said in ((8, 16, "16 GB"), (8, 0, "8 GB"), (16, 16, ""), (None, 16, "")):
-            with mock.patch.object(timing, "computer", lambda card=card: Computer("a card", card, 32)):
-                told = timing.doubt(self.call("chat"), CARD, replace(choice, smallest_card=size))
-            self.assertTrue(said in told if said else not told, (card, size, told))
-        with mock.patch.object(timing, "doubt", return_value="mind it"):
-            self.assertEqual(drawing.make(self.call("chat"), "a cat", prompt="a cat", model="moss-turbo").result["tell_the_person"], "mind it")
+    def test_the_card_says_what_nobody_tried_and_a_picture_that_is_drawn_does_not(self):
+        told = timing.told(self.call("chat"), CARD, replace(CARD.choice("moss-turbo"), smallest_card=16, seconds={}))
+        self.assertIn("16 GB", told["time"])
+        self.assertNotIn("tell_the_person", drawing.make(self.call("chat"), "a cat", prompt="a cat", model="moss-turbo").result)
 
     def test_a_card_and_the_list_of_models_say_the_same_of_a_small_card(self):
         for model, card, said in (("moss-edit", 8, "good"), ("moss-turbo", 8, "partly"), ("klein-4b", 8, "partly"), ("klein-4b", 16, "good"), ("wan22-picture", 12, "smaller"), ("wan22-5b", 8, "untried"), ("wan22-picture", 8, "card")):

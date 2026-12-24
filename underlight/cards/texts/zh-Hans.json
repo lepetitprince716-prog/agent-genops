@@ -79,8 +79,6 @@
  "trouble.only_brought.list_cards": "看看有哪些卡",
  "trouble.no_sheet_for_it": "“{card}”照常能画，只是没法在 ComfyUI 的编辑器里摊开。请在这里调。",
  "cards.time.once": "到现在只画过一张，用了 {seconds} 秒，里面可能有载入模型的时间。后面的一般会快一些。",
- "cards.doubt.smaller": "到现在只在 {size} GB 以上的显卡上试过。这块是 {card} GB，画的时候可能会因为显存不够停下来。",
- "cards.doubt.unmeasured": "这个需要多少显存还没有人测过。这块显卡是 {card} GB，画的时候可能会因为显存不够停下来。",
  "trouble.model_elsewhere": "{model} 这台电脑上已经有了，只是放在别的文件夹里。不用下载。",
  "trouble.model_elsewhere.get_ready": "拿过来用",
  "trouble.model_elsewhere.make": "先用已有的那个画",

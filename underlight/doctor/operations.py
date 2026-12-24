@@ -4,7 +4,7 @@ import time
 from dataclasses import replace
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, spelled, texts
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, spelled, texts, watching
 from . import aside, report as reports
 from .around import Around
 from .checks import Looked, Wrong, look_over
@@ -22,7 +22,11 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
     if not around.running and call.door != "page" and not any(one.weight == "shut" or one.id == "start_goes_on" for one in looked.wrong):
         # Nothing keeps it from starting. That it is closed is still why nothing moves.
         looked = replace(looked, wrong=(Wrong(Trouble("comfy_not_running", Repair("open_desk")), "shut"), *looked.wrong), fine=tuple(id for id in looked.fine if id != "start"))
+    sees, press = watching.seen(call)
+    if call.door != "page":  # somebody asks because of a picture, not because of a driver
+        looked = replace(looked, wrong=tuple(sorted(looked.wrong, key=lambda one: one.weight != "shut" and looked.by.get(one.id) != "last_picture")))
     told = {
+        **sees,
         "computer": reports.computer(around),
         "wrong": [_for_page(call, one) if call.door == "page" else _in_words(call, one) for one in looked.wrong],
         "fine": _fine(call, looked),
@@ -30,7 +34,7 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
     }
     if report:
         told["report"] = reports.write(call, around, looked)
-    return Answer(told, _first_repair(call, looked.wrong))
+    return Answer(told, press or _first_repair(call, looked.wrong))
 
 
 def _question(call: Call, id: str, undo: bool = False) -> dict[str, Any] | None:
@@ -55,11 +59,16 @@ def repair(
     around = Around(call)
     looked = look_over(call, around)
     wrong = _found(call, looked, id)
+    if wrong is None and not texts.has(f"trouble.{id.partition(':')[0]}"):
+        raise Trouble("finds_nothing_called_so", Repair("check_computer"), given=id)
     if wrong is None:
         return Answer({"id": id, "state": "fine", "did": call.say("doctor.did.nothing")}, Next("check_computer", {}, call.say("doctor.next.look_again")))
     mend = mend_for(wrong.trouble.code)
-    if mend is None:
+    if mend is None and call.door == "page":
         raise wrong.trouble
+    if mend is None:
+        way = _first_repair(call, (wrong,))
+        return Answer({"id": id, "state": "not repaired", "why": call.say("doctor.not_by_repair" if way else "doctor.by_the_person")}, way)
     if mend.asks and call.door != "page" and not call.agreed:
         raise _not_looked_at(call, id, (looked.by[id],))
     done = mend.work(around, wrong)
@@ -101,10 +110,10 @@ def _for_page(call: Call, one: Wrong) -> dict[str, Any]:
 
 
 def _in_words(call: Call, one: Wrong) -> str:
-    """The same for an AI: the sentence, then what to call."""
+    """The same for an AI: the sentence, then what to call or that only the person can do it, and the name of the finding."""
     told = one.trouble.told(call.language)
-    ways = [f"{spelled(call.door, way['do'], way['with']) or 'for the person, on the desk'}: {way['say']}" for way in told["repairs"]]
-    return " | ".join([told["say"], *filter(None, [told.get("details")]), *ways])
+    ways = [f"{spelled(call.door, way['do'], way['with']) or 'for the person, on the page'}: {way['say']}" for way in told["repairs"]]
+    return " | ".join([told["say"], *filter(None, [told.get("details")]), *(ways or [call.say("doctor.by_the_person")])]) + f" [{one.id}]"
 
 
 def _fine(call: Call, looked: Looked) -> str:

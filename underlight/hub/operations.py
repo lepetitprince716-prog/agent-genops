@@ -37,6 +37,8 @@ class Operation:
     anew: tuple[str, ...] = ()
 
 
+_ASK_ON = ("ask_person", "open_desk", "stop")
+"""An AI that does anything else has its answer from somewhere, and its open question to the person is over."""
 _FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
 _known: dict[str, Operation] = {}
 
@@ -141,6 +143,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             answer = Answer(asked, Next("wait", {"id": request["id"]}, person_decides(call, name)))
         else:
             answer = op.function(call, **parsed)
+            if op.writes and name not in _ASK_ON:
+                requests.withdraw(call)
             if call.door == "chat" and op.writes and isinstance(answer.result, dict) and answer.result.get("version"):
                 guests.made(name, answer.result["sheet"])
                 orders.went(call, answer)

@@ -91,7 +91,7 @@
  "trouble.no_free_port": "從 {port} 開始的連接埠都被佔用了。請重新開機，再試一次。",
  "trouble.not_started_by_us": "這個 ComfyUI 是你自己開的。請先關閉它的視窗，就能從這裡啟動。",
  "trouble.not_started_by_us.open_desk": "我關好了，啟動吧",
- "setup.ask_to_close": "請本人關閉 ComfyUI 的視窗。等他說關好了，再呼叫 open_desk()。",
+ "setup.ask_to_close": "請本人關掉執行 ComfyUI 的那個黑底文字視窗。等他說關好了，再呼叫 open_desk()。",
  "trouble.restart_first": "{folder} 裡的 ComfyUI 在放進 Underlight 之前就開著了。請先關閉一次。",
  "trouble.restart_first.open_desk": "我關好了，啟動吧",
  "setup.renew": "更新",
@@ -110,5 +110,14 @@
  "setup.taken.files": "不用重新啟動。檔案在 {folder}。",
  "trouble.part_has_another_name": "沒有叫 {given} 的部分。你要的是：{nearest}。",
  "trouble.part_has_another_name.take": "就取這個",
- "trouble.whole_pack_is_there": "那個 ComfyUI 裡已經有完整的 Underlight，在 {folder}，每個部分都在裡面。"
+ "trouble.whole_pack_is_there": "那個 ComfyUI 裡已經有完整的 Underlight，在 {folder}，每個部分都在裡面。",
+ "setup.remove.installer": "關掉 ComfyUI，重新打開壓縮檔裡的 Install.bat，按「{button}」。也可以自己把這個資料夾從 custom_nodes 裡移走：{folder}",
+ "setup.remove.by_hand": "關掉 ComfyUI，把這個資料夾從 custom_nodes 裡移走：{folder}",
+ "setup.remove.itself": "Underlight 本身，{size}：{folder}",
+ "setup.remove.sheets": "畫紙、設定和訓練，{size}：{folder}",
+ "setup.remove.pictures": "圖片，{size}：{folder}",
+ "setup.remove.models": "模型，占得最多，{size}：{folder}。ComfyUI 和別的程式可能也在用。",
+ "setup.remove.stays": "取出 Underlight 只會拿走它自己。畫紙、圖片、模型和 ComfyUI 都還在，要本人自己刪資料夾。",
+ "setup.remove.one": "只要去掉一張圖：{step}。以後還能拿回來。",
+ "setup.remove.theirs": "你在這裡什麼都刪不了，由本人來做，做之前要知道哪些刪了就沒了。"
 }

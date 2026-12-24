@@ -91,7 +91,7 @@
  "trouble.no_free_port": "{port} 番から先のポートがすべて使われています。パソコンを再起動して、もう一度試してください。",
  "trouble.not_started_by_us": "この ComfyUI はご自分で起動したものです。そのウィンドウを閉じると、ここから起動できます。",
  "trouble.not_started_by_us.open_desk": "閉じたので、起動する",
- "setup.ask_to_close": "ComfyUI のウィンドウを閉じるよう本人に頼みます。閉じたと聞いてから open_desk() を呼びます。",
+ "setup.ask_to_close": "ComfyUI が動いている、文字の並ぶ黒いウィンドウを閉じるよう本人に頼んでください。閉じたと言われてから open_desk() を呼びます。",
  "trouble.restart_first": "{folder} の ComfyUI は、Underlight を入れる前から開いています。一度閉じてください。",
  "trouble.restart_first.open_desk": "閉じたので、起動する",
  "setup.renew": "更新する",
@@ -110,5 +110,14 @@
  "setup.taken.files": "再起動はいりません。ファイルは {folder} にあります。",
  "trouble.part_has_another_name": "{given} という部分はありません。これのことです：{nearest}。",
  "trouble.part_has_another_name.take": "それを取り出す",
- "trouble.whole_pack_is_there": "その ComfyUI にはもう Underlight の全体が {folder} に入っています。どの部分も含まれています。"
+ "trouble.whole_pack_is_there": "その ComfyUI にはもう Underlight の全体が {folder} に入っています。どの部分も含まれています。",
+ "setup.remove.installer": "ComfyUI を閉じ、zip の Install.bat をもう一度開いて「{button}」を押します。手作業なら、このフォルダーを custom_nodes の外へ移します：{folder}",
+ "setup.remove.by_hand": "ComfyUI を閉じ、このフォルダーを custom_nodes の外へ移します：{folder}",
+ "setup.remove.itself": "Underlight 本体、{size}：{folder}",
+ "setup.remove.sheets": "紙、設定、学習、{size}：{folder}",
+ "setup.remove.pictures": "画像、{size}：{folder}",
+ "setup.remove.models": "モデル（いちばん大きい）、{size}：{folder}。ComfyUI やほかのプログラムも使っていることがあります。",
+ "setup.remove.stays": "取り出されるのは Underlight だけです。紙、画像、モデル、ComfyUI は、本人がフォルダーを消すまで残ります。",
+ "setup.remove.one": "画像を1枚だけなら：{step}。あとで戻せます。",
+ "setup.remove.theirs": "ここであなたが消せるものはありません。消すのは本人です。二度と戻らないものを先に伝えてください。"
 }

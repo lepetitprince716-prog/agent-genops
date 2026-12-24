@@ -13,5 +13,6 @@
  "trouble.unknown_poster": "這裡沒有第 {given} 張。{version} 裡有 {count} 張海報。",
  "trouble.words_missing": "還沒有要放的文字。",
  "trouble.words_missing.list_cards": "看看文字怎麼寫",
- "trouble.words_too_long": "「{longest}」太長，在這張圖上放不大。標題短一點就可以。"
+ "trouble.words_too_long": "「{longest}」太長，在這張圖上放不大。標題短一點就可以。",
+ "poster.band": "字在畫旁邊的一條底色上，畫本身是完整的。"
 }

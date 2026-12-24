@@ -5,13 +5,21 @@ import re
 from collections.abc import Iterator
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Trouble, operation, sheets, texts
+from ..hub import Answer, Call, operation, sheets, texts
 from ..models import bundle, called, catalogue, missing, terms
 from . import beginning, shelf, takes
 
 
+_SHEETS = 10
+
+
 def of(call: Call, paper: sheets.Sheet, version: sheets.Version) -> list[str]:
     """A line for each model and style, and one for a file that somebody brought."""
+    made_with, beside = _parts(call, paper, version)
+    return [*_lines(call, made_with), *beside]
+
+
+def _parts(call: Call, paper: sheets.Sheet, version: sheets.Version) -> tuple[list[str], list[str]]:
     made_with: dict[str, None] = {}
     beside: dict[str, None] = {}
     for one in _made_of(paper, version):
@@ -31,22 +39,25 @@ def of(call: Call, paper: sheets.Sheet, version: sheets.Version) -> list[str]:
                 made_with[known] = None
             elif "strength" in style:
                 beside[call.say("cards.sell.unknown", name=name)] = None
-    return [*_lines(call, made_with), *beside]
+    return [*made_with], [*beside]
 
 
 @operation(offline=True)
-def may_sell(call: Call, sheet: Annotated[str, "Empty: your last one."] = "") -> Answer:
+def may_sell(call: Call, sheet: Annotated[str, "Empty: all of the last sheets at once."] = "") -> Answer:
     """What the makers of the models and styles allow: may the pictures be sold or printed, with each maker's page."""
-    try:
+    say = call.say("cards.sell.ask_the_maker")
+    if sheet:
         paper = sheets.read(call, sheet)
-    except Trouble:
-        if sheet:
-            raise
-        paper = None
+        return Answer({"this_sheet": paper.title, "made_with": of(call, paper, paper.version()) if paper.now else [], "say": say})
+    used: dict[str, None] = {}
+    told = []
+    for paper in [paper for paper in sheets.recent(call, 3 * _SHEETS) if paper.now][:_SHEETS]:
+        made_with, beside = _parts(call, paper, paper.version())
+        used.update(dict.fromkeys(made_with))
+        told.append(f"{paper.id} {paper.now} “{paper.title[:50]}”: {'; '.join([*(texts.worded(call.language, called(name)) for name in made_with), *beside]) or '-'}")
     here = {**catalogue()["bundles"], **catalogue()["styles"]}
-    offered = [name for name, entry in here.items() if entry.get("offer") != "reserve" and not missing(call, name)] if call.comfy else []
-    this = {"this_sheet": paper.title, "made_with": of(call, paper, paper.version())} if paper and paper.now else {}
-    return Answer({**this, "all_on_this_computer": _lines(call, offered), "say": call.say("cards.sell.ask_the_maker")})
+    offered = [name for name, entry in here.items() if entry.get("offer") != "reserve" and name not in used and not missing(call, name)] if call.comfy else []
+    return Answer({**({"last_sheets": told, "their_terms": _lines(call, used)} if told else {}), "others_on_this_computer": _lines(call, offered), "say": say})
 
 
 def _made_of(paper: sheets.Sheet, version: sheets.Version) -> Iterator[sheets.Version]:

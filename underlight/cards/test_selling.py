@@ -39,14 +39,19 @@ class Selling(Bench):
         self.assertEqual(len(self.lay("moss", source="v1")), 1, "words alone make a new picture")
         self.assertEqual(len(self.lay("klein-4b", card="change_by_words", source="v1")), 2)
 
-    def test_the_whole_list_begins_with_the_sheet_and_works_on_an_empty_desk(self):
+    def test_which_of_these_is_answered_for_all_sheets_at_once(self):
         with mock.patch.object(selling, "missing", return_value=[]):
             empty = operations.run("may_sell", {"sheet": ""}, self.call)
-            self.assertNotIn("made_with", empty["result"])
+            self.assertNotIn("last_sheets", empty["result"])
             self.lay("anima")
+            other = sheets.new(self.call, "a gull").id
+            sheets.add(self.call, other, card="text_to_picture", choice="moss", state="done", picture="a.png")
             answer = operations.run("may_sell", {}, self.call)["result"]
-        self.assertEqual(list(answer)[:2], ["this_sheet", "made_with"])
-        self.assertLess(sum(map(len, answer["all_on_this_computer"])), 7000)
+            one = operations.run("may_sell", {"sheet": other}, self.call)["result"]
+        self.assertEqual(sorted(line.split(" v1")[0] for line in answer["last_sheets"]), sorted([self.paper, other]))
+        self.assertEqual(len(answer["their_terms"]), 2)
+        self.assertLess(sum(map(len, answer["others_on_this_computer"])), 7000)
+        self.assertEqual((one["this_sheet"], len(one["made_with"])), ("a gull", 1))
 
 
 if __name__ == "__main__":

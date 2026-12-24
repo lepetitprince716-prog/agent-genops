@@ -83,6 +83,7 @@ export function listen() {
     if (typeof data !== 'string') return
     const { type, data: message } = JSON.parse(data)
     if (type === 'underlight') heard[message.kind]?.(message)
+    else if (type === 'status' && message.sid) heard.name?.(message.sid)
   }
   socket.onclose = () => {
     if (lost) return

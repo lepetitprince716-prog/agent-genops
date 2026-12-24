@@ -223,5 +223,9 @@
  "trouble.offered_pack_misses_module": "節點套件 {pack} 沒有載入，因為缺少 {module}。Underlight 可以把這個節點套件連同它需要的一起裝好，你原本的那份留在原處。",
  "trouble.offered_pack_misses_module.add_pack": "把 {pack} 和它需要的一起裝好",
  "trouble.offered_pack_misses_module.repair": "把 {pack} 放到一邊",
- "doctor.ask.offered_pack_misses_module": "{pack} 缺少 {module}，載入不了。可以先放到一邊嗎？用到它的圖要等放回來才能畫。不會刪任何東西。"
+ "doctor.ask.offered_pack_misses_module": "{pack} 缺少 {module}，載入不了。可以先放到一邊嗎？用到它的圖要等放回來才能畫。不會刪任何東西。",
+ "doctor.by_the_person": "這件事只有本人能做，repair 幫不上，告訴本人怎麼做。",
+ "doctor.not_by_repair": "repair 在這裡沒有用，照下一步做。",
+ "trouble.finds_nothing_called_so": "check_computer 沒有叫 {given} 的發現。名稱寫在每一行最後的 [ ] 裡。",
+ "trouble.finds_nothing_called_so.check_computer": "看看有哪些發現"
 }

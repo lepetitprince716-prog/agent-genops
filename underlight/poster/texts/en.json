@@ -13,5 +13,6 @@
  "trouble.unknown_poster": "There is no number {given} here. {version} shows {count} posters.",
  "trouble.words_missing": "There are no words for the poster yet.",
  "trouble.words_missing.list_cards": "Read how the words are written",
- "trouble.words_too_long": "“{longest}” is too long to be large on this picture. A shorter title fits."
+ "trouble.words_too_long": "“{longest}” is too long to be large on this picture. A shorter title fits.",
+ "poster.band": "The words stand on a band beside the picture. The picture itself is whole."
 }

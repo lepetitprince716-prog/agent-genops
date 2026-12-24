@@ -34,11 +34,10 @@ def open_desk(
         if not laid["ok"]:
             raise Trouble.again(laid["trouble"])
     address = f"{comfy.url}/underlight/" + (f"#{sheet}" if sheet else "")
-    if not beside:
-        webbrowser.open(address)
+    came = {} if beside else {"page": call.say("hub.opened" if webbrowser.open(address) else "hub.not_opened")}
     last = sheet or next((paper.id for paper in sheets.recent(call, 1)), "")
     nodes = _has_nodes(call, last)
-    told = {"open_in_your_pane" if beside else "address": address, **({"started": call.say("hub.was_closed")} if call.comfy is None else {}), **({"on_top": version} if version else {}), **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
+    told = {"open_in_your_pane" if beside else "address": address, **came, "comfyui": call.say("hub.was_closed" if call.comfy is None else "hub.ran_already"), **({"on_top": version} if version else {}), **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
     if not nodes:
         return Answer(told, Next("list_cards", {}, call.say("hub.next.only_brought")))
     return Answer(told, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))

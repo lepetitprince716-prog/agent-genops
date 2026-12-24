@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from . import jobs, opening, operations, orders, pictures, requests, saving, sheets, tasks, texts, turned
+from . import jobs, opening, operations, orders, pictures, requests, saving, sheets, tasks, texts, turned, watching
 from .call import Answer, Call, Next
 from .handed import Handed
 from .operations import operation
@@ -115,23 +115,28 @@ def look(
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), "words_by": first.written_by or "the person", **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": sheets.since_then(paper, first).get("changed"), "idea": first.idea, "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
+        "part": part, **pictures.facts(Path(files[0])), **_was_another_size(paper, first), "settings": sheets.settings_of(first), "words_by": first.written_by or "the person", **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": sheets.since_then(paper, first).get("changed"), "idea": first.idea, "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
         **orders.still_refused(call, paper), "may_it_be_sold": selling.of(call, paper, first) if selling and not part else [],
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
+        **watching.address(call),
     }
     following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
+    if not following and first.id == paper.now and call.door == "chat" and watching.in_front():
+        return Answer(told)  # an open page shows it by itself
     return Answer(told, following or (Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")) if first.id == paper.now else Next("open_desk", {"sheet": f"{paper.id}/{first.id}"}, call.say("hub.next.bring_back"))))
 
 
 @operation(offline=True)
-def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
-    """Read a sheet: what the person said, the version on top in full, the others in a line each with their values, the values and which of them the person holds, and any note for you. It does not show the picture."""
-    paper = sheets.read(call, sheet)
+def read_sheet(call: Call, sheet: Annotated[str, "Empty: the one open on the person's page, with what the page says to them."] = "") -> Answer:
+    """Read a sheet, above all when the person says that the page does not work: what they said, the version on top in full, the others in a line each, what the person holds. Without the picture."""
+    page = None if sheet or call.door == "page" else watching.in_front()
+    paper = sheets.read(call, page.sheet if page else sheet)
     if call.door == "page":
         return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
-    told: dict[str, Any] = {"sheet": paper.id, "title": paper.title, "note": paper.note, **orders.still_refused(call, paper)}
+    sees, press = watching.seen(call) if page else ({}, None)
+    told: dict[str, Any] = {**sees, "sheet": paper.id, "title": paper.title, "note": paper.note, **orders.still_refused(call, paper)}
     if not paper.now:
-        return Answer(told)
+        return Answer(told, press)
     top = paper.version()
     names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "source")
     told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top), **sheets.since_then(paper, top), **_more(call, top)}
@@ -140,8 +145,9 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
     if top.trouble:
         again = Trouble.again(top.trouble)
         told["trouble"] = again.told(call.language)["say"]
-        return Answer(told, Next(again.repairs[0].do, again.repairs[0].given) if again.repairs else None)
-    return Answer(told, _to_look(call, paper) if top.picture else None)
+        ways = again.told(call.language)["repairs"]
+        return Answer(told, press or (Next(ways[0]["do"], ways[0]["with"], ways[0]["say"]) if ways else None))
+    return Answer(told, press or (_to_look(call, paper) if top.picture else None))
 
 
 @operation(writes=True, draws=True)
@@ -186,6 +192,8 @@ def ask_person(
         if choice["sheet"]:
             paper = sheets.read(call, choice["sheet"])
             choice |= {"sheet": paper.id, "version": paper.version(choice["version"]).id}
+    if watching.in_front() is None:
+        return Answer({"asked": False, "say": call.say("hub.ask_in_the_chat"), "question": question, "choices": [choice["words"] for choice in offered], **watching.address(call)})
     request = requests.file(call, "ask_person", {"question": question, "choices": offered}, {"question": question}, offered)
     return Answer({"asked": request.id}, Next("wait", {"id": request.id}, call.say("hub.next.person_chooses")))
 
@@ -220,6 +228,13 @@ def list_tasks(call: Call) -> Answer:
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
     return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+
+
+def _was_another_size(paper: sheets.Sheet, version: sheets.Version) -> dict[str, str]:
+    """Said in numbers, or a picture that grew is taken for one that was cut."""
+    source = next((one for one in paper.versions if one.id == version.source), version)
+    then, now = (source.width, source.height), (version.width, version.height)
+    return {"size": f"{then[0]}x{then[1]} in {source.id} -> {now[0]}x{now[1]}"} if all(then) and all(now) and then != now else {}
 
 
 def _more(call: Call, version: sheets.Version) -> dict[str, Any]:

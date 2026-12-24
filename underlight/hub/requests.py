@@ -80,6 +80,13 @@ def open_of(call: Call) -> Request | None:
     return next((request for request in reversed(waiting()) if request.choices is not None and request.who == call.ai), None) if call.door == "chat" else None
 
 
+def withdraw(call: Call) -> None:
+    """The AI goes on without the answer to its own question, so nobody is asked any more."""
+    with _changed:
+        while asked := open_of(call):
+            _set(replace(asked, state="no"))
+
+
 def answer(request: str, yes: bool, act: Callable[[Request], dict[str, Any]], here: places.Places | None = None) -> Request:
     """Settle a question once, whichever of its windows is answered first. A yes acts, and what came of it is kept.
     `here` keeps it on disk too: a yes may close the ComfyUI that everybody asks."""

@@ -17,6 +17,7 @@ from .troubles import Repair, Trouble
 LONGEST = 45
 _SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
+_FOR_THE_PERSON = ("for_the_person", "tell_the_person")
 
 starting, coming_back = Handed("setup"), Handed("setup")
 
@@ -117,7 +118,9 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
         lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")]), *trouble.get("beside", ())]
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
-    lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
+    # what is meant for the person stands where a reader stops
+    facts = sorted(answer["result"].items(), key=lambda fact: fact[0] in _FOR_THE_PERSON)
+    lines = [f"{name}: {_short(value)}" for name, value in facts if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
     # the chat gets the pictures themselves, a terminal the files to open
     if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in attached(answer["result"]) if picture.get("file")]):
         lines.append(f"look_at: {_short(files)}")

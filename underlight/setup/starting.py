@@ -74,7 +74,7 @@ def begin(call: Call) -> Started:
     if last is None or not Path(last.python).is_file():
         # also after the whole folder was moved
         last = first_time(call)
-        _nobody_else_runs(last.places.comfy)
+        _nobody_else_runs(call, last.places.comfy)
     address = urlsplit(last.url)
     port = free_port(address.hostname or "127.0.0.1", address.port or 80)
     line = _with_port(_quiet(last.arguments) + _wished(last.arguments), port)
@@ -269,10 +269,19 @@ def _busy(last: places.LastStart | None) -> Started | None:
     return None
 
 
-def _nobody_else_runs(comfy: Path) -> None:
+def _nobody_else_runs(call: Call, comfy: Path) -> None:
     """The ComfyUI we were put into may be open since before that. It takes us in at its next start."""
     if began_at(comfy):
-        raise Trouble("restart_first", Repair("open_desk"), folder=str(comfy))
+        raise only_when_closed(call, "restart_first", folder=str(comfy))
+
+
+def only_when_closed(call: Call, code: str, **facts: str) -> Trouble:
+    """The person closes the window. An AI would say so for them while it is still open, so it only hears what to ask."""
+    if call.door == "page":
+        return Trouble(code, Repair("open_desk"), **facts)
+    trouble = Trouble(code, **facts)
+    trouble.beside = (call.say("setup.ask_to_close"),)
+    return trouble
 
 
 def began_at(comfy: Path) -> float:

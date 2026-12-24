@@ -10,7 +10,7 @@ from PIL import Image
 
 from underlight.drawers import acting, faces, finding, gallery, made_up, memory, picture_file, sharing
 from underlight.drawers.test_library import Shelf
-from underlight.hub import operations, requests, settings, sheets
+from underlight.hub import lying, operations, requests, settings, sheets
 from underlight.hub.troubles import Trouble
 
 GRAPH = {
@@ -207,6 +207,15 @@ class ForTheAi(Pictures):
     def test_a_picture_without_words_is_known_by_the_name_of_its_sheet(self):
         self.drawn(card="", choice="", idea="", prompt="", written_by="", settings={})
         self.assertEqual(self.found(self.chat)[0]["title"], "a tram")
+
+    def test_a_file_that_only_lies_on_the_computer_is_found_as_well(self):
+        self.picture()
+        path = self.root / "ink 07.jpg"
+        with mock.patch.object(operations, "takes", return_value=True), mock.patch.object(lying, "find", return_value=(path, {})):
+            answer = finding.find_things(self.chat, "picture", "ink 07")
+        self.assertEqual((answer.next.do, answer.next.given), ("bring_picture", {"file": str(path)}))
+        with mock.patch.object(operations, "takes", return_value=True), mock.patch.object(lying, "find", side_effect=Trouble("lies_nowhere", given="fox", address="")):
+            self.assertIn("fox", finding.find_things(self.chat, "picture", "fox").result["nothing"])
 
     def test_ten_at_a_time_and_how_many_more(self):
         for number in range(13):

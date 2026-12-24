@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts, watching
 from ..models import DownloadStopped, fetch_file
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
@@ -73,13 +73,13 @@ def save_as(
     settings.change(call, "saving", **on_the_page, **({"folder": str(target)} if folder else {}))
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
-    following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
+    following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else None if watching.in_front() else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
     if call.door == "page":
         return Answer({"file": str(saved), **told})
     told |= {"may_it_be_sold": selling.of(call, paper, wanted)}
     if call.door != "chat":
         return Answer({"file": str(saved), **told})
-    return Answer({"saved": saved.name, "file": str(saved), **told, "tell_the_person": call.say("export.tell", name=saved.name, folder=_called(call, target))}, following)
+    return Answer({"saved": saved.name, "file": str(saved), **told, **watching.address(call), "tell_the_person": call.say("export.tell", name=saved.name, folder=_called(call, target))}, following)
 
 
 def _called(call: Call, folder: Path) -> str:

@@ -223,5 +223,9 @@
  "trouble.offered_pack_misses_module": "节点包 {pack} 没有载入，因为缺少 {module}。Underlight 可以把这个节点包连同它需要的一起装好，你原来的那份留在原处。",
  "trouble.offered_pack_misses_module.add_pack": "把 {pack} 和它需要的一起装好",
  "trouble.offered_pack_misses_module.repair": "把 {pack} 放到一边",
- "doctor.ask.offered_pack_misses_module": "{pack} 缺少 {module}，载入不了。可以先放到一边吗？用到它的图要等放回来才能画。不会删任何东西。"
+ "doctor.ask.offered_pack_misses_module": "{pack} 缺少 {module}，载入不了。可以先放到一边吗？用到它的图要等放回来才能画。不会删任何东西。",
+ "doctor.by_the_person": "这件事只有本人能做，repair 帮不上，告诉本人怎么做。",
+ "doctor.not_by_repair": "repair 在这里没有用，照下一步做。",
+ "trouble.finds_nothing_called_so": "check_computer 没有叫 {given} 的发现。名字写在每一行末尾的 [ ] 里。",
+ "trouble.finds_nothing_called_so.check_computer": "看看有哪些发现"
 }

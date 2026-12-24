@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.cards.pretend import with_cards
-from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
+from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts, watching
 from underlight.hub.call import Answer, Call, Next, Talk
 from underlight.hub.client import Desk, plain
 from underlight.hub.troubles import Repair, Trouble
@@ -261,6 +261,29 @@ class Operations(Bench):
 class Asking(Bench):
     """An AI asks the person something, with pictures to choose from."""
 
+    def setUp(self):
+        super().setUp()
+        self.during(mock.patch.object(watching, "in_front", lambda: watching.Page("", "", (), 0)))
+
+    def test_with_no_page_open_the_question_is_asked_in_the_chat_and_waits_nowhere(self):
+        with mock.patch.object(watching, "in_front", lambda: None):
+            answer = operations.run("ask_person", {"question": "Which?", "choices": [{"words": "a"}]}, replace(self.call, ai="Claude"))
+        self.assertEqual((answer["result"]["asked"], answer["next"]), (False, None))
+        self.assertFalse([one for one in requests.waiting() if one.facts == {"question": "Which?"}])
+
+    def test_an_ai_that_goes_on_without_the_answer_takes_its_question_back(self):
+        asked = self.ask(question="Which way?")
+        call = replace(self.call, ai="Claude")
+        operations.run("read_sheet", {}, call), operations.run("stop", {}, call)
+        self.assertEqual(requests.read(asked).state, "asked")
+        operations.run("draw_again", {}, call)
+        self.assertEqual(requests.read(asked).state, "asked", "nothing came of it")
+        paper = sheets.new(self.call, "one")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        with mock.patch.object(jobs, "again"):
+            operations.run("draw_again", {}, call)
+        self.assertEqual(requests.read(asked).state, "no")
+
     def ask(self, **given):
         answer = operations.run("ask_person", {"question": "Which {one}?", **given}, replace(self.call, ai="Claude"))
         self.assertTrue(answer["ok"], answer)
@@ -290,6 +313,40 @@ class Asking(Bench):
 
     def test_a_picture_that_is_not_there_is_not_offered(self):
         self.assertFalse(operations.run("ask_person", {"question": "Which?", "choices": [{"words": "a", "sheet": "zzzz"}]}, self.call)["ok"])
+
+
+class Watching(Bench):
+    """What the person has before their eyes, for an AI that is only told that something does not work."""
+
+    def setUp(self):
+        super().setUp()
+        self.open = {"p1": 1}
+        self.during(mock.patch.dict(sys.modules, server=mock.Mock(PromptServer=mock.Mock(instance=mock.Mock(sockets=self.open)))))
+        self.during(mock.patch.dict(watching._pages, clear=True))
+        self.call = replace(self.call, comfy=mock.Mock(url="http://127.0.0.1:1"))
+        self.page = replace(self.call, door="page")
+        self.paper = sheets.new(self.call, "a lighthouse")
+        self.other = sheets.new(self.call, "something newer")
+
+    def shows(self, **given):
+        self.assertTrue(operations.run("page_shows", {"page": "p1", "sheet": self.paper.id, **given}, self.page)["ok"])
+
+    def test_the_sheet_on_the_page_with_its_trouble_and_its_button_comes_first(self):
+        self.shows(says="res_6s is not here.", buttons=[{"do": "make", "with": {"sheet": self.paper.id, "settings": {"sampler": "euler"}}, "say": "Use euler"}])
+        answer = operations.run("read_sheet", {}, self.call)
+        self.assertEqual(answer["result"]["sheet"], self.paper.id)
+        first = next(iter(answer["result"].values()))
+        for part in ("a lighthouse", "res_6s is not here.", "Use euler"):
+            self.assertIn(part, first)
+        self.assertEqual((answer["next"]["do"], answer["next"]["with"]["settings"]), ("make", {"sampler": "euler"}))
+        self.assertNotIn("the_person_sees", operations.run("read_sheet", {"sheet": self.other.id}, self.call)["result"], "another sheet was asked for")
+
+    def test_a_page_that_was_closed_shows_nothing_any_more(self):
+        self.shows()
+        self.assertEqual(watching.address(self.call), {})
+        self.open.clear()
+        self.assertIsNone(watching.in_front())
+        self.assertIn("http://127.0.0.1:1/underlight/", watching.address(self.call)["for_the_person"])
 
 
 class Guests(Bench):
@@ -348,8 +405,14 @@ class Opening(Bench):
 
     def test_an_ai_with_a_pane_of_its_own_gets_the_address_and_no_window_opens(self):
         desk, workflow = "http://127.0.0.1:8188/underlight/#k7fp", "http://127.0.0.1:8188/?underlight=k7fp"
-        self.assertEqual(self.opened(sheet="k7fp", beside=True), ({"open_in_your_pane": desk, "as_a_workflow": workflow}, []))
-        self.assertEqual(self.opened(sheet="k7fp"), ({"address": desk, "as_a_workflow": workflow}, [desk]))
+        ran = self.call.say("hub.ran_already")
+        self.assertEqual(self.opened(sheet="k7fp", beside=True), ({"open_in_your_pane": desk, "comfyui": ran, "as_a_workflow": workflow}, []))
+        self.assertEqual(self.opened(sheet="k7fp"), ({"address": desk, "page": self.call.say("hub.opened"), "comfyui": ran, "as_a_workflow": workflow}, [desk]))
+
+    def test_a_browser_that_does_not_open_is_not_said_to_have_opened(self):
+        with mock.patch("webbrowser.open", return_value=False):
+            answer = opening.open_desk(replace(self.call, comfy=mock.Mock(url="http://127.0.0.1:8188")), sheet="k7fp")
+        self.assertIn("Give the person the address", answer.result["page"])
 
     def test_without_a_name_the_workflow_is_the_sheet_last_worked_on(self):
         self.assertEqual(self.opened()[0]["as_a_workflow"], "http://127.0.0.1:8188/")

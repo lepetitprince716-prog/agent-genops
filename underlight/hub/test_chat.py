@@ -253,6 +253,8 @@ class Chat(unittest.TestCase):
 
         for what in ("licence", "license", "terms", "can I sell these", "commercial use", "may I print it", "可以卖吗", "商用"):
             self.assertEqual(asked("read_more", what), ("may_sell", {}), what)
+        for what in ("remove", "uninstall", "delete Underlight", "how to take Underlight away", "卸载", "删除"):
+            self.assertEqual(asked("read_more", what)[0], "how_to_remove", what)
         for tool in ("read_more", "do_more"):
             self.assertEqual(asked(tool, "text_to_picture"), ("list_cards", {"card": "text_to_picture"}))
         self.assertFalse({job for job in toolbox.JOBS if operations.is_card(job)})
@@ -340,6 +342,10 @@ class Chat(unittest.TestCase):
         for part in ("step: 40", 'NEXT: read_more(what="train_status"', "- train_run("):
             self.assertIn(part, said)
         self.assertLess(said.index("- train_pictures("), said.index("- train_keep("))
+
+    def test_what_is_for_the_person_stands_last_before_the_next_step(self):
+        said = plain({"ok": True, "result": {"tell_the_person": "It is there.", "file": "a.png"}, "next": {"do": "look", "with": {}, "say": ""}}, "chat")
+        self.assertEqual(said.splitlines(), ["file: a.png", "tell_the_person: It is there.", "NEXT: look()"])
 
     def test_an_answer_with_a_picture_says_so_and_one_without_does_not(self):
         self.begin(CLAUDE_CODE)

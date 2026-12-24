@@ -106,5 +106,7 @@
  "drawers.save_for_anyone": "Save for anyone",
  "drawers.save_for_anyone.done": "Saved with ComfyUI’s own nodes. It needs no other pack.",
  "drawers.save_for_anyone.needs": "Whoever opens it needs this as well: {packs}. Save it?",
- "drawers.save_for_anyone.saved": "Saved."
+ "drawers.save_for_anyone.saved": "Saved.",
+ "drawers.nothing": "No picture made here matches “{words}”, and no file in Pictures, Desktop, Downloads or Documents is called so.",
+ "drawers.next.bring_picture": "It lies outside Underlight. This puts it on a sheet."
 }

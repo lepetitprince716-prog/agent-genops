@@ -13,5 +13,6 @@
  "trouble.unknown_poster": "这里没有第 {given} 张。{version} 里有 {count} 张海报。",
  "trouble.words_missing": "还没有要写的字。",
  "trouble.words_missing.list_cards": "看看字怎么写",
- "trouble.words_too_long": "“{longest}”太长，在这张图上放不大。标题短一点就行。"
+ "trouble.words_too_long": "“{longest}”太长，在这张图上放不大。标题短一点就行。",
+ "poster.band": "字在画旁边的一条底色上，画本身是完整的。"
 }

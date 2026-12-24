@@ -91,7 +91,7 @@
  "trouble.no_free_port": "Every port from {port} on is taken. Restart the computer, then try again.",
  "trouble.not_started_by_us": "You started this ComfyUI yourself. Close its window, then it can be started from here.",
  "trouble.not_started_by_us.open_desk": "I closed it, start it",
- "setup.ask_to_close": "Ask the person to close the window of ComfyUI. Only once they say it is closed: open_desk().",
+ "setup.ask_to_close": "Ask the person to close the black window with text that ComfyUI runs in. Only once they say it is closed: open_desk().",
  "trouble.restart_first": "The ComfyUI in {folder} has been open since before Underlight came. Close it once.",
  "trouble.restart_first.open_desk": "I closed it, start it",
  "setup.renew": "Update it",
@@ -110,5 +110,14 @@
  "setup.taken.files": "Nothing has to be started again. The files lie in {folder}.",
  "trouble.part_has_another_name": "No part is called {given}. This is it: {nearest}.",
  "trouble.part_has_another_name.take": "Take that one",
- "trouble.whole_pack_is_there": "The whole of Underlight is in that ComfyUI already, in {folder}. Every part is in it."
+ "trouble.whole_pack_is_there": "The whole of Underlight is in that ComfyUI already, in {folder}. Every part is in it.",
+ "setup.remove.installer": "Close ComfyUI, open Install.bat from the zip again, and press “{button}”. Or move this folder out of custom_nodes by hand: {folder}",
+ "setup.remove.by_hand": "Close ComfyUI and move this folder out of custom_nodes: {folder}",
+ "setup.remove.itself": "Underlight itself, {size}: {folder}",
+ "setup.remove.sheets": "Sheets, settings and trainings, {size}: {folder}",
+ "setup.remove.pictures": "Pictures, {size}: {folder}",
+ "setup.remove.models": "Models, by far the largest, {size}: {folder}. ComfyUI and other programs may use them too.",
+ "setup.remove.stays": "Taking Underlight out removes only itself. Sheets, pictures, models and ComfyUI stay until the person deletes their folders.",
+ "setup.remove.one": "For a single picture: {step}. It can come back.",
+ "setup.remove.theirs": "You delete nothing here; the person does it, and knows first what goes for good."
 }

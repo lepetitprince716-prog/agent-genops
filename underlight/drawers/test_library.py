@@ -103,6 +103,14 @@ class Listing(Shelf):
         found, _ = order.bases(self.page, library.library(self.page), hand.Hand(), "", 5)
         self.assertEqual([base.thing.file.path.stem for base in found], ["anima-turbo-v1.2b"])
 
+    def test_a_style_is_found_the_way_a_sheet_or_a_person_writes_it(self):
+        self.style("mine/Ink_Wash-v2"), self.style("ink_wash")
+        lib = library.library(self.page)
+        for said in ("mine\\Ink_Wash-v2.safetensors", "Ink_Wash-v2", "ink wash v2", "InkWash V2"):
+            self.assertEqual(lib.find(self.page, "style", said).file.path.stem, "Ink_Wash-v2", said)
+        self.assertEqual(lib.find(self.page, "style", "Ink Wash").file.path.stem, "ink_wash")
+        self.assertIsNone(lib.find(self.page, "style", "ink"))
+
     def test_a_base_model_in_a_subfolder_is_in_hand(self):
         name = "anima-turbo-v1.2b.safetensors"
         made_up.base(self.painters / "mine" / name, "anima")

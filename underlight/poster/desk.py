@@ -5,7 +5,7 @@ from collections.abc import Callable, Mapping
 from typing import Annotated, Any
 
 from ..cards import Taken, kind, loadable, on_top
-from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets
+from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets, table
 from . import compositions, getting
 from .browser import BrowserNotFound
 from .faces import OF_THIS_COMPUTER, faces, script_of, voices
@@ -25,6 +25,12 @@ def before_letters(paper: sheets.Sheet, version: sheets.Version) -> sheets.Versi
 def _unlettered(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     version = before_letters(paper, paper.version(str(given)) if given else on_top(paper))
     return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
+
+
+@table.tells
+def _larger_with_a_band(call: Call, version: sheets.Version) -> dict[str, str]:
+    shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
+    return {"why_larger": call.say("poster.band")} if any(one["canvas"][1] > one["tall"] + 1 for one in shown) else {}
 
 
 def _from_the_graph(found: dict[str, Any]) -> dict[str, Any] | None:

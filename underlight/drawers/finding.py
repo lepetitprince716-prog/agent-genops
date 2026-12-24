@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from ..hub import Answer, Call, Next, Trouble, operation, settings, sheets
+from ..hub import Answer, Call, Next, Trouble, lying, operation, operations, settings, sheets
 from . import order, search
 from .gallery import Picture, gallery
 from .hand import of_sheet
@@ -61,7 +61,16 @@ def _way(base: order.Base) -> str:
 def _pictures(call: Call, words: str, after: int) -> Answer:
     page, total, unread = gallery(call).newest(words, after, BEST)
     told = [_picture(call, with_sheet(call, picture)) for picture in page]
-    return Answer(_page(told, total, after, unread if search.words(words) else 0))
+    result = _page(told, total, after, unread if search.words(words) else 0)
+    if total or not words.strip() or not operations.takes("bring_picture", "file"):
+        return Answer(result)
+    try:
+        path, _ = lying.find(call, words, "bring_picture", "file")
+    except Trouble as trouble:
+        if trouble.code != "lies_nowhere":
+            raise
+        return Answer({**result, "nothing": call.say("drawers.nothing", words=words)})
+    return Answer({"a_file_on_this_computer": str(path)}, Next("bring_picture", {"file": str(path)}, call.say("drawers.next.bring_picture")))
 
 
 def _picture(call: Call, picture: Picture) -> dict[str, Any]:

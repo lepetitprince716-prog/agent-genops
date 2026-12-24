@@ -120,6 +120,12 @@ class Looking(Table):
         self.assertEqual((first["size"], first["words_by"], first["changed"]), ("64x48", "Claude", None))
         self.assertEqual((second["words_by"], second["changed"], second["looks_empty"]), ("the person", "since v1: idea, shape wide -> tall, by an AI", "one flat colour, #102030"))
 
+    def test_a_picture_that_got_larger_says_so_in_numbers(self):
+        sheet = self.drawn(noise(64, 48), width=64, height=48)
+        self.drawn(noise(64, 60), sheet=sheet, source="v1", width=64, height=60)
+        self.assertEqual(self.do("look", sheet=sheet)["result"]["size"], "64x48 in v1 -> 64x60")
+        self.assertIn("v1", self.do("look", sheet=sheet, beside=f"{sheet}/v1")["result"]["you_see"])
+
     def test_a_picture_that_failed_was_never_there(self):
         sheet = self.drawn(noise(64, 48))
         sheets.add(self.call, sheet, card="c", choice="m", state="failed", source="v1", trouble={"code": "drawing_lost", "facts": {"sheet": sheet, "version": "v2"}, "repairs": []})

@@ -6,7 +6,7 @@
  "hub.next.person_decides": "{page}で本人の許可が必要です。何をしたいか、理由も伝えてください。",
  "page.desk": "机のページ",
  "hub.next.say_word": "読めた単語を version に入れてください。画像が届いていなければ、見えないと伝え、推測はしないでください。",
- "hub.next.show_person": "本人に見せます。デスクのページが開いていれば、そこにもう出ています。",
+ "hub.next.show_person": "本人に見せます。",
  "hub.next.bring_back": "本人がこの版に戻したいときだけ。いちばん上に戻り、次の絵はここから始まります。",
  "hub.next.still_going": "まだ続いています。",
  "hub.next.still_starting": "ComfyUI を起動しています。初回は数分かかることがあります。",
@@ -109,5 +109,15 @@
  "trouble.several_lie_there.train_pictures": "いちばん新しいものを使う",
  "trouble.is_a_folder": "{folder} はフォルダーで、中に画像が {count} 枚あります。ここで使うのは 1 枚です。いちばん新しいのは {newest} です。",
  "trouble.is_a_folder.bring_picture": "いちばん新しい画像を使う",
- "trouble.is_a_folder.bring_drawing": "いちばん新しい画像を使う"
+ "trouble.is_a_folder.bring_drawing": "いちばん新しい画像を使う",
+ "hub.page.sheet": "本人のページには「{sheet}」が開いています。",
+ "hub.page.empty": "本人のページには白い紙が開いています。",
+ "hub.page.says": "ページが本人に伝えていること：{says}",
+ "hub.page.buttons": "その下のボタン：{buttons}。",
+ "hub.page.closed": "Underlight のページは開いていません。アドレスを本人に渡してください：{address}",
+ "hub.next.button": "本人の画面のボタン「{button}」と同じです。あなたが行うか、本人に押してもらうか、どちらか一方だけにしてください。",
+ "hub.opened": "本人のブラウザーで開きました。",
+ "hub.not_opened": "ここではブラウザーが開きませんでした。アドレスを本人に渡してください。",
+ "hub.ran_already": "すでに動いていました。起動し直してはいません。",
+ "hub.ask_in_the_chat": "ページを開いている人がいないので、質問は出していません。このチャットで尋ねてください。"
 }

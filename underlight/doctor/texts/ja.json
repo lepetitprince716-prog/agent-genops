@@ -223,5 +223,9 @@
  "trouble.offered_pack_misses_module": "{module} が入っていないため、ノードパック {pack} が読み込めません。Underlight なら、このパックを必要なものと一緒に入れられます。今あるものはそのまま残ります。",
  "trouble.offered_pack_misses_module.add_pack": "{pack} を必要なものと一緒に入れる",
  "trouble.offered_pack_misses_module.repair": "{pack} を外す",
- "doctor.ask.offered_pack_misses_module": "{pack} は {module} がないと読み込めません。外してもよいですか。このノードを使う絵は、戻すまで描けません。何も削除しません。"
+ "doctor.ask.offered_pack_misses_module": "{pack} は {module} がないと読み込めません。外してもよいですか。このノードを使う絵は、戻すまで描けません。何も削除しません。",
+ "doctor.by_the_person": "これは本人にしかできません。repair は使えないので、やり方を本人に伝えてください。",
+ "doctor.not_by_repair": "ここでは repair は使えません。次の手順で直します。",
+ "trouble.finds_nothing_called_so": "check_computer の結果に {given} という名前はありません。名前は各行の終わりの [ ] にあります。",
+ "trouble.finds_nothing_called_so.check_computer": "結果を見る"
 }

@@ -13,5 +13,6 @@
  "trouble.unknown_poster": "{given} 枚目はありません。{version} にあるポスターは {count} 枚です。",
  "trouble.words_missing": "入れる文字がまだありません。",
  "trouble.words_missing.list_cards": "文字の書き方を見る",
- "trouble.words_too_long": "「{longest}」は長くて、この絵では大きく入りません。タイトルを短くすると収まります。"
+ "trouble.words_too_long": "「{longest}」は長くて、この絵では大きく入りません。タイトルを短くすると収まります。",
+ "poster.band": "文字は絵の脇の帯の上にあります。絵そのものは欠けていません。"
 }

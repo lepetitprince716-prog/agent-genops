@@ -27,6 +27,7 @@ _ASKED_FIRST = {
 }
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
 _ASKS = {
+    "how_to_remove": r"\b(?:remov|uninstall|delet|get(?:ting)? rid|clean)|\btak\w* .*\b(?:out|away|off)\b|卸[载載]|[删刪]除?|移除|不要了|アンインストール|削除|삭제|제거",
     "may_sell": r"licen[cs]e|\bterms\b|copyright|commercial|\bs(?:ell|old|elling)\b|\bprint|版[权權]|商用|[授許]权|授權|許可|[条條]款|卖|賣|販売|판매|라이선스|상업",
 }
 """What people ask about in words that name no step, and the reading step that answers it."""

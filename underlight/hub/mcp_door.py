@@ -26,9 +26,10 @@ _WHO = {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0
 _MANNERS = (
     "Underlight draws, changes and keeps pictures with ComfyUI on the person's own computer. Use these tools when they speak of Underlight, ComfyUI, or pictures, styles and models on this computer, not a picture service of your own. "
     "The person has the idea; you imagine the picture and write the words for the model. Start with list_cards, read the card you want, then make, wait and look. "
-    "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. What no tool is named for, such as training a style or adding node packs, begins with read_more. Answer the person in their own language."
+    "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. What no tool is named for begins with read_more: training a style, node packs, what may be sold, taking Underlight away. "
+    "Answer the person in their own language, and call the page \"the Underlight page\"."
 )
-_ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so in one sentence, describe nothing, and ask the person to look at the desk."
+_ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so in one sentence, describe nothing, and ask the person to look at the Underlight page."
 _EMPTY = {"resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
 
 Message = dict[str, Any]

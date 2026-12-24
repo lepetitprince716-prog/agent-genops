@@ -106,5 +106,7 @@
  "drawers.save_for_anyone": "누구나 열 수 있게 저장",
  "drawers.save_for_anyone.done": "ComfyUI 기본 노드로 저장했습니다. 다른 팩은 필요 없습니다.",
  "drawers.save_for_anyone.needs": "여는 사람에게 이것도 필요해요: {packs}. 저장할까요?",
- "drawers.save_for_anyone.saved": "저장했어요."
+ "drawers.save_for_anyone.saved": "저장했어요.",
+ "drawers.nothing": "여기서 그린 그림 중에 “{words}”에 맞는 것이 없고, 사진, 바탕 화면, 다운로드, 문서에도 그런 이름의 파일이 없습니다.",
+ "drawers.next.bring_picture": "아직 Underlight 밖에 있습니다. 이렇게 하면 종이 위에 놓입니다."
 }

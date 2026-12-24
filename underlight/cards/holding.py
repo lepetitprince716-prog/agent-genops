@@ -98,15 +98,17 @@ def carried(before: Before, card: Card, choice: Choice, same_place: bool) -> dic
     return {**goes_on, **(card.spelled_out({"shape": shape}, choice) if shape and any(control.id == "shape" for control in card.presets(choice)) else {})}
 
 
-def card_of(paper: sheets.Sheet | None, new_words: bool) -> str:
-    """The card a sheet goes on with when nobody names one: what drew the version on top, or for new words the last one that draws from words alone."""
+def card_of(paper: sheets.Sheet | None, new_words: bool, model: str = "") -> str:
+    """The card a sheet goes on with when nobody names one: what drew the version on top, or for new words the last one that draws from words alone. A model that only another card of the sheet has means that one."""
     from .shelf import cards
 
     if not paper or not paper.now:
         return STARTING_CARD
     known = [version.card for version in _back(paper) if version.card in cards()]
     fitting = [name for name in known if not new_words or set(cards()[name].takes.values()) == {"words"}]
-    return next(iter(fitting), STARTING_CARD)
+    card = next(iter(fitting), STARTING_CARD)
+    having = [name for name in (card, *known) if any(choice.id == model for choice in cards()[name].choices)]
+    return next(iter(having), card)
 
 
 def told(call: Call, card: Card, settings: dict[str, Any], held: Iterable[str]) -> str:

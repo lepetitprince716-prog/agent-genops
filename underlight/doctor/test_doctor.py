@@ -71,6 +71,19 @@ class Looking(Stage):
         self.assertNotIn(".safetensors", wrong["say"])
         self.assertRegex(wrong["say"], r"arrived whole|did not arrive whole: \S+ (GB|MB|KB) of \S+ (GB|MB|KB)\.$")
 
+    def test_every_line_ends_with_its_name_and_says_who_can_do_it(self):
+        self.open()
+        chat = replace(self.call, door="chat")
+        only_person = checks.Check("disk", frozenset(), lambda around: [checks.Wrong(Trouble("our_fault", operation="x", detail="y"), "watch")])
+        with broken("model_cut_short", self.bench), mock.patch.dict(checks._checks, {"disk": only_person}):
+            lines = operations.run("check_computer", {}, chat)["result"]["wrong"]
+            ours, theirs = lines[0], lines[-1]
+            self.assertRegex(ours, r"repair.* \[model_cut_short:[^\]]+\]$")
+            self.assertRegex(theirs, r"Only the person can do this\..* \[our_fault\]$")
+            answer = operations.run("repair", {"id": "our_fault"}, chat)
+            self.assertEqual((answer["result"]["state"], answer["next"]), ("not repaired", None))
+            self.assertEqual(operations.run("repair", {"id": "sampler_wrong"}, chat)["trouble"]["code"], "finds_nothing_called_so")
+
     def test_an_ai_hears_first_that_comfyui_is_closed(self):
         with broken("model_cut_short", self.bench):
             told = operations.run("check_computer", {}, replace(self.call, door="chat"))

@@ -106,5 +106,7 @@
  "drawers.save_for_anyone": "だれでも開ける形で保存",
  "drawers.save_for_anyone.done": "ComfyUI の標準ノードで保存しました。ほかのパックは要りません。",
  "drawers.save_for_anyone.needs": "開く人には、これも必要です：{packs}。保存しますか？",
- "drawers.save_for_anyone.saved": "保存しました。"
+ "drawers.save_for_anyone.saved": "保存しました。",
+ "drawers.nothing": "ここで描いた画像に「{words}」に合うものはなく、ピクチャ、デスクトップ、ダウンロード、ドキュメントにもその名前のファイルはありません。",
+ "drawers.next.bring_picture": "まだ Underlight の外にあります。これで紙の上に置きます。"
 }

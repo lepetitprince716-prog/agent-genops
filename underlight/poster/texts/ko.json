@@ -13,5 +13,6 @@
  "trouble.unknown_poster": "{given}번 포스터는 없습니다. {version}에는 {count}장이 있습니다.",
  "trouble.words_missing": "아직 넣을 글자가 없습니다.",
  "trouble.words_missing.list_cards": "글자를 어떻게 쓰는지 보기",
- "trouble.words_too_long": "“{longest}”은(는) 길어서 이 그림에 크게 들어가지 않습니다. 제목을 줄이면 들어갑니다."
+ "trouble.words_too_long": "“{longest}”은(는) 길어서 이 그림에 크게 들어가지 않습니다. 제목을 줄이면 들어갑니다.",
+ "poster.band": "글자는 그림 옆의 띠 위에 있습니다. 그림 자체는 온전합니다."
 }

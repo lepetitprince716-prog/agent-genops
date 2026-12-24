@@ -102,7 +102,7 @@ class Sheet:
 
     def version(self, wanted: str = "") -> Version:
         for version in self.versions:
-            if version.id == (wanted or self.now):
+            if version.id == (wanted.removeprefix(f"{self.id}/") or self.now):
                 return version
         raise Trouble("unknown_version", sheet=self.title, given=wanted, known=", ".join(v.id for v in self.versions))
 

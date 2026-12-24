@@ -79,8 +79,6 @@
  "trouble.only_brought.list_cards": "カードを見る",
  "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。",
  "cards.time.once": "これまでの 1 枚には {seconds} 秒かかりました。モデルの読み込みも入っているかもしれません。次からはたいてい速くなります。",
- "cards.doubt.smaller": "これまで {size} GB 以上のグラフィックボードでしか試していません。このパソコンは {card} GB なので、メモリが足りずに止まるかもしれません。",
- "cards.doubt.unmeasured": "必要なビデオメモリはまだ計測されていません。このパソコンは {card} GB なので、メモリが足りずに止まるかもしれません。",
  "trouble.model_elsewhere": "{model} はもうこのパソコンの別のフォルダーにあります。ダウンロードは不要です。",
  "trouble.model_elsewhere.get_ready": "そこから使う",
  "trouble.model_elsewhere.make": "今あるモデルで描く",

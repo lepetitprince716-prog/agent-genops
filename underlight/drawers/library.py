@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 import time
 from collections.abc import Iterable
@@ -81,7 +82,8 @@ class Library:
             from .word_styles import word_styles
 
             things = [*things, *word_styles(call)]
-        return next((thing for thing in things if thing.file.id == wanted or same(thing.file.name) == same(wanted)), None)
+        exactly = next((thing for thing in things if thing.file.id == wanted or same(thing.file.name) == same(wanted)), None)
+        return exactly or next((thing for thing in things if _loosely(wanted) and _loosely(wanted) in (_loosely(re.split(r"[\\/]", thing.file.name)[-1]), _loosely(thing.title))), None)
 
     def blocks(self, thing: Thing) -> Blocks:
         return self._blocks.get(thing.sizes, {})
@@ -179,6 +181,11 @@ def close_all() -> None:
         for one in _open.values():
             one.store.close()
         _open.clear()
+
+
+def _loosely(name: str) -> str:
+    """A name as somebody remembers it: a sheet shows it without its ending, a title has spaces where the file has none."""
+    return re.sub(r"[\s_\-]+", "", search.plain(name).removesuffix(".safetensors"))
 
 
 def _nameless(file: File) -> Thing:

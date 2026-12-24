@@ -106,5 +106,7 @@
  "drawers.save_for_anyone": "存成谁都能用的",
  "drawers.save_for_anyone.done": "已用 ComfyUI 自带的节点保存，不需要别的节点包。",
  "drawers.save_for_anyone.needs": "打开它的人还需要装：{packs}。要保存吗？",
- "drawers.save_for_anyone.saved": "保存好了。"
+ "drawers.save_for_anyone.saved": "保存好了。",
+ "drawers.nothing": "这里画过的图里没有符合“{words}”的，图片、桌面、下载和文档里也没有叫这个名字的文件。",
+ "drawers.next.bring_picture": "它还在 Underlight 外面，这一步把它放到画纸上。"
 }

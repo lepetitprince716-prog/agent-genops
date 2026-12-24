@@ -140,6 +140,8 @@ class Reading(unittest.TestCase):
         given = poster()
         given["blocks"][0]["onclick"] = given["url"] = "x"
         self.assertEqual(compositions.read([given]), compositions.read([poster()]))
+        band = sheets.Version("v9", "lettering", "letters", settings={"poster": {"words": "x", "shown": [{**poster("tower", "tin"), "canvas": [1000, 800]}]}})
+        self.assertEqual([*desk._larger_with_a_band(mock.Mock(), band)], ["why_larger"])
         for wrong in ({"paper": "url(x)"}, {"look": "best"}, {"canvas": [1e9, 5]}, {"tall": True}, {"blocks": [{}]}):
             with self.assertRaises(Trouble):
                 compositions.read([{**poster(), **wrong}])

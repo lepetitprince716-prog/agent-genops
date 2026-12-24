@@ -9,7 +9,6 @@ from statistics import median_low
 from typing import TYPE_CHECKING, Any
 
 from ..hub import Call, Comfy, sheets
-from ..machine import computer
 from .dials import with_facts
 
 if TYPE_CHECKING:
@@ -143,14 +142,6 @@ def _tried(call: Call, choice: Choice) -> str:
     if choice.smallest_card <= SMALL:
         return call.say("cards.time.unknown", size=choice.smallest_card)
     return call.say("cards.time.large" if choice.took_gb else "cards.time.large.unmeasured", size=choice.smallest_card, **({"took": f"{choice.took_gb:g}"} if choice.took_gb else {}))
-
-
-def doubt(call: Call, card: Card, choice: Choice) -> str:
-    """What the person should hear before a drawing that nobody tried on a graphics card this small, or whose need nobody measured. Nothing once it was drawn here."""
-    has = computer().card_gb
-    if not choice.model or not has or choice.smallest_card and has >= choice.smallest_card or own(call, card, choice)[0]:
-        return ""
-    return call.say(f"cards.doubt.{'smaller' if choice.smallest_card else 'unmeasured'}", card=has, **({"size": choice.smallest_card} if choice.smallest_card else {}))
 
 
 def _plain(seconds: float) -> str:

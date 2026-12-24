@@ -6,7 +6,7 @@
  "hub.next.person_decides": "Only the person can say yes, on {page}. Tell them what you want to do and why.",
  "page.desk": "the desk page",
  "hub.next.say_word": "Put the word you read into version. If no picture reached you, say that you cannot see pictures, and do not guess.",
- "hub.next.show_person": "Show it to the person. A desk page that is open already shows it by itself.",
+ "hub.next.show_person": "Show it to the person.",
  "hub.next.bring_back": "Only when the person wants this one back: it lies on top again, and the next picture starts from it.",
  "hub.next.still_going": "It is still going.",
  "hub.next.still_starting": "ComfyUI is still starting. This can take a few minutes the first time.",
@@ -109,5 +109,15 @@
  "trouble.several_lie_there.train_pictures": "Take the newest",
  "trouble.is_a_folder": "{folder} is a folder with {count} pictures in it. This takes one of them; the newest is {newest}.",
  "trouble.is_a_folder.bring_picture": "Take the newest",
- "trouble.is_a_folder.bring_drawing": "Take the newest"
+ "trouble.is_a_folder.bring_drawing": "Take the newest",
+ "hub.page.sheet": "“{sheet}” lies open on their page.",
+ "hub.page.empty": "An empty sheet lies open on their page.",
+ "hub.page.says": "The page says to them: {says}",
+ "hub.page.buttons": "Buttons under it: {buttons}.",
+ "hub.page.closed": "The Underlight page is not open. Give the person its address: {address}",
+ "hub.next.button": "This is their button “{button}”. Do it, or ask them to press it, not both.",
+ "hub.opened": "It opened in their browser.",
+ "hub.not_opened": "No browser opened here. Give the person the address.",
+ "hub.ran_already": "It was running already. Nothing was started anew.",
+ "hub.ask_in_the_chat": "Nobody has the page open, so the question was not put there. Ask it here in the chat."
 }

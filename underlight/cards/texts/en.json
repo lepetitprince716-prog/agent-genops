@@ -79,8 +79,6 @@
  "trouble.only_brought.list_cards": "See the cards",
  "trouble.no_sheet_for_it": "“{card}” draws as it should, but ComfyUI’s editor cannot show it as a sheet. Turn its settings here.",
  "cards.time.once": "The only picture so far took {seconds} s here, perhaps with loading the model. The next ones are usually quicker.",
- "cards.doubt.smaller": "So far this was only tried on graphics cards with {size} GB or more. This one has {card} GB, so it may stop for lack of memory.",
- "cards.doubt.unmeasured": "How much graphics memory this needs has not been measured yet. This card has {card} GB, and it may stop for lack of memory.",
  "trouble.model_elsewhere": "{model} is already on this computer, in another folder. Nothing to download.",
  "trouble.model_elsewhere.get_ready": "Use it from there",
  "trouble.model_elsewhere.make": "Draw with the one that is here",
