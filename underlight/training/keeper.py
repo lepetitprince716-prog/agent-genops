@@ -124,7 +124,8 @@ class Keeper:
             return "done", ""
         if why in ("person", "drawing", "game"):
             return why, who
-        trouble, again = self._trouble(final, log, spilled=why == "spilled"), self._once_more()
+        # Linux ends the largest program without a word when main memory is full, and this is the code of it.
+        trouble, again = self._trouble(final, log, spilled=why == "spilled", killed=code == -9 and not why), self._once_more()
         if trouble.code == "training_out_of_memory" and not run.versions and not run.resume:
             if guest[1] > _HELD:
                 trouble = Trouble("training_card_held", again, who=guest[0], taken=round(guest[1] / 1024, 1))
@@ -269,9 +270,9 @@ class Keeper:
     def _once_more(self) -> Repair:
         return Repair("train_try" if self.tries else "train_run", {"training": state.load(self.place).id})
 
-    def _trouble(self, seen: Seen, log: Path, spilled: bool) -> Trouble:
+    def _trouble(self, seen: Seen, log: Path, spilled: bool, killed: bool) -> Trouble:
         kind, line, last = hearing.wrong(f"{hearing.tail(log)}\n{seen.error}")
-        kind = "training_out_of_memory" if spilled else kind
+        kind = "training_out_of_memory" if spilled else "training_main_memory_full" if killed else kind
         again, run = self._once_more(), state.load(self.place).run
         ways_out = [Repair(_REPAIRS[kind], again.given)] if kind in _REPAIRS else [again]
         if kind in ("training_failed", "training_silent") and not run.learnt:
