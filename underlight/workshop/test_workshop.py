@@ -332,6 +332,26 @@ class Steps(Bench):
         self.finish(sheet, "v2")
         self.assertEqual(desk.steps_on(self.call("page"), sheet).result["could_keep"], [])
 
+    def test_a_step_that_is_left_out_takes_its_settings_off_the_card(self):
+        card = self.kept()
+        desk.change_card(self.chat, card.id, then={"card": self.enlarges.id, "settings": {"upscale": 4}})
+        self.assertEqual(desk.change_card(self.chat, card.id, outside=["upscale_2", "upscale_3"]).result["outside"][-2:], ["upscale_2 3", "upscale_3 4"])
+        self.assertEqual(desk.change_card(self.chat, card.id, drop_step=2).result["outside"][-2:], ["steps 24", "upscale_2 4"])
+        self.assertEqual(desk.change_card(self.chat, card.id, drop_step=2).result["outside"][-1], "steps 24")
+        for _ in range(2):
+            desk.undo_change(self.chat, card.id)
+        self.assertEqual(desk._outside(shelf.card(card.id))[-2:], ["upscale_2 3", "upscale_3 4"])
+
+    def test_a_card_whose_steps_do_not_fit_its_settings_does_not_take_the_others_away(self):
+        card = self.kept()
+        data = json.loads((card.folder / "card.json").read_text(encoding="utf-8"))
+        for number, spoilt in enumerate(({"out": ["upscale_7"]}, {"steps": []})):
+            path = card.folder.with_name(f"spoilt_{number}") / "card.json"
+            path.parent.mkdir()
+            path.write_text(json.dumps({**data, "own": {**data["own"], **spoilt}}), encoding="utf-8")
+        own_card.look_again()
+        self.assertEqual({*shelf.cards()} - {*shelf.ours()}, {self.draws.id, self.enlarges.id, card.id})
+
     def test_words_that_only_came_along_are_those_of_the_new_idea(self):
         sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id).result["sheet"]
         self.finish(sheet, "v1")
