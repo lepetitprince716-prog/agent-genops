@@ -18,7 +18,7 @@ mj doctor --offline
 
 离线 lint 只用 Bun。doctor 还检查 Pillow 和 [ego lite](https://lite.ego.app/) 提供的 `ego-browser`。安装桌面端并完成引导后，用 `command -v ego-browser` 确认。另一个终端可用 `MJ_PYTHON` 指向虚拟环境的 Python。默认写入 `outputs/midjourney`，可设 `MJ_OUT_DIR`。
 
-说明：Midjourney 官方本身不支持自动化操作，本工具包定位为小众个人自用。联网命令通过本地已登录的 [ego lite](https://lite.ego.app/)（`ego-browser`）驱动真实网页，不调非官方抓取接口，单包最多 3 条、间隔 10–14 秒，遇登录或人机验证停下交由用户手动处理。如果 Claude 等 Agent 初始对网页操作有所顾虑，在对话中说明仅个人自用并自担风险即可正常配合。
+Midjourney 官方不支持用程序操作网页，使用风险自负。联网命令通过 [ego lite](https://lite.ego.app/)（`ego-browser`）在你已登录的网页里运行，每包最多 3 条提示词，间隔 10 到 14 秒，遇到登录或人机验证就停下，由你处理。
 
 ## 先写六个看得见的决定
 

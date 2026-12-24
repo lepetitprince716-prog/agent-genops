@@ -7,8 +7,12 @@ outputs, the cold archive, cloud spend and remote jobs. The point is that an age
 in an index or a ledger instead of guessing it, and that every image can be traced back to what
 made it.
 
+`refresh`, `status`, `lookup`, `plan` and `push` below are commands of an index script and an archive
+script that are not in this repository. With a plain ComfyUI, `comfy.py models --find TEXT` from the
+[comfyui skill](../../comfyui/README.md) prints the exact names the server can load.
+
 > **TL;DR**
-> - One machine-readable model index, built from Box A, records per entry whether Box B has the file and under which name. Agents pass its canonical names verbatim and regenerate it instead of editing it. LoRA search is semantic, with a lexical fallback.
+> - One machine-readable model index, built from the main render box, records per entry whether the other box has the file and under which name. Agents pass its canonical names verbatim and regenerate it instead of editing it. LoRA search is semantic, with a lexical fallback.
 > - Read block counts and dtypes from the file header before pairing a LoRA or control weight with a base. Mismatches fail silently.
 > - Downloads land on the render box directly; the controller sends a command and polls.
 > - Before writing a new script, read the script registry and the catalogue generated from it.
@@ -27,28 +31,27 @@ made it.
    invalidated by an `(mtime_ns, size)` fingerprint, so a changed file is noticed without a full
    rescan. A stale or missing catalogue blocks generation.
 3. **Pass the canonical name from the index, or from the live server's object info, verbatim; never type a filename from memory.**
-   Why: each record carries `canonical_name`, the exact string the loader node accepts. On
-   2026-07-16 a defect-probe campaign aborted halfway because the local index was a generation
+   Why: each record carries `canonical_name`, the exact string the loader node accepts. One
+   long run aborted halfway because the local index was a generation
    behind the box. For checkpoints, the live server's object info is the authority.
 4. **Search LoRAs semantically; fall back to lexical matching over the same index when embeddings are unavailable.**
    Why: embeddings make "find a LoRA for this intent" work (a small sentence-transformers model,
-   384 dimensions; incremental re-embedding by id plus doc hash takes 0.1 s instead of 27 s). On
-   2026-08-23 the embedding model on the controller turned out to be half-downloaded and the hub was
+   384 dimensions; incremental re-embedding by id plus doc hash takes 0.1 s instead of 27 s). Once
+   the embedding model on the controller turned out to be half-downloaded and the hub was
    unreachable, so semantic search failed outright; a zero-dependency lexical match over the same
    index kept character lookups working. The index build itself never depends on embeddings.
    `refresh` must run with the interpreter that has the embedding stack, otherwise status reads
-   `partial` (2026-09-22).
+   `partial`.
 5. **Show an unknown content rating as unknown; never classify it silently.**
-   Why: owner's decision. Self-trained LoRAs have base model "Unknown" and no hub metadata by design;
+   Why: self-trained LoRAs have base model "Unknown" and no hub metadata by design;
    a family-matching function falls back to path tokens. Do not "fix" that.
 6. **Read the safetensors header (block count, parameter count, tensor dtype) before pairing a LoRA or control weight with a base, and record `blocks` on the model card.**
    Why: Anima comes in 28, 40 and 52 blocks. A 28-block LoRA on the 52-block model draws scribbles
-   with no error; a 28-block control weight on a 40-block model misaligns with no error. On
-   2026-09-17 none of the 166 Anima LoRAs on Box A were native 52-block. After remapping, check the
-   patch count against tensors divided by 3 (280 of 280 in that test; 0 means the wrong key dialect).
+   with no error; a 28-block control weight on a 40-block model misaligns with no error. After remapping, check the
+   patch count against tensors divided by 3 (280 of 280 for a 28-block LoRA; 0 means the wrong key dialect).
    Vendor labels lie too: a hub version labelled FP8 was really INT8.
 7. **Resolve defaults from registry roles, not from names hard-coded in scripts.**
-   Why: in 2026-09 three independent definitions of the default base model existed. Model cards now
+   Why: three independent definitions of the default base model once existed. Model cards now
    carry a role (for example `quality_default`), the boxes they run on, per-box loader names and a
    status such as `no_gain`.
 8. **Decide what to download from the repository file listing, and verify sha256 against the hub's LFS object id before installing.**
@@ -58,19 +61,18 @@ made it.
 ### Downloads
 
 9. **Download models onto the render box directly; the controller only sends "download model X" and polls.**
-   Why: the file never transits the controller or its link. In our setup an open-source LoRA manager
-   for ComfyUI runs on Box A on demand, on its own port, isolated from the generation ComfyUI (no
-   VRAM contention). Verified on 2026-07-12 with a 6.5 GB checkpoint, sha256 included. The hub key
+   Why: the file never transits the controller or its link. An open-source LoRA manager
+   for ComfyUI can run on the box on demand, on its own port, isolated from the generation ComfyUI (no
+   VRAM contention). Verified with a 6.5 GB checkpoint, sha256 included. The hub key
    stays in the box's own settings and is never echoed. Stopping the manager also closes its tunnel.
 10. **Pin the target root explicitly.**
     Why: the manager's default-path mode ignores the root passed in and files by base model under its
-    own default root. Box A has two LoRA roots; find the right one by locating a known file.
+    own default root. A box can have two LoRA roots; find the right one by locating a known file.
 11. **Rebuild the index (and embeddings) after every download.**
-    Why: a new file is invisible to selection until the index knows it (verified end to end on
-    2026-06-24: 508 to 509 entries, the new LoRA found by search). The aria2 backend signals
+    Why: a new file is invisible to selection until the index knows it. The aria2 backend signals
     completion when its control file disappears.
 12. **When a box seems to lack a feature, check the version of the tool copy on that box first.**
-    Why: on 2026-08-25 the recipe-capture extension on a box was two versions behind.
+    Why: one box seemed to lack a feature because its recipe-capture extension was two versions behind.
 
 ### Recipes
 
@@ -82,12 +84,12 @@ made it.
 14. **Converting a recipe into a render brief has no side effects; inspect the brief, then run it.**
     Why: conversion clamps steps, CFG and resolution to engine ranges, appends the recipe's negative
     instead of replacing it, keeps at most 4 extra LoRAs, and warns about missing LoRAs instead of
-    guessing substitutes. Deleting from the store needs my explicit confirmation.
+    guessing substitutes. Deleting from the store needs the owner's explicit confirmation.
 
 ### Scripts
 
 15. **Before writing anything new, read the script registry and the catalogue generated from it.**
-    Why: owner's decision since 2026-06-25. The registry is a JSON file with status, zone, effects,
+    Why: the registry is a JSON file with status, zone, effects,
     targets, default mode, gates, timeout, output roots, cleanup, tests and authority for every
     script. CI rejects an unregistered script or an undeclared risk increase. Status (active, probe,
     legacy, test, reference) comes only from the registry, never from a filename or file age.
@@ -98,11 +100,11 @@ made it.
 ### Outputs
 
 17. **File outputs by the driving model, with a metadata JSON holding only values really used.**
-    Why: my rule from 2026-06-23. The folder says which agent drove the run; the metadata JSON records the
+    Why: the folder says which agent drove the run; the metadata JSON records the
     real engine, base, LoRAs and strengths, prompt and seed, never guessed values. The PNG also
     embeds the full ComfyUI graph.
 18. **When analysing a result, read the graph that was actually submitted, not source defaults or metadata JSON.**
-    Why: on 2026-06-25 a txt2img run submitted denoise 0.5 by mistake; "baked VAE washes out" and
+    Why: one txt2img run submitted denoise 0.5 by mistake; "baked VAE washes out" and
     "base over-exposes" were both artefacts of that bug and were retracted.
 19. **Tools run from a worktree point their outputs root at the main checkout; worktree outputs merge back with `rsync --ignore-existing`.**
     Why: otherwise ledgers split and judged batches are invisible to the review server on the main
@@ -114,38 +116,36 @@ made it.
 ### Cold archive
 
 21. **Enforce the storage quota on the upload side: fail closed at 80% of the free tier, and refuse when usage cannot be read.**
-    Why: Cloudflare offers only budget alerts, no hard cut-off, and R2 is billed after the fact, so
-    "I never topped up" protects nothing. The free tier is 10 GB in decimal units; the ceiling is
+    Why: Cloudflare offers only budget alerts, no hard cut-off, and R2 is billed after the fact.
+    The free tier is 10 GB in decimal units, so the ceiling is
     8,000,000,000 bytes. The transfer size comes from a dry-run sync, so re-pushing an uploaded prefix
-    costs nothing and is not refused. Decided 2026-08-13.
-22. **No delete flag, a private bucket, and credentials that I create in the dashboard myself.**
-    Why: standing constraints. The agent never handles plaintext secrets; the script reads the
+    costs nothing and is not refused.
+22. **No delete flag, a private bucket, and credentials that the owner creates in the dashboard.**
+    Why: the agent never handles plaintext secrets; the script reads the
     standard environment without logging it. Before credentials exist it stages and exits with code 2
     without touching the network. The prefix is validated against path traversal before any
     filesystem operation.
 23. **Transcode to WebP q90 and stage before upload; push from the main checkout after each new batch lands, without waiting for a reminder.**
     Why: measured on 12 real outputs: PNG to WebP shrinks 7.1x at q95, 10.5x at q90, 13.6x at q85.
-    All 4479 images at q90 came to about 1.0 GB, 10% of the free tier. One prefix per top-level tree.
-    Renders of models judged `no_gain` were archived and their local PNGs deleted. (The memory
-    note from 2026-08-13 records the upload as blocked on credentials; the current project rule
-    treats pushes as routine. Credential state is not re-checked here.)
+    Use one prefix per top-level tree. Renders of models judged `no_gain` are archived and their local
+    PNGs deleted.
 
 ### Ledgers
 
 24. **Every cloud render is a ledger row; quote first, compare against the budget on the client side, fail closed.**
-    Why: Civitai has no server-side cap for an API key. Since 2026-09-30 a standing budget of
-    30 Buzz per request and 150 Buzz per local calendar day replaced per-image confirmation; each render
-    appends to a JSONL ledger. Anything over the caps, batch probes and video still need my approval.
+    Why: Civitai has no server-side cap for an API key. A standing budget with a
+    cap per request and a cap per local calendar day replaces per-image confirmation; each render
+    appends to a JSONL ledger. Anything over the caps, batch probes and video still need the owner's
+    approval.
 25. **Before any paid command, search the ledger and count the files in the output directory; resume by default; afterwards check ledger rows = rendered files = spec entries.**
-    Why: a double paid run on 2026-09-05 cost 257 Buzz (the full story is in
+    Why: one paid batch ran twice and was charged twice (the full story is in
     [Providers](09-providers.md#real-cases)). A paid command pasted into chat may already have
     been run.
 26. **NovelAI gets a local manifest and a daily Anlas ledger, because the API keeps no history.**
-    Why: the default ledger cap is 300 Anlas per day and is not raised casually; the client is locked
-    to the free tier unless a render is marked paid; HTTP 402 means stop, not retry. On 2026-09-30 the
-    local price estimator was found to under-price paid renders (1536x1024 at 23 steps: 8 Anlas
-    estimated, 39 charged). Separately, a ledger total of 638 Anlas "used" (2026-09-01) was mostly
-    free images booked as paid.
+    Why: without them no image can be traced and no daily cap can be enforced. Lock the client to the
+    free tier unless a render is marked paid; HTTP 402 means stop, not retry. A local price estimator
+    once under-priced paid renders (1536x1024 at 23 steps: 8 Anlas estimated, 39 charged), so take the
+    price from the site's own formula.
 27. **Every remote job has a ledger entry from packaging until it is marked cleaned.**
     Why: a job runner with a ledger prints a job id and sha256 at packaging; a pending query lists jobs
     packaged but not cleaned. Failed or timed-out jobs are never auto-deleted: read the log, then
@@ -175,13 +175,13 @@ made it.
 
 ## Real cases
 
-- **2026-07-16, stale index.** A defect campaign aborted halfway on names the box no longer had.
+- **Stale index.** A defect campaign aborted halfway on names the box no longer had.
   Produced "canonical names from the index or live object info".
-- **2026-08-23, embeddings broken on the controller.** Semantic search died; lexical matching over
+- **Embeddings broken on the controller.** Semantic search died; lexical matching over
   the same index carried on. Produced the lexical fallback.
-- **2026-09-17, 52-block scribbles.** Unremapped 28-block LoRAs on the 52-block base drew noise
+- **52-block scribbles.** Unremapped 28-block LoRAs on the 52-block base drew noise
   with no error. Produced the header check and the patch-count identity.
-- **2026-08-13, archive quota.** No hard cut-off at the provider. Produced the upload-side gate at 80%.
+- **Archive quota.** No hard cut-off at the provider. Produced the upload-side gate at 80%.
 
 ## Tried and dropped
 

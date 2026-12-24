@@ -36,7 +36,7 @@ ComfyUI speaks two different JSON dialects:
 Requires **Python 3.10+**; the core compiler uses **nothing outside the Python standard library**.
 
 ### Option 1: Zero-Install Single File (`cwc.pyz`) or Drag-and-Drop Portable Pack
-Download `cwc.pyz` (`~395 KB`) or `cwc-portable.zip` from Releases (or build them locally in one second with `python3 tools/build_pyz.py --portable -o dist`):
+In a clone, run `python3 tools/build_pyz.py --portable -o dist` from `lab/cwc/`. It writes `cwc.pyz` and `cwc-portable.zip` into `dist/`:
 
 - **Windows Drag & Drop**: Unzip `cwc-portable.zip` and drag any ComfyUI API `.json` file onto **`compile-drop-here.bat`**. An `out/` folder appears right next to your file with `<name>.ui.json` (ready to drag into ComfyUI) and `<name>.svg` (vector preview).
 - **Single-File CLI (Windows / macOS / Linux)**:
@@ -47,13 +47,13 @@ Download `cwc.pyz` (`~395 KB`) or `cwc-portable.zip` from Releases (or build the
 
 ### Option 2: One-Line Run with `uvx` (No Clone Needed)
 ```bash
-uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc compile graph.json -o out
+uvx --from "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc" cwc compile graph.json -o out
 ```
 
 ### Option 3: Local Clone & `pip install`
 ```bash
-git clone https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
-cd comfyui-workflow-compiler
+git clone https://github.com/lepetitprince716-prog/agent-genops
+cd agent-genops/lab/cwc
 python3 -m venv .venv && . .venv/bin/activate
 pip install .
 cwc compile docs/images/src/hires.json -o out
@@ -82,8 +82,8 @@ Copy and paste this prompt directly into **Claude Code, Antigravity, Codex, Curs
 
 ```text
 Install and configure comfyui-workflow-compiler (cwc) for this machine:
-1. Make `cwc` runnable via `uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler` (or `pip install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`, or zero-install `uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc`).
-2. Install the bundled skill from `skills/comfyui-workflow-compiler/SKILL.md` in https://github.com/lepetitprince716-prog/comfyui-workflow-compiler into your active skills/rules directory.
+1. Make `cwc` runnable via `uv tool install "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"` (or `pip install "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"`, or zero-install `uvx --from "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc" cwc`).
+2. Install the bundled skill from `lab/cwc/skills/comfyui-workflow-compiler/SKILL.md` in https://github.com/lepetitprince716-prog/agent-genops into your active skills/rules directory.
 3. Verify with `cwc presets` and read `cwc guide` once.
 From now on, whenever I ask for a ComfyUI workflow, author the declarative API JSON first, compile it with `cwc compile --preset square --portable` (or `--preset gallery` for widescreen multi-step comparisons), and render a preview with `cwc render ... --values`.
 ```
@@ -93,25 +93,25 @@ Install the `cwc` CLI globally once, then copy the bundled skill into whichever 
 
 ```bash
 # 1. Install the cwc CLI (pick ONE: uv tool, pipx, or pip)
-uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
-# Alternative without uv: pip install --user git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
+uv tool install "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"
+# Alternative without uv: pip install --user "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"
 
 # 2. Verify installation (should print all 8 layout presets)
 cwc presets
 
 # 3. Install the Agent Skill (clone once, then copy to your agent's folder)
-git clone --depth 1 https://github.com/lepetitprince716-prog/comfyui-workflow-compiler /tmp/cwc-skill
+git clone --depth 1 https://github.com/lepetitprince716-prog/agent-genops /tmp/agent-genops
 ```
 
 | Coding Agent | Copy the skill folder to |
 |---|---|
-| **Claude Code** | `mkdir -p ~/.claude/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.claude/skills/` |
-| **Codex CLI** | `mkdir -p ~/.codex/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.codex/skills/` |
-| **Antigravity (AGY)** | `mkdir -p ~/.gemini/config/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.gemini/config/skills/` |
-| **OpenCode / Pi / Shared Agents** | `mkdir -p ~/.agents/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.agents/skills/` |
+| **Claude Code** | `mkdir -p ~/.claude/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.claude/skills/` |
+| **Codex CLI** | `mkdir -p ~/.codex/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.codex/skills/` |
+| **Antigravity (AGY)** | `mkdir -p ~/.gemini/config/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.gemini/config/skills/` |
+| **OpenCode / Pi / Shared Agents** | `mkdir -p ~/.agents/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.agents/skills/` |
 | **Cursor** | Copy `skills/comfyui-workflow-compiler/SKILL.md` into your project's `.cursor/rules/cwc.mdc` (or reference it with `@SKILL.md`) |
 
-> **Windows / No-Clone Tip:** You don't even need `git` or `pip`—drop `cwc.pyz` anywhere on disk and tell your agent to run `python dist/cwc.pyz guide` and `python dist/cwc.pyz compile ...`.
+> **Without `pip`:** build `cwc.pyz` once (Option 1 above), copy it anywhere, and tell your agent to run `python cwc.pyz guide` and `python cwc.pyz compile ...`.
 
 #### Option C: Ready-to-Use Everyday Prompt
 Once set up, just ask your agent in plain English:

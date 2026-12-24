@@ -2,9 +2,9 @@
 
 English | [中文](../zh/00-philosophy.md)
 
-These are the working principles behind every other page in this repo. Each one came from a
-measurement, an incident or a standing decision, and the reason sits next to the rule. When a
-later page seems to disagree with this one, the later page is wrong and should be fixed.
+These are the working principles behind every other page in this repo, each with its reason. When a
+later page seems to disagree with this one, the later page is wrong and should be fixed. "The owner"
+in these pages is the person the agents work for.
 
 > **TL;DR**
 > - Agents plan, dispatch, verify and record. ComfyUI and the cloud services only render.
@@ -53,7 +53,7 @@ later page seems to disagree with this one, the later page is wrong and should b
 6. **An artifact is evidence; an exit code is not.**
    Why: a plan, a queued job, a generated file, a QC pass, a reviewed keeper and a released
    image are different states. A successful spawn receipt once hid that the upstream never got
-   the request (2026-08-23). Acceptance checks open the file.
+   the request. Acceptance checks open the file.
 
 7. **Say what was measured, what was assumed and what is unverified.**
    Why: measurements do not travel. An attention kernel worth 1.30x on one model was worth 5-7%
@@ -70,7 +70,7 @@ later page seems to disagree with this one, the later page is wrong and should b
 ## 3. Scarce resources
 
 9. **One smoke image before any batch of three or more.**
-   Why: on 2026-09-16 three avoidable mistakes in one probe round wasted about 40 minutes of
+   Why: three avoidable mistakes in one probe round wasted about 40 minutes of
    GPU time and pushed the schedule back by about an hour. The smoke image checks time per
    image, where files land, and whether names collide.
 
@@ -79,15 +79,13 @@ later page seems to disagree with this one, the later page is wrong and should b
     upscale and detailer stack takes minutes per image and is for finals only.
 
 11. **The render box is someone's computer.**
-    Why: the main render box is also the owner's gaming PC. The router probes it first and
-    falls back to the second box when it is busy or a game is running. No 4x model upscales
-    while the owner may be playing, because the shared GPU runs out of memory.
+    Why: a person may be using the same GPU. Probe the box first and use another one when it is
+    busy. No 4x model upscale while someone may be using the GPU, because it runs out of memory.
 
 12. **Budgets are gates that fail closed, and a cap is not a target.**
-    Why: paid Civitai renders take a free quote first, stop above 30 Buzz per call or 150 per
-    day, and write a ledger row per image. A pasted paid command that ran twice cost 257 Buzz
-    (2026-09-05). A proposed 2000 Buzz ceiling was cut to 500. Cloud rounds are sized by how
-    many images a verdict needs.
+    Why: a pasted paid command once ran twice and charged for every image twice. Paid Civitai
+    renders take a free quote first, stop above a per-call and a per-day cap, and write a ledger
+    row per image. Cloud rounds are sized by how many images a verdict needs.
 
 13. **Measure before tuning, and change the biggest lever first.**
     Why: the same recipe varied 24% in render time across seeds, so a single-sample A/B
@@ -99,12 +97,12 @@ later page seems to disagree with this one, the later page is wrong and should b
 14. **Delegate to fan out or to protect the root's context, never by reflex.**
     Why: on single-chain work, running the same model at lower effort beat adding a worker.
     Each job goes to the lowest model tier whose failure the root can still catch. Three of four Haiku
-    research lanes drifted off task (2026-10-08), so research lanes go to Sonnet.
+    research lanes drifted off task, so research lanes go to Sonnet.
 
 15. **A worker's self-report is not acceptance.**
     Why: the root re-runs the numbers and reads the result file. It also checks what the
     worker actually wrote: three corrections queued to a busy worker never arrived, and about
-    4 GB were downloaded for nothing (2026-09-20).
+    4 GB were downloaded for nothing.
 
 16. **Research before building; two failures mean re-inventory.**
     Why: repeated failure usually comes from a missing tool or an unread document, not from a
@@ -126,11 +124,10 @@ later page seems to disagree with this one, the later page is wrong and should b
 19. **Keep the lesson, delete the test images.**
     Why: throwaway renders filled the disks on both sides. Test renders are deleted by
     default, and keeping one needs an explicit reason. On Windows, the recycle-bin API called
-    over SSH turned out to delete permanently (2026-10-13), so files move to a dated trash
+    over SSH turned out to delete permanently, so files move to a dated trash
     folder on the same disk and the owner empties it.
 
-20. **Quality first; "all" means all.**
-    Why: owner's decision. A visual acceptance pass covers every unit, not a sample.
+20. **Quality first; "all" means all.** A visual acceptance pass covers every unit, not a sample.
 
 21. **Conclusion first, and bad news is never trimmed.**
     Why: long reports do not get read, so length is a hard limit. When a report must shrink,
@@ -156,13 +153,13 @@ The rules above are the current state. These are the larger revisions and what f
 
 | Before | Now | What forced it |
 |---|---|---|
-| Confirm every paid render | Standing budget: quote, cap, ledger, resume flag | Owner decision (2026-09-30); the provider has no server-side cap for API keys, so the client enforces one |
+| Confirm every paid render | Standing budget: quote, cap, ledger, resume flag | The provider has no server-side cap for API keys, so the client enforces one |
 | `POST /free` after every render | The router leases VRAM and an idle reaper frees it | Each free cost a 1.9 s round trip and evicted the loaded weights |
-| Three MCP servers registered per agent | One MCP server every agent can use | Per-agent registration never got done, so the tools sat unused (2026-09-16) |
-| Per-image verdict sessions | One triage batch per round; decisions go to an inbox | One evening judged the same scene 58 times (2026-09-05) |
-| Bare-model comparison grids | One image per new model, with the usual LoRA stack | A 24-cell bare grid told the owner nothing (2026-09-15) |
+| Three MCP servers registered per agent | One MCP server every agent can use | Per-agent registration never got done, so the tools sat unused |
+| Per-image verdict sessions | One triage batch per round; decisions go to an inbox | One evening judged the same scene 58 times |
+| Bare-model comparison grids | One image per new model, with the usual LoRA stack | A 24-cell bare grid told the owner nothing |
 | One default worker model | A tier ladder from Haiku to Opus high, plus Sonnet max for settled designs | Haiku drifted on research lanes; the rule became "the lowest tier whose failure the root can still catch" |
-| A pull request per small change | Commit locally, push and review per stage | Each small PR cost five or six network calls plus a review round (2026-09-01) |
+| A pull request per small change | Commit locally, push and review per stage | Each small PR cost five or six network calls plus a review round |
 
 ## Guardrails and what enforces them
 
@@ -174,7 +171,7 @@ The rules above are the current state. These are the larger revisions and what f
 | Workers cannot delegate further or call the advisor | Shared footer in every subagent definition |
 | No secrets in job environments | The job runner passes an allow-list of variables |
 | No private data in this repo | `tools/privacy_scan.py` in git hooks and CI |
-| One authority per fact | Script registry and CI ratchet in the private studio repo |
+| One authority per fact | A script registry, and a CI check that rejects unregistered scripts |
 
 ## See also
 

@@ -40,7 +40,7 @@ Do not assume the quality-stack recipe is current; read the project state file.
 |---|---|
 | probe returns HOLD | wait, or switch box; say which |
 | owner is running own work on the main box | wait for 3 consecutive idle probes |
-| owner may be gaming | no model-based 4x upscale; use higher native resolution in one pass |
+| a person may be using the GPU | no model-based 4x upscale; use higher native resolution in one pass |
 | test renders on the worker box | allowed without per-batch approval; cap 15 images; smoke first |
 | main box, network change, deleting non-test data | ask first |
 | box looks dead | probe the queue endpoint; ping is firewalled; system-stats is not a health check |

@@ -91,8 +91,8 @@ Read when: choosing a model or LoRA, downloading a model, writing a new script, 
 
 | Ledger | Rule |
 |---|---|
-| Civitai Buzz (JSONL) | quote first; 30 Buzz per request, 150 per local calendar day; client-side check; fail closed; beyond caps, batch probes, video: ask |
-| NovelAI Anlas (daily) | free tier by default; default cap 300/day; HTTP 402 = stop; local manifest is the history |
+| Civitai Buzz (JSONL) | quote first; the per-request and per-day caps in LOCAL.md; client-side check; fail closed; beyond caps, batch probes, video: ask |
+| NovelAI Anlas (daily) | free tier by default; daily cap from LOCAL.md; HTTP 402 = stop; local manifest is the history |
 | remote jobs | entry at packaging (id, sha256); mark `cleaned` after cleanup; pending query lists uncleaned jobs |
 
 Before any paid command:

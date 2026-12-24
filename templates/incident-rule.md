@@ -1,8 +1,8 @@
 # Incident → rule
 
 Turn one incident into one rule. Fill every field; write "unknown" rather than guess.
-Keep the reason with the rule's owning file. Add one line to `docs/*/13-lessons.md` in the
-form `date — what happened (cost) → rule`.
+Keep the reason with the rule's owning file. Add one line to your own list of lessons in the form
+`date — what happened (cost) → rule`. `docs/en/13-lessons.md` shows what such a list looks like.
 
 ## Date
 

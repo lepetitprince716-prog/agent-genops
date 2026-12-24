@@ -51,8 +51,6 @@ jobs:
 
   betterleaks:
     runs-on: ubuntu-24.04
-    # The scan takes under a minute. A pull request is scanned by the base branch's copy of the
-    # wrapper, so a pull request that makes a slow wrapper faster still waits for the slow one.
     timeout-minutes: 30
     env:
       # Linux x64 asset of the v1.10.1 release. The digest matches the release's checksums.txt.

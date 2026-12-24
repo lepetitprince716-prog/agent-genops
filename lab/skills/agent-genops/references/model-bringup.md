@@ -72,7 +72,7 @@ Read when: a new model, quantization or ComfyUI version is proposed, downloaded,
 |---|---|---|---|
 | 2B | 28 | Native | Native |
 | 2.9B | 40 | Remap 28→40 | Remap node only; core node misaligns silently |
-| 3.8B | 52 | Remap 28→52 | Refuse (no 52-block control manifest on 2026-09-16; not re-checked since the 28→52 LoRA manifest of 2026-09-17) |
+| 3.8B | 52 | Remap 28→52 | Refuse (no 52-block control manifest known) |
 
 - Patch count 0 = wrong key dialect or table. Fix before rendering.
 - Deriving a missing remap: per-block cosine between native and extended checkpoints on two independent probe weights; both probes must agree on every block.
