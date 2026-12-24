@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, holding, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, turned
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, places, saving, settings, sheets, turned
 from . import numbers
 
 if TYPE_CHECKING:
@@ -146,12 +146,12 @@ def share_of_place(
     from PIL import Image
 
     from ..circle import marks
-    from . import place as places
+    from .place import LARGEST, share
 
     with Image.open(path_of(call, sheet, version)) as opened:
-        opened.draft("RGB", (places.LARGEST, places.LARGEST))
+        opened.draft("RGB", (LARGEST, LARGEST))
         picture = np.asarray(opened.convert("RGB"), np.float32) / 255
-    shares = places.share(marks.read(call, place), picture, only_there)
+    shares = share(marks.read(call, place), picture, only_there)
     return Answer({"share": _address(Image.fromarray(np.rint(shares * 255).astype(np.uint8)))})
 
 
@@ -248,11 +248,11 @@ def _outside(call: Call, file: str) -> Path:
 def _brought(call: Call, name: str, text: str) -> tuple[str, Cube]:
     """Kept under what is in it, so that a sheet of last month still finds its table."""
     table = _read(text, name)
-    kept = f"{_FOLDER}/{hashlib.sha256(text.encode()).hexdigest()[:8]}-{saving.name_from(Path(name).stem)}.cube"
+    called = saving.name_from(Path(name).stem).encode()[:180].decode(errors="ignore")
+    kept = f"{_FOLDER}/{hashlib.sha256(text.encode()).hexdigest()[:8]}-{called}.cube"
     target = call.places.input / kept
     if not target.is_file():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="\n")
+        places.write(target, text)
     return kept, table
 
 
