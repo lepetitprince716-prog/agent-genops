@@ -26,6 +26,17 @@ class SimpleTuner(Place):
         self.assertEqual(handed.lacks, ())
         self.assertIn("config.json:max_train_steps", handing.hand(self.plan(WORDS.replace("max_train_steps", ""))).lacks)
 
+    def test_a_field_that_names_no_default_is_a_word_too(self):
+        plan, file = self.plan(WORDS + " snr_gamma"), self.base / FIELDS
+        text = file.read_text(encoding="utf-8")
+        for word in ("model_family", "pretrained_model_name_or_path", "snr_gamma"):
+            text = text.replace(f'arg_name="--{word}", default_value=None', f'arg_name="--{word}"')
+        file.write_text(text, encoding="utf-8")
+        handed = handing.hand(plan)
+        told = handed.files["config.json"]
+        self.assertEqual((told.get("model_family"), told.get("pretrained_model_name_or_path"), told.get("snr_gamma")), ("sdxl", plan.files["checkpoint"], plan.values["min_snr"]))
+        self.assertNotIn("min_snr", handed.left_out)
+
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
         style = Path(plan.here) / "style"
