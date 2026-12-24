@@ -63,6 +63,12 @@ def person() -> glb.Solid:
     return glb.Solid(places, np.array([[0, 1, 2], [2, 3, 4]]), np.tile((0, 0, 1.0), (len(order), 1)), bones=skeleton, held_by=held_by, held=held, rests=rests)
 
 
+def upwards(solid: glb.Solid) -> glb.Solid:
+    """The same bones named from the last to the first."""
+    last = len(solid.bones) - 1
+    return replace(solid, bones=tuple(replace(bone, before=last - bone.before if bone.before >= 0 else -1) for bone in solid.bones[::-1]), rests=solid.rests[::-1], held_by=np.where(solid.held > 0, last - solid.held_by, 0))
+
+
 def under_a_scale(raw: bytes, times: float) -> bytes:
     """The same thing as other programs write it: its bones hang on a node with a scale and are told in the measure below it."""
     document, data = glb._parts(raw)
@@ -464,6 +470,16 @@ class Bones(unittest.TestCase):
         np.testing.assert_array_equal(given.points, her.points)
         self.assertEqual([bone.name for bone in given.bones], [bone.name for bone in her.bones])
         np.testing.assert_allclose(glb.read(glb.told(given, "her")).points, form.posed(her, turns).points, atol=1e-5)
+
+    def test_a_file_may_name_its_bones_in_any_order(self) -> None:
+        her = person()
+        turns = bones.turns(bones.poses(her)["sit"])
+        other = glb.read(glb.told(upwards(her), "her"))
+        self.assertEqual(other.bones[0].before, 1, "a foot comes before its knee")
+        np.testing.assert_allclose(other.rests[::-1], her.rests, atol=1e-6)
+        np.testing.assert_allclose(form.posed(other, turns).points, form.posed(her, turns).points, atol=1e-6)
+        np.testing.assert_allclose(glb.read(glb.told(form.bending(other, turns), "her")).points, form.posed(her, turns).points, atol=1e-5)
+        self.assertEqual({name: turn.round(5).tolist() for name, turn in bones._turned(other, "sit").items()}, {name: turn.round(5).tolist() for name, turn in bones._turned(her, "sit").items()})
 
     def test_poses_hold_after_she_came_back_sitting(self) -> None:
         her = person()

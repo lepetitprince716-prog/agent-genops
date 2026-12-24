@@ -145,16 +145,27 @@ def bending(solid: Solid, turns: dict[str, np.ndarray]) -> Solid:
 
 def _stands(solid: Solid, turns: dict[str, np.ndarray]) -> list[np.ndarray]:
     rest = np.linalg.inv(solid.rests)
-    stands: list[np.ndarray] = []
-    for number, bone in enumerate(solid.bones):
+    stands = [np.eye(4)] * len(solid.bones)
+    for number in downwards(solid):
+        bone = solid.bones[number]
         own = np.linalg.inv(rest[bone.before]) @ rest[number] if bone.before >= 0 else rest[number]
         stand = (stands[bone.before] if bone.before >= 0 else np.eye(4)) @ own
         if bone.name in turns:
             around = rest[number][:3, :3]
             stand = stand.copy()
             stand[:3, :3] = stand[:3, :3] @ around.T @ turns[bone.name] @ around
-        stands.append(stand)
+        stands[number] = stand
     return stands
+
+
+def downwards(solid: Solid) -> list[int]:
+    """The numbers of the bones, each after the one it hangs on. A file may name them in any order."""
+    order, waiting = [], [number for number, bone in enumerate(solid.bones) if bone.before < 0]
+    while waiting:
+        number = waiting.pop()
+        order.append(number)
+        waiting += [other for other, bone in enumerate(solid.bones) if bone.before == number]
+    return order
 
 
 def _bent(solid: Solid, stands: list[np.ndarray] | np.ndarray) -> tuple[Solid, float]:
@@ -163,4 +174,4 @@ def _bent(solid: Solid, stands: list[np.ndarray] | np.ndarray) -> tuple[Solid, f
     return replace(bent, points=bent.points - (0, lowest, 0)), lowest
 
 
-__all__ = ["bending", "centimetres", "facts", "legs", "openings", "pieces", "places", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]
+__all__ = ["bending", "centimetres", "downwards", "facts", "legs", "openings", "pieces", "places", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]
