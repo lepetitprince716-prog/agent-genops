@@ -22,8 +22,17 @@ dialog .inside .head { height: auto; min-height: 0; padding: 0; display: flex; j
 .inside .programs li button { margin: 0 }
 .programs p, .programs .asks { grid-column: 1 / -1 }
 .inside .programs .asks button { margin: 12px 10px 0 0 }
+.inside .models { gap: 28px }
+.inside .models li { grid-template-columns: 112px minmax(0, 1fr); gap: 0 18px; align-items: start; justify-items: stretch }
+.models li > div { grid-column: 2; display: grid; justify-items: start }
+.models .face { display: block; aspect-ratio: 4 / 3; border-radius: 2px; background: center / cover; box-shadow: 0 2px 8px var(--shadow) }
+.models .face[style*='--of'] { background-size: calc(var(--of) * 100%) auto; background-position: calc(var(--place) / (var(--of) - 1) * 100%) 50% }
+.models .small { font: var(--type-small); color: var(--soft); margin-top: 2px }
+.models .small > :not(:last-child) { margin-inline-end: 14px }
+.models .small > span { display: inline-block }
+dialog.roomy { width: min(700px, 100vw) }
 .state { color: var(--soft) }
 .wrong { display: grid; gap: 10px; justify-items: start; color: var(--wrong) }
 .lines { display: grid; gap: 12px; justify-items: start }
 .lines pre, .asks pre { background: var(--slip-empty); color: var(--slip-empty-ink); border-radius: 2px; padding: 12px 14px; margin: 0; width: 100%; max-height: 40dvh; overflow: auto; font: var(--type-small); font-family: var(--values); white-space: pre-wrap; overflow-wrap: anywhere }
-@media (max-width: 560px) { .inside { padding: 18px var(--space-sheet) 40px } }
+@media (max-width: 560px) { .inside { padding: 18px var(--space-sheet) 40px } .inside .models li { grid-template-columns: 88px minmax(0, 1fr); gap: 0 14px } }

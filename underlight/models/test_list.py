@@ -23,6 +23,7 @@ class TheList(unittest.TestCase):
 
     def test_every_model_look_and_terms_can_be_read_in_every_language(self):
         keys = [f"models.for.{b['id']}" for b in DATA["bundles"]] + [f"models.for.{s['id']}" for s in DATA["styles"]]
+        keys += [f"models.{said}.{b['terms']}" for b in DATA["bundles"] for said in ("terms", "may")]
         keys += [f"models.terms.{t['id']}" for t in DATA["terms"]] + [f"models.like.{like}" for s in DATA["styles"] for like in s["likes"]]
         for language in texts.LANGUAGES:
             self.assertEqual([k for k in keys if k not in texts.load(language)], [], language)

@@ -1,13 +1,14 @@
 import { $, fill, h } from './dom.js'
-import { ask, say, sentences, size, spoken, told } from './server.js'
+import { ask, say, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
 import { act } from './actions.js'
 import { drawers } from './wearing.js'
 import { meetAgain } from './guest.js'
+import { models } from './models.js'
 
 const drawer = $('drawer')
 const ASKS = { models: 'list_models', computer: 'check_computer', ai: 'list_ai' }
-const INSIDE = { models, computer, ai }
+const INSIDE = { models: found => models(found, model => doing('get_ready', { model })), computer, ai }
 
 let opened = ''
 let found = null
@@ -28,6 +29,7 @@ export async function openDrawer(name, program = '') {
   asked = program
   done = ''
   desk.trouble = null
+  drawer.classList.toggle('roomy', name === 'models')
   if (!drawer.open) drawer.showModal()
   show()
   await look()
@@ -61,20 +63,6 @@ async function doing(name, given) {
   await act(name, given)
   if (opened) await look()
 }
-
-/** Only models that a card on this desk draws with. */
-function models({ computer, models }) {
-  return [h('p', { class: 'state' }, computer), h('ul', {}, ...models.filter(model => desk.models.includes(model.id)).map(one))]
-}
-
-const one = model => h('li', {},
-  h('h3', {}, model.name),
-  model.what_for !== model.name && h('p', {}, model.what_for),
-  h('p', { class: 'state' }, sentences(model.fits, model.terms)),
-  model.kept_damaged && h('p', { class: 'state' }, model.kept_damaged),
-  model.ready
-    ? h('p', { class: 'state' }, say('desk.model.here'))
-    : model.runs !== false && h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes_missing) })))
 
 function computer({ computer, wrong, fine, report }) {
   return [

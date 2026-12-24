@@ -457,6 +457,13 @@ class Folders(Bench):
         self.assertEqual(len(missing(self.call, "small")), 1)
 
 
+class OneLine(Bench):
+    def test_one_model_with_several_tasks_is_one_entry(self):
+        told = {model["id"]: model for model in self.do("list_models")["result"]["models"]}
+        self.assertEqual({name: model["with"] for name, model in told.items() if "with" in model}, {"into-layers": "circle-it", "redraw-faces": "circle-it", "enlarge": "clear-faces"})
+        self.assertNotIn("with", told["moss-to-train"], "the same name on another file")
+
+
 class Choosing(Bench):
     CHOICES = [SimpleNamespace(model=m, smallest_card=8) for m in ("anima-turbo", "moss", "krea2-turbo")]
 

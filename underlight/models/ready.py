@@ -14,7 +14,7 @@ from ..hub import Answer, Call, Next, Repair, Trouble, events, nearest, operatio
 from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files, link, terms
-from .choosing import RUNS, fit, fit_said
+from .choosing import RUNS, fit, fit_said, fit_told
 from .fetch import fetch, take_over
 from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
 
@@ -192,10 +192,25 @@ def listed(call: Call) -> dict[str, Any]:
     offered = [entry for entry in catalogue()["bundles"].values() if entry["offer"] != "reserve"]
     return {
         "computer": summary(call),
-        "models": [{**described(call, entry, known), "jobs": entry["jobs"], "runs": fit(call, entry["id"]) in RUNS, "fits": fit_said(call, entry["id"])} for entry in offered],
+        "models": [{**described(call, entry, known), "jobs": entry["jobs"], "runs": fit(call, entry["id"]) in RUNS, "fits": fit_said(call, entry["id"]), **_in_a_line(call, entry, offered)} for entry in offered],
         "styles": [{**described(call, entry, known), "works_on": entry["base"]} for entry in catalogue()["styles"].values()],
         "unfinished": unfinished(call),
     }
+
+
+def _in_a_line(call: Call, entry: dict[str, Any], among: list[dict[str, Any]]) -> dict[str, Any]:
+    """The same as facts, for a list that has one line for each: `with` names the entry before it that is this very model with another task."""
+    first = next(other for other in among if other is entry or _is_one(other, entry))
+    return {"fit": fit_told(call, entry["id"]), "tight": fit(call, entry["id"]) == "tight", "licence": entry["terms"], **({"with": first["id"]} if first is not entry else {})}
+
+
+def _is_one(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether two entries are one model: the name, the needs and the terms agree, and the files that draw are the same on the disk. Files that only look for something, such as a face, make no other model."""
+    def draws(entry: dict[str, Any]) -> set[str]:
+        return {file["id"] for file in files(entry["id"]) if file["folder"] != "detection"}
+
+    named = [entry["name"].split(" + ")[0] for entry in (one, other)]
+    return named[0] == named[1] and one["needs"] == other["needs"] and one["terms"] == other["terms"] and (draws(one) <= draws(other) or draws(other) <= draws(one))
 
 
 def unfinished(call: Call) -> list[str]:
