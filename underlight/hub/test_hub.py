@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.cards.pretend import with_cards
-from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts, watching
+from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, settings, sheets, table, tasks, texts, watching
 from underlight.hub.call import Answer, Call, Next, Talk
 from underlight.hub.client import Desk, plain
 from underlight.hub.troubles import Repair, Trouble
@@ -147,6 +147,16 @@ class Facts(unittest.TestCase):
         kept = Trouble("our_fault", operation="draw", detail={"text": "desk.draw"}).told("en")
         self.assertIn(texts.load("en")["desk.draw"], kept["say"])
         self.assertIn(texts.load("ja")["desk.draw"], Trouble.again(kept).told("ja")["say"])
+
+
+class Choices(Bench):
+    def test_choices_that_cannot_be_read_just_now_are_not_written_over(self):
+        settings.change(self.call, "desk", skin="paper")
+        with mock.patch.object(settings, "opened", side_effect=PermissionError(13, "in use")):
+            self.assertEqual(settings.read(self.call), {})
+            with self.assertRaises(PermissionError):
+                settings.change(self.call, "models", begun=["a"])
+        self.assertEqual(settings.read(self.call), {"desk": {"skin": "paper"}})
 
 
 class Operations(Bench):
@@ -290,6 +300,18 @@ class Asking(Bench):
         sheets.add(self.call, paper.id, card="c", choice="m")
         with mock.patch.object(jobs, "again"):
             operations.run("draw_again", {}, call)
+        self.assertEqual(requests.read(asked).state, "no")
+
+    def test_a_question_belongs_to_the_chat_that_asked_it_and_not_to_every_chat_of_its_program(self):
+        one, other = (replace(self.call, ai="Claude", who=who) for who in ("one", "other"))
+        asked = operations.run("ask_person", {"question": "Which sky?"}, one)["result"]["asked"]
+        paper = sheets.new(self.call, "one")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        with mock.patch.object(jobs, "again"):
+            operations.run("draw_again", {}, other)
+            self.assertEqual(requests.read(asked).state, "asked", "somebody else goes on without the answer")
+            self.assertIsNone(requests.open_of(other))
+            operations.run("draw_again", {}, one)
         self.assertEqual(requests.read(asked).state, "no")
 
     def ask(self, **given):

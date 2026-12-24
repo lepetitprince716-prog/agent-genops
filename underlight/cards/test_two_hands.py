@@ -332,6 +332,40 @@ class Joining(TwoHands):
             self.by_ai(sheet, settings={"steps": 24})
         self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (20, 24, "Claude")}))
 
+    def test_an_ai_does_not_turn_what_the_person_took_in_the_same_moment(self):
+        fitted, happens = turning._fitted, []
+
+        def meanwhile(*given, **more):
+            found = fitted(*given, **more)
+            if happens:
+                happens.pop()()
+            return found
+
+        with mock.patch.object(turning, "_fitted", meanwhile):
+            sheet = self.first()
+            happens.append(lambda: self.by_hand(sheet, cfg=5))
+            self.assertEqual(self.refused(lambda: self.by_ai(sheet, settings={"cfg": 2})).code, "person_holds")
+            self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"cfg": (3, 5, "person")}, ["cfg"]))
+            happens.append(lambda: self.by_hand(sheet, idea="a lighthouse in a storm"))
+            self.assertEqual(self.refused(lambda: self.by_ai(sheet, prompt="a calm lighthouse")).code, "person_wrote")
+            happens.append(lambda: self.by_hand(sheet, steps=24))
+            self.by_ai(sheet, settings={"cfg": 2}, asked_for=["cfg"])
+        self.assertEqual({name: to for name, (_, to, _) in self.pending(sheet).items()}, {"cfg": 2, "idea": "a lighthouse in a storm", "steps": 24})
+
+    def test_letting_go_of_one_value_leaves_what_a_hand_turns_in_the_same_moment(self):
+        sheet = self.first()
+        self.by_hand(sheet, cfg=5)
+        of_every_card = holding.of_every_card
+
+        def meanwhile(paper):
+            drew = of_every_card(paper)
+            self.by_hand(sheet, steps=24)
+            return drew
+
+        with mock.patch.object(holding, "of_every_card", meanwhile):
+            turning.give_back(self.chat, ["cfg"], sheet)
+        self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"steps": (20, 24, "person")}, ["steps"]))
+
     def test_a_value_the_person_asked_the_ai_for_does_not_come_back_as_turned(self):
         sheet = self.first()
         self.by_hand(sheet, cfg=5)
@@ -567,6 +601,39 @@ class AtOnce(TwoHands):
         self.stop(self.sheet)
         self.settles()
         self.assertEqual((self.names(), self.pending(self.sheet)), (["v1"], {"cfg": (3, 4, "person")}))
+
+    def test_what_was_turned_several_times_while_another_picture_was_drawn_is_begun_once(self):
+        def waits(sheet, seconds):
+            while self.running:
+                time.sleep(0.01)
+
+        self.addCleanup(self.running.clear)
+        self.make(sheet=self.sheet, prompt="another")
+        begun, self.waits.side_effect = self.started.call_count, waits
+        for value in (4, 5, 6):
+            self.by_hand(self.sheet, cfg=value)
+            time.sleep(0.1)
+        self.finish()
+        self.assertEqual((self.started.call_count - begun, self.stops.call_count), (1, 0))
+        self.assertEqual((self.names(), self.top(self.sheet).settings["cfg"]), (["v1", "v2", "v3"], 6))
+
+    def turned_while_it_loads(self, seconds):
+        """ComfyUI cannot be stopped while it loads a model. Until then `jobs.stop` says that it is still busy."""
+        self.by_hand(self.sheet, cfg=4)
+        self.settles()
+        self.stops.side_effect = lambda sheet, patience=10: patience >= seconds and self.stop(sheet)
+        self.by_hand(self.sheet, cfg=5)
+        self.settles()
+
+    def test_a_picture_that_still_loads_its_model_makes_room_too(self):
+        self.turned_while_it_loads(30)
+        self.assertEqual((len(self.names()), self.top(self.sheet).settings["cfg"], self.pending(self.sheet)), (2, 5, {}))
+
+    def test_one_that_could_not_be_stopped_in_time_leaves_nothing_behind_either(self):
+        self.turned_while_it_loads(90)
+        self.stop(self.sheet)
+        self.settles()
+        self.assertEqual((self.names(), self.pending(self.sheet)), (["v1"], {"cfg": (3, 5, "person")}))
 
     def test_a_slow_computer_a_hand_that_goes_on_and_an_ai_draw_nothing(self):
         begun = self.started.call_count

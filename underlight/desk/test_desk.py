@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.cards.pretend import with_cards
 from underlight.desk import letter, noted, opening, waiting
-from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks
+from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks, texts
 from underlight.hub.call import Call
 from underlight.machine import Computer
 from underlight.models import choosing, files, told_size
@@ -163,6 +164,15 @@ class Waiting(Desk):
     def test_an_answer_waits_with_its_words(self):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
 
+    def test_after_a_restart_an_answer_is_drawn_also_when_a_telephone_opens_the_page_first(self):
+        """Another device may not send one, and this one was sent at the computer."""
+        settings.change(self.call, "desk", waiting={"do": "take_answer", "given": {"idea": "a dog on a beach", "card": CARD, "answer": "PROMPT: a wet dog, low sun"}})
+        operations.run("open_page", {}, replace(self.call, far=True))
+        until = time.monotonic() + 5
+        while waiting.kept(self.call) and time.monotonic() < until:
+            time.sleep(0.02)
+        self.assertEqual([paper.version().prompt for paper in sheets.recent(self.call)], ["a wet dog, low sun"])
+
     def waits(self, do, **more):
         with mock.patch.object(waiting, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file", "bytes": 1}]) as missing:
             self.do("draw_when_ready", do=do, given={"idea": "a dog on a beach", "card": CARD, "model": "", "settings": {}, "sheet": "", **more})
@@ -186,6 +196,16 @@ class Opening(Desk):
         self.assertEqual((page["language"], page["depth"], page["sheet"]["id"], page["first_start"]), ("ja", "more", sheet, False))
         self.assertEqual(self.do("open_page", language="ko")["language"], "ko")
         self.assertIn(CARD, [card["id"] for card in page["cards"]])
+
+    def test_a_sheet_that_lies_far_below_the_newest_is_on_the_table_when_the_address_names_it(self):
+        sheet = self.by_ai()
+        os.utime(self.call.places.data / "sheets" / f"{sheet}.json", (1e9, 1e9))
+        for number in range(50):
+            sheets.new(self.call, str(number))
+        page = self.do("open_page", sheet=sheet)
+        self.assertNotIn(sheet, [paper["id"] for paper in page["sheets"]])
+        self.assertEqual((page["sheet"] or {}).get("id"), sheet)
+        self.assertIsNone(self.do("open_page", sheet="gone")["sheet"])
 
     def test_the_first_start_is_for_those_without_a_model(self):
         with mock.patch.object(opening, "missing", return_value=[{"name": "a file", "bytes": 1}]), mock.patch.object(places, "IS_PIECE", False):
@@ -899,6 +919,14 @@ class Page(unittest.TestCase):
         for script in self.PAGE.glob("*.js"):
             for key in re.findall(r"'(desk\.[a-z_.]+)'", script.read_text(encoding="utf-8")):
                 self.assertIn(key, known, script.name)
+
+    @unittest.skipIf(places.IS_PIECE, "the words of a part stay with it")
+    def test_every_text_a_tool_of_the_page_says_is_there(self):
+        """Without its words the name itself is shown, or read out in the place of a picture."""
+        known = texts.load("en")
+        for script in self.PAGE.rglob("*.js"):
+            for said in re.findall(r"\bsay\(([^()]*)", script.read_text(encoding="utf-8")):
+                self.assertEqual({*re.findall(r"'([a-z_]+\.[\w.]+)'", said)} - known.keys(), set(), script.name)
 
     def test_nothing_is_loaded_from_elsewhere(self):
         for path in [*self.PAGE.glob("*.js"), *self.PAGE.glob("*.css"), self.PAGE / "index.html"]:
