@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 LONGEST_HEADER = 100_000_000
-_PART = re.compile(r"\.(lora_(?:down|up|A|B)(?:\.default)?\.weight|lora\.(?:down|up)\.weight|alpha|dora_scale|(?:hada|lokr|oft|boft|glora)_[\w.]+|diff|diff_b)$")
+_PART = re.compile(r"\.(lora_(?:down|up|A|B)(?:\.default)?\.weight|lora(?:_linear_layer)?\.(?:down|up)\.weight|alpha|dora_scale|(?:hada|lokr|oft|boft|glora)_[\w.]+|diff|diff_b)$")
 _KINDS = (("lora_", "lora"), ("lora.", "lora"), ("hada_", "loha"), ("lokr_", "lokr"), ("oft_", "oft"))
 _INWARDS = re.compile(r"^(lora_down|lora_A|lora\.down|hada_w1_b)")
 _ROOTS = re.compile(r"^(lora_unet_|lora_transformer_|lycoris_|base_model\.model\.|model\.diffusion_model\.|diffusion_model\.|pipe\.(?:dit|unet)\.|transformer\.(?!blocks_)|unet\.|net\.)")

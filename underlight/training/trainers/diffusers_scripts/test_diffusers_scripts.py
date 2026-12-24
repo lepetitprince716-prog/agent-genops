@@ -34,6 +34,15 @@ class Finished(Place):
                 self.assertEqual((found.base, found.count), ("krea2", count))
                 self.assertEqual(found.names["transformer.transformer_blocks.27.attn.to_out.0.lora_B.weight"], "diffusion_model.transformer_blocks.27.attn.to_out.0.lora_B.weight")
 
+    def test_an_sdxl_whose_reading_was_trained_along_says_so(self):
+        """With `--train_text_encoder` the script writes these names for its two readers."""
+        drawing = pairs("unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k", 2048, "lora.down.weight", "lora.up.weight", False)
+        for reader in ("text_encoder.encoder", "text_encoder_2.text_model.encoder"):
+            with self.subTest(reader=reader):
+                found = layers.read(lora(self.base / "a.safetensors", {**drawing, **pairs(f"{reader}.layers.0.self_attn.k_proj", 768, "lora_linear_layer.down.weight", "lora_linear_layer.up.weight", False)}))
+                self.assertEqual((found.base, found.count, found.reader), ("illustrious", 1, True))
+        self.assertFalse(layers.read(lora(self.base / "b.safetensors", drawing)).reader)
+
 
 if __name__ == "__main__":
     unittest.main()
