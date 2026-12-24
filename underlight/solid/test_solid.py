@@ -13,6 +13,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight.cards import shelf, timing
 from underlight.hub import Trouble, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.places import Places
@@ -108,6 +109,11 @@ class Files(unittest.TestCase):
         self.addCleanup(output.stop)
         self.jug = form.standing(form.with_looks(made.jug()), 24)
         glb.write(self.jug, self.folder / "jug.glb", "jug")
+
+    def test_a_coarser_thing_is_expected_sooner(self) -> None:
+        card = shelf.card("make_it_solid")
+        coarse, fine = (timing.work(card, card.choices[0], [{"detail": detail}]) for detail in (1024, 1536))
+        self.assertEqual((round(76 * fine), 22 < 76 * coarse < 32), (76, True))
 
     def test_a_file_comes_back_as_it_was_written(self) -> None:
         bent = form.standing(form.with_looks(made.with_bones(made.jug())), 24)

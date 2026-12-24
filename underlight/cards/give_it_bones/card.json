@@ -15,7 +15,7 @@
    "graph": "skintokens.json",
    "model": "bones",
    "writing": "",
-   "seconds": {"RTX 5080": 10},
+   "seconds": {"RTX 5080": 5},
    "smallest_card": 16
   }
  ]

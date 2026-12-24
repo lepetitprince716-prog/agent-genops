@@ -24,7 +24,7 @@ The picture is drawn by the stage: `stage/pictures.py` on the processor and `des
 
 ## How long it takes
 
-On an RTX 5080 with 16 GB, in one job with the model loaded: 60 to 76 s for a model at `detail` 1536 with 100000 faces, 9 to 10 s for joints. The first model of a day takes about two minutes, loading included. All in all 14.3 GB of the card were in use at the peak. Smaller cards were not tried yet, so `smallest_card` is 16 in both cards.
+On an RTX 5080 with 16 GB, in one job with the model loaded: 60 to 76 s for a model at `detail` 1536 with 100000 faces, 9 to 10 s for joints. As runs of their own at `detail` 1024 with 20000 faces: 44 s and then 23 s for a small doll, 5.6 s and then 4.4 s for its joints. A whole street scene with a bus at 1536 took 372 s: each step of the form took 9.4 s where one of the doll takes 0.2 s. The first model of a day takes about two minutes, loading included. All in all 14.3 GB of the card were in use at the peak. Smaller cards were not tried yet, so `smallest_card` is 16 in both cards.
 
 ## What bites
 

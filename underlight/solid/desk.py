@@ -6,12 +6,18 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from ..cards import Taken, kind
+from ..cards import Taken, kind, timing
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, saving, settings, sheets
 from .keeping import in_pose, kept, on, path_of, pose_of
 
 CARD = "make_it_solid"
 _LONGEST = (0.5, 2000.0)
+
+
+@timing.weighs(CARD)
+def _weighs(settings: dict[str, Any]) -> float:
+    """The blocks fill a space: 76 s at 1536 and 23 s at 1024 on the same card."""
+    return (settings.get("detail", 1536) / 1536) ** 3
 
 
 @kind("solid")
