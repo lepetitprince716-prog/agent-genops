@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -106,6 +107,18 @@ class Downloads(Bench):
         ready._remember_speed(self.call, 60 * 10**6, 6)
         self.assertEqual(texts.worded("en", ready.told_download(self.call, 12 * 10**9)), "12 GB, about 20 min here")
 
+    def test_only_what_came_over_the_line_says_how_fast_it_is(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        nearest.part_of(self.target).write_bytes(BODY[:-1000])
+        with mock.patch.object(ready, "_remember_speed") as told:
+            self.get()
+            self.assertEqual([each.args[1] for each in told.call_args_list], [1000], "the rest was here before")
+            self.target.rename(self.target.with_name("small (1).safetensors"))
+            self.get()
+            self.assertEqual(told.call_count, 1, "a file the person laid there was only read")
+        self.assertHere()
+
     def test_a_part_that_continues_wrongly_is_not_trusted(self):
         self.listing("elsewhere", "good")
         self.target.parent.mkdir(parents=True)
@@ -211,6 +224,31 @@ class Downloads(Bench):
         self.assertEqual(answer["trouble"]["code"], "model_needs_room")
         self.assertEqual(self.server.log, [])
         self.assertIn("3 MB", answer["trouble"]["say"])
+
+    def test_the_room_a_running_download_still_needs_is_not_promised_to_another(self):
+        file = self.listing("good")
+        self.use([file, {**file, "id": "second", "name": "second.safetensors"}], [self.bundle("small", "file"), self.bundle("same", "file"), self.bundle("larger", "second")])
+        self.server.gate.clear()
+        nearest.NUMBERS["silence"] = 10
+        with mock.patch.object(ready, "free", lambda folder: 5_000_000):
+            going = [self.do("get_ready", model=name)["result"]["task"] for name in ("small", "same")]
+            answer = self.do("get_ready", model="larger")
+        self.server.gate.set()
+        self.assertEqual({tasks.wait(task, 20).state for task in going}, {"done"})
+        self.assertFalse(answer["ok"], answer)
+        self.assertEqual(answer["trouble"]["facts"], {"name": "larger", "needed": "3 MB", "free": "5 MB", "coming": "3 MB", "folder": ready.shown(self.target.parent)})
+        with mock.patch.object(ready, "free", lambda folder: 5_000_000):
+            self.assertEqual(self.get("larger").state, "done")
+
+    def test_after_making_room_it_goes_on_with_the_model_that_was_asked_for(self):
+        file = self.listing("good")
+        self.use([file, {**file, "id": "second", "name": "second.safetensors"}], [self.bundle("small", "file"), self.bundle("larger", "file", "second")])
+        with mock.patch.object(ready, "free", lambda folder: 1_000_000):
+            before = self.do("get_ready", model="larger")["trouble"]
+        with mock.patch.object(ready, "fetch", side_effect=OSError(errno.ENOSPC, "no room")):
+            during = self.get("larger").trouble
+        for told in before, during:
+            self.assertEqual((told["code"], told["repairs"][0]["with"]), ("model_needs_room", {"model": "larger"}))
 
     def test_a_damaged_file_is_put_aside_and_replaced(self):
         self.listing("good")
@@ -372,6 +410,30 @@ class OtherComfyUI(Bench):
         self.assertHere()
         self.assertEqual(self.server.log, [])
         self.assertTrue(os.path.samefile(self.theirs, self.target))
+
+    def test_where_it_has_only_a_link_the_file_itself_is_taken(self):
+        self.listing("good")
+        kept = self.top / "another" / "kept" / "real.safetensors"
+        kept.parent.mkdir()
+        kept.write_bytes(BODY)
+        try:
+            self.theirs.symlink_to(os.path.join("..", "..", "kept", kept.name))
+        except OSError:
+            self.skipTest("this computer lets nobody make a link")
+        self.assertEqual((self.get().state, missing(self.call, "small")), ("done", []))
+        self.assertHere()
+        self.assertTrue(os.path.samefile(kept, self.target))
+
+    def test_what_cannot_be_read_among_the_downloads_is_passed_over(self):
+        self.listing("good")
+        self.downloads.mkdir()
+        (self.downloads / "small (1).safetensors").write_bytes(BODY)
+        self.assertEqual(ready.size_to_fetch(self.call, "small"), "")
+        try:
+            (self.downloads / "itself").symlink_to("itself")
+        except OSError:
+            self.skipTest("this computer lets nobody make a link")
+        self.assertEqual(ready.size_to_fetch(self.call, "small"), "")
 
     def test_two_files_of_one_size_are_told_apart_by_their_names(self):
         self.use([{"id": which, "folder": "vae", "name": f"{which}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": []} for which in ("high", "low")], [self.bundle("pair", "high", "low"), self.bundle("one", "low")])

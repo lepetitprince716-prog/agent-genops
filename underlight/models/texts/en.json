@@ -130,6 +130,8 @@
  "trouble.login_needed.get_ready": "I have downloaded it",
  "trouble.model_needs_room": "{name} needs {needed} of space, and {folder} has {free}. Make room there, then go on.",
  "trouble.model_needs_room.get_ready": "There is room now",
+ "trouble.model_needs_more_room": "{name} needs {needed} of space. {folder} has {free}, but what is being downloaded now still needs {coming} of it. Make room there, then go on.",
+ "trouble.model_needs_more_room.get_ready": "There is room now",
  "trouble.download_stopped": "The connection for {name} broke off after {done} of {total}, and no other place has it right now. What has arrived is kept. Go on from there later, or download {file} with your browser and put it into {folder}: {address}",
  "trouble.download_stopped.get_ready": "Go on from there",
  "trouble.download_stopped.get_instead": "Take the slower one from another source",
