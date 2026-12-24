@@ -26,7 +26,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
+from underlight.training import card, checking, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -202,6 +202,31 @@ class Folders(unittest.TestCase):
                 leaving.stdout.readline()
                 files.anew(folder)
             self.assertEqual(list(folder.iterdir()), [])
+
+
+class LaidOut(Home):
+    """What the trainer finds in its folder."""
+
+    def prepared(self, job):
+        place = state.folder(self.call, job.id)
+        with mock.patch.object(card, "memory", lambda: card.Memory(16384, 15000)):
+            running._prepare(state.read(self.call, job.id), recipes.Recipe(**job.recipe), "sd-scripts", place)
+        return {path.name for path in (place / "run" / "pictures").iterdir()}
+
+    def test_a_picture_left_out_after_a_try_is_not_learnt_from(self):
+        job = self.job(4)
+        place = state.folder(self.call, job.id)
+        running.lay_out(job, place)
+        checking.train_check(self.call, job.id, leave_out=[2])
+        self.assertEqual(self.prepared(job), {f"000{number}.{kind}" for number in (1, 3, 4) for kind in ("png", "txt")})
+
+    def test_what_was_prepared_with_other_values_is_not_taken_for_the_new_ones(self):
+        job = self.job(2)
+        made = state.folder(self.call, job.id) / "run" / "prepared" / "0001_1024x1024.safetensors"
+        made.parent.mkdir(parents=True)
+        made.write_bytes(b"of another size")
+        self.prepared(job)
+        self.assertFalse(made.exists())
 
 
 class Paced(unittest.TestCase):
