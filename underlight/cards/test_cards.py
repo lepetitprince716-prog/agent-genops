@@ -510,6 +510,13 @@ class Canvas(Desk):
         self.assertEqual(laid["touched"], ["prompt", "width", "height", "steps", "model"])
 
 
+class Advice(Desk):
+    def test_the_same_advice_is_told_to_an_ai_once(self):
+        told = {model["id"]: model["writing"] for model in shelf.told(self.call("chat"), CARD)["models"]}
+        self.assertEqual(told["moss"], "the same as moss-turbo")
+        self.assertEqual((told["moss-turbo"], told["krea2"]), (CARD.choice("moss-turbo").advice, CARD.choice("krea2").advice))
+
+
 def graph_words(graph, mark):
     return next(graph[id]["inputs"]["value"] for id, name in mark["parts"].items() if name == "words")
 

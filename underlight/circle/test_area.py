@@ -19,6 +19,14 @@ def marked(height, width, box):
     return mark
 
 
+class Fading(unittest.TestCase):
+    def test_it_fades_alike_towards_all_four_edges(self):
+        fades = reach._inside((40, 40), (True, True, True, True), 8)
+        for turned in (fades[::-1], fades[:, ::-1], fades.T):
+            np.testing.assert_array_equal(turned, fades)
+        self.assertEqual((fades[0].max(), fades[:, -1].max(), fades[20, 20]), (0, 0, 1))
+
+
 def tiff(body, tags):
     """The picture begins at byte 8, and what describes it stands behind."""
     entries, longer, start = b"", b"", 8 + len(body)
