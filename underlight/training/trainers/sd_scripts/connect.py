@@ -45,9 +45,12 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         settings["optimizer_args"] = ["relative_step=False", "scale_parameter=False", *own]
     if "timestep_sampling" in settings:
         settings["timestep_sampling"] = _draws(plan)
+        if plan.base == "moss" and settings["timestep_sampling"] != "shift" and "shift" not in plan.values:
+            # The shift of our own belongs to that one way. The others would be moved by it too.
+            settings.pop("discrete_flow_shift")
     _as_it_was_before(plan, settings)
     # Ours has the tokenizers beside it. Nobody's copy is online while it trains, so any other is given them.
-    if tokenizers := Path(plan.source).parent / "tokenizers" if plan.ours else _tokenizers(plan):
+    if tokenizers := Path(plan.source).parent / "tokenizers" if plan.ours and plan.base != "moss" else _tokenizers(plan):
         settings["tokenizer_cache_dir"] = str(tokenizers).replace("\\", "/")
     else:
         settings.pop("tokenizer_cache_dir")
@@ -58,7 +61,9 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tokenizers(plan: Plan) -> Path | None:
-    """The two of SDXL as it lays them down itself. Where they are missing it breaks off, or takes every caption for an empty one and trains on."""
+    """The one of MOSS-Image where it lies, or the two of SDXL as it lays them down itself. Where these are missing it breaks off, or takes every caption for an empty one and trains on."""
+    if plan.base == "moss":
+        return next((file.parent for file in Path(plan.files.get("folder", plan.run)).glob("hub/*/snapshots/*/tokenizer/tokenizer_config.json")), None)
     there = Path(plan.run) / "tokenizers"
     for name, inside in zip(_CLIPS, ("tokenizer", "tokenizer_2")) if "folder" in plan.files else ():
         for file in Path(plan.files["folder"]).glob(f"hub/*/snapshots/*/{inside}/*"):
@@ -82,8 +87,8 @@ def leaves_out(plan: Plan) -> list[str]:
 
 def _draws(plan: Plan) -> str:
     """The way this copy draws its steps. A name that came after it would be taken for `sigma`, without a word."""
-    way = plan.values.get("timesteps", "sigmoid")
-    known = knowing.words(Path(plan.source), [{"follows": "{program}"}], "anima_train_network.py").get("timestep_sampling")
+    way = plan.values.get("timesteps", "shift" if plan.base == "moss" else "sigmoid")
+    known = knowing.words(Path(plan.source), [{"follows": "{program}"}], about.read(plan.about).bases[plan.base].program).get("timestep_sampling")
     return way if known is None or not known.choices or way in known.choices else "sigmoid"
 
 

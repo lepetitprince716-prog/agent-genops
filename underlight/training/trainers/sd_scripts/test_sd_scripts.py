@@ -83,6 +83,21 @@ class SdScripts(Place):
         self.assertIn("folder", about.everyone()["sd-scripts"].bases["illustrious"].files)
         self.assertNotIn("tokenizer_cache_dir", handing.hand(replace(plan, files={}, run=str(self.base / "elsewhere"))).files["settings.toml"])
 
+    def test_moss_image_is_handed_the_files_of_comfyui_and_what_its_size_needs(self):
+        """Its log: timestep_sampling=shift, discrete_flow_shift=3.0 (applied). Without gradient_checkpointing it wants 55 GB."""
+        self.text("words/hub/models--some--model/snapshots/123/tokenizer/tokenizer_config.json", "{}")
+        plan = self.plan("moss-style")
+        plan = replace(plan, files={**plan.files, "folder": str(self.base / "words")})
+        handed = handing.hand(plan)
+        told = handed.files["settings.toml"]
+        self.assertEqual((handed.left_out, handed.lacks, handed.runs[0]["words"][1]), ((), (), "moss_image_train_network.py"))
+        self.assertEqual({name: told[name] for name in ("pretrained_model_name_or_path", "text_encoder", "vae")}, {"pretrained_model_name_or_path": plan.files["dit"], "text_encoder": plan.files["text_encoder"], "vae": plan.files["vae"]})
+        self.assertTrue((Path(told["tokenizer_cache_dir"]) / "tokenizer_config.json").is_file())
+        self.assertEqual((told["network_module"], told["gradient_checkpointing"], told["text_encoder_blocks_to_swap"], told["timestep_sampling"], told["discrete_flow_shift"]), ("networks.lora_generic", True, 28, "shift", 3))
+        for way, given, shift in (("sigma", {}, None), ("sigma", {"shift": 2}, 2), ("shift", {"shift": 2}, 2)):
+            told = handing.hand(self.plan("moss-style", timesteps=way, **given)).files["settings.toml"]
+            self.assertEqual((told["timestep_sampling"], told.get("discrete_flow_shift")), (way, shift))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -163,6 +163,14 @@
    "networks": ["lora", "loha", "lokr"],
    "keys": {"network_module": "networks.lora", "max_token_length": 225, "no_half_vae": true, "sdpa": true},
    "words": {"leave_out_words": null, "blocks_out": null}
+  },
+  "moss": {
+   "program": "moss_image_train_network.py",
+   "files": {"dit": "pretrained_model_name_or_path", "text_encoder": "text_encoder", "vae": "vae", "folder": ""},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"network_module": "networks.lora_generic", "gradient_checkpointing": true, "text_encoder_blocks_to_swap": 28, "timestep_sampling": "shift", "discrete_flow_shift": 3.0},
+   "words": {"conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null},
+   "pairs": {"lora": 252}
   }
  },
  "knows": {"settings.toml": [{"follows": "{program}"}], "data.toml": [{"fields": ["library/config_util.py"]}]},
