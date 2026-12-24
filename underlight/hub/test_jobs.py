@@ -1,3 +1,4 @@
+import asyncio
 import threading
 import time
 import unittest
@@ -330,7 +331,36 @@ class Jobs(Bench):
         jobs.reconcile()
         self.assertIsNone(jobs.preview(self.paper.id))
 
+    def test_the_ear_stays_open_whatever_other_packs_send_over_the_line(self):
+        from aiohttp import web
+        from aiohttp.test_utils import TestServer
 
+        async def line(request):
+            socket = web.WebSocketResponse()
+            await socket.prepare(request)
+            for said in ("7", "[1]", "{", "[" * 100_000, '{"data": [1]}', '{"data": {"prompt_id": [1]}}'):
+                await socket.send_str(said)
+                await socket.send_bytes(b"\0\0\0\4" + len(said).to_bytes(4, "big") + said.encode() + b"\xff\xd8")
+            await socket.send_json({"type": "execution_start", "data": {"prompt_id": self.prompt}})
+            await socket.receive()
+            await socket.receive()
+            return socket
+
+        async def listen():
+            app = web.Application()
+            app.router.add_get("/ws", line)
+            async with TestServer(app) as server:
+                self.comfy.url = f"http://{server.host}:{server.port}"
+                ear = asyncio.create_task(watcher.watch(self.call))
+                until = time.monotonic() + 5
+                while self.version().state != "drawing" and not ear.done() and time.monotonic() < until:
+                    await asyncio.sleep(0.01)
+                ear.cancel()
+                await asyncio.gather(ear, return_exceptions=True)
+
+        with mock.patch.object(jobs, "recover"), self.assertNoLogs("underlight", "ERROR"):
+            asyncio.run(listen())
+        self.assertEqual(self.version().state, "drawing")
 
 
 if __name__ == "__main__":
