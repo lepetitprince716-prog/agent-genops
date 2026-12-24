@@ -14,7 +14,7 @@
  "trouble.model_missing": "{model} is not on this computer yet. The download is {size}. {terms}",
  "trouble.model_missing.get_ready": "Download it",
  "trouble.model_missing.make": "Draw with the one that is here",
- "trouble.model_half_here": "Only part of {model} arrived: {have} of {whole}.",
+ "trouble.model_half_here": "{model} is not whole on this computer: {have} of {whole} are there.",
  "trouble.model_half_here.get_ready": "Download it again",
  "trouble.model_half_here.make": "Draw with the one that is here",
  "cards.next.write": "Nothing is drawn yet. Write the words for the model as its card says, then draw.",

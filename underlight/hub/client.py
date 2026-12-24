@@ -18,6 +18,7 @@ LONGEST = 45
 _SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
 _FOR_THE_PERSON = ("for_the_person", "tell_the_person")
+_NOT_SEEN = "YOU HAVE NOT SEEN IT: this is only its file. Open it if you can see pictures, and tell what is in it, not what was asked for. If you cannot, say so and describe nothing."
 
 starting, coming_back = Handed("setup"), Handed("setup")
 
@@ -120,10 +121,10 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
         return "\n".join(lines)
     # what is meant for the person stands where a reader stops
     facts = sorted(answer["result"].items(), key=lambda fact: fact[0] in _FOR_THE_PERSON)
-    lines = [f"{_held(name)}: {_short(value)}" for name, value in facts if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
+    lines = [f"{'it_shows' if door == 'shell' and name == 'you_see' else _held(name)}: {_short(value)}" for name, value in facts if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
     # the chat gets the pictures themselves, a terminal the files to open
     if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in attached(answer["result"]) if picture.get("file")]):
-        lines.append(f"look_at: {_short(files)}")
+        lines += [f"look_at: {_short(files)}", _NOT_SEEN]
     if following := answer["next"]:
         lines.append(_step("NEXT", door, following))
     return "\n".join(lines)

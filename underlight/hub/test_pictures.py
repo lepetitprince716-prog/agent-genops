@@ -3,13 +3,14 @@ import io
 import random
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 import underlight.hub.table  # noqa: F401
 from PIL import Image
 from underlight.cards.pretend import with_cards
-from underlight.hub import operations, pictures, places, saving, sheets
+from underlight.hub import operations, pictures, places, saving, sheets, shell_door
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 
@@ -109,6 +110,24 @@ class Looking(Table):
         for wrong in ("1,2", "a,b,c,d", "0.5,0.5,0.5,0.5", "0.9,0,0.1,1", "nan,0,1,1"):
             with self.assertRaises(Trouble, msg=wrong):
                 self.seen(sheet, part=wrong)
+
+    def test_a_terminal_gets_the_same_piece_as_a_file_and_is_told_that_nobody_has_seen_it(self):
+        sheet = self.drawn(noise(400, 300))
+
+        class AtTheShell:
+            do = staticmethod(lambda name, given: operations.run(name, given, replace(self.call, door="shell")))
+            picture = staticmethod(lambda path: pictures.for_ai(self.call, sheet, "v1", part="0,0,0.5,0.5"))
+
+        said = io.StringIO()
+        said.reconfigure = lambda **_: None
+        with mock.patch.object(shell_door, "Desk", lambda door: AtTheShell()), mock.patch.object(places, "PACK", self.home), mock.patch.object(shell_door.sys, "stdout", said):
+            self.assertEqual(shell_door.main(["look", "--sheet", sheet, "--part", "0,0,0.5,0.5"]), 0)
+        lines = said.getvalue().splitlines()
+        file, told = next((lines[n].removeprefix("look_at: "), lines[n + 1]) for n, line in enumerate(lines) if line.startswith("look_at: "))
+        with Image.open(file) as piece:
+            self.assertEqual(piece.size, (512, 384))
+        self.assertTrue(told.startswith("YOU HAVE NOT SEEN IT"))
+        self.assertFalse([line for line in lines if line.startswith("you_see")])
 
     def test_see_through_paper_is_white(self):
         self.assertEqual(self.seen(self.drawn(Image.new("RGBA", (50, 50), (0, 0, 0, 0)))).getpixel((5, 5)), (255, 255, 255))

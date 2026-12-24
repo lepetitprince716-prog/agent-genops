@@ -259,6 +259,7 @@ class Making(Desk):
         told = caught.exception.told("en")
         self.assertEqual((told["code"], told["repairs"][0]["do"], told["repairs"][0]["with"]), ("model_half_here", "get_ready", {"model": "krea2-turbo"}))
         self.assertIn("12.0 GB of 26.0 GB", told["say"])
+        self.assertNotIn("arrived", told["say"], "it may have been whole yesterday")
 
     def test_who_has_only_one_of_the_two_moss_models_is_never_stuck(self):
         call = self.call("page")

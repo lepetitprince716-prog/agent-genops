@@ -14,7 +14,7 @@
  "trouble.model_missing": "{model} はまだこのパソコンにありません（{size}）。{terms}",
  "trouble.model_missing.get_ready": "ダウンロードする",
  "trouble.model_missing.make": "今あるモデルで描く",
- "trouble.model_half_here": "{model} は途中までしか届いていません（{whole} のうち {have}）。",
+ "trouble.model_half_here": "このパソコンの {model} は欠けています（{whole} のうち {have}）。",
  "trouble.model_half_here.get_ready": "ダウンロードし直す",
  "trouble.model_half_here.make": "今あるモデルで描く",
  "cards.next.write": "まだ描いていません。この説明に沿ってモデル向けのことばを書いてから描いてください。",

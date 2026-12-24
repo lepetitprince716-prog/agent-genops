@@ -14,7 +14,7 @@
  "trouble.model_missing": "{model} 还没下载，共 {size}。{terms}",
  "trouble.model_missing.get_ready": "下载",
  "trouble.model_missing.make": "先用已有的那个画",
- "trouble.model_half_here": "{model} 没下完：{whole} 只到了 {have}。",
+ "trouble.model_half_here": "{model} 在这台电脑上不完整：{whole} 只有 {have}。",
  "trouble.model_half_here.get_ready": "重新下载",
  "trouble.model_half_here.make": "先用已有的那个画",
  "cards.next.write": "还没有画。照这张说明给模型写好词，再画。",

@@ -14,7 +14,7 @@
  "trouble.model_missing": "{model}, 아직 이 컴퓨터에 없습니다({size}). {terms}",
  "trouble.model_missing.get_ready": "내려받기",
  "trouble.model_missing.make": "지금 있는 모델로 그리기",
- "trouble.model_half_here": "{model}, 받다가 끊겼습니다({whole} 중 {have}).",
+ "trouble.model_half_here": "이 컴퓨터의 {model} 파일이 온전하지 않습니다({whole} 중 {have}).",
  "trouble.model_half_here.get_ready": "다시 내려받기",
  "trouble.model_half_here.make": "지금 있는 모델로 그리기",
  "cards.next.write": "아직 그리지 않았습니다. 이 설명대로 모델에게 줄 글을 쓴 다음 그리세요.",

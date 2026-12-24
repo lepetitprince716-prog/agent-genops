@@ -77,7 +77,7 @@ class Looking(Stage):
         with broken("model_cut_short", self.bench):
             (wrong,) = [one for one in self.do("check_computer")["result"]["wrong"] if one["code"] == "model_cut_short"]
         self.assertNotIn(".safetensors", wrong["say"])
-        self.assertRegex(wrong["say"], r"arrived whole|did not arrive whole: \S+ (GB|MB|KB) of \S+ (GB|MB|KB)\.$")
+        self.assertRegex(wrong["say"], r"is not whole on this computer: \S+ (GB|MB|KB) of \S+ (GB|MB|KB) are there\.$")
 
     def test_every_line_ends_with_its_name_and_says_who_can_do_it(self):
         self.open()

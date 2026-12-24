@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from typing import Any
 
-from . import command_line, operations
-from .client import Desk, plain
+from . import command_line, operations, places
+from .client import Desk, attached, plain
+from .comfy import Refused
 from .mcp_door import serve
+from .troubles import Trouble
 
 SETTING_BY_SETTING = ". Give each setting as a word of its own, without JSON: --cfg 3 --mark NAME"
+_KEPT = 40
 
 
 def main(words: list[str]) -> int:
@@ -40,8 +44,28 @@ def main(words: list[str]) -> int:
     answer = desk.do(words[0], given)
     if answer["ok"] and "asked" in answer["result"] and desk.can_ask:
         answer = _ask_here(desk, answer["result"])
+    if answer["ok"]:
+        _lay_down(desk, answer["result"])
     print(plain(answer))
     return 0 if answer["ok"] else 1
+
+
+def _lay_down(desk: Desk, result: dict[str, Any]) -> None:
+    """A terminal shows no pictures, so what a chat would be shown becomes a file: one part, two side by side, a marked place."""
+    folder = places.PACK / ".state" / "seen"
+    for picture in attached(result):
+        if picture.get("file") or not picture.get("path"):
+            continue
+        try:
+            body, _ = desk.picture(picture["path"])
+            file = folder / f"{hashlib.sha256(body).hexdigest()[:12]}.jpg"
+            folder.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(body)
+            picture["file"] = str(file)
+        except (OSError, ValueError, Trouble, Refused) as error:
+            print(f"a picture could not be fetched ({type(error).__name__})", file=sys.stderr)
+    for old in sorted(folder.glob("*.jpg"), key=lambda file: file.stat().st_mtime, reverse=True)[_KEPT:]:
+        old.unlink(missing_ok=True)
 
 
 def _ask_here(desk: Desk, asked: dict[str, Any]) -> dict[str, Any]:
