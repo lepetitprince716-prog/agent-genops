@@ -60,8 +60,10 @@ def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    """Of a base in four bits no block waits in main memory: it says so in its log and goes on."""
-    return ["blocks_out"] if plan.values.get("squeeze") == "nf4" and plan.values.get("blocks_out") else []
+    """Of a base in four bits no block waits in main memory, and a LoKr there has one size, whatever the rank."""
+    now = plan.values
+    idle = ["blocks_out"] * (now.get("squeeze") == "nf4") + ["rank", "alpha"] * (now.get("network") == "lokr")
+    return [word for word in idle if now.get(word)]
 
 
 def _said(words: list[str], flag: str) -> list[str]:
