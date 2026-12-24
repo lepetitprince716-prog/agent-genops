@@ -12,7 +12,7 @@ import underlight.hub.table  # noqa: F401
 from underlight.hub import operations, places, requests
 from underlight.hub.call import Call
 from underlight.hub.client import Desk
-from underlight.setup import starting
+from underlight.setup import coming_back, starting
 
 ALIVE = starting.Started("http://127.0.0.1:1", 1, 1.0)
 
@@ -75,9 +75,9 @@ class ComingBack(unittest.TestCase):
         request = self.asked("restart_comfyui")
         self.yes(request)
         self.ours = None
-        began = time.monotonic()
-        self.assertEqual("comfy_did_not_start", Desk("chat").do("wait", {"id": request}, 30)["trouble"]["code"])
-        self.assertLess(time.monotonic() - began, 5)
+        with mock.patch.object(coming_back, "time", mock.Mock(monotonic=time.monotonic)) as clock:
+            self.assertEqual("comfy_did_not_start", Desk("chat").do("wait", {"id": request}, 30)["trouble"]["code"])
+        clock.sleep.assert_not_called()
 
     def test_what_a_yes_to_closing_did_is_known_while_it_is_closed(self):
         request = self.asked("close_comfyui")

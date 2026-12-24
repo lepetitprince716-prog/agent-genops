@@ -146,11 +146,17 @@ class Jobs(Bench):
             self.comfy.end(self.prompt, ["execution_error", said])
             self.over()
 
-        threading.Timer(0.05, fail).start()
-        began = time.monotonic()
-        with self.assertLogs("underlight", "ERROR"):
-            self.assertIsNone(jobs.wait(self.paper.id, 5))
-        self.assertLess(time.monotonic() - began, 2)
+        failing, really, woken = threading.Thread(target=fail), jobs._changed.wait, []
+
+        def asleep(seconds):
+            if not failing.ident:
+                failing.start()
+            woken.append(really(seconds))
+
+        with self.assertLogs("underlight", "ERROR"), mock.patch.object(jobs._changed, "wait", asleep):
+            self.assertIsNone(jobs.wait(self.paper.id, 20))
+            failing.join()
+        self.assertTrue(all(woken), "the news woke it, not the end of its time")
         self.assertEqual(heard, [jobs.Failure("torch.OutOfMemoryError", "out of memory", "KSampler", "one\ntwo\n", GRAPH, "draw")])
         self.assertEqual((self.version().state, self.version().trouble["code"]), ("failed", "model_missing"))
 

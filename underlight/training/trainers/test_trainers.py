@@ -3,7 +3,6 @@ import os
 import re
 import tempfile
 import threading
-import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -254,7 +253,7 @@ class Found(Place):
         return Path(os.path.normpath(file))
 
     def found(self) -> dict[Path, copies.Copy]:
-        return {copy.folder: copy for copy in finding.everywhere(about.everyone())}
+        return {copy.folder: copy for copy in finding.everywhere(about.everyone(), 60)}
 
     def test_every_house_is_found_with_its_python_and_the_name_people_know(self):
         for place, (_, _, name, anima) in HOUSES.items():
@@ -308,13 +307,20 @@ class Found(Place):
 
     def test_a_slow_disk_does_not_hold_up_the_others(self):
         folder = self.house("kohya_ss").parents[2]
-        slow, waits = self.base / "slow", threading.Event()
+        slow, waits, through, ended = self.base / "slow", threading.Event(), threading.Event(), []
         self.addCleanup(waits.set)
-        folders = finding._folders
-        with mock.patch.object(finding, "roots", lambda: [slow, self.disk]), mock.patch.object(finding, "_folders", lambda place: waits.wait(20) and [] if place == slow else folders(place)):
-            began = time.monotonic()
-            found = finding.everywhere(about.everyone(), 1)
-        self.assertLess(time.monotonic() - began, 3)
+        folders, below = finding._folders, finding._below
+
+        def searched(abouts, names, root):
+            yield from below(abouts, names, root)
+            if root == self.disk:
+                through.set()
+
+        clock = mock.Mock(monotonic=lambda: 60.0 if through.is_set() else 0.0)
+        with mock.patch.object(finding, "roots", lambda: [self.disk, slow]), mock.patch.object(finding, "_folders", lambda place: ended.append(waits.wait(20)) or [] if place == slow else folders(place)), \
+                mock.patch.object(finding, "_below", searched), mock.patch.object(finding, "time", clock):
+            found = finding.everywhere(about.everyone(), 60)
+        self.assertEqual(ended, [], "the slow disk is still being read")
         self.assertEqual([copy.folder for copy in found], [folder])
 
 

@@ -126,9 +126,9 @@ class WorkTest(unittest.TestCase):
         import time
 
         picture = np.random.default_rng(1).random((1000, 1500, 3), np.float32)
-        began = time.perf_counter()
+        began = time.process_time()
         Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33)).on(picture)
-        self.assertLess((time.perf_counter() - began) * 16, 30, "24 megapixels, on a computer that has other things to do")
+        self.assertLess((time.process_time() - began) * 16, 30, "seconds of the processor for 24 megapixels")
 
 
 class CubeTest(unittest.TestCase):

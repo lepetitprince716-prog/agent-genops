@@ -285,8 +285,20 @@ class Waiting(TwoHands):
         super().setUp()
         from dataclasses import replace
 
-        self.chat = replace(self.chat, who="one", patience=20)
+        self.chat, self.now, self.steps = replace(self.chat, who="one", patience=20), 100.0, []
+        for what, name, stand_in in ((turned, "time", mock.Mock(monotonic=lambda: self.now)), (turned._moved, "wait", self.asleep)):
+            patch = mock.patch.object(what, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
         self.comfy.get.return_value = {"queue_running": [], "queue_pending": []}
+
+    def asleep(self, seconds):
+        """Whoever waits for the hand sleeps on a pretended clock. The next step of the hand wakes them a tenth of a second later."""
+        if self.steps:
+            self.now += 0.1
+            self.steps.pop(0)()
+        else:
+            self.now += seconds
 
     def finished(self):
         sheet = self.first()
@@ -297,19 +309,10 @@ class Waiting(TwoHands):
         sheet = self.finished()
         self.assertEqual(table.wait(self.chat, sheet).next.do, "look")
 
-        def hand():
-            time.sleep(0.3)
-            for value in (4, 5, 6):
-                self.by_hand(sheet, still=True, cfg=value)
-                time.sleep(0.1)
-            self.by_hand(sheet, cfg=6)
-
-        turns = threading.Thread(target=hand)
-        turns.start()
-        began = time.monotonic()
+        began = self.now
+        self.steps = [*(lambda value=value: self.by_hand(sheet, still=True, cfg=value) for value in (4, 5, 6)), lambda: self.by_hand(sheet, cfg=6)]
         answer = table.wait(self.chat, sheet)
-        self.assertGreater(time.monotonic() - began, 1.2)
-        turns.join()
+        self.assertAlmostEqual(self.now - began, 0.4 + turned.LET_GO)
         self.assertEqual((answer.result["turned_and_not_drawn_yet"], answer.next.do), ("cfg 3 to 6, by the person", "make"))
 
     def test_it_says_when_nobody_turned_and_another_chat_is_not_held_up(self):
@@ -319,9 +322,9 @@ class Waiting(TwoHands):
         table.wait(self.chat, sheet)
         answer = table.wait(replace(self.chat, patience=0.3), sheet)
         self.assertEqual((answer.next.do, "turned_and_not_drawn_yet" in answer.result), ("wait", False))
-        began = time.monotonic()
+        began = self.now
         table.wait(replace(self.chat, who="two"), sheet)
-        self.assertLess(time.monotonic() - began, 1)
+        self.assertEqual(self.now, began)
 
     def test_a_drawing_is_not_given_up_for_a_hand(self):
         sheet = self.first()

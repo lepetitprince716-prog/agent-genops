@@ -9,9 +9,10 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from underlight import machine
-from underlight.machine import Unknown, look
+from underlight.machine import Unknown, look, survey
 from underlight.machine.graphics import decode, graphics, number, torch_builds
 from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, Process, Ran
 from underlight.machine.modelfiles import extra_model_paths
@@ -294,10 +295,10 @@ class Cards(Case):
         self.assertIsInstance(graphics(self.host), Unknown)
 
     def test_a_real_slow_command_is_killed(self):
-        started = time.monotonic()
-        with self.assertRaises(subprocess.TimeoutExpired):
-            Host.run(self.host, [sys.executable, "-c", "import time; time.sleep(20)"], 0.5)
-        self.assertLess(time.monotonic() - started, 4)
+        begun, really = [], subprocess.Popen
+        with mock.patch.object(subprocess, "Popen", lambda *words, **more: begun.append(really(*words, **more)) or begun[-1]), self.assertRaises(subprocess.TimeoutExpired):
+            Host.run(self.host, [sys.executable, "-c", "import time; time.sleep(60)"], 0.5)
+        self.assertNotEqual(begun[0].wait(20), 0, "it did not end by itself")
 
     def test_build_table_limits(self):
         tags = lambda cc: [b.tag for b in torch_builds(cc, "999", "win32")]
@@ -549,9 +550,11 @@ class Whole(Case):
     def test_a_stuck_probe_does_not_hold_up_the_rest(self):
         self.host.slow = {"memory"}
         self.addCleanup(self.host.goes_on.set)
-        started = time.monotonic()
-        result = look(host=self.host, seconds=1.5)
-        self.assertLess(time.monotonic() - started, 30)
+        through, troubles = threading.Event(), survey.troubles
+        clock = mock.Mock(monotonic=lambda: time.monotonic() + 1000 * through.is_set())
+        # The time is over as soon as the others have answered.
+        with mock.patch.object(survey, "time", clock), mock.patch.object(survey, "troubles", lambda *given: (troubles(*given), through.set())[0]):
+            result = look(host=self.host, seconds=30)
         self.assertIn("did not finish", result.memory.reason)
         self.assertNotIsInstance(result.graphics, Unknown)
 
@@ -580,9 +583,11 @@ class Whole(Case):
 
 class ThisComputer(unittest.TestCase):
     def test_runs_in_time_and_names_nobody(self):
-        started = time.monotonic()
-        result = look()
-        self.assertLess(time.monotonic() - started, 10)
+        until, really, began = {}, survey._Probe.result, time.monotonic()
+        with mock.patch.object(survey._Probe, "result", lambda probe, deadline: until.setdefault(probe.what, deadline) and really(probe, deadline)):
+            result = look()
+        until.pop("possible problems")
+        self.assertLess(max(until.values()) - began, 10, "nobody is waited for any longer")
         self.assertIsInstance(result, machine.Machine)
         text = result.to_json().lower()
         json.loads(text)

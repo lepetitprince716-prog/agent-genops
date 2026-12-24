@@ -15,7 +15,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import Trouble, places
+from underlight.hub import Trouble, comfy, places
 from underlight.hub.client import Desk
 from underlight.machine import ComfyInstall, ModelTotals, Unknown
 from underlight.setup import operations, placing, start_file, starting
@@ -364,9 +364,9 @@ class BrokenDown(InAFolder):
         for door in ("chat", "shell"):
             for name, given in (("check_computer", {}), ("open_desk", {}), ("list_cards", {}), ("wait", {"id": "s"}), ("wait", {"id": "r-1"})):
                 with self.subTest(door=door, name=name):
-                    began = time.monotonic()
-                    answer = Desk(door).do(name, given)
-                    self.assertLess(time.monotonic() - began, 3)
+                    with mock.patch.object(comfy._direct, "open", side_effect=comfy._direct.open) as asked:
+                        answer = Desk(door).do(name, given)
+                    self.assertLess(sum(call.kwargs["timeout"] for call in asked.call_args_list), 3, "so long it waits for an answer that never comes")
                     self.assertEqual("comfy_is_busy", answer["trouble"]["code"])
                     self.assertEqual((name, given) if name == "wait" else ("check_computer", {}), (answer["trouble"]["repairs"][0]["do"], answer["trouble"]["repairs"][0]["with"]))
 
