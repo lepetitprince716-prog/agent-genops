@@ -123,7 +123,7 @@ class Several(Desk):
         self.make(views=views, settings={"variety": 50})
         graph, facts, saves = self.sent
         self.assertEqual([fact.get("prompt") for fact in facts], [None, *views, None])
-        self.assertEqual([fact.get("variety") for fact in facts], [None, None, None, 50])
+        self.assertEqual([fact.get("variety") for fact in facts], [None, 25, 25, 50])
         self.assertIn(views[0], json.dumps(plain(graph, saves[1])))
         self.make(views=views, settings={"variety": 0})
         self.assertEqual([set(fact) for fact in self.sent[1]], [{"seed"}] * 4)
@@ -165,11 +165,9 @@ class Dial(Desk):
 
     def test_every_place_is_another_graph_and_the_first_picture_is_the_same_at_each(self):
         for model in MODELS:
-            its = batch.recipe(CARD.choice(model))
-            with mock.patch.dict(its["variety"], beside_views=0.5):
-                for given in ({}, {"views": THREE}):
-                    drawn = [*self.graphs(model, **given)]
-                    self.assertEqual((len({pictures[0] for pictures in drawn}), len({tuple(pictures[1:]) for pictures in drawn})), (1, 5), (model, given))
+            for given in ({}, {"views": THREE}):
+                drawn = [*self.graphs(model, **given)]
+                self.assertEqual((len({pictures[0] for pictures in drawn}), len({tuple(pictures[1:]) for pictures in drawn})), (1, 5), (model, given))
 
     def test_each_view_counts_from_its_own_place(self):
         for variety, used in ((0, 0), (9, 0), (10, 1), (20, 1), (30, 2), (40, 2), (59, 2), (60, 3), (100, 3)):
