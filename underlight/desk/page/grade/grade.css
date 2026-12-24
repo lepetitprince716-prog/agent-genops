@@ -6,8 +6,8 @@
 .look > span { position: relative; justify-self: center; align-self: start; padding: 2px 8px 3px; margin-inline: -8px }
 .look:not([aria-pressed=true]) .pen { display: none }
 .look:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 3px }
-.look.pick > i { display: grid; place-items: center; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
-.look.pick svg { width: 24px; height: 24px }
+.look.another > i { display: grid; place-items: center; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
+.look.another svg { width: 24px; height: 24px }
 .lending { justify-content: start; grid-auto-columns: 92px }
 .lender:hover img { outline: 2px solid var(--mark); outline-offset: 2px }
 
@@ -69,6 +69,9 @@
 .tall.circling .look { padding: 5px 4px; font: var(--type-small) }
 @media (min-width: 561px) and (max-width: 1100px) {
   .tall.circling .picture:has(.grading) { width: min(100vw - 2 * var(--side-gap) - var(--gap) - 356px, (var(--h) - var(--head)) * var(--ratio)) }
+  /* beside an upright picture the sheet ends above the envelopes: what one turns rolls, and the button stays */
+  .tall.circling .words:has(.grades) { max-height: var(--room, var(--h)); overflow: hidden auto; scrollbar-width: none; background: var(--leaf); padding-bottom: 0 }
+  .tall.circling .last-row { position: sticky; z-index: 2; bottom: 0; padding-block: 4px 14px; background: var(--leaf) }
 }
 @media (min-width: 561px) and (max-height: 1000px) {
   .looks .look > :is(canvas, img, i) { aspect-ratio: max(1.3, var(--shape, 1.5)) }

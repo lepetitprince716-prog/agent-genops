@@ -763,6 +763,9 @@ class Page(unittest.TestCase):
         lies = re.search(r"\.circling \.before \.key \{([^}]*)\}.*?\.circling \.before \.key:disabled \{([^}]*)\}", (self.PAGE / "table.css").read_text("utf-8"), re.DOTALL)
         self.assertRegex(lies[1], r"position: sticky; z-index: 1")
         self.assertRegex(lies[2], r"opacity: 1")
+        panes = (self.PAGE / "grade" / "grade.css").read_text("utf-8").split("@media (min-width: 561px) and (max-width: 1100px) {")[1].split("\n}")[0]
+        self.assertRegex(panes, r"\.words:has\(\.grades\) \{ max-height: var\(--room, var\(--h\)\); overflow: hidden auto")
+        self.assertRegex(panes, r"\.last-row \{ position: sticky; z-index: 2; bottom: 0")
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_file_that_cannot_be_read_is_not_taken_for_a_closed_comfyui(self):

@@ -93,7 +93,7 @@ export function gradeOver(version, name, width, card, away) {
         button.its = one.said
         return button
       }),
-      h('button', { type: 'button', class: 'look pick', onclick: () => { lending = true; lie() } }, h('i', {}, icon('pictures')), h('span', {}, say('grade.like.pick')))
+      h('button', { type: 'button', class: 'look another', onclick: () => { lending = true; lie() } }, h('i', {}, icon('pictures')), h('span', {}, say('grade.like.pick')))
     ])
     pressed()
   }
@@ -103,8 +103,8 @@ export function gradeOver(version, name, width, card, away) {
     const others = [...desk.sheet.versions.filter(other => other.picture && other.id !== first && other.id !== version.id && other.card !== card.id).map(other => ({ sheet: desk.sheet.id, version: other.id, file: other.picture })), ...desk.sheets.filter(other => other.picture && other.id !== desk.sheet.id).map(other => ({ sheet: other.id, version: other.picture, file: other.file }))].slice(0, LENDERS)
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { if (file.files[0]) lendFile(file.files[0]) } })
     return [
-      h('button', { type: 'button', class: 'look pick yours', 'aria-pressed': 'true', onclick: () => { lending = false; lie() } }, h('i', {}, icon('pictures')), h('span', { 'data-pen': 'ring' }, say('grade.like.pick'))),
-      h('button', { type: 'button', class: 'look pick', onclick: () => file.click() }, h('i', {}, icon('file')), h('span', {}, say('grade.like.file')), file),
+      h('button', { type: 'button', class: 'look another yours', 'aria-pressed': 'true', onclick: () => { lending = false; lie() } }, h('i', {}, icon('pictures')), h('span', { 'data-pen': 'ring' }, say('grade.like.pick'))),
+      h('button', { type: 'button', class: 'look another', onclick: () => file.click() }, h('i', {}, icon('file')), h('span', {}, say('grade.like.file')), file),
       ...others.map(other => h('button', { type: 'button', class: 'look lender', 'aria-label': desk.sheets.find(({ id }) => id === other.sheet)?.title ?? '', onclick: () => lend({ sheet: other.sheet, version: other.version }) }, h('img', { alt: '', loading: 'lazy', src: pictureAt(nameOf(other.sheet, other.version), other.file, 320) })))
     ]
   }
