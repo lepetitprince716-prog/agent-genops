@@ -11,6 +11,8 @@ from ...files import read_json, write
 from .. import Plan, Seen, hearing
 
 _LOST = 10
+# Megabytes of one of its 42 blocks, and how many of them its profile for this card lets wait in main memory.
+_BLOCK, _OUT, _OUT_LOKR = 216, 32, 38
 
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
@@ -50,6 +52,12 @@ def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:
         return False
     write(place / "run" / "stop", "")
     return True
+
+
+def put_there(plan: Plan) -> float:
+    now = plan.values
+    blocks = now.get("blocks_out", _OUT_LOKR if now.get("network") == "lokr" else _OUT)
+    return blocks * _BLOCK / (2 if now.get("squeeze") == "fp8" else 1)
 
 
 def _last_rows(path: Path, count: int = 40) -> list[dict]:

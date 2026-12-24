@@ -187,7 +187,10 @@ class Keeper:
         tied.end()
 
     def _put_there(self) -> float:
-        """Megabytes of the model that wait in main memory because the plan says so: they may show in the same figure."""
+        """Megabytes of the model that wait in main memory because the plan says so, or the trainer by itself: they may show in the same figure."""
+        hands = trainers.connect(self.about)
+        if hasattr(hands, "put_there"):
+            return hands.put_there(self.plan)
         blocks = recipes.bases().get(self.plan.base, {}).get("blocks")
         sizes = [Path(file).stat().st_size for file in self.plan.files.values() if Path(file).is_file()]
         return max(sizes, default=0) / 2**20 * self.plan.values.get("blocks_out", 0) / blocks if blocks else 0

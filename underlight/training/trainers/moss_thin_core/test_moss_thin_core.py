@@ -1,7 +1,8 @@
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 
-from underlight.training import recipes, trainers
+from underlight.training import keeper, recipes, trainers
+from underlight.training.files import write_json
 from underlight.training.trainers import handing
 from underlight.training.trainers.moss_thin_core import run_moss
 from underlight.training.trainers.test_trainers import Place, plan_of
@@ -68,3 +69,10 @@ class MossThinCore(Place):
     def test_no_block_out_is_a_number_like_any_other_because_its_profile_moves_many(self):
         self.assertEqual((self.told(blocks_out=0)["blocks_to_swap"], self.told(blocks_out=16)["blocks_to_swap"]), (0, 16))
         self.assertNotIn("blocks_to_swap", self.told())
+
+    def test_the_blocks_it_moves_out_by_itself_are_not_taken_for_a_card_that_runs_over(self):
+        """The trainer pins 216 MB for each, and Windows may show that in the same figure as what no longer fits."""
+        plan = self.plan()
+        for values, there in (({}, 6912), ({"network": "lokr"}, 8208), ({"blocks_out": 16}, 3456), ({"blocks_out": 0}, 0), ({"squeeze": "fp8"}, 3456)):
+            write_json(self.place / "run" / "plan.json", asdict(replace(plan, values={**plan.values, **values})))
+            self.assertEqual(keeper.Keeper(self.place, "", self.base)._put_there(), there, values)
