@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from underlight.training import recipes, trainers
@@ -36,6 +37,13 @@ class SimpleTuner(Place):
         told = handed.files["config.json"]
         self.assertEqual((told.get("model_family"), told.get("pretrained_model_name_or_path"), told.get("snr_gamma")), ("sdxl", plan.files["checkpoint"], plan.values["min_snr"]))
         self.assertNotIn("min_snr", handed.left_out)
+
+    def test_a_slow_start_is_handed_in_whole_steps(self):
+        plan = self.plan(WORDS + " lr_warmup_steps")
+        Path(plan.here).mkdir(parents=True)
+        for warmup, steps in ((0.05, round(plan.total * 0.05)), (100.0, 100)):
+            told = handing.hand(replace(plan, values={**plan.values, "scheduler": "constant", "warmup": warmup})).files["config.json"]
+            self.assertEqual((told["lr_scheduler"], str(told["lr_warmup_steps"])), ("constant_with_warmup", str(steps)))
 
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
