@@ -33,6 +33,14 @@
  ],
  "choices": [
   {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "",
+   "smallest_card": 16,
+   "took_gb": 6.2
+  },
+  {
    "id": "drawn",
    "graph": "drawn.json",
    "model": "",
@@ -43,14 +51,6 @@
    "graph": "photo.json",
    "model": "",
    "writing": ""
-  },
-  {
-   "id": "klein",
-   "graph": "klein.json",
-   "model": "klein-4b",
-   "writing": "",
-   "smallest_card": 16,
-   "took_gb": 6.2
   }
  ]
 }

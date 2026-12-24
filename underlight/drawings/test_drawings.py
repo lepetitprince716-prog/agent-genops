@@ -186,6 +186,12 @@ class OnTheDesk(unittest.TestCase):
                 making.make(self.call, card="picture_to_lines", sheet=paper)
                 self.assertEqual(sheets.read(self.call, paper).version().choice, way)
 
+    def test_the_model_that_closes_its_lines_comes_first_and_draws_a_painting_where_it_is(self) -> None:
+        self.assertEqual(shelf.card("picture_to_lines").choices[0].id, "klein")
+        paper = self.bring(Image.fromarray(np.random.default_rng(1).integers(0, 255, (300, 400, 3), np.uint8)), "busy.png")
+        with mock.patch("underlight.models.missing", return_value=[]), mock.patch("underlight.models.fit", return_value="good"):
+            self.assertEqual(desk.way_to_lines(self.call, paper.id, "v1").result["model"], "klein")
+
     def test_what_an_ai_leaves_unsaid_stands_there_in_the_language_of_the_page(self) -> None:
         paper = self.bring(house())
         settings.change(self.call, "desk", language="ko")
