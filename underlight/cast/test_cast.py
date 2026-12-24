@@ -247,6 +247,16 @@ class Figures(Cast):
         figure.keep_cut(self.root / "user", key, noise.astype(np.float32) / 255, cover)
         self.assertEqual(figure.standing(self.root / "user", self.root / "input" / "crowd.png"), (key, True))
 
+    def test_a_key_that_is_none_writes_nowhere(self):
+        """A workflow from elsewhere may hold any. A picture beside the figure would be written over, and all but the newest cleared away."""
+        theirs = self.root / "holiday.webp"
+        somebody().save(theirs)
+        was = theirs.read_bytes()
+        for key in ("../../holiday", str(self.root / "holiday"), ""):
+            with self.assertRaises(ValueError):
+                figure.keep_cut(self.root / "user", key, np.ones((8, 8, 3), np.float32), np.ones((8, 8), np.float32))
+        self.assertEqual(theirs.read_bytes(), was)
+
 
 if __name__ == "__main__":
     unittest.main()

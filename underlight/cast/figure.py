@@ -43,6 +43,8 @@ def keep_cut(data: Path, key: str, picture: np.ndarray, cover: np.ndarray) -> No
     """The model's outline takes the place of the print. Where it saw nobody, the print stays."""
     from PIL import Image
 
+    if not key.isalnum():
+        raise ValueError("a figure is kept under a plain key")
     if (cover > 0.5).any():
         _keep(path_of(data, key), _along(Image.fromarray((picture * 255).round().astype("uint8")), cover))
 
