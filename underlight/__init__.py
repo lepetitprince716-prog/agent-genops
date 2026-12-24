@@ -21,7 +21,7 @@ def _whole_beside() -> str:
 
 
 def _opened_already() -> str:
-    if any(getattr(route, "path", "") == "/underlight/" for route in sys.modules["server"].PromptServer.instance.routes):
+    if any(resource.canonical == "/underlight/" for resource in sys.modules["server"].PromptServer.instance.app.router.resources()):
         return "another Underlight has opened the desk already"
     return ""
 
@@ -43,9 +43,10 @@ else:
     if parts and "server" in sys.modules and not os.environ.get("UNDERLIGHT_TRY"):
         from .hub import http_door
 
-        for part in (http_door, *parts):
-            if hasattr(part, "open_door"):
-                part.open_door(sys.modules["server"].PromptServer.instance)
+        with http_door.beside(sys.modules["server"].PromptServer.instance) as server:
+            for part in (http_door, *parts):
+                if hasattr(part, "open_door"):
+                    part.open_door(server)
 
 
 async def comfy_entrypoint():
