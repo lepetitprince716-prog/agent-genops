@@ -16,17 +16,16 @@ log = logging.getLogger("underlight")
 
 
 def watch_start(server: Any) -> None:
-    server.loop.create_task(_settle_when_open(server))
+    server.loop.create_task(_settle_when_open(server, Comfy(places.last_start().url)))
 
 
-async def _settle_when_open(server: Any) -> None:
+async def _settle_when_open(server: Any, comfy: Comfy) -> None:
     import asyncio
 
     while not hasattr(server, "port"):
         await asyncio.sleep(0.2)
-    here = places.inside()
-    call = Call("en", "page", here, Comfy(f"http://127.0.0.1:{server.port}"))
-    while not await asyncio.to_thread(call.running().answers):
+    call = Call("en", "page", places.inside(), comfy)
+    while not await asyncio.to_thread(comfy.answers):
         await asyncio.sleep(0.5)
     try:
         await asyncio.to_thread(settle, replace(call, language=settings.language(call)))

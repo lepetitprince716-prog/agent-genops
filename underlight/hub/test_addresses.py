@@ -27,7 +27,7 @@ from aiohttp import web
 base = Path(sys.argv[1])
 server = types.SimpleNamespace(app=web.Application(), routes=web.RouteTableDef(), loop=asyncio.new_event_loop())
 sys.modules["server"] = types.SimpleNamespace(PromptServer=types.SimpleNamespace(instance=server))
-sys.modules["comfy.cli_args"] = types.SimpleNamespace(args=types.SimpleNamespace(listen="127.0.0.1", port=8188))
+sys.modules["comfy.cli_args"] = types.SimpleNamespace(args=types.SimpleNamespace(listen="127.0.0.1", port=8188, tls_keyfile=None, tls_certfile=None))
 sys.modules["comfy"] = types.SimpleNamespace(cli_args=sys.modules["comfy.cli_args"])
 here = lambda name: lambda *_: str(base / name)
 sys.modules["folder_paths"] = types.SimpleNamespace(__file__=str(base / "folder_paths.py"), folder_names_and_paths={}, get_user_directory=here("user"), get_input_directory=here("input"), get_output_directory=here("output"))

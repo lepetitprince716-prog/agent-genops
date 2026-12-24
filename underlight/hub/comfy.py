@@ -2,11 +2,22 @@ from __future__ import annotations
 
 import http.client
 import json
+import ssl
 import urllib.error
 import urllib.request
 from typing import Any, Literal
 
-_direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+# It is always the ComfyUI on this computer. A certificate it was given names another address than ours, or nobody signed it.
+UNSIGNED = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+UNSIGNED.check_hostname, UNSIGNED.verify_mode = False, ssl.CERT_NONE
+_direct = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=UNSIGNED))
+
+
+def address(started_with: Any) -> str:
+    """Where this computer itself reaches the ComfyUI that was started with these words. Python keeps `::` apart from IPv4: alone it hears nothing at 127.0.0.1."""
+    heard = started_with.listen.split(",")
+    own = next((own for own, everywhere in (("127.0.0.1", ("0.0.0.0", "")), ("::1", ("::",))) if {own, *everywhere} & {*heard}), heard[0])
+    return f"{'https' if started_with.tls_keyfile and started_with.tls_certfile else 'http'}://{f'[{own}]' if ':' in own else own}:{started_with.port}"
 
 
 class Refused(Exception):

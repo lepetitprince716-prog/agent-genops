@@ -12,6 +12,7 @@ import aiohttp
 
 from . import jobs
 from .call import Call
+from .comfy import UNSIGNED
 
 log = logging.getLogger("underlight")
 _PREVIEW_WITH_METADATA = 4
@@ -34,7 +35,7 @@ async def watch(call: Call) -> None:
     url = f"{call.running().url}/ws?clientId={jobs.CLIENT}"
     while True:
         try:
-            async with aiohttp.ClientSession() as session, session.ws_connect(url, heartbeat=30, max_msg_size=0) as socket:
+            async with aiohttp.ClientSession() as session, session.ws_connect(url, heartbeat=30, max_msg_size=0, ssl=UNSIGNED) as socket:
                 # ComfyUI names the job a preview belongs to only for clients that say this first.
                 await socket.send_json(_ABILITIES)
                 await take(jobs.reconcile)
