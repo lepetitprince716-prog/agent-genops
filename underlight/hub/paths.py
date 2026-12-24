@@ -7,7 +7,7 @@ from typing import Any
 
 _WORDS = {"idea", "prompt", "added", "words", "question", "answer", "text"}
 """Arguments that hold a person's or an AI's sentences."""
-_ELSEWHERE = re.compile(r"[\s\"']*(?:file:)?[\\/]{2}", re.I)
+_ELSEWHERE = re.compile(r"[\s\"']*(?:file:)?[\\/](?:[\\/]|\?\?[\\/])", re.I)
 _WHOLE = re.compile(r"[\s\"']*(?:[A-Za-z]:|[\\/~]|file:)|(?:.*[\\/])?\.\.(?:[\\/]|$)", re.I | re.S)
 
 

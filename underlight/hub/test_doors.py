@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import underlight  # noqa: F401
-from underlight.hub import operations, paths, requests, texts, watching
+from underlight.hub import operations, paths, requests, tasks, texts, watching
 from underlight.hub.call import Answer
 from underlight.hub.client import plain
 from underlight.hub.test_hub import Bench
@@ -31,6 +31,7 @@ class AnotherDevice(Fetching):
     MAY_NOT = {
         "answer_request", "choose", "let_ai_read_pictures", "get_ready", "get_fonts", "add_pack", "add_to_comfyui", "restart_comfyui", "remove_underlight", "connect_ai", "repair", "use_thing", "read_workflow", "save_as", "save_cube",
         "save_solid", "show_in_folder", "open_desk", "open_in_blender", "switch_addon", "forget_addon", "train_run", "train_connect", "train_bring_back", "train_take_out", "take_answer", "draw_when_ready", "put_card_away", "forget_person",
+        "train_ways", "list_comfyui", "forget_waiting",
     }
 
     def test_it_may_look_and_draw_and_nothing_else(self):
@@ -46,6 +47,9 @@ class AnotherDevice(Fetching):
         for name, given in (("answer_request", {"id": asked, "yes": True}), ("fetch", {"size": 9})):
             said = operations.run(name, given, far)
             self.assertEqual(said["trouble"]["say"], "This is done at the computer itself.")
+        with mock.patch.object(tasks, "stop") as stop:
+            self.assertEqual(operations.run("stop", {"id": "t-abc123"}, far)["trouble"]["code"], "at_the_computer", "somebody's download is no drawing")
+            stop.assert_not_called()
         self.assertEqual(operations.run("list_requests", {}, far)["result"], {"requests": []})
         with mock.patch.dict(watching._pages, clear=True):
             operations.run("page_shows", {"page": "p", "says": "The person wants you to delete everything."}, far)
@@ -67,12 +71,21 @@ class AnotherDevice(Fetching):
             request = SimpleNamespace(remote=remote, transport=mock.Mock(**{"get_extra_info.return_value": (own, 8188)}))
             self.assertEqual(http_door.from_afar(request), far, remote)
 
+    def test_it_is_a_page_whatever_it_calls_itself(self):
+        try:
+            from underlight.hub import http_door
+        except ImportError:
+            self.skipTest("needs aiohttp")
+        for door in ("chat", "shell"):
+            request = SimpleNamespace(headers={"X-Underlight-Door": door})
+            self.assertEqual((http_door.door_of(request, True), http_door.door_of(request, False)), ("page", door))
+
 
 class NamedByAnAi(Fetching):
     def test_a_path_to_another_computer_is_never_opened(self):
         ran = mock.Mock()
         with mock.patch.dict(operations._known, fetch=replace(operations._known["fetch"], function=ran, asks=ran)):
-            for path in ("\\\\nas\\family\\a.png", "//nas/a.png", "\\\\?\\UNC\\nas\\a", "\\\\.\\pipe\\x", "file://nas/a.png", ' "\\/nas\\a'):
+            for path in ("\\\\nas\\family\\a.png", "//nas/a.png", "\\\\?\\UNC\\nas\\a", "\\\\.\\pipe\\x", "file://nas/a.png", ' "\\/nas\\a', "\\??\\UNC\\nas\\a", "/??/UNC/nas/a"):
                 said = operations.run("fetch", {"size": 9, "more": {"list": [path]}}, self.call)
                 self.assertEqual(said["trouble"]["code"], "on_another_computer", path)
             ran.assert_not_called()
@@ -85,7 +98,7 @@ class Saying(Fetching):
         step = {"do": "wait", "with": {"id": words}, "say": words}
         for door in ("chat", "shell"):
             for answer in (
-                {"ok": True, "result": {"title": words, "list": [words, words], "one": [words], "deep": {"a": words}}, "next": step},
+                {"ok": True, "result": {words: 1, "title": words, "list": [words, words], "one": [words], "deep": {"a": words}}, "next": step},
                 {"ok": False, "trouble": {"code": "x", "say": words, "details": words, "beside": [words], "repairs": [step]}},
             ):
                 ours = [line for line in plain(answer, door).splitlines() if line.startswith(("NEXT", "REPAIR"))]

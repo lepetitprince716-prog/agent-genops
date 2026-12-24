@@ -120,7 +120,7 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
         return "\n".join(lines)
     # what is meant for the person stands where a reader stops
     facts = sorted(answer["result"].items(), key=lambda fact: fact[0] in _FOR_THE_PERSON)
-    lines = [f"{name}: {_short(value)}" for name, value in facts if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
+    lines = [f"{_held(name)}: {_short(value)}" for name, value in facts if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
     # the chat gets the pictures themselves, a terminal the files to open
     if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in attached(answer["result"]) if picture.get("file")]):
         lines.append(f"look_at: {_short(files)}")

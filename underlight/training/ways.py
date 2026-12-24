@@ -52,7 +52,7 @@ class Way:
         return rank, self.tested == "short", self.mib or 1 << 20
 
 
-@operation(offline=True)
+@operation(offline=True, far=False)
 def train_ways(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",

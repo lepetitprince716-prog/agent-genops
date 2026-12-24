@@ -45,7 +45,8 @@ def open_door(server: Any) -> None:
             patience = min(max(float(request.headers.get("X-Underlight-Patience", 45)), 0), 45)
         except ValueError:
             patience = 45
-        return Call(texts.nearest(language), _DOORS.get(request.headers.get("X-Underlight-Door"), "page"), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")), far=from_afar(request))
+        far = from_afar(request)
+        return Call(texts.nearest(language), door_of(request, far), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")), far=far)
 
     async def off_the_loop(act: Callable[..., Any], *given: Any) -> Any:
         return await asyncio.get_running_loop().run_in_executor(_hands, act, *given)
@@ -132,6 +133,11 @@ def ours(handler: Handler) -> Handler:
         return await handler(request)
 
     return guarded
+
+
+def door_of(request: web.Request, far: bool) -> Door:
+    """Another device is always a page: an AI or a terminal at this computer may name files that lie anywhere on it."""
+    return "page" if far else _DOORS.get(request.headers.get("X-Underlight-Door"), "page")
 
 
 def from_afar(request: web.Request) -> bool:

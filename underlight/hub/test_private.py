@@ -11,14 +11,14 @@ class Leaving(unittest.TestCase):
 
     def test_a_path_goes_whole_with_its_spaces_commas_and_apostrophes(self):
         home = "/".join(("", "home", "mariette", ""))
-        for start in ("\\".join(("C:", "Users", "Mariette Duval", "")), "D:/", "\\\\nas\\family\\", home, "/mnt/big disk/", "~/", "//nas/family/", f"file://{home}"):
+        for start in ("\\".join(("C:", "Users", "Mariette Duval", "")), "D:/", "\\\\nas\\family\\", home, "/mnt/big disk/", "~/", "%USERPROFILE%\\", "$HOME/", "$env:APPDATA\\", "//nas/family/", f"file://{home}"):
             for inside in ("Secret Client Work/notes.txt", "Anna, summer v1.5 try/me at home.png", "Anna's pictures/a b.png", "Secret Client Work"):
                 self.assertEqual(self.cleaned(f"a tram, {start}{inside}, green light"), "a tram, , green light", start + inside)
 
     def test_names_go_before_the_paths_and_keys_of_every_kind_go(self):
         letters = "aB3dE" * 9
         self.assertEqual(self.cleaned("by mariette duval on DUVAL-PC"), "by  on ")
-        for key in (f"pst-{letters}", f"sk-{letters}", f"hf_{letters}", f"github_pat_{letters}", f"r8_{letters}", f"AIza{letters}", letters, "0f" * 16, f"Bearer {letters}"):
+        for key in (f"pst-{letters}", f"sk-{letters}", f"hf_{letters}", f"github_pat_{letters}", f"r8_{letters}", f"AIza{letters}", letters, "0f" * 16, f"Bearer {letters}", "BEARER abc12345"):
             self.assertEqual(self.cleaned(f"see {key} here"), "see  here", key)
 
     def test_ordinary_words_stay(self):

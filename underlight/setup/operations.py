@@ -15,7 +15,7 @@ from . import placing, start_file, starting
 DOORS = ("page", "shell")
 
 
-@operation(doors=DOORS, offline=True)
+@operation(doors=DOORS, offline=True, far=False)
 def list_comfyui(call: Call, folder: Annotated[str, "Look only here. Leave empty to search the computer, which takes up to 12 seconds."] = "") -> Answer:
     """Every ComfyUI on this computer: its folder, kind and version, whether it runs, whether Underlight is in it, and whether it is too old for Underlight."""
     if folder:

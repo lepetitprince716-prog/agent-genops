@@ -165,6 +165,8 @@ def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated
 def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. Empty: the sheet last worked on."] = "") -> Answer:
     """Stop our own drawing or task. Work that somebody else started in ComfyUI is left alone."""
     if id.startswith("t-"):
+        if call.far:
+            raise Trouble("at_the_computer")
         tasks.stop(id)
         return Answer({"task": id, "state": tasks.wait(id, 10).state})
     paper = sheets.read(call, id)
