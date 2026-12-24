@@ -8,7 +8,7 @@ from statistics import median
 from typing import Any
 
 from ...files import read_json, write
-from .. import Plan, Seen, hearing
+from .. import Plan, Seen, hearing, knowing
 
 _STEP = re.compile(r"steps: (\d+) loss: ([-+.\w]+) .*?iter time \(s\): ([\d.]+)")
 
@@ -21,6 +21,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings["epochs"] = plan.total // max(1, round(plan.look * together)) + 1
     if warmup := settings.get("warmup_steps"):
         settings["warmup_steps"] = round(warmup if warmup >= 1 else warmup * plan.total)
+    if _too_old_for_lokr(plan):
+        settings["adapter"]["type"] = "lora"
     if plan.resume:
         # Left by a version that was being written when the trainer was ended; it refuses to write over it.
         for half in Path(plan.resume).glob("step*/tmp"):
@@ -33,7 +35,13 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 def leaves_out(plan: Plan) -> list[str]:
     # Moments drawn evenly have no middle to stray from: it reads the word and does nothing with it.
     even = plan.values.get("timesteps") == "uniform" and plan.values.get("timestep_scale", 1) != 1
-    return ["timestep_scale"] if even else []
+    return ["network"] * _too_old_for_lokr(plan) + ["timestep_scale"] * even
+
+
+def _too_old_for_lokr(plan: Plan) -> bool:
+    """Before June 2026 it knew lora alone and ended at once over any other name."""
+    said = knowing.words(Path(plan.source), [{"says": ["models/base.py"]}], "") if plan.values.get("network") == "lokr" else {}
+    return bool(said) and "lokr" not in said
 
 
 def _folder(place: Path, part: int) -> Path | None:

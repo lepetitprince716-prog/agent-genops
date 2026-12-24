@@ -66,6 +66,14 @@ class DiffusionPipe(Place):
             handed = handing.hand(replace(plan, values={**plan.values, "optimizer": chosen}))
             self.assertEqual((handed.files["settings.toml"]["optimizer"]["type"], "optimizer" in handed.left_out), (named, chosen == "muon"), "it ends with KeyError: 'type' where there is none")
 
+    def test_a_copy_that_knows_no_lokr_trains_a_lora_and_says_so(self):
+        plan = self.plan("anima-style", source=str(self.base / "d"))
+        plan = replace(plan, values={**plan.values, "network": "lokr"})
+        for kinds, trained in (("'lora'", "lora"), ("'lora', 'lokr'", "lokr")):
+            self.text("d/models/base.py", f"KINDS = [{kinds}]\n")
+            handed = handing.hand(plan)
+            self.assertEqual((handed.files["settings.toml"]["adapter"]["type"], "network" in handed.left_out), (trained, trained == "lora"))
+
     def test_a_copy_is_asked_for_words_between_brackets_too(self):
         words = "output_dir dataset max_steps save_every_n_steps epochs micro_batch_size_per_gpu"
         self.text("d/train.py", "".join(f"config['{name}']\n" for name in words.split()) + "if 'type' in config: pass\nconfig.get('rank', 1)\n")
