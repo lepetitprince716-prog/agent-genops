@@ -89,6 +89,9 @@ save_model_as = "safetensors"\nsave_precision = "fp16"\nseed = 42\ntrain_batch_s
         self.assertEqual([read.taken[name] for name in ("network", "conv_rank", "conv_alpha", "batch", "learning_rate", "resolution")], ["lokr", 4, 2, 2, 2e-4, 1024])
         self.assertIn("rank_dropout_scale=False", read.strange)
 
+    def test_a_field_that_was_left_empty_said_nothing(self):
+        self.assertFalse({"seed", "noise_offset", "looks"} & self.window("sdxl", seed="", noise_offset="", epoch="").taken.keys())
+
     def test_no_version_in_between_is_not_one_after_every_look(self):
         read = self.read("ink.toml", "network_module = 'networks.lora'\nnetwork_dim = 8\ncache_latents = true\nmax_train_steps = 800\nsave_every_n_epochs = 0\n")
         self.assertEqual((read.steps, read.taken["looks"]), (800, 20))

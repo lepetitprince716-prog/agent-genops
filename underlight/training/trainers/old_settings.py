@@ -141,9 +141,9 @@ def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: 
     raw: dict[str, Any] = {}
     steps: set[str] = set()
     for word in values.WORDS:
-        # Nothing or 0 means "see the other one" wherever two settings say the same, and of a length that it has none.
-        said = [(_name(target), given) for target, given in _said(about, written, word, rules.get(word), look) if given is not None]
-        said = [(name, given) for name, given in said if given not in (0, "", "0") or len(said) == 1 and word not in _IN_STEPS]
+        # 0 means "see the other one" wherever two settings say the same, and of a length that it has none.
+        said = [(_name(target), given) for target, given in _said(about, written, word, rules.get(word), look) if given not in (None, "")]
+        said = [(name, given) for name, given in said if given not in (0, "0") or len(said) == 1 and word not in _IN_STEPS]
         if said:
             (name, raw[word]), *rest = said
             steps |= {word} & _IN_STEPS.keys() if name in in_steps else set()
