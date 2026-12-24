@@ -1,7 +1,7 @@
 """Run the tests of every part at once: `python underlight/check.py [--share 1/2] [part ...]`.
 
 A part's `test_*.py` files are found in its packages. A `tests` folder with a `__main__.py` brings its own runner.
-`--share 1/2` takes every second suite, so that two computers do the work of one.
+`--share 1/4` takes a quarter of the work, so that four computers do what one would. Together they run every suite once.
 """
 import argparse
 import os
@@ -35,8 +35,13 @@ unittest.main(module=None, testLoader=Loader())
 """
 # These take minutes and run beside their part instead of in it.
 APART = ("cards/tour",)
-# The longest begin first, and two computers get as much of them each.
-LONGEST = ("desk", "cards", "training", "canvas/cwc", "drawings", "poster")
+# Too long for one suite: each of their files is one.
+BY_FILE = ("training",)
+SECONDS = {
+    "poster": 190, "canvas/cwc": 170, "training/test_training": 150, "doctor": 120, "hub": 120, "setup": 80, "drawings": 80, "cards": 65, "trace": 55, "keep": 50,
+    "grade": 45, "change": 45, "editor": 40, "export": 40, "flats": 40, "stage": 40, "connect": 40, "models": 40, "desk": 40, "cards/tour": 35, "training/test_outside": 30,
+}
+"""About what a suite takes on GitHub's Windows. The others take less than half a minute. A wrong number costs time and no test."""
 
 
 def suites(part: str) -> list[tuple[str, Path, list[str]]]:
@@ -46,6 +51,8 @@ def suites(part: str) -> list[tuple[str, Path, list[str]]]:
     for path in sorted((HERE / part).glob("**/test_*.py")):
         if not any(path.is_relative_to(folder) for folder in runners):
             loose[next((name for name in loose if name != part and path.is_relative_to(HERE / name)), part)].append(path)
+    if part in BY_FILE:
+        loose = {f"{part}/{path.stem}": [path] for path in loose[part]}
     for name, tests in loose.items():
         if tests or (name == part and not runners):
             found.append((name, HERE.parent, ["-c", WATCHED, str(LIMIT), *(".".join(("underlight", *path.relative_to(HERE).with_suffix("").parts)) for path in tests or [HERE / part])]))
@@ -66,8 +73,15 @@ def called_underlight() -> Iterator[None]:
         yield
 
 
-def longest_first(found: list[tuple[str, Path, list[str]]]) -> list[tuple[str, Path, list[str]]]:
-    return sorted(found, key=lambda suite: LONGEST.index(suite[0]) if suite[0] in LONGEST else len(LONGEST))
+def dealt(found: list[tuple[str, Path, list[str]]], mine: int = 1, of: int = 1) -> list[tuple[str, Path, list[str]]]:
+    """The suites of one computer out of several, the longest first. Each goes to the computer that has the least to do so far."""
+    hands: list[list[tuple[str, Path, list[str]]]] = [[] for _ in range(of)]
+    busy = [0] * of
+    for suite in sorted(found, key=lambda suite: (-SECONDS.get(suite[0], 15), suite[0])):
+        least = busy.index(min(busy))
+        hands[least].append(suite)
+        busy[least] += SECONDS.get(suite[0], 15)
+    return hands[mine - 1]
 
 
 def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
@@ -87,23 +101,23 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     return name, time.monotonic() - began, code == 0 and not re.search(r"^Ran 0 tests", text, re.MULTILINE), text
 
 
-def share(text: str) -> slice:
+def share(text: str) -> tuple[int, int]:
     mine, of = (int(number) for number in text.split("/"))
     if not 1 <= mine <= of:
         raise ValueError(text)
-    return slice(mine - 1, None, of)
+    return mine, of
 
 
 def main() -> int:
     sys.stdout.reconfigure(errors="backslashreplace")
     asked = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     asked.add_argument("parts", nargs="*", metavar="part")
-    asked.add_argument("--share", type=share, default=slice(None), metavar="1/2")
+    asked.add_argument("--share", type=share, default=(1, 1), metavar="1/4")
     asked = asked.parse_args()
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     with called_underlight(), ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
-        for name, seconds, good, text in pool.map(run, longest_first([suite for part in parts for suite in suites(part)])[asked.share]):
+        for name, seconds, good, text in pool.map(run, dealt([suite for part in parts for suite in suites(part)], *asked.share)):
             print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)
             if not good:
                 failed.append(name)
