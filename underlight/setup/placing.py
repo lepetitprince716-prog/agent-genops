@@ -10,12 +10,19 @@ from pathlib import Path
 
 from ..hub import Repair, Trouble, places
 from ..machine import ComfyInstall, Unknown, comfy_installs, comfyui_at, comfyui_version
+from . import starting
 
 WHOLE, PIECE = "underlight-sketchiii", "underlight-piece"
 FOLDER = PIECE if places.IS_PIECE else WHOLE
 EXTRAS = "extras"
 """Add-ons lie beside the pack in the repository and inside it once it is installed. They do nothing until somebody switches them on."""
-_LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
+TOO_LARGE = 50_000_000
+"""No file of ours comes near it. Whoever lays ComfyUI's archive beside Install.bat may have laid it into the pack."""
+_BY_NAME = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
+
+
+def _left_out(place: str, names: list[str]) -> set[str]:
+    return _BY_NAME(place, names) | {name for name in names if (path := Path(place, name)).is_file() and path.stat().st_size > TOO_LARGE}
 
 
 @dataclass(frozen=True)
@@ -69,16 +76,24 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
     extras = _beside(source)
     if _content(pack) == {**_content(source), **{os.path.join(EXTRAS, name): inside for name, inside in _content(extras).items()}}:
         return None
+    if pack.exists():
+        only_when_closed(pack, comfyui.root)
     draft = pack.with_name(f"{FOLDER}.new.disabled")
     if draft.exists():
         aside(draft)
     try:
-        shutil.copytree(source, draft, ignore=_LEFT_OUT)
+        shutil.copytree(source, draft, ignore=_left_out)
         if extras.is_dir():
-            shutil.copytree(extras, draft / EXTRAS, ignore=_LEFT_OUT, dirs_exist_ok=True)
+            shutil.copytree(extras, draft / EXTRAS, ignore=_left_out, dirs_exist_ok=True)
     except OSError as error:
         raise _cannot_write(comfyui.nodes, error) from None
     return exchanged(draft, pack)
+
+
+def only_when_closed(pack: Path, comfyui: Path) -> None:
+    """An open ComfyUI holds files in our folder, and Windows then moves it no more."""
+    if starting.is_open(pack):
+        raise Trouble("comfyui_open", folder=str(comfyui))
 
 
 def exchanged(draft: Path, pack: Path) -> Path | None:
@@ -135,7 +150,7 @@ def _beside(source: Path) -> Path:
 def _content(folder: Path) -> dict[str, bytes]:
     found = {}
     for place, inside, names in os.walk(folder):
-        skipped = _LEFT_OUT(place, [*inside, *names])
+        skipped = _left_out(place, [*inside, *names])
         inside[:] = [name for name in inside if name not in skipped]
         found |= {os.path.relpath(os.path.join(place, name), folder): Path(place, name).read_bytes() for name in names if name not in skipped}
     return found

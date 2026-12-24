@@ -28,7 +28,8 @@ Set-Language (Get-NearestLanguage $Language)
 
 $Engine = Read-Json (Join-Path $PSScriptRoot '..\engine.json')
 $Pack = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$Beside = Split-Path $Pack
+$Beside = Get-InstallFolder $PSScriptRoot $Pack
+$Nearby = @(Get-Nearby $PSScriptRoot $Pack)
 $Log = ''
 $HandedOn = @(foreach ($name in 'From', 'Smi', 'ShortcutIn') { if ($PSBoundParameters[$name]) { "-$name `"$($PSBoundParameters[$name])`"" } }) + @(foreach ($name in 'NoShortcut', 'KeepDownload') { if ($PSBoundParameters[$name]) { "-$name" } }) -join ' '
 

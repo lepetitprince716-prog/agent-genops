@@ -62,7 +62,7 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
 - 64비트 Windows 11
 - RTX 20 시리즈 이상의 NVIDIA 그래픽카드, 그래픽 메모리(VRAM) 8GB 이상. 둘 다 작업 관리자의 ‘성능’에서 볼 수 있어요. 3D는 16GB에서만 해 봤어요.
 - 컴퓨터 메모리(RAM) 16GB. 큰 모델은 24GB나 32GB가 필요해요.
-- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
+- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. 말로 그림을 고치는 모델은 8.4GB, MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
 
 RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 한 곳 고치기는 약 4초예요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
 

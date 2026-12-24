@@ -42,7 +42,8 @@ function New-Front {
     $front
 }
 
-function Show-Question([string]$Text) { Show-Told $Text 'YesNo' 'Question' }
+# With -Careful, Enter says no.
+function Show-Question([string]$Text, [switch]$Careful) { Show-Told $Text 'YesNo' 'Question' $(if ($Careful) { 'Button2' } else { 'Button1' }) }
 
 # Windows writes the buttons in its own language, which the person may not read.
 function Format-Asked([string]$Text, [string]$Buttons, [string]$Windows = [Globalization.CultureInfo]::CurrentUICulture.Name) {
@@ -50,9 +51,9 @@ function Format-Asked([string]$Text, [string]$Buttons, [string]$Windows = [Globa
     if ($same -or $Buttons -eq 'OK') { $Text } else { "$Text`n`n$(Say "setup.buttons.$Buttons")" }
 }
 
-function Show-Told([string]$Text, [string]$Buttons, [string]$Sign) {
+function Show-Told([string]$Text, [string]$Buttons, [string]$Sign, [string]$Enter = 'Button1') {
     $front = New-Front
-    try { [Windows.Forms.MessageBox]::Show($front, (Format-Asked $Text $Buttons),'Underlight Sketchiii', $Buttons, $Sign) -in 'Yes', 'Retry', 'OK' } finally { $front.Dispose() }
+    try { [Windows.Forms.MessageBox]::Show($front, (Format-Asked $Text $Buttons),'Underlight Sketchiii', $Buttons, $Sign, $Enter) -in 'Yes', 'Retry', 'OK' } finally { $front.Dispose() }
 }
 
 # Through the shell of Windows: only so it inherits nothing. A caller that reads our output waits until everybody has closed it.

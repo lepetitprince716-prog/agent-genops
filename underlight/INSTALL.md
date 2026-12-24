@@ -55,7 +55,7 @@ Into a ComfyUI that is there already:
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyUI_windows_portable" -Language en
 ```
 
-The person says yes in a small window here too, and this command waits for it: tell them about the left button before you run it. It adds the folder `custom_nodes\underlight-sketchiii`, notes the language in `user\underlight`, and changes no file that was there. Then ask the person to close ComfyUI and start it the way they always do.
+The person says yes in a small window here too, and this command waits for it: tell them about the left button before you run it. It adds the folder `custom_nodes\underlight-sketchiii`, notes the language in `user\underlight`, and changes no file that was there. Then ask the person to close ComfyUI and start it the way they always do. If Underlight is in it already, that one is exchanged for this one: have them close ComfyUI before you run it.
 
 Only one piece, for somebody who wants no more than titles on pictures (`poster`) or the doctor (`doctor`), needs no installer. Run this in the folder `underlight`, with the Python of that ComfyUI, then start ComfyUI again:
 
@@ -122,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -RemoveAll "D:\U
 
 A small window asks the person, with the yes on the left again. Tell them, and end your turn. After their yes it saves the pictures, closes ComfyUI and puts the folder into the recycle bin. Never delete it with a command, not even after they said yes to you: that would be gone for good.
 
-Only Underlight, out of a ComfyUI that stays. Ask first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
+Only Underlight, out of a ComfyUI that stays. Ask first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are. Have them close ComfyUI before you run it:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "E:\ComfyUI_windows_portable" -Language en

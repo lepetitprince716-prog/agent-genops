@@ -306,11 +306,23 @@ function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
     Stop-With $code @{ file = $Wanted.file; folder = $script:Beside; address = $Wanted.url } $Wanted.url
 }
 
+# One zip has Install.bat above the pack, the one of GitHub only among these scripts.
+function Get-InstallFolder([string]$Scripts, [string]$Its) {
+    $above = Split-Path $Its
+    if (Test-Path -LiteralPath (Join-Path $above 'Install.bat')) { $above } else { $Scripts }
+}
+
+# Beside Install.bat, or beside the folder that came out of the zip. "Extract all" puts one more around it.
+function Get-Nearby([string]$Scripts, [string]$Its) {
+    $Scripts
+    foreach ($up in 1..3) { $Its = Split-Path $Its; if (-not $Its) { return }; $Its }
+}
+
 # A browser may have named it "... (1).7z". Its size and its fingerprint say what it is.
 function Find-Loaded($Wanted, [string]$Given) {
     $downloads = [Environment]::ExpandEnvironmentVariables("$((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -ErrorAction SilentlyContinue).'{374DE290-123F-4565-9164-39C4925E467B}')")
     if (-not $downloads) { $downloads = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads' }
-    $found = @(if ($Given -and $Given -notmatch '^https?:') { Get-Item -LiteralPath $Given -ErrorAction SilentlyContinue }) + @(foreach ($folder in $script:Beside, $downloads) { Get-ChildItem -LiteralPath $folder -File -ErrorAction SilentlyContinue })
+    $found = @(if ($Given -and $Given -notmatch '^https?:') { Get-Item -LiteralPath $Given -ErrorAction SilentlyContinue }) + @(foreach ($folder in @($script:Beside) + @($script:Nearby) + $downloads | Where-Object { $_ } | Select-Object -Unique) { Get-ChildItem -LiteralPath $folder -File -ErrorAction SilentlyContinue })
     foreach ($file in $found | Where-Object { $_.Length -eq $Wanted.bytes }) {
         try { if (Test-Whole $file.FullName $Wanted -Tell) { return $file.FullName } } catch { Write-Log "$($file.Name) was passed over: $($_.Exception.GetBaseException().Message)" }
     }

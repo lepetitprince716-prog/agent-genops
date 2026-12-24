@@ -62,7 +62,7 @@ Underlight は、チャットの横に開いておくブラウザーのページ
 - 64 ビット版の Windows 11。
 - NVIDIA のグラフィックボード。RTX 20 シリーズ以降で、ビデオメモリ（VRAM）8 GB 以上。どちらもタスクマネージャーの「パフォーマンス」で確かめられます。3D は 16 GB でしか試していません。
 - パソコンのメモリ 16 GB 以上。モデルによっては 24～32 GB。
-- ディスクの空き 15 GB。ComfyUI（入れた後は 4.6 GB）と、いちばん小さいモデル Anima Turbo（5.6 GB）が入ります。ほかのモデルは別です。MOSS-Image Turbo が 13 GB、Krea 2 Turbo が 18.6 GB、動画用の Wan 2.2 は 18～38 GB です。
+- ディスクの空き 15 GB。ComfyUI（入れた後は 4.6 GB）と、いちばん小さいモデル Anima Turbo（5.6 GB）が入ります。ほかのモデルは別です。言葉で絵を直すモデルが 8.4 GB、MOSS-Image Turbo が 13 GB、Krea 2 Turbo が 18.6 GB、動画用の Wan 2.2 は 18～38 GB です。
 
 RTX 5080 では、二枚目から、Anima Turbo が約 2 秒、MOSS-Image Turbo 1.1 が約 3 秒、Krea 2 Turbo が約 5 秒で一枚を描きます。一か所を直すのは約 4 秒。3 秒の動画は、三本まとめて、モデルの読み込みも入れて 2 分 40 秒でした。
 

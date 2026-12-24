@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -299,6 +300,21 @@ def began_at(comfy: Path) -> float:
         except (psutil.Error, OSError):
             continue
     return 0
+
+
+def is_open(pack: Path) -> bool:
+    """Whether the ComfyUI around this pack runs. The note of the last start is read first: it is there at once, and the Python that asks may lack psutil."""
+    return _noted_and_runs(pack) or bool(find_spec("psutil") and began_at(pack.parent.parent))
+
+
+def _noted_and_runs(pack: Path) -> bool:
+    note = pack / ".state" / "last_start.json"
+    try:
+        pid, noted = json.loads(note.read_text(encoding="utf-8"))["pid"], note.stat().st_mtime
+    except (OSError, ValueError, KeyError):
+        return False
+    began = process_began(pid)
+    return began is not None and began <= noted
 
 
 def _launch(call: Call, last: places.LastStart, line: tuple[str, ...], url: str) -> Started:

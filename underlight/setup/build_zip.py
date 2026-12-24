@@ -25,12 +25,20 @@ def _is_test(name: str) -> bool:
     return parts[-1].startswith("test_") or "tests" in parts or "samples" in parts
 
 
+def first_page() -> str:
+    """The page as it lies beside Install.bat, above the pack. In the repository it lies among the scripts."""
+    page = (PACK / "setup/windows/Read first.html").read_text(encoding="utf-8")
+    for there, here in (("../../", f"{INSIDE}/"), ("underlight\\", f"{INSIDE}\\"), (">underlight<", f">{INSIDE}<")):
+        page = page.replace(there, here)
+    return page
+
+
 def build(folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     made = folder / NAME
     with zipfile.ZipFile(made, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as box:
         box.write(PACK / "setup/windows/Install.bat", "Install.bat")
-        box.write(PACK / "setup/windows/Read first.html", "Read first.html")
+        box.writestr("Read first.html", first_page(), zipfile.ZIP_DEFLATED)
         box.write(PACK / "INSTALL.md", "INSTALL.md")
         for path in files():
             box.write(path, f"{INSIDE}/{path.relative_to(PACK).as_posix()}")

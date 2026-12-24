@@ -62,7 +62,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 - Windows 11，64 位。
 - NVIDIA 显卡，RTX 20 系列或更新，显存 8 GB 起。型号和显存在任务管理器的“性能”里看。3D 只在 16 GB 的卡上试过。
 - 电脑内存 16 GB，大一些的模型要 24 或 32 GB。
-- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
+- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：用一句话改图的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
 在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。圈一处改约 4 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
 

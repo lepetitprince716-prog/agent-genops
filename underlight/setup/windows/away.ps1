@@ -79,7 +79,7 @@ function Remove-Everything([string]$Folder) {
         if ($found.trainings) { $words += Say 'setup.away.trainings' @{ count = $found.trainings } }
         if ($found.pictures) { $words += Say 'setup.away.pictures' @{ count = $found.pictures } }
         if ($found.stays) { $words += Say 'setup.away.stays' @{ names = (Format-Few $found.stays) } }
-        if (-not (Show-Question ($words -join "`n`n"))) { return }
+        if (-not (Show-Question ($words -join "`n`n") -Careful)) { return }
         $to = ''; if ($found.pictures) { $to = (Invoke-Pack $python $Pack 'save_the_pictures' @{ folder = $Folder }).result.to }
         Close-OurPrograms $found.folder $python $found.pack
         while (-not (Test-Free $found.folder)) { if (-not (Show-Told (Say 'setup.away.open' @{ folder = $found.folder }) 'RetryCancel' 'Warning')) { return } }

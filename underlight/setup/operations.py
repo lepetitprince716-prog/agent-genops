@@ -48,13 +48,14 @@ def add_to_comfyui(
         made = start_file.write(comfyui, call.say("setup.shortcut.about"), Path(shortcut_in) if shortcut_in else None)
         start_file.note(theirs, made)
     return Answer({
-        "folder": str(comfyui.pack), "older_one": str(before or ""), "close_first": _began_before(comfyui), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else call.say("setup.then.restart", address=f"{_address(comfyui)}/underlight/"),
+        "folder": str(comfyui.pack), "older_one": str(before or ""), "close_first": _began_before(comfyui), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else _restart(call, comfyui),
     })
 
 
 @operation(doors=DOORS, offline=True, writes=True, asks=lambda call: {"folder": str(places.PACK)})
 def remove_underlight(call: Call) -> Answer:
     """Take Underlight out of this ComfyUI: moves its folder aside, takes our entry out of the AI programs, and removes our shortcut. Pictures, sheets and models stay."""
+    placing.only_when_closed(places.PACK, places.PACK.parent.parent)
     disconnect_every()
     # read now: afterwards the words are in the moved folder
     then = call.say("setup.then.removed")
@@ -72,6 +73,12 @@ def remove_underlight(call: Call) -> Answer:
 
 def _told(comfyui: placing.ComfyUI) -> dict[str, Any]:
     return {"folder": str(comfyui.root), "version": comfyui.version, "pack": str(comfyui.pack), "has_underlight": comfyui.pack.is_dir(), "too_old": placing.too_old(comfyui)}
+
+
+def _restart(call: Call, comfyui: placing.ComfyUI) -> str:
+    if (comfyui.pack / ".state" / "last_start.json").is_file():
+        return call.say("setup.then.restart", address=f"{_address(comfyui)}/underlight/")
+    return call.say("setup.then.restart_first_time")
 
 
 def _address(comfyui: placing.ComfyUI) -> str:

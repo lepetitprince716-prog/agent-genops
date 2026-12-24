@@ -169,6 +169,53 @@ class Placing(InAFolder):
         self.assertEqual("comfyui_too_old", caught.exception.code)
         self.assertEqual(before, everything(code))
 
+    def test_a_large_file_that_somebody_laid_into_the_pack_is_not_copied(self):
+        code = comfyui(self.home / "git", portable=False)
+        source = pack(self.home / "source")
+        with (source / "ComfyUI_windows_portable_nvidia.7z").open("wb") as archive:
+            archive.truncate(60_000_000)
+        placing.put_in(placing.comfyui_in(str(code)), source)
+        self.assertEqual({"pyproject.toml", "mark.txt"}, set(everything(code / "custom_nodes" / placing.FOLDER)))
+        self.assertIsNone(placing.put_in(placing.comfyui_in(str(code)), source), "nor does it make the pack another one")
+
+    def test_nothing_of_ours_is_as_large_as_what_is_left_out(self):
+        for folder in (places.PACK, places.PACK.parent / "addons"):
+            for path in folder.rglob("*"):
+                if path.is_file() and not {".state", "node_modules"} & {*path.parts}:
+                    self.assertLess(path.stat().st_size, placing.TOO_LARGE, path)
+
+    def test_an_open_comfyui_is_told_at_once_and_nothing_is_touched(self):
+        code = comfyui(self.home / "git", portable=False)
+        there = pack(code / "custom_nodes" / placing.FOLDER, "old")
+        note = there / ".state" / "last_start.json"
+        note.parent.mkdir()
+        note.write_text(json.dumps({"pid": os.getpid()}))
+        before, call = everything(code), Call("en", "page", places.guessed(), None)
+        with mock.patch.object(places, "PACK", there), mock.patch.object(operations, "disconnect_every") as disconnected:
+            for act in (lambda: placing.put_in(placing.comfyui_in(str(code)), pack(self.home / "source")), lambda: operations.remove_underlight(call)):
+                began = time.monotonic()
+                with self.assertRaises(Trouble) as caught:
+                    act()
+                self.assertEqual("comfyui_open", caught.exception.code)
+                self.assertLess(time.monotonic() - began, 10)
+            disconnected.assert_not_called()
+        self.assertEqual(before, everything(code))
+        os.utime(note, (1, 1))
+        self.assertFalse(starting.is_open(there), "the number belongs to a program that began later")
+
+    @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
+    def test_a_port_is_only_named_when_it_is_known(self):
+        code = comfyui(self.home / "git", portable=False)
+        ours, call = pack(self.home / "zip" / "underlight"), Call("en", "page", places.guessed(), None)
+        with mock.patch.object(places, "PACK", ours):
+            told = operations.add_to_comfyui(call, str(code)).result["then"]
+            self.assertNotRegex(told, r":\d")
+            self.assertIn("/underlight/", told)
+            note = code / "custom_nodes" / placing.FOLDER / ".state" / "last_start.json"
+            note.parent.mkdir()
+            note.write_text('{"url": "http://127.0.0.1:8327", "pid": 0}')
+            self.assertIn("http://127.0.0.1:8327/underlight/", operations.add_to_comfyui(call, str(code)).result["then"])
+
     def test_setting_aside_twice_a_day(self):
         names = {placing.aside(pack(self.home / placing.FOLDER)).name for _ in range(3)}
         self.assertEqual(3, len(names))
@@ -527,6 +574,35 @@ class Unpacked(unittest.TestCase):
         self.assertTrue((WINDOWS / "Install.bat").is_file())
         self.assertIn("$(Join-Path $script:Pack 'INSTALL.md')", (WINDOWS / "window.ps1").read_text(encoding="utf-8"))
         self.assertTrue((places.PACK / "INSTALL.md").is_file())
+
+    @unittest.skipUnless(placing.FOLDER == placing.WHOLE and (places.PACK.parent / "README.ko.md").is_file(), "only in the repository")
+    def test_what_changing_a_picture_adds_is_named_where_the_disk_space_is(self):
+        listed = json.loads((places.PACK / "models" / "models.json").read_text(encoding="utf-8"))
+        needed = next(bundle for bundle in listed["bundles"] if bundle["id"] == "klein-4b")["files"]
+        size = f"{sum(file['bytes'] for file in listed['files'] if file['id'] in needed) / 1e9:.1f}"
+        for page in ("README.md", "README.zh-CN.md", "README.zh-TW.md", "README.ja.md", "README.ko.md"):
+            line = next(line for line in (places.PACK.parent / page).read_text(encoding="utf-8").splitlines() if line.startswith("- ") and "MOSS-Image Turbo" in line)
+            self.assertRegex(line, rf"{size} ?GB.*MOSS-Image Turbo", page)
+
+    @unittest.skipUnless(placing.FOLDER == placing.WHOLE, "only in the whole pack")
+    def test_the_first_page_leads_to_files_that_are_there_in_both_zips(self):
+        from underlight.setup import build_zip
+
+        def named(page: str) -> list[str]:
+            return [path for path in re.findall(r'href="([^"]+)"', page) if not path.startswith(("#", "https:"))]
+
+        page = (WINDOWS / "Read first.html").read_text(encoding="utf-8")
+        self.assertEqual(11, len(named(page)), "the typefaces, and in each language INSTALL.md and the folder")
+        for path in named(page):
+            self.assertTrue((WINDOWS / path).exists(), path)
+        self.assertEqual(5, page.count(r"underlight\setup\windows"))
+        self.assertEqual(places.PACK, (WINDOWS / "../..").resolve())
+        other = build_zip.first_page()
+        for path in named(other):
+            top, _, inside = path.partition("/")
+            self.assertEqual(placing.WHOLE, top)
+            self.assertTrue((places.PACK / inside).exists(), path)
+        self.assertEqual(5, other.count(rf"{placing.WHOLE}\setup\windows"))
 
     def test_only_one_file_is_called_install_when_windows_hides_the_endings(self):
         self.assertEqual(["Install.bat"], [path.name for path in WINDOWS.iterdir() if path.stem.lower() == "install"])

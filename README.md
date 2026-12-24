@@ -62,7 +62,7 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 - Windows 11, 64-bit.
 - An NVIDIA graphics card, RTX 20 series or newer, with 8 GB of graphics memory (VRAM) or more. Task Manager shows both under "Performance". 3D has only been tried with 16 GB.
 - 16 GB of RAM. Some models want 24 or 32.
-- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
+- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: the one that changes a picture by words 8.4 GB, MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
 
 On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
 

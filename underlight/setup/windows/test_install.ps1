@@ -159,6 +159,15 @@ try {
     Assert-Equal "$ours\a.txt True" "$gone $($said.StartsWith((Say 'setup.away.done' @{ folder = $ours })))" 'begun from the installed pack, which moves itself on the way, it still comes to the end'
     foreach ($part in 'report', 'computer', 'background', 'away') { . (Join-Path $PSScriptRoot "$part.ps1") }
 
+    function Show-Told([string]$Text, [string]$Buttons, [string]$Sign, [string]$Enter = 'Button1') { $script:shown = "$Buttons $Enter" }
+    [void](Show-Question 'Go?'); $plain = $shown; [void](Show-Question 'Go?' -Careful)
+    Assert-Equal 'YesNo Button1, YesNo Button2' "$plain, $shown" 'Enter is no where a yes takes something away'
+    function Find-Python { 'python' }
+    function Invoke-Pack { [pscustomobject]@{ result = [pscustomobject]@{ folder = $ours; size = '4.8 GB' } } }
+    $shown = ''; $at = Get-Location; Remove-Everything $ours; Set-Location $at
+    Assert-Equal 'YesNo Button2' $shown 'and the window that takes everything away asks like that'
+    foreach ($part in 'computer', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
+
     $hold = Join-Path $Home1 'hold'; [IO.File]::WriteAllText($hold, '')
     $caller = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -Command `". '$PSScriptRoot\background.ps1'; Start-Apart '-NoProfile -Command while (Test-Path ''$hold'') { Start-Sleep 1 }'`""
     $caller.UseShellExecute = $false; $caller.CreateNoWindow = $true; $caller.RedirectStandardOutput = $true; $caller.RedirectStandardError = $true
@@ -324,6 +333,21 @@ try {
     $held = [IO.File]::Open("$Beside\arriving.xltd", 'Create', 'Write', 'Read'); $held.SetLength($bytes.Length)
     Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name, and one that another program still writes is passed over'
     $held.Dispose()
+
+    foreach ($zip in @{ pack = 'zips\github\agent-genops-main\underlight'; install = 'zips\github\agent-genops-main\underlight\setup\windows'; lies = 'zips\github', 'zips\github\agent-genops-main', 'zips\github\agent-genops-main\underlight\setup\windows' }, @{ pack = 'zips\other\Sketchiii\underlight-sketchiii'; install = 'zips\other\Sketchiii'; lies = 'zips\other', 'zips\other\Sketchiii' }) {
+        $its = Join-Path $Home1 $zip.pack; $scripts = "$its\setup\windows"; [void][IO.Directory]::CreateDirectory($scripts)
+        foreach ($place in $scripts, "$Home1\$($zip.install)") { [IO.File]::WriteAllText("$place\Install.bat", '') }
+        $Beside = Get-InstallFolder $scripts $its; $Nearby = @(Get-Nearby $scripts $its)
+        Assert-Equal "$Home1\$($zip.install)" $Beside "whoever has to bring a file is sent to Install in $($zip.install)"
+        foreach ($place in $zip.lies) {
+            $lies = "$Home1\$place\loaded.7z"; [IO.File]::WriteAllBytes($lies, $bytes)
+            Assert-Equal $lies (Find-Loaded $wanted '') "a file that lies in $place is taken"
+            [IO.File]::WriteAllBytes($lies, (New-Object byte[] $bytes.Length))
+            Assert-Equal '' (Find-Loaded $wanted '') 'and only the right one'
+            [IO.File]::Delete($lies)
+        }
+    }
+    $Beside = Join-Path $Home1 'beside'; $Nearby = @()
 
     $ran = @(); [void][IO.Directory]::CreateDirectory((Join-Path $Home1 $Engine.folder))
     function Invoke-Watched([string]$Program) { $script:ran += $Program; [int]($Program -like '*tar.exe') }
