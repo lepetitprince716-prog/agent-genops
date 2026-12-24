@@ -484,6 +484,10 @@ class Heard(Place):
         self.assertEqual(hearing.wrong("\n\r\n")[0], "training_silent")
         self.assertEqual(hearing._loss("avr_loss=0.1]\ravr_loss=nan]", "avr_loss=([0-9.]+)"), (0.1, True))
 
+    def test_a_trainer_that_has_nothing_to_train_with_misses_the_pictures(self):
+        said = "RuntimeError: No training items - run the cache stages (families/cache.py) first."
+        self.assertEqual(hearing.wrong(said)[0], "training_no_pictures_found")
+
     def test_a_warning_that_comes_with_the_processor_is_not_the_trouble(self):
         """bitsandbytes misses a package there that nobody needs, and goes on."""
         warned = "Failed to load CPU gemm_4bit_forward from kernels-community: No module named 'kernels'. Please make sure you already `pip install kernels`"
