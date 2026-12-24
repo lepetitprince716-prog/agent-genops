@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
-import { desk, drawnFromWords, filmOf, hears, isBroken, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, filmOf, hears, isBroken, isWall, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
 import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, redraw, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -138,7 +138,7 @@ const getting = lack => lack.bytes ? say('desk.get_first', { size: size(lack.byt
 const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: { ...pickedFor(card), ...settingsOf(card), ...turnedFor(card) } })
 /** Most cards need a picture on the table. Somebody who is known here can be drawn on an empty one. */
 const canBegin = card => Boolean(top()?.picture || drawsAgain(card) && inIt().length)
-const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
+const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : wordsFor(card)) })
 
 /** On an empty table a card that works on a picture stands beside the button and never in its place: whoever describes a picture uses its words too. */
 const leads = card => Boolean(card && (top() || onlyWords(card)))
@@ -261,7 +261,7 @@ view(() => {
   key.hidden = !says
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say(question().choices.length ? 'desk.tell_what' : 'desk.answer_here') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   // with a card in the hand the sentence is the first thing under its name
   const onTop = kind === 'hand' && shows.next
   if (onTop !== (next.place.parentElement !== say_)) onTop ? givePlace.before(next.place) : say_.prepend(next.place)

@@ -88,4 +88,4 @@ def _warn(call: Call, packs: list[dict[str, Any]]) -> None:
     for pack in packs:
         said = standing.known(sets.home(call)).get(pack["id"], {})
         if said.get("version") == pack["version"] and said["state"] not in standing.GOOD and not any(request.do == "take_back_pack" and request.given == {"pack": pack["id"]} for request in requests.waiting()):
-            requests.file(call, "take_back_pack", {"pack": pack["id"]}, {"pack": pack["name"], "why": call.say("packs.withdrawn_since", pack=pack["name"])})
+            requests.file(call, "take_back_pack", {"pack": pack["id"]}, {"pack": pack["name"], "why": {"text": "packs.withdrawn_since", "pack": pack["name"]}})

@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, drawnFromWords, nameOf, pictureAt } from '../state.js'
+import { desk, nameOf, pictureAt, wordsFor } from '../state.js'
 import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
@@ -47,7 +47,7 @@ export function largerOver(version, name, width, card, away) {
   }
 
   const taken = () => known.ways.find(({ id, stands }) => way ? id === way : stands)
-  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: taken().id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale }, ...much !== null && { detail: much } } }, true)
+  const start = () => sendOrKeep('draw', { idea: wordsFor(card, version), card: card.id, model: taken().id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale }, ...much !== null && { detail: much } } }, true)
 
   draw()
   ask('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }).then(async answer => {

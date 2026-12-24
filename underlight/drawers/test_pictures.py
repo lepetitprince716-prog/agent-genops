@@ -3,13 +3,14 @@ import io
 import json
 import socket
 import tracemalloc
+from dataclasses import replace
 from unittest import mock
 
 from PIL import Image
 
 from underlight.drawers import acting, faces, finding, gallery, made_up, memory, picture_file, sharing
 from underlight.drawers.test_library import Shelf
-from underlight.hub import settings, sheets
+from underlight.hub import operations, requests, settings, sheets
 from underlight.hub.troubles import Trouble
 
 GRAPH = {
@@ -238,6 +239,13 @@ class OnSheets(Pictures):
         self.assertNotEqual(fresh, 41)
         self.assertEqual(same, 41)
         self.assertEqual(start.call_args.kwargs["canvas"], {"nodes": []})
+
+    def test_a_question_is_read_in_the_language_of_the_page(self):
+        picture = self.picture("old.png", {"prompt": json.dumps(GRAPH)})
+        for do, said in (("again", "この絵に書き込まれた言葉を AI が読んでもよいですか"), ("put_away", "絵 を片づけますか")):
+            answer = operations.run("use_thing", {"id": picture.id, "do": do}, self.chat)
+            self.assertIn("asked", answer["result"], answer)
+            self.assertIn(said, requests.read(answer["result"]["asked"]).told(replace(self.page, language="ja"))["question"])
 
     def test_a_silent_picture_offers_the_way_that_works(self):
         with self.assertRaises(Trouble) as raised:

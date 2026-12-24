@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, drawnFromWords, pictureAt } from '../state.js'
+import { desk, pictureAt, wordsFor } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { button } from '../finish/beside.js'
 import { drawPens } from '../pens.js'
@@ -150,7 +150,7 @@ export function liftingOver(version, name, width, card, away) {
     turned(thing)
   }, true)
 
-  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, sheet: desk.sheet.id, settings: { picture: version.id, things: on().map(told) } }, true)
+  const start = () => sendOrKeep('draw', { idea: wordsFor(card, version), card: card.id, sheet: desk.sheet.id, settings: { picture: version.id, things: on().map(told) } }, true)
 
   draw()
   look((work.had ?? []).map(told))

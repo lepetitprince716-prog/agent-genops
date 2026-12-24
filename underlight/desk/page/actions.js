@@ -3,7 +3,7 @@ import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { made } from './begun.js'
 import { comesBack, staying } from './staying.js'
-import { desk, drawnFromWords, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view } from './state.js'
+import { desk, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view, wordsFor } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
 
 export async function act(name, given = {}) {
@@ -157,7 +157,7 @@ export function drawNew() {
 }
 
 /** A card with a picture in the hand. What it works on is the picture on top. */
-export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet?.id ?? '', settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
+export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet?.id ?? '', settings: {}, ...given, idea: given.idea || wordsFor(card) })
 
 const notHere = trouble => ['model_missing', 'model_half_here', 'model_incomplete', 'model_elsewhere'].includes(trouble?.code)
 

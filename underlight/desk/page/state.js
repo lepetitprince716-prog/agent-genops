@@ -35,6 +35,9 @@ export function drawnFromWords(version) {
   return version ?? null
 }
 
+/** What a card that needs no words of its own is sent with. Drawn once more it keeps the sentence of what it made; on another picture it takes the one that picture was drawn from. */
+export const wordsFor = (card, version = top()) => version?.card === card.id && version.idea || drawnFromWords(version)?.idea || desk.sheet?.title
+
 /** The picture a version goes on from, or the last one below it. */
 export function pictureUnder(version) {
   const { versions } = desk.sheet

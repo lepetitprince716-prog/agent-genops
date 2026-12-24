@@ -407,6 +407,20 @@ class Page(unittest.TestCase):
         self.assertEqual(first, [["make", "", ""]] * 3 + [["", "", ""]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_lines_drawn_once_more_keep_their_own_sentence_and_not_that_of_the_wall_below(self):
+        said = self.played("""
+            globalThis.document = { querySelector: () => null }
+            globalThis.location = { pathname: '', search: '' }
+            const { desk, wordsFor } = await import('./state.js')
+            const drafts = { id: 'drafts', takes: { idea: 'words' } }, lines = { id: 'lines', takes: { picture: 'picture' } }, light = { id: 'light', takes: { picture: 'picture' } }
+            desk.cards = [drafts, lines, light]
+            desk.sheet = { id: 'a', title: 'a keeper', now: 'v2', versions: [{ id: 'v1', card: 'drafts', idea: 'eight drafts' }, { id: 'v2', card: 'lines', idea: 'a page to colour', source: 'v1' }] }
+            console.log(JSON.stringify([wordsFor(lines), wordsFor(light)]))
+            process.exit(0)
+        """)
+        self.assertEqual(said, ["a page to colour", "eight drafts"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_page_and_chat_say_a_size_alike_and_never_nothing_for_something(self):
         sizes = {0: "0 KB", 1: "1 KB", 232_589: "233 KB", 999_499: "999 KB", 999_500: "1 MB", 63_400_000: "63 MB", 999_499_999: "999 MB", 999_500_000: "1 GB", 1_340_000_000: "1.3 GB", 13_000_000_000: "13 GB"}
         seen = self.played(f"""

@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, drawnFromWords, isLettered, nameOf, pictureAt } from '../state.js'
+import { desk, isLettered, nameOf, pictureAt, wordsFor } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
@@ -129,7 +129,7 @@ export function partsOver(version, name, width, card, away) {
     }
   }
 
-  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
+  const start = () => sendOrKeep('draw', { idea: wordsFor(card, version), card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
     picture: version.id, places: chosen().map(({ part, box }) => ({ part, box })), ...much !== null && { [strengthOf(card, taken()).id]: much }
   } }, true)
 
