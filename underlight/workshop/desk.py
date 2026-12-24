@@ -281,7 +281,7 @@ def give(call: Call, card: str, by: str, terms: str) -> Answer:
     its = _own(call, card)
     file, cleaner = giving.packed(call, its, by, terms)
     path = given_away.written(call, its.own["name"], file)
-    words = [f"{step['card']}: {step['prompt']}" for step in its.steps[1:] if step.get("prompt")]
+    words = giving.later_words(its)
     return Answer({
         "file": str(path), "name": its.own["name"], "opens_in": "any ComfyUI, and as a card on a desk" if "nodes" in file else "a desk", "taken_out": {kind: count for kind, count in cleaner.found.items() if count},
         **({"words_that_go_along": words} if words else {}), "show": given_away.shown(path),

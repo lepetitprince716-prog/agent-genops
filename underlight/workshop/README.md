@@ -13,7 +13,7 @@ Makes cards of the desk in two ways: of the steps somebody just did on a sheet, 
 | `stages.py` | the few sheets one sees after opening the card in the editor |
 | `making.py` | the card |
 | `own_card.py` | the shelf with the person's cards, and what such a card does in its own way |
-| `work.py`, `desk.py` | what was read is kept until a card is made of it; the operations |
+| `work.py`, `desk.py` | the last 30 workflows read are kept; the operations |
 | `files.py` | a second picture, a clip or a sound that a card takes |
 | `grouped.py` | unfolds group nodes, which ComfyUI had before sheets inside sheets |
 | `steps.py`, `running.py` | a card of several steps: what belongs to it, and doing one after the other, also after a restart |
@@ -29,7 +29,7 @@ On the page `desk/page/workshop/` has three sheets: `reading.js` for a workflow 
 
 ## Changing and putting away
 
-What is chosen on the page arrives as one `change_card`, so that `undo_change` takes it back as one. A card that is put away lies in `user/underlight/cards put away/`, and `take_card_out` brings it back. No two cards have the same name: the second gets a number.
+What is chosen on the page arrives as one `change_card`, so that `undo_change` takes it back as one. A card that is put away lies in `user/underlight/cards put away/`, and `take_card_out` brings it back. No two own cards have the same name: the second gets a number.
 
 ## A file for somebody else
 
@@ -37,19 +37,19 @@ A card of a workflow is given away as a workflow that opens in any ComfyUI, with
 
 ## Files, titles and what is missing
 
-What a card takes beside the picture on the table (`files.py`) is chosen on the card itself and goes along as the name it has in ComfyUI's input folder. The title of a step that sets letters is a field on the card, `steps.title_of` keeps the small lines around it. `needs.told` names each missing file with its folder and every way to it, and the page asks for it with `look_at_card` when a card is taken in the hand.
+What a card takes beside the picture on the table (`files.py`) is chosen on the card itself and goes along as the name it has in ComfyUI's input folder. The title of a step that sets letters is a field on the card, `steps._with_title` keeps the small lines around it. `needs.told` names each missing file with its folder and every way to it, and the page asks for it with `look_at_card` when a card is taken in the hand.
 
 ## The job stays the same
 
 Drawn with the values it came with, a card sends ComfyUI the job its workflow would have sent, field by field. `captured/heron.json` is a workflow with everything that makes this hard, `captured/heron.ran.json` is what ComfyUI's own editor sent for it. After an update of the editor, open the file there and compare again.
 
-Two things are changed on purpose. Parts whose work nobody uses are left out, as ComfyUI leaves them out. A workflow that only shows its picture gets a part that saves it.
+Two things are changed on purpose. Parts whose work nobody uses are left out, as ComfyUI leaves them out. A workflow that only shows its picture is made to save it.
 
 ## What bites
 
 - A sheet inside a sheet lists its inputs in its own order, and its values in the order of its inside. Go by the names.
 - A pack may add settings to its nodes by a script. The file then holds more values than the node has settings, and only the open editor knows which is which. `job.read` names such parts in `doubtful`.
-- Two seeds of one workflow may differ. As long as the seed is the one it came with, both stay; any other number goes to all of them.
+- Two seeds of one workflow may differ. A new number goes to those its author let roll, or to that of the first drawing; the others stay.
 - Names of cards are texts of the person. They go through `texts.bring`, never into `texts/`.
 
 This part alone makes cards of steps and of workflows somebody found.

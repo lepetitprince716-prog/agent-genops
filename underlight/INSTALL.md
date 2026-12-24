@@ -47,7 +47,7 @@ It comes back at once. A small window asks the person for a yes: that is the lef
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Progress "D:\Underlight" -Language en
 ```
 
-The archive comes from the fastest of several places. Did the person load it already, or is another way faster? Then add `-From "<path of the file>"`, or put the file beside `Install.bat` or into Downloads. Its name does not matter; its address is `archive.url` in `setup\engine.json`.
+The archive comes from the fastest of several places. Did the person load it already, or is another way faster? Then add `-From "<path of the file>"` to the `-New` line, or put the file into Downloads. Its name does not matter; its address is `archive.url` in `setup\engine.json`. `-NoShortcut` in that line leaves the desktop alone.
 
 Into a ComfyUI that is there already:
 
@@ -55,22 +55,20 @@ Into a ComfyUI that is there already:
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyUI_windows_portable" -Language en
 ```
 
-The person says yes in a small window here too, and this command waits for it: tell them about the left button before you run it. It adds one folder, `custom_nodes\underlight-sketchiii`, and changes no other file. Then ask the person to close ComfyUI and start it the way they always do.
+The person says yes in a small window here too, and this command waits for it: tell them about the left button before you run it. It adds the folder `custom_nodes\underlight-sketchiii`, notes the language in `user\underlight`, and changes no file that was there. Then ask the person to close ComfyUI and start it the way they always do.
 
-Only one piece, for somebody who wants no more than titles on pictures (`poster`) or the doctor (`doctor`), needs no installer. Run this in the folder `underlight`, with the Python that runs that ComfyUI, then start ComfyUI again:
+Only one piece, for somebody who wants no more than titles on pictures (`poster`) or the doctor (`doctor`), needs no installer. Run this in the folder `underlight`, with the Python of that ComfyUI, then start ComfyUI again:
 
 ```
-python cli.py take poster --into "E:\ComfyUI_windows_portable"
+E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
-
-`-NoShortcut` leaves the desktop alone.
 
 ## 4. See that it worked
 
-The end says whether the page opened in the browser. If not, give the person the address. Into a ComfyUI that was there already, ask for it with the Python that runs that ComfyUI:
+The end says whether the page opened in the browser. If not, give the person the address. After `-Into`, ask for it with the Python of that ComfyUI:
 
 ```
-D:\Underlight\ComfyUI_windows_portable\python_embeded\python.exe -s D:\Underlight\ComfyUI_windows_portable\ComfyUI\custom_nodes\underlight-sketchiii\cli.py open_desk
+E:\ComfyUI_windows_portable\python_embeded\python.exe -s E:\ComfyUI_windows_portable\ComfyUI\custom_nodes\underlight-sketchiii\cli.py open_desk
 ```
 
 A path with spaces needs quotation marks, and in PowerShell an `&` before them.
@@ -110,7 +108,7 @@ CLI list_ai
 CLI connect_ai --program claude_code
 ```
 
-`list_ai` names the programs it found, with the word that goes after `--program`. For any other program `connect_ai` gives the lines to add.
+`list_ai` names the programs it found, with the word that goes after `--program`, and the lines to add for any other.
 
 The person says yes on the desk, because this adds one entry to your program's settings and copies the guides of the desk into its folder for skills, where it has one. Tell them both. A dated copy of the settings file is kept beside it. Then the person restarts your program once, and you have the tools `list_cards`, `make`, `look` and the rest. Until then the commands do the same.
 
@@ -136,4 +134,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "E:\Comf
 
 - Never switch off a protection of Windows, and never ask the person to. If Windows refuses `Install.bat`, use the commands above.
 - No NVIDIA card, or one older than the GTX 16 and RTX 20 series: this ComfyUI does not run there. An older card can use another package from ComfyUI's release page; then use `-Into`.
-- By hand: put the folder `underlight-sketchiii` into `ComfyUI\custom_nodes` and start ComfyUI again. The desk is at `http://127.0.0.1:8188/underlight/`.
+- By hand: copy the folder `underlight` to `ComfyUI\custom_nodes\underlight-sketchiii` and start ComfyUI again. The desk is at `http://127.0.0.1:8188/underlight/`.

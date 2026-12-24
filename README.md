@@ -24,7 +24,7 @@ Underlight is a page in your browser, called the desk, that stays open next to t
   <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
   <img src="assets/underlight/envelope-motion-en.webp" width="49%" alt="Motion. The still picture, and the same picture with wind in it.">
   <img src="assets/underlight/envelope-3d-en.webp" width="49%" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
-  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a date.">
+  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a time.">
 </p>
 
 - **Draw.** Write a line, get a picture. Or look at 32 small ones first and keep one.
@@ -45,7 +45,7 @@ The titles are not drawn by the image model. They are set in real typefaces, wit
 2. Open `underlight\setup\windows` and double-click `Install.bat`. Windows asks first, because this file is new to it: press "Run". If the window is blue, press "More info", then "Run anyway".
 3. Choose a new folder, or the ComfyUI you have (0.46 or newer), and press "Install it there".
 
-It needs no administrator rights and leaves your graphics driver alone. With a new folder, the desk opens in your browser at the end. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for your yes.
+It needs no administrator rights and leaves your graphics driver alone. With a new folder, press "Open the desk" at the end. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for your yes.
 
 You can also leave this to an AI that can run commands on your computer. Give it this line, and a small window asks you before anything is installed:
 
@@ -62,9 +62,9 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 - Windows 11, 64-bit.
 - An NVIDIA graphics card, RTX 20 series or newer, with 8 GB of graphics memory (VRAM) or more. Task Manager shows both under "Performance". 3D has only been tried with 16 GB.
 - 16 GB of RAM. Some models want 24 or 32.
-- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 38 GB or more.
+- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
 
-On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
+On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of 3 seconds took 2 minutes 40 together, with loading.
 
 All of this was tried on Windows 11 with that one card. "New picture" and "Change a spot" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
@@ -92,7 +92,7 @@ Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
 ## What leaves your computer
 
-Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does every picture it looks at. The desk itself goes online to download what you agreed to and to look up extensions for ComfyUI. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
+Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does everything it reads or sees on the desk. The desk itself goes online to download what you agreed to, to look up extensions for ComfyUI, and once for the colours of a printing press. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
 
 NovelAI is an extra, and off until you switch it on. Then your words go to NovelAI, which draws the picture and charges you for it. The Midjourney extra sends nothing: you copy the words over yourself.
 
@@ -100,11 +100,11 @@ NovelAI is an extra, and off until you switch it on. Then your words go to Novel
 
 The desk and ComfyUI are free, and so is every picture your card draws. Your AI costs what it costs you now.
 
-The models belong to their makers, and each has its own terms. You may sell pictures drawn with Anima. Krea 2 allows that below an income of one million US dollars a year, a few models are for trying out only, and MiniMax H3 may not be used in the United States, the European Union, the United Kingdom or South Korea. The desk says it for each one, in one sentence, under "Models".
+The models belong to their makers, and each has its own terms. You may sell pictures drawn with Anima. Krea 2 allows that below an income of one million US dollars a year, and Qwen-Image 2.1 Turbo is only for research and trying out. The desk says it for each one, in one sentence, under "Models".
 
 ## Uninstall
 
-Open `Install.bat` again and press "Remove it", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove those too, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
+Open `Install.bat` again and press "Remove it". The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove that ComfyUI too, ask your AI instead: a small window asks you first, then copies your pictures to your Pictures folder and puts the rest into the recycle bin.
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street."></p>
 
@@ -130,7 +130,7 @@ Put your own folder in both places. For another piece, change `poster`:
 
 Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "New picture" in it; `skills` is 125 KB of text and needs no restart.
 
-**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner, diffusion-pipe and ZenTrainer are connected and have not been run.
+**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080. kohya_ss, musubi-tuner, ai-toolkit and Fizgig have only been tried for 30 to 80 steps. OneTrainer, SimpleTuner and diffusion-pipe are connected and have not been run. The last two need Linux.
 
 How the pieces fit together: [ARCHITECTURE](underlight/ARCHITECTURE.md).
 
@@ -152,12 +152,12 @@ You need Git and Python 3.10 or newer. In Claude Code, type these two lines, one
 
 The same marketplace has `underlight-sketchiii`, the skills of the desk above, and `genops-comfyui`, the ComfyUI skill alone.
 
-For Codex, Cursor, Grok Build or pi, run this in a terminal:
+For Codex, Cursor, Grok Build or pi, run this in a macOS or Linux terminal:
 
 ```bash
 git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
 mkdir -p ~/.agents/skills
-ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
+ln -s ~/agent-genops/*/skills/{comfyui,prompt-check,image-qa,model-picker,agent-genops} ~/.agents/skills/
 ```
 
 Restart the agent and give it a job: "This workflow throws an error, have a look." It runs the checks itself, and asks before it installs, downloads, renders a batch or changes your files.
@@ -167,11 +167,11 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
 
 <br>
 
-- Any other agent: put the same skill folders where it loads skills from, side by side.
+- Another agent, or Windows: link the same folders where the agent loads skills from.
 - Claude Code with DeepSeek as its model: see [DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 - Update a clone: run `git pull` in `~/agent-genops`.
 - The agent-genops skill reads `~/.config/agent-genops/LOCAL.md` to learn your machines. Start from [`templates/LOCAL.example.md`](templates/LOCAL.example.md).
-- [`templates/agents/`](templates/agents/) holds subagent definitions, with model sizes for other platforms.
+- [`templates/agents/`](templates/agents/) holds subagent definitions, with model sizes for other agents.
 
 </details>
 
@@ -186,7 +186,7 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
   <a href="docs/INDEX.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-dark.svg"><img alt="field manual: Fourteen chapters on running image models with agents." src="assets/card-manual-light.svg" width="410"></picture></a>
 </p>
 
-The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and your signed-in browser, so you install it by [its own guide](midjourney/).
+The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and the browser ego lite, so you install it by [its own guide](midjourney/).
 
 ### Tools
 
@@ -196,18 +196,18 @@ Each one also runs on its own.
 - [visual-2afc-eye](prompt-qa/visual-2afc-eye/) ranks pictures by blind side-by-side comparison.
 - [artfetch](lab/artfetch/) finds illustrations across 13 sources and freezes a training set.
 - [gpt-curator](lab/gpt-curator/) screens an image dataset with a vision model.
-- [rdbg](lab/rdbg/) runs PowerShell on a Windows GPU host over ssh, with real exit codes.
+- [rdbg](lab/rdbg/) runs PowerShell on a Windows GPU host over ssh and reports its exit code.
 
 Two ComfyUI node packs have their own repositories: [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft), a Midjourney-style draft mode for Anima, and [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel), faster MOSS-Image sampling.
 
 ### Field manual
 
-Fourteen chapters on the method behind the modules: the agent plans, keeps the budget and remembers, ComfyUI only renders, and you decide what looks good. Start with [Philosophy](docs/en/00-philosophy.md); the [index](docs/INDEX.md) lists every chapter, skill, tool and template.
+Fourteen chapters on the method behind the modules: the agent plans, keeps the budget and remembers, ComfyUI only renders, and you decide what looks good. Start with [Philosophy](docs/en/00-philosophy.md); the [index](docs/INDEX.md) leads to every chapter, skill, tool and template.
 
 Two MOSS-Image canvases that need no custom nodes come with a sweep script in the [starter pack](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0) (568 KB, ComfyUI 0.42 or newer). Minimal SDXL workflows are in [`workflows/`](workflows/).
 
-## Contributing and license
+## Contributing and licence
 
 Contributions are welcome; [CONTRIBUTING](.github/CONTRIBUTING.md) has the setup. Every commit and pull request is scanned for private data and secrets, see [PRIVACY](PRIVACY.md). Report security problems as [SECURITY](.github/SECURITY.md) describes.
 
-[Apache-2.0](LICENSE), with two exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, and [rdbg](lab/rdbg/) is [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT), as you choose. Files that cwc makes from a workflow belong to [that workflow's owner](underlight/canvas/cwc/LICENSE-OUTPUTS.md).
+[Apache-2.0](LICENSE), with exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, [rdbg](lab/rdbg/) is Apache-2.0 or MIT, as you choose, and the typefaces and some code in Underlight have [their own licences](underlight/NOTICE). Files that cwc makes from a workflow belong to [that workflow's owner](underlight/canvas/cwc/LICENSE-OUTPUTS.md).
