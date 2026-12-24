@@ -1,5 +1,10 @@
 import copy
 import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -436,6 +441,16 @@ class RebuildTest(unittest.TestCase):
 
     def test_words_this_pack_does_not_know_are_taken_from_the_file(self):
         self.assertEqual(rebuild(copy.deepcopy(EDITED), KNOWN, {}.__getitem__)["nodes"][0]["title"], EDITED["definitions"]["subgraphs"][0]["name"])
+
+
+class CompareTest(unittest.TestCase):
+    def test_it_runs_where_the_folder_around_the_parts_has_another_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for part in ("hub", "canvas"):
+                shutil.copytree(HERE.parent / part, Path(folder, "a-piece", part), ignore=shutil.ignore_patterns("tests", "docs", "showcase", "tools", "__pycache__"))
+            asked = [sys.executable, "-B", str(Path(folder, "a-piece", "canvas", "compare.py")), "--help"]
+            done = subprocess.run(asked, env={name: value for name, value in os.environ.items() if name != "PYTHONPATH"}, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
 
 
 if __name__ == "__main__":

@@ -64,7 +64,9 @@
      0
     ],
     "names": {
-     "model_3d": "solid"
+     "model_3d": "solid",
+     "name": "dial.inner_name",
+     "longest_side": "dial.longest_side"
     },
     "show": [],
     "picture": true

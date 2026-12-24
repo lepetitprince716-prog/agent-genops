@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Annotated, Any, TypeVar
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
@@ -49,6 +50,8 @@ def turn_values(
         start = _start(card, before)
 
         def turn(now: turned.Turned) -> turned.Turned:
+            if any(now.get(name) != before.turned.get(name) for name in {*new, *(["idea"] if "prompt" in new else [])} - asked):
+                raise sheets.Moved  # another hand was on it since, and the person is asked before theirs is turned
             for name, value in new.items():
                 now = turned.turn(now, {name: value}, start, written_by or call.ai or "AI", why, name in asked)
             return now
@@ -108,12 +111,7 @@ def give_back(
     tested: dict[str, Any] = {}
     for (card, its), wanted in zip(drew, _wanted(drew, settings)):
         free = [name for name in its.held if not settings or name in wanted]
-        version = its.version
-        if free:
-            version = sheets.change(
-                call, paper.id, version.id, touched=tuple(name for name in version.touched if name not in free),
-                given_back={name: value for name, value in version.given_back.items() if name not in free}, turned=turned.let_go(version.turned, free),
-            )
+        version = _let_go(call, paper.id, its.version.id, free) if free else its.version
         given_back += free
         still_held += [name for name in its.held if name not in free]
         drawn, was = card.tested(its.choice), {**its.drew, **turned.values(version.turned)}
@@ -121,6 +119,17 @@ def give_back(
         tested = {**{name: drawn[name] for name in free if name in drawn}, **tested}
     told = {"sheet": paper.id, "given_back": sheets.plainly_named(given_back), "now": now, "tested": tested, "still_held": sheets.plainly_named(still_held)}
     return Answer(told, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
+
+
+def _let_go(call: Call, sheet: str, version: str, free: list[str]) -> sheets.Version:
+    """From what lies there at this moment: a hand may be turning something else."""
+
+    def without(paper: sheets.Sheet) -> sheets.Sheet:
+        its = paper.version(version)
+        its = replace(its, touched=tuple(name for name in its.touched if name not in free), given_back={name: value for name, value in its.given_back.items() if name not in free}, turned=turned.let_go(its.turned, free))
+        return replace(paper, versions=tuple(its if one.id == version else one for one in paper.versions), turns=paper.turns + 1)
+
+    return sheets.update(call, sheet, without).version(version)
 
 
 def _wanted(drew: list[tuple[shelf.Card, holding.Before]], settings: list[str]) -> list[tuple[str, ...]]:
@@ -245,11 +254,12 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
     its = shelf.card(card)
     with _one_by_one.setdefault(sheet, threading.Lock()):
         try:
-            if not _give_up(call, sheet):
+            # Several turns may have waited for one picture. The first of them drew what all of them turned.
+            if not _turned_on(sheets.read(call, sheet), its) or not _give_up(call, sheet):
                 return
             paper = sheets.read(call, sheet)
-            before = holding.before(paper, its)
-            if turned.rests(sheet, 0) or before is None or not {*before.turned} - {*turned.WORDS} or not _is_quick(call, paper, its, before):
+            before = _turned_on(paper, its)
+            if turned.rests(sheet, 0) or before is None or not _is_quick(call, paper, its, before):
                 return
             if lay_drawn(call, sheet, its, before):
                 return
@@ -259,6 +269,12 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
             jobs.log.info("nothing was drawn on letting go: %s", trouble.code)
             return
     threading.Thread(target=_clear_away, args=(call, sheet, _begun[sheet]), name="underlight at once", daemon=True).start()
+
+
+def _turned_on(paper: sheets.Sheet, card: shelf.Card) -> holding.Before | None:
+    """What a value was turned on that is not drawn yet."""
+    before = holding.before(paper, card)
+    return before if before and {*before.turned} - {*turned.WORDS} else None
 
 
 def _instead(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, Any]:
@@ -278,8 +294,8 @@ def _give_up(call: Call, sheet: str) -> bool:
     """A picture begun by the last turn makes room for this one. Any other is waited for. False when it does not end."""
     begun = _begun.get(sheet)
     if begun and any(job.version == begun[0] for job in jobs.on(sheet)):
-        stopped = jobs.stop(sheet)
-        _take_out(call, sheet, begun)
+        if stopped := jobs.stop(sheet, _GIVES_WAY):  # one that loads its model ends only after that
+            _take_out(call, sheet, begun)
         return stopped
     return jobs.wait(sheet, _GIVES_WAY) is None
 

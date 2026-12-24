@@ -274,11 +274,11 @@ def preview(sheet: str) -> tuple[int, bytes, str] | None:
 
 def hear(message: dict[str, Any]) -> None:
     """Take in one message from ComfyUI's websocket."""
-    kind, data = message.get("type"), message.get("data") or {}
+    kind, data = message.get("type"), message.get("data")
     if kind == "status":
         reconcile()
         return
-    job = _running.get(data.get("prompt_id"))
+    job = _running.get(str(data.get("prompt_id"))) if isinstance(data, dict) else None
     if job is None:
         return
     if kind == "execution_start":
@@ -424,8 +424,8 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
     # Our own id, known before ComfyUI has it: a quick job is over before the answer to this request arrives.
     with _changed:
         _running[job.prompt] = job
-    _remember(job.call)
     try:
+        _remember(job.call)
         for function in _first:
             function(job.call)
         answer = job.call.running().post("/prompt", {"prompt": job.graph, "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
@@ -547,9 +547,9 @@ def _end(job: Job, **known: Any) -> None:
     with _changed:
         if job.prompt not in _running:
             return
-        if job.saves and known.get("state") != "done":
-            known |= _broken_off(job.call, sheets.read(job.call, job.sheet).version(job.version))
         try:
+            if job.saves and known.get("state") != "done":
+                known |= _broken_off(job.call, sheets.read(job.call, job.sheet).version(job.version))
             sheets.change(job.call, job.sheet, job.version, **known)
             if known.get("state") == "done" and any(function(job.call, job.sheet, job.version) for function in _follows):
                 _expected.add(job.sheet)

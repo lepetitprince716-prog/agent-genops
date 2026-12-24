@@ -1,7 +1,7 @@
 .school {
   display: flex; flex-direction: column; gap: 16px; height: 100dvh; padding: 16px clamp(16px, 1.8vw, 28px) 28px; overflow: hidden; --in: var(--space-table);
   --lit: #F1FBF7; --lit-soft: #46595F; --slip-off: #F0C843; --paper-far: #C9D8D4; --rule: #2F4248;
-  --halo: 0 0 20px 4px rgb(216 255 243 / .8), 0 0 84px 26px rgb(186 238 226 / .36), 0 0 230px 84px rgb(160 220 210 / .18);
+  --halo: 0 0 20px 4px rgb(216 255 243 / .8), 0 0 84px 26px rgb(186 238 226 / .36);
 }
 .day .school {
   --lit: #FCFDFC;

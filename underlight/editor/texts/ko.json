@@ -8,6 +8,7 @@
  "editor.everywhere.why": "끄면 책상의 종이만 이 모양이 되고, 쓰던 테마는 그대로 남습니다.",
  "editor.blank": "그림이 여기에 나타나요",
  "editor.blank.moves": "영상이 여기에 나타나요",
+ "editor.blank.solid": "모델이 여기에 나타나요",
  "editor.write_here": "보고 싶은 장면을 써 보세요. 한 문장이면 충분해요",
  "editor.idea": "보고 싶은 장면",
  "editor.prompt": "프롬프트. 모델이 읽는 글 그대로",

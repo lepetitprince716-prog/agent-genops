@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, holding, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, turned
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, places, saving, settings, sheets, turned
 from . import numbers
 
 if TYPE_CHECKING:
@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 CARD, LIKE = "grade", "like"
 _FOLDER = "underlight"
-_LARGEST_CUBE = 80_000_000
 _SEEN = 400
 
 
@@ -98,8 +97,9 @@ def _place(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 def _cube(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The name of a table that was brought already, or for an AI the path of a file on this computer."""
     if given and not str(given).startswith(f"{_FOLDER}/"):
-        given = _brought(call, _outside(call, str(given)))
-    if given:
+        path = _outside(call, str(given))
+        given, _ = _brought(call, path.name, _opened(path))
+    elif given:
         _table(call, given)
     return Taken({name: given or ""}, {name: given or ""})
 
@@ -146,27 +146,25 @@ def share_of_place(
     from PIL import Image
 
     from ..circle import marks
-    from . import place as places
+    from .place import LARGEST, share
 
     with Image.open(path_of(call, sheet, version)) as opened:
-        opened.draft("RGB", (places.LARGEST, places.LARGEST))
+        opened.draft("RGB", (LARGEST, LARGEST))
         picture = np.asarray(opened.convert("RGB"), np.float32) / 255
-    shares = places.share(marks.read(call, place), picture, only_there)
+    shares = share(marks.read(call, place), picture, only_there)
     return Answer({"share": _address(Image.fromarray(np.rint(shares * 255).astype(np.uint8)))})
 
 
 @operation(doors=("page",), writes=True)
 def bring_cube(call: Call, name: Annotated[str, "The file's name."], text: Annotated[str, "What is in it."]) -> Answer:
     """Take in a .cube, the table of colours other programs write."""
-    if len(text) > _LARGEST_CUBE:
-        raise Trouble("not_a_cube", given=name)
-    return Answer(_shown(call, _brought(call, (name, text))))
+    return Answer(_shown(*_brought(call, name, text)))
 
 
 @operation(doors=("page",))
 def show_cube(call: Call, cube: Annotated[str, "The name `bring_cube` gave."]) -> Answer:
     """A table that was brought, for the graphics card."""
-    return Answer(_shown(call, cube))
+    return Answer(_shown(cube, _table(call, cube)))
 
 
 @operation(writes=True)
@@ -247,16 +245,20 @@ def _outside(call: Call, file: str) -> Path:
     return path
 
 
-def _brought(call: Call, given: Path | tuple[str, str]) -> str:
+def _brought(call: Call, name: str, text: str) -> tuple[str, Cube]:
     """Kept under what is in it, so that a sheet of last month still finds its table."""
-    name, text = (given.name, given.read_text(encoding="utf-8", errors="replace")) if isinstance(given, Path) else given
-    _read(text, name)
+    table = _read(text, name)
     kept = f"{_FOLDER}/{hashlib.sha256(text.encode()).hexdigest()[:8]}-{saving.name_from(Path(name).stem)}.cube"
     target = call.places.input / kept
     if not target.is_file():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="\n")
-    return kept
+        places.write(target, text)
+    return kept, table
+
+
+def _opened(path: Path) -> str:
+    from . import cube
+
+    return cube.opened(path)
 
 
 def _read(text: str, name: str) -> Cube:
@@ -264,19 +266,18 @@ def _read(text: str, name: str) -> Cube:
 
     try:
         return cube.read(text)
-    except cube.NotACube:
-        raise Trouble("not_a_cube", given=name) from None
+    except cube.NotACube as error:
+        raise Trouble("cube_too_fine" if isinstance(error, cube.TooFine) else "not_a_cube", given=name) from None
 
 
 def _table(call: Call, name: str) -> Cube:
     path = (call.places.input / name).resolve()
     if not path.is_relative_to(call.places.input.resolve()) or not path.is_file():
         raise Trouble("no_such_file", Repair("list_cards", {"card": CARD}), given=name)
-    return _read(path.read_text(encoding="utf-8", errors="replace"), path.name)
+    return _read(_opened(path), path.name)
 
 
-def _shown(call: Call, name: str) -> dict[str, Any]:
-    table = _table(call, name)
+def _shown(name: str, table: Cube) -> dict[str, Any]:
     return {"cube": name, "name": Path(name).stem.partition("-")[2], "size": len(table.table), "low": table.low, "high": table.high, "values": base64.b64encode(table.halves()).decode()}
 
 

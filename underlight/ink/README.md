@@ -18,10 +18,10 @@ The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2
 ## What bites
 
 - The words for a hand say `ground`, never `paper`: Krea 2 photographs a sheet with the table around it.
-- A line counts by its own darkness, not by a fixed one: MOSS-Image draws pencil so faint that a fixed line loses half of it. `NOISE` and the grain of the picture say what is paper.
+- A line counts by its own darkness, not by a fixed one: MOSS-Image draws pencil so faint that a fixed one loses half of it. `NOISE` and the grain of the picture say what is paper.
 - The prompt on the page holds only what is to be seen. The hand is put in front inside the graph, so changing it asks nobody to write again.
 - `x.own.png` lies beside a drawing whose weight was changed: the lines as wide as they were drawn first. Without it every turn would start from the last one.
-- Pencil keeps soft edges. Its hatching is lines, a rubbed shade is not, and goes with the paper.
+- Faint pencil stays faint. Its hatching is lines, a rubbed shade is not, and goes with the paper.
 - An eye or a button stays black in every hand. Only shapes above `SMALLEST_OPENED` are opened.
 - The same words, hand and seed with another weight run only the ink: the model does not draw again.
 

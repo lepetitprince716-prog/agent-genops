@@ -1,5 +1,5 @@
-/* ComfyUI's bars are there and say nothing: the tabs lie on the table, Run has the colour of its bar. */
-:root[data-underlight] .workflow-tabs-container { background: none; box-shadow: none; }
+/* ComfyUI's bars are there and say nothing: the tabs have the colour of the table, Run has the colour of its bar. */
+:root[data-underlight] .workflow-tabs-container { background: var(--ul-ground); box-shadow: none; }
 :root[data-underlight] [data-testid=topbar-workflow-tabs] { border-bottom-color: rgb(from var(--ul-ink) r g b / .08); }
 :root[data-underlight] [data-testid=workflow-tab] > [role=tab][aria-selected=true] { background: var(--ul-barwell); color: var(--ul-ink); }
 :root[data-underlight] :is([data-testid=queue-button], [data-testid=queue-mode-menu-trigger]) { background: var(--ul-bar); color: var(--ul-soft); }
@@ -15,9 +15,6 @@
 /* The pencil line on the picture and the button say what happens. ComfyUI's own line and slip would come down over the words in the head of the picture.
    Its list of jobs, the one with a menu, opens in full whenever somebody asks for it. */
 :root[data-underlight-sheet] [data-testid=queue-progress-overlay]:not(:has([aria-haspopup=menu])), :root[data-underlight-sheet] [data-testid=queue-notification-banner] { display: none; }
-
-/* Inside, the part that lacks something says so at its foot and opens the same list. ComfyUI's note would lie on the picture. */
-:root[data-underlight-sheet][data-ul-inside]:has(.lg-node[data-error] [data-part=node-footer]) [data-testid=error-overlay] { display: none; }
 
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }

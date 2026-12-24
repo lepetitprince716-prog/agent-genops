@@ -46,7 +46,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   const fetching = new Map()
 
   const fields = Object.fromEntries(FIELDS.map(role => {
-    const field = element('textarea', { rows: 1, maxLength: 300, placeholder: say(`lettering.${role}`), className: role })
+    const field = element('textarea', { rows: 1, maxLength: 300, spellcheck: false, placeholder: say(`lettering.${role}`), className: role })
     field.setAttribute('aria-label', say(`lettering.${role}`))
     written_in(field, () => { words[role] = field.value.trim(); before = null; keepBegun(); arrange() })
     $('.slip').append(inTheirHand(field))
@@ -218,6 +218,8 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
         if (!way) return
         event.preventDefault()
         move(number, ...way.map(step => step * (event.shiftKey ? 5 : 1)))
+        stand()
+        clear(number)
         placed()
         stand()
         $('.poster').querySelector(`[data-number="${number}"]`).focus()
@@ -271,7 +273,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     stage.onpointerup = stage.onpointercancel = () => {
       stage.onpointermove = stage.onpointerup = stage.onpointercancel = null
       stage.classList.remove('moving')
-      if (moved) placed()
+      if (moved) { clear(number); placed(); stand() }
       if (!moved) { const typed = $('.hand textarea'); typed?.focus({ preventScroll: true }); typed?.select() }
     }
   }
@@ -311,7 +313,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     settled()
     const { role, words: said } = one.blocks[number]
     const at = () => one.blocks.findIndex(block => block.role === role)
-    const typed = element('textarea', { value: said, rows: Math.min(4, said.split('\n').length), maxLength: 300 })
+    const typed = element('textarea', { value: said, rows: Math.min(4, said.split('\n').length), maxLength: 300, spellcheck: false })
     typed.setAttribute('aria-label', say(`lettering.${role}`))
     inTheirHand(typed)
     let latest = 0
@@ -401,14 +403,34 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     aside(number)
   }
 
+  /** Where the lines of every block lie, in thousandths. */
+  function lying() {
+    const zoom = one.canvas[0] / $('.poster .frame').clientWidth, whole = $('.poster .frame').getBoundingClientRect()
+    return [...root.querySelectorAll('.poster .letters')].map((letters, number) => {
+      const block = one.blocks[number]
+      return [...letters.querySelectorAll('span')].filter(row => row.parentElement === letters).map((row, n) => {
+        const { left, top, right, bottom } = row.getBoundingClientRect(), box = [left - whole.left, top - whole.top, right - whole.left, bottom - whole.top].map(side => side * zoom)
+        if (block.way !== 'across') return box
+        const { text, size, y } = block.rows[n], ink = measure(text, stackOf(block.voice, one.script), 'across', block.loud)
+        return [box[0], y - ink.up * size, box[2], y + ink.down * size]
+      })
+    })
+  }
+
+  /** Words let go on other words slide to the nearest place beside them, and stay where they are when there is none. */
+  function clear(number) {
+    const boxes = lying(), mine = boxes[number], others = boxes.flatMap((rows, other) => other === number ? [] : rows), air = one.canvas[0] * 0.008, [wide, high] = one.canvas
+    const free = ([x, y]) => mine.every(a => others.every(b => a[2] + x <= b[0] || a[0] + x >= b[2] || a[3] + y <= b[1] || a[1] + y >= b[3]))
+    const inside = ([x, y]) => mine.every(a => a[0] + x >= 0 && a[2] + x <= wide && a[1] + y >= 0 && a[3] + y <= high)
+    if (free([0, 0])) return
+    const steps = mine.flatMap(a => others.flatMap(b => [[0, b[3] - a[1] + air], [0, b[1] - a[3] - air], [b[2] - a[0] + air, 0], [b[0] - a[2] - air, 0]]))
+    const best = steps.filter(step => inside(step) && free(step)).sort((one, other) => Math.hypot(...one) - Math.hypot(...other))[0]
+    if (best) move(number, ...best)
+  }
+
   /** Words that were turned go where they lie on no others: where they are, or along the left or right edge. */
   function aside(number) {
-    const zoom = one.canvas[0] / $('.poster .frame').clientWidth, air = one.canvas[0] * 0.04, whole = $('.poster .frame').getBoundingClientRect()
-    const boxes = [...root.querySelectorAll('.poster .letters')].map(letters => [...letters.querySelectorAll('span')].filter(row => row.parentElement === letters).map(row => {
-      const { left, top, right, bottom } = row.getBoundingClientRect()
-      return [left - whole.left, top - whole.top, right - whole.left, bottom - whole.top].map(side => side * zoom)
-    }))
-    const mine = boxes[number], others = boxes.flatMap((rows, other) => other === number ? [] : rows)
+    const air = one.canvas[0] * 0.04, boxes = lying(), mine = boxes[number], others = boxes.flatMap((rows, other) => other === number ? [] : rows)
     const covered = x => mine.reduce((sum, a) => others.reduce((sum, b) => sum + Math.max(0, Math.min(a[2] + x, b[2]) - Math.max(a[0] + x, b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), sum), 0)
     const ways = [0, one.canvas[0] - air - Math.max(...mine.map(row => row[2])), air - Math.min(...mine.map(row => row[0]))]
     const best = ways.reduce((best, x) => covered(x) < covered(best) - 1 ? x : best)

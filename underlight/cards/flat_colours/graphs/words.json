@@ -134,7 +134,9 @@
      "MASK": "unused",
      "UNDERLIGHT_DRAWING": "drawing",
      "UNDERLIGHT_FLATS": "result",
-     "STRING": "words"
+     "STRING": "words",
+     "areas": "areas",
+     "ground": "ground"
     },
     "show": [
      {

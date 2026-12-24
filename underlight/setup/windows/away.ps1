@@ -76,6 +76,7 @@ function Remove-Everything([string]$Folder) {
         if (-not $python) { Stop-With 'no_python' @{ folder = $Folder } }
         $found = (Invoke-Pack $python $Pack 'what_goes' @{ folder = $Folder }).result
         $words = @(Say 'setup.away.ask' @{ folder = $found.folder; size = $found.size })
+        if ($found.trainings) { $words += Say 'setup.away.trainings' @{ count = $found.trainings } }
         if ($found.pictures) { $words += Say 'setup.away.pictures' @{ count = $found.pictures } }
         if ($found.stays) { $words += Say 'setup.away.stays' @{ names = (Format-Few $found.stays) } }
         if (-not (Show-Question ($words -join "`n`n"))) { return }

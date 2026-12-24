@@ -17,7 +17,7 @@
  "parts.seconds": "大约 {count} 秒",
  "parts.minutes": "大约 {count} 分钟",
  "larger.fills": "够印满 {paper}",
- "larger.screen": "屏幕上看够了，印出来不大",
+ "larger.screen": "屏幕上看够大，印出来不大",
  "larger.too_large": "太大，内存放不下",
  "larger.small_faces": "有 {count} 张脸太小，放大了也糊，先修清楚。",
  "larger.after": "之后",

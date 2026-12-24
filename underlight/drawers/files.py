@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,7 +35,8 @@ class File:
 
     @property
     def changed(self) -> int:
-        return int(self.stamp.split("-")[1])
+        """A date before 1970 has a minus of its own."""
+        return int(re.match(r"\d+-(-?\d+)", self.stamp)[1])
 
     @property
     def face(self) -> Path | None:
@@ -78,18 +80,19 @@ def _files(kind: Kind, shelf: str, root: Path) -> Iterator[File]:
         for low, entry in inside.items():
             if not low.endswith(WEIGHTS):
                 continue
-            try:
-                state = entry.stat()
-            except OSError:
-                continue
             stem = low.rsplit(".", 1)[0]
             beside = [inside[stem + ending] for ending in (*_FACES, *_NOTES) if stem + ending in inside]
-            stamp = "-".join([str(state.st_size), str(state.st_mtime_ns), *(str(entry.stat().st_mtime_ns) for entry in beside)])
+            try:
+                state, dates = entry.stat(), [str(one.stat().st_mtime_ns) for one in beside]
+            except OSError:
+                continue
+            stamp = "-".join([str(state.st_size), str(state.st_mtime_ns), *dates])
             path = os.path.join(folder, entry.name)
             yield File(id_of(path), kind, shelf, os.path.relpath(path, top), Path(path), Path(top), state.st_size, stamp, tuple(b.name for b in beside), entry.is_symlink())
 
 
 def _folders(top: str) -> Iterator[tuple[str, list[os.DirEntry[str]]]]:
+    """Every folder below this one with the files in it. A link that leads nowhere is no file, and neither is a pipe, which would never come to an end."""
     waiting, seen = [top], {os.path.normcase(top)}
     while waiting:
         folder = waiting.pop()
@@ -101,7 +104,8 @@ def _folders(top: str) -> Iterator[tuple[str, list[os.DirEntry[str]]]]:
         for entry in entries:
             try:
                 if not entry.is_dir():
-                    files.append(entry)
+                    if entry.is_file():
+                        files.append(entry)
                     continue
             except OSError:
                 continue

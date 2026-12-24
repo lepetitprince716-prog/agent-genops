@@ -105,10 +105,12 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
             lying.setdefault(size, []).append(path)
 
     downloads = downloads_folder()
-    if downloads and downloads.is_dir():
-        for entry in _entries(downloads):
+    for entry in _entries(downloads) if downloads else []:
+        try:
             if entry.is_file():
                 offer(Path(entry.path), entry.stat().st_size)
+        except OSError:
+            continue
     for folder in model_folders():
         if len(_by_name(wanted, lying)) == len(wanted):
             break

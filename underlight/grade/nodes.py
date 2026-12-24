@@ -153,7 +153,10 @@ def _lacks(name: str) -> str:
 
 
 def _grade(values: dict[str, float], name: str, amount: float) -> Grade:
-    table = cube.read(Path(folder_paths.get_annotated_filepath(name)).read_text(encoding="utf-8", errors="replace")) if name else None
+    try:
+        table = cube.read(cube.opened(Path(folder_paths.get_annotated_filepath(name)))) if name else None
+    except cube.NotACube as error:
+        raise type(error)(name) from None
     return Grade(numbers.read(values), table, amount)
 
 

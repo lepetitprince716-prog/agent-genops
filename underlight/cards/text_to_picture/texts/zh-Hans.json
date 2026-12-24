@@ -17,7 +17,7 @@
  "card.text_to_picture.seed": "再来一张",
  "card.text_to_picture.words": "想要的样子",
  "card.text_to_picture.result": "成品",
- "card.text_to_picture.part.model": "画图的模型",
+ "card.text_to_picture.part.model": "画图模型",
  "card.text_to_picture.part.reader": "读懂文字的模型",
  "card.text_to_picture.part.developer": "把结果变成像素的模型",
  "card.text_to_picture.part.words": "文字",

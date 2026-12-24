@@ -9,7 +9,7 @@
  "trouble.unknown_mark": "{given} という囲みは見つかりません。",
  "trouble.unknown_mark.mark_place": "もう一度囲む",
  "trouble.wrong_box": "{argument} には、左・上・右・下の順に0から1の数を4つ入れます。これは合いません：{given}",
- "circle.next.look": "まず絵を見ます。次に、どうしたいかに合うカードを選ぶか、変えたいところに印をつけます。",
+ "circle.next.look": "まず絵を見ます。次に、どうしたいかに合うカードを選ぶか、変えたいところに印をつけます。黄ばんだり色があせたりした古い写真や白黒写真は、全体を change_by_words に渡します。",
  "trouble.no_such_picture": "{given} に絵がありません。",
  "trouble.no_such_picture.bring_picture": "別の絵を選ぶ",
  "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。",
@@ -17,6 +17,6 @@
  "circle.reach.beyond": "変化は囲んだ所を越えて、その物の端まで及びました。囲んだ面積の {percent}% ぶん広がっています。",
  "circle.reach.everything": "モデルが全体を描き直したため、囲んだ所だけを使いました。",
  "circle.which_model": "klein：色、服、表情、眼鏡、髪型、看板の文字、物を足す、物を消す。anima：そこにある物を別の物にすること。たとえばグラスをマグカップに。窓の外の時間や天気は部屋の光も変わるので、change_by_words のカードを使ってください。手の直しはどちらでもたいてい失敗するので、そう伝えてください。合う方がまだダウンロードされていなければ、その大きさを伝え、もう一方も提案してください。",
- "circle.way.unknown": "かかる時間は1回目でわかります",
+ "circle.way.unknown": "時間はまだわかりません",
  "circle.reach.goes_on": "その物はモデルに見えた範囲より大きいため、一部しか変わっていません。もう少し広く囲んでください。"
 }

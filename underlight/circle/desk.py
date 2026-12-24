@@ -99,7 +99,10 @@ def _picture(call: Call, sheet: str, version: str) -> tuple[sheets.Sheet, sheets
     paper = sheets.read(call, sheet)
     found = paper.version(version) if version else on_top(paper)
     with Image.open(path_of(call, paper.id, found.id)) as opened:
-        return paper, found, ImageOps.exif_transpose(opened).convert("RGB")
+        picture = ImageOps.exif_transpose(opened)
+    if picture.mode in ("I", "I;16"):  # grey of 16 bits, and Pillow would make everything above 255 white
+        picture = picture.point(lambda value: value / 256)
+    return paper, found, picture.convert("RGB")
 
 
 def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray, kept: np.ndarray | None = None) -> Answer:
