@@ -2,9 +2,15 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from .model import Machine, Unknown
-from .survey import look
+if __package__:
+    from .model import Machine, Unknown
+    from .survey import look
+else:  # `python machine`, because the Python of ComfyUI's portable finds nothing here with `-m`
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from machine.model import Machine, Unknown
+    from machine.survey import look
 
 
 def _say(value: object) -> str:
@@ -58,10 +64,10 @@ def _report(machine: Machine) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m machine", description="Report what this computer has for ComfyUI.")
+    parser = argparse.ArgumentParser(prog="python machine", description="Report what this computer has for ComfyUI.")
     parser.add_argument("--json", action="store_true", help="print the full result as JSON")
     parser.add_argument("--target", help="folder you plan to install into")
-    parser.add_argument("--min-free-gb", type=float, default=40)
+    parser.add_argument("--min-free-gb", type=float, default=40, metavar="GB", help="warn when a drive has less room than this (40)")
     args = parser.parse_args(argv)
     machine = look(args.target, args.min_free_gb)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
