@@ -91,9 +91,9 @@ class _Onwards:
 
 
 def _read(file: IO[bytes], most: int) -> bytes:
-    body = bytearray()
+    body = io.BytesIO()
     while piece := file.read(_PIECE):
-        body += piece
-        if len(body) > most:
+        body.write(piece)
+        if body.tell() > most:
             raise TooLarge
-    return bytes(body)
+    return body.getvalue()

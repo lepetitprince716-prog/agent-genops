@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tracemalloc
 import types
 import unittest
 import zipfile
@@ -172,6 +173,13 @@ class Archives(unittest.TestCase):
             first = entry
         with self.assertRaises(unpacking.TooLarge):
             unpacking.files_in(bytes(raw))
+
+    def test_a_large_file_of_an_archive_lies_in_memory_once(self):
+        packed = zipped({"p/a": bytes(8 << 20)})
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        unpacking.files_in(packed)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 12 << 20)
 
     def test_the_browser_that_looks_at_a_pack_speaks_to_this_computer_only(self):
         with mock.patch.object(page.subprocess, "Popen", side_effect=OSError) as opened, self.assertRaises(OSError):
