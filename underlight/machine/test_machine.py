@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
@@ -330,6 +331,22 @@ class Cards(Case):
         self.assertNotIn("cu126", tags(12.0))
         self.assertNotIn("cu128", tags(6.1))
         self.assertIn("cu126", tags(8.9))
+
+
+class Shortcuts(unittest.TestCase):
+    def link(self, path: bytes, rest: bytes = b"") -> bytes:
+        """As Windows writes it when its code page has every letter of the path."""
+        header = bytearray(76)
+        header[:4] = b"L\0\0\0"
+        struct.pack_into("<I", header, 20, 0x02)
+        info = struct.pack("<7I", 0x1C + len(path) + len(rest) + 2, 0x1C, 1, 0, 0x1C, 0, 0x1C + len(path) + 1)
+        return bytes(header) + info + path + b"\0" + rest + b"\0"
+
+    def test_a_target_is_read_in_the_code_page_of_this_computer(self):
+        for page, path in ((936, "D:\\图片\\Underlight.bat"), (932, "D:\\絵\\Underlight.bat"), (949, "D:\\그림\\Underlight.bat"), (950, "D:\\畫圖\\Underlight.bat")):
+            windows = SimpleNamespace(kernel32=SimpleNamespace(GetACP=lambda: page))
+            with self.subTest(page), mock.patch("os.name", "nt"), mock.patch("ctypes.windll", windows, create=True):
+                self.assertEqual(targets(self.link(path.encode(f"cp{page}"))), [path])
 
 
 class Installs(Case):

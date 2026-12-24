@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import ctypes
+import os
 import struct
 from pathlib import Path
 
 
 def _ansi(data: bytes, start: int) -> str:
     raw = data[start : data.index(b"\0", start)]
-    for encoding in ("utf-8", "gbk"):
+    own = (f"cp{ctypes.windll.kernel32.GetACP()}",) if os.name == "nt" else ()
+    for encoding in (*own, "utf-8", "gbk"):
         try:
             return raw.decode(encoding)
         except UnicodeDecodeError:
