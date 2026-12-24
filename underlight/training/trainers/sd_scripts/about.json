@@ -159,7 +159,7 @@
   },
   "illustrious": {
    "program": "sdxl_train_network.py",
-   "files": {"checkpoint": "pretrained_model_name_or_path"},
+   "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""},
    "networks": ["lora", "loha", "lokr"],
    "keys": {"network_module": "networks.lora", "max_token_length": 225, "no_half_vae": true, "sdpa": true},
    "words": {"leave_out_words": null, "blocks_out": null}

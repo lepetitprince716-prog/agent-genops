@@ -1,8 +1,9 @@
 import unittest
 from dataclasses import replace
+from pathlib import Path
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing
+from underlight.training.trainers import about, handing
 from underlight.training.trainers.test_trainers import Place, plan_of
 
 DATA = "resolution caption_extension batch_size enable_bucket bucket_reso_steps min_bucket_reso max_bucket_reso image_dir num_repeats"
@@ -68,6 +69,19 @@ class SdScripts(Place):
         for kind, left_out, module in (("oft", ("network",), "networks.lora"), ("loha", (), "networks.loha"), ("lokr", (), "networks.lokr")):
             handed = handing.hand(self.plan("illustrious-style", network=kind))
             self.assertEqual((handed.left_out, handed.files["settings.toml"]["network_module"]), (left_out, module))
+
+    def test_somebodys_own_copy_is_given_the_tokenizers_of_sdxl(self):
+        """Without them v0.13.1 cuts every caption into nothing and trains on, and v0.11.1 ends: TypeError: expected str, bytes or os.PathLike object, not NoneType."""
+        for name in ("tokenizer", "tokenizer_2", "unet"):
+            self.text(f"words/hub/models--some--model/snapshots/123/{name}/vocab.json", name)
+        small, large = "openai_clip-vit-large-patch14", "laion_CLIP-ViT-bigG-14-laion2B-39B-b160k"
+        plan = self.plan("illustrious-style")
+        plan = replace(plan, ours=False, files={**plan.files, "folder": str(self.base / "words")})
+        for _ in ("the first start", "one after a pause"):
+            there = Path(handing.hand(plan).files["settings.toml"]["tokenizer_cache_dir"])
+            self.assertEqual({file.parent.name: file.read_text(encoding="utf-8") for file in there.glob("*/*")}, {small: "tokenizer", large: "tokenizer_2"})
+        self.assertIn("folder", about.everyone()["sd-scripts"].bases["illustrious"].files)
+        self.assertNotIn("tokenizer_cache_dir", handing.hand(replace(plan, files={}, run=str(self.base / "elsewhere"))).files["settings.toml"])
 
 
 if __name__ == "__main__":

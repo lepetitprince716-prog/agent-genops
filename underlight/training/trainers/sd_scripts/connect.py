@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ...files import read_json, write_json
+from ...files import link, read_json, write_json
 from .. import Plan, Seen, about, hearing, knowing
 
 _KINDS = {**dict.fromkeys(("standard", "anima", "flux1", "lumina", "hunyuanimage-2.1", "lora", "locon"), "lora"), "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
@@ -27,6 +27,7 @@ _AT_REST = {"network_dim": 8, "network_alpha": 1, "unet_lr": 1e-4, "optimizer_ty
 _NOISE_AT_REST = {"timestep_sampling": "sigma", "discrete_flow_shift": 3.0, "sigmoid_scale": 1.0, "weighting_scheme": "logit_normal"}
 _INSTEAD = {"max_train_steps": "max_train_epochs", "save_every_n_epochs": "save_every_n_steps", "train_batch_size": "dataset_config", "resolution": "dataset_config"}
 _BEFORE = {"pretrained_model_name_or_path": "dit_path", "qwen3": "qwen3_path", "vae": "vae_path"}
+_CLIPS = ("openai_clip-vit-large-patch14", "laion_CLIP-ViT-bigG-14-laion2B-39B-b160k")
 _ENDED = {"finished": "finished", "stopped": "stopped", "failed": "failed", "interrupted": "stopped", "aborted": "failed"}
 
 
@@ -45,9 +46,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     if "timestep_sampling" in settings:
         settings["timestep_sampling"] = _draws(plan)
     _as_it_was_before(plan, settings)
-    # Ours has the tokenizers beside it. Any other finds them where it put them itself.
-    tokenizers = Path(plan.source).parent / "tokenizers"
-    if plan.ours:
+    # Ours has the tokenizers beside it. Nobody's copy is online while it trains, so any other is given them.
+    if tokenizers := Path(plan.source).parent / "tokenizers" if plan.ours else _tokenizers(plan):
         settings["tokenizer_cache_dir"] = str(tokenizers).replace("\\", "/")
     else:
         settings.pop("tokenizer_cache_dir")
@@ -55,6 +55,16 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         write_json(Path(plan.here) / "shows.json", plan.shows)
         settings |= {"sample_prompts": f"{plan.here}/shows.json".replace("\\", "/"), "sample_every_n_steps": plan.save_every, "sample_at_first": not plan.resume}
     return files
+
+
+def _tokenizers(plan: Plan) -> Path | None:
+    """The two of SDXL as it lays them down itself. Where they are missing it breaks off, or takes every caption for an empty one and trains on."""
+    there = Path(plan.run) / "tokenizers"
+    for name, inside in zip(_CLIPS, ("tokenizer", "tokenizer_2")) if "folder" in plan.files else ():
+        for file in Path(plan.files["folder"]).glob(f"hub/*/snapshots/*/{inside}/*"):
+            if not (there / name / file.name).is_file():
+                link(file, there / name / file.name)
+    return there if there.is_dir() else None
 
 
 def leaves_out(plan: Plan) -> list[str]:
