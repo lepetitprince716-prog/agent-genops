@@ -46,7 +46,7 @@ def put(text: str, section: str, name: str, entry: dict[str, Any]) -> str:
 
 
 def take_out(text: str, section: str, name: str) -> str:
-    held = _member(_document(text), section)
+    held = _member(_document(text), section) if text.strip() else None
     known = _member(held.value, name) if held else None
     if known is None:
         return text

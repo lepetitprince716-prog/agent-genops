@@ -148,6 +148,17 @@ class EveryProgram(Bench):
                 self.assertEqual(program.file.read_bytes(), once)
                 self.assertNotIn(b"old", once)
 
+    def test_taking_out_what_was_never_there_is_no_mistake_in_the_file(self):
+        for name in ("cursor", "codex"):
+            with self.subTest(name):
+                program = self.program(name)
+                self.assertIsNone(settings_file.disconnect(program))
+                self.assertFalse(program.file.exists())
+                program.file.parent.mkdir(parents=True)
+                program.file.write_bytes(b"\n")
+                self.assertIsNone(settings_file.disconnect(program))
+                self.assertEqual(program.file.read_bytes(), b"\n")
+
     def assert_nothing_lost(self, before: bytes, after: bytes) -> None:
         left = iter(after.decode("utf-8-sig").replace(",", "").splitlines())
         for line in before.decode("utf-8-sig").replace(",", "").splitlines():
