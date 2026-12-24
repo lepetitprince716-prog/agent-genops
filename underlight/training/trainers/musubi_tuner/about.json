@@ -30,6 +30,15 @@
    "called": ["wwy-lora-trainer"]
   },
   {
+   "name": "Next Trainer (musubi-tuner)",
+   "marks": ["VERSION", "mikazuki/engines", "extensions/musubi_tuner/source/src/musubi_tuner/training/parser_common.py"],
+   "inside": "extensions/musubi_tuner/source",
+   "pythons": ["extensions/musubi_tuner/.venv"],
+   "version": ["VERSION"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub", "PYTHONPATH": "{source}/src"},
+   "called": ["lora-scripts-next", "Next-Trainer"]
+  },
+  {
    "name": "musubi-tuner",
    "marks": ["src/musubi_tuner/training/parser_common.py"],
    "pythons": [".venv", "venv", "env", "../env", "../.venv", "../venv"],

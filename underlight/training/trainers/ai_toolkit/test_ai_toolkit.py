@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 import struct
 import threading
@@ -9,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing, hearing, old_settings
+from underlight.training.trainers import about, copies, handing, hearing, old_settings
 from underlight.training.trainers.ai_toolkit import connect
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
@@ -45,6 +46,16 @@ class AiToolkit(Place):
         Path(plan.here).mkdir(parents=True, exist_ok=True)
         handed = handing.hand(plan)
         return handed, handed.files["config.yaml"]["config"]["process"][0]
+
+    def test_it_is_found_inside_next_trainer_with_the_python_of_that_engine(self):
+        engine = self.base / "Next-Trainer" / "extensions" / "ai_toolkit"
+        engine.mkdir(parents=True)
+        Path(self.copy()).rename(engine / "source")
+        for file, text in (("VERSION", "3.5.0"), ("mikazuki/engines/x.py", ""), ("extensions/ai_toolkit/source/run.py", ""), ("extensions/ai_toolkit/source/toolkit/job.py", "")):
+            self.text(f"Next-Trainer/{file}", text)
+        python = self.text("Next-Trainer/extensions/ai_toolkit/.venv/" + ("Scripts/python.exe" if os.name == "nt" else "bin/python"), "")
+        found, = copies.at(about.everyone(), self.base / "Next-Trainer")
+        self.assertEqual((found.name, found.source, found.python, found.environment), ("Next Trainer (ai-toolkit) 3.5.0", engine / "source", python, about.everyone()["ai-toolkit"].houses[-1].environment))
 
     def test_moss_is_named_file_by_file_so_that_nothing_is_looked_for(self):
         plan = self.plan()

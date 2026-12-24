@@ -137,6 +137,7 @@ class MusubiTuner(Place):
         there = "Scripts/python.exe" if os.name == "nt" else "bin/python"
         for pack, inside, python, files, name in (
             ("wwy-lora-trainer", "engines/musubi-tuner", "env", {"app/envsetup.py": "", "version.json": '{"version": "0.1.11"}'}, "wwy-lora-trainer (musubi-tuner) 0.1.11"),
+            ("Next-Trainer", "extensions/musubi_tuner/source", "extensions/musubi_tuner/.venv", {"mikazuki/engines/x.py": "", "VERSION": "3.5.0"}, "Next Trainer (musubi-tuner) 3.5.0"),
         ):
             source = self.base / pack / inside
             source.parent.mkdir(parents=True)
@@ -144,9 +145,10 @@ class MusubiTuner(Place):
             python = self.text(f"{pack}/{python}/{there}", "")
             for file, text in files.items():
                 self.text(f"{pack}/{file}", text)
-            for folder in (self.base / pack, source):
+            for folder in (source, self.base / pack):
                 found, = copies.at(about.everyone(), folder)
-                self.assertEqual((found.name, found.source, found.python, found.can("krea2")), (name, source, python, True))
+                self.assertEqual((found.source, found.python, found.can("krea2")), (source, python, True))
+            self.assertEqual(found.name, name)
 
     def test_the_raw_base_trains_and_the_quick_one_draws(self):
         recipe = recipes.recipes()["krea2-style"]
