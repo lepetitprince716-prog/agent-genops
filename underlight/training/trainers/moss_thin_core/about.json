@@ -55,7 +55,7 @@
     "false": {"moss.json:train.grad_checkpointing": false, "moss.json:train.selective_olse": false}
    }
   },
-  "blocks_out": {"to": "moss.json:train.blocks_to_swap", "unless": [0]}
+  "blocks_out": "moss.json:train.blocks_to_swap"
  },
  "reports": {"versions": "style_u{step}.safetensors"},
  "installs": [".[cache]"],

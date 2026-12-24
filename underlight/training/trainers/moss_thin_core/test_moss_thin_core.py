@@ -64,3 +64,7 @@ class MossThinCore(Place):
         plan = self.plan()
         for values, left_out in (({}, ()), ({"network": "lokr"}, ("rank",)), ({"network": "lokr", "alpha": 16}, ("rank", "alpha"))):
             self.assertEqual(handing.hand(replace(plan, values={**plan.values, **values})).left_out, left_out)
+
+    def test_no_block_out_is_a_number_like_any_other_because_its_profile_moves_many(self):
+        self.assertEqual((self.told(blocks_out=0)["blocks_to_swap"], self.told(blocks_out=16)["blocks_to_swap"]), (0, 16))
+        self.assertNotIn("blocks_to_swap", self.told())
