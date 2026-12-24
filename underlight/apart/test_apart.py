@@ -159,6 +159,14 @@ class LaidTest(unittest.TestCase):
         self.assertLess(np.abs(sheets[1][hidden][:, :3] / 255 - np.asarray(LAMP)).mean(), 0.05)
         self.assertLess(np.abs(ground / 255 - np.asarray(WALL)).max(), 0.12)
 
+    def test_colours_a_little_past_black_and_white_become_black_and_white(self) -> None:
+        """A node that makes a picture larger may leave such ones at every hard edge."""
+        cup, behind = disc(160, 80, 80, 30), wall(160)
+        behind[:20], behind[-20:] = -0.02, 1.02
+        found = [Found(Thing("cup", (0, 0, 1, 1)), cup)]
+        ground, sheets = parting.laid(over(behind, CUP, cup), found, things.holes(found, parting.hole), [behind], lambda piece: np.zeros(piece.shape[:2], np.float32))
+        self.assertTrue(np.array_equal(stack.together(ground, sheets), rounded(over(behind, CUP, cup))))
+
 
 class ThingsTest(unittest.TestCase):
     def setUp(self) -> None:
