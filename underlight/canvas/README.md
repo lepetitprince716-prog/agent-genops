@@ -22,17 +22,17 @@ The sheet runs the same graph, value for value. It only looks different.
              "show": [{"control": "prompt", "label": "words"}, {"control": "seed", "label": "seed"}]},
   "result": {"parts": ["save"], "title": "result", "at": [510, 0], "size": [860, 700], "names": {"images": "picture"}, "picture": true}
  },
- "steps": {"draw": "step.draw"}
+ "steps": {"draw": "part.draw"}
 }
 ```
 
 | Key | Meaning |
 |---|---|
-| `parts` | the nodes on this card. A node no card names goes to the card that needs it first |
+| `parts` | the nodes on this card. A node no card names goes to a card that needs it, so name shared ones |
 | `title` | key of the card's title |
 | `at`, `size` | place and size. Left out, the cards stand in columns from left to right |
 | `show` | the controls on the outside, in this order. A control goes where `bind` says, or where its own `"to": ["part.input"]` says. One control may drive several inputs |
-| `names` | labels for wires and fields, by `part.slot`, by the name of the slot or by its type |
+| `names` | labels for wires and fields, by the slot's name or type, on a closed card also by `part.slot` |
 | `picture` | this card shows the result and is made large |
 | `inside` | cards of the same form inside this one, in order. Each level can have its own |
 | `fold` | make a card of one node a closed card too, so that only its `show` is visible |
@@ -45,17 +45,17 @@ Every `label`, `title` and `names` value is a key for `say`. A graph without `ca
 
 ```json
 "move": {"title": "card.move", "show": [{"control": "seed", "to": ["draw_first.noise_seed", "draw_second.noise_seed"], "label": "seed"}], "inside": {
- "steps": {"parts": ["steps", "cfg", "which_steps"], "title": "card.steps", "at": [281, 380], "size": [744, 328],
+ "steps": {"parts": ["steps", "cfg", "which_steps"], "title": "card.steps", "at": [281, 392], "size": [744, 316],
            "names": {"which_steps.output": "steps"}, "show": [{"control": "steps", "to": ["steps.value"], "label": "steps"}]},
- "first": {"parts": ["model_first", "draw_first"], "title": "card.first", "at": [281, 0], "size": [344, 284]}
+ "draw": {"parts": ["draw_first", "draw_second"], "title": "card.draw", "at": [281, 0], "size": [344, 284]}
 }}
 ```
 
-- The outer card needs no `parts` of its own. A part no inner card names goes to the one that needs it first.
+- The outer card needs no `parts` of its own. A part no inner card names goes to one that needs it.
 - `show` of any card may point to a part at any depth below. The setting is a field on every card on the way, fed from the outermost one.
 - Numbers that several cards use are parts of one inner card with `show`. Its outputs go to the others.
-- A field that is fed shows the number that will arrive. Constants and switches are followed (`arriving.py`); where something has to run first, the field says what the graph says.
-- Pictures, words and film are drawn to the next column. Everything else, and whatever would cross a sheet or another wire, is a name at both ends, so name the outputs in `names`.
+- A field that is fed shows the number that will arrive. Constants and switches are followed (`arriving.py`); where something has to run first, the field shows the node's default.
+- Pictures, words, film, sound and 3D shapes are drawn. Everything else, and whatever would cross a sheet or another wire, is a name at both ends, so name the outputs in `names`.
 - `extra.underlight.arrows` of the inner graph lists every pair of neighbours that something goes between, as `[from, to, kind]` with the kind `picture`, `words` or `numbers`, also where ComfyUI's own line is not drawn. Draw arrows from this list.
 - `at` and `size` count as everywhere in ComfyUI, from below the title. Our look shows 52 px above that place: leave 24 px between sheets that belong together and 56 where an arrow lies.
 - An inner card with a sampler shows the picture it is working on. The outermost one does not, its picture has a sheet of its own.
@@ -78,7 +78,7 @@ Parts stand in columns from left to right, each as close as it can to the one th
 
 In the folder of the pack, or a piece with `--tests`, `python check.py canvas` tests this part and the compiler.
 
-`python canvas/compare.py --chrome <its program> --tools <folder with puppeteer-core> --out <folder> <graph.json> ...` opens each sheet in the editor of a running ComfyUI (`--url`) and holds what it would run against the graph, field for field. Only this proves a sheet right: run it after every change and every update of ComfyUI's editor. `npm install puppeteer-core` makes the folder. `--turn` turns one value on every card and node and checks that it arrives where it should and nowhere else, also after saving and opening. `--look` adds pictures of the sheet and the inside of its cards, `--plain` leaves our look away, `--definitions` takes a saved `/object_info`, for nodes not installed.
+`python canvas/compare.py --tools <folder with puppeteer-core> --out <folder> <graph.json> ...` opens each sheet in the editor of a running ComfyUI (`--url`) and holds what it would run against the graph, field for field. Only this proves a sheet right: run it after every change and every update of ComfyUI's editor. `npm install puppeteer-core` makes the folder. `--turn` turns one number or switch on each sheet and node that has one and checks that it arrives where it should and nowhere else, also after saving and opening. `--look` adds pictures of the sheet and the inside of its cards, `--plain` leaves our look away, `--chrome` is needed outside Windows, `--definitions` takes a saved `/object_info`, for nodes not installed.
 
 ## What bites
 

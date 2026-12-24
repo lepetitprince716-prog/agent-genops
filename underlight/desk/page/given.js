@@ -22,6 +22,6 @@ export const canGive = card => Boolean(desk.offers.has('give_card') && card?.mod
 export function giveAct(card, model = () => '') {
   if (!canGive(card)) return null
   const there = () => h('span', { class: 'quiet given', role: 'status' }, say('desk.give.done'))
-  const gives = act('save', say('desk.give'), { class: 'given', onclick: async () => { if (await give(card, model())) gives.replaceWith(there()) } })
+  const gives = act('inside', say('desk.give'), { class: 'given', onclick: async () => { if (await give(card, model())) gives.replaceWith(there()) } })
   return desk.given?.card === card.id ? there() : gives
 }

@@ -2,7 +2,8 @@ import { $, fill, h, settle } from './dom.js'
 import { say, size, spoken } from './server.js'
 import { desk, show, top, view } from './state.js'
 import { arrow, icon } from './icons.js'
-import { accept, comesFirst, putDown, take } from './taking.js'
+import { accept, comesFirst, hold, putDown, take } from './taking.js'
+import { putAway, toolOn } from './hand.js'
 import { heap } from './sheets.js'
 
 const SIGNS = { draw: 'pen', line: 'pen', colour: 'circle', change: 'circle', move: 'play', solid: 'solid', use: 'save' }
@@ -18,7 +19,10 @@ const onFront = cards => cards.length <= ON_FRONT ? cards : [...cards].sort((one
 
 export const envelopes = () => NAMES.map(id => ({ id, name: say(`desk.envelope.${id}`), cards: desk.cards.filter(card => card.envelope === id).sort((one, other) => one.place - other.place) })).filter(({ cards }) => cards.length)
 
-export const openEnvelope = id => settle(() => { Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
+/** What takes the whole table goes when an envelope opens over it. What was begun with it waits. */
+const WHOLE_TABLE = ['savingOn', 'lettersOn']
+
+export const openEnvelope = id => settle(() => { if (WHOLE_TABLE.includes(toolOn())) putAway(); Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
 
 const nameOn = card => card.id === 'own' && narrow.matches ? say('desk.title.snap') : card.name
 
@@ -87,7 +91,7 @@ function lie(lying) {
 export const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'} ${desk.fresh === card.id ? 'fresh' : ''}`, 'data-card': card.id, onclick: () => take(card.id) }, card.own && h('i', { class: 'yours-sign' }), pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))
 
 /** A card that fits the words better than what lies there. One touch takes it; the words come along. */
-export const offer = (card, words, leads = true) => h('button', { type: 'button', class: leads ? 'card offer' : 'card offer hushed', 'data-lamp': leads && '.8', 'data-card': card.id, onclick: () => accept(card, words()) }, pair(card), h('h3', {}, nameOn(card)), h('p', {}, card.line), cost(card), leads && h('span', { class: 'key' }, nameOn(card)))
+export const offer = (card, words, leads = true) => h('button', { type: 'button', class: leads ? 'card offer' : 'card offer hushed', 'data-lamp': leads && '.8', 'data-card': card.id, onclick: () => accept(card, words()) }, pair(card), h('h3', {}, nameOn(card)), h('p', {}, card.line), cost(card), leads && h('span', { class: 'key' }, say('desk.open_it')))
 
 export function pair(card) {
   const from = shown(card, 'from'), to = !stillness.matches && shown(card, 'moves') || shown(card)
@@ -112,6 +116,7 @@ new ResizeObserver(() => { if (bags.offsetHeight) root.style.setProperty('--bags
 addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
   const last = ['menu', 'open', 'turning', 'connecting', 'hand'].find(name => desk[name])
+  if (!last && ['savingOn', 'keepsOn'].includes(toolOn())) return void hold(toolOn(), '')
   if (!last) { desk.refused = desk.sheet ? desk.next : desk.words; return show() }
   if (last === 'hand') putDown()
   desk[last] = typeof desk[last] === 'string' ? '' : false

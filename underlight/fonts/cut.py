@@ -241,7 +241,7 @@ def jobs(asked: list[str], before: dict[str, str]):
                     number += 1
 
 
-WAYS = list(product((22, 17, 16), (11, 10), (brotli.MODE_FONT, brotli.MODE_GENERIC, brotli.MODE_TEXT), range(16, 22)))
+WAYS = list(product((22, 17, 16, 24, 23, 21, 20, 19, 18), (11, 10), (brotli.MODE_FONT, brotli.MODE_GENERIC, brotli.MODE_TEXT), range(16, 22)))
 
 
 def again(data: bytes, number: int) -> bytes:

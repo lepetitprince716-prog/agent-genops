@@ -39,6 +39,11 @@ class Letters(unittest.TestCase):
         used = set(re.findall(r"'(Desk [^']+)'", (HERE / "roles.css").read_text("utf-8")))
         self.assertEqual(used, made)
 
+    def test_the_roles_name_no_class_that_somebody_else_may_have(self):
+        """ComfyUI's page gets them too, with whatever other packs lay into it."""
+        named = set(re.findall(r"\.([a-z][\w-]*)", re.sub(r"/\*.*?\*/", "", (HERE / "roles.css").read_text("utf-8"), flags=re.S)))
+        self.assertEqual({name for name in named if not name.startswith("ul-")}, set())
+
 
 class Elsewhere(unittest.TestCase):
     def test_sizes_faces_and_line_heights_stand_only_here(self):

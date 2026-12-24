@@ -101,5 +101,22 @@ class Stages(Page):
         self.assertFalse(self.ask(lines % of(((255, 255, 255), 100)))[0])
 
 
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Words(unittest.TestCase):
+    def said(self, file, begins, what):
+        """One function of a script that needs the whole page for everything else."""
+        code = (HERE / file).read_text(encoding="utf-8")
+        piece = code[code.index(begins):].split("\n\n")[0].replace("export ", "")
+        done = subprocess.run(["node", "--input-type=module", "-e", f"const say = key => key\n{piece}\nconsole.log(JSON.stringify({what}))"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_empty_paper_names_what_comes_onto_it(self):
+        self.assertEqual(self.said("drawing-paper.js", "const COMES", "[{ type: 'SaveImage' }, { type: 'UnderlightSaveClip' }, { type: 'folded', subgraph: { nodes: [{ type: 'x' }, { type: 'UnderlightKeepSolid' }] } }].map(coming)"), ["editor.blank", "editor.blank.moves", "editor.blank.solid"])
+
+    def test_the_slip_asks_for_what_the_card_needs(self):
+        self.assertEqual(self.said("words.js", "export const asked", "['What happens', 'card.text_to_picture.words', undefined].map(asked)"), ["What happens", "editor.write_here", "editor.write_here"])
+
+
 if __name__ == "__main__":
     unittest.main()

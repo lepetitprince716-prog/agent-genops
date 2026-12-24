@@ -11,6 +11,7 @@ from unittest import mock
 
 from underlight.hub.call import Call
 from underlight.machine import Graphics, Unknown, card_gb, comfyui_version, summary
+from underlight.machine.host import Adapter
 from underlight.machine.this_computer import Computer, _read, computer, model_folders, shown
 
 MODULE = "underlight.machine.this_computer"
@@ -34,6 +35,15 @@ class Summary(unittest.TestCase):
         for seen, size in ((Graphics((), ()), 0), (Graphics((), ("the list could not be read",)), None), (Unknown("no answer"), None)):
             with mock.patch(f"{MODULE}.this_host", lambda: host), mock.patch(f"{MODULE}.graphics", lambda host: seen):
                 self.assertEqual(_read(), Computer("", size, 16))
+
+    def test_a_card_that_would_not_say_is_not_hidden_by_the_processors_own_graphics(self):
+        for own in (Adapter(0x8086, 0x46A6, "Intel(R) Iris(R) Xe Graphics", 128, "31.0.101.4502"), Adapter(0x1002, 0x1681, "AMD Radeon(TM) Graphics", 2048, "31.0.21912.14")):
+            cards = [own, Adapter(0x10DE, 0x28E0, "NVIDIA GeForce RTX 4060 Laptop GPU", None, None)]
+            host = SimpleNamespace(adapters=lambda: cards, nvidia_smi=lambda: None, platform="win32", memory=lambda: SimpleNamespace(ram_total=16 * 1024**3))
+            with self.subTest(own.name), mock.patch(f"{MODULE}.this_host", lambda: host):
+                self.assertEqual(_read(), Computer("", None, 16))
+                cards.pop()
+                self.assertEqual(_read(), Computer(own.name, own.vram_mb // 1024, 16))
 
     def test_another_computer_is_pretended_only_while_developing(self):
         pretended = {"UNDERLIGHT_PRETEND": json.dumps({"card_gb": 3, "memory_gb": 4, "model_folders": []})}

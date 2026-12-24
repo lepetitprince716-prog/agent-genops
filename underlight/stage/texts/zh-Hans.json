@@ -12,12 +12,12 @@
  "trouble.stage_no_such_thing": "场景里没有叫 {given} 的东西。最接近的：{nearest}。",
  "trouble.stage_too_full": "{count} 件太多了，场景里最多放 {most} 件。",
  "trouble.no_blender": "这台电脑上没有 Blender。它是免费的，装好之后场景就能在里面打开。",
- "trouble.no_blender_file": "{sheet} 还没有在 Blender 里打开过。",
+ "trouble.no_blender_file": "“{sheet}”还没有在 Blender 里打开过。",
  "trouble.no_blender_file.open_in_blender": "在 Blender 里打开",
  "trouble.blender_failed": "Blender 没做完就停了：{detail}",
  "trouble.not_from_blender": "在 Blender 里存的没有拿过来。",
  "trouble.not_from_blender.details": "{why}",
  "trouble.not_from_blender.bring_from_blender": "再读一次",
- "trouble.stage_held": "这是你亲手摆的：{names}。要改吗？",
+ "trouble.stage_held": "这是对方亲手摆的：{names}。要改吗？",
  "trouble.stage_held.set_stage": "改"
 }

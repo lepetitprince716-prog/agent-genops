@@ -1,4 +1,4 @@
-import { h } from './dom.js'
+import { h, remember, remembered } from './dom.js'
 import { ask, say } from './server.js'
 import { desk, nameOf, show } from './state.js'
 import { act } from './sign.js'
@@ -10,8 +10,8 @@ const ONCE = 'underlight-better'
 
 /** That an AI writes better is said under the first such words and never again. */
 function isFirst(version) {
-  const name = nameOf(desk.sheet.id, version.id), told = localStorage.getItem(ONCE)
-  if (!told) localStorage.setItem(ONCE, name)
+  const name = nameOf(desk.sheet.id, version.id), told = remembered(ONCE)
+  if (!told) remember(ONCE, name)
   return !told || told === name
 }
 

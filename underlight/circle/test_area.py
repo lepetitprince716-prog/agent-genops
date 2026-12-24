@@ -1,5 +1,8 @@
+import importlib.util
+import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 from unittest import mock
 
@@ -14,6 +17,17 @@ def marked(height, width, box):
     left, top, right, bottom = box
     mark[top:bottom, left:right] = 1
     return mark
+
+
+def tiff(body, tags):
+    """The picture begins at byte 8, and what describes it stands behind."""
+    entries, longer, start = b"", b"", 8 + len(body)
+    for tag, values in sorted(tags.items()):
+        value = struct.pack(f"<{len(values)}H", *values)
+        if len(value) > 4:
+            value, longer = struct.pack("<I", start + 6 + 12 * len(tags) + len(longer)), longer + value
+        entries += struct.pack("<HHI", tag, 3, len(values)) + value.ljust(4, b"\0")
+    return struct.pack("<2sHI", b"II", 42, start) + body + struct.pack("<H", len(tags)) + entries + bytes(4) + longer
 
 
 class Files(unittest.TestCase):
@@ -37,6 +51,21 @@ class Files(unittest.TestCase):
             with Image.open(self.folder / "own.png") as image:
                 np.testing.assert_array_equal(np.asarray(image), values)
 
+    def test_a_tiff_with_sixteen_bits_shows_its_own_colours_however_it_is_built(self):
+        kinds = {
+            "tiles": ((60000, 30000, 90), {262: (2,), 322: (16,), 323: (16,), 324: (8, 1544), 325: (1536, 1536)}, (233, 116, 0)),
+            "inks": ((0, 65535, 65535, 0), {262: (5,), 273: (8,), 279: (3072,)}, (255, 0, 0)),
+            "multiplied with their transparency": ((20480, 0, 10240, 32896), {262: (2,), 273: (8,), 279: (3072,), 338: (1,)}, (159, 0, 79, 128)),
+        }
+        for name, (colour, tags, wanted) in kinds.items():
+            values = np.zeros((16, 32 if 322 in tags else 24, len(colour)), "<u2")
+            values[:, :24] = colour
+            body = (values[:, :16].tobytes() + values[:, 16:].tobytes()) if 322 in tags else values.tobytes()
+            path = self.folder / "own.tif"
+            path.write_bytes(tiff(body, {256: (24,), 257: (16,), 258: (16,) * len(colour), 259: (1,), 277: (len(colour),), **tags}))
+            found = pixels.read(path)
+            np.testing.assert_allclose(found.values / found.most * 255, np.broadcast_to(wanted, (16, 24, len(wanted))), atol=1.5, err_msg=name)
+
     def test_a_smaller_piece_changes_only_where_it_lies(self):
         values = np.random.default_rng(1).integers(0, 65536, (30, 40, 4), dtype=np.uint16)
         changed = np.random.default_rng(2).random((6, 9)) > 0.5
@@ -44,6 +73,31 @@ class Files(unittest.TestCase):
         wanted = values.copy()
         wanted[20:26, 11:20, :3][changed] = 65535
         np.testing.assert_array_equal(after, wanted)
+
+    @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
+    def test_sixteen_bits_of_every_kind_come_back_as_they_were(self):
+        for channels in (1, 2, 3, 4):
+            values = np.random.default_rng(channels).integers(0, 65536, (31, 53, channels), dtype=np.uint16)
+            pixels.write(self.folder / "own.png", pixels.Pixels(values))
+            read = pixels.read(self.folder / "own.png").values
+            self.assertEqual((read.dtype, read.shape), (np.uint16, values.shape))
+            np.testing.assert_array_equal(read, values)
+
+    @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
+    def test_a_photograph_held_upright_lies_the_same_way_in_sixteen_bits_as_in_eight(self):
+        values = np.random.default_rng(3).integers(0, 256, (6, 9, 3), dtype=np.uint8)
+        for way in range(1, 9):
+            held = Image.Exif()
+            held[0x0112] = way
+            chunk = b"eXIf" + held.tobytes().removeprefix(b"Exif\0\0")
+            read = []
+            for own in (values, values.astype(np.uint16) * 257):
+                pixels.write(self.folder / "own.png", pixels.Pixels(own))
+                whole = (self.folder / "own.png").read_bytes()
+                (self.folder / "own.png").write_bytes(whole[:33] + struct.pack(">I", len(chunk) - 4) + chunk + struct.pack(">I", zlib.crc32(chunk)) + whole[33:])
+                read.append(pixels.read(self.folder / "own.png").values)
+            self.assertEqual(read[1].dtype, np.uint16)
+            np.testing.assert_array_equal(read[1], read[0].astype(np.uint16) * 257, f"way {way}")
 
     def test_a_file_that_a_scanner_holds_for_a_moment_is_still_written(self):
         really, refused = Path.replace, []

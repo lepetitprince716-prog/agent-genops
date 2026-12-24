@@ -1,6 +1,6 @@
 {
  "card.make_it_move.name": "Make it move",
- "card.make_it_move.line": "Rain, wind, hair, light: your picture lives for a few seconds.",
+ "card.make_it_move.line": "Rain, wind, hair, light: your picture comes alive for a few seconds.",
  "card.make_it_move.example": "Wind over the hill, the coats flap",
  "card.make_it_move.doing": "is making a picture move",
  "card.make_it_move.model.small": "Smaller model (Wan 2.2 5B)",
@@ -53,7 +53,7 @@
  "card.make_it_move.part.fill": "Fill in detail",
  "card.make_it_move.part.develop": "Develop the film",
  "card.make_it_move.part.save": "Save the clip",
- "card.make_it_move.model.draft": "A look first (Wan 2.2, 4 steps)",
+ "card.make_it_move.model.draft": "A first look (Wan 2.2, 4 steps)",
  "card.make_it_move.model.lively": "A careful start (Wan 2.2)",
  "card.make_it_move.model.careful": "Carefully (Wan 2.2, 20 steps)"
 }

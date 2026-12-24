@@ -1,7 +1,7 @@
 {
  "lamp.first": "Drag the lamp",
  "lamp.feeling": "Working out what is near and what is far. A few seconds.",
- "lamp.still": "This computer is busy, so it takes longer this once. Next time the lamp is here at once.",
+ "lamp.still": "This computer is busy, so it takes longer this time. Next time the lamp will be here at once.",
  "lamp.off": "Remove lamp",
  "lamp.one": "Lamp 1",
  "lamp.two": "Lamp 2",
@@ -31,8 +31,8 @@
  "lamp.wish": "What light would you like?",
  "lamp.copy": "Copy for my AI",
  "lamp.by_myself": "I’ll do it myself",
- "lamp.copied": "Copied. Send it to your AI, best together with this picture. Then paste its answer here.",
- "lamp.by_hand": "Copy this and send it to your AI, best together with this picture. Then paste its answer here instead.",
+ "lamp.copied": "Copied. Send it to your AI, ideally together with this picture. Then paste its answer here.",
+ "lamp.by_hand": "Copy this and send it to your AI, ideally together with this picture. Then paste its answer here instead.",
  "lamp.no_lamps": "There are no lamps in this answer. Copy all of it, down to the last line.",
  "lamp.stage": "The picture with the lamp over it. With the keyboard: arrows move the lamp, Page Up and Page Down bring it nearer or push it behind.",
  "lamp.slow": "This browser shows the light a moment after you let go."

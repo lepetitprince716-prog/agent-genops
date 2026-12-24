@@ -120,6 +120,37 @@ class Card(unittest.TestCase):
         self.assertEqual(self.made("null"), ["tab", "read", "here /underlight/?language=en&workflow=w-1"])
 
 
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Pane(unittest.TestCase):
+    """The narrow window beside a chat, where ComfyUI's bars are away."""
+
+    def test_bars_that_were_called_back_stay_also_where_the_browser_has_no_room_left(self):
+        scene = """
+            const element = () => ({ dataset: {}, classList: { toggle() {} }, append() {}, addEventListener() {}, remove() {} })
+            Object.assign(globalThis, { innerWidth: 900, document: { documentElement: { toggleAttribute() {} }, head: { appendChild: one => one }, body: { append() {} }, createElement: element } })
+            const seen = []
+            for (const most of [99, 0]) {
+              const kept = new Map(), sessionStorage = { getItem: name => kept.get(name) ?? null, setItem(name, value) { if (value.length > most) throw new Error('full'); kept.set(name, value) }, removeItem: name => kept.delete(name) }
+              Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: sessionStorage })
+              const { bars } = await import('./app.js'), { fold } = await import(`./pane.js?${most}`)
+              bars.focusMode = false
+              fold(); seen.push(bars.focusMode)
+              bars.focusMode = false
+              fold(); fold(); seen.push(bars.focusMode)
+              innerWidth = 1400; fold(); innerWidth = 900; fold(); seen.push(bars.focusMode)
+            }
+            console.log(JSON.stringify(seen))
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("hub.js", "pane.js"):
+                Path(folder, name).write_text((HERE / name).read_text("utf-8").replace("/scripts/", "./").replace("/underlight/fonts/", "./"), "utf-8")
+            for name, text in {"package.json": '{"type": "module"}', "api.js": "export const api = {}", "app.js": "export const bars = { setting: { get: () => 'en' } }\nexport const app = { extensionManager: bars, canvas: { graph: 'graph' } }", "speaks.js": "export const languageOf = () => 'en'",
+                               "moment.js": "export const follow = () => {}", "table.js": "export const front = () => 'graph', hostOf = () => null, markOf = () => ({ sheet: 'a' }), sheets = () => [], standing = () => {}", "try.js": scene}.items():
+                Path(folder, name).write_text(text, "utf-8")
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(done.stderr, "")
+        self.assertEqual(json.loads(done.stdout), [True, False, True] * 2)
+
 
 if __name__ == "__main__":
     unittest.main()

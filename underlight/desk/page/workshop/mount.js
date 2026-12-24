@@ -87,7 +87,15 @@ addEventListener('focus', () => { const mine = inHand(); if (mine && lacks(mine.
 view(() => { if (desk.opened && !desk.putAway) { desk.putAway = []; lookAside() } })
 
 const isHere = () => desk.running?.sheet === desk.sheet?.id && desk.sheet
-const refused = new Set()
+/** One "not now" holds for every sheet until the browser is closed. */
+const REFUSED = 'underlight-keep-no'
+let refused = false
+try { refused = Boolean(sessionStorage.getItem(REFUSED)) } catch { /* asked once more then */ }
+function refuse() {
+  refused = true
+  try { sessionStorage.setItem(REFUSED, '1') } catch { /* holds for this page */ }
+  show()
+}
 
 /** What is missing is told where every way to it lies, not in a note above the words. */
 view(() => {
@@ -113,7 +121,7 @@ view(() => {
   follow()
   const { steps, keep = [], brought } = isHere() ? desk.running : {}
   const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && !desk.hand && !toolOn() && desk.carries
-  const could = !steps && !document.body.classList.contains('tooled') && !toolOn() && !desk.connecting && keep.length > 1 && top()?.state === 'done' && !refused.has(desk.sheet.id)
+  const could = !steps && !document.body.classList.contains('tooled') && !toolOn() && !desk.connecting && keep.length > 1 && top()?.state === 'done' && !refused
   const mine = inHand(), beside = document.body.classList.contains('own') && document.body.classList.contains('flanked')
   if (mine || desk.gone && desk.gone.on !== lies()) desk.gone = null
   const kind = steps ? 'steps' : carried ? beside ? '' : 'carried' : mine ? 'mine' : desk.gone ? 'gone' : could ? 'could' : ''
@@ -123,7 +131,7 @@ view(() => {
   line.dataset.key = key
   line.replaceChildren(...!kind ? [] : kind === 'mine' ? ofMine(mine) : kind === 'steps' ? going(steps) : kind === 'carried' ? carriedNote()
     : kind === 'gone' ? [h('p', {}, say('workshop.page.is_away', { name: desk.gone.name })), act('undo', say('workshop.page.take_out'), { onclick: () => takeOut(desk.gone.put_away) })]
-    : [h('p', {}, say('workshop.page.could_keep', { count: keep.length })), act('file', say('workshop.page.keep'), { onclick: () => startKeeping(desk.running) }), h('button', { type: 'button', class: 'key low', onclick: () => { refused.add(desk.sheet.id); show() } }, say('workshop.page.not_now'))])
+    : [h('p', {}, say('workshop.page.could_keep', { count: keep.length })), act('file', say('workshop.page.keep'), { onclick: () => startKeeping(desk.running) }), h('button', { type: 'button', class: 'key low', onclick: refuse }, say('workshop.page.not_now'))])
 })
 
 /** A picture that carries its workflow says so where its paper would be spoken of. */

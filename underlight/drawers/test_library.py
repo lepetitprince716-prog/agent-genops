@@ -106,6 +106,15 @@ class Listing(Shelf):
         self.page.places.models["loras"] = (self.loras, self.another_door(self.loras))
         self.assertEqual(len(files.listed(self.page, "style")), 1)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "there are no pipes among the files here")
+    def test_what_is_no_file_does_not_keep_the_drawer_shut(self):
+        self.style("fine"), self.style("other")
+        for name in ("fine.json", "fine.png", "gone.safetensors"):
+            (self.loras / name).symlink_to(self.root / "not there")
+        for name in ("pipe.safetensors", "other.json", "other.png"):
+            os.mkfifo(self.loras / name)
+        self.assertEqual([(thing.title, thing.read, thing.file.beside) for thing in self.look("style")], [("fine", True, ()), ("other", True, ())])
+
     def test_what_is_put_away_is_not_listed(self):
         self.style("_put_away/one")
         self.assertEqual(files.listed(self.page, "style"), [])
@@ -146,6 +155,12 @@ class Listing(Shelf):
         os.utime(path, (1, 1))
         library.library(self.page).look_again()
         self.assertEqual(library.library(self.page).family(self.look("style")[0]).id, "sdxl")
+
+    def test_a_file_from_before_1970_comes_last_and_the_drawer_opens(self):
+        for name, date in ("new", 2_000_000_000), ("old", -1_000_000_000), ("begun", 0):
+            os.utime(self.style(name), (date, date))
+        found, _ = order.styles(self.page, library.library(self.page), hand.Hand(), "", 5)
+        self.assertEqual([style.thing.title for style in found], ["new", "begun", "old"])
 
     def test_names_are_there_before_the_files_are_read(self):
         for number in range(40):

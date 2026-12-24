@@ -1,6 +1,6 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, drewWith, filmOf, isWall, nameOf, pictureAt } from './state.js'
+import { desk, drewWith, filmOf, isLettered, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
@@ -42,6 +42,8 @@ function did(version, before) {
   if (!version.card) return desk.sheet.versions.some(other => !other.card && other.source === version.id) ? say('desk.whole_photo') : say('desk.title.yours')
   if (isWall(version) && version.settings.begins && JSON.stringify(version.settings.begins) !== JSON.stringify(before?.settings.begins)) return say('card.draft_wall.like', { numbers: numbersOf(version.settings.begins) })
   if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
+  const title = isLettered(version) && version.settings.poster?.shown?.[0]?.blocks.find(({ role }) => role === 'title')?.words
+  if (title) return title
   if (!before || !card) return version.idea || card?.name || ''
   const like = version.settings.like && version.settings.like !== before.settings.like && desk.cards.find(({ id }) => id === 'colours_from')
   if (like) return like.name

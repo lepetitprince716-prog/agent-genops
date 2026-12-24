@@ -486,7 +486,10 @@ def batch_cat_file(oids, expect_type=None):
     pos = 0
     results = []
     for oid in oids:
-        header = out[pos:].partition(b"\n")[0]
+        # Find the header in place. Slicing off the rest of the output would copy it once per
+        # object, work that grows with the square of the history.
+        end = out.find(b"\n", pos)
+        header = out[pos : end if end >= 0 else len(out)]
         fields = header.split()
         if len(fields) != 3 or fields[0] != oid or (expect_type is not None and fields[1] != expect_type):
             oid_text = oid.decode("ascii", "replace")

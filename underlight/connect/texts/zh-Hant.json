@@ -1,6 +1,7 @@
 {
- "ask.connect_ai": "要讓 {name} 認識這張畫桌嗎？會在 {file} 加入下面這一段，原本的檔案會在旁邊留一份標上日期的副本：\n{entry}",
- "ask.disconnect_ai": "要把畫桌從 {name} 移出來嗎？{file} 裡只會拿掉我們加的那一段。",
+ "ask.connect_ai": "要讓 {name} 以後每次聊天都能用這張畫桌嗎？那樣你只要告訴它想畫什麼。\n{guides}會在 {file} 加入下面這一段，原本的檔案會在旁邊留一份標上日期的副本：\n{entry}",
+ "connect.guides": "教它怎麼用畫桌的幾份說明會複製到 {folder}。\n",
+ "ask.disconnect_ai": "要把畫桌從 {name} 移出來嗎？{file} 裡只拿掉我們加的那一段，我們複製過去的說明也一起拿走。",
  "connect.next.offer": "圖已經在本人的頁面上了。現在就問一句：要不要讓你在每次對話裡都帶著這些工具，以後只要說想畫什麼。答應了就執行這一行。",
  "connect.next.which": "你是在 {name} 裡執行的嗎？不是的話，換成上面清單裡你自己那個程式的 id。",
  "connect.half": "只連上了一半：{name} 有了畫桌的工具，還缺告訴它什麼時候該用的技能。",
@@ -30,7 +31,7 @@
  "trouble.ai_settings_busy": "{name} 剛好在儲存設定，所以什麼都沒改。",
  "trouble.ai_settings_busy.connect_ai": "再試一次",
  "trouble.ai_settings_busy.disconnect_ai": "再試一次",
- "trouble.ai_settings_locked": "Windows 不允許寫入 {file}：{detail}。請先關閉 {name}。",
+ "trouble.ai_settings_locked": "{name} 的設定檔 {file} 現在改不了：{detail}。請先關閉 {name}。還是不行的話，看看這個檔案能不能寫入。",
  "trouble.ai_settings_locked.connect_ai": "關好了，再試一次",
  "trouble.ai_settings_locked.disconnect_ai": "關好了，再試一次"
 }

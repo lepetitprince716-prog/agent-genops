@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from .host import Host
 from .model import Disk, Memory, PageFile, System, Unknown

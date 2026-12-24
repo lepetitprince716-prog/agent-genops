@@ -85,6 +85,20 @@ class Look(unittest.TestCase):
                 for each in re.split(r",\s*(?![^()]*\))", rule.strip()):
                     self.assertRegex(each, r"^:root\[data-u|^\.ul-", f"{name}: {each}")
 
+    def test_every_rule_names_something_of_ours(self):
+        """The sheets lie in ComfyUI's own page for everybody, among the nodes and menus of other packs."""
+        for name, sheet in CODE.items():
+            if name.endswith(".css"):
+                for head in re.findall(r"([^{}]+)\{", re.sub(r"/\*.*?\*/|@keyframes ul-[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", sheet, flags=re.S)):
+                    head = head.split(";")[-1].strip()
+                    for each in re.split(r",\s*(?![^()]*(?:\([^()]*\)[^()]*)*\))", head) if head[0] != "@" and "&" not in head else []:
+                        self.assertRegex(each, r"\[data-u(?:l-|nderlight)|\.(?:ul|underlight|knob)-", name)
+
+    def test_no_rule_asks_the_whole_page_what_lies_in_it(self):
+        """The browser would look again at every change of the page. ComfyUI warns of such a rule and names the file."""
+        for name, code in CODE.items():
+            self.assertNotRegex(re.sub(r"/\*.*?\*/", "", code, flags=re.S), r"(?:(?<![\w-])(?:html|body)|:root)(?:\[[^\]]*\]|:(?!has)[\w-]+(?:\([^()]*\))?|[.#][\w-]+)*:has\((?!\s*[>+~])", name)
+
 
 if __name__ == "__main__":
     unittest.main()

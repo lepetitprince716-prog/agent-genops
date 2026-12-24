@@ -129,6 +129,17 @@ class Looking(Stage):
         self.assertIn("disk", looked.unknown)
 
 
+class Surroundings(unittest.TestCase):
+    def test_a_damaged_version_file_leaves_only_the_version_out(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            around = Around(SimpleNamespace(places=SimpleNamespace(comfy=Path(folder))))
+            around._kept["last"] = None
+            Path(folder, "comfyui_version.py").write_bytes(b'__version__ = "0.49.\xff\xfe')
+            self.assertEqual(around.engine, Engine())
+
+
 class Repairing(Stage):
     def test_a_model_nobody_asked_for_yet_comes_after_what_is_broken(self):
         for path in [path for path in (self.root / "models").rglob("*") if path.is_file()]:
@@ -465,6 +476,19 @@ class Computer(Stage):
         self.assertEqual(self.codes_of(computer.engine, Engine("0.49.0", packages=site)), [])
         self.assertEqual(self.codes_of(computer.engine, Engine("0.31.0")), ["comfy_too_old"])
 
+    def test_only_what_lies_beside_an_installed_package_is_looked_for_and_a_damaged_list_names_nothing(self):
+        site = self.root / "site-packages"
+        for name, listed in {
+            "damaged": b"damaged/\xff\xfe.dll,,\n", "endless": b"x" * 200_000 + b".dll,,\n", "longer": b"x" * 5000 + b".dll,,\n",
+            "elsewhere": b"C:/gone.dll,,\n/gone.dll,,\n//nas/gone.dll,,\nx/../../gone.dll,,\n", "lines": b'"gone\nand gone.dll",,\n', "whole": b"whole/gone.dll,,\n",
+        }.items():
+            (site / f"{name}-1.dist-info").mkdir(parents=True)
+            (site / f"{name}-1.dist-info" / "RECORD").write_bytes(listed)
+        (site / "folder-1.dist-info" / "RECORD").mkdir(parents=True)
+        around = Around(self.call)
+        around._kept = {"engine": Engine("0.49.0", packages=site)}
+        self.assertEqual([one.trouble.facts["package"] for one in computer.engine(around)], ["whole-1"])
+
 
 class Folders(Stage):
     def on_a_drive_of_its_own(self, folder: Path, free: float):
@@ -512,6 +536,12 @@ class Report(Stage):
         for kept in (b"RTX 4060", b"driver 580.88", b"ValueError", b"custom_nodes/some-pack/nodes.py:12", b"model.safetensors"):
             self.assertIn(kept, written)
         self.assertLess(len(written), 6000)
+
+    def test_a_folder_goes_also_when_the_path_begins_with_a_name(self):
+        for home, name in (("/root", "root"), ("/anna", "anna")):
+            with self.subTest(home), mock.patch.object(report.machine, "redactor", return_value=machine.Redactor([Path(home)], name, "anna-pc")):
+                self.assertEqual(report.without_private(f"cannot open {home}/Private Client Work/portrait of a lady.png here"), "cannot open .../portrait of a lady.png here")
+                self.assertEqual(report.without_private("cannot open //anna-pc/My Share/portrait of a lady.png here"), "cannot open .../portrait of a lady.png here")
 
     def test_versions_and_times_are_not_taken_for_addresses(self):
         text = "ComfyUI 0.49.0, driver 630.20, PyTorch 2.14.1+cu130, at 12:30:45, 1024x1024"

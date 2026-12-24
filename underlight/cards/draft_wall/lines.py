@@ -16,7 +16,7 @@ _BEFORE, _ALSO_BEFORE = (re.compile(rf"^(?P<lead>.{{0,24}}?)\s*{bracket}\s*[:：
 _BEHIND, _ALSO_BEHIND = (re.compile(rf"^(?P<lead>.+?)\s*{bracket}\s*$") for bracket in (_SQUARE, _ROUND))
 _SLASH = re.compile(r"\s*[/／|｜]\s*")
 _COMMA = re.compile(r"\s*[、,，]\s*")
-_NEXT = re.compile(rf"(?=[\[【［](?:[^\[\]【】［］/／|｜]*[/／|｜]){{4}}[^\[\]【】［］/／|｜]*[\]】］])")
+_NEXT = re.compile(r"(?=[\[【［](?:[^\[\]【】［］/／|｜]*[/／|｜]){4}[^\[\]【】［］/／|｜]*[\]】］])")
 _TALK = re.compile(r"^#{1,6}\s|[:：?？]$")
 _LONGEST = 40
 
