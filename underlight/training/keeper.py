@@ -35,6 +35,8 @@ _TO_SAVE_ASIDE = 30
 # Below this Windows only keeps odds and ends in main memory.
 _SPILLED = 1536
 _HELD = 4000
+# Who says that it failed has a moment to write down why and to go.
+_TO_GO = 30
 _REPAIRS = {
     "training_not_a_number": "train_again", "training_word_unknown": "train_ways", "training_base_unreadable": "train_ways",
     "training_python_broken": "train_ways", "training_no_pictures_found": "train_check",
@@ -143,14 +145,15 @@ class Keeper:
         with open(log, "ab") as out:
             process = subprocess.Popen(command.words, cwd=command.folder, env=trainers.environment(**command.environment), stdin=subprocess.DEVNULL, stdout=out, stderr=out, **_apart())
             with _Tied(process) as tied:
-                watch, pace, looked, why, who, full = card.Watch(tied.pids), Pace(), 0.0, "", "", 0
+                watch, pace, looked, why, who, full, failed = card.Watch(tied.pids), Pace(), 0.0, "", "", 0, 0.0
                 while process.poll() is None and not why:
                     time.sleep(_TICK)
                     seen = trainers.seen(self.plan, self.place, part)
                     self._note(replace(seen, seconds_per_step=seen.seconds_per_step or pace.at(seen.step, time.monotonic())))
+                    failed = (failed or time.monotonic()) if seen.ended == "failed" else 0.0
                     if self.ends_it and begins and seen.step >= self.plan.total and self._may_end(seen, part):
                         why = "enough"
-                    elif seen.error == "not a number":
+                    elif seen.error == "not a number" or failed and time.monotonic() - failed > _TO_GO:
                         why = "broken"
                     elif (order := self._order()) in ("pause", "aside"):
                         why = "person" if order == "pause" else "drawing"

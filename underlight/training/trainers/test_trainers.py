@@ -467,6 +467,20 @@ class Heard(Place):
         for kind in ({*hearing._KINDS, "training_failed"} - set(keeper._REPAIRS)) | {"training_card_held", "training_out_of_memory_anyway", "training_silent", "training_silent_again", "training_failed_again"}:
             self.assertTrue(texts.has(f"trouble.{kind}.train_run") and texts.has(f"trouble.{kind}.train_try"), kind)
 
+    def test_a_trainer_that_failed_and_never_goes_is_ended(self):
+        import sys
+
+        from underlight.training import keeper
+
+        mine = keeper.Keeper.__new__(keeper.Keeper)
+        mine.place, mine.plan, mine.ends_it, mine.comfy, mine._answered = self.place, None, False, None, 0.0
+        waits = trainers.Command([sys.executable, "-c", "import time; time.sleep(20)"], str(self.base))
+        with mock.patch.multiple(keeper, _TICK=0.05, _TO_GO=-1), mock.patch.object(keeper.state, "change_run"), mock.patch.object(keeper.card, "Watch"), \
+                mock.patch.multiple(mine, _note=mock.Mock(), _drawing=lambda: True, _let_go=lambda tied, *_: tied.end()), \
+                mock.patch.object(keeper.trainers, "seen", lambda *_: trainers.Seen("preparing", ended="failed")):
+            code, why, _ = mine._run(waits, 1, 0, self.base / "log.txt")
+        self.assertEqual((why, code != 0), ("broken", True))
+
     def test_trouble_comes_back_in_kinds(self):
         for said, kind in (
             ("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20 MiB", "training_out_of_memory"),
