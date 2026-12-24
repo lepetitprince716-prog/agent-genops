@@ -9,7 +9,7 @@ from unittest import mock
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.cards.tour import browser, given, notes, report, same, seen, walk
+from underlight.cards.tour import browser, chat, given, notes, report, same, seen, walk
 from underlight.cards.tour.page import PageDoor, would_run
 from underlight.cards.tour.desk import Desk, PersonDraws
 from underlight.hub import Comfy, jobs, operations, places
@@ -56,6 +56,15 @@ class WhatTheChatSays(unittest.TestCase):
     def test_a_mistake_is_read_with_its_ways_out(self):
         said = 'pack_missing: It needs one: a pack.\nREPAIR: do_more(what="add_pack", with={"pack": "x"}) - Add it'
         self.assertEqual(trouble(said), {"code": "pack_missing", "say": "It needs one: a pack.", "repairs": [{"do": "add_pack", "with": {"pack": "x"}}]})
+
+
+    def test_what_is_cut_for_its_place_is_seen_first_and_then_saved(self):
+        door = chat.ChatDoor.__new__(chat.ChatDoor)
+        door.desk = mock.Mock(sheet=lambda id: {"now": "v1", "versions": [{"id": "v1"}]})
+        said = iter(['sheet: abcd\nlook: preview.png\nNEXT: save_as(sheet="abcd", cut_is_right=true) - Save it', "file: a.png"])
+        with mock.patch.object(chat.settings, "read", return_value={}), mock.patch.object(chat.settings, "change"), mock.patch.object(chat.ChatDoor, "do", side_effect=lambda *_, **asked: next(said)) as do:
+            its = door.save(given.Given(do=("save_as", {"sheet": "{sheet}", "place": "a3"})), {"sheet": "abcd"})
+        self.assertEqual((its.file, "cut_is_right" in do.call_args_list[0].kwargs, do.call_args.kwargs["cut_is_right"]), ("a.png", False, True))
 
 
 class Beginning(unittest.TestCase):

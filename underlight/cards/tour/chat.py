@@ -73,7 +73,10 @@ class ChatDoor:
         before = settings.read(self.desk.call).get("saving", {})
         began = time.monotonic()
         try:
-            file = talking.facts(self.do(step, **asked))["file"]
+            said = talking.facts(self.do(step, **asked))
+            if "file" not in said:  # what is cut for its place is shown first, and saved once somebody has seen it
+                said = talking.facts(self.do(step, **asked, cut_is_right=True))
+            file = said["file"]
         finally:
             settings.change(self.desk.call, "saving", **{name: before.get(name, "") for name in ("folder", "place")})
         return Drawn(known["sheet"], self._version(known["sheet"]), {"do": step, **asked}, round(time.monotonic() - began, 1), 0, file)
