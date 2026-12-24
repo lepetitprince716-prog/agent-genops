@@ -53,6 +53,8 @@
  "trouble.choices_not_here": "この絵は {given} を使っていますが、どれもここの ComfyUI にはありません。",
  "trouble.choices_not_here.make": "{tested} で描く",
  "cards.brought": "{setting}：{why}",
+ "cards.past_the_end": "このモデルできれいに描けるのは {low} から {high} までです。",
+ "cards.not_here": "この ComfyUI に {given} はありません。ほかを選んでください。",
  "cards.brought.lacks": "{given} の代わりに {now}。{given} はここの ComfyUI にありません。",
  "cards.brought.least": "{given} の代わりに {now}。このモデルがきれいに描ける最小の値です。",
  "cards.brought.most": "{given} の代わりに {now}。このモデルがきれいに描ける最大の値です。",

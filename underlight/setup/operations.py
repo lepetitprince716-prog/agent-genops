@@ -111,7 +111,7 @@ def close_comfyui(call: Call) -> Answer:
 
 def _only_ours(call: Call) -> None:
     if starting.ours() is None:
-        raise starting.only_when_closed(call, "not_started_by_us")
+        raise Trouble("not_started_by_us", Repair("open_desk")) if call.door == "page" else Trouble("restart_by_hand")
 
 
 def _leave() -> None:

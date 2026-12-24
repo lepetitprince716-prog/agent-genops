@@ -97,7 +97,8 @@ class ComingBack(unittest.TestCase):
 
     def test_nobody_is_asked_about_a_comfyui_that_underlight_did_not_start(self):
         self.ours = None
-        self.assertEqual("not_started_by_us", operations.run("restart_comfyui", {}, self.chat)["trouble"]["code"])
+        told = operations.run("restart_comfyui", {}, self.chat)["trouble"]
+        self.assertEqual(("restart_by_hand", True), (told["code"], told["say"].startswith("A restart makes no picture better")))
         self.assertEqual([], requests.waiting())
 
 

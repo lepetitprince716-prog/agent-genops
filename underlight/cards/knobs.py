@@ -31,7 +31,8 @@ def knobs_of(
     taken, places = its.knobs(call)
     writes = [{"id": control.id, "name": call.say(f"card.{its.id}.{control.id}"), **({"above": dict([control.above])} if control.above else {})} for control in its.own_controls(choice) if control.kind == "words"]
     single = _in_order(call, its, choice, settings, known)
-    beside = {one.name: {"was": one.was, "now": one.now, "say": one.line(call)} for one in brought}
+    beside = {one.name: {"was": one.was, "now": one.now, "say": one.line(call), **({"lacks": call.say("cards.not_here", given=bringing.short(one.was[one.name]))} if one.why == "lacks" else {})} for one in brought}
+    beside |= {name: {"was": {name: settings[name]}, "now": {name: settings[name]}, "say": why} for name, why in bringing.past_the_ends(call, its, choice, settings).items()}
     single = [{**knob, "brought": beside[knob["id"]]} if knob["id"] in beside else knob for knob in single]
     if taken:
         single = [{**knob, "usual": True} if knob["kind"] == "switch" else knob for knob in single]  # nothing else of the card stands beside them

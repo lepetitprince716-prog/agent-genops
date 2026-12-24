@@ -156,8 +156,20 @@ class Turning(TwoHands):
         laid = on_the_canvas.lay_sheet(self.page, sheet).result
         self.assertEqual((laid["brought"], laid["document"]["extra"]["underlight"]["settings"]["steps"]), ([], 2), "typed into ComfyUI's own field, which takes it")
         self.assertNotIn("brought", laid["document"]["extra"]["underlight"])
-        self.assertFalse(any("brought" in knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"]))
+        self.assertFalse(any(knob["brought"]["was"] != knob["brought"]["now"] for knob in knobs.knobs_of(self.page, sheet).result["knobs"] if "brought" in knob))
         self.assertNotIn("brought_to", self.make(sheet=sheet))
+
+    def test_a_number_past_the_end_of_its_ruler_stays_and_everybody_hears_the_end(self):
+        sheet, _ = self.faulty(cfg=99)
+        cfg = next(knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"] if knob["id"] == "cfg")
+        self.assertEqual((cfg["brought"]["was"], cfg["brought"]["now"]), ({"cfg": 99}, {"cfg": 99}))
+        self.assertIn(str(cfg["high"]), cfg["brought"]["say"])
+        self.assertTrue(self.make(sheet=sheet)["past_the_end"]["cfg"].startswith("99. This model draws well"))
+
+    def test_a_word_that_is_not_here_says_so_in_its_field(self):
+        sheet, _ = self.faulty(sampler="res_6s")
+        sampler = next(knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"] if knob["id"] == "sampler")
+        self.assertIn("res_6s", sampler["brought"]["lacks"])
 
     def test_a_rebuilt_sheet_is_still_the_persons_and_an_untouched_one_ours(self):
         for rebuilt in (False, True):

@@ -121,7 +121,7 @@
  "trouble.card_full_smaller.make": "再画一次，{width} × {height}",
  "trouble.card_full_leaner": "显存满了。{model} 用的显存更少，这台电脑上已经有了。",
  "trouble.card_full_leaner.make": "用 {model} 画",
- "trouble.card_full_least": "显存满了，这里没有更省显存的画法了。关掉其他占用显卡的程序，或者用小显存的设置启动 ComfyUI。",
+ "trouble.card_full_least": "显存满了，这里没有更省显存的画法了。先关掉其他占用显卡的程序，再重新画。还是满，就用小显存的设置启动 ComfyUI。",
  "trouble.card_full_least.details": "小显存的设置是 --lowvram。",
  "trouble.memory_full": "电脑内存满了。大模型载入的那一会儿特别占内存。",
  "trouble.memory_full.repair": "腾空内存再画一次",

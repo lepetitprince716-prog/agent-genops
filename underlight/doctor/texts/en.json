@@ -121,7 +121,7 @@
  "trouble.card_full_smaller.make": "Draw again at {width} × {height}",
  "trouble.card_full_leaner": "The graphics card’s memory was full. {model} needs less of it and is on this computer.",
  "trouble.card_full_leaner.make": "Draw it with {model}",
- "trouble.card_full_least": "The graphics card’s memory was full, and nothing here needs less of it. Close other programs that use the graphics card, or start ComfyUI with its setting for small cards.",
+ "trouble.card_full_least": "The graphics card’s memory was full, and nothing here needs less of it. Close other programs that use the graphics card, then draw it again. If it stays full, start ComfyUI with its setting for small cards.",
  "trouble.card_full_least.details": "The setting for small cards is --lowvram.",
  "trouble.memory_full": "The computer’s main memory was full. Large models need a lot of it for a moment while they load.",
  "trouble.memory_full.repair": "Empty the memory and draw again",

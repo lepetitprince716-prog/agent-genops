@@ -132,6 +132,8 @@ async function send(name, given) {
     putAway()
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
+    // beside the open rulers it stands at the value itself
+    if (drawn.brought_because && !desk.turning) desk.trouble = { code: 'brought', say: drawn.brought_because, facts: {}, repairs: [], tried: name }
   }
   show()
   return drawn

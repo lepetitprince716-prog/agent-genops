@@ -121,7 +121,7 @@
  "trouble.card_full_smaller.make": "{width} × {height} で描き直す",
  "trouble.card_full_leaner": "ビデオメモリがいっぱいになりました。{model} なら使う量が少なく、このパソコンにもうあります。",
  "trouble.card_full_leaner.make": "{model} で描く",
- "trouble.card_full_least": "ビデオメモリがいっぱいで、これより少なく描く方法はここにありません。グラフィックボードを使うほかのソフトを閉じるか、ビデオメモリが少ないとき用の設定で ComfyUI を起動してください。",
+ "trouble.card_full_least": "ビデオメモリがいっぱいで、これより少なく描く方法はここにありません。グラフィックボードを使うほかのソフトを閉じてから、もう一度描いてください。それでも足りなければ、ビデオメモリが少ないとき用の設定で ComfyUI を起動してください。",
  "trouble.card_full_least.details": "ビデオメモリが少ないとき用の設定は --lowvram です。",
  "trouble.memory_full": "パソコンのメモリがいっぱいになりました。大きなモデルは読み込みのときに一時的に多く使います。",
  "trouble.memory_full.repair": "メモリを空けて描き直す",

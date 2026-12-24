@@ -53,6 +53,8 @@
  "trouble.choices_not_here": "这张图用的是{given}，这里的 ComfyUI 都没有。",
  "trouble.choices_not_here.make": "用 {tested} 画",
  "cards.brought": "{setting}：{why}",
+ "cards.past_the_end": "这个模型在 {low} 到 {high} 之间画得好。",
+ "cards.not_here": "这里的 ComfyUI 没有 {given}，换一个吧。",
  "cards.brought.lacks": "{given} 换成了 {now}，这里的 ComfyUI 没有 {given}。",
  "cards.brought.least": "{given} 换成了 {now}，再小这个模型就画不好。",
  "cards.brought.most": "{given} 换成了 {now}，再大这个模型就画不好。",

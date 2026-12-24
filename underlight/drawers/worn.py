@@ -6,7 +6,7 @@ from typing import Any
 
 from ..cards import shelf, wearing
 from ..hub import Call, Repair, Trouble, near, sheets
-from .hand import of_choice
+from .hand import Hand, of_choice
 from .library import Library, Thing, library
 from .search import plain
 
@@ -33,7 +33,7 @@ class Wardrobe:
             thing = lib.find(call, "style", one["style"])
             without = self._without(given, one["style"], thing)
             if thing is None:
-                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"])))
+                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"], hand)))
             fit = hand.fit(lib, thing)
             if fit.state == "other":
                 raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or {"text": "drawers.another_model"}, model=hand.kind)
@@ -156,7 +156,8 @@ def _before(call: Call, sheet: str) -> list[dict[str, Any]]:
     return list(paper.version().settings.get("styles", ())) if paper.now else []
 
 
-def like(call: Call, lib: Library, name: str) -> list[str]:
+def like(call: Call, lib: Library, name: str, hand: Hand | None = None) -> list[str]:
+    """The styles called nearly so. In somebody's `hand` only those that its model can wear."""
     things, _ = lib.look(call, "style")
-    titles = {thing.title: thing for thing in things}
-    return near(name.rsplit("\\", 1)[-1].rsplit(".", 1)[0], titles) if titles else []
+    titles = {thing.title: thing for thing in things if not hand or hand.fit(lib, thing).state != "other"}
+    return near(name.rsplit("\\", 1)[-1].rsplit(".", 1)[0], titles) if titles else ["-"]

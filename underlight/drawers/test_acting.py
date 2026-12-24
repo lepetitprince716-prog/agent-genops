@@ -198,9 +198,11 @@ class Wearing(Shelf):
         self.assertEqual(len(sheets.read(self.page).version().settings["styles"]), 1)
 
     def test_a_style_that_is_gone_names_the_nearest_and_can_be_left_out(self):
+        made_up.style(self.loras / "rainy in motion.safetensors", "krea2")
         with self.assertRaises(Trouble) as raised:
             self.make(settings={"styles": [{"name": "ink/rainy.safetensors"}]})
         self.assertIn("rain", raised.exception.facts["nearest"])
+        self.assertNotIn("in motion", raised.exception.facts["nearest"], "the model of this card cannot wear it")
         self.assertTrue(operations.run("make", raised.exception.repairs[0].given, self.page)["ok"])
 
     def test_another_base_model_of_the_same_kind_takes_the_place_and_one_of_another_kind_does_not(self):

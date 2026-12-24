@@ -121,7 +121,7 @@
  "trouble.card_full_smaller.make": "再畫一次，{width} × {height}",
  "trouble.card_full_leaner": "顯示記憶體滿了。{model} 用的顯示記憶體更少，這台電腦上已經有了。",
  "trouble.card_full_leaner.make": "用 {model} 畫",
- "trouble.card_full_least": "顯示記憶體滿了，這裡沒有更省的畫法了。關掉其他使用顯示卡的程式，或用小顯示記憶體的設定啟動 ComfyUI。",
+ "trouble.card_full_least": "顯示記憶體滿了，這裡沒有更省的畫法了。先關掉其他使用顯示卡的程式，再重新畫。還是滿，就用小顯示記憶體的設定啟動 ComfyUI。",
  "trouble.card_full_least.details": "小顯示記憶體的設定是 --lowvram。",
  "trouble.memory_full": "電腦記憶體滿了。大模型載入的那一會兒特別佔記憶體。",
  "trouble.memory_full.repair": "騰空記憶體再畫一次",

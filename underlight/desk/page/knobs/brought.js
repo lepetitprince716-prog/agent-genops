@@ -13,3 +13,6 @@ export function drawnWith(values, knobs) {
 
 /** The line at a ruler that says so, until somebody turns it. */
 export const broughtTo = ({ brought }, values) => brought && Object.entries(brought.now).every(([name, value]) => values[name] && !values[name].turned && same(values[name].value, value)) ? brought.say : ''
+
+/** A word of a list that this ComfyUI does not know, while it still stands there. */
+export const lacks = ({ id, brought }, values) => brought?.lacks && values[id]?.value === brought.was[id] ? brought.lacks : ''

@@ -61,9 +61,10 @@ class Removing(Bench):
 
 class Closing(unittest.TestCase):
     def test_whoever_sees_no_window_restarts_the_computer_and_ends_no_program(self):
-        for code in ("trouble.not_started_by_us", "trouble.restart_first"):
-            self.assertIn("Restart the computer", texts.load("en")[code])
-        self.assertIn("never by the task manager", texts.load("en")["setup.ask_to_close"])
+        for code in ("trouble.not_started_by_us", "trouble.restart_first", "trouble.restart_by_hand"):
+            self.assertIn("restart the computer", texts.load("en")[code].lower())
+        for text in ("setup.ask_to_close", "trouble.restart_by_hand"):
+            self.assertIn("the task manager", texts.load("en")[text])
 
 
 class Window(Bench):

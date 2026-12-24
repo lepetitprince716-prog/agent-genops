@@ -1,4 +1,4 @@
-import { broughtTo, drawnWith } from './brought.js'
+import { broughtTo, drawnWith, lacks } from './brought.js'
 import { listRow, openList } from './list.js'
 import { drawn, ringed, sign } from './pencil.js'
 import { plain, same, worded } from './places.js'
@@ -23,9 +23,9 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 /** Everything that can be turned on the sheet in front. What a door is stands in the README. */
 export function panel(door) {
   const { say } = door
-  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizeSays = el('div', 'knob-brought'), sizes = el('div', 'knob-sizes', shapes, sideRow, sizeSays), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
+  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizeSays = el('div', 'knob-brought'), sizes = el('div', 'knob-sizes', shapes, sideRow, sizeSays), lists = el('div', 'knob-lists'), listsSay = el('div', 'knob-brought'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
   const lamps = several({ door, pick, turn: (values, still) => door.turn(values, { still }), letGo: () => door.letGo() })
-  const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, rulers, extra, sizes, lists, others, foot))
+  const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, rulers, extra, sizes, lists, listsSay, others, foot))
   const made = new Map()
   let known = '', now = {}, knobs = []
 
@@ -213,6 +213,7 @@ export function panel(door) {
     const left = told?.left, bare = Boolean(door.openStyles) && (door.wearsStyles?.() ?? true) && !door.outside() && !knobs.some(knob => knob.style)
     fill(lists, [lang, choices, choices.map(knob => [now[knob.id]?.value, isHeld(knob)]), bare, left, seed && now.seed.value, fiveTakes(SEED)], () => [...choices.map(choiceOf), bare && stylesRow(left), seed && seedOf(seed)].filter(Boolean))
     lists.hidden = !lists.childElementCount
+    listsSay.textContent = choices.map(knob => lacks(knob, now)).filter(Boolean).join(' ')
     const mine = knobs.filter(isHeld).map(keyOf)
     fill(others, [lang, mine, Boolean(door.undo?.())], othersRow)
     fill(when, [lang, door.knobs()?.takes], whenRow)
