@@ -3,25 +3,25 @@
  "anima": {
   "draft": {"side": 512, "steps": 6},
   "variety": {"strength": 1.1, "until": 0.25, "beside_views": 0.5},
-  "vary": {"slight": 0.5, "strong": 0.7},
+  "vary": {"slight": 0.6, "strong": 0.85},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "drawing", "longest": 3840}
  },
  "moss-turbo": {
   "draft": {"side": 512, "steps": 6},
   "variety": {"strength": 0.8, "until": 0.25, "beside_views": 0.5},
-  "vary": {"slight": 0.5, "strong": 0.7},
+  "vary": {"slight": 0.8, "strong": 0.9},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "photo", "longest": 3840}
  },
  "moss": {
   "draft": {"side": 512, "steps": 10},
   "variety": {"strength": 0.65, "until": 0.25, "beside_views": 0.5},
-  "vary": {"slight": 0.5, "strong": 0.7},
+  "vary": {"slight": 0.7, "strong": 0.82},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "photo", "longest": 3840}
  },
  "krea2": {
   "draft": {"side": 512, "steps": 4},
   "variety": {"strength": 0.75, "until": 0.15, "beside_views": 0.5},
-  "vary": {"slight": 0.5, "strong": 0.7},
+  "vary": {"slight": 0.65, "strong": 0.85},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "photo", "longest": 3840}
  }
 }

@@ -275,7 +275,7 @@ class FromOne(Desk):
     def test_vary_begins_from_that_picture_with_the_last_of_the_usual_steps(self):
         for model in MODELS:
             sheet = self.four(model=model)
-            for how, share in (("slight", 0.5), ("strong", 0.7)):
+            for how, share in batch.recipe(CARD.choice(model))["vary"].items():
                 self.again(sheet + "/v1", number=3, settings={"vary": how})
                 graph, facts, _ = self.sent
                 begins = self.top(sheet).settings["begins"]
