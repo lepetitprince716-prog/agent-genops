@@ -42,8 +42,12 @@ function tell(key = here()) {
   }
 }
 
+/** A small picture is given back once every place that shows it has had time for the next one. */
+const giveBack = (address, after) => address?.startsWith('blob:') && setTimeout(URL.revokeObjectURL, after, address)
+
 function begin(key) {
   const before = runs.get(key)
+  giveBack(before?.preview, 2000)
   const run = { phase: 'drawing', at: '', share: 0, preview: '', steps: {}, over: before?.over ?? new Set(), owed: before?.owed ?? 0 }
   runs.set(key, run)
   return run
@@ -54,7 +58,7 @@ function end(key, phase) {
   if (run?.phase !== 'drawing') return
   if (run.version) run.over.add(run.version)
   else run.owed++
-  if (run.preview.startsWith('blob:')) setTimeout(URL.revokeObjectURL, 10000, run.preview)
+  giveBack(run.preview, 10000)
   Object.assign(run, { phase, at: '', preview: '', share: phase === 'done' ? 1 : 0 })
   tell(key)
 }
@@ -119,7 +123,7 @@ listen('progress_state', (run, { nodes }, key) => {
 })
 listen('b_preview_with_metadata', (run, { blob }, key) => {
   if (run.phase !== 'drawing') return
-  if (run.preview.startsWith('blob:')) setTimeout(URL.revokeObjectURL, 2000, run.preview)
+  giveBack(run.preview, 2000)
   run.preview = URL.createObjectURL(blob)
   tell(key)
 })
