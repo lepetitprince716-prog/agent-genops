@@ -1,5 +1,8 @@
+import importlib.util
+import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 from unittest import mock
 
@@ -44,6 +47,22 @@ class Files(unittest.TestCase):
         wanted = values.copy()
         wanted[20:26, 11:20, :3][changed] = 65535
         np.testing.assert_array_equal(after, wanted)
+
+    @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
+    def test_a_photograph_held_upright_lies_the_same_way_in_sixteen_bits_as_in_eight(self):
+        values = np.random.default_rng(3).integers(0, 256, (6, 9, 3), dtype=np.uint8)
+        for way in range(1, 9):
+            held = Image.Exif()
+            held[0x0112] = way
+            chunk = b"eXIf" + held.tobytes().removeprefix(b"Exif\0\0")
+            read = []
+            for own in (values, values.astype(np.uint16) * 257):
+                pixels.write(self.folder / "own.png", pixels.Pixels(own))
+                whole = (self.folder / "own.png").read_bytes()
+                (self.folder / "own.png").write_bytes(whole[:33] + struct.pack(">I", len(chunk) - 4) + chunk + struct.pack(">I", zlib.crc32(chunk)) + whole[33:])
+                read.append(pixels.read(self.folder / "own.png").values)
+            self.assertEqual(read[1].dtype, np.uint16)
+            np.testing.assert_array_equal(read[1], read[0].astype(np.uint16) * 257, f"way {way}")
 
     def test_a_file_that_a_scanner_holds_for_a_moment_is_still_written(self):
         really, refused = Path.replace, []
