@@ -69,6 +69,8 @@ def main():
     from modules.util.config.TrainConfig import TrainConfig
 
     told = json.loads(config.read_text(encoding="utf-8"))
+    # A copy that knows neither word would leave the style where nobody looks, so it ends here.
+    last = Path(told.get("output_model_destination") or f"{told['final_output_dir']}/style.safetensors")
     settings = TrainConfig.default_values().from_dict(told)
     commands = TrainCommands()
     gather = max(1, told.get("gradient_accumulation_steps", 1))
@@ -78,7 +80,7 @@ def main():
     trainer.start()
     trainer.train()
     trainer.end()
-    if pace.last and pace.last[0] >= steps * gather and (Path(told["final_output_dir"]) / "style.safetensors").is_file():
+    if pace.last and pace.last[0] >= steps * gather and last.is_file():
         print("\nstyle is finished", flush=True)
     else:
         print("\nstyle was stopped", flush=True)

@@ -9,7 +9,8 @@ from typing import Any
 
 from .. import Plan, Seen, hearing
 
-_STATE = re.compile(r"style-.*-backup-(\d+)-\d+-\d+")
+# Copies from before December 2026 write no name before the date.
+_STATE = re.compile(r".*-backup-(\d+)-\d+-\d+")
 _STYLE = re.compile(r"style-.*-save-(\d+)-\d+-\d+\.safetensors")
 # Written last of all.
 _WHOLE = "onetrainer_config/args.json"
@@ -61,7 +62,7 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 
 def _aside(work: Path) -> None:
     """It goes on from the newest state by name, also from one that was cut off while it was written."""
-    for state in (work / "backup").glob("style-*"):
+    for state in (work / "backup").glob("*-backup-*"):
         if not (state / _WHOLE).is_file():
             (work / "cut").mkdir(exist_ok=True)
             state.replace(work / "cut" / f"{time.time_ns()}")

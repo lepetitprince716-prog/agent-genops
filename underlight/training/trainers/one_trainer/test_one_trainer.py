@@ -125,6 +125,27 @@ class OneTrainer(Place):
         told = json.loads(Path(command.words[2]).read_text(encoding="utf-8"))
         self.assertEqual((told["continue_last_backup"], len(list((work / "backup").iterdir())), (self.place / "run" / "stop").exists()), (True, 1, False))
 
+    def test_a_copy_from_before_december_2026_trains_too(self):
+        """It has other words for the last file and the names, starts TensorBoard unasked, and writes no name before the date of a state."""
+        source = self.copy("tensorboard_mode run_name run_name_mode final_output_dir huggingface_cache_dir")
+        words = Path(source) / "modules" / "util" / "config" / "TrainConfig.py"
+        words.write_text(words.read_text(encoding="utf-8") + "".join(f'    data.append(("{word}", None, str, True))\n' for word in ("output_model_destination", "save_filename_prefix", "tensorboard")), encoding="utf-8")
+        for recipe in ("anima-style", "illustrious-style"):
+            handed, told = self.handed(self.plan(recipe, source=source))
+            self.assertEqual((handed.lacks, told["output_model_destination"], told["save_filename_prefix"], told["tensorboard"]), ((), handing.slashed(self.place / "run" / "all" / "out" / "style.safetensors"), "style-", False))
+        house, = about.everyone()["OneTrainer"].houses
+        self.assertEqual(house.environment["HF_HUB_CACHE"], "{folder}/hub", "it has no word of its own for the small files")
+        plan = self.plan("illustrious-style", source=source, total=20, save_every=10)
+        backup = self.place / "run" / "all" / "work" / "backup"
+        for batches, whole in ((20, True), (30, False)):
+            (backup / f"2026-01-02_03-04-0{batches // 10}-backup-{batches}-1-0" / "onetrainer_config").mkdir(parents=True)
+            if whole:
+                (backup / "2026-01-02_03-04-02-backup-20-1-0" / "onetrainer_config" / "args.json").write_text("{}")
+        seen = trainers.seen(plan, self.place, 1)
+        self.assertEqual((seen.resume_step, Path(seen.resume).name), (10, "2026-01-02_03-04-02-backup-20-1-0"))
+        trainers.commands(plan, self.place, 2, seen.resume, 10)
+        self.assertEqual([state.name for state in backup.iterdir()], ["2026-01-02_03-04-02-backup-20-1-0"], "it would go on from the one that was cut off")
+
     def paced(self, batches: range, stop_at: int = 0) -> tuple[list, str]:
         asked, stop, said = [], self.base / "stop", io.StringIO()
         commands = SimpleNamespace(**{name: lambda name=name: asked.append((now.global_step, name)) for name in ("stop", "save", "backup")})
