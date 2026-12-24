@@ -25,7 +25,7 @@ class Sets(Desk):
 
     def test_two_are_there_from_the_start_and_nothing_is_written_for_them(self):
         ideas, poster = self.do("list_sets")["sets"]
-        self.assertEqual((ideas["name"], ideas["holds"], poster["name"], poster["holds"]), ("Quick ideas", ["Draft", "20 images"], "Poster", ["HD", "2:3"]))
+        self.assertEqual((ideas["name"], ideas["holds"], poster["name"], poster["holds"]), ("Quick ideas", ["Draft", "20 images", "Variety 80"], "Poster", ["HD", "2:3"]))
         self.assertFalse((self.call().places.data / "sets.json").exists())
         self.do("forget_set", id=ideas["id"])
         self.assertEqual(self.names(), ["Poster"])

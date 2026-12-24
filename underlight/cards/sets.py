@@ -15,7 +15,7 @@ from .dials import SIZE, as_number, whole
 
 LAST = "last"
 _FROM_THE_START = (
-    {"id": "s-ideas", "name": "", "model": "", "settings": {"quality": "draft"}},
+    {"id": "s-ideas", "name": "", "model": "", "settings": {"quality": "draft", "variety": 80}},
     {"id": "s-poster", "name": "", "model": "", "settings": {"shape": "tall", "quality": "hd"}},
 )
 """Without a name of their own: they are called what the language of the reader has for them, until somebody renames them."""
