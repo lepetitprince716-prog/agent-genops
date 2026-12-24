@@ -11,8 +11,9 @@ from itertools import count
 from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts, turned
-from ..words import PLAIN
+from ..words import BY, PLAIN, as_drawn, bare, named
 from . import foreign, holding, shelf, takes, timing
+from .foreign import REFUSED
 from .laying import in_order
 
 log = logging.getLogger("underlight")
@@ -34,8 +35,10 @@ def listen(call: Call) -> None:
         if ready != asked["prompt"] or mark.get("card") not in shelf.cards():
             return {**asked, "prompt": ready}
         asked = {**asked, "prompt_id": asked.get("prompt_id") or str(uuid.uuid4()), "prompt": in_order(asked["prompt"])}
-        asked["prompt"] = _understood(asked["prompt"], mark)
         its = replace(call, language=texts.nearest(mark.get("language") or call.language))
+        if (refused := _undressed(its, asked["prompt"], mark)) != asked["prompt"]:
+            return {**asked, "prompt": refused}
+        asked["prompt"] = _understood(_dressed(asked["prompt"], workflow, mark), mark)
         threading.Thread(target=_take_over, args=(its, asked["prompt_id"], *deepcopy((asked["prompt"], workflow)), _progress), name="underlight editor run", daemon=True).start()
         return asked
 
@@ -53,7 +56,7 @@ def _with_what_lacks(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
             return {port: call.say(f"cards.choose.{port}")}
         source = inputs.get("words") if node["class_type"] == PLAIN else None
         said = graph.get(source[0], {}).get("inputs", {}).get("value") if isinstance(source, list) else source
-        return {"words": ""} if isinstance(said, str) and said.strip(" ,\n") in nothing else {}
+        return {"words": REFUSED + call.say("cards.nothing_written")} if isinstance(said, str) and said.strip(" ,\n") in nothing else {}
 
     return {id: {**node, "inputs": {**node["inputs"], **lacking}} if (lacking := lacks(node)) else node for id, node in graph.items()}
 
@@ -63,9 +66,39 @@ def _understood(graph: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:
     choice = next((choice for choice in shelf.card(mark["card"]).choices if choice.id == mark.get("choice")), None)
     said = next((id for id, name in mark.get("parts", {}).items() if name == "said"), "")
     words = read_back(shelf.card(mark["card"]), graph, mark)[0] if choice else ""
-    if not words or foreign.surely_reads(choice, words) or graph.get(said, {}).get("class_type") != PLAIN:
+    if not words or graph.get(said, {}).get("class_type") != PLAIN:
         return graph
-    return in_order(foreign.in_english(graph, words.removeprefix(choice.lead)))
+    by_hand = mark.get("written_by", "") in ("", BY)
+    if foreign.surely_reads(choice, words):
+        return graph
+    return in_order(foreign.in_english(graph, words.removeprefix(choice.lead), choice.clothes and by_hand))
+
+
+def _undressed(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:
+    """Children for whom nobody named clothes are not drawn by a model that leaves clothes out. ComfyUI refuses the job with our sentence."""
+    card = shelf.card(mark["card"])
+    choice = next((choice for choice in card.choices if choice.id == mark.get("choice")), None)
+    words = read_back(card, graph, mark)[0] if choice else ""
+    if not words or not foreign.leaves_undressed(choice, words, not named(words)):
+        return graph
+    why = {"words": REFUSED + call.say("trouble.clothes_not_named")}
+    return {id: {**node, "inputs": {**node["inputs"], **why}} if node["class_type"] == PLAIN else node for id, node in graph.items()}
+
+
+def _dressed(graph: dict[str, Any], workflow: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:
+    """The editor frames a sentence with what stood around the last one. What people wear is named anew for this one, in the graph and in the file alike."""
+    card = shelf.card(mark["card"])
+    choice = next((choice for choice in card.choices if choice.id == mark.get("choice")), None)
+    words, idea = read_back(card, graph, mark)[0] if choice else "", str(mark.get("idea") or "").strip()
+    if not choice or not choice.clothes or mark.get("written_by") or mark.get("wrote") or not words.startswith(choice.lead) or idea and idea not in words:
+        return graph
+    now = "\n".join(choice.lead + card.dressed(choice, bare(line.removeprefix(choice.lead))) for line in card.each(words))
+    if now != words:
+        by = mark.get("written_by", "")
+        as_drawn(workflow, {words: now}, "")
+        mark |= {"prompt": now, "written_by": by}
+        graph = as_drawn(deepcopy(graph), {words: now}, "")
+    return graph
 
 
 def _take_over(call: Call, prompt: str, graph: dict[str, Any], workflow: dict[str, Any], progress: Any) -> None:

@@ -38,6 +38,7 @@
    "graph": "anima.json",
    "model": "circle-it",
    "writing": "anima_place",
+   "example": "safe, no humans, a round window with a dark wooden frame in a brick wall, a warm lamp behind the glass, flat cel shading",
    "reads": [
     "en"
    ],

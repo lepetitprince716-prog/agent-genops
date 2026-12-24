@@ -220,6 +220,7 @@
    "graph": "anima.json",
    "model": "anima-turbo",
    "writing": "anima_lines",
+   "example": "no humans, seen straight from the front, one knitted mitten on a washing line, held by two wooden pegs, small, in the upper right, the rope runs from edge to edge, a sparrow sits beside it, the lower half empty",
    "reads": [
     "en"
    ],

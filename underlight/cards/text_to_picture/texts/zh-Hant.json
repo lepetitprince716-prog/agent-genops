@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "新的一張",
  "card.text_to_picture.line": "寫一句話，它就畫出來。",
- "card.text_to_picture.example": "一家人在補一隻像山那麼大的襪子",
+ "card.text_to_picture.example": "在補一隻像山那麼大的襪子",
  "card.text_to_picture.kind": "想要哪種圖",
  "card.text_to_picture.model.anima": "動漫插畫（Anima）",
  "card.text_to_picture.model.moss-turbo": "什麼都能畫（MOSS-Image）",

@@ -5,7 +5,7 @@
  "bring": "bring_drawing",
  "make": {
   "idea": "Pink coat, white hair, violet sky",
-  "prompt": "A giant knitted sock on a snowy hill and a family that mends it. The sock is light grey with a wine red toe and heel. The sky is dusky violet, the snow is pale lilac. The old woman has white hair and a dark teal coat, the man a dusty blue coat, the child a rose pink coat."
+  "prompt": "A giant knitted sock on a snowy hill and a family that mends it. The sock is light grey with a wine red toe and heel. The sky is dusky violet, the snow is pale lilac. The old woman has white hair and a dark teal coat, the man a dusty blue coat, the small figure a rose pink coat, all of them long grey trousers and brown boots."
  },
  "page": [["type", "#idea"], ["press", "#go"]]
 }

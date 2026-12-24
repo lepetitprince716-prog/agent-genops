@@ -659,16 +659,17 @@ class Giving(Bench):
     def test_it_opens_with_harmless_words_and_those_its_model_needs(self):
         card = shelf.card(self.private())
         prompt = card.recipe(card.choices[0])["bind"]["prompt"][0].partition(".")[0]
-        for painter, lead in (("krea2.safetensors", ""), ("anima-turbo-v1.2b.safetensors", "safe, ")):
+        ours = next(choice.example for choice in shelf.card("text_to_picture").choices if choice.lead)
+        for painter, said, cat in (("krea2.safetensors", "a paper boat on a quiet lake", "a cat"), ("anima-turbo-v1.2b.safetensors", ours, "safe, a cat, no humans")):
             file = card.folder / "graphs" / "graph.json"
             graph = json.loads(file.read_text(encoding="utf-8"))
             next(node for name, node in graph.items() if name != "_sheet" and "ckpt_name" in node["inputs"])["inputs"]["ckpt_name"] = painter
             file.write_text(json.dumps(graph), encoding="utf-8")
             card = own_card.read(json.loads((card.folder / "card.json").read_text(encoding="utf-8")), card.folder / "card.json")
             packed, _ = giving.packed(self.chat, card, "", "")
-            self.assertIn(f"{lead}a paper boat on a quiet lake", [value for node in job.read(packed, self.nodes).graph.values() for value in node["inputs"].values()])
+            self.assertIn(said, [value for node in job.read(packed, self.nodes).graph.values() for value in node["inputs"].values()])
             self.assertEqual(packed["extra"]["underlight_card"]["cards"][card.id]["graph"][prompt]["inputs"][card.recipe(card.choices[0])["bind"]["prompt"][0].partition(".")[2]], "")
-            self.assertEqual(card.plainly(card.choices[0], "a cat", "", {}), f"{lead}a cat")
+            self.assertEqual(card.plainly(card.choices[0], "a cat", "", {}), cat)
 
     def test_dropped_on_another_desk_it_is_the_card_again_once_the_person_agrees(self):
         mine = self.private()

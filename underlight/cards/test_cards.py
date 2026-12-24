@@ -12,6 +12,7 @@ from PIL.PngImagePlugin import PngInfo
 from underlight import canvas
 from underlight.cards import drawing, from_editor, holding, laying, on_the_canvas, pretend, shelf, takes, timing, turning
 from underlight.cards.pretend import with_cards
+from underlight.desk import drawing as _  # noqa: F401  the page draws with it
 from underlight.hub import jobs, operations, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -298,7 +299,7 @@ class Making(Desk):
         self.assertEqual([repr(shelf._fitting(number, given)) for given in (4343871, "4343871", 4343871.0, 99999999, 0.5)], ["4343871", "4343871", "4343871", "16777215", "0.5"])
 
     def test_a_bare_idea_is_led_in_and_the_words_of_an_ai_are_not(self):
-        for prompt, sent in {"": "safe, a cat", "1girl, a cat": "1girl, a cat"}.items():
+        for prompt, sent in {"": "safe, a cat, no humans", "1girl, a cat": "1girl, a cat"}.items():
             made = drawing.make(self.call("page"), "a cat", prompt=prompt, model="anima").result
             self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().prompt, sent)
 
@@ -404,7 +405,7 @@ class Canvas(Desk):
         choose, words = {"class_type": "LoadImage", "inputs": {"image": ""}}, {"class_type": "UnderlightWords", "inputs": {"words": ["2", 0]}}
         for typed in ("", " \n", "safe, "):
             seen = self.through_the_handler({"1": choose, "2": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": typed}}, "3": words})
-            self.assertEqual((seen["1"]["inputs"], seen["3"]["inputs"]), ({"image": self.page.say("cards.choose.image")}, {"words": ""}))
+            self.assertEqual((seen["1"]["inputs"], seen["3"]["inputs"]), ({"image": self.page.say("cards.choose.image")}, {"words": f"\0{self.page.say('cards.nothing_written')}"}))
         given = {"1": {**choose, "inputs": {"image": "a.png"}}, "2": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "a cat"}}, "3": words}
         self.assertEqual(from_editor._with_what_lacks(self.page, given), given)
 

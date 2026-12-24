@@ -154,6 +154,8 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     if thing.says and given["written_by"] in ("", BY) and not given.get("wrote") and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
     set_to, hold, brought = _settings(call, chosen, choice, given, before, thing, held)
+    if chosen.is_own and choice.clothes and call.door == "chat" and given["prompt"] and not given["prompt"].lstrip().startswith(choice.lead.strip()):
+        given["prompt"] = choice.lead + chosen.dressed(choice, given["prompt"])  # nobody tells an AI how this model wants to be written to
     words = chosen.plain(given["prompt"]) or chosen.own_words(choice) or given["idea"]
     if not given["prompt"] and call.door != "page" and choice.writing:
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
@@ -166,6 +168,8 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     sentence = "" if (reads if by_an_ai or chosen.page else surely_reads)(choice, words) else words.removeprefix(choice.lead)
     if sentence and (call.door == "chat" or chosen.page):  # an AI writes better English itself, and what is drawn elsewhere brings no text encoder
         raise foreign.not_read(call, "words_need_ai", chosen, choice, given)
+    if foreign.leaves_undressed(choice, words, not given["prompt"] and not chosen.own_words(choice)) or any(foreign.leaves_undressed(choice, view, False) for view in views):
+        raise foreign.not_read(call, "clothes_not_named", chosen, choice, given)
     if choice.model and (absent := choice.loads(missing(call, choice.model))):
         _runs(call, words, chosen, choice, given)
         raise not_here(call, choice, absent, *_with_less_to_load(call, chosen, choice, given))
@@ -185,7 +189,7 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
         set_to.pop(varying.NAME, None)
     others = [] if "vary" in wish else [wearing.said(call, chosen.plain(view), set_to, given["sheet"]) for view in views] or batch.views_of(lies, words)
     kept_batch = {**{name: value for name, value in kept_batch.items() if name != "views"}, **({"views": others} if others else {})}
-    pictures = batch.pictures(choice, its, set_to["seed"], others, "vary" not in wish) if its.count > 1 or its.quality == "hd" else []
+    pictures = batch.pictures(choice, its, set_to["seed"], others, "vary" not in wish and not foreign.is_careful(choice, [words, *others])) if its.count > 1 or its.quality == "hd" else []
     wanted = {
         "card": chosen.id, "choice": choice.id, "idea": given["idea"], "prompt": words, "written_by": given["written_by"] if given["prompt"] else "", "added": given["added"],
         "settings": {**thing.kept, **set_to}, "touched": hold, "source": thing.source, "wrote": given.get("wrote", "") if given["prompt"] else "", "begun_with": before.turned if before else None, **({"batch": kept_batch} if kept_batch else {}),
@@ -199,7 +203,7 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), its.count), size=thing.size)
 
     def drawn_by(graph: dict[str, Any], own: str = "") -> dict[str, Any]:
-        return foreign.in_english(graph, "\n".join(chosen.each(sentence))) if sentence and not own else graph
+        return foreign.in_english(graph, "\n".join(chosen.each(sentence)), choice.clothes and not given["prompt"]) if sentence and not own else graph
 
     graph, saves = drawn_by(laid.graph), [laid.node("drafts")] * len(several) if several else ()
     early: tuple[str, ...] = ()

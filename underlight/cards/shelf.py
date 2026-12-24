@@ -11,6 +11,7 @@ from typing import Any, Literal
 from urllib.parse import quote
 
 from ..hub import Answer, Call, Repair, Trouble, near, table, texts
+from .. import words as wording
 from ..models import as_comfy_names, ran
 from ..hub import Sheet, Version
 from . import dials, timing, wearing
@@ -62,7 +63,7 @@ class Choice:
     `measured_with` the settings behind the seconds where they were not the tested ones, such as the number of places.
     `when_here` puts it before the others once its files lie on this computer; nobody is asked to load it for that.
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
-    turned into words for the model, and `gone` says to take away what is marked. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
+    turned into words for the model, and `gone` says to take away what is marked. `example` is a whole prompt with everybody's clothes or nobody in it, for whatever goes to others before anybody wrote. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
     most this model draws well. `strength` is how far a style is worth turning on it. `once` are words that stood for values on sheets of
     earlier days, by setting. `without` are files of the model that only the graphs of other cards load, by their id in `models.json`.
     """
@@ -79,6 +80,7 @@ class Choice:
     reads: tuple[str, ...] = ()
     lead: str = ""
     gone: str = ""
+    example: str = ""
     dials: tuple[Dial, ...] = ()
     pixels: tuple[int, ...] = ()
     strength: Dial = Dial("strength", 0, 1.2, 0.05, five=(0, 0.3, 0.6, 0.9, 1.2))
@@ -91,6 +93,11 @@ class Choice:
     def loads(self, absent: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
         """Those of these files that this graph cannot do without."""
         return [file for file in absent if file.get("id") not in self.without]
+
+    @property
+    def clothes(self) -> bool:
+        """Whether it leaves clothes out of a picture when its words name none. Where it only colours given lines, they are drawn already."""
+        return self.lead == "safe, " or self.writing == "anima_lines"
 
     @property
     def advice(self) -> str:
@@ -188,7 +195,14 @@ class Card:
 
     def plainly(self, choice: Choice, idea: str, says: str, settings: Mapping[str, Any], paper: Sheet | None = None) -> str:
         """The words for the model when nobody wrote a prompt: what the person said, and what has to agree with what lies there."""
-        return choice.lead + ", ".join(filter(None, (idea, says)))
+        return choice.lead + self.dressed(choice, ", ".join(filter(None, (idea.removeprefix(choice.lead), says))))
+
+    def dressed(self, choice: Choice, said: str) -> str:
+        """Plain words with everybody's clothes for a model that would leave them out. What has to be put into English first gets them there."""
+        if not choice.clothes or wording.is_foreign(said) or wording.perhaps_foreign(said):
+            return said
+        its = wording.dressed(said)
+        return its.removesuffix(", no humans") if self.takes.keys() & {"mark", "paper"} else its  # somebody may stand beside it
 
     def own_words(self, choice: Choice) -> str:
         """What the graph of a card says to its model when the card asks nobody for words."""
@@ -199,9 +213,13 @@ class Card:
         return ""
 
     def example(self, choice: Choice, settings: Mapping[str, Any]) -> str:
-        """The words of a graph that goes to somebody else before anybody wrote any: our own example in English, said to the model as the desk says a person's sentence."""
+        """The words of a graph that goes to somebody else before anybody wrote any: the whole prompt of ours for a model that leaves clothes out, else our example in English."""
         if self.own_words(choice) or "prompt" not in self.recipe(choice)["bind"]:
             return ""
+        if choice.example:
+            return "\n".join(self.each(choice.example))
+        if self.is_own and choice.clothes:
+            return next(one.example for one in ours()["text_to_picture"].choices if one.lead == choice.lead)
         if choice.gone and "mark" not in self.takes.values():
             return choice.gone
         idea = _HARMLESS if self.is_own else texts.load("en").get(f"card.{self.id}.example", _HARMLESS)

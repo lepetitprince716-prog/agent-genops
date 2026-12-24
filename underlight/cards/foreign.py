@@ -1,12 +1,16 @@
 """Words in a language the chosen model does not read, which the text encoder of the same drawing puts into English first, and letters on a sign that it cannot write."""
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .. import words
-from ..hub import Call, Repair, Trouble
+from ..hub import Call, Repair, Trouble, jobs, sheets
 from ..models import RUNS, called, fit, missing, suits
 from . import shelf
+
+REFUSED = "\0"
+"""Before a sentence that says why this job is refused, in the place of its words. ComfyUI shows it to the person."""
 
 
 def reads(choice: shelf.Choice, said: str) -> bool:
@@ -20,7 +24,12 @@ def surely_reads(choice: shelf.Choice, said: str) -> bool:
 
 def takes_it(choice: shelf.Choice, said: str) -> bool:
     """Whether it is a good first choice for this sentence. A model that reads the person's language itself goes before one that needs it put into English."""
-    return not choice.reads or not words.surely_foreign(said)
+    return not (choice.reads and words.surely_foreign(said) or choice.clothes and words.children(said))
+
+
+def leaves_undressed(choice: shelf.Choice, said: str, bare: bool) -> bool:
+    """Whether this model would decide what a child wears. A bare sentence with one never goes to it, and a written prompt only with the clothes named and the word for all ages in front."""
+    return choice.clothes and words.children(said) and (bare or not words.named(said) or bool(choice.lead) and not re.search(r"\bsafe\b", said))
 
 
 def writes_them(call: Call, card: shelf.Card, prompt: str, idea: str = "") -> shelf.Choice | None:
@@ -40,12 +49,30 @@ def letters_told(call: Call, card: shelf.Card, choice: shelf.Choice, prompt: str
     return {"letters_likely_wrong": {"signs": signs, **({"written_right_by": right} if right else {})}}
 
 
-def in_english(graph: dict[str, Any], sentence: str) -> dict[str, Any]:
+def in_english(graph: dict[str, Any], sentence: str, clothes: bool = False) -> dict[str, Any]:
     """The same graph with a node that puts this part of its words into English."""
     said = next(id for id, node in graph.items() if node["class_type"] == words.PLAIN)
     reader = next((id for id, node in graph.items() if node["class_type"] == "CLIPLoader"), None)
     clip = [reader, 0] if reader else next(node["inputs"]["clip"] for node in graph.values() if "clip" in node["inputs"] and [said, 0] in node["inputs"].values())
-    return {**graph, said: {**graph[said], "class_type": words.NODE, "inputs": {"clip": clip, "sentence": sentence, "words": graph[said]["inputs"]["words"]}}}
+    return {**graph, said: {**graph[said], "class_type": words.NODE, "inputs": {"clip": clip, "sentence": sentence, "words": graph[said]["inputs"]["words"], **({"clothes": True} if clothes else {})}}}
+
+
+def is_careful(choice: shelf.Choice, said: list[str]) -> bool:
+    """Whether the words must reach the model undisturbed: they are what dresses a child."""
+    return choice.clothes and any(map(words.children, said))
+
+
+@jobs.explains
+def _nobody_named_clothes(call: Call, failure: jobs.Failure) -> Trouble | None:
+    """A child came to light only once the sentence was English."""
+    if not failure.kind.endswith(words.ClothesNotNamed.__name__):
+        return None
+    sheet, version = jobs.place_of(failure)
+    if not sheet:
+        return Trouble("clothes_not_named")
+    its = sheets.read(call, sheet).version(version)
+    card = shelf.card(its.card)
+    return not_read(call, "clothes_not_named", card, card.choice(its.choice), {"idea": its.idea, "card": card.id, "sheet": sheet, "settings": {}})
 
 
 def here_first(call: Call, choices: list[shelf.Choice]) -> shelf.Choice | None:
@@ -56,7 +83,7 @@ def not_read(call: Call, code: str, card: shelf.Card, choice: shelf.Choice, give
     """What is left to do: an AI of the person's writes it, or a model that reads it draws it."""
     model = called(choice.model) if choice.model and call.door != "page" else {"text": f"card.{card.id}.model.{choice.id}"}
     if call.door == "chat":
-        return Trouble("words_not_read", model=model)
+        return Trouble("words_not_read" if code == "words_need_ai" else code, model=model)
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()
     other = here_first(call, [c for c in card.choices if c.model and not c.reads])
     return Trouble(code, *letter, *((Repair("make", shelf.for_another(card, other, given)),) if other else ()), model=model)

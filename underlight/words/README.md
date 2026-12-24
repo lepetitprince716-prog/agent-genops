@@ -16,6 +16,7 @@ Anima and its relatives read only English. Somebody who writes in another langua
 | `names.py`, `names.json` | names of people and how they are read: surnames and signs of Chinese names, common Japanese and Korean names, and whoever is called ちゃん or くん in kana |
 | `shots.json` | the examples the encoder is shown, in the language of the sentence |
 | `english.py` | asks, looks at the answer, asks in another way, or gives up with `NotUnderstood` |
+| `clothes.py`, `clothes.json` | for a model that leaves out clothes nobody names: whether children are spoken of, in any language we have words for, and the clothes a sentence does not name, by weather and place. Where surely nobody is in it, it says `no humans` |
 | `node.py` | `UnderlightInEnglish`, the node in the drawing |
 | `arriving.py` | puts the English in the place of the sentence, everywhere |
 

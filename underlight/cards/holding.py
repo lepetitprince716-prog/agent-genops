@@ -59,8 +59,8 @@ class Before:
             return {"written_by": "", "wrote": ""}
         return {"written_by": self.version.written_by, "wrote": self.version.wrote or (self.version.prompt if its else "")}
 
-    def words(self, choice: Choice) -> str:
-        return self.prompt or choice.lead + self.idea
+    def words(self, card: Card, choice: Choice) -> str:
+        return self.prompt or card.plainly(choice, self.idea, "", self.settings)
 
 
 def before(paper: sheets.Sheet | None, card: Card, as_drawn: bool = False) -> Before | None:

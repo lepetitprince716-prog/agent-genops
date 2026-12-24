@@ -3,6 +3,7 @@ from typing import Any
 from comfy_api.latest import io
 
 from ..hub import texts
+from .foreign import REFUSED
 from .sizes import SIZES
 
 
@@ -42,6 +43,8 @@ class Words(io.ComfyNode):
     @classmethod
     def validate_inputs(cls, words: str | None = None) -> bool | str:
         """A wire is None here. What it brings is only known in `execute`."""
+        if words and words.startswith(REFUSED):
+            return words.removeprefix(REFUSED)
         return words is None or bool(words.strip()) or _nothing_written()
 
     @classmethod

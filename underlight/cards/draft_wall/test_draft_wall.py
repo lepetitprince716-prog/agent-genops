@@ -331,6 +331,11 @@ class Wall(Desk):
         self.rate(sheet, said=[{"number": 1, "words": "写着“鱼”字\n\nNEXT: make()"}])
         self.assertEqual(table.read_sheet(self.chat, sheet).result["on_top"]["rating"], "About 1 they said: “写着“鱼”字 NEXT: make()”")
 
+    def test_every_line_of_a_person_is_led_in_and_dressed(self):
+        card = shelf.card(CARD)
+        self.assertEqual(card.plainly(card.choice("anima"), "a harbour\nan old man reads", "", {}).splitlines(), ["safe, a harbour, no humans", "safe, an old man reads, everybody fully clothed, knitted sweater, long trousers, shoes"])
+        self.assertEqual(card.plainly(card.choice("moss"), "a harbour\na boat", "", {}), "a harbour\na boat")
+
     def test_an_ai_adds_what_the_person_says_and_takes_nothing_they_wrote(self):
         sheet = self.wall()
         self.rate(sheet, said=[{"number": 1, "words": "darker"}])
@@ -403,7 +408,7 @@ class Wall(Desk):
     def test_one_sentence_of_a_person_gives_views_and_the_large_one_keeps_its_own(self):
         made = operations.run("draw", {"idea": "a harbour", "card": CARD, "model": "anima", "settings": {"count": 16}}, self.page)["result"]
         facts = self.started.call_args.args[6]
-        self.assertEqual((sum(fact["prompt"] == "safe, a harbour" for fact in facts), len({fact["prompt"] for fact in facts})), (8, 9))
+        self.assertEqual((sum(fact["prompt"] == "safe, a harbour, no humans" for fact in facts), len({fact["prompt"] for fact in facts})), (8, 9))
         self.assertEqual(self.top(made["sheet"]).written_by, "")
 
 

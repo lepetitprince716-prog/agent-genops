@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "새 그림",
  "card.text_to_picture.line": "한 줄 쓰면 그림이 돼요.",
- "card.text_to_picture.example": "산만큼 큰 양말을 깁는 가족",
+ "card.text_to_picture.example": "산만큼 큰 양말을 꿰매는 중",
  "card.text_to_picture.kind": "어떤 그림",
  "card.text_to_picture.model.anima": "애니메이션풍 그림 (Anima)",
  "card.text_to_picture.model.moss-turbo": "무엇이든 (MOSS-Image)",

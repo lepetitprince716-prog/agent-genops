@@ -26,11 +26,17 @@ def _without_lots(graph: dict[str, Any]) -> dict[str, Any]:
     return {id: {**node, "inputs": {name: 0 if name in _LOTS and isinstance(value, int) else value for name, value in node["inputs"].items()}} for id, node in graph.items()}
 
 
+def framed(its: str, value: str) -> bool:
+    """Whether each line of these words stands in the same line there, with or without its full stop."""
+    mine, there = its.split("\n"), value.split("\n")
+    return len(mine) == len(there) and all(one.rstrip(".") in other for one, other in zip(mine, there))
+
+
 def _dressed_alike(one: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
     """Before what a person writes the desk puts words of its own, the kind of drawing for example. An AI is asked to write them itself."""
 
     def said(id: str, name: str, value: Any) -> Any:
         its = one.get(id, {"inputs": {}})["inputs"].get(name)
-        return its if isinstance(its, str) and isinstance(value, str) and len(its) > _A_SENTENCE and its in value else value
+        return its if isinstance(its, str) and isinstance(value, str) and len(its) > _A_SENTENCE and framed(its, value) else value
 
     return {id: {**node, "inputs": {name: said(id, name, value) for name, value in node["inputs"].items()}} for id, node in other.items()}

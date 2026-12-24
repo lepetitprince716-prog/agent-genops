@@ -90,6 +90,7 @@
    "graph": "anima.json",
    "model": "anima-turbo",
    "writing": "anima",
+   "example": "safe, no humans, a red wooden rowing boat pulled up on a pebble beach, coiled rope and a brass lantern on its bench, two gulls on the rim, calm grey green sea behind, low hills in morning mist, soft light from the left, seen from the side at the height of the boat, painted scenery",
    "reads": [
     "en"
    ],

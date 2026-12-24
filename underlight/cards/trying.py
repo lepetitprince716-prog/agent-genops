@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, path_of, sheets
 from ..models import missing
-from . import bringing, draft_wall, drawing, holding, laying, picking, shelf, takes, timing, wearing
+from . import bringing, draft_wall, drawing, foreign, holding, laying, picking, shelf, takes, timing, wearing
 from .dials import with_facts
 from .laying import side_by_side
 
@@ -28,7 +28,7 @@ class Ground:
     def laid(self, call: Call, facts: dict[str, Any]) -> laying.Laid:
         choice = self.before.choice
         settings = self.card.settings(with_facts(self.before.settings, facts), choice, self.card.known(call, choice), [self.before.settings])
-        return laying.lay(call, self.card, choice, self.before.words(choice), settings, self.thing)
+        return laying.lay(call, self.card, choice, self.before.words(self.card, choice), settings, self.thing)
 
 
 @operation(writes=True, draws=True)
@@ -55,7 +55,7 @@ def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], st
     if shown.document:
         shown.document["extra"]["underlight"]["tried"] = facts
     version = sheets.add(
-        call, ground.paper.id, card=card.id, choice=choice.id, idea=before.idea, prompt=before.words(choice), added="" if "idea" in before.turned else before.version.added, **before.written,
+        call, ground.paper.id, card=card.id, choice=choice.id, idea=before.idea, prompt=before.words(card, choice), added="" if "idea" in before.turned else before.version.added, **before.written,
         settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source, begun_with=before.turned,
     )
     seconds = timing.expected(call, card, choice, *(with_facts(before.settings, fact) for fact in facts))
@@ -116,6 +116,11 @@ def ground(call: Call, sheet: str) -> Ground:
     # five are drawn from values that can be drawn here, and each piece says the one it was drawn with
     settings, brought = bringing.settled(card, before.choice, before.settings, card.known(call, before.choice), [before.settings])
     before = replace(before, settings={**before.settings, **{name: value for name, value in settings.items() if name in before.settings}})
+    said, given = before.prompt or before.idea, {"idea": before.idea, "card": card.id, "sheet": paper.id, "settings": {}}
+    if foreign.leaves_undressed(before.choice, said, not before.prompt):
+        raise foreign.not_read(call, "clothes_not_named", card, before.choice, given)
+    if before.choice.clothes and not before.prompt and not foreign.surely_reads(before.choice, said):  # nothing here puts it into English
+        raise foreign.not_read(call, "words_need_ai", card, before.choice, given)
     return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew), tuple(brought))
 
 

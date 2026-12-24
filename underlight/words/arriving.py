@@ -8,6 +8,7 @@ from dataclasses import replace
 from typing import Any
 
 from ..hub import jobs, sheets
+from .clothes import bare
 from .english import goes_on
 from .reading import is_foreign, perhaps_foreign
 
@@ -36,7 +37,7 @@ def lines(words: str, sentences: list[str], english: Callable[[str], str | None]
 
 def unread(prompt: str, idea: str) -> bool:
     """Whether these words, which this computer put into English, still hold the sentence itself."""
-    return is_foreign(prompt) or bool(idea.strip()) and prompt.endswith(idea.strip())
+    return is_foreign(prompt) or bool(idea.strip()) and bare(prompt).endswith(idea.strip())
 
 
 def as_drawn(held: Any, now: dict[str, str], node: str) -> Any:

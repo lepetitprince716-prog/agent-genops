@@ -64,6 +64,7 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `seconds` | measured time by the name of the graphics card, from a second run with the models already loaded. Never worked out from something else. No other card is ever told this number |
 | `reads` | the languages it reads. Left out: any. A sentence it cannot read is put into English first, see `words/`. The graph then needs its `UnderlightWords` and its text encoder |
 | `lead` | put before plain words of a person. The words of an AI go as they are. A card for Anima needs one that begins with `safe, `, and `test_giving.py` holds every card to it |
+| `example` | a whole prompt with everybody's clothes named, or nobody in it. A model whose `lead` is `safe, ` needs one: it goes into every file that goes to somebody else |
 | `gone` | for a card with a mark: the words that only take away what is marked. For new paper: the words that stand in when the field stays empty |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |
@@ -122,7 +123,7 @@ A new version keeps the values of the one before it as long as the model is the 
 
 - Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, go through as they are.
 - With plain words Anima likes to undress people. `safe, ` in front helps, and turns "my cat" back into a cat.
-- With no words at all Anima undresses them too. So a sheet that goes to somebody else carries the card's `example` with its `lead` (`Card.example`), and `UnderlightWords` refuses to run on nothing. Let the words of a new graph go through that node.
+- With no words at all Anima undresses them too. `safe` alone does not help, and with few words neither does a sentence. So a person's sentence gets the clothes it does not name (`Card.dressed`), one with children never goes there without a prompt that names them (`foreign.leaves_undressed`), a sheet that goes to somebody else carries the `example` of its choice (`Card.example`), and `UnderlightWords` refuses to run on nothing. Let the words of a new graph go through that node.
 - `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower. MOSS for changing a picture took 13.1 s with 12 or 16 GB and 19.6 s held to 8 GB.
 - The first picture here may hold the loading of the model. So a single one is told as such, or gives way to `seconds` of the same graphics card, and from the second on this computer's own time counts.
 

@@ -18,6 +18,7 @@ from underlight.canvas.cwc.nodedefs.derive import widget_layout
 from underlight.canvas.test_canvas import runs
 from underlight.cards import drawing, from_editor, pretend, shelf
 from underlight.cards.tour import given
+from underlight.cards.tour.same import framed
 from underlight.finish import desk as finishing
 from underlight.hub import jobs, operations, places, sheets
 from underlight.hub.call import Call
@@ -27,7 +28,7 @@ from underlight.poster.test_card import poster
 NODES = {name: entry for path in sorted(places.PACK.glob("*/captured/object_info.json")) for name, entry in json.loads(path.read_text(encoding="utf-8")).items()}
 SEED = 20261223
 OTHERWISE = {
-    "a hand writes a sentence and the desk puts the words of its model around it; an AI writes for the model itself": lambda order, chat, page: chat == order["prompt"] and chat in page,
+    "a hand writes a sentence and the desk puts the words of its model around it; an AI writes for the model itself": lambda order, chat, page: chat == order["prompt"] and isinstance(page, str) and framed(chat, page),
     "asked for once more with nothing changed it would be the same picture, so it is another try": lambda order, chat, again: chat == SEED and isinstance(again, int),
 }
 """Why a door sends something else on purpose, and how that is known. Whatever is not named here is a fault."""

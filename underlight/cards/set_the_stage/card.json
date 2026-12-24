@@ -42,6 +42,7 @@
    "graph": "anima.json",
    "model": "anima-stage",
    "writing": "anima",
+   "example": "safe, one adult woman with short dark hair and brown eyes, closed dark green wool coat, grey scarf, long brown trousers, laced leather boots, standing on a wet cobbled square in autumn, brick houses behind her, soft morning light, hand-painted illustration in soft colours",
    "reads": [
     "en"
    ],

@@ -32,7 +32,7 @@ class StageCard(shelf.Card):
 
     def plainly(self, choice: shelf.Choice, idea: str, says: str, settings: Mapping[str, Any], paper: sheets.Sheet | None = None) -> str:
         way = ways.of(idea, [version.prompt or version.idea for version in reversed(paper.versions)] if paper else (), bool(settings.get("styles")))
-        return choice.lead + (f"{way}: " if way else "") + ", ".join(filter(None, (idea, says)))
+        return choice.lead + (f"{way}: " if way else "") + self.dressed(choice, ", ".join(filter(None, (idea, says))))
 
 
 @kind("stage", back=_from_the_graph)

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, sheets, table
+from ...words import named
 from .. import beginning, drawing, holding, shelf
 from ..dials import SIZE, as_number
 from . import rating
@@ -32,7 +33,12 @@ class Wall(shelf.Card):
         return _advice(wall.settings["count"], wall, rating.of(wall).like()) if wall and wall.rating else _advice(MOST)
 
     def anything(self, choice: shelf.Choice) -> str:
-        return "\n".join(choice.lead + line for line in lines((self.folder / "anything.txt").read_text(encoding="utf-8")))
+        nobody = lambda line: "no humans, " if choice.clothes and not named(line) else ""
+        return "\n".join(choice.lead + nobody(line) + line for line in lines((self.folder / "anything.txt").read_text(encoding="utf-8")))
+
+    def plainly(self, choice: shelf.Choice, idea: str, says: str, settings: Mapping[str, Any], paper: sheets.Sheet | None = None) -> str:
+        """Every line is a picture of its own, and so are the clothes in it."""
+        return "\n".join(super(Wall, self).plainly(choice, line, says, settings, paper) for line in (idea.splitlines() or [idea] if choice.clothes else [idea]))
 
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         written = lines(given["prompt"])

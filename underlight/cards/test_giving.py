@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from underlight import words
 from underlight.cards import giving, laying, on_the_canvas, pretend, shelf
 from underlight.hub import places, texts
 from underlight.hub.call import Call
@@ -54,7 +55,11 @@ class Given(unittest.TestCase):
                 said, = self.written(giving.one_of_ours(self.call, card, choice, "a card"))
                 self.assertTrue(said.strip())
                 self.assertTrue(all(line.startswith(choice.lead) for line in said.split("\n")), said)
-                if card.takes.get("idea") and not choice.gone:
+                if choice.clothes:
+                    for line in said.split("\n"):
+                        self.assertFalse(words.children(line), line)
+                        self.assertTrue(words.named(line) or "no humans" in line or choice.gone == said, line)
+                elif card.takes.get("idea") and not choice.gone and not choice.example:
                     example = texts.load("en")[f"card.{card.id}.example"]
                     self.assertEqual(said, "\n".join(card.spread(card.plainly(choice, example, "", {}), {})))
 

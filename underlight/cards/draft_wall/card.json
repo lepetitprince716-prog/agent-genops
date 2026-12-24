@@ -114,6 +114,7 @@
    "graph": "anima.json",
    "model": "anima-turbo",
    "writing": "anima",
+   "example": "safe, no humans, a stone lighthouse on a cliff, fishing boats far below, thick morning fog, seen from the sea\nsafe, no humans, a black and white cat asleep on a wide windowsill, potted geraniums, afternoon sun through the glass, close view\nsafe, no humans, an empty tram stop at night in the rain, one street lamp, puddles with yellow reflections, wide view\nsafe, no humans, a wooden table with a dented teapot, three lemons and a blue cloth, light from one side, seen from above\nsafe, no humans, a heron on the roof of a parked delivery van, deserted market square at dawn, long blue shadows\nsafe, no humans, a greenhouse glowing from inside, large leaves against the glass, snow all around it, night\nsafe, no humans, a red kite caught in the antennas of an old tiled roof, wide evening sky, seen from below\nsafe, no humans, a mountain hut in falling snow, smoke from the chimney, warm light in one window, dark firs behind",
    "reads": [
     "en"
    ],

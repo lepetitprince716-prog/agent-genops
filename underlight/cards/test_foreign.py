@@ -2,11 +2,11 @@ import json
 from unittest import mock
 
 from underlight import words
-from underlight.cards import drawing, foreign, from_editor, shelf, turning
+from underlight.cards import drawing, foreign, from_editor, shelf, trying, turning
 from underlight.cards.pretend import with_cards
 from underlight.cards.test_cards import Desk
 from underlight.desk import drawing as _  # noqa: F401  the page draws with it
-from underlight.hub import jobs, operations, sheets
+from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.machine import Computer
 from underlight.models import choosing
 from underlight.words.arriving import arrived
@@ -138,6 +138,63 @@ class Foreign(Desk):
         self.assertEqual(told("꽃집", "anima"), {"signs": ["꽃집"], "written_right_by": {"card": "lettering"}})
         self.assertEqual(told("꽃집", "moss-turbo"), {"signs": ["꽃집"], "written_right_by": {"card": "lettering"}})
         self.assertIsNone(told("小心恐龙", "moss-turbo"))
+
+    def test_nobodys_clothes_are_left_to_a_model_that_leaves_them_out(self):
+        for idea, sent in {
+            "a woman waits for the bus in the rain": "safe, a woman waits for the bus in the rain, everybody fully clothed, closed raincoat, long trousers, rubber boots",
+            "an old man in a blue sweater, brown trousers and shoes": "safe, an old man in a blue sweater, brown trousers and shoes",
+        }.items():
+            sheet, _ = self.drawn(idea)
+            self.assertEqual(sheets.read(self.call("page"), sheet).version().prompt, sent)
+        self.assertTrue(self.node(self.drawn("雨夜的老人")[1][1], words.NODE)[1]["clothes"])
+
+    def test_a_child_nobody_dressed_goes_to_another_model_or_to_the_ai(self):
+        for idea in ("two children feed ducks", "两个孩子在喂鸭子", "公園で子どもが遊ぶ", "아이가 웃는다", "dos niños en el parque", "a family at breakfast", "a girl reads"):
+            self.assertEqual(self.choice(idea, "anima-turbo", "moss-turbo"), "moss-turbo", idea)
+            with self.assertRaises(Trouble) as raised:
+                self.drawn(idea)
+            self.assertEqual((raised.exception.code, [repair.do for repair in raised.exception.repairs], raised.exception.repairs[-1].given["model"] != "anima"), ("clothes_not_named", ["write_letter", "make"], True), idea)
+        for prompt, goes in {"safe, two children feed ducks": False, "two children, red coats, long trousers": False, "safe, two children, red coats, long trousers, boots": True}.items():
+            made = lambda: drawing.make(self.call("chat"), "x", prompt=prompt, model="anima", written_by="Claude")
+            if goes:
+                made()
+            else:
+                with self.assertRaises(Trouble):
+                    made()
+
+    def test_no_picture_of_several_has_its_words_for_a_child_disturbed(self):
+        said = "safe, two children in red coats, long trousers and boots"
+        for prompt, disturbed in {"safe, an old man in a coat, long trousers and boots": True, said: False}.items():
+            _, (_, graph, *_) = self.drawn("x", prompt=prompt, written_by="Claude", settings={"count": 4, "variety": 100})
+            self.assertEqual(any(node["class_type"] == "UnderlightVariety" for node in graph.values()), disturbed, prompt)
+        with self.assertRaises(Trouble):
+            drawing.make(self.call("chat"), "x", prompt="safe, an old man in a coat, long trousers and boots", views=["two children play"], model="anima", settings={"count": 2, "variety": 40})
+
+    def test_values_are_tried_with_words_that_name_the_clothes(self):
+        sheet, _ = self.drawn("a cat")
+        sheets.change(self.call("page"), sheet, "v1", state="done", picture="a.png", width=64, height=64)
+        for idea, code in (("an old man reads", ""), ("a boy reads", "clothes_not_named"), (SENTENCE, "words_need_ai")):
+            turning.turn_by_hand(self.call("page"), sheet=sheet, settings={"idea": idea})
+            try:
+                with mock.patch.object(trying, "missing", return_value=[]):
+                    trying.try_values(self.call("page"), "cfg", sheet=sheet)
+                self.assertIn("everybody fully clothed", sheets.read(self.call("page"), sheet).version().prompt)
+                self.assertEqual(code, "")
+                sheets.update(self.call("page"), sheet, lambda its: sheets.on_top(its, "v1"))
+            except Trouble as trouble:
+                self.assertEqual(trouble.code, code)
+
+    def test_the_editor_names_clothes_for_the_sentence_that_stands_there_now(self):
+        _, (_, graph, *_, canvas, _, _) = self.drawn("a cat")
+        mark = canvas["extra"]["underlight"]
+        words_in = next(id for id, name in mark["parts"].items() if name == "words")
+        typed = lambda said: {**graph, words_in: {**graph[words_in], "inputs": {"value": f"safe, {said}, no humans"}}}
+        mark |= {"idea": "an old man reads", "prompt": "safe, an old man reads, no humans"}
+        now = from_editor._dressed(typed("an old man reads"), {"extra": {"underlight": mark}}, mark)
+        self.assertEqual((mark["prompt"], mark["written_by"]), (now[words_in]["inputs"]["value"], ""))
+        self.assertEqual(now[words_in]["inputs"]["value"], "safe, an old man reads, everybody fully clothed, knitted sweater, long trousers, shoes")
+        refused = from_editor._undressed(self.call("page"), typed("a boy reads"), {**mark, "idea": "a boy reads"})
+        self.assertEqual(self.node(refused, words.PLAIN)[1]["words"], foreign.REFUSED + self.call("page").say("trouble.clothes_not_named"))
 
     def test_a_run_from_the_editor_goes_the_same_way(self):
         _, (_, graph, *_, canvas, _, _) = self.drawn("a cat")
