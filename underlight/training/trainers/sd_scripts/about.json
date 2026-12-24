@@ -111,6 +111,14 @@
    "called": ["citron-anima-lora-trainer-ui"]
   },
   {
+   "name": "LoRA Factory",
+   "marks": ["start.bat", "frontend/index.html", "backend/setup_check.py", "backend/sd-scripts/train_network.py"],
+   "inside": "backend/sd-scripts",
+   "pythons": ["venv"],
+   "version": ["frontend/index.html~>v(\\d+[\\d.]*)<"],
+   "called": ["Anima-LoRA-Factory", "SDXL-LoRA-Factory"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],
