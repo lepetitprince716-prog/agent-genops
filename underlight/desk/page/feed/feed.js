@@ -9,6 +9,7 @@ import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
 import { arrives, leaves } from './flying.js'
 import { openFrom } from './opening.js'
+import { isPress } from './press.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
 
@@ -36,7 +37,6 @@ function fromSheet(sheet, version) {
   const by_hand = Object.fromEntries(version.touched.filter(name => name in version.settings).map(name => [name, version.settings[name]]))
   return { ...version, sheet: sheet.id, version: version.id, title: sheet.title, by_hand, batch: version.batch ?? {}, liked: presses.get(`${sheet.id}/${version.id}`)?.its.liked ?? [], pieces: version.pieces.map(piece => ({ ...piece, width: piece.facts.width || version.width, height: piece.facts.height || version.height })) }
 }
-const isDrawn = version => Boolean(version.card) && (['waiting', 'drawing', 'failed'].includes(version.state) || version.pieces.some(piece => piece.file))
 
 /** One press, new or known. A new one goes in where its time is; the hand that looks at something below keeps it under its eyes. */
 function put(its) {
@@ -149,7 +149,7 @@ function follow() {
   for (const sheet of Object.values(desk.heard)) {
     if (taken.has(sheet)) continue
     taken.add(sheet)
-    const there = new Set(sheet.versions.filter(isDrawn).map(({ id }) => `${sheet.id}/${id}`))
+    const there = new Set(sheet.versions.filter(isPress).map(({ id }) => `${sheet.id}/${id}`))
     for (const name of [...presses.keys()]) if (name.startsWith(`${sheet.id}/`) && !there.has(name) && !name.endsWith(ASKED)) drop(name)
     for (const version of sheet.versions) {
       const its = fromSheet(sheet, version)

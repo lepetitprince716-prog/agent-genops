@@ -50,6 +50,14 @@ class Feed(unittest.TestCase):
         self.assertGreater(tall["size"], eight["size"])
         self.assertGreater(eight["size"], sixteen["size"])
 
+    def test_one_that_was_only_laid_on_top_is_no_press_of_its_own(self):
+        code = """
+            const { isPress } = await import('./feed/press.js'), of = (id, source, state, ...files) => ({ id, source, state, card: 'text_to_picture', pieces: files.map(file => ({ file })) })
+            const sheet = [of('v1', '', 'done', '1.png', '2.png'), of('v2', 'v1', 'done', '2.png'), of('v3', 'v2', 'done', '2 large.png'), of('v4', 'v3', 'drawing', ''), of('v5', 'v3', 'failed'), { ...of('v6', '', 'done', 'brought.png'), card: '' }]
+            console.log(JSON.stringify(sheet.filter(isPress).map(({ id }) => id)))
+        """
+        self.assertEqual(self.played(code), ["v1", "v3", "v4", "v5"])
+
     def test_only_what_somebody_set_by_hand_is_said_and_in_few_words(self):
         stubs = {
             "wearing.js": "export const titleOf = name => name.replace('.safetensors', '')",
