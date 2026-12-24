@@ -31,7 +31,7 @@
  "trouble.ai_settings_busy": "ちょうど {name} が設定を保存していたため、何も変更していません。",
  "trouble.ai_settings_busy.connect_ai": "もう一度試す",
  "trouble.ai_settings_busy.disconnect_ai": "もう一度試す",
- "trouble.ai_settings_locked": "Windows が {file} への書き込みを許可しませんでした（{detail}）。先に {name} を閉じてください。",
+ "trouble.ai_settings_locked": "{file} に書き込めませんでした（{detail}）。{name} が開いていれば、先に閉じてください。",
  "trouble.ai_settings_locked.connect_ai": "閉じたので、もう一度試す",
  "trouble.ai_settings_locked.disconnect_ai": "閉じたので、もう一度試す"
 }

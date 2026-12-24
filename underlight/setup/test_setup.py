@@ -485,6 +485,13 @@ class Words(unittest.TestCase):
             for key, text in texts.items():
                 self.assertEqual(set(re.findall(r"{(\w+)}", self.texts["en"][key])), set(re.findall(r"{(\w+)}", text)), (language, key))
 
+    def test_what_can_be_said_on_every_system_names_none(self):
+        """Only the installer is for Windows alone, and its words do not begin like these."""
+        for part in ("connect", "hub", "setup"):
+            for language in LANGUAGES:
+                said = json.loads((places.PACK / part / "texts" / f"{language}.json").read_text(encoding="utf-8"))
+                self.assertEqual([], [key for key, text in said.items() if key.startswith("trouble.") and "Windows" in text], (part, language))
+
     def test_the_installer_only_uses_words_that_exist(self):
         for script in WINDOWS.glob("*.ps1"):
             code = script.read_text(encoding="utf-8")

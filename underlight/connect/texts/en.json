@@ -31,7 +31,7 @@
  "trouble.ai_settings_busy": "{name} was just saving its settings, so nothing was changed.",
  "trouble.ai_settings_busy.connect_ai": "Try again",
  "trouble.ai_settings_busy.disconnect_ai": "Try again",
- "trouble.ai_settings_locked": "Windows does not let us write to {file}: {detail}. Close {name} first.",
+ "trouble.ai_settings_locked": "Nothing can be written to {file}: {detail}. If {name} is open, close it first.",
  "trouble.ai_settings_locked.connect_ai": "It is closed, try again",
  "trouble.ai_settings_locked.disconnect_ai": "It is closed, try again"
 }
