@@ -11,16 +11,20 @@ from pathlib import Path
 
 from .places import patiently
 
-_NOT_IN_NAMES = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
+_NOT_IN_NAMES = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f]+')
+_UNSEEN = re.compile(r"[\xad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ud800-\udfff]+")
+"""Halves of characters, and signs that only turn the letters after them round or show nothing at all."""
+_LONGEST = 130
+"""Bytes, because drives count them. An encrypted one takes 143, with the ending and a number."""
 _KNOWN = {"Pictures": "33E28130-4E1E-4676-835A-98395C3BC3BB", "Desktop": "B4BFCC3A-DB2C-424C-B029-7FE99A87C641", "Downloads": "374DE290-123F-4565-9164-39C4925E467B", "Documents": "FDD39AD0-238F-46AF-ADB4-6C85480369C7"}
 _XDG = {"Downloads": "DOWNLOAD"}
-_RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)$", re.IGNORECASE)
+_RESERVED = re.compile(r"(con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9¹²³])$", re.IGNORECASE)
 
 
 def name_from(idea: str) -> str:
     """A file name Windows accepts, from whatever the person said in whatever language."""
-    line = _NOT_IN_NAMES.sub(" ", idea)
-    name = shortened(" ".join(line.split()), 60).strip(" .")
+    line = _NOT_IN_NAMES.sub(" ", _UNSEEN.sub("", idea))
+    name = shortened(" ".join(line.split()), 60).encode()[:_LONGEST].decode(errors="ignore").strip(" .")
     return f"{name} picture" if _RESERVED.match(name.split(".")[0].strip()) else name or "picture"
 
 

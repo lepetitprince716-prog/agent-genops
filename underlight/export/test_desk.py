@@ -558,6 +558,12 @@ class Saving(Table):
         for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60), ("a lighthouse keeper paints the railing while seagulls watch him closely", "a lighthouse keeper paints the railing while seagulls watch"), ("雨" * 40 + "，" + "雪" * 40, "雨" * 40)):
             self.assertEqual(saving.name_from(idea), name)
 
+    def test_names_show_every_letter_they_have_and_fit_on_every_drive(self):
+        for idea, name in (("\u202egnp.xof", "gnp.xof"), ("a fox\ud83e\x7f 2", "a fox 2"), ("\u200b\u2066", "picture"), ("com¹", "com¹ picture"), ("CONIN$.a", "CONIN$.a picture"), ("e\u0301té", "e\u0301té"), ("\U0001f468\u200d\U0001f469 می\u200cشود", "\U0001f468\u200d\U0001f469 می\u200cشود")):
+            self.assertEqual(saving.name_from(idea), name)
+        for letter in "狐\U0001f98a":
+            self.assertLess(len(f"{saving.name_from(letter * 300)} 1000.jpg".encode()), 143, letter)
+
     def test_the_folder_the_person_named_is_remembered(self):
         sheet, mine = self.drawn(noise(8, 8)), self.home / "foxes"
         self.call = replace(self.call, door="page")
