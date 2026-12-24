@@ -401,17 +401,19 @@ def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows:
 
     asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
     parts = [(window, (0.0, 0.0), _LOSS * lost) for window, lost in windows.items()]
-    on_paper, cornered = [], in_the_corner(composition)
+    on_paper, corners, cornered, strip = [], [], in_the_corner(composition), composition["look"] == "spine"
     for part, lost in papered.items() if not chosen else ():
         tall = 1000 * (part[3] - part[1]) * picture.shape[0] / ((part[2] - part[0]) * picture.shape[1])
         beside, below = (tall * aspect, tall), (1000, 1000 / aspect)
-        if cornered and lost == 0:
-            on_paper += [(part, (wide, wide / aspect), 0.0) for wide in (1330, 1400, 1480, 1560) if 1.2 * tall < wide / aspect < 1.85 * tall]
+        if (cornered or strip) and lost == 0:
+            corners = [(part, (wide, wide / aspect), 0.0) for wide in (1330, 1400, 1480, 1560) if 1.2 * tall < wide / aspect < 1.85 * tall]
         fits = [sheet for sheet in ((beside, below) if aspect > LYING else (below, beside)) if sheet[0] * sheet[1] > 1.14 * 1000 * tall]
         if fits and (composition["paper"] or fits[0] == (beside if aspect > LYING else below)):
             on_paper.append((part, fits[0], _LOSS * lost))
+    if cornered:
+        on_paper = corners + on_paper
     kept = [one for one in on_paper if one[2] == 0] if composition["paper"] else []
-    for tries in filter(None, (kept if cornered else kept[:1], on_paper if composition["paper"] else [], parts + on_paper)):
+    for tries in filter(None, (kept if cornered else kept[:1], on_paper if composition["paper"] else [], corners, parts + on_paper)):
         found = _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], composition["paper"], tuple(tries))
         if found:
             return found[0], _with_its_inks(found[1], composition)

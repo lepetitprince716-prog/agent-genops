@@ -328,7 +328,7 @@ const BUILDERS = {
     const left = beside ? W + m : m, right = (beside ? page.sheet[0] : W) - m, from = beside ? 0 : scene.tall
     const papers = papersOf(page)
     if (beside && page.sheet[1] > scene.tall + 1) return corner(page, papers)
-    for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48] : [1]) {
+    for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48, ...page.script === 'latin' ? [] : [0.42, 0.37]] : [1]) {
       const set = titled(page, count), wide = (right - left) * s
       const title = page.weight > 0.6 ? filling(page, set, wide, 40 * u) : stacked(page, set, Math.min(wide / Math.max(...set.lines.map(line => line.long)), 26 * u), 'left', leadingOf(page, set, 0.24))
       const { size } = title.block.rows[0]
@@ -337,7 +337,7 @@ const BUILDERS = {
       if (needed > tall || !given && tall > scene.tall * 1.05 || size < (tight ? 5 : 6) * u) continue
       papers.forEach((paper, place) => {
         const ground = groundOf(page, { paper, canvas: beside ? page.sheet : [W, from + tall] })
-        found.push({ ground, cost: 2.4 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall + (!given && from + tall > 1.75 * W ? 1.5 : 0) + (count > 2 ? 0.7 : 0), blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
+        found.push({ ground, cost: 2.4 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall + (!given && from + tall > 1.75 * W ? 1.5 : 0) + (count > 2 ? 0.7 : 0) + (tight && page.script !== 'latin' ? 2 * (1 - title.wide / (right - left)) : 0), blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
       })
     }
     if (tight) return [...found, ...(beside ? climbs : abreast)(page, papers, m)]
