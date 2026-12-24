@@ -49,7 +49,11 @@ class Browser:
         self._waiting: dict[int, asyncio.Future[Any]] = {}
         self._count, self._session, self._answers = 0, "", {}
         self.said: list[str] = []
-        self._run(self._connect())
+        try:
+            self._run(self._connect())
+        except BaseException:
+            self.close()
+            raise
 
     def _run(self, work: Any, seconds: float = 60) -> Any:
         return asyncio.run_coroutine_threadsafe(work, self._loop).result(seconds)

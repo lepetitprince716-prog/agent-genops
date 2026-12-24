@@ -231,12 +231,12 @@ the same shape next time.
 
 | 什么时候，要什么 | 向哪里要 |
 | --- | --- |
-| 在安装窗口里点“就装这儿”：ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
+| 在安装窗口里点“就装这儿”：ComfyUI 和 Windows 10 上要用的解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
 | 同意下载模型或画风：它的文件 | modelscope.cn、huggingface.co、hf-mirror.com、civitai.com；有一个小文件来自 github.com、gh-proxy.org、gh-proxy.com |
 | 同意添加节点包：节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
 | 同意添加节点包：它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
 | 打开节点包列表（一天最多一次），或者添加节点包：问这个版本现在有没有问题，会发出节点包的名字和版本 | api.comfy.org |
-| 给中文、日文或韩文标题多要几种字体，或者 AI 来要、你点了头：那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org；其中两款来自 github.com、gh-proxy.com 和 unpkg.com |
+| 给中文、日文或韩文标题多要几种字体，或者 AI 来要、你点了头：那种文字的字体 | raw.githubusercontent.com<br>cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org；其中两款来自 github.com、gh-proxy.com 和 unpkg.com |
 | 第一次把图片存成印刷厂用的文件：印刷机的颜色配置文件，8.7 MB，下载前不再另外问你 | registry.color.org |
 | 同意下载训练器：训练器 | github.com、gh-proxy.org、gh-proxy.com |
 | 同意下载训练器：它的 Python | github.com、registry.npmmirror.com、gh-proxy.org、gh-proxy.com |

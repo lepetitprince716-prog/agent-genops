@@ -13,7 +13,7 @@
  "cast.full": "Three at most. Let one step out first.",
  "cast.nobody": "Lay down a picture of somebody first.",
  "cast.gone": "The picture of {name} is no longer here",
- "trouble.name_taken": "Somebody here is called {name} already.",
+ "trouble.name_taken": "Somebody here is already called {name}.",
  "trouble.name_of_nobody": "A name has 1 to {most} letters.",
  "trouble.name_of_nobody.list_cast": "See who is here",
  "trouble.unknown_person": "Nobody here is called {given}.",
@@ -22,5 +22,5 @@
  "trouble.person_gone.list_cast": "See who is here",
  "trouble.nobody_there": "It is not clear who should be in the picture. {given}",
  "trouble.nobody_there.list_cast": "See who is here",
- "trouble.too_many_people": "This model tells {most} people apart. Leave somebody out."
+ "trouble.too_many_people": "This model can tell at most {most} people apart. Leave somebody out."
 }

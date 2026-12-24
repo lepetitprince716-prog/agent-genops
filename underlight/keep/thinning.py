@@ -21,7 +21,7 @@ _TABLES = (_table(True), _table(False))
 
 def centreline(mask: np.ndarray) -> np.ndarray:
     """One pixel wide, 8-connected centre of a mask, after Zhang and Suen 1984."""
-    padded = np.pad(mask, 1).astype(np.uint8)
+    padded = np.pad(mask, 1).astype(np.uint8, order="C")
     stride = padded.shape[1]
     ring = np.array([-stride, -stride + 1, 1, stride + 1, stride, stride - 1, -1, -stride - 1])
     flat = padded.ravel()

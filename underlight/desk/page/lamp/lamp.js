@@ -6,6 +6,9 @@ const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
 const REACH = [-0.3, 1.3]
 
+/** The first word lies above the lamp, where no face is, or at the foot of the picture. Below the lamp it would cover whom the lamp lights. */
+export const hasRoomAbove = (y, high) => y * high > 80
+
 /**
  * A lamp to hold over a picture. Returns an element to put where the picture was.
  *
@@ -93,7 +96,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
     if (lamps[held]) {
       told.style.setProperty('--x', Math.min(1, Math.max(0, lamps[held].x)))
       told.style.setProperty('--y', Math.min(1, Math.max(0, lamps[held].y)))
-      told.classList.toggle('above', lamps[held].y > .7)
+      told.classList.toggle('above', hasRoomAbove(lamps[held].y, stage.clientHeight))
     }
   }
 

@@ -14,7 +14,7 @@
 :root[data-ul-arrows]:not([data-ul-pulling], [data-ul-inside]) .lg-node:not(:hover) .lg-slot [data-part=slot-label] { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ul-arrows .lit, .lg-node [data-part] { transition: none !important; }
+  .ul-arrows .lit, :root[data-ul-arrows] .lg-node [data-part] { transition: none !important; }
 }
 
 :root[data-underlight-sheet] .lg-node[data-ul-shown-elsewhere] :is([data-media-region], div:has(> [data-testid=node-progress-fill])) { display: none; }

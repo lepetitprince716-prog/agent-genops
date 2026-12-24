@@ -9,7 +9,7 @@
  "trouble.unknown_mark": "找不到叫 {given} 的圈。",
  "trouble.unknown_mark.mark_place": "重新圈一次",
  "trouble.wrong_box": "{argument} 要的是四个 0 到 1 的数：左、上、右、下。这一个不对：{given}。",
- "circle.next.look": "先看看这张图。再选一张卡片，看它要变成什么；只改一处的话，就把那里标出来。发黄、褪色或黑白的老照片要整张处理，用 change_by_words。",
+ "circle.next.look": "先看看这张图。再按想要的结果选一张卡；只改一处的话，就先把那里圈出来。发黄、褪色或黑白的老照片要整张处理，用 change_by_words。",
  "trouble.no_such_picture": "{given} 这里没有图片。",
  "trouble.no_such_picture.bring_picture": "换一张图",
  "trouble.not_a_picture": "{given} 打不开，它可能不是图片。PNG、JPEG、WebP 和 TIFF 都可以。",
@@ -17,6 +17,6 @@
  "circle.reach.beyond": "改动超出了圈，一直到这样东西的边缘：多出圈内面积的 {percent}%。",
  "circle.reach.everything": "模型把整个画面都重画了，所以只取了圈里的地方。",
  "circle.which_model": "klein：颜色、衣服、表情、眼镜、发型、招牌上的字，添一样东西，去掉一样东西。anima：原地换成别的东西，比如玻璃杯换成马克杯。窗外的时间和天气会连屋里的光一起变，用 change_by_words 这张卡。修手两个多半都不行，要照实说。如果更合适的那个还没下载，把大小告诉对方，同时提供另一个。",
- "circle.way.unknown": "要多久，改完第一次就知道",
+ "circle.way.unknown": "用时还不知道",
  "circle.reach.goes_on": "这样东西比模型看到的范围还大，所以只改了一部分。把它多圈一些。"
 }

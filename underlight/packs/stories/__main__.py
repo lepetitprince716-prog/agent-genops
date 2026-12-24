@@ -7,13 +7,18 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-sys.path.insert(1, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+# A piece of the pack lies in a folder of another name.
+spec = importlib.util.spec_from_file_location("underlight", HERE.parents[1] / "__init__.py", submodule_search_locations=[str(HERE.parents[1])])
+sys.modules["underlight"] = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sys.modules["underlight"])
 
 from comfyui import ComfyUI
 from practice import NODE, PACK, Shelf, saved_graph

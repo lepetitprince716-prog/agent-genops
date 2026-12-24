@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import struct
 from collections.abc import Callable
@@ -13,9 +12,11 @@ import aiohttp
 from . import jobs
 from .call import Call
 from .comfy import UNSIGNED
+from .parsing import parsed
 
 log = logging.getLogger("underlight")
 _PREVIEW_WITH_METADATA = 4
+_PICTURES = ("image/jpeg", "image/png", "image/webp")
 # ComfyUI forgets a listener when an older connection of the same name ends late. News that reaches us only by asking means just that.
 _SILENCE = 3
 _ABILITIES = {"type": "feature_flags", "data": {"supports_preview_metadata": True}}
@@ -47,13 +48,14 @@ async def watch(call: Call) -> None:
                             break
                         continue
                     if message.type is aiohttp.WSMsgType.TEXT:
-                        await take(jobs.hear, json.loads(message.data))
+                        if told := _told(message.data):
+                            await take(jobs.hear, told)
                     elif message.type is aiohttp.WSMsgType.BINARY:
                         if seen := preview(message.data):
                             await take(jobs.see, *seen)
                     else:
                         break
-        except (aiohttp.ClientError, OSError, ValueError):
+        except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError):
             pass
         await asyncio.sleep(0.5)
 
@@ -63,5 +65,14 @@ def preview(raw: bytes) -> tuple[str, bytes, str] | None:
     if len(raw) < 8 or struct.unpack(">I", raw[:4])[0] != _PREVIEW_WITH_METADATA:
         return None
     end = 8 + struct.unpack(">I", raw[4:8])[0]
-    about = json.loads(raw[8:end])
-    return about.get("prompt_id", ""), raw[end:], about.get("image_type", "image/jpeg")
+    about = _told(raw[8:end])
+    return str(about.get("prompt_id", "")), raw[end:], kind if (kind := about.get("image_type")) in _PICTURES else _PICTURES[0]
+
+
+def _told(raw: str | bytes) -> dict[str, Any]:
+    """What a message says. Other packs send theirs over the same line, in any shape."""
+    try:
+        told = parsed(raw)
+    except ValueError:
+        return {}
+    return told if isinstance(told, dict) else {}

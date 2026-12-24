@@ -17,7 +17,8 @@ _STAND_IN = "example.png"
 """The picture every ComfyUI has in its input folder."""
 _PAGE = "https://github.com/lepetitprince716-prog/agent-genops"
 _EDITOR_FETCHES = ("huggingface", "civitai")
-_NOTE = (460, 60, 80)
+_NOTE = (460, 400, 80)
+"""Width, distance from the sheets, title. Nearer, half of it would look into a wide window."""
 _NOT_IN_A_NAME = r"[^\w .()+-]+"
 
 own = Handed("workshop")

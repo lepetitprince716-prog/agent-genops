@@ -1,4 +1,5 @@
 import ast
+import errno
 import json
 import os
 import subprocess
@@ -15,7 +16,7 @@ from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.cards.pretend import with_cards
-from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts, watching
+from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, settings, sheets, table, tasks, texts, watching
 from underlight.hub.call import Answer, Call, Next, Talk
 from underlight.hub.client import Desk, plain
 from underlight.hub.troubles import Repair, Trouble
@@ -149,6 +150,16 @@ class Facts(unittest.TestCase):
         self.assertIn(texts.load("ja")["desk.draw"], Trouble.again(kept).told("ja")["say"])
 
 
+class Choices(Bench):
+    def test_choices_that_cannot_be_read_just_now_are_not_written_over(self):
+        settings.change(self.call, "desk", skin="paper")
+        with mock.patch.object(settings, "opened", side_effect=PermissionError(13, "in use")):
+            self.assertEqual(settings.read(self.call), {})
+            with self.assertRaises(PermissionError):
+                settings.change(self.call, "models", begun=["a"])
+        self.assertEqual(settings.read(self.call), {"desk": {"skin": "paper"}})
+
+
 class Operations(Bench):
     def setUp(self):
         super().setUp()
@@ -184,6 +195,31 @@ class Operations(Bench):
                             ({"size": 1, "how": "medium"}, "not_a_choice"), ({"siz": 1}, "unknown_argument")):
             self.assertEqual(operations.run("fetch", given, self.call)["trouble"]["code"], code, given)
         self.assertIn("fetch", operations.run("fetsh", {}, self.call)["trouble"]["say"])
+
+    def test_a_sentence_holds_no_more_than_the_beginning_of_what_was_given(self):
+        long = "a fox " * 50_000
+        for name, given in ((long, {}), ("fetch", {long: 1}), ("fetch", {"size": 1, "how": long})):
+            said = operations.run(name, given, self.call)["trouble"]["say"]
+            self.assertIn("a fox a fox", said)
+            self.assertLess(len(said), 500)
+
+    def test_what_lies_inside_an_argument_is_checked_with_it(self):
+        @operations.operation()
+        def lay(call, files: list[str] = [], boxes: list[list[float]] = [], sizes: list[int] = [], lamps: list[dict] = [], share: float = 0, more: dict = {}) -> Answer:
+            """Lay."""
+            return Answer({"files": files, "boxes": boxes, "sizes": sizes, "lamps": lamps, "share": share, "more": more})
+
+        box = [0.1, 0.2, 0.5, 1]
+        for given, came in (
+            ({"files": "a\0.png\ud83e"}, {"files": ["a.png\ufffd"]}), ({"files": '["a\\u0000", 2]'}, {"files": ["a", "2"]}), ({"more": {"a\0": ["\0b", float("nan"), 10**40]}}, {"more": {"a": ["b", None, None]}}),
+            ({"boxes": box}, {"boxes": [box]}), ({"boxes": [box, box]}, {"boxes": [box, box]}), ({"sizes": 3}, {"sizes": [3]}), ({"lamps": {"x": 1}}, {"lamps": [{"x": 1}]}), ({"sizes": "", "share": "", "files": []}, {}),
+        ):
+            answer = operations.run("lay", given, self.call)
+            self.assertEqual({name: value for name, value in answer["result"].items() if value}, came, given)
+        for given, wanted in (({"files": ["a", None]}, "list of strings, not None"), ({"boxes": [[0.1, "x"]]}, "list of lists of numbers, not x"), ({"sizes": [1, "x"]}, "list of integers, not x"), ({"lamps": ["x"]}, "list of objects, not x"), ({"share": "[" * 5000}, "number, not [["), ({"share": "9" * 5000}, "number, not 99")):
+            trouble = operations.run("lay", given, self.call)["trouble"]
+            self.assertEqual(trouble["code"], "wrong_argument", given)
+            self.assertIn(f"should be a {wanted}", trouble["say"])
 
     def test_only_the_person_may_allow_what_asks(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]
@@ -290,6 +326,18 @@ class Asking(Bench):
         sheets.add(self.call, paper.id, card="c", choice="m")
         with mock.patch.object(jobs, "again"):
             operations.run("draw_again", {}, call)
+        self.assertEqual(requests.read(asked).state, "no")
+
+    def test_a_question_belongs_to_the_chat_that_asked_it_and_not_to_every_chat_of_its_program(self):
+        one, other = (replace(self.call, ai="Claude", who=who) for who in ("one", "other"))
+        asked = operations.run("ask_person", {"question": "Which sky?"}, one)["result"]["asked"]
+        paper = sheets.new(self.call, "one")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        with mock.patch.object(jobs, "again"):
+            operations.run("draw_again", {}, other)
+            self.assertEqual(requests.read(asked).state, "asked", "somebody else goes on without the answer")
+            self.assertIsNone(requests.open_of(other))
+            operations.run("draw_again", {}, one)
         self.assertEqual(requests.read(asked).state, "no")
 
     def ask(self, **given):
@@ -452,6 +500,47 @@ class WhereItIsAnswered(Bench):
                     self.assertIn(known[page], sentence, language)
                     self.assertEqual([other for other in self.PAGES.values() if other in known and known[other] in sentence], [page], language)
             operations._known.pop("trial")
+
+
+class Kept(Bench):
+    """The files the desk keeps for the person."""
+
+    def setUp(self):
+        super().setUp()
+        self.file = self.call.places.data / "notes.json"
+        places.write(self.file, '{"n": 1}')
+        places.write(self.file, '{"n": 2}')
+
+    def lies(self):
+        return {path.name: path.read_text(encoding="utf-8") for path in self.file.parent.iterdir()}
+
+    def test_a_file_is_written_whole_or_stays_as_it_was_and_nothing_is_left_beside_it(self):
+        before = self.lies()
+        self.assertEqual(before, {"notes.json": '{"n": 2}', "notes.json.before": '{"n": 1}'})
+        self.during(mock.patch.object(places.time, "sleep"))
+        for name, error in (("fsync", OSError(errno.ENOSPC, "no room")), ("replace", PermissionError(errno.EACCES, "held"))):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertRaises(OSError):
+                places.write(self.file, '{"n": 3}')
+            self.assertEqual(self.lies(), before, name)
+        with mock.patch.object(places.shutil, "copy2", side_effect=OSError(errno.ENOSPC, "no room")), self.assertRaises(OSError):
+            places.write(self.file, '{"n": 3}')
+        self.assertEqual(self.lies(), before, "the one before it could not be kept")
+
+    def test_a_full_drive_and_a_file_that_is_held_are_told_as_that(self):
+        self.during(mock.patch.dict(operations._known))
+        self.during(mock.patch.object(places.time, "sleep"))
+
+        @operations.operation(offline=True)
+        def note(call) -> Answer:
+            """Note."""
+            places.write(self.file, "{}")
+            return Answer({})
+
+        for name, error, code in (("fsync", OSError(errno.ENOSPC, "no room"), "drive_full"), ("replace", PermissionError(errno.EACCES, "held", "a", None, "b"), "file_held")):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertLogs("underlight", "ERROR"):
+                trouble = operations.run("note", {}, self.call)["trouble"]
+            self.assertEqual(trouble["code"], code)
+        self.assertEqual(trouble["facts"], {"file": "notes.json", "folder": str(self.file.parent)})
 
 
 class Sheets(Bench):

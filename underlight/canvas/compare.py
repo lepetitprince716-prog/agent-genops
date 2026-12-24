@@ -1,6 +1,6 @@
 """Does ComfyUI's own editor run the same graph after it opened our sheet?
 
-    python underlight/canvas/compare.py --out <folder> --tools <folder with puppeteer-core> graph.json ...
+    python canvas/compare.py --out <folder> --tools <folder with puppeteer-core> graph.json ...
 
 Needs a running ComfyUI (`--url`), Chrome and Node.js. Every graph becomes a sheet, the editor opens it, and what the
 editor would run is compared with the graph, field for field. `--look` adds a picture of every sheet and of the inside
@@ -21,7 +21,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
-    __package__ = "underlight.canvas"
+    __package__ = f"{HERE.parent.name}.canvas"
 
 from ..hub import texts  # noqa: E402
 from . import sheet  # noqa: E402
@@ -30,7 +30,6 @@ from .cwc.prompt.model import unwrap_prompt_value, values_equal  # noqa: E402
 from .cwc.nodedefs.derive import widget_layout  # noqa: E402
 from .cwc.nodedefs.types import WidgetKind  # noqa: E402
 from .reading import Reading  # noqa: E402
-from .recipe import is_link, split  # noqa: E402
 from .recipe import is_link, split, text_of  # noqa: E402
 
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
@@ -120,8 +119,8 @@ def main() -> int:
     ask.add_argument("graphs", nargs="+", type=Path)
     ask.add_argument("--url", default="http://127.0.0.1:8188")
     ask.add_argument("--definitions", type=Path, help="an /object_info export to use instead of the server's own")
-    ask.add_argument("--tools", type=Path, required=True)
-    ask.add_argument("--chrome", default=CHROME)
+    ask.add_argument("--tools", type=Path, required=True, help="the folder where `npm install puppeteer-core` ran")
+    ask.add_argument("--chrome", default=CHROME, help="the program of Chrome or Chromium, where it is not %(default)s")
     ask.add_argument("--out", type=Path, required=True)
     ask.add_argument("--look", action="store_true")
     ask.add_argument("--turn", action="store_true")

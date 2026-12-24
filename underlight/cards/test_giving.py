@@ -57,6 +57,17 @@ class Given(unittest.TestCase):
                         bare = [slot["name"] for slot in node["inputs"] if "widget" in slot and slot["name"] != "filename_prefix" and slot.get("label", slot["name"]) == slot["name"]]
                         self.assertEqual(bare, [], f"{card.id} {choice.id} {node['type']}")
 
+    def test_every_place_and_font_for_a_title_has_a_name(self):
+        given = pretend.NODES["UnderlightLetters"]["input"]["required"]
+        called = on_the_canvas.lay_sheet(self.call, "new", empty_for="lettering").result["called"]
+        for name in ("look", "voice"):
+            self.assertEqual([word for word in given[name][1]["options"] if word not in called[name]], [], name)
+
+    def test_the_note_of_a_card_lies_well_beside_its_sheets(self):
+        document = json.loads(Path(giving.give_card(self.call, "draft_wall").result["file"]).read_text(encoding="utf-8"))
+        note, *_ = (node for node in document["nodes"] if node["type"] == "MarkdownNote")
+        self.assertGreaterEqual(min(node["pos"][0] for node in document["nodes"] if node is not note) - note["pos"][0] - note["size"][0], 400)
+
     @pretend.with_cards("to_print")
     def test_a_card_that_draws_nothing_says_so(self):
         with self.assertRaises(Trouble) as told:

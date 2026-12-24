@@ -1,5 +1,7 @@
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import shutil
 import tempfile
@@ -7,6 +9,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 from underlight.cards import shelf
 from underlight.cards.pretend import with_cards
@@ -59,6 +62,18 @@ class Mistakes(unittest.TestCase):
         self.refused(lambda d: d["bundles"].pop(0) and d["styles"][0].update(base="nobody"), "no model of the family")
         for size in (0, -1, 1.5):
             self.refused(lambda d: d["files"][0].update(bytes=size), "whole number")
+
+    def test_what_an_entry_leaves_out_is_named(self):
+        for part, key in (("files", "id"), ("files", "sources"), ("bundles", "name"), ("bundles", "jobs"), ("styles", "strength"), ("terms", "url")):
+            with self.subTest(part, key=key):
+                self.refused(lambda d: d[part][0].pop(key), f"no {key} in {part}")
+        self.refused(lambda d: d["bundles"][0]["needs"].pop("card_gb"), "no card_gb in needs")
+        self.refused(lambda d: d["files"][0]["sources"][0].pop("revision"), "no revision in a source")
+
+    def test_words_that_nobody_wrote_are_named(self):
+        self.refused(lambda d: d["bundles"][0].update(id="mine"), "no models.for.mine in texts/ja.json")
+        for said in ("terms", "may"):
+            self.refused(lambda d: d["terms"].append({"id": "mine", "url": "https://example.org"}) or d["bundles"][0].update(terms="mine"), f"no models.{said}.mine in texts/ko.json")
 
     def newer(self, **more):
         old = next(f for f in DATA["files"] if f["id"] == "moss-turbo-int8")
@@ -147,6 +162,14 @@ class Links(unittest.TestCase):
 
 
 class AskingASource(unittest.TestCase):
+    def test_a_name_that_is_no_file_is_not_passed_over(self):
+        told = io.StringIO()
+        with mock.patch("sys.argv", ["check", "--online", "moss-turbo", "nobody"]), mock.patch.object(check, "seen_online") as asked, contextlib.redirect_stdout(told):
+            self.assertEqual(check.main(), 1)
+        asked.assert_not_called()
+        for said in ("nobody: no file of the list", "a model with moss-turbo-int8"):
+            self.assertIn(said, told.getvalue())
+
     def test_reads_size_and_hash_without_fetching_the_file(self):
         right = "a" * 64
 

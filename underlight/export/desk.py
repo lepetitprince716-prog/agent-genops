@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts, unseen, watching
-from ..models import DownloadStopped, fetch_file
+from ..models import DownloadStopped, fetch_file, told_size
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
 PROFILE = "coated_fogra39"
@@ -128,8 +128,9 @@ def show_save(
     wanted = paper.version(version)
     if goes.id in DRAWN and not _own(call, wanted, goes.id):
         goes = places()["mine"]
+    folder = Path(known["folder"]) if known.get("folder") else saving.pictures_folder()
     told: dict[str, Any] = {
-        "colours": wanted.card == "flat_colours", "apart": wanted.card == "into_layers", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
+        "colours": wanted.card == "flat_colours", "apart": wanted.card == "into_layers", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": str(folder), "folder_name": _called(call, folder),
         "enlarge": ENLARGE if _can_enlarge() else "", "things": things(), "way": goes.way, "round": bool(goes.target and goes.target.shape == "circle"),
     }
     if place and goes.id in DRAWN:
@@ -137,7 +138,7 @@ def show_save(
         seen = _jpeg(_small(_on_white(_opened(str(lines), lines.stat().st_mtime_ns, lines.stat().st_size))), 88)
         return Answer({**told, "picture": "data:image/jpeg;base64," + base64.b64encode(seen).decode(), "window": None, "only_places": False})
     if not place or goes.target is None:
-        return Answer({**told, "picture": "", "window": None, "only_places": not place})
+        return Answer({**told, **_as_it_is(call, paper, wanted, number, goes), "picture": "", "window": None, "only_places": not place})
     if at:
         _keep_place(call, _key(paper, wanted, number, goes), at)
     from ..poster import one_browser
@@ -145,6 +146,20 @@ def show_save(
     with one_browser():
         picture, layout = _laid_out(call, paper, wanted, number, goes)
         return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, "left": round(layout.left(), 2), **_seen(call, picture, layout, goes)})
+
+
+def _as_it_is(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> dict[str, Any]:
+    """The size and the kind of a file that is not cut."""
+    from PIL import Image
+
+    if goes.kind not in ("mine", "web"):
+        return {}
+    try:
+        with Image.open(path_of(call, paper.id, version.id, number)) as image:
+            clear = goes.kind == "mine" or "A" in image.getbands() and image.getchannel("A").getextrema()[0] < 255
+            return {"pixels": image.size, "format": "PNG" if clear else "JPG"}
+    except OSError:
+        return {}
 
 
 @operation(doors=("page",), writes=True)
@@ -201,12 +216,20 @@ def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         composition = _composition(before, 1)
     title = next((block["words"] for block in composition["blocks"] if block["role"] == "title"), "") if composition else ""
     if not goes.clean:
-        return saving.name_from(title or paper.title or version.idea)
+        return saving.name_from(title or _own_scene(version) or paper.title or version.idea)
     if goes.kind == "web":
         return saving.name_from(title or call.say("export.layer.picture"))
     # The place is named in the language of the title, because an AI's own door may speak another one.
     language = _LANGUAGES.get(composition["script"], call.language) if composition else call.language
     return saving.name_from(f"{title or call.say('export.layer.picture')} {texts.say(language, f'export.place.{goes.id}') if goes.id in SHOWN else goes.target.en}")
+
+
+def _own_scene(version: sheets.Version) -> str:
+    """The same person somewhere else is a picture of its own, and its words tell all of it."""
+    from ..cards import shelf
+
+    known = shelf.cards().get(version.card)
+    return version.idea if known and "cast" in known.takes.values() else ""
 
 
 def _composition(version: sheets.Version, number: int) -> dict[str, Any] | None:
@@ -541,13 +564,14 @@ def _seen(call: Call, picture: Any, layout: Any, goes: Place) -> dict[str, Any]:
     inside = not layout.set_anew and all(a >= b - 1 if n < 2 else a <= b + 1 for n, (a, b) in enumerate(zip(layout.frame, full.frame)))
     shown = replace(full, picture=layout.picture) if inside else layout
     small = _view(call, picture, shown)
-    printed = goes.kind == "paper" and goes.way == "press" and (profile := _profile(call, 6)) is not None
+    pressed = goes.kind == "paper" and goes.way == "press"
+    printed = pressed and (profile := _profile_here(call)) is not None
     if printed:
         small = _as_printed(small, profile)
     wide, high = full.size
     left, top, right, bottom = layout.frame
     return {
-        "picture": "data:image/jpeg;base64," + base64.b64encode(_jpeg(small, 88)).decode(), "printed": printed, "at": layout.at, "room": layout.room,
+        "picture": "data:image/jpeg;base64," + base64.b64encode(_jpeg(small, 88)).decode(), "printed": printed, "fetches": told_size(_listed()["bytes"]) if pressed and not printed else "", "at": layout.at, "room": layout.room,
         "window": [left / wide, top / high, (right - left) / wide, (bottom - top) / high] if inside else None,
     }
 
@@ -721,14 +745,22 @@ def _listed() -> dict[str, Any]:
     return next(one for one in known if one["id"] == PROFILE)
 
 
+def _profile_path(call: Call) -> Path:
+    return call.places.data / "profiles" / _listed()["url"].rsplit("/", 1)[1]
+
+
+def _profile_here(call: Call) -> Path | None:
+    path = _profile_path(call)
+    return path if path.is_file() and path.stat().st_size == _listed()["bytes"] else None
+
+
 def _profile(call: Call, seconds: float) -> Path | None:
-    """The printing profile, fetched when somebody first prints. Nothing when it does not come in time."""
+    """The printing profile, fetched when somebody first saves for a press. Nothing when it does not come in time."""
     from ..hub import tasks
 
-    one = _listed()
-    path = call.places.data / "profiles" / one["url"].rsplit("/", 1)[1]
-    if path.is_file() and path.stat().st_size == one["bytes"]:
-        return path
+    if here := _profile_here(call):
+        return here
+    one, path = _listed(), _profile_path(call)
     going = next((task for task in tasks.recent("profile") if task.state == "running"), None)
     going = going or tasks.start(call, "profile", lambda progress: _fetch(one, path, progress), total=one["bytes"], said={"text": "export.fetching"})
     return path if tasks.wait(going.id, seconds).state == "done" else None

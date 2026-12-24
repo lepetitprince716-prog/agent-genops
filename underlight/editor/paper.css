@@ -71,7 +71,7 @@
 /* ComfyUI's own ground lets the paper through. A colour the person gave a node stays, as the tint of its paper. */
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-frame] { background: none !important; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-body] { background: none; }
-:root[data-underlight] .lg-node > div:has(> [data-part=node-frame]) { clip-path: inset(-32px -16px -16px); }
+:root[data-underlight] .lg-node > div:has(> [data-part=node-frame]) { clip-path: inset(-36px -16px -16px); }
 :root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel]) [data-part=node-frame][style*="--node:"]::after {
   content: ''; position: absolute; z-index: -1; inset: calc(var(--ul-head) * -1) 0 0; border-radius: 3px; pointer-events: none; background: var(--node); opacity: var(--ul-tint);
   mask: var(--ul-slot) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat, linear-gradient(#000 0 0);
@@ -98,7 +98,7 @@
 @media (max-width: 560px) { :root[data-underlight] :is([data-part=node-title], [data-part=node-title] *) { font: var(--type-name); } }
 :root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-lead], [data-part=node-header-row], .lg-node-header) { overflow: visible; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-title] { padding-left: 20px; }
-:root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-row], .ul-head) { translate: 0 -2px; }
+:root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-row], .ul-head) { translate: 0 -6px; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { position: absolute; left: -2px; top: 3px; opacity: 0; }
 :root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button], :root[data-underlight] [data-part=node-collapse-button]:focus-visible { opacity: .7; }
 :root[data-underlight] .lg-node { font-family: var(--file); }

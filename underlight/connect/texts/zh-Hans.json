@@ -31,7 +31,7 @@
  "trouble.ai_settings_busy": "{name} 刚好在保存设置，所以什么都没改。",
  "trouble.ai_settings_busy.connect_ai": "再试一次",
  "trouble.ai_settings_busy.disconnect_ai": "再试一次",
- "trouble.ai_settings_locked": "{file} 写不进去：{detail}。{name} 要是开着，先把它关掉。",
+ "trouble.ai_settings_locked": "{name} 的设置文件 {file} 现在改不了：{detail}。先把 {name} 关掉。还是不行，就看看这个文件能不能写入。",
  "trouble.ai_settings_locked.connect_ai": "关好了，再试一次",
  "trouble.ai_settings_locked.disconnect_ai": "关好了，再试一次"
 }

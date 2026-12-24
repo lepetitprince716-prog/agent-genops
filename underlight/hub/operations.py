@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import difflib
 import inspect
-import json
 import logging
 import sys
 import typing
@@ -14,6 +13,7 @@ from typing import Annotated, Any, Literal
 from . import command_line, guests, orders, paths, places, requests, settings, terminal, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
+from .parsing import parsed, sound
 from .troubles import Repair, Trouble
 
 log = logging.getLogger("underlight")
@@ -163,7 +163,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         return {"ok": False, "trouble": trouble.told(call.language)}
     except Exception as error:
         log.exception("operation %s failed", name)
-        return {"ok": False, "trouble": Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}").told(call.language)}
+        trouble = Trouble.of_the_disk(error) or Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}")
+        return {"ok": False, "trouble": trouble.told(call.language)}
 
 
 def typed(name: str, given: dict[str, Any]) -> str:
@@ -230,7 +231,7 @@ def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
     for name in op.schema["required"]:
         if given.get(name) in (None, ""):
             raise Trouble("argument_missing", operation=op.name, argument=name)
-    return {name: _value(name, fields[name], value) for name, value in given.items() if value is not None}
+    return {name: _value(name, fields[name], value) for name, value in given.items() if value is not None and (value != "" or fields[name]["type"] == "string")}
 
 
 def _as_named(fields: dict[str, Any], name: str, value: Any) -> tuple[str, Any]:
@@ -243,26 +244,34 @@ def _as_named(fields: dict[str, Any], name: str, value: Any) -> tuple[str, Any]:
     return (one, value[0] if isinstance(value, list) and len(value) == 1 else value) if one in fields else (name, value)
 
 
-def _value(name: str, field: dict[str, Any], value: Any) -> Any:
-    kind = field["type"]
+def _value(name: str, field: dict[str, Any], given: Any, wanted: str = "") -> Any:
+    """`wanted` is what the whole argument should be, for a value inside a list. There 2.5 passes for a whole number, because the operation says better that nothing has this number."""
+    kind, called, value = field["type"], _called(field), sound(given)
     if kind == "string" and isinstance(value, (int, float)):
         value = str(value)
     elif kind == "string" and isinstance(value, list) and value and all(type(one) in (int, float) for one in value):
         value = ",".join(map(str, value))
     elif kind != "string" and isinstance(value, str):
         try:
-            value = json.loads(value)
+            value = parsed(value)
         except ValueError:
             pass
-    if kind == "array" and field["items"]["type"] == "string" and isinstance(value, str) and value:
+    if value != [] and _levels(value) == called.count("list") - 1:
         value = [value]
-    if isinstance(value, str):
-        value = value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
-    if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):
-        raise Trouble("wrong_argument", argument=name, wanted=kind, given=str(value)[:80])
+    if not isinstance(value, _KINDS["number" if wanted and kind == "integer" else kind]) or (isinstance(value, bool) and kind != "boolean"):
+        raise Trouble("wrong_argument", argument=name, wanted=wanted or called, given=str(given)[:80])
     if "enum" in field and value not in field["enum"]:
         raise Trouble("not_a_choice", argument=name, given=value, choices=", ".join(filter(None, field["enum"])))
-    return value
+    return [_value(name, field["items"], one, wanted or called) for one in value] if kind == "array" else value
+
+
+def _levels(value: Any) -> int:
+    """How many lists lie in one another, to know one thing from a list of them."""
+    return 1 + (_levels(value[0]) if value else 0) if isinstance(value, list) else 0
+
+
+def _called(field: dict[str, Any], many: str = "") -> str:
+    return f"list{many} of {_called(field['items'], 's')}" if field["type"] == "array" else f"{field['type']}{many}"
 
 
 __all__ = ["Answer", "Call", "Repair", "Trouble", "near", "offered", "operation", "run", "takes"]

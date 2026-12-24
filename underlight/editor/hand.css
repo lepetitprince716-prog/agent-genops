@@ -10,9 +10,6 @@
 .lg-node [data-widget-type=underlight]:has(.ul-hand) { display: block !important; height: auto !important; margin: 0 24px !important; min-width: 0; }
 .lg-node [data-widget-type=underlight]:has(.ul-hand) > :is([data-part=row-slot], [data-testid=growable-region-handle]) { display: none; }
 .lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
-/* What a node has besides its settings is opened from our own list. */
-:root[data-ul-knobs] .lg-node[data-ul-role] [data-testid=advanced-inputs-button] { display: none; }
-
 /* The place where lines end stays, its name goes, and the words begin beside it. */
 .lg-node:has(.ul-words, .knob-panel) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
 .lg-node:has(.ul-words, .knob-panel) [data-part=slot-dot] { pointer-events: auto; }
@@ -65,7 +62,7 @@
 .ul-slip.ul-fresh { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); padding-block: 20px; }
 /* The sheet one writes on is lifted a little. The caret says where. */
 .ul-slip:focus-within { box-shadow: 0 2px 4px rgb(20 40 44 / .34), 0 20px 26px -12px rgb(20 40 44 / .62); }
-:root .lg-node .ul-slip :is(textarea, .read) { font-family: var(--hand); font-weight: 500; }
+:root .lg-node .ul-slip :is(textarea, .ul-read) { font-family: var(--hand); font-weight: 500; }
 .lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; word-break: auto-phrase; }
 .ul-fresh:has(textarea:placeholder-shown:not(:focus))::before { content: ''; position: absolute; left: 4px; top: 28px; width: 3px; height: 40px; border-radius: 2px; background: var(--ul-youink); }
 
@@ -116,7 +113,7 @@
 
 .ul-short span, .ul-short small { display: block; }
 .ul-short :is(span, small)[hidden] { display: none; }
-.ul-short { overflow-wrap: anywhere; }
+.ul-short { overflow-wrap: anywhere; word-break: auto-phrase; text-wrap: pretty; }
 .ul-short span { color: oklch(from var(--ul-wrong) min(l, calc(1 - .5 * var(--ul-on, 0))) c h); }
 .ul-short.ul-calm span { color: inherit; }
 .ul-short a { color: inherit; text-underline-offset: 3px; }

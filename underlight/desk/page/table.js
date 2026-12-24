@@ -79,7 +79,7 @@ view(() => {
   fromTheTop(name)
   const wall = !tool && !coming && isWall(version), picking = wall && modeOf(version)
   const bare = tool === 'partsOn' ? withoutWords(version) : version
-  const ratio = wall ? WIDE : bare !== version ? bare.width / bare.height : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const ratio = wall ? WIDE : bare !== version ? bare.width / bare.height : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : shapeBelow(version) || (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
@@ -103,6 +103,12 @@ view(() => {
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
   if (tool !== 'five' && drawing(version) && stage.querySelector('.run')) follow(version)
 })
+
+/** What is made of a picture lies in its shape until it is there itself. */
+function shapeBelow(version) {
+  const from = version?.source && !isGrown(version) && takesPicture(version) && desk.sheet.versions.find(({ id }) => id === version.source)
+  return from?.width ? from.width / from.height : from && measured[nameOf(desk.sheet.id, from.id) + from.picture]
+}
 
 const takesPicture = version => !onlyWords(desk.cards.find(card => card.id === version.card) ?? { takes: {} })
 
@@ -238,7 +244,7 @@ function follow(version) {
   const run = stage.querySelector('.run')
   run.style.setProperty('--share', share)
   run.setAttribute('aria-valuenow', Math.round(share * 100))
-  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : unread ? say('words.doing') : [doing && say(doing), timeLeft(left)].filter(Boolean).join('  ')
+  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : unread ? say('words.doing') : [doing && say(doing), left < 5 && share < .6 ? say('desk.drawing') : timeLeft(left)].filter(Boolean).join('  ')
   const growing = stage.querySelector('.growing')
   if (growing && preview && growing.dataset.number !== String(preview)) {
     growing.dataset.number = preview

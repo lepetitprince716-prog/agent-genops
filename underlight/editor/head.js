@@ -1,6 +1,6 @@
 import { app } from '/scripts/app.js'
 import { isLaidOut } from './aside.js'
-import { ask, say } from './hub.js'
+import { ask, remember, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
 import { bare } from './plan.js'
@@ -25,7 +25,7 @@ const isOpen = () => called || (opened === null ? 'ulPane' in document.documentE
 const values = act('tune', () => {
   opened = isOpen() ? '0' : '1'
   called = false
-  localStorage.setItem(OWN, opened)
+  remember(localStorage, OWN, opened)
   show()
   layAgain()
 })
@@ -62,6 +62,7 @@ function tellNews() {
 /** Another picture in the place of the one that was given: the person's own files, by ComfyUI's own way of bringing one in. */
 const given = new WeakMap()
 const fileOf = node => elementOf(node)?.querySelector('[data-part=dropdown-upload] input')
+const holds = node => named(node) || node.widgets?.some(({ name, value }) => ['image', 'file'].includes(name) && value)
 function swapOn(node) {
   if (!given.has(node)) given.set(node, act('swap', () => fileOf(node)?.click()))
   return given.get(node)
@@ -159,7 +160,7 @@ function lookOver(now, mark) {
   document.documentElement.toggleAttribute('data-ul-values', isOpen())
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
-  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name)
+  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name) || sheets().some(({ role }) => role === 'numbers')
   values.hidden = !more
   enter.hidden = !now.node.subgraph
   values.ariaExpanded = isOpen()
@@ -180,7 +181,7 @@ function showPictures(mark, canOpen) {
     if (role === 'given' ? !fileOf(node) && !named(node) : role !== 'gives' || !canOpen) continue
     const kept = (node.widgets ?? []).filter(isLaidOut).map(({ name }) => `:not([data-widget-name="${CSS.escape(name)}"])`).join('')
     if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight])${kept},[data-testid=advanced-inputs-button]) { display: none; }`
-    if (given.has(node)) speak(given.get(node), say('editor.swap'))
+    if (given.has(node)) speak(given.get(node), say(holds(node) ? 'editor.swap' : 'desk.blank.pick'))
   }
   for (const { node } of quietSteps(said())) {
     hides += bare(node.id, isEmpty(node))
@@ -220,5 +221,6 @@ standing((all, why) => {
   show()
 })
 heed(show)
+document.addEventListener('load', event => event.target.closest?.('.lg-node[data-ul-role=given]') && show(), true)
 live.heed(tellNews)
 follow(show)
