@@ -1,7 +1,7 @@
 {
  "make": {
-  "idea": "A lighthouse in a wheat field",
-  "prompt": "A tall white lighthouse with one red band stands alone in the middle of a golden wheat field, far from any sea. Low view from between the stalks, late sun from the left, a dark blue storm sky behind."
+  "idea": "A family darning a sock as big as a hill",
+  "prompt": "A gouache painting: a giant grey knitted sock with a dark red toe and heel stands on a snowy hill like a tower. An old woman in a dark green coat on a tall ladder mends a round red patch with a long steel needle, a man in a blue coat pulls the red thread, a child in a pink coat and a dog follow him. Low winter sun from the left, long blue shadows."
  },
  "page": [["type", "#words"], ["press", "#work .key"]]
 }

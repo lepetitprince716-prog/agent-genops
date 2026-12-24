@@ -4,8 +4,8 @@
  ],
  "bring": "bring_drawing",
  "make": {
-  "idea": "Her dress red, his shirt light blue",
-  "prompt": "An old couple dances in a kitchen. The woman's dress is red, her hair is white. The man's shirt is light blue, his trousers are dark brown, his hair is grey. The table is light wood, the lamp is yellow, the wall is cream."
+  "idea": "Pink coat, white hair, violet sky",
+  "prompt": "A giant knitted sock on a snowy hill and a family that mends it. The sock is light grey with a wine red toe and heel. The sky is dusky violet, the snow is pale lilac. The old woman has white hair and a dark teal coat, the man a dusty blue coat, the child a rose pink coat."
  },
  "page": [["type", "#idea"], ["press", "#go"]]
 }

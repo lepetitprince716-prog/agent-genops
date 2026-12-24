@@ -3,16 +3,16 @@
   "lettering/from.webp"
  ],
  "make": {
-  "idea": "A night in the hut, Friday from six",
+  "idea": "Mending Day, Saturday from three",
   "settings": {
    "poster": {
-    "words": "title: One Night Up\nline: Soup, stars and no signal\nwhen: Friday, from six",
+    "words": "title: Mending Day\nline: One sock, one hill, everybody\nwhen: Saturday, from three",
     "keep_clear": [
      [
-      0.4,
       0.55,
-      0.7,
-      0.8
+      0.02,
+      0.95,
+      0.86
      ]
     ]
    }
