@@ -200,14 +200,17 @@ export const strip = version => hang(door, version)
 const ROOM = 190, body = document.body, table = $('table'), work = $('work')
 /** The picture before lies whole below the sheet with the words where that leaves room, else as a strip under the new one. Settled when the sheet opens, with the window, and with the number of rulers. */
 let settled = {}
+/** Two pictures of this card lie on the sheet, or will as soon as the one under way has come. A word about one that did not come needs the place too. */
+const areTwo = () => isBroken(top()) || (desk.sheet?.versions ?? []).filter(canCompare).length + Number(isUnderWay(top())) > 1
 function lies(whole) {
   body.classList.toggle('paired', whole)
+  body.classList.toggle('only-one', Boolean(desk.turning) && !whole && !areTwo())
   compared.classList.toggle('knob-whole', whole)
   const strip = !whole && desk.turning && document.querySelector('.picture > .under')
   if (strip && compared.parentElement !== strip) strip.append(compared)
 }
 view(() => {
-  if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top())) return lies(false)
+  if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top()) || !areTwo()) return lies(false)
   const key = [innerWidth, innerHeight, rulers.querySelectorAll('.knob').length, body.classList.contains('flat'), Boolean(top()?.picture)].join()
   lies(key === settled.key ? settled.is : body.classList.contains('paired'))
   if (key === settled.key) return

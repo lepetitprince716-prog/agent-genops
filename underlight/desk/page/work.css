@@ -217,5 +217,8 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 }
 @media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
 @media (min-width: 1101px) { .taken .say .slip { min-height: 64px } .rest .words { min-height: 0 } .rest .words > :not(.slip) { flex: none } .rest .words > .slip.first { flex: 1 1 auto; min-height: 0 } .rest .slip.first textarea { height: 100%; min-height: 0; max-height: 100% } }
+/* the rulers lie whole and two by two here too, and the sentence keeps its place above them on a low page */
+.rest.dials .words > .rows { flex: none }
+@media (min-width: 1101px) { .rest.dials .words { padding-inline: var(--space-sheet) } .rest.dials .words > .slip.first { min-height: 88px; &, & :is(textarea, .read) { font: var(--type-sentence) } } }
 @media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }
 .top .hold { margin-inline-start: auto }

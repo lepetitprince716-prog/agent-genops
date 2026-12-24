@@ -210,6 +210,8 @@
 .dials .words { padding-block: 16px }
 .dials .rows { --knob-gap: 6px }
 .paired { --below: 0px }
+/* the first picture has none before it to be compared with */
+.only-one { --below: 0px; & .under { display: none } }
 .slim #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
 .slim .bag { grid-area: auto; display: block; height: 46px }
 .slim :is(.peek, .names), .slim .bag::before { display: none }
