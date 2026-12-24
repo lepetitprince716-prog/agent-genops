@@ -95,6 +95,11 @@ def build_template(base: Path) -> None:
     git("init", "-q", "-b", "main", str(base / "work"), cwd=base)
     git("init", "-q", "--bare", str(base / "origin.git"), cwd=base)
     git("init", "-q", "--bare", str(base / "other.git"), cwd=base)
+    # Commit and push start background maintenance, whose lock file can vanish while the tests
+    # copy this template.
+    for name in ("work", "origin.git", "other.git"):
+        git("config", "maintenance.auto", "false", cwd=base / name)
+        git("config", "receive.autogc", "false", cwd=base / name)
     work = base / "work"
     for key, value in (
         ("user.email", IDENTITY),
