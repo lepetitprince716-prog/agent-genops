@@ -130,7 +130,7 @@ Put your own folder in both places. For another piece, change `poster`:
 
 Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "New picture" in it; `skills` is 125 KB of text and needs no restart.
 
-**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner, diffusion-pipe, AnimaLoraStudio and ZenTrainer are connected and have not been run.
+**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner, diffusion-pipe and AnimaLoraStudio are connected and have not been run. ZenTrainer is not started from here; a style made with it can be brought in.
 
 How the pieces fit together: [ARCHITECTURE](underlight/ARCHITECTURE.md).
 
