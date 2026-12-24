@@ -1,7 +1,7 @@
 {
  "models.for.anima-turbo": "일러스트를 몇 초 만에 그려요.",
  "models.for.moss-turbo": "어떤 그림이든 빠르게 그려요. 큰 영문과 중국어 간체는 대체로 맞게 쓰지만, 한글이나 일본어는 자주 틀려요.",
- "models.for.moss": "어떤 그림이든 그리지만 조금 더 걸려요. Civitai가 아니라 Hugging Face나 ModelScope에서 받아요.",
+ "models.for.moss": "어떤 그림이든 그리고 구도 변화가 더 커요. Civitai가 아니라 Hugging Face나 ModelScope에서 받아요.",
  "models.for.krea2-turbo": "사진, 그리고 천·금속·유리 같은 질감에 좋아요.",
  "models.for.anima-aesthetic": "일러스트를 천천히, 더 완성도 있게 그려요.",
  "models.for.illustrious": "일러스트용. 공개된 화풍이 가장 많아요.",
@@ -156,7 +156,7 @@
  "models.fits.partly": "그래픽 메모리 {least} GB로 돌아갑니다. {most} GB로만 해 본 카드도 몇 장 있고, 그 카드에 적혀 있습니다.",
  "models.fits.memory_tight": "메모리 {memory} GB로는 빠듯해요. 그리는 동안 다른 프로그램을 닫아 주세요.",
  "models.short.moss-turbo": "어떤 그림이든 빠르게 그려요.",
- "models.short.moss": "어떤 그림이든 조금 느리게, Civitai 없이.",
+ "models.short.moss": "어떤 그림이든 더 다양하게, Civitai 없이.",
  "models.short.moss-edit": "말한 대로 고치며, 전체를 다시 그려요.",
  "models.short.klein-4b": "그림의 한 곳이나 배경, 계절을 바꿔요.",
  "models.short.anima-stage": "무대 그대로 애니메이션풍으로 그려요.",

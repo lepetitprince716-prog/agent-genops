@@ -1,7 +1,7 @@
 {
  "models.for.anima-turbo": "イラストを数秒で描きます。",
  "models.for.moss-turbo": "どんな絵も手早く描けます。大きな英字はほぼ正しく書けますが、日本語や韓国語などは間違えることがよくあります。",
- "models.for.moss": "どんな絵も描けますが、少し時間がかかります。Civitai ではなく Hugging Face か ModelScope から届きます。",
+ "models.for.moss": "どんな絵も描け、構図の変化が大きめです。Civitai ではなく Hugging Face か ModelScope から届きます。",
  "models.for.krea2-turbo": "写真や、布・金属・ガラスの質感に向いています。",
  "models.for.anima-aesthetic": "イラストをじっくり、より丁寧に仕上げます。",
  "models.for.illustrious": "イラスト用。公開されている画風がいちばん豊富です。",
@@ -156,7 +156,7 @@
  "models.fits.partly": "ビデオメモリ {least} GB で動きます。{most} GB でだけ試したカードもいくつかあり、そのカードに書いてあります。",
  "models.fits.memory_tight": "メモリ {memory} GB では余裕がありません。描いている間はほかのプログラムを閉じてください。",
  "models.short.moss-turbo": "どんな絵も手早く描きます。",
- "models.short.moss": "どんな絵も。少し遅め、Civitai は不要です。",
+ "models.short.moss": "どんな絵も。変化が大きめ、Civitai は不要です。",
  "models.short.moss-edit": "言葉で絵を直し、全体を描き直します。",
  "models.short.klein-4b": "絵の一か所や、背景、季節を変えます。",
  "models.short.anima-stage": "舞台のとおりに、アニメ調で描きます。",

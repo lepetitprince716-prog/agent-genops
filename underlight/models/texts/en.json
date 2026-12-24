@@ -1,7 +1,7 @@
 {
  "models.for.anima-turbo": "Drawings, in seconds.",
  "models.for.moss-turbo": "Any kind of picture, quickly. Large Latin and simplified Chinese letters mostly come out right, many other scripts do not.",
- "models.for.moss": "Any kind of picture, more slowly. It comes from Hugging Face or ModelScope instead of Civitai.",
+ "models.for.moss": "Any kind of picture, with more varied compositions. It comes from Hugging Face or ModelScope instead of Civitai.",
  "models.for.krea2-turbo": "Photographs and materials.",
  "models.for.anima-aesthetic": "Drawings, slower and more finished.",
  "models.for.illustrious": "Drawings, with the largest choice of styles made by others.",
@@ -156,7 +156,7 @@
  "models.fits.partly": "Runs with {least} GB of graphics memory. A few of its cards on the desk were only tried with {most} GB, and say so.",
  "models.fits.memory_tight": "{memory} GB of memory is tight. Close other programs while it draws.",
  "models.short.moss-turbo": "Any kind of picture, quickly.",
- "models.short.moss": "Any kind of picture, slower, without Civitai.",
+ "models.short.moss": "Any kind of picture, more varied, without Civitai.",
  "models.short.moss-edit": "Changes a picture as you say, redrawing all of it.",
  "models.short.klein-4b": "Changes a spot, the background or the season.",
  "models.short.anima-stage": "Draws a stage as anime illustration.",

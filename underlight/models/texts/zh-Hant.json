@@ -1,7 +1,7 @@
 {
  "models.for.anima-turbo": "畫插畫，幾秒一張。",
  "models.for.moss-turbo": "什麼圖都能畫，又快。大的英文多半寫得對，繁體、日文、韓文等其他文字常常寫錯。",
- "models.for.moss": "什麼圖都能畫，慢一點。從 Hugging Face 或 ModelScope 下載，不經過 Civitai。",
+ "models.for.moss": "什麼圖都能畫，構圖變化更多。從 Hugging Face 或 ModelScope 下載，不經過 Civitai。",
  "models.for.krea2-turbo": "照片，還有布料、金屬、玻璃這些質感。",
  "models.for.anima-aesthetic": "畫插畫，慢一點，完成度更高。",
  "models.for.illustrious": "畫插畫，別人做好的畫風最多。",
@@ -156,7 +156,7 @@
  "models.fits.partly": "{least} GB 顯示記憶體能跑。有幾張卡片只在 {most} GB 上試過，那幾張卡片上寫著。",
  "models.fits.memory_tight": "{memory} GB 記憶體有點緊，畫的時候先關掉別的程式。",
  "models.short.moss-turbo": "什麼圖都能畫，又快。",
- "models.short.moss": "什麼圖都能畫，慢一點，不經過 Civitai。",
+ "models.short.moss": "什麼圖都能畫，變化更多，不經過 Civitai。",
  "models.short.moss-edit": "說哪裡要變就改圖，整張重畫。",
  "models.short.klein-4b": "改一處，或換背景、季節。",
  "models.short.anima-stage": "照搭好的場景畫動漫插畫。",
