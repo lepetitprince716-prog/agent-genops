@@ -31,8 +31,11 @@ _ENDED = {"finished": "finished", "stopped": "stopped", "failed": "failed", "int
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings = files["settings.toml"]
     settings |= {"max_data_loader_n_workers": 0} if os.name == "nt" else {"max_data_loader_n_workers": 2, "persistent_data_loader_workers": True}
-    if settings.get("lr_scheduler") == "constant" and settings.get("lr_warmup_steps"):
-        settings["lr_scheduler"] = "constant_with_warmup"
+    if warmup := settings.get("lr_warmup_steps"):
+        # A number with a point is taken for a share of the whole training.
+        settings["lr_warmup_steps"] = warmup if warmup < 1 else int(warmup)
+        if settings.get("lr_scheduler") == "constant":
+            settings["lr_scheduler"] = "constant_with_warmup"
     own = settings.get("optimizer_args", [])
     if settings.get("optimizer_type") == "AdaFactor" and not any(text.startswith("relative_step") for text in own):
         # Left to itself it finds a pace of its own, throws our learning rate and schedule away and refuses to warm up.

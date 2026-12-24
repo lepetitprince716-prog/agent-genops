@@ -50,6 +50,13 @@ class SdScripts(Place):
             self.assertEqual((settings["optimizer_type"], settings["optimizer_args"], settings["learning_rate"]), ("AdaFactor", handed, 5e-05))
         self.assertNotIn("optimizer_args", handing.hand(self.plan()).files["settings.toml"])
 
+    def test_a_slow_start_is_as_many_steps_as_the_plan_says(self):
+        """`100.0` would be a hundred times the whole training: the learning rate would not come up before its end."""
+        for given, handed in ((100, 100), (100.0, 100), (0.05, 0.05)):
+            settings = handing.hand(self.plan(warmup=given)).files["settings.toml"]
+            self.assertEqual((settings["lr_scheduler"], settings["lr_warmup_steps"], type(settings["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
+        self.assertEqual(handing.hand(self.plan(warmup=100.0, scheduler="cosine")).files["settings.toml"]["lr_scheduler"], "cosine")
+
 
 if __name__ == "__main__":
     unittest.main()
