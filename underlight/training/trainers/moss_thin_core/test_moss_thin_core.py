@@ -126,3 +126,12 @@ class MossThinCore(Place):
             self.assertEqual(Path(told["train"]["dit"]).resolve(), (self.base / home / "model" / "transformer").resolve())
             named.append(told["train"])
         self.assertEqual(named[0], named[1])
+
+    def test_a_training_whose_state_was_saved_under_full_names_goes_on_with_them(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        run = self.base / "one" / "run"
+        order = {"prepare": {"cache": str(run / "prepared")}, "train": {"cache": str(run / "prepared"), "out": str(run / "all"), "dit": str(self.base / "model")}, "stop": str(run / "stop")}
+        self.text("one/run/all/run_manifest.json", json.dumps({"recipe": {"cache": str(run / "prepared")}}))
+        self.assertEqual(run_moss.from_here(order), order)
+        self.text("one/run/all/run_manifest.json", json.dumps({"recipe": {"cache": "prepared"}}))
+        self.assertEqual(run_moss.from_here(order)["train"]["cache"], "prepared")

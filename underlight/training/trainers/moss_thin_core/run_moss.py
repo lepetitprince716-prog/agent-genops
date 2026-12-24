@@ -13,6 +13,10 @@ def words(given: dict) -> list[str]:
 def from_here(order: dict) -> dict:
     """All of it is named from the folder of this training: a comma in the path would part the prepared pictures in two, and a state is refused as soon as one of the names is another, as after a move."""
     here = Path(order["stop"]).parent
+    note = Path(order["train"]["out"]) / "run_manifest.json"
+    if note.is_file() and json.loads(note.read_text(encoding="utf-8")).get("recipe", {}).get("cache") == order["train"]["cache"]:
+        # Its state was saved under the full names and is only taken with them.
+        return order
     os.chdir(here)
     prepare, train = dict(order["prepare"]), dict(order["train"])
     prepare["cache"] = train["cache"] = os.path.relpath(train["cache"], here)
