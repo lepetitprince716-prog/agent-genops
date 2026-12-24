@@ -22,8 +22,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const nameOfIt = its => nameOf(its.sheet, its.version)
 const cardOf = its => desk.cards.find(({ id }) => id === its.card)
 
-/** A picture that was made in one piece has one place, also while it is still to come. */
-const placesOf = its => its.pieces.length ? its.pieces : Array.from({ length: isGoing(its) && its.batch?.count || 1 }, () => ({ file: its.picture, kind: 'picture', facts: {}, width: its.width || its.settings.width, height: its.height || its.settings.height }))
+/** A picture that was made in one piece has one place, also while it is still to come. Of a press that was stopped only what was drawn stays. */
+const placesOf = its => its.pieces.length ? isGoing(its) || !its.pieces.some(piece => piece.file) ? its.pieces : its.pieces.slice(0, its.pieces.findLastIndex(piece => piece.file) + 1) : Array.from({ length: isGoing(its) && its.batch?.count || 1 }, () => ({ file: its.picture, kind: 'picture', facts: {}, width: its.width || its.settings.width, height: its.height || its.settings.height }))
 export const countOf = its => placesOf(its).length
 const fileOf = (its, piece) => piece.kind === 'picture' ? piece.file : piece.file && its.picture
 const addressOf = (its, piece, number, width) => `${pictureAt(nameOfIt(its), fileOf(its, piece), width)}${its.pieces.length > 1 && piece.kind === 'picture' ? `&number=${number}` : ''}`
