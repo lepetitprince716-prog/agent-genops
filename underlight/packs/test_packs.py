@@ -1,3 +1,4 @@
+import contextlib
 import io
 import json
 import os
@@ -139,6 +140,38 @@ class Archives(unittest.TestCase):
                 unpacking.files_in(packed, 5 << 20)
             self.assertEqual(opened, ["p/a"])
             self.assertEqual(len(unpacking.files_in(packed, 9 << 20)), 3)
+
+    def test_what_lies_between_two_files_of_a_tar_is_short(self):
+        with places.ForNow() as folder:
+            packed = Path(folder) / "p.tar"
+            for kind in (tarfile.XHDTYPE, tarfile.GNUTYPE_LONGNAME, b"Z"):
+                for size, ends in ((1 << 10, contextlib.nullcontext()), (1 << 20, self.assertRaises(unpacking.TooLarge))):
+                    note = tarfile.TarInfo("p/note")
+                    note.type, note.size = kind, size
+                    packed.write_bytes(note.tobuf(tarfile.GNU_FORMAT) + bytes(size) + tarfile.TarInfo("p/a").tobuf() + bytes(1024))
+                    with self.subTest(kind=kind, size=size), ends:
+                        self.assertEqual(len(unpacking.files_in(packed)), 1)
+
+    def test_an_archive_of_more_files_than_any_program_has_is_refused_unread(self):
+        with places.ForNow() as folder, mock.patch.object(unpacking, "MOST_FILES", 3):
+            packed = Path(folder) / "p.tar"
+            for count in (2, 4):
+                with tarfile.open(packed, "w") as out:
+                    for number in range(count):
+                        out.addfile(tarfile.TarInfo(f"p/{number}"))
+                for raw in (packed, zipped({f"p/{number}": "" for number in range(count)})):
+                    with self.assertRaises(unpacking.TooLarge) if count > 3 else contextlib.nullcontext():
+                        self.assertEqual(len(unpacking.files_in(raw)), count)
+
+    def test_the_same_bytes_are_not_unpacked_for_one_file_after_another(self):
+        raw = bytearray(zipped({"p/a": bytes(200), "p/b": "", "p/c": ""}))
+        first = raw.index(b"PK\1\2")
+        for _ in range(2):
+            entry = raw.index(b"PK\1\2", first + 4)
+            raw[entry:entry + 46] = raw[first:first + 46]
+            first = entry
+        with self.assertRaises(unpacking.TooLarge):
+            unpacking.files_in(bytes(raw))
 
     def test_the_browser_that_looks_at_a_pack_speaks_to_this_computer_only(self):
         with mock.patch.object(page.subprocess, "Popen", side_effect=OSError) as opened, self.assertRaises(OSError):
