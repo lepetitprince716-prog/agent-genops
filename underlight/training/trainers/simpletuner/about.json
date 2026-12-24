@@ -52,6 +52,7 @@
    "resolution_type": "pixel_area",
    "train_batch_size": "{batch}",
    "gradient_accumulation_steps": "{gather}",
+   "optimizer": "torch-adamw",
    "lora_dropout": 0,
    "caption_dropout_probability": 0,
    "noise_offset": 0,

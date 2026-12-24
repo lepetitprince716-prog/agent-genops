@@ -78,7 +78,7 @@ class SimpleTuner(Place):
 
         self.assertEqual(handed(scheduler="cosine"), ("cosine", plan.total, set()))
         self.assertEqual(handed(scheduler="cosine", warmup=20), ("cosine", plan.total, {"warmup"}))
-        self.assertEqual(handed(scheduler="constant", warmup=20)[2], {"warmup"})
+        self.assertEqual(handed(scheduler="constant", warmup=20), ("constant_with_warmup", 20, set()))
         for name in ("linear", "polynomial", "constant_with_warmup"):
             self.assertEqual(handed(scheduler=name, warmup=20), (name, 20, set()))
         self.assertEqual(handed(scheduler="cosine_with_restarts"), (None, None, {"scheduler"}))
@@ -89,6 +89,16 @@ class SimpleTuner(Place):
         for scheduler, left_out in (("cosine", True), ("constant", False)):
             handed = handing.hand(replace(plan, values={**plan.values, "optimizer": "adamw_schedulefree", "scheduler": scheduler, "warmup": 20}))
             self.assertEqual(("scheduler" in handed.left_out, "warmup" in handed.left_out, handed.files["config.json"]["lr_warmup_steps"]), (left_out, False, 20))
+
+    def test_what_it_would_not_take_is_put_the_way_it_takes_it(self):
+        """A fraction where it wants a whole number ends it before it begins, and so does an optimizer nobody names. For it a seed of 0 is the time of day."""
+        plan = self.plan(f"{WORDS} lr_warmup_steps snr_gamma")
+        Path(plan.here).mkdir(parents=True)
+        handed = handing.hand(replace(plan, values={**plan.values, "optimizer": "came", "scheduler": "linear", "warmup": 0.1, "min_snr": 5.5, "seed": 0}))
+        told = handed.files["config.json"]
+        self.assertEqual((told["optimizer"], told["lr_warmup_steps"], told["snr_gamma"]), ("torch-adamw", round(plan.total / 10), 6))
+        self.assertLessEqual({"optimizer", "seed"}, {*handed.left_out})
+        self.assertNotIn("seed", handing.hand(plan).left_out)
 
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()

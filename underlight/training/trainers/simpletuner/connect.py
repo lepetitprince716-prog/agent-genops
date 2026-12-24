@@ -8,6 +8,13 @@ from .. import Plan
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     told = files["config.json"]
+    # It takes no fractions here.
+    if "snr_gamma" in told:
+        told["snr_gamma"] = max(1, round(told["snr_gamma"]))
+    if warmup := told.get("lr_warmup_steps"):
+        told["lr_warmup_steps"] = round(warmup * plan.total if warmup < 1 else warmup)
+        if told.get("lr_scheduler") == "constant":
+            told["lr_scheduler"] = "constant_with_warmup"
     # Left alone it comes down within a thousand steps, however long the training is, and then goes up again.
     if told.get("lr_scheduler") == "cosine" and not _alone(plan):
         told["lr_warmup_steps"] = plan.total
@@ -15,10 +22,9 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    scheduler = plan.values.get("scheduler", "")
-    if _alone(plan):
-        return [] if scheduler.startswith("constant") else ["scheduler"]
-    return ["warmup"] if plan.values.get("warmup") and scheduler in ("constant", "cosine") else []
+    scheduler = plan.values.get("scheduler", "constant")
+    ignored = {"scheduler": _alone(plan) and not scheduler.startswith("constant"), "warmup": plan.values.get("warmup") and scheduler == "cosine" and not _alone(plan), "seed": plan.values.get("seed") == 0}
+    return [word for word, so in ignored.items() if so]
 
 
 def _alone(plan: Plan) -> bool:
