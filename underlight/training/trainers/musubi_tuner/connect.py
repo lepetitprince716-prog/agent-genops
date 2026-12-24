@@ -19,6 +19,10 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         settings["lr_warmup_steps"] = warmup if warmup < 1 else int(warmup)
         if settings.get("lr_scheduler") == "constant":
             settings["lr_scheduler"] = "constant_with_warmup"
+    own = settings.get("optimizer_args", [])
+    if settings.get("optimizer_type") == "adafactor" and not any(text.startswith("relative_step") for text in own):
+        # Left to itself it finds a pace of its own, throws our learning rate away and refuses to warm up.
+        settings["optimizer_args"] = ["relative_step=False", "scale_parameter=False", *own]
     if plan.run and not plan.practice:
         _vocabulary(Path(plan.run) / "hub")
     return files

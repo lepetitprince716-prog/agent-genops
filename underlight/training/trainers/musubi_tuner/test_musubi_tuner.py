@@ -73,6 +73,14 @@ class MusubiTuner(Place):
             told = handing.hand(replace(plan, values={**plan.values, "warmup": given})).files["train.toml"]
             self.assertEqual((told["lr_scheduler"], told["lr_warmup_steps"], type(told["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
 
+    def test_adafactor_keeps_to_the_learning_rate_of_the_plan(self):
+        ours, theirs = ["relative_step=False", "scale_parameter=False"], ["relative_step=True"]
+        for given, handed in (([], ours), (["weight_decay=0.01"], [*ours, "weight_decay=0.01"]), (theirs, theirs)):
+            plan = self.plan(source=str(self.copy()))
+            _, told = self.settings(replace(plan, values={**plan.values, "optimizer": "adafactor", "optimizer_args": given}))
+            self.assertEqual((told["optimizer_type"], told["optimizer_args"], told["learning_rate"]), ("adafactor", handed, 1e-4))
+        self.assertNotIn("optimizer_args", self.settings(self.plan())[1])
+
     def test_the_word_list_of_comfyui_is_laid_where_the_trainer_looks(self):
         for name in connect._FROM_COMFY:
             self.text(f"comfy_here/comfy/text_encoders/qwen25_tokenizer/{name}", name)
