@@ -67,7 +67,9 @@ def _trimmed(layer: Layer) -> tuple[np.ndarray, int, int]:
     if not len(rows):
         return layer.pixels[:0, :0], 0, 0
     top, left = int(rows[0]), int(columns[0])
-    pixels = layer.pixels[top : rows[-1] + 1, left : columns[-1] + 1]
+    place = slice(top, rows[-1] + 1), slice(left, columns[-1] + 1)
+    # The file may be given away, and any program can show the colours under a clear place again.
+    pixels = layer.pixels[place] * solid[place][..., None]
     if max(pixels.shape[:2]) > MAX_SIDE:
         raise ValueError(f"layer {layer.name!r} is larger than {MAX_SIDE} pixels per side")
     return pixels, layer.x + left, layer.y + top

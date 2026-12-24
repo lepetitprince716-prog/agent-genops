@@ -259,7 +259,7 @@ class RoundTrip(Folder):
             if isinstance(a, Group):
                 self.compare(a.children, b.children)
             else:
-                np.testing.assert_array_equal(a.pixels, b.pixels)
+                np.testing.assert_array_equal(a.pixels, b.pixels * (b.pixels[..., 3:] > 0), "all but the colours of clear places")
 
     def test_every_blend_mode_survives(self):
         layers = [Layer(mode, noise(2, 3), blend=mode) for mode in PSD_KEYS]
@@ -272,6 +272,15 @@ class RoundTrip(Folder):
         layer = self.round_trip([Layer("a", pixels, x=2, y=1)], (31, 40)).layers[0]
         self.assertEqual((layer.x, layer.y, layer.pixels.shape), (7, 8, (13, 13, 4)))
         np.testing.assert_array_equal(layer.pixels, pixels[7:20, 5:18])
+
+    def test_no_colours_stay_under_clear_places(self):
+        pixels = noise(12, 12, opaque=True)
+        pixels[2:9, 2:9, 3] = 0
+        before = pixels.copy()
+        layer = self.round_trip([Layer("a", pixels)], (12, 12)).layers[0]
+        self.assertFalse(layer.pixels[2:9, 2:9].any(), "what was only made transparent could be shown again")
+        np.testing.assert_array_equal(layer.pixels[9:], before[9:])
+        np.testing.assert_array_equal(pixels, before)
 
     def test_empty_layers_groups_and_documents(self):
         layers = [Layer("透明", np.zeros((4, 4, 4), np.float32)), Group("空", [])]
