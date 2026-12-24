@@ -84,16 +84,16 @@ class Asking(Table):
         self.assertTrue(self.by(self.claude, "make", **given)["ok"])
 
     def test_values_are_turned_with_a_reason_and_nothing_is_drawn(self):
-        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
+        sheet = self.do("draw", idea="a fox", model="moss-turbo", settings={"cfg": 2.2})["sheet"]
         ask = self.ask("tune", sheet=sheet)
         told = self.by(self.claude, "listen")
         values = " ".join(told["result"]["values"])
         self.assertIn("STEPS: now", values)
         self.assertNotIn("CFG", values, "the person holds that one")
-        self.assertIn("4.5", told["result"]["they_hold"])
+        self.assertIn("2.2", told["result"]["they_hold"])
         self.assertIn("look(", told["result"]["first"])
         self.assertEqual((told["next"]["do"], told["next"]["with"]["sheet"]), ("turn_values", sheet))
-        self.assertTrue(self.by(self.claude, "turn_values", sheet=sheet, settings={"steps": 30}, why="calmer lines")["ok"])
+        self.assertTrue(self.by(self.claude, "turn_values", sheet=sheet, settings={"steps": 18}, why="calmer lines")["ok"])
         done = errands.read(ask["id"])
         self.assertEqual((done.state, done.version, done.why, len(sheets.read(self.call, sheet).versions)), ("done", "v1", "calmer lines", 1))
 
@@ -274,16 +274,16 @@ class ByLetter(Table):
         self.assertEqual(operations.typed("make", following["with"]).count("--views ..."), 3)
 
     def test_a_letter_about_values_names_them_and_reads_them_back(self):
-        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
+        sheet = self.do("draw", idea="a fox", model="moss-turbo", settings={"cfg": 2.2})["sheet"]
         written = self.do("write_letter", kind="tune", sheet=sheet)["letter"]
         for part in ("STEPS: now", "WHY:", "leave them as they are", "“a fox”"):
             self.assertIn(part, written)
-        answer = "Sure!\n**STEPS:** 30 (more detail)\nCFG: 9\nWIDTH: about 1024\nSAMPLER: nonsense\nWHY: 线条更稳\nBY: Kimi"
+        answer = "Sure!\n**STEPS:** 18 (more detail)\nCFG: 9\nWIDTH: about 1024\nSAMPLER: nonsense\nWHY: 线条更稳\nBY: Kimi"
         read = self.do("read_answer", kind="tune", sheet=sheet, answer=answer)
-        self.assertEqual((read["settings"].get("steps"), "cfg" in read["settings"], "sampler" in read["settings"], read["why"]), (30, False, False, "线条更稳"))
+        self.assertEqual((read["settings"].get("steps"), "cfg" in read["settings"], "sampler" in read["settings"], read["why"]), (18, False, False, "线条更稳"))
         ask = self.ask("tune", sheet=sheet)
         turned = self.do("take_answer", kind="tune", sheet=sheet, answer=answer)
-        self.assertEqual((turned["turned"]["steps"]["to"], turned["turned"]["steps"]["by"], self.state(ask), len(sheets.read(self.call, sheet).versions)), (30, "Kimi", "done", 1))
+        self.assertEqual((turned["turned"]["steps"]["to"], turned["turned"]["steps"]["by"], self.state(ask), len(sheets.read(self.call, sheet).versions)), (18, "Kimi", "done", 1))
         self.assertEqual(self.by(self.call, "read_answer", kind="tune", sheet=sheet, answer=written)["trouble"]["code"], "answer_is_the_letter")
         self.assertEqual(self.by(self.call, "read_answer", kind="tune", sheet=sheet, answer="It looks good.")["trouble"]["code"], "answer_no_values")
 
