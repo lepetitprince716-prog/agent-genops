@@ -557,6 +557,9 @@ class Whole(Case):
         self.assertIsInstance(disk.kind, Unknown)
         self.assertEqual(disk.free_gb, 12.0)
 
+    def test_no_word_of_the_report_is_a_name_people_have_on_a_rented_computer(self):
+        self.assertNotIn('"root"', look(host=self.host).to_json())
+
     def test_a_stuck_probe_does_not_hold_up_the_rest(self):
         self.host.slow = {"memory"}
         self.addCleanup(self.host.goes_on.set)
