@@ -46,6 +46,7 @@
    "num_train_epochs": 0,
    "checkpoint_step_interval": "{save_every}",
    "checkpoints_total_limit": 100,
+   "checkpointing_use_tempdir": true,
    "resume_from_checkpoint": "latest",
    "resolution": "{resolution}",
    "resolution_type": "pixel_area",

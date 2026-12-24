@@ -98,3 +98,14 @@ class SimpleTuner(Place):
         seen = hearing.hear(plan, self.place, 1)
         self.assertEqual(seen.versions, ((40, str(style / "checkpoint-40" / "pytorch_lora_weights.safetensors")),))
         self.assertEqual((seen.step, seen.seconds_per_step, seen.loss, seen.resume_step), (85, 1.3, 0.091, 40))
+
+    def test_a_state_that_was_cut_off_while_it_was_written_is_no_state(self):
+        """It writes the network long before the rest, and goes on from the newest folder by name. Written aside first, a state has its name only when it is whole."""
+        plan = self.plan(f"{WORDS} checkpointing_use_tempdir")
+        style = Path(plan.here) / "style"
+        for name in ("checkpoint-40", "checkpoint-80-tmp"):
+            (style / name).mkdir(parents=True)
+            style_file(style / name / "pytorch_lora_weights.safetensors")
+        self.assertIs(handing.hand(plan).files["config.json"]["checkpointing_use_tempdir"], True)
+        seen = hearing.hear(plan, self.place, 1)
+        self.assertEqual(([step for step, _ in seen.versions], seen.resume_step), ([40], 40))
