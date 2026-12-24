@@ -14,7 +14,7 @@
  },
  "moss": {
   "draft": {"side": 512, "steps": 10},
-  "variety": {"strength": 0.8, "until": 0.25, "beside_views": 0.5},
+  "variety": {"strength": 0.65, "until": 0.25, "beside_views": 0.5},
   "vary": {"slight": 0.5, "strong": 0.7},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "photo", "longest": 3840}
  },
