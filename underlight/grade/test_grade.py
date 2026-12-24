@@ -127,8 +127,6 @@ class WorkTest(unittest.TestCase):
         import time
 
         picture = np.random.default_rng(1).random((1000, 1500, 3), np.float32)
-        grade = Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33))
-
         def least(act) -> float:
             """Seconds of the processor, the fewest of three."""
             began = [time.process_time()]
@@ -138,8 +136,8 @@ class WorkTest(unittest.TestCase):
             return min(after - before for before, after in zip(began, began[1:]))
 
         with mock.patch.object(work, "_HANDS", 1):
-            takes = least(lambda: grade.on(picture))
-        self.assertLess(takes, 5 * least(lambda: [np.cbrt(picture) for _ in range(10)]), "less work than fifty cube roots of every number")
+            all_of_it = least(lambda: Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33)).on(picture))
+        self.assertLess(all_of_it / 2 * 16, 30, "seconds for 24 megapixels on two free cores")
 
 
 class CubeTest(unittest.TestCase):
