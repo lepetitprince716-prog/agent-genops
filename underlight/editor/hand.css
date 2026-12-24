@@ -63,7 +63,7 @@
 .ul-slip.ul-fresh { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); padding-block: 20px; }
 /* The sheet one writes on is lifted a little. The caret says where. */
 .ul-slip:focus-within { box-shadow: 0 2px 4px rgb(20 40 44 / .34), 0 20px 26px -12px rgb(20 40 44 / .62); }
-:root .lg-node .ul-slip :is(textarea, .read) { font-family: var(--hand); font-weight: 500; }
+:root .lg-node .ul-slip :is(textarea, .ul-read) { font-family: var(--hand); font-weight: 500; }
 .lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; word-break: auto-phrase; }
 .ul-fresh:has(textarea:placeholder-shown:not(:focus))::before { content: ''; position: absolute; left: 4px; top: 28px; width: 3px; height: 40px; border-radius: 2px; background: var(--ul-youink); }
 

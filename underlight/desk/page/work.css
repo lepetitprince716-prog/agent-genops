@@ -3,9 +3,9 @@
 :where(.words) textarea { display: block; border: 0; background: none; resize: none; width: 100%; padding: 0; field-sizing: content; scrollbar-width: thin }
 .words textarea:focus-visible { outline: none }
 .said { position: relative; background: var(--yours); color: var(--you-ink); padding: var(--slip-by, 8px) var(--space-reach); border-radius: 2px; font: var(--type-sentence); box-shadow: 0 1px 2px rgb(20 40 44 / .3); min-width: 0; white-space: pre-line }
-.said :is(textarea, .read) { font: var(--type-sentence) }
+.said :is(textarea, .ul-read) { font: var(--type-sentence) }
 .said textarea { width: auto; min-width: 2em; max-width: 100%; max-height: 5lh }
-.said .read { max-height: 5lh }
+.said .ul-read { max-height: 5lh }
 body:not(.rest) .words > .top > .said { margin-inline-start: calc(-1 * var(--space-reach)) }
 .tall:not(.dials) .words > .top > .said { flex: 1 0 calc(100% + 2 * var(--space-reach)); margin-inline-end: calc(-1 * var(--space-reach)); & textarea { width: 100% } }
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
@@ -113,7 +113,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 /* nothing made yet: the words are the page */
 .rest .words { flex: 1 0 auto; min-height: 250px; padding: 28px var(--space-table) 32px; gap: 14px }
 .rest .top { min-height: 36px; padding-top: 4px }
-.rest .words .slip.first { --slip-by: 20px; margin-inline: calc(-1 * var(--space-reach)); &, & :is(textarea, .read) { font: var(--type-hint) } }
+.rest .words .slip.first { --slip-by: 20px; margin-inline: calc(-1 * var(--space-reach)); &, & :is(textarea, .ul-read) { font: var(--type-hint) } }
 .shapes { text-transform: capitalize }
 .rest .shapes { margin-inline-start: calc(-1 * var(--space-reach)) }
 .rest .words .foot .key { margin-inline-end: calc(-1 * var(--space-reach)) }
@@ -156,7 +156,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   .top.wraps .hold { display: none }
   .dials .top.wraps .acts { margin-top: 10px }
   .said { display: inline-block; max-width: 100% }
-  .said:has(> .read) { display: inline-grid }
+  .said:has(> .ul-read) { display: inline-grid }
   .dials .words .said { width: calc(100% + 2 * var(--space-reach)) }
   .told { gap: 4px }
   .say, .tall .say { flex: none; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 16px }
@@ -220,7 +220,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 @media (min-width: 1101px) { .taken .say .slip { min-height: 64px } .rest .words { min-height: 0 } .rest .words > :not(.slip) { flex: none } .rest .words > .slip.first { flex: 1 1 auto; min-height: 0 } .rest .slip.first textarea { height: 100%; min-height: 0; max-height: 100% } }
 /* the rulers lie whole and two by two here too, and the sentence keeps its place above them on a low page */
 .rest.dials .words > .rows { flex: none }
-@media (min-width: 1101px) { .rest.dials .words { padding-inline: var(--space-sheet) } .rest.dials .words > .slip.first { min-height: 88px; &, & :is(textarea, .read) { font: var(--type-sentence) } } }
+@media (min-width: 1101px) { .rest.dials .words { padding-inline: var(--space-sheet) } .rest.dials .words > .slip.first { min-height: 88px; &, & :is(textarea, .ul-read) { font: var(--type-sentence) } } }
 @media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }
 .top .hold { margin-inline-start: auto }
 
@@ -247,7 +247,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   & > .say .key { grid-area: 2 / 2; min-height: 44px }
   & > .say.say { position: sticky; z-index: 1; bottom: -12px; margin: 0 calc(-1 * var(--space-sheet)) -12px; padding: 0 calc(var(--space-sheet) - var(--space-reach)) 12px; animation: covers 1ms linear; animation-timeline: scroll(); @supports not (animation-timeline: scroll()) { background: var(--leaf) } }
   & > .say:has(> .slip:not(.empty)) { flex-shrink: 0 }
-  & > .say > .slip > :is(textarea, .read) { max-height: max(2lh, round(down, 24dvh, 1lh)) }
+  & > .say > .slip > :is(textarea, .ul-read) { max-height: max(2lh, round(down, 24dvh, 1lh)) }
   & > .top > .contents > .said { margin-inline-start: calc(-1 * var(--space-reach)) }
   /* less than a line is left where the English ends: the slip takes it, and the sheet ends with the picture */
   &:has(> .told .longer) { min-height: var(--room, var(--h)); & > .say { flex-grow: 1 } }
