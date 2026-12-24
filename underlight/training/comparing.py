@@ -51,7 +51,7 @@ def train_compare(
         job = state.change(place, lambda now: replace(now, **{which: replace(getattr(now, which), answers=sheet.answers)}))
     if sheet.missing:
         _can_draw(call, job)
-        running = drawing(job.id) or tasks.start(call, "training_compare", lambda progress: _draw(call, place, which, progress), total=len(sheet.columns) * len(sheet.rows), unit="steps", training=job.id, name=job.name)
+        running = drawing(job.id, which) or tasks.start(call, "training_compare", lambda progress: _draw(call, place, which, progress), total=len(sheet.columns) * len(sheet.rows), unit="steps", training=job.id, name=job.name, sheet=which)
         ended = tasks.wait(running.id, 0 if call.door == "page" else _PATIENCE)
         if ended.trouble:
             raise Trouble.again(ended.trouble)
@@ -125,23 +125,29 @@ def _filled(drawn: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
     return drawn
 
 
-def drawing(training: str) -> tasks.Task | None:
-    return next((task for task in tasks.recent("training_compare") if task.state == "running" and task.facts["training"] == training), None)
+def drawing(training: str, which: str = "") -> tasks.Task | None:
+    return next((task for task in tasks.recent("training_compare") if task.state == "running" and task.facts["training"] == training and which in ("", task.facts["sheet"])), None)
 
 
 def _draw(call: Call, place: Path, which: str, progress: tasks.Progress) -> dict[str, Any]:
-    job = state.load(place)
-    sheet = getattr(job, which)
-    whole, folder = len(sheet.columns) * len(sheet.rows), place / "sheet"
-    folder.mkdir(exist_ok=True)
-    for row, column in sheet.missing:
-        progress.at(whole - len(sheet.missing))
+    """The sheet is read anew for every picture: while one is drawn the person may have asked for other ideas, or for another version."""
+    (place / "sheet").mkdir(exist_ok=True)
+    while (sheet := getattr(job := state.load(place), which)) and sheet.missing:
+        row, column = sheet.missing[0]
+        whole = len(sheet.columns) * len(sheet.rows)
+        progress.at(whole - len(sheet.missing), whole)
         picture = _one(call, as_comfy_names(call, _bundle(job), graph(job, row, column)), progress, whole - len(sheet.missing))
         file = f"{which}-{uuid.uuid4().hex[:8]}.png"
-        picture.save(folder / file)
-        sheet = replace(sheet, cells={**sheet.cells, f"{row['id']}/{column['id']}": file})
-        state.change(place, lambda now: replace(now, **{which: replace(getattr(now, which), cells=sheet.cells)}))
-    return {"training": job.id}
+        picture.save(place / "sheet" / file)
+        state.change(place, lambda now: _put_in(now, which, sheet, f"{row['id']}/{column['id']}", file))
+    return {"training": place.name}
+
+
+def _put_in(now: state.Training, which: str, drawn_for: state.Comparison, cell: str, file: str) -> state.Training:
+    sheet = getattr(now, which)
+    if sheet is None or (sheet.rows, sheet.columns) != (drawn_for.rows, drawn_for.columns):
+        return now
+    return replace(now, **{which: replace(sheet, cells={**sheet.cells, cell: file})})
 
 
 def _one(call: Call, drawn: dict[str, Any], progress: tasks.Progress, done: int) -> Image.Image:

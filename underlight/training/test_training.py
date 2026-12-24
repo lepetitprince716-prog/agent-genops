@@ -494,6 +494,58 @@ class Compared(unittest.TestCase):
             self.assertEqual({n for n, node in dressed.items() if ["style", 0] in node["inputs"].values()}, users, name)
 
 
+class Drawn(Home):
+    """The comparison while ComfyUI draws it: every picture is one colour, made from the words, the version and the strength it was asked for."""
+
+    def setUp(self):
+        super().setUp()
+        self.training = self.finished()
+        self.place = state.folder(self.call, self.training.id)
+        self.page = replace(self.call, door="page")
+        self.begun, self.go_on = threading.Event(), threading.Event()
+        for name, stand_in in (("_can_draw", lambda *_: None), ("graph", lambda job, row, column: (row, column)), ("as_comfy_names", lambda call, model, drawn: drawn), ("_one", self.one)):
+            hold = mock.patch.object(comparing, name, stand_in)
+            hold.start()
+            self.addCleanup(hold.stop)
+        self.addCleanup(self.over)
+
+    def one(self, call, drawn, progress, done):
+        self.begun.set()
+        self.go_on.wait(20)
+        return Image.new("RGB", (8, 8), self.colour(*drawn))
+
+    def colour(self, row, column):
+        return tuple(hashlib.sha256(f"{row['words']} {column['version']} {column['strength']}".encode()).digest()[:3])
+
+    def over(self):
+        self.go_on.set()
+        while task := comparing.drawing(self.training.id):
+            tasks.wait(task.id, 20)
+
+    def drawn(self, which) -> list[tuple]:
+        """What does not show what its row and its column say, once all is drawn."""
+        self.over()
+        sheet = getattr(state.load(self.place), which)
+        wrong = [(row["id"], column["id"]) for row, column in sheet.missing]
+        for row, column in ((row, column) for row in sheet.rows for column in sheet.columns if (row["id"], column["id"]) not in wrong):
+            with Image.open(self.place / "sheet" / sheet.cells[f"{row['id']}/{column['id']}"]) as opened:
+                if opened.getpixel((0, 0)) != self.colour(row, column):
+                    wrong.append((row["id"], column["id"]))
+        return wrong
+
+    def test_other_ideas_get_pictures_of_their_own_although_the_first_ones_are_being_drawn(self):
+        comparing.train_compare(self.page, self.training.id, ideas=["cat, roof, night, moon"])
+        self.assertTrue(self.begun.wait(20))
+        comparing.train_compare(self.page, self.training.id, ideas=["ship, sea, day, wind"])
+        self.assertEqual(self.drawn("comparison"), [])
+
+    def test_the_strengths_are_drawn_although_the_versions_still_are(self):
+        comparing.train_compare(self.page, self.training.id, ideas=["cat, roof, night, moon"])
+        self.assertTrue(self.begun.wait(20))
+        comparing.train_compare(self.page, self.training.id, strength_of="v1")
+        self.assertEqual((self.drawn("strengths"), self.drawn("comparison")), ([], []))
+
+
 class Theirs(Home):
     """A trainer the person has already is asked for before anything is copied, and is the one that trains."""
 
