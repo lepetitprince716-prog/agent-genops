@@ -488,6 +488,13 @@ class Broken(unittest.TestCase):
             self.assertEqual(told["facts"]["size"], told_size(size))
         self.assertEqual((told_size(232589), told_size(0)), ("233 KB", "0 KB"))
 
+    def test_who_has_another_model_with_the_same_file_gets_that_file_alone(self):
+        self.refused("page")
+        size = next(file["bytes"] for file in catalogue()["files"].values() if file["name"] == parts.MANNER)
+        with mock.patch("underlight.finish.broken.to_fetch", return_value={"clear-faces": 4 * 10**9, "klein-4b": 8 * 10**9, "moss-edit": size}):
+            told = self.refused("page")
+        self.assertEqual((told["repairs"][0]["with"]["model"], told["facts"]["size"]), ("moss-edit", told_size(size)))
+
     def test_every_network_says_it(self):
         for name in parts.NAMES:
             with self.subTest(name), self.assertRaises(Damaged):

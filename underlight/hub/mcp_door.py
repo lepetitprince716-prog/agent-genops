@@ -7,19 +7,23 @@ import os
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, BinaryIO
 
 from . import operations, toolbox
 from .client import LONGEST, Desk, attached, plain
+from .parsing import LARGEST, parsed
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 """Protocol versions that begin with a handshake."""
 STATELESS = ("2026-07-28",)
 """Protocol versions in which every request says who asks and what they can do."""
 _STEP = 5
+_MOST = 100
+"""Messages in one line."""
 _NAMES = {"claude-ai": "Claude", "claude-code": "Claude", "codex-mcp-client": "Codex"}
+_LONGEST_NAME = 40
 _numbers = itertools.count(1)
 _META = "io.modelcontextprotocol/"
 _WHO = {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0"}
@@ -70,15 +74,13 @@ class McpDoor:
 
     def hear(self, line: bytes) -> None:
         try:
-            message = json.loads(line)
+            message = parsed(line)
         except ValueError:
             return self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}})
-        if isinstance(message, dict) and "id" in message and not isinstance(message["id"], (str, int)):
-            self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "an id is a string or a whole number"}})
-        elif isinstance(message, list) and message:
+        if isinstance(message, list) and 0 < len(message) <= _MOST:
             threading.Thread(target=self._take_batch, args=(message,), daemon=True).start()
-        elif isinstance(message, dict) and message.get("method") == "tools/call" and "id" in message:
-            going = self._going[message["id"]] = Going(((message.get("params") or {}).get("_meta") or {}).get("progressToken"))
+        elif isinstance(message, dict) and message.get("method") == "tools/call" and _is_id(message.get("id")):
+            going = self._going[message["id"]] = Going(_group(_group(message.get("params")).get("_meta")).get("progressToken"))
             threading.Thread(target=self._take, args=(message, going), daemon=True).start()
         else:
             self._take(message)
@@ -105,9 +107,11 @@ class McpDoor:
             return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "not a request"}}
         if "method" not in message:
             return self._hear_answer(message)
-        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        params = _group(message.get("params"))
         if "id" not in message:
             return self._hear_notice(message["method"], params)
+        if not _is_id(message["id"]):
+            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "an id is a string or a whole number"}}
         answer: Message = {"jsonrpc": "2.0", "id": message["id"]}
         try:
             client = self._who_asks(params)
@@ -119,7 +123,7 @@ class McpDoor:
             return {**answer, "error": {"code": -32603, "message": f"{type(error).__name__}: {error}"}}
 
     def _who_asks(self, params: Message) -> Client:
-        meta = params.get("_meta") or {}
+        meta = _group(params.get("_meta"))
         version = meta.get(_META + "protocolVersion")
         if version is None:
             return self._client
@@ -199,24 +203,24 @@ class McpDoor:
 
     def _hear_answer(self, message: Message) -> None:
         """The person answered in the client's window, perhaps long after the call that asked was over."""
-        question = self._questions.pop(message.get("id"), None)
+        question = self._questions.pop(message["id"], None) if _is_id(message.get("id")) else None
         if question is None:
             return
-        action = (message.get("result") or {}).get("action")
+        action = _group(message.get("result")).get("action")
         if action in ("accept", "decline"):
             threading.Thread(target=self._desk.settle, args=(question.request, action == "accept"), daemon=True).start()
         else:
             question.dismissed.set()
 
     def _after_question(self, request: str, responses: Any, going: Going) -> Message:
-        action = ((responses or {}).get("yes") or {}).get("action") if isinstance(responses, dict) else None
+        action = _group(_group(responses).get("yes")).get("action")
         if action in ("accept", "decline"):
             self._desk.settle(request, action == "accept")
             return self._patiently("wait", {"id": request}, going)
         return self._desk.do("wait", {"id": request}, 0)
 
     def _hear_notice(self, method: str, params: Message) -> None:
-        if method == "notifications/cancelled" and (going := self._going.get(params.get("requestId"))):
+        if method == "notifications/cancelled" and _is_id(id := params.get("requestId")) and (going := self._going.get(id)):
             going.cancelled.set()
 
     def _told(self, tool: str, did: str, answer: Message, more: str = "") -> Message:
@@ -260,18 +264,34 @@ def serve() -> int:
             os._exit(0)
 
     door = McpDoor(Desk("chat"), write)
-    for line in questions:
+    for line in _lines(questions):
         if line.strip():
             door.hear(line)
     door.finish(3)
     return 0
 
 
+def _lines(questions: BinaryIO) -> Iterator[bytes]:
+    """Of a line longer than anything we are asked only the beginning, which is refused as no JSON."""
+    while line := questions.readline(LARGEST):
+        yield line
+        while len(line) == LARGEST and not line.endswith(b"\n"):
+            line = questions.readline(LARGEST)
+
+
+def _is_id(value: Any) -> bool:
+    return isinstance(value, (str, int)) and not isinstance(value, bool)
+
+
+def _group(value: Any) -> Message:
+    """What should be named values, or none of them."""
+    return value if isinstance(value, dict) else {}
+
+
 def _client(info: Any, abilities: Any, stateless: bool = False) -> Client:
-    info, abilities = (info if isinstance(info, dict) else {}), (abilities if isinstance(abilities, dict) else {})
+    info, window = _group(info), _group(abilities).get("elicitation")
     name = str(info.get("name") or "")
-    window = abilities.get("elicitation")
-    return Client(_NAMES.get(name) or str(info.get("title") or name), isinstance(window, dict) and (not window or "form" in window), stateless)
+    return Client((_NAMES.get(name) or str(info.get("title") or name))[:_LONGEST_NAME], isinstance(window, dict) and (not window or "form" in window), stateless)
 
 
 def _tool(op: operations.Operation) -> Message:

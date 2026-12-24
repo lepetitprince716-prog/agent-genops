@@ -153,6 +153,8 @@ class Waiting(Desk):
         able = mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 32))
         able.start()
         self.addCleanup(able.stop)
+        with waiting._waiter:  # whoever waited in the test before is gone
+            pass
 
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
         self.assertIn("a dog on a beach", self.waits("draw").prompt)
@@ -961,6 +963,23 @@ class Page(unittest.TestCase):
             process.exit(0)
         """
         self.assertEqual(self.played(code), [True, False, False, False, True, False, "safe, ", ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_browser_that_keeps_nothing_shows_the_same_page(self):
+        code = self.ROOM + """
+            document.createElement = tag => ({ tag, append() {}, setAttribute() {} })
+            const { under, HERE } = await import('./english.js'), { remember, remembered } = await import('./dom.js')
+            const no = () => { throw new Error('no') }, seen = []
+            desk.sheet = paper('a')
+            for (const keeps of [{ configurable: true, get: no }, { configurable: true, value: { getItem: () => null, setItem: no } }]) {
+              Object.defineProperty(globalThis, 'localStorage', keeps)
+              remember('light', 'lit')
+              seen.push([remembered('light'), under(paper('a').versions[0], HERE).tag])
+            }
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"sign.js": "export const act = () => 'better'"}), [[None, "div"]] * 2)
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_finds_the_card_somebody_means(self):

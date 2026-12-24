@@ -1,4 +1,6 @@
 """The chat door as a program on the other end of the line sees it."""
+import io
+import itertools
 import json
 import re
 import shlex
@@ -14,8 +16,8 @@ from typing import Annotated
 from unittest import mock
 
 import underlight.hub.table  # noqa: F401
-from underlight.hub import operations, sheets, texts, toolbox
-from underlight.hub.call import Answer, Missed, Next, Talk
+from underlight.hub import mcp_door, operations, sheets, texts, toolbox
+from underlight.hub.call import Answer, Call, Missed, Next, Talk
 from underlight.hub.client import Desk as Client, plain
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
@@ -25,6 +27,8 @@ from underlight.hub.troubles import Trouble
 CLAUDE_CODE = {"protocolVersion": "2025-11-25", "capabilities": {"roots": {"listChanged": True}, "elicitation": {}}, "clientInfo": {"name": "claude-code", "title": "Claude Code", "version": "2.1.263"}}
 CODEX = {"protocolVersion": "2025-06-18", "capabilities": {"elicitation": {"form": {}, "url": {}}}, "clientInfo": {"name": "codex-mcp-client", "title": "Codex", "version": "0.146.0"}}
 WAIT_FOR_PERSON = {"ok": True, "result": {"asked": "r-1", "question": "Fetch 9 GB?", "for_person": "下载 9 GB 吗？"}, "next": {"do": "wait", "with": {"id": "r-1"}, "say": ""}}
+
+ODD = (None, True, 7, "x", [1], {"_meta": 7}, {"_meta": "x", "requestId": [1], "name": "get_ready", "requestState": 5, "inputResponses": {"yes": "accept"}}, {"_meta": {"progressToken": []}, "name": "do_more", "arguments": {"what": "x", "with": 7}})
 
 
 class Desk:
@@ -123,6 +127,31 @@ class Chat(unittest.TestCase):
         self.say("ping", 9)
         self.reply(9)
         self.assertEqual(self.reply(3)["error"]["code"], -32602)
+
+    def test_no_kind_of_value_in_a_message_ends_the_conversation(self):
+        self.begin(CLAUDE_CODE)
+        self.call(1, "get_ready")
+        window = self.answer(lambda line: line.get("method") == "elicitation/create")["id"]
+        asked = [{"method": method, "params": params, "id": id} for id, (method, params) in enumerate(itertools.product(("ping", "tools/call"), ODD), 10)]
+        for message in (*asked, *({"method": "notifications/cancelled", "params": params} for params in ODD), *({"id": id, "result": result} for id in ([], {}, 7) for result in ODD), [7] * 1000):
+            self.door.hear(json.dumps(message).encode())
+        for message in asked:
+            self.assertNotEqual(self.reply(message["id"]).get("error", {}).get("code"), -32603, message)
+        self.say(id=window, result="accept")
+        self.assertIn('NEXT: wait(id="r-1")', self.reply(1)["result"]["content"][0]["text"], "what cannot be read is no yes")
+
+    def test_one_wrong_message_does_not_take_its_batch_away(self):
+        batch = [7, {"id": [], "result": 7}, {"method": "notifications/cancelled", "params": {"requestId": []}}, {"id": {}, "method": "ping"}, {"id": 1, "method": "ping"}]
+        self.door.hear(json.dumps(batch).encode())
+        with self.arrived:
+            self.assertTrue(self.arrived.wait_for(lambda: self.lines, 5))
+        self.assertEqual([(answer["id"], answer.get("error", {}).get("code")) for answer in self.lines[0]], [(None, -32600), (None, -32600), (1, None)])
+
+    def test_a_line_that_is_too_long_is_refused_and_the_next_one_heard(self):
+        ping = b'{"id": 1, "method": "ping"}\n'
+        with mock.patch.object(mcp_door, "LARGEST", len(ping)):
+            lines = [*mcp_door._lines(io.BytesIO(ping + b"[" * 1000 + b"\n" + ping + b"[" * 1000))]
+        self.assertEqual(lines, [ping, b"[" * len(ping), ping, b"[" * len(ping)])
 
     def test_a_slow_call_does_not_hold_up_the_others(self):
         self.addCleanup(self.desk.go.set)
@@ -320,6 +349,14 @@ class Chat(unittest.TestCase):
             self.call(id, "do_more", {"what": "add_pack", **given})
             self.assertIn("did: add_pack", self.reply(id)["result"]["content"][0]["text"])
         self.assertEqual(self.desk.asked, [("add_pack", {"pack": "a"})] * 3)
+
+    def test_what_is_no_group_of_values_is_refused_with_how_the_step_is_called(self):
+        self.begin(CLAUDE_CODE)
+        self.desk.do = lambda name, given, patience=45: operations.run(name, given, Call("en", "chat", None, None))
+        for id, inside in enumerate(([1], 7, "a word", "[" * 100_000), 1):
+            self.call(id, "read_more", {"what": "explain", "with": inside})
+            told = self.reply(id)["result"]["content"][0]["text"]
+            self.assertRegex(told, r"^unknown_argument: explain takes nothing called with(?s:.*)\nHOW explain: ")
 
     def test_what_a_single_step_takes_stands_in_the_list(self):
         """The first call of an AI is made from the list alone."""

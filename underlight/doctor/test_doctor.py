@@ -125,6 +125,17 @@ class Looking(Stage):
         self.assertIn("disk", looked.unknown)
 
 
+class Surroundings(unittest.TestCase):
+    def test_a_damaged_version_file_leaves_only_the_version_out(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            around = Around(SimpleNamespace(places=SimpleNamespace(comfy=Path(folder))))
+            around._kept["last"] = None
+            Path(folder, "comfyui_version.py").write_bytes(b'__version__ = "0.49.\xff\xfe')
+            self.assertEqual(around.engine, Engine())
+
+
 class Repairing(Stage):
     def test_a_model_nobody_asked_for_yet_comes_after_what_is_broken(self):
         for path in [path for path in (self.root / "models").rglob("*") if path.is_file()]:
@@ -460,6 +471,19 @@ class Computer(Stage):
         (site / "torch" / "lib" / "torch_cuda.dll").write_bytes(b"")
         self.assertEqual(self.codes_of(computer.engine, Engine("0.49.0", packages=site)), [])
         self.assertEqual(self.codes_of(computer.engine, Engine("0.31.0")), ["comfy_too_old"])
+
+    def test_only_what_lies_beside_an_installed_package_is_looked_for_and_a_damaged_list_names_nothing(self):
+        site = self.root / "site-packages"
+        for name, listed in {
+            "damaged": b"damaged/\xff\xfe.dll,,\n", "endless": b"x" * 200_000 + b".dll,,\n", "longer": b"x" * 5000 + b".dll,,\n",
+            "elsewhere": b"C:/gone.dll,,\n/gone.dll,,\n//nas/gone.dll,,\nx/../../gone.dll,,\n", "lines": b'"gone\nand gone.dll",,\n', "whole": b"whole/gone.dll,,\n",
+        }.items():
+            (site / f"{name}-1.dist-info").mkdir(parents=True)
+            (site / f"{name}-1.dist-info" / "RECORD").write_bytes(listed)
+        (site / "folder-1.dist-info" / "RECORD").mkdir(parents=True)
+        around = Around(self.call)
+        around._kept = {"engine": Engine("0.49.0", packages=site)}
+        self.assertEqual([one.trouble.facts["package"] for one in computer.engine(around)], ["whole-1"])
 
 
 class Report(Stage):

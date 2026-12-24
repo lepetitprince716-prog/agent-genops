@@ -1,6 +1,6 @@
 import { app } from '/scripts/app.js'
 import { isLaidOut } from './aside.js'
-import { ask, say } from './hub.js'
+import { ask, remember, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
 import { bare } from './plan.js'
@@ -25,7 +25,7 @@ const isOpen = () => called || (opened === null ? 'ulPane' in document.documentE
 const values = act('tune', () => {
   opened = isOpen() ? '0' : '1'
   called = false
-  localStorage.setItem(OWN, opened)
+  remember(localStorage, OWN, opened)
   show()
   layAgain()
 })

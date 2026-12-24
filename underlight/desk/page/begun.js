@@ -24,7 +24,7 @@ export function begun(tool, picture) {
 export const made = (tool, picture) => begun(tool, picture).keep(null)
 
 function read() {
-  try { return JSON.parse(sessionStorage.getItem(PLACE)) ?? [] } catch { return [] }
+  try { return JSON.parse(sessionStorage.getItem(PLACE)).filter(one => Array.isArray(one) && typeof one[0] === 'string') } catch { return [] }
 }
 
 /** A browser gives a page only so much room. The oldest goes first. */

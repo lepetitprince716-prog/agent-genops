@@ -2,6 +2,7 @@ import getpass
 import io
 import json
 import socket
+import time
 import tracemalloc
 from dataclasses import replace
 from unittest import mock
@@ -82,6 +83,41 @@ class Remembering(Pictures):
     def test_graphs_that_run_in_circles_or_are_nonsense_end(self):
         for graph in ({"1": {"class_type": "A", "inputs": {"positive": ["1", 0], "seed": ["1", 0]}}}, {"1": 4, "2": {"inputs": []}}, {"1": {"inputs": {"positive": [[], 0]}}}):
             memory.understand({"prompt": json.dumps(graph)})
+
+    def test_a_picture_with_damaged_words_takes_no_other_one_out_of_the_drawer(self):
+        self.picture("good.png", {"parameters": WEBUI})
+        self.picture("half.png", {"prompt": r'{"1": {"inputs": {"text": "half a \ud83e tram", "ckpt_name": "\ud83e.ckpt", "lora_name": "\ud83e.pt"}}}'})
+        self.picture("endless.png", {"prompt": '{"1": {"inputs": {"text": "an endless tram", "seed": %s, "cfg": NaN, "steps": 1e999}}}' % ("9" * 5000)})
+        self.picture("seed.png", {"parameters": "a late tram\nSteps: 20, Seed: " + "9" * 5000})
+        told = operations.run("open_drawer", {"what": "picture", "words": "tram"}, self.page)
+        self.assertEqual({item["says"] for item in told["result"]["items"]}, {"a tram, <lora:rain:0.7>", "half a \ufffd tram", "an endless tram", "a late tram"})
+        for item in told["result"]["items"]:
+            json.dumps(operations.run("about_thing", {"id": item["id"]}, self.page)["result"], ensure_ascii=False, allow_nan=False).encode()
+
+    def test_what_is_right_beside_something_wrong_is_kept(self):
+        block = {"idea": 4, "words": "a tram", "settings": {"seed": "x", "shape": "wide", "base": [], "styles": [1, {"strength": 1}, {"name": "rain", "strength": "x"}]}, "touched": 5, "sheet": ["a"], "card": None}
+        known = memory.understand({"underlight": json.dumps(block), "prompt": "["})
+        self.assertEqual(known, memory.Memory("desk", words="a tram", settings={"shape": "wide"}, styles=({"name": "rain", "strength": 1},)))
+        for damaged in ("{", "[]", "4", json.dumps(json.dumps(block))):
+            self.assertEqual(memory.understand({"underlight": damaged, "prompt": json.dumps(GRAPH)}).words, "a tram in the rain", damaged)
+            self.assertEqual(memory.understand({"prompt": damaged, "Comment": damaged, "parameters": WEBUI}).seed, 41, damaged)
+
+    def test_words_as_long_as_a_book_are_read_at_once_whatever_their_shape(self):
+        book = 20_000
+        behind = [" " * (book // 10), "a " * book, "a" * book, ", a" * book, 'a:"' * book, 'a: "' + "\\" * book, "a:" * book]
+        chain = {str(number): {"inputs": {"positive": [str(number + 1), 0]}} for number in range(book // 2)}
+        chain[str(book // 2)] = {"inputs": {"text": "a tram"}}
+        began = time.perf_counter()
+        for tail in behind:
+            self.assertEqual(memory.understand({"parameters": f"a tram\nSteps: 20, Seed: 41, {tail}"}).seed, 41)
+        for words in ("<lora:" * book, "<lora:a:" + "1" * book, "<lora:" + "a" * book):
+            self.assertEqual(memory.understand({"parameters": words + "\nSteps: 20, Seed: 41"}).seed, 41)
+        self.assertEqual(memory.understand({"prompt": json.dumps(chain)}).words, "a tram")
+        self.assertLess(time.perf_counter() - began, 3)
+
+    def test_the_values_behind_the_words_are_read_with_their_quotes(self):
+        known = memory.understand({"parameters": 'a tram, <lora:rain>, <lora:fog:.5:0.2>\nSteps: 20, Hires prompt: "a, \\"b\\", Seed: 5", Seed: 41, Model: a "b" c, CFG scale: 7'})
+        self.assertEqual((known.seed, known.base, known.settings, known.styles), (41, 'a "b" c', {"steps": "20", "cfg": "7"}, ({"name": "rain", "strength": 1}, {"name": "fog", "strength": 0.5})))
 
     def test_pictures_are_found_by_what_was_said(self):
         self.drawn()
