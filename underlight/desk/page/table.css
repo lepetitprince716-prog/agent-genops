@@ -155,6 +155,8 @@
   .circling .before > :only-child > :not(.key) { flex: none }
   .circling .before .foot { display: contents }
   .circling .before .key { position: sticky; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 100vmax var(--leaf); clip-path: inset(-8px -100vmax -40px) }
+  /* half see-through, it would let what scrolls below it shine through with its ground */
+  .circling .before .key:disabled { opacity: 1; background: color-mix(in srgb, #17242A 50%, var(--leaf)) }
   .with-tool { padding: 8px var(--space-sheet) 14px; width: 100cqw }
   .tall #table { --wide: min(52.4vw, max(204px, (100dvh - 460px) * var(--ratio))); grid-template-columns: var(--wide) minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }

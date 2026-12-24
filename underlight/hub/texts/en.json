@@ -97,5 +97,8 @@
  "trouble.not_reached": "ComfyUI is busy with something large, such as loading a model. This order did not reach it and nothing was begun. Send it once more in a minute.",
  "trouble.not_reached.check_computer": "Look whether it answers again",
  "trouble.no_answer_yet": "ComfyUI took this order and has not answered yet. It may be busy with something large. Do not send it a second time; wait says what became of it.",
- "trouble.no_answer_yet.wait": "Wait for it"
+ "trouble.no_answer_yet.wait": "Wait for it",
+ "hub.word.cfg": "CFG is how strictly the picture follows your words: low leaves it freedom, too high makes it hard and garish.",
+ "hub.word.sampler": "A sampler is the way the model goes from noise to the picture; another one gives slightly other lines and details from the same words.",
+ "hub.word.lora": "A LoRA is a small file put on top of a model that teaches it one more thing, such as a style or a person."
 }

@@ -431,8 +431,14 @@ class Saving(Table):
         self.assertEqual(saved[0].parent, self.home / "Pictures")
         self.assertEqual({file.read_bytes() for file in saved}, {pictures.path_of(self.call, sheet).read_bytes()})
 
+    def test_a_changed_picture_keeps_the_name_of_what_is_on_it(self):
+        sheet = self.drawn(noise(8, 8), idea="A fox in the snow")
+        lies = sheets.read(self.call, sheet).version("")
+        sheets.add(self.call, sheet, card="circle_it", choice="", idea="without the tree", source=lies.id, state="done", picture=lies.picture, pieces=lies.pieces, width=8, height=8)
+        self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).name, "A fox in the snow.png")
+
     def test_names_windows_takes(self):
-        for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60)):
+        for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60), ("a lighthouse keeper paints the railing while seagulls watch him closely", "a lighthouse keeper paints the railing while seagulls watch"), ("雨" * 40 + "，" + "雪" * 40, "雨" * 40)):
             self.assertEqual(saving.name_from(idea), name)
 
     def test_the_folder_the_person_named_is_remembered(self):

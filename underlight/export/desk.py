@@ -172,7 +172,7 @@ def _can_enlarge() -> bool:
 
 
 def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> str:
-    """A poster is called after its title, and a picture after its idea. Others are not told the idea, only what the file is for."""
+    """A poster is called after its title, and a picture after the idea its sheet began with: the last small change says nothing of what is on it. Others are not told the idea, only what the file is for."""
     composition, before = _composition(version, number), version
     while goes.clean and not composition and before.source:
         # A poster that was made larger is still called after its title.
@@ -180,7 +180,7 @@ def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         composition = _composition(before, 1)
     title = next((block["words"] for block in composition["blocks"] if block["role"] == "title"), "") if composition else ""
     if not goes.clean:
-        return saving.name_from(title or version.idea or paper.title)
+        return saving.name_from(title or paper.title or version.idea)
     if goes.kind == "web":
         return saving.name_from(title or call.say("export.layer.picture"))
     # The place is named in the language of the title, because an AI's own door may speak another one.

@@ -42,6 +42,8 @@ export function pictureUnder(version) {
 }
 
 /** Whether this version was to become a picture and did not. */
+/** The one button already draws a broken picture again, so the message on it does not offer the same a second time. */
+export const leftToSay = (version, trouble) => desk.cards.some(({ id }) => id === version.card) ? { ...trouble, repairs: trouble.repairs.filter(repair => repair.do !== 'draw_again') } : trouble
 export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 
 /** Whether this version is a wall of drafts, with nobody chosen yet. */

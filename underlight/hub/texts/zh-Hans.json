@@ -97,5 +97,8 @@
  "trouble.not_reached": "ComfyUI 正忙着处理大的东西，比如载入模型。这次的要求没有送到，什么也没有开始。过一分钟再发一次。",
  "trouble.not_reached.check_computer": "看看它有没有反应了",
  "trouble.no_answer_yet": "ComfyUI 收到了这次要求，还没有回答，可能正忙着处理大的东西。不要再发一次，用 wait 就能知道结果。",
- "trouble.no_answer_yet.wait": "等结果"
+ "trouble.no_answer_yet.wait": "等结果",
+ "hub.word.cfg": "CFG 是画面跟你的话跟得多紧：低一些更自由，太高会又硬又艳。",
+ "hub.word.sampler": "采样器是模型把噪点一步步变成画的走法；换一个，同一句话画出来的线条和细节会有些不同。",
+ "hub.word.lora": "LoRA 是加在模型上的一个小文件，教它多会一样东西，比如一种画风或一个人物。"
 }

@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from . import events, places, texts, turned
 from .call import Call, Talk
+from .saving import shortened
 from .troubles import Repair, Trouble
 
 State = Literal["waiting", "drawing", "done", "failed", "stopped", "yours"]
@@ -252,7 +253,7 @@ def stamp() -> str:
 
 def new(call: Call, title: str, name: str = "") -> Sheet:
     with _lock:
-        return _keep(call, Sheet(id=free_name(call, name), title=title.strip()[:80], made_at=stamp()))
+        return _keep(call, Sheet(id=free_name(call, name), title=shortened(title.strip(), 80), made_at=stamp()))
 
 
 def free_name(call: Call, wanted: str = "") -> str:

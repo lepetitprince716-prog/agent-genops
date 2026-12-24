@@ -664,6 +664,15 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code, {"server.js": said}), ["曝光", ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_broken_picture_offers_to_be_drawn_again_in_one_place(self):
+        code = self.ROOM + """
+            const { leftToSay } = await import('./state.js'), trouble = { say: 'x', repairs: [{ do: 'draw_again' }, { do: 'check_computer' }] }
+            console.log(JSON.stringify(['c', 'gone'].map(card => leftToSay({ card }, trouble).repairs.map(repair => repair.do))))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [["check_computer"], ["draw_again", "check_computer"]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

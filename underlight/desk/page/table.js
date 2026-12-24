@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, filmOf, isBroken, isLettered, isWall, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isBroken, isLettered, isWall, leftToSay, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
 import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, putOnTop, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { exactly, openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
@@ -165,7 +165,7 @@ function seen(version, name) {
 
 /** The picture did not come. The one before it stays where it lay, and what happened is told below it. */
 function broken(version) {
-  const under = pictureUnder(version), words = version.state === 'failed' ? troubled(told(version.trouble)) : [h('p', {}, say('desk.stopped'))]
+  const under = pictureUnder(version), words = version.state === 'failed' ? troubled(leftToSay(version, told(version.trouble))) : [h('p', {}, say('desk.stopped'))]
   if (!under) return h('div', { class: 'view' }, toldSo(...words))
   return h('div', { class: 'view stayed-on' }, h('img', { alt: under.idea, src: pictureAt(nameOf(desk.sheet.id, under.id), under.picture, widest()) }), toldSo(...words, act('back', say('knobs.back'), { onclick: () => putOnTop(under.id) })))
 }

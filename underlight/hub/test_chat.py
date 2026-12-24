@@ -235,6 +235,14 @@ class Chat(unittest.TestCase):
             self.arrived.wait_for(lambda: self.lines, 5)
         self.assertEqual([answer["id"] for answer in self.lines[0]], [1, 2])
 
+    def test_a_word_beside_the_picture_is_explained_in_one_plain_sentence(self):
+        for word in ("CFG", "sampler", "LoRA"):
+            for language in texts.LANGUAGES:
+                said = texts.say(language, f"hub.word.{word.lower()}")
+                self.assertTrue(20 < len(said) < 170 and said != f"hub.word.{word.lower()}", (language, said))
+            answer, _ = toolbox.read(word, {}, lambda name, given: {"ok": True, "result": (name, given)})
+            self.assertEqual(answer["result"], ("explain", {"word": word.lower()}))
+
     def test_the_list_of_tools_stays_small(self):
         self.say("tools/list", 1)
         tools = self.reply(1)["result"]["tools"]

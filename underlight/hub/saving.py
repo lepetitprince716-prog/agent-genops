@@ -11,8 +11,16 @@ _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)$", re.IGNORECASE)
 def name_from(idea: str) -> str:
     """A file name Windows accepts, from whatever the person said in whatever language."""
     line = _NOT_IN_NAMES.sub(" ", idea)
-    name = " ".join(line.split())[:60].strip(" .")
+    name = shortened(" ".join(line.split()), 60).strip(" .")
     return f"{name} picture" if _RESERVED.match(name.split(".")[0].strip()) else name or "picture"
+
+
+def shortened(words: str, most: int) -> str:
+    """As much as fits, up to the end of a word or of a part of the sentence. Writing without spaces ends at a comma where one is near."""
+    if len(words) <= most:
+        return words
+    ends = [found.start() for found in re.finditer(r"[\s,;，、；。]", words[: most + 1])]
+    return words[: ends[-1]].rstrip(" ,;，、；。") if ends and ends[-1] > most // 2 else words[:most]
 
 
 def pictures_folder() -> Path:

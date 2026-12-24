@@ -97,5 +97,8 @@
  "trouble.not_reached": "ComfyUI はモデルの読み込みなど大きな処理をしています。この指示は届かず、何も始まっていません。1 分ほどしてからもう一度送ってください。",
  "trouble.not_reached.check_computer": "また返事をするか確かめる",
  "trouble.no_answer_yet": "ComfyUI はこの指示を受け取りましたが、まだ返事がありません。大きな処理をしているのかもしれません。もう一度送らず、wait で結果を確かめてください。",
- "trouble.no_answer_yet.wait": "結果を待つ"
+ "trouble.no_answer_yet.wait": "結果を待つ",
+ "hub.word.cfg": "CFG は、絵が言葉にどれだけ忠実かです。低いと自由に、高すぎると硬くどぎつくなります。",
+ "hub.word.sampler": "サンプラーは、モデルがノイズから絵へ進む道すじです。変えると、同じ言葉でも線や細部が少し変わります。",
+ "hub.word.lora": "LoRA は、モデルに足す小さなファイルです。画風や人物など、ひとつのことを新しく教えます。"
 }

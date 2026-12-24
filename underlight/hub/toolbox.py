@@ -13,6 +13,7 @@ from . import operations
 from .call import Door
 from .operations import Operation
 from .places import PACK
+from .plain_words import WORDS
 
 _ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
 JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "solid": ("solid", ()), "own_cards": ("workshop", ("list_own_cards",)), "people": ("cast", ("list_cast",))}
@@ -62,6 +63,8 @@ def spelled(door: Door, do: str, given: dict[str, Any]) -> str:
 def read(what: str, given: dict[str, Any], do: Do) -> tuple[Answer, str]:
     """What `read_more` answers: how a job stands and its steps, how one step is called, or what a reading step finds."""
     known = _known()
+    if what.lower() in WORDS:
+        return do("explain", {"word": what.lower()}), ""
     if what in JOBS:
         part, first = JOBS[what]
         return _standing([known[name] for name in first if name in known], given, do), _steps(part)
@@ -131,10 +134,10 @@ def steps_alone() -> list[str]:
 
 def _read_more() -> Operation:
     first = [when for job, when in _ASKED_FIRST.items() if job in JOBS]
-    about = "How a longer job stands and what its steps are; nothing is changed." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
+    about = "How a longer job stands and what its steps are." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
     jobs = [job for job in ("training", "node_packs", "own_cards", "people") if job in JOBS]
     return _tool("read_more", about, {
-        "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it."},
+        "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it, or CFG, sampler, LoRA."},
         "with": {"type": "object", "description": "What it takes, by name." + (' For node_packs: {"find": "what the person wants to do, in English"}.' if "node_packs" in JOBS else "")},
     }, writes=False)
 
