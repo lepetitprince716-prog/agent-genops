@@ -333,6 +333,17 @@ class Text(unittest.TestCase):
         self.assertIn("// nothing yet", put)
         self.assertEqual(jsonc.take_out(put, "s", "u"), text)
 
+    def test_a_neighbour_put_out_of_use_by_a_remark_stays_when_we_leave(self):
+        for before, after in (
+            ('{\n  "s": {\n    // "old": {"KEY": "1"},\n    "u": {},\n    "b": 2\n  }\n}\n', '{\n  "s": {\n    // "old": {"KEY": "1"},\n    "b": 2\n  }\n}\n'),
+            ('{\n  "s": {\n    "a": 1,\n    // "old": {"KEY": "1"},\n    "u": {}\n  }\n}\n', '{\n  "s": {\n    "a": 1\n    // "old": {"KEY": "1"},\n  }\n}\n'),
+            ('{\n  "s": {\n    "a": 1,\n    /* "old": {"KEY": "1"}, */\n    "u": {},\n    "b": 2\n  }\n}\n', '{\n  "s": {\n    "a": 1,\n    /* "old": {"KEY": "1"}, */\n    "b": 2\n  }\n}\n'),
+            ('{"s": { // mine\n  "u": {}, "b": 2\n}}', '{"s": { // mine\n   "b": 2\n}}'),
+            ('{"s": { // mine\n  "u": {} /* us */ }}', '{"s": { // mine\n   /* us */ }}'),
+        ):
+            with self.subTest(before):
+                self.assertEqual(jsonc.take_out(before, "s", "u"), after)
+
     def test_a_table_with_tables_below_it_leaves_whole(self):
         text = "[mcp_servers.underlight]\ncommand = 'x'\n\n[mcp_servers.\"underlight\".env]\nA = '1'\n\n# about the next\n[tui]\n"
         self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "# about the next\n[tui]\n")

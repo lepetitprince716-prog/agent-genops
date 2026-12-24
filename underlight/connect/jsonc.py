@@ -8,6 +8,7 @@ from typing import Any
 
 _BLANK = re.compile(r"(?:[ \t\r\n]+|//[^\n]*|/\*.*?\*/)*", re.S)
 _REST_OF_LINE = re.compile(r"[ \t]*(?:/\*[^\n]*?\*/[ \t]*)*(?://[^\r\n]*)?(?=\r?\n|$)")
+_LINE_BREAK = re.compile(r"(?:\r?\n)?[ \t]*\Z")
 _PLAIN = re.compile(r"[^\s,\]}/]+")
 
 
@@ -52,19 +53,18 @@ def take_out(text: str, section: str, name: str) -> str:
         return text
     among = held.value.members
     at = among.index(known)
-    before = among[at - 1] if at else None
-    start = _line_over(text, _after_comma(text, before.value.end)) if before else held.value.start + 1
-    comma = _comma(text, known.value.end)
-    if known is not among[-1]:
-        return text[:start] + text[comma + 1 :]
-    end = known.value.end if comma < 0 else comma + 1
-    if before is None:
-        inside = text[held.value.start + 1 : known.start].rstrip() + text[end : held.value.end - 1]
-        return text[: held.value.start + 1] + (inside if inside.strip() else "") + text[held.value.end - 1 :]
-    if comma < 0:
-        ahead = _comma(text, before.value.end)
-        return text[:ahead] + text[ahead + 1 : start] + text[end:]
-    return text[:start] + text[end:]
+    start = among[at - 1].value.end if at else held.value.start + 1
+    ahead, behind, closing = text[start : known.start], text[known.value.end : held.value.end - 1], text[held.value.end - 1 :]
+    if _comma(behind, 0) >= 0:
+        behind = _without_comma(behind)
+    elif at:
+        ahead = _without_comma(ahead)
+    if len(among) == 1 and not (ahead + behind).strip():
+        return text[:start] + closing
+    # What stood behind our entry must not end up in a remark that stands in front of it.
+    if "//" not in ahead or _REST_OF_LINE.match(behind + closing):
+        ahead = _LINE_BREAK.sub("", ahead)
+    return text[:start] + ahead + behind + closing
 
 
 def _add(text: str, into: _Part, name: str, value: Any) -> str:
@@ -114,9 +114,9 @@ def _comma(text: str, at: int) -> int:
     return at if text[at : at + 1] == "," else -1
 
 
-def _after_comma(text: str, at: int) -> int:
-    comma = _comma(text, at)
-    return at if comma < 0 else comma + 1
+def _without_comma(between: str) -> str:
+    comma = _comma(between, 0)
+    return between[:comma] + between[comma + 1 :]
 
 
 def _line_over(text: str, at: int) -> int:
