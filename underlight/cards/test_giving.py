@@ -45,6 +45,12 @@ class Given(unittest.TestCase):
             self.give("to_print")
         self.assertEqual(told.exception.code, "card_draws_nothing")
 
+    def test_a_file_that_was_changed_since_is_not_written_over(self):
+        first, second = (giving.written(self.call, "Rain", {"a": 1}) for _ in range(2))
+        first.write_text("mine", encoding="utf-8")
+        third = giving.written(self.call, "Rain", {"a": 1})
+        self.assertEqual((first, first.read_text(encoding="utf-8"), third.name, json.loads(third.read_text(encoding="utf-8"))), (second, "mine", "Rain 2.json", {"a": 1}))
+
     def test_who_has_no_cards_of_their_own_names_one_of_ours(self):
         with self.assertRaises(Trouble) as told:
             self.give("")

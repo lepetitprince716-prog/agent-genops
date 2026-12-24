@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
+from itertools import count
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -45,8 +46,11 @@ def give_card(
 def written(call: Call, name: str, file: dict[str, Any]) -> Path:
     folder = call.places.output / "underlight" / "cards"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{re.sub(_NOT_IN_A_NAME, '', name)[:60].strip(' .') or 'card'}.json"
-    path.write_text(json.dumps(file, ensure_ascii=False), encoding="utf-8", newline="\n")
+    stem, body = re.sub(_NOT_IN_A_NAME, "", name)[:60].strip(" .") or "card", json.dumps(file, ensure_ascii=False).encode()
+    paths = (folder / f"{stem}{f' {number}' if number > 1 else ''}.json" for number in count(1))
+    # The one that lies there may have been changed by hand since.
+    path = next(path for path in paths if not path.exists() or path.read_bytes() == body)
+    path.write_bytes(body)
     return path
 
 
