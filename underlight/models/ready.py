@@ -246,7 +246,7 @@ def begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tasks.
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
         _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
-        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
+        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(settings.to_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         settings.change(call, "models", begun=wanted)
         return task
@@ -280,10 +280,6 @@ def _running(key: tuple[str, ...]) -> tasks.Task | None:
     """The task that already brings all of these, alone or with others."""
     going = (tasks.read(task) for models, task in _going.items() if set(key) <= set(models))
     return next((task for task in going if task.state == "running"), None)
-
-
-def _for_person(call: Call) -> Call:
-    return call if call.door == "page" else replace(call, language=settings.language(call))
 
 
 def joined(call: Call, names: Iterable[str]) -> str:
@@ -320,7 +316,7 @@ def _full(name: str | dict[str, str], file: dict[str, Any], needed: int, folder:
 
 
 def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress, left_out: Sequence[str] = ()) -> dict[str, Any]:
-    call = _for_person(call)
+    call = settings.to_person(call)
     past, total = 0, sum(item.file["bytes"] for item in planned.items)
     pace = _Pace()
     arrived: list[str] = []

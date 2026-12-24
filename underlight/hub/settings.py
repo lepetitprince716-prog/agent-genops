@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+from dataclasses import replace
 from typing import Any
 
 from . import events, texts
@@ -32,3 +33,8 @@ def change(call: Call, part: str, **chosen: Any) -> dict[str, Any]:
 def language(call: Call) -> str:
     """The language the person chose on the desk, or the one their computer speaks."""
     return texts.nearest(read(call).get("desk", {}).get("language") or texts.computers())
+
+
+def to_person(call: Call) -> Call:
+    """The same call for what the person reads, whichever language the asking AI speaks."""
+    return call if call.door == "page" else replace(call, language=language(call))

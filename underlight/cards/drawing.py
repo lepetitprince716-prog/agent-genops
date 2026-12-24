@@ -4,7 +4,7 @@ import secrets
 from collections.abc import Iterable
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
 from ..models import RUNS, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
 from ..words import BY, unwritten
 from . import beginning, bringing, foreign, holding, laying, shelf, takes, timing, wearing
@@ -70,7 +70,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     written_alike = same or before is not None and bool(choice.writing) and before.choice.writing == choice.writing
     if not choice.writing and not given["idea"] and thing.kept:  # nobody has to say in words what the card does anyway
         said = before.version.idea if before else ""
-        given["idea"] = said if said and thing.kept.items() <= before.drew.items() else takes.in_words(call, chosen.takes, thing.kept) or said or call.say(f"card.{chosen.id}.name")
+        given["idea"] = said if said and thing.kept.items() <= before.drew.items() else takes.in_words(settings.to_person(call), chosen.takes, thing.kept) or said or settings.to_person(call).say(f"card.{chosen.id}.name")
     given = _words(given, before if written_alike else None) if "words" in chosen.takes.values() else given
     if thing.says and given["written_by"] in ("", BY) and not given.get("wrote") and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
@@ -103,7 +103,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if (answer := chosen.lay_out(call, paper, choice, wanted)) is not None:
         return answer
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
-    paper = paper or sheets.new(call, given["idea"] or call.say(f"card.{chosen.id}.name"))
+    paper = paper or sheets.new(call, given["idea"] or settings.to_person(call).say(f"card.{chosen.id}.name"))
     version = sheets.add(call, paper.id, **wanted)
     several = chosen.several(words, set_to, given["prompt"], paper)
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)

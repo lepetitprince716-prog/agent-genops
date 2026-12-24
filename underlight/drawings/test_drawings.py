@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -21,7 +22,7 @@ from underlight.circle import pixels
 from underlight.drawings import desk, files, kept, redrawn, strokes_svg
 from underlight.drawings.laid import Laid
 from underlight.flats.areas import enlarged, find_areas
-from underlight.hub import Trouble, jobs, places, sheets
+from underlight.hub import Trouble, jobs, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.layers import read_psd
 from underlight.models import catalogue
@@ -184,6 +185,13 @@ class OnTheDesk(unittest.TestCase):
                 self.assertEqual(desk.way_to_lines(self.call, paper, "v1").result["model"], way)
                 making.make(self.call, card="picture_to_lines", sheet=paper)
                 self.assertEqual(sheets.read(self.call, paper).version().choice, way)
+
+    def test_what_an_ai_leaves_unsaid_stands_there_in_the_language_of_the_page(self) -> None:
+        paper = self.bring(house())
+        settings.change(self.call, "desk", language="ko")
+        with mock.patch.object(jobs, "start"):
+            making.make(replace(self.call, door="chat"), card="picture_to_lines", model="photo", sheet=paper.id, settings={"picture": "v1"})
+        self.assertEqual(sheets.read(self.call, paper.id).version().idea, "선화로 바꾸기")
 
     def test_other_lines_come_from_the_picture_again_and_not_from_the_lines(self) -> None:
         paper = self.bring(Image.fromarray((np.mgrid[:300, :400][1][..., None] / 2 + (20, 30, 40)).astype(np.uint8)), "soft.png")

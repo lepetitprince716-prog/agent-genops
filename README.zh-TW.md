@@ -13,7 +13,7 @@
 <!-- FILM: put the address here -->
 <p><a href="assets/underlight/film-zh-Hant.webp"><img src="assets/underlight/film-zh-Hant.webp" width="100%" alt="播放影片：一張圖，從第一句話到印成海報。"></a></p>
 
-<p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：剛才聊出來的那張圖、AI 寫給模型看的英文，還有可以調的參數。"></p>
+<p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：剛才聊出來的那張圖、AI 寫給模型的英文，還有可以調的參數。"></p>
 
 ## 桌上有什麼
 

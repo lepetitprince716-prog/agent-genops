@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..cards import shelf
-from ..hub import Answer, Call, Next, Trouble, jobs, places, sheets, turned
+from ..hub import Answer, Call, Next, Trouble, jobs, places, settings, sheets, turned
 
 FOLDER = "addons"
 
@@ -48,7 +48,7 @@ class OutsideCard(shelf.Card):
 
     def lay_out(self, call: Call, paper: sheets.Sheet | None, choice: shelf.Choice, wanted: dict[str, Any]) -> Answer:
         wanted = self.finished(call, choice, wanted)
-        paper = paper or sheets.new(call, wanted["idea"] or call.say(f"card.{self.id}.name"))
+        paper = paper or sheets.new(call, wanted["idea"] or settings.to_person(call).say(f"card.{self.id}.name"))
         return self.asks(call, paper, _laid(call, paper, wanted))
 
     def finished(self, call: Call, choice: shelf.Choice, wanted: dict[str, Any]) -> dict[str, Any]:

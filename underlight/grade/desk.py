@@ -54,7 +54,7 @@ class Grading(shelf.Card):
             said = {**match.tidied(_small(call, paper.id, version.id)), **said}
         choice = self.choice(given["model"] or ("clip" if film else "picture"))
         now = {**(before.settings if before and not fresh else {}), **self.spelled_out(said, choice)}
-        return {**given, "settings": said, "model": given["model"] or ("clip" if film else ""), "idea": given["idea"] if given["idea"] and call.door != "page" else in_words(call, self, now)}
+        return {**given, "settings": said, "model": given["model"] or ("clip" if film else ""), "idea": given["idea"] if given["idea"] and call.door != "page" else in_words(settings.to_person(call), self, now)}
 
 
 def in_words(call: Call, card: shelf.Card, said: Mapping[str, Any]) -> str:

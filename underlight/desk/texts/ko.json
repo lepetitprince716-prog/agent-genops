@@ -21,7 +21,7 @@
  "desk.copy.picture": "그림도 복사해서 건네기",
  "desk.copy.picture.done": "그림도 복사했어요. 한 번 더 붙여 넣으세요",
  "desk.copy.by_hand": "이 글을 AI와의 채팅에 복사하세요.",
- "desk.wrote": "{who}가 모델에게 쓴 영어 글",
+ "desk.wrote": "{who}가 모델에게 쓴 글",
  "desk.new_sheet": "새 종이",
  "desk.full_size": "원래 크기로 보기",
  "desk.drawing": "그리는 중이에요",
