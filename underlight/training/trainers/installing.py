@@ -29,8 +29,11 @@ _ARRIVING = "arriving"
 def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
-    pin = wanted(name)
-    return {"name": name, "what": {"text": "training.fetch.program" if "source" in pin else "training.fetch.files", "name": name}, "download": told_size(download_bytes(call, pin)), "disk": told_size(_disk_bytes(pin)), "folder": str(_root(call, folder)), "licence": pin.get("licence") or about.everyone()[name].licence}
+    pin, root = wanted(name), _root(call, folder)
+    # What somebody else put there would run with the first installation.
+    there = root != home(call) and any((root / part).exists() for part in (f"{name}/env", "python"))
+    kind = "files" if "source" not in pin else "there" if there else "program"
+    return {"name": name, "what": {"text": f"training.fetch.{kind}", "name": name}, "download": told_size(download_bytes(call, pin)), "disk": told_size(_disk_bytes(pin)), "folder": str(root), "licence": pin.get("licence") or about.everyone()[name].licence}
 
 
 @operation(writes=True, asks=_asks)
@@ -54,12 +57,12 @@ def get_trainer(
 def remove_trainer(call: Call, name: Annotated[str, "As named by train_ways."]) -> Answer:
     """Put a trainer into the recycle bin. Trainings and finished styles stay."""
     wanted(name)
-    folder = home(call) / name
+    folder, ours = home(call) / name, _is_ours(call, home(call))
     if _fetching(name):
         raise Trouble("training_trainer_busy", name=name)
-    if folder.is_dir():
+    if folder.is_dir() and (ours or is_installed(call, name)):
         _to_bin(folder)
-    if not any(is_installed(call, other) for other in trainers_to_fetch()):
+    if ours and not any(is_installed(call, other) for other in trainers_to_fetch()):
         for shared in ("cache", "python", "uv", _ARRIVING):
             if (home(call) / shared).is_dir():
                 _to_bin(home(call) / shared)
@@ -83,6 +86,11 @@ def _root(call: Call, folder: str) -> Path:
     if not folder or Path(folder) == home(call):
         return home(call)
     return Path(folder) if Path(folder).name == _OWN else Path(folder) / _OWN
+
+
+def _is_ours(call: Call, root: Path) -> bool:
+    """Whether everything in it is. A folder that was chosen for an earlier version may hold the person's own beside it."""
+    return root.name == _OWN or root == call.places.data / "trainers"
 
 
 def _place_for(call: Call, folder: str, pin: dict[str, Any]) -> Path:
@@ -136,7 +144,8 @@ def _make_python(call: Call, root: Path, folder: Path, pin: dict[str, Any], fetc
         _unpack(uv, folder, arriving / "wheels", _listed(missing, arriving), fetching.progress.ask)
     _lead_to(folder, pin)
     _run(folder, [str(python_of(folder)), "-c", "import torch, safetensors, transformers"], fetching.progress.ask)
-    shutil.rmtree(arriving, ignore_errors=True)
+    if _is_ours(call, root):
+        shutil.rmtree(arriving, ignore_errors=True)
 
 
 def _unpack(uv: Path, folder: Path, there: Path, packages: Path, tick: Any) -> None:

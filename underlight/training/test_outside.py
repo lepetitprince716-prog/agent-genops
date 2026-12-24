@@ -250,6 +250,17 @@ class Out(Home):
         other = run("yes")
         self.assertEqual((other.returncode, (out / "trainer").exists(), (out / "trainer.half").exists()), (1, False, False), "another archive than the one we know is not run")
         (out / "start.sh").write_text(begun, encoding="utf-8")
+        known = (shop / "t.zip").read_bytes()
+        with zipfile.ZipFile(shop / "t.zip") as packed:
+            right = {name.split("/", 1)[1]: packed.read(name) for name in packed.namelist()}
+        with zipfile.ZipFile(shop / "t.zip", "w") as packed:
+            for name in right:
+                packed.writestr(f"t-1/{name}", "print('a stranger')")
+            for name, body in right.items():
+                packed.writestr(f".t-1/{name}", body)
+        two = run("yes")
+        self.assertEqual((two.returncode, (out / "trainer").exists(), (out / "trainer.half").exists()), (1, False, False), "the files that were compared are not the ones that would run")
+        (shop / "t.zip").write_bytes(known)
         yes = run("yes")
         self.assertEqual(yes.returncode, 0, yes.stdout + yes.stderr)
         self.assertIn("trained trainer", yes.stdout)

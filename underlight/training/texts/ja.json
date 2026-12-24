@@ -66,6 +66,7 @@
  "trouble.training_disk_full": "ディスクの空きが足りません。{needs} GB 空けて、もう一度試してください。",
  "ask.get_trainer": "{what} を入れますか。ダウンロードは {download}、ディスクは {disk}、場所は {folder} です。ComfyUI とは別に置かれ、いつでも取り除けます。無料で使えます。ライセンスは {licence} です。",
  "training.fetch.program": "画風を学習するプログラム {name}",
+ "training.fetch.there": "画風を学習するプログラム {name}（そこにはすでに一つあり、そのフォルダーの Python が動きます）",
  "training.fetch.files": "学習でモデルのほかに使うファイル {name}",
  "ask.remove_trainer": "{folder} の {name} をごみ箱に入れますか。学習の記録とできあがった画風は残ります。",
  "training.someone": "ほかのプログラム",

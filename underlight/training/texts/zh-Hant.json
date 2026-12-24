@@ -66,6 +66,7 @@
  "trouble.training_disk_full": "硬碟快滿了。空出 {needs} GB 再試一次。",
  "ask.get_trainer": "要下載{what} 嗎？下載量 {download}，佔用硬碟 {disk}，放在 {folder}。它和 ComfyUI 分開，隨時可以移除。免費使用，授權是 {licence}。",
  "training.fetch.program": "訓練畫風的程式 {name}",
+ "training.fetch.there": "訓練畫風的程式 {name}（那裡已經有一份，會執行那個資料夾裡的 Python）",
  "training.fetch.files": "訓練時除了模型還會用到的檔案 {name}",
  "ask.remove_trainer": "要把 {folder} 裡的 {name} 丟進資源回收筒嗎？訓練紀錄和做好的畫風都會留著。",
  "training.someone": "另一個程式",

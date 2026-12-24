@@ -66,6 +66,7 @@
  "trouble.training_disk_full": "硬盘快满了。腾出 {needs} GB 再试。",
  "ask.get_trainer": "下载{what}？要下载 {download}，占硬盘 {disk}，放在 {folder}。它和 ComfyUI 分开，随时可以移除。免费使用，许可是 {licence}。",
  "training.fetch.program": "训练画风的程序 {name}",
+ "training.fetch.there": "训练画风的程序 {name}（那里已经有一份，会运行那个文件夹里的 Python）",
  "training.fetch.files": "训练另外要用的文件 {name}",
  "ask.remove_trainer": "把 {folder} 里的 {name} 放进回收站？训练记录和做好的画风都会留着。",
  "training.someone": "另一个程序",

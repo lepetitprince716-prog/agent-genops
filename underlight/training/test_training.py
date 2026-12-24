@@ -21,7 +21,7 @@ from PIL import Image, ImageCms, ImageDraw
 from PIL.PngImagePlugin import PngInfo
 
 from underlight.cards import shelf
-from underlight.hub import nearest, operations, places, requests, tasks, texts
+from underlight.hub import nearest, operations, places, requests, settings, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
@@ -333,6 +333,15 @@ class Fetched(Home):
         tasks.wait(installing.get_trainer(self.call, "small", str(chosen)).result["task"], 60)
         self.assertEqual(uv.read_bytes(), b"uv")
 
+    def test_the_question_tells_of_a_python_that_lies_there_already(self):
+        chosen = self.base / "chosen"
+        asked = lambda: installing._asks(self.call, "small", str(chosen))["what"]["text"]
+        self.assertEqual(asked(), "training.fetch.program")
+        (chosen / "underlight-trainers" / "small" / "env").mkdir(parents=True)
+        self.assertEqual(asked(), "training.fetch.there")
+        settings.change(self.call, "training", trainers_folder=str(chosen / "underlight-trainers"))
+        self.assertEqual(asked(), "training.fetch.program", "the one we use is ours")
+
     def test_what_the_person_has_in_the_chosen_folder_stays(self):
         chosen = self.base / "chosen"
         for name in ("cache", "python", "uv", "arriving", "small"):
@@ -346,6 +355,19 @@ class Fetched(Home):
             installing.remove_trainer(self.call, "small")
         self.assertIn(trainers.home(self.call) / "small", thrown)
         self.assertTrue(all(chosen / "underlight-trainers" in path.parents for path in thrown), thrown)
+        self.assertEqual(len(list(chosen.glob("*/mine.txt"))), 5)
+
+    def test_a_folder_chosen_for_an_earlier_version_loses_nothing_of_the_persons(self):
+        chosen = self.base / "chosen"
+        for name in ("cache", "python", "uv", "arriving", "small"):
+            (chosen / name).mkdir(parents=True)
+            (chosen / name / "mine.txt").write_text("mine")
+        settings.change(self.call, "training", trainers_folder=str(chosen))
+        thrown = []
+        with mock.patch.object(installing, "_to_bin", thrown.append):
+            installing.remove_trainer(self.call, "small")
+        self.assertEqual(thrown, [])
+        self.assertEqual(tasks.wait(installing.get_trainer(self.call, "small").result["task"], 60).state, "done")
         self.assertEqual(len(list(chosen.glob("*/mine.txt"))), 5)
 
 

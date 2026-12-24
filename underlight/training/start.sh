@@ -46,7 +46,11 @@ same_inside() {
   python3 - "$@" <<'PY'
 import hashlib, sys, zipfile
 archive, total = zipfile.ZipFile(sys.argv[1]), hashlib.sha256()
-names = {name.split("/", 1)[1]: name for name in archive.namelist() if "/" in name and not name.endswith("/")}
+inside = [name for name in archive.namelist() if not name.endswith("/")]
+# Files of a second folder, or two of one name, would be laid down without having been compared.
+if len({name.split("/")[0] for name in inside}) != 1 or len(set(inside)) != len(inside):
+    sys.exit(1)
+names = {name.split("/", 1)[1]: name for name in inside if "/" in name}
 for name in sorted(names):
     each = hashlib.sha256()
     with archive.open(names[name]) as file:
