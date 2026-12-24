@@ -114,6 +114,8 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         algo = next((text.split("=", 1)[1].strip("\"'") for text in arguments if text.startswith("algo=")), "lora")
         name = algo if module == "lycoris.kohya" else "lora" if re.fullmatch(r"networks\.lora(_(?!fa)\w+)?", module) else module.removeprefix("networks.")
         told["network"] = _KINDS.get(name, algo if module == "lycoris.kohya" else module)
+    if told.get(weighting := where.get("weighting_scheme", "")) == "uniform":
+        told[weighting] = "none"  # two names for one thing, says the trainer
     if arguments:
         told[where.get("network_args", "network_args")] = [text for text in arguments if not text.startswith("algo=")]
     return told, idle

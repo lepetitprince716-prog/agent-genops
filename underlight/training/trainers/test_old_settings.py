@@ -58,6 +58,9 @@ class WindowOfKohya(Place):
             self.assertEqual((read.taken["rank"], read.taken["learning_rate"]), (8, 1e-4), first)
         self.assertEqual(self.read("ink.toml", f'architecture = "anima"\nnetwork_module = "networks.lora_anima"\n{noise}').taken["blocks_out"], 9)
 
+    def test_uniform_noise_is_no_weighting(self):
+        self.assertEqual(self.read("ink.toml", 'network_module = "networks.lora_anima"\nnetwork_dim = 8\nqwen3 = "q.safetensors"\nweighting_scheme = "uniform"\n').taken["weighting"], "none")
+
     def test_what_only_a_lost_list_of_pictures_knew_is_not_taken_from_the_newer_window(self):
         read = self.read("ink.toml", 'architecture = "sdxl"\ndataset_config = "D:/x/gone.toml"\nnetwork_module = "networks.lora"\n')
         self.assertEqual((read.not_there, read.taken["rank"]), (["gone.toml"], 8))
