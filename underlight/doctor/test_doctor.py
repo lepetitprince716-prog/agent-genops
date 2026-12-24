@@ -472,6 +472,19 @@ class Computer(Stage):
         self.assertEqual(self.codes_of(computer.engine, Engine("0.49.0", packages=site)), [])
         self.assertEqual(self.codes_of(computer.engine, Engine("0.31.0")), ["comfy_too_old"])
 
+    def test_only_what_lies_beside_an_installed_package_is_looked_for_and_a_damaged_list_names_nothing(self):
+        site = self.root / "site-packages"
+        for name, listed in {
+            "damaged": b"damaged/\xff\xfe.dll,,\n", "endless": b"x" * 200_000 + b".dll,,\n", "longer": b"x" * 5000 + b".dll,,\n",
+            "elsewhere": b"C:/gone.dll,,\n/gone.dll,,\n//nas/gone.dll,,\nx/../../gone.dll,,\n", "lines": b'"gone\nand gone.dll",,\n', "whole": b"whole/gone.dll,,\n",
+        }.items():
+            (site / f"{name}-1.dist-info").mkdir(parents=True)
+            (site / f"{name}-1.dist-info" / "RECORD").write_bytes(listed)
+        (site / "folder-1.dist-info" / "RECORD").mkdir(parents=True)
+        around = Around(self.call)
+        around._kept = {"engine": Engine("0.49.0", packages=site)}
+        self.assertEqual([one.trouble.facts["package"] for one in computer.engine(around)], ["whole-1"])
+
 
 class Report(Stage):
     def test_nothing_private_is_in_the_bytes(self):
