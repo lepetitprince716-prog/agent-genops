@@ -356,6 +356,11 @@ class Jobs(Bench):
         jobs.hear({"type": "execution_error", "data": {"prompt_id": "somebody", "node_type": "X"}})
         self.assertEqual(self.version().state, "waiting")
 
+    def test_what_another_pack_tells_everybody_may_have_any_shape(self):
+        for told in ([{"prompt_id": self.prompt}], "half of it is here", 7, None):
+            jobs.hear({"type": "of_another_pack", "data": told})
+        self.assertEqual(self.version().state, "waiting")
+
     def test_a_preview_finds_its_sheet_and_goes_with_the_job(self):
         about = f'{{"prompt_id": "{self.prompt}", "image_type": "image/jpeg"}}'.encode()
         raw = b"\0\0\0\4" + len(about).to_bytes(4, "big") + about + b"\xff\xd8picture"
