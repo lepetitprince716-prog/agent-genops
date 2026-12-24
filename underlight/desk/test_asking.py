@@ -97,6 +97,15 @@ class Asking(Table):
         done = errands.read(ask["id"])
         self.assertEqual((done.state, done.version, done.why, len(sheets.read(self.call, sheet).versions)), ("done", "v1", "calmer lines", 1))
 
+    def test_a_kept_set_goes_along_spelled_out_and_the_ai_hears_of_the_others(self):
+        self.by(self.call, "keep_set", **{"model": "moss-turbo", "settings": {"cfg": 2.2, "count": 2}, "sheet": ""})
+        self.ask(idea="a fox", settings={"set": "2 images 3:2"})
+        told = self.by(self.claude, "listen")
+        self.assertIn("2 images 3:2", told["result"]["their_sets"])
+        given = told["next"]["with"]
+        self.assertEqual((given["model"], given["settings"]["cfg"], given["settings"]["count"], "set" in given["settings"], len(given["views"])), ("moss-turbo", 2.2, 2, False, 1))
+        self.assertTrue({"cfg", "model"} <= {*given["asked_for"]})
+
     def test_values_are_asked_for_a_picture_that_is_there(self):
         self.assertEqual(self.by(self.call, "ask_ai", kind="tune")["trouble"]["code"], "argument_missing")
         ask = self.ask(idea="a fox")

@@ -22,6 +22,7 @@ A card does one thing. "Text to image" is the first. The page, a chat and ComfyU
 | `beginning.py` | a picture that begins from others instead of from blank paper |
 | `batch.py` | how many pictures one press draws, how far apart they lie and how good they are |
 | `text_to_picture/recipes.json` | per model: size and steps of a draft, how strong the variety is, how far a variation goes, the way to 4K |
+| `sets.py` | whole sets of settings a person keeps; `settings: {"set": name}` lays one down |
 | `picking.py` | one of several pictures goes on by its number, with its own seed, noise and words |
 | `varying.py` | the noise in the words that sets pictures 2 to 4 apart |
 | `high_definition.py` | the way from a picture to 4K |

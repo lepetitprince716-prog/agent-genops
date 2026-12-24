@@ -7,7 +7,7 @@ import sys
 from dataclasses import replace
 from typing import Annotated, Any, Literal
 
-from ..cards import batch, shelf
+from ..cards import batch, sets, shelf
 from ..connect import reaching
 from ..hub import Answer, Call, Next, Trouble, errands, guests, operation, operations, settings, sheets, spelled, texts, turned, watching
 from ..models import suits
@@ -47,6 +47,8 @@ def ask_ai(
     """Lay a request for the person's own AI on the desk."""
     paper = sheets.read(call, sheet) if sheet else None
     top = paper.version() if paper and paper.now else None
+    wanted = sets.laid(call, {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet, "number": number})
+    card, model, settings = wanted["card"], wanted["model"], wanted["settings"]
     if card:
         shelf.card(card)
     if kind == "tune":
@@ -148,7 +150,7 @@ def _imagine(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer
         "set_by_hand": ", ".join(f"{name} {json.dumps(value, ensure_ascii=False)}" for name, value in own.items()), "they_hold": ", ".join(sheets.held_by(top)) if top else "",
         "words_now": (top.turned.get("prompt", {}).get("to") or top.prompt) if top else "", **({"wanted": "other words than words_now, for the same idea"} if top and top.idea == errand.idea and top.written_by else {}),
         "views": (_VIEWS.format(others=others) if known else batch.advice()) if others else "",
-        "writing": _advice(call, on_words), "for_this_card": card.how(paper if top else None),
+        "writing": _advice(call, on_words), "for_this_card": card.how(paper if top else None), "their_sets": sets.line(call) if batch.is_for(card) else "",
     }
     again = [*own, *(["model"] if errand.model else []), *(name for name in turned.WORDS if top and name in top.turned)]
     given = {

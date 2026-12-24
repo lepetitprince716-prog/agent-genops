@@ -1,5 +1,5 @@
 from ..hub import Handed, jobs, operations, table
-from . import batch, dials, draft_wall, drawing, first_part, foreign, giving, holding, knobs, lighter, on_the_canvas, selling, shelf, takes, timing, trying, turning, wearing
+from . import batch, dials, draft_wall, drawing, first_part, foreign, giving, holding, knobs, lighter, on_the_canvas, selling, sets, shelf, takes, timing, trying, turning, wearing
 from .dials import SIZE, Dial, whole
 from .drawing import not_here
 from .takes import Taken, kind, loadable, on_top
@@ -28,5 +28,5 @@ def ready() -> None:
 
 __all__ = [
     "SIZE", "Dial", "Taken", "batch", "dials", "draft_wall", "drawing", "first_part", "foreign", "giving", "holding", "kind", "knobs", "laying", "lighter", "loadable", "nodes", "not_here", "on_the_canvas", "on_top", "posters",
-    "pretend", "ready", "selling", "shelf", "takes", "timing", "trying", "turning", "wearing", "whole",
+    "pretend", "ready", "selling", "sets", "shelf", "takes", "timing", "trying", "turning", "wearing", "whole",
 ]

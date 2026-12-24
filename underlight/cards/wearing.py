@@ -1,7 +1,7 @@
 """What a picture wears besides the settings of its card: styles, another base model of the same kind, pictures it begins from, and what disturbs its words. The drawers say how it wears the first two."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 from ..hub import Call
 from . import beginning, varying
@@ -31,6 +31,9 @@ class Wardrobe(Protocol):
     def known(self, call: Call, style: str) -> tuple[str, float | None]:
         """What people call this style, and the strength its maker names."""
 
+    def is_here(self, call: Call, kind: Literal["style", "base"], name: str) -> bool:
+        """Whether this file is on the computer."""
+
 
 _wardrobe: Wardrobe | None = None
 
@@ -55,6 +58,10 @@ def said(call: Call, words: str, settings: dict[str, Any], sheet: str) -> str:
 
 def known(call: Call, style: str) -> tuple[str, float | None]:
     return _wardrobe.known(call, style) if _wardrobe else (style, None)
+
+
+def is_here(call: Call, kind: Literal["style", "base"], name: str) -> bool:
+    return not _wardrobe or _wardrobe.is_here(call, kind, name)
 
 
 def put_on(graph: Graph, settings: dict[str, Any]) -> Graph:

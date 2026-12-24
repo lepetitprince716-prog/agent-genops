@@ -7,6 +7,7 @@ from typing import Any
 from ..cards import shelf, wearing
 from ..hub import Call, Repair, Trouble, near, sheets
 from .hand import Hand, of_choice
+from .files import Kind
 from .library import Library, Thing, library
 from .search import plain
 
@@ -58,6 +59,9 @@ class Wardrobe:
     def known(self, call: Call, style: str) -> tuple[str, float | None]:
         thing = library(call).find(call, "style", style)
         return (thing.title, thing.facts.strength) if thing else (Path(style.replace("\\", "/")).stem, None)
+
+    def is_here(self, call: Call, kind: Kind, name: str) -> bool:
+        return library(call).find(call, kind, name) is not None
 
     def _styles(self, given: Any) -> list[dict[str, Any]]:
         """An AI may name a style by its id alone, or by the name ComfyUI has for it."""

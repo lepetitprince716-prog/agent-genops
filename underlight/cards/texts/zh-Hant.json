@@ -124,5 +124,10 @@
  "cards.batch.quality.hd": "高畫質",
  "cards.batch.vary": "變化",
  "cards.batch.vary.slight": "小幅",
- "cards.batch.vary.strong": "大幅"
+ "cards.batch.vary.strong": "大幅",
+ "cards.sets.s-ideas": "找靈感",
+ "cards.sets.s-poster": "海報",
+ "cards.sets.count": "{count} 張",
+ "trouble.unknown_set": "沒有叫 {given} 的參數組。已有：{nearest}。",
+ "trouble.set_name_taken": "已經有一組叫 {name}。"
 }

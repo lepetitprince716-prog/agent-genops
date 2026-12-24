@@ -124,5 +124,10 @@
  "cards.batch.quality.hd": "高清",
  "cards.batch.vary": "变化",
  "cards.batch.vary.slight": "小幅",
- "cards.batch.vary.strong": "大幅"
+ "cards.batch.vary.strong": "大幅",
+ "cards.sets.s-ideas": "找灵感",
+ "cards.sets.s-poster": "海报",
+ "cards.sets.count": "{count} 张",
+ "trouble.unknown_set": "没有叫 {given} 的参数组。已有：{nearest}。",
+ "trouble.set_name_taken": "已经有一组叫 {name}。"
 }

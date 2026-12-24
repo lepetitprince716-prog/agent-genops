@@ -124,5 +124,10 @@
  "cards.batch.quality.hd": "高精細",
  "cards.batch.vary": "変化",
  "cards.batch.vary.slight": "小さく",
- "cards.batch.vary.strong": "大きく"
+ "cards.batch.vary.strong": "大きく",
+ "cards.sets.s-ideas": "アイデア出し",
+ "cards.sets.s-poster": "ポスター",
+ "cards.sets.count": "{count} 枚",
+ "trouble.unknown_set": "{given} という設定セットはありません。あるもの：{nearest}。",
+ "trouble.set_name_taken": "{name} という設定セットはもうあります。"
 }

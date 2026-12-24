@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
 from ..models import RUNS, arriving, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
 from ..words import BY, unwritten
-from . import batch, beginning, bringing, foreign, high_definition, holding, laying, picking, shelf, takes, timing, varying, wearing
+from . import batch, beginning, bringing, foreign, high_definition, holding, laying, picking, sets, shelf, takes, timing, varying, wearing
 from .dials import SIZE, as_number
 from .foreign import here_first, reads, surely_reads, takes_it
 from .shelf import for_another
@@ -26,6 +26,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
         told = shelf.told(call, wanted)
         if batch.is_for(wanted):
             told["settings"] = [*told["settings"], *batch.described(call)]
+            told |= {"their_sets": known} if call.door != "page" and (known := sets.line(call)) else {}
         return Answer(told, Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
     found = [{key: told[key] for key in ("id", "own", "envelope", "name", "line") if key in told} for told in (shelf.told(call, c) for c in shelf.lying())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
@@ -47,7 +48,8 @@ def make(
     number: Annotated[int, "Which picture, from 1."] = 0,
 ) -> Answer:
     """Draw pictures with the person's ComfyUI. Returns at once; they arrive with wait."""
-    given = {"idea": idea, "prompt": prompt, "added": added, "card": card, "model": model, "settings": settings, "sheet": sheet, "asked_for": asked_for, "written_by": written_by, "views": views}
+    given = sets.laid(call, {"idea": idea, "prompt": prompt, "added": added, "card": card, "model": model, "settings": settings, "sheet": sheet, "asked_for": asked_for, "written_by": written_by, "views": views, "number": number})
+    del given["number"]
     return draw(call, from_one(call, given, number) if number else given, as_usual=True)
 
 

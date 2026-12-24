@@ -168,7 +168,7 @@ def _read_more() -> Operation:
 def _do_more() -> Operation:
     about = (
         "What no other tool does. turn_values(settings, rulers) lays out rulers for the person, try_values(setting, values) draws up to five at once, pick_one(number) goes on with one, choose(theme, wallpaper) dresses the desk, "
-        f"give_back(settings) frees what the person held, draw_again draws what was lost{', bring_picture(file) takes a file' if 'bring_picture' in _known() else ''}. NEXT and REPAIR say when and how."
+        f"give_back(settings) frees what they held, draw_again draws what was lost{', bring_picture(file) takes a file' if 'bring_picture' in _known() else ''}. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
         "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}" + (f"; or a step read_more names for {', '.join(JOBS)}." if JOBS else ".")},

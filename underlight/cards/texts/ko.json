@@ -124,5 +124,10 @@
  "cards.batch.quality.hd": "고화질",
  "cards.batch.vary": "변형",
  "cards.batch.vary.slight": "약하게",
- "cards.batch.vary.strong": "강하게"
+ "cards.batch.vary.strong": "강하게",
+ "cards.sets.s-ideas": "아이디어 찾기",
+ "cards.sets.s-poster": "포스터",
+ "cards.sets.count": "{count}장",
+ "trouble.unknown_set": "{given}(이)라는 설정 세트가 없습니다. 있는 것: {nearest}.",
+ "trouble.set_name_taken": "{name}(이)라는 설정 세트가 이미 있습니다."
 }

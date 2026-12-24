@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from ..cards import batch, drawing, holding, shelf
+from ..cards import batch, drawing, holding, sets, shelf
 from ..hub import Answer, Call, operation, sheets
 from ..models import suits
 from ..words import BY
@@ -24,6 +24,8 @@ def draw(
     views: Annotated[list[str], "Whole prompts for pictures 2 to 4, from the person's AI."] = [],
 ) -> Answer:
     """Draw what the page shows: the settings of the version on top with the person's own over them. Words an AI wrote stay in use until the person changes the idea."""
+    wanted = sets.laid(call, {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet, "number": number})
+    card, model, settings, idea = wanted["card"], wanted["model"], wanted["settings"], wanted["idea"]
     chosen = shelf.card(card)
     before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet, **({"views": views} if views else {})}
