@@ -256,7 +256,7 @@ try {
     Assert-Equal 1 $script:Notes.Count 'and one line says so'
     Assert-Equal 'none' (Get-From 'silent', 'crawls', 'good') 'a place that says nothing'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'the file is whole again'
-    $Near.listen = 60; $Near.hush = 1
+    $Near.listen = 60; $Near.hush = 4
     Assert-Equal 'none' (Get-From 'hushes', 'good') 'a place that falls silent in the middle'
     Assert-Equal 'hushes 0, good 1000' ($asked -join ', ') 'is left while its line is still open'
     $Near.hush = 60

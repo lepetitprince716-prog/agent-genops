@@ -1,7 +1,7 @@
 """Run the tests of every part at once: `python underlight/check.py [--share 1/2] [part ...]`.
 
 A part's `test_*.py` files are found in its packages. A `tests` folder with a `__main__.py` brings its own runner.
-`--share 1/4` takes a quarter of the work, so that four computers do what one would. Together they run every suite once.
+`--share 1/5` takes a fifth of the work, so that five computers do what one would. Together they run every suite once.
 """
 import argparse
 import os
@@ -38,10 +38,11 @@ APART = ("cards/tour",)
 # Too long for one suite: each of their files is one.
 BY_FILE = ("training",)
 SECONDS = {
-    "poster": 190, "canvas/cwc": 170, "training/test_training": 150, "doctor": 120, "hub": 120, "setup": 80, "drawings": 80, "cards": 65, "trace": 55, "keep": 50,
-    "grade": 45, "change": 45, "editor": 40, "export": 40, "flats": 40, "stage": 40, "connect": 40, "models": 40, "desk": 40, "cards/tour": 35, "training/test_outside": 30,
+    "canvas/cwc": 255, "training/test_training": 205, "setup": 200, "poster": 170, "stage": 135, "drawings": 125, "change": 120, "trace": 115, "hub": 110, "export": 100,
+    "grade": 95, "cards": 80, "keep": 80, "doctor": 70, "cards/tour": 70, "flats": 70, "desk": 65, "editor": 60, "connect": 55, "light": 55, "ink": 40, "models": 40,
+    "workshop": 40, "solid": 35, "circle": 35, "drawers": 30, "training/test_outside": 30, "beyond": 25,
 }
-"""About what a suite takes on GitHub's Windows. The others take less than half a minute. A wrong number costs time and no test."""
+"""About what a suite takes on GitHub's Windows. The others take less than twenty-five seconds. A wrong number costs time and no test."""
 
 
 def suites(part: str) -> list[tuple[str, Path, list[str]]]:
@@ -112,7 +113,7 @@ def main() -> int:
     sys.stdout.reconfigure(errors="backslashreplace")
     asked = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     asked.add_argument("parts", nargs="*", metavar="part")
-    asked.add_argument("--share", type=share, default=(1, 1), metavar="1/4")
+    asked.add_argument("--share", type=share, default=(1, 1), metavar="1/5")
     asked = asked.parse_args()
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
