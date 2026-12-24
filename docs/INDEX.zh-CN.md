@@ -6,7 +6,8 @@
 
 | 板块 | 是什么 | 在哪 | 从这里读起 |
 |---|---|---|---|
-| underlight | Underlight Sketchiii，在 ComfyUI 上画图的桌子，带安装程序和技能；模型清单也在这里，别处都读它 | `underlight/` | [README](../README.zh-CN.md)、[ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| underlight | Underlight Sketchiii，在 ComfyUI 上画图的桌子，带安装程序和技能；模型清单也在这里，别处都读它 | `underlight/` | [README](../README.zh-CN.md)，另有 [English](../README.md)、[繁體中文](../README.zh-TW.md)、[日本語](../README.ja.md)、[한국어](../README.ko.md) |
+| 附加件 | 给画桌用的 NovelAI 和 Midjourney，要自己打开才有 | `addons/` | [addons/README.md](../addons/README.md) |
 | comfyui | ComfyUI 日常：查服务和工作流、解释报错、起步参数、出图、扫参、局部重画 | `comfyui/` | [comfyui/README.zh-CN.md](../comfyui/README.zh-CN.md) |
 | prompt-qa | 按模型家族的读法写提示词并检查；成图审图表；盲选两图对比 | `prompt-qa/` | [prompt-qa/README.zh-CN.md](../prompt-qa/README.zh-CN.md) |
 | hardware | 这台电脑能跑哪些模型，以及每个要下载的文件 | `hardware/` | [hardware/README.zh-CN.md](../hardware/README.zh-CN.md) |
@@ -135,6 +136,11 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 | 想做的事 | 从这里开始 |
 |---|---|
 | 在自己电脑上画图 | [README](../README.zh-CN.md#开始) |
+| 让 AI 来装画桌 | [INSTALL](../underlight/INSTALL.md) |
+| 只拿画桌的一样，换模型或训练器 | [underlight/README.md](../underlight/README.md) |
+| 在画桌上接着开发 | [underlight/ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| 看什么会离开电脑 | [PRIVACY](../PRIVACY.md#underlight-sketchiii-会向网上要什么) |
+| 看哪些东西来自别人、是什么许可证 | [NOTICE](../NOTICE)、[underlight/NOTICE](../underlight/NOTICE) |
 | 让 ComfyUI 一直能用 | [comfyui](../comfyui/README.zh-CN.md) |
 | 给某个模型家族写提示词 | 先看 [picture-prompt](../underlight/skills/picture-prompt/SKILL.md)，写完用 [prompt-check](../prompt-qa/README.zh-CN.md#prompt-check) 检查 |
 | 检查成图、重画局部 | [image-qa](../prompt-qa/README.zh-CN.md#image-qa) |

@@ -20,7 +20,12 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
 | `words` | puts a sentence into English for a model that reads nothing else |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
+| `change` | changes a whole picture by one sentence |
 | `beyond` | lays larger paper around a picture and draws on into it, ring after ring |
+| `finish` | makes a picture larger, and draws its faces and hands once more, more clearly. A wrong hand stays wrong |
+| `apart` | takes a picture apart into layers |
+| `cast` | the same person again in another picture |
+| `moving` | short clips: from words, from a picture, between two pictures |
 | `light` | one or two lamps over a picture: only light and shade change |
 | `grade` | other colours for a picture or a clip: exposure, contrast, warmth, a pull for each tone, looks, `.cube` files |
 | `solid` | a drawn thing as a 3D model: turned on the page, saved for Blender or a printer, with bones, on the stage |
@@ -33,12 +38,14 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `desk` | the page |
 | `fonts` | every typeface, size, line height and space of page and editor, and whose language a line is in |
 | `models` | the model list, downloads, and which model suits a computer |
+| `drawers` | the drawers of the desk: styles, models, earlier pictures |
 | `packs` | node packs made by others: tried in a second ComfyUI, added and taken back as a set |
 | `machine` | reads the computer |
 | `doctor` | checks and repairs |
 | `setup`, `connect` | installing, starting, and telling the person's AI about the desk |
 | `training` | making a style of one's own |
 | `addons` | switching add-ons on and off. They lie in `addons/` beside the pack, or in `extras/` inside it once installed, and nothing of one runs while it is off |
+| `skills` | the pages an AI reads before it works the desk, words an idea or trains a style |
 | `moss` | the fast MOSS-Image nodes |
 | `poster` | words set on a picture with real type, and the browser that draws them |
 | `trace`, `flats`, `keep`, `layers`, `export` | picture work without a model |
@@ -71,8 +78,8 @@ from typing import Annotated, Literal
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 
 @operation(writes=True)
-def save_as(call: Call, sheet: Annotated[str, "Which sheet."] = "", kind: Literal["png", "psd"] = "png") -> Answer:
-    """Save a picture to the person's folder."""
+def save_as(call: Call, sheet: Annotated[str, "Which sheet."] = "", place: Annotated[Literal["mine", "web", "layers"], "Where it is going."] = "mine") -> Answer:
+    """Save one file where the person finds it, cut and prepared for its place."""
     ...
     return Answer({"file": str(path)}, Next("open_desk", {"sheet": sheet}, call.say("export.next.show")))
 ```

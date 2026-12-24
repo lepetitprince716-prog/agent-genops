@@ -7,9 +7,13 @@ name, and test fixture must be safe to publish as written.
 
 - **In this repository:** the desk for pictures (`underlight/`), generic methods, templates, the five
   modules of the toolbox (`comfyui/`, `prompt-qa/`, `hardware/`, `midjourney/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
-- **Outside this repository:** real production canvases, generated images or videos, prompt
+- **Outside this repository:** real production canvases, generated images or videos as a program saves them, prompt
   histories, hostnames, LAN addresses, home paths, private repo names, account identifiers,
   runtime logs, model weights, and any API key, token, cookie, or password.
+
+A picture may go in when a page or a card needs it. [PRIVACY.md](PRIVACY.md#how-a-picture-gets-in) says how. Whatever
+comes from somebody else, a typeface, code or a picture, is named in `underlight/NOTICE` or, outside of `underlight/`, in
+`NOTICE`, and its licence text goes in with it.
 
 Never copy whole files from a private repository without a line-by-line review. Do not bypass
 `.githooks/` (`--no-verify` or changing `core.hooksPath`).
@@ -19,6 +23,10 @@ Never copy whole files from a private repository without a line-by-line review. 
 - `underlight/` is Underlight Sketchiii, the desk for people who make pictures in ComfyUI. It is shipped alone, so
   nothing in it may read a file outside it. `underlight/ARCHITECTURE.md` says how it is built, and
   `python3 underlight/check.py [part ...]` runs its tests.
+- `addons/` holds the add-ons of the desk, NovelAI and Midjourney. They are off until somebody switches one on.
+- The front page is `README.md` in English, with `README.zh-CN.md`, `README.zh-TW.md`, `README.ja.md` and `README.ko.md`
+  beside it. Its pictures are in `assets/underlight/`. A fact that changes on one page changes on all five.
+- A new address the desk loads from is also a line in [PRIVACY.md](PRIVACY.md), in both languages.
 - One question has one answer. Which model fits a computer, its files and its terms:
   `underlight/models/models.json`; `hardware/` reads it. How to word an idea: `underlight/skills/picture-prompt/`;
   `prompt-qa/skills/prompt-check/` only checks. Training: `underlight/skills/lora-training/`. Known errors of ComfyUI:
@@ -41,7 +49,7 @@ Never copy whole files from a private repository without a line-by-line review. 
   gets a suite in `tools/release_check.py` and a workflow in `.github/workflows/`; code without a
   suite selects the guard tests.
 - `workflows/` stays at the root: the release check's workflow policy covers that folder.
-- The README pictures come from `assets/build.py`: `exchange.py` draws the request-to-next-step
+- The drawn pictures of the toolbox pages come from `assets/build.py`: `exchange.py` draws the request-to-next-step
   pictures from the tool outputs in `assets/inputs/`, and `pixels.py` draws the opening picture, the
   module cards and the wordmark. The opening picture, the wordmark and
   the first request picture (`ask-*.svg`) are not on a page at present. `assets/capture.py` refreshes the inputs by running the tools. Change

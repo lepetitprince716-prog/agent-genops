@@ -1,7 +1,7 @@
 {
   "name": "underlight-sketchiii",
   "version": "0.1.0",
-  "description": "Pictures on your own computer: you bring the idea, your AI writes the words and works the desk, ComfyUI draws. Three skills: the desk itself, turning an idea into a prompt for any picture model, and training a style of your own.",
+  "description": "Pictures on your own computer: you bring the idea, your AI writes the words and works the desk, ComfyUI draws. Three skills: the desk itself, turning an idea into a prompt for the model that draws it, and training a style from your pictures. The desk is installed separately, on Windows with an NVIDIA card; the first skill does it with you.",
   "author": {
     "name": "lepetitprince716-prog"
   },

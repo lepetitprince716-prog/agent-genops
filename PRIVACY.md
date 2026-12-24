@@ -2,23 +2,83 @@
 
 English | [中文](#中文)
 
+Two things stand here: what the desk sends over the network, and what never goes into this repository.
+
+## What Underlight Sketchiii asks the network for
+
+Drawing happens on your computer, and pictures and words stay there. The desk has no account and counts nothing.
+It goes online by itself for the files below, and to ask whether a node pack is still in good standing. What it
+sends is a plain request: no name, no token, no cookie, and nothing that says it comes from Underlight. As with
+every download, a place sees the internet address that asks and what is asked for.
+
+The files have a first place. While that one is slow, silent or out of reach, the others in its row are asked
+too, and the fastest gives the rest. Many are copies kept by universities, companies and volunteers. None of
+them is trusted: a file counts only when its SHA-256, or for archives of source code the hash of its contents,
+is the one written in this repository.
+
+| When | What | Places |
+| --- | --- | --- |
+| You press "Install it there" in the installer | ComfyUI, and on Windows 10 the unpacker 7zr | github.com, gh-proxy.org, gh-proxy.com |
+| You say yes to a model or a style | the model files | modelscope.cn, huggingface.co, hf-mirror.com, civitai.com, and for one small file github.com, gh-proxy.org, gh-proxy.com |
+| You say yes to a node pack | its archive | codeload.github.com, gh-proxy.org, gh-proxy.com, cdn.comfy.org |
+| | the Python packages it needs | files.pythonhosted.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
+| You open the list of node packs (once a day at most), or add one | whether a version is still in good standing; the name and version of the pack are sent | api.comfy.org |
+| You ask for a title on a picture, or your AI asks for more typefaces and you say yes | the typefaces of that script | raw.githubusercontent.com, cdn.jsdelivr.net, gcore.jsdelivr.net, cdn.jsdmirror.com, gh-proxy.org, and for two of them github.com, gh-proxy.com and unpkg.com |
+| You save a picture for a print shop for the first time | the colour profile of the printing press, 8.7 MB. You are not asked again before it | registry.color.org |
+| You say yes to a trainer | the trainer | github.com, gh-proxy.org, gh-proxy.com |
+| | its Python | github.com, registry.npmmirror.com, gh-proxy.org, gh-proxy.com |
+| | its Python packages | files.pythonhosted.org, download.pytorch.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
+| | the models and word lists it learns with | modelscope.cn, huggingface.co, hf-mirror.com |
+
+github.com, huggingface.co, modelscope.cn and civitai.com hand a file over from storage addresses of their
+own, and the desk follows them. The places are written in
+[`nearest.json`](underlight/hub/nearest.json) and beside each file in
+[`engine.json`](underlight/setup/engine.json), [`models.json`](underlight/models/models.json),
+[`offers.json`](underlight/packs/offers.json), [`faces.json`](underlight/poster/faces.json),
+[`profiles.json`](underlight/export/profiles.json),
+[`pins.json`](underlight/training/trainers/pins.json) and the `about.json` of each trainer beside it.
+
+Your browser asks the desk on this computer and nobody else. The links on its pages lead to other sites only
+when you click them.
+
+Four things are outside of this:
+
+- **Your AI.** What you write to it, and every picture it looks at, goes to the company behind it.
+- **ComfyUI and your own node packs.** What they ask for is up to them.
+- **Add-ons.** They lie in [`addons/`](addons/) and are off until you switch one on. The NovelAI one draws on NovelAI's
+  computers: when you press its button, your words, your settings and your NovelAI key go to image.novelai.net, and
+  NovelAI charges your account. The key also goes there when you type it in or ask what is left of your balance.
+  The Midjourney one sends nothing: you copy the words and paste them there.
+- **A training you take to another computer.** Its folder holds your pictures and descriptions. Its `start.sh` asks
+  once and then loads what is missing onto that computer: the trainer from github.com, models from huggingface.co or
+  modelscope.cn, and Python packages from where `pip` is set to look there.
+
+## What this repository never holds
+
 This repository is public, and so is every commit in its history. It holds methods, templates
 and generic tools. It never holds anything that identifies a person, a machine or a network.
-
-## What never goes in
 
 - IP and MAC addresses, hostnames, tunnel names, domains of private services, private ports.
 - Emails, usernames, account handles other than the repo's own, home-directory paths.
 - API keys, tokens, cookies, passwords, credential file locations, anything token-shaped.
 - Names of private repositories, private tools that reveal infrastructure, personal characters.
-- Generated images and videos. They carry the full workflow in their metadata (prompts, paths,
-  model files), and they may show things that should stay private.
+- Generated images and videos as they come out of a program. They carry the full workflow in their
+  metadata (prompts, paths, model files). Which picture may go in is written [below](#how-a-picture-gets-in).
 - Model weights, datasets, ledgers, logs and screenshots of private systems.
 - Health or personal details about anyone.
 
 Content that must stay private lives in separate private repositories with their own gates.
 Code that is generic by nature (a scanner, a template, an A/B harness with no hostnames) may
 move here, after the scan below passes.
+
+## How a picture gets in
+
+Only when a page or a card needs it to be understood, and then:
+
+- It was drawn with the desk itself, or it is in the public domain. A work of somebody else is named with its source in
+  [`underlight/NOTICE`](underlight/NOTICE). Nothing made by a paid service, and no real person of today.
+- It is saved anew, as WebP, PNG or JPEG, without any metadata. The scanner refuses a picture that still carries some.
+- Somebody looks at it at full size first. No path, account, address, name of a computer, browser tab or bookmark is on it.
 
 ## How the guard works
 
@@ -141,44 +201,6 @@ A false positive, checked on 1.10.1:
 - A secret that sits in an already pushed commit message cannot be allowed with a comment. Revoke
   it, then decide with the owner whether history is rewritten.
 
-## What Underlight Sketchiii asks the network for
-
-Drawing, pictures and words stay on the computer. The desk goes online only for the files below, and a
-plain request for a file is all it sends: no name, no account, no token, no cookie, and nothing that says
-it comes from Underlight. As with every download, a place sees the internet address that asks and the file asked for.
-
-Each file has a first place. While that one is slow, silent or out of reach, the others in its row are asked
-too, and the fastest gives the rest. Many are copies kept by universities, companies and volunteers. None of
-them is trusted: a file counts only when its SHA-256, or for archives of source code the hash of its contents,
-is the one written in this repository.
-
-| When | What | Places |
-| --- | --- | --- |
-| You press "Install it there" in the installer | ComfyUI, and on Windows 10 the unpacker 7zr | github.com, gh-proxy.org, gh-proxy.com |
-| You say yes to a model or a style | the model files | modelscope.cn, huggingface.co, hf-mirror.com, civitai.com, and for one small file github.com, gh-proxy.org, gh-proxy.com |
-| You say yes to a node pack | its archive | codeload.github.com, gh-proxy.org, gh-proxy.com, cdn.comfy.org |
-| | the Python packages it needs | files.pythonhosted.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
-| You open the list of node packs (once a day at most), or add one | whether a version is still in good standing | api.comfy.org |
-| You ask for lettering on a picture, or an AI writes some for you | the typefaces of that script | raw.githubusercontent.com, cdn.jsdelivr.net, gcore.jsdelivr.net, cdn.jsdmirror.com, gh-proxy.org |
-| You say yes to a trainer | the trainer | codeload.github.com, gh-proxy.org, gh-proxy.com |
-| | its Python | github.com, registry.npmmirror.com, gh-proxy.org, gh-proxy.com |
-| | its Python packages | files.pythonhosted.org, download.pytorch.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
-| | the models and word lists it learns with | modelscope.cn, huggingface.co, hf-mirror.com |
-
-github.com, huggingface.co, modelscope.cn and civitai.com hand a file over from storage addresses of their
-own, and the desk follows them. The places are written in
-[`nearest.json`](underlight/hub/nearest.json) and beside each file in
-[`engine.json`](underlight/setup/engine.json), [`models.json`](underlight/models/models.json),
-[`offers.json`](underlight/packs/offers.json), [`faces.json`](underlight/poster/faces.json),
-[`pins.json`](underlight/training/trainers/pins.json) and the `about.json` of each trainer beside it.
-
-What ComfyUI and node packs of your own ask for is up to them. What you write to an AI, and every picture
-it looks at, goes to the company behind that AI.
-
-The add-ons in [`addons/`](addons/) are off until you switch one on. The NovelAI one draws on NovelAI's
-computers: when you press its button, your words, your settings and your NovelAI key go to image.novelai.net,
-and NovelAI charges your account. The Midjourney one sends nothing: you copy the words and paste them there.
-
 ## If something leaks
 
 Assume a pushed secret is already copied. Revoke or rotate it first, then remove it from the
@@ -190,19 +212,72 @@ the same shape next time.
 
 ## 中文
 
-这个仓库是公开的，提交历史也一样公开。这里只放方法、模板和通用工具，不放任何能认出一个人、一台机器或一个网络的东西。
+这里写两件事：画桌会往网上发什么，以及什么绝不放进这个仓库。
+
+### Underlight Sketchiii 会向网上要什么
+
+画是在你的电脑上画的，图片和文字都留在本机。画桌没有账号，也不统计任何东西。它自己上网只为下面这些文件，
+再就是问一声某个节点包现在有没有问题。发出去的只是一个普通的请求：没有名字，没有令牌，没有 cookie，
+也不说明自己是 Underlight。和任何下载一样，对方能看到发出请求的网络地址，以及要的是什么。
+
+文件都有首选的地方。它太慢、不出声或者连不上时，会同时问同一行里的其他地方，剩下的由最快的那个给。
+其中不少是大学、公司和志愿者保存的副本。我们不靠信任它们：只有 SHA-256（源代码压缩包则是里面内容的哈希）
+和本仓库写明的一致，文件才算数。
+
+| 什么时候 | 要什么 | 向哪里要 |
+| --- | --- | --- |
+| 在安装窗口里点“就放这儿” | ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
+| 同意下载模型或画风 | 模型文件 | modelscope.cn、huggingface.co、hf-mirror.com、civitai.com；有一个小文件来自 github.com、gh-proxy.org、gh-proxy.com |
+| 同意添加节点包 | 节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
+| | 它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
+| 打开节点包列表（一天最多一次），或者添加节点包 | 这个版本现在有没有问题；会发出节点包的名字和版本 | api.comfy.org |
+| 要给图片加标题，或者 AI 想多要几种字体、你点了头 | 那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org；其中两款来自 github.com、gh-proxy.com 和 unpkg.com |
+| 第一次把图片存成印刷厂用的文件 | 印刷机的颜色配置文件，8.7 MB，下载前不再另外问你 | registry.color.org |
+| 同意下载训练器 | 训练器 | github.com、gh-proxy.org、gh-proxy.com |
+| | 它的 Python | github.com、registry.npmmirror.com、gh-proxy.org、gh-proxy.com |
+| | 它的 Python 包 | files.pythonhosted.org、download.pytorch.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
+| | 训练用的模型和词表 | modelscope.cn、huggingface.co、hf-mirror.com |
+
+github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到它们自己的存储地址，画桌会跟过去。
+这些地方写在 [`nearest.json`](underlight/hub/nearest.json) 里，各个文件自己的地址写在
+[`engine.json`](underlight/setup/engine.json)、[`models.json`](underlight/models/models.json)、
+[`offers.json`](underlight/packs/offers.json)、[`faces.json`](underlight/poster/faces.json)、
+[`profiles.json`](underlight/export/profiles.json) 和
+[`pins.json`](underlight/training/trainers/pins.json) 以及旁边每个训练器的 `about.json` 里。
+
+你的浏览器只跟这台电脑上的画桌说话。页面上通往别处的链接，你点了才会打开。
+
+有四样不归上面管：
+
+- **你的 AI。** 你写给它的话，和它看过的每张图片，都会到提供它的公司那里。
+- **ComfyUI 和你自己装的节点包。** 它们要什么，由它们决定。
+- **附加件。** 放在 [`addons/`](addons/) 里，平时都关着，要你自己打开。NovelAI 附加件在 NovelAI 的电脑上画图：你按下它的按钮，
+  你写的话、设置和你的 NovelAI 密钥就会发到 image.novelai.net，费用由 NovelAI 从你的账号里扣。填密钥、查余额的时候，
+  密钥也会发到那里。Midjourney 附加件什么都不发：话由你复制，自己粘到那边。
+- **带到另一台电脑上的训练。** 那个文件夹里有你的图片和描述。里面的 `start.sh` 先问一次，再把缺的东西下载到那台电脑上：
+  训练器来自 github.com，模型来自 huggingface.co 或 modelscope.cn，Python 包从那台电脑的 `pip` 设定的地方来。
 
 ### 绝不放进来的内容
+
+这个仓库是公开的，提交历史也一样公开。这里只放方法、模板和通用工具，不放任何能认出一个人、一台机器或一个网络的东西。
 
 - IP 和 MAC 地址、主机名、隧道名、私有服务的域名、私有端口。
 - 邮箱、用户名、除本仓库账号以外的账号名、用户目录路径。
 - API key、token、cookie、密码、凭据文件位置，以及一切长得像密钥的字符串。
 - 私有仓库的名字、会暴露基础设施的私有工具名、私人角色。
-- 生成的图片和视频。它们的元数据里带着完整的工作流（提示词、路径、模型文件名），画面本身也可能有不该公开的东西。
+- 从程序里直接拿出来的图片和视频。它们的元数据里带着完整的工作流（提示词、路径、模型文件名）。什么样的图可以进来，见[下面](#图片怎么进来)。
 - 模型权重、数据集、账本、日志，以及私有系统的截图。
 - 任何人的健康或个人细节。
 
 必须保密的内容放在单独的私有仓库里，由那边自己的闸门把关。天生通用的代码（扫描器、模板、不含主机名的 A/B 测试工具）可以搬过来，前提是先通过下面的扫描。
+
+### 图片怎么进来
+
+只有一页说明或一张卡片离了它就看不懂的时候才放，而且：
+
+- 是画桌自己画的，或者属于公有领域。别人的作品要在 [`underlight/NOTICE`](underlight/NOTICE) 里写明是谁的、从哪来。付费服务画的、有当今真人的，都不放。
+- 重新存成 WebP、PNG 或 JPEG，不带任何元数据。还带着的，扫描器会拒绝。
+- 放进来之前有人按原大看过：上面没有路径、账号、地址、电脑的名字，也没有浏览器的标签页和书签。
 
 ### 防护怎么工作
 
@@ -242,41 +317,6 @@ the same shape next time.
 - 工作区里的 `.betterleaksignore` 或 `.gitleaksignore` 和暂存区里的版本（`pre-commit`、`commit-msg`），或被推送提交里的版本（`pre-push`）不一致时，三个 hook 都会拒绝。要把 ignore 文件和需要它的改动一起暂存。hook 和 `./check changed` 自己仍然认工作区里的 ignore 文件和行内豁免。
 - 改动自己新加的豁免，在做裁决的地方不算数。pull request 上的 CI 和 `./check release` 的 ignore 文件都取自可信基线，候选自己的提交会关掉行内豁免再扫一遍。发布检查扫的是从远端当前分支（新分支则从可信基线）到候选的那些提交。维护者认可这样的命中时，给 `./check release` 逐条传 `--approve-exemption <提交>:<路径>:<规则>:<行号>`，清单里会列出来；`--verify-manifest` 时必须把同样的参数再传一遍。
 - 已经推送出去的提交信息里的密钥无法用注释放行。先吊销，再和仓库主人商量要不要改写历史。
-
-### Underlight Sketchiii 会向网上要什么
-
-画画在你的电脑上进行，图片和文字都留在本机。画桌只为下面这些文件上网，发出的只是一个普通的下载请求：
-没有名字，没有账号，没有令牌，没有 cookie，也不说明自己是 Underlight。和任何下载一样，对方能看到发出请求的
-网络地址，以及要的是哪个文件。
-
-每个文件都有首选的地方。它太慢、不出声或者连不上时，会同时问同一行里的其他地方，剩下的由最快的那个给。
-其中不少是大学、公司和志愿者保存的副本。我们不靠信任它们：只有 SHA-256（源代码压缩包则是里面内容的哈希）
-和本仓库写明的一致，文件才算数。
-
-| 什么时候 | 要什么 | 向哪里要 |
-| --- | --- | --- |
-| 在安装窗口里点“就放这儿” | ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
-| 同意下载模型或画风 | 模型文件 | modelscope.cn、huggingface.co、hf-mirror.com、civitai.com；有一个小文件来自 github.com、gh-proxy.org、gh-proxy.com |
-| 同意添加节点包 | 节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
-| | 它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
-| 打开节点包列表（一天最多一次），或者添加节点包 | 这个版本现在有没有问题 | api.comfy.org |
-| 要给图片加字，或者 AI 替你加字 | 那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org |
-| 同意下载训练工具 | 训练工具 | codeload.github.com、gh-proxy.org、gh-proxy.com |
-| | 它的 Python | github.com、registry.npmmirror.com、gh-proxy.org、gh-proxy.com |
-| | 它的 Python 包 | files.pythonhosted.org、download.pytorch.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
-| | 训练用的模型和词表 | modelscope.cn、huggingface.co、hf-mirror.com |
-
-github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到它们自己的存储地址，画桌会跟过去。
-这些地方写在 [`nearest.json`](underlight/hub/nearest.json) 里，各个文件自己的地址写在
-[`engine.json`](underlight/setup/engine.json)、[`models.json`](underlight/models/models.json)、
-[`offers.json`](underlight/packs/offers.json)、[`faces.json`](underlight/poster/faces.json) 和
-[`pins.json`](underlight/training/trainers/pins.json) 以及旁边每个训练器的 `about.json` 里。
-
-ComfyUI 和你自己装的节点包会要什么，由它们决定。你写给 AI 的话和它看过的图片，会到提供这个 AI 的公司那里。
-
-[`addons/`](addons/) 里的附加件平时都关着，要你自己打开。NovelAI 附加件在 NovelAI 的电脑上画图：你按下它的按钮，
-你写的话、设置和你的 NovelAI 密钥就会发到 image.novelai.net，费用由 NovelAI 从你的账号里扣。Midjourney 附加件
-什么都不发：话由你复制，自己粘到那边。
 
 ### 万一泄露了
 

@@ -6,7 +6,8 @@ Everything in the repository, by folder. The [README](../README.md) is the way i
 
 | Area | What it is | Where | Start with |
 |---|---|---|---|
-| underlight | Underlight Sketchiii, the desk for pictures in ComfyUI, with its installer, its skills and the list of models that everything else here reads | `underlight/` | [README](../README.md), [ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| underlight | Underlight Sketchiii, the desk for pictures in ComfyUI, with its installer, its skills and the list of models that everything else here reads | `underlight/` | [README](../README.md), also in [简体中文](../README.zh-CN.md), [繁體中文](../README.zh-TW.md), [日本語](../README.ja.md) and [한국어](../README.ko.md) |
+| add-ons | NovelAI and Midjourney for the desk, off until you switch one on | `addons/` | [addons/README.md](../addons/README.md) |
 | comfyui | Daily ComfyUI work: check the server and a workflow, explain errors, starting settings, render, sweep, repaint one part | `comfyui/` | [comfyui/README.md](../comfyui/README.md) |
 | prompt-qa | Prompts in the form each model family reads, with a lint; a review sheet for finished pictures; blind A/B comparison | `prompt-qa/` | [prompt-qa/README.md](../prompt-qa/README.md) |
 | hardware | The model builds a computer can run, with each file to download | `hardware/` | [hardware/README.md](../hardware/README.md) |
@@ -142,6 +143,11 @@ The guard covers every folder and runs on every commit and push.
 | Goal | Start here |
 |---|---|
 | Make pictures on this computer | [README](../README.md#start) |
+| Let an AI set the desk up | [INSTALL](../underlight/INSTALL.md) |
+| Take one piece of the desk, exchange a model or a trainer | [underlight/README.md](../underlight/README.md) |
+| Build on the desk | [underlight/ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| Know what leaves the computer | [PRIVACY](../PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) |
+| Know what comes from others, and its licence | [NOTICE](../NOTICE), [underlight/NOTICE](../underlight/NOTICE) |
 | Keep a ComfyUI server working | [comfyui](../comfyui/README.md) |
 | Write a prompt for a model family | [picture-prompt](../underlight/skills/picture-prompt/SKILL.md), then [prompt-check](../prompt-qa/README.md#prompt-check) |
 | Check finished pictures and repaint parts | [image-qa](../prompt-qa/README.md#image-qa) |

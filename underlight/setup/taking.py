@@ -22,7 +22,7 @@ _AROUND = ("desk", "doctor", "drawers", "editor", "fonts", "setup", "skills")
 _FIRST = "text_to_picture"
 """An empty table begins with this card, so the page never goes without it."""
 _SKILL_OF = {"lora-training": "training"}
-_ROOT = ("__init__.py", "nodes.py", "prestartup_script.py", "LICENSE")
+_ROOT = ("__init__.py", "nodes.py", "prestartup_script.py", "LICENSE", "NOTICE")
 _DESK = ("cli.py", "PRIVACY.md")
 _WHOLE_LIES_AT = "https://github.com/lepetitprince716-prog/agent-genops/blob/main/"
 _TESTS = ("check.py", "ARCHITECTURE.md")

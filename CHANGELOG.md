@@ -2,13 +2,12 @@
 
 One line per change: what changed, the key number, the verdict.
 
-- 2026-12-22: the README opens on Underlight Sketchiii, the desk for making pictures, with what it needs, does, costs and sends out; the toolbox and the field manual are the second door on the same page.
-- 2026-12-22: when a picture fails, the desk's doctor also looks among the messages the toolbox knows. 31 of the 93 can end a run and had no answer yet; they now say the cause and what helps, in five languages.
-- 2026-12-22: workbench is retired. In its place each kind of work is a card of the desk that opens as a small graph of its own, and cwc lays out any other graph.
-- 2026-12-22: canvas-turbo is retired. Moving a graph of 200 nodes in ComfyUI's page 1.61.21 (median of 4 runs, no graphics card) took 21 ms a frame with it and 18 without at normal size, 32 and 18 with Nodes 2.0 at 40 %; at 20 % it was faster (17 and 38) because it drew no nodes at all.
-- 2026-12-22: model-picker reads the desk's model list, so both recommend the same models; builds nobody ran on such a computer are marked as untried.
-- 2026-12-22: image-prompt becomes prompt-check, which only checks finished words; wording an idea is the desk's picture-prompt. The second lora-training guide is gone, the one in `underlight/skills/` stays.
-- 2026-12-22: the marketplace offers `underlight-sketchiii` first, then the toolbox `agent-genops` 0.3.0 and `genops-comfyui`.
+- 2026-12-23: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
+  - workbench is gone. Each kind of work is a card of the desk and opens as a graph of its own. `cwc` still lays out any other graph and now lies in `underlight/canvas/cwc/`.
+  - canvas-turbo is gone. At normal zoom, moving a graph of 200 nodes took 21 ms a frame with it and 18 without.
+  - image-prompt is now prompt-check and only checks finished words. picture-prompt, one of the desk's skills, words an idea.
+  - The lora-training skill moved to the desk's skills. model-picker reads the desk's list of models.
+  - The marketplace has three plugins: `underlight-sketchiii`, `agent-genops` 0.3.0 without the skills that moved, and `genops-comfyui`.
 - 2026-12-22: the privacy guard no longer takes the four-part version in a Python wheel file name for an IPv4 address. Only the version of a complete wheel name is spared; private-range addresses are refused there too, and every other address is still found.
 - 2026-12-22: the privacy guard accepts WOFF2 web fonts, so a page can carry the small font its titles are lettered with. Every byte of the file must belong to the header, the table directory, the compressed data or at most 3 zero bytes of padding; metadata, private data, font collections and renamed files are refused.
 - 2026-12-22: the doc-links step of `./check changed` also checks the heading a link names, by GitHub's anchor rules, and reads every Markdown file, because a renamed heading breaks links in files that did not change. It finds the 8 dead links below and skips code blocks.

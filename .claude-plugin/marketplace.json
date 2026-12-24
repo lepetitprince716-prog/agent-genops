@@ -8,7 +8,7 @@
     {
       "name": "underlight-sketchiii",
       "source": "./underlight",
-      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a desk for pictures in ComfyUI. Your AI sets it up with you, writes the prompts and trains a style of your own."
+      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a desk for pictures in ComfyUI. With them your AI sets the desk up on Windows, writes the prompts and trains a style from your pictures."
     },
     {
       "name": "agent-genops",

@@ -1,0 +1,13 @@
+agent-genops
+Copyright 2026 lepetitprince716-prog and contributors
+
+Licensed under the Apache License, Version 2.0. The text is in LICENSE.
+These folders have a licence or a notice of their own:
+
+  underlight/                   Apache-2.0. underlight/NOTICE names the typefaces (SIL Open Font License 1.1),
+                                the code and the pictures that come from others
+  underlight/canvas/cwc/        Apache-2.0. Files it makes from a workflow belong to whoever owns that workflow,
+                                see underlight/canvas/cwc/LICENSE-OUTPUTS.md
+  prompt-qa/visual-2afc-eye/    MIT, see the LICENSE there
+  lab/rdbg/                     Apache-2.0 or MIT, as you choose, see LICENSE-APACHE and LICENSE-MIT there
+  lab/artfetch/                 Apache-2.0, see the LICENSE there

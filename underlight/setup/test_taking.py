@@ -45,6 +45,7 @@ class Taking(unittest.TestCase):
             self.assertNotIn(gone, said)
         self.assertTrue((self.piece / "README.md").read_text("utf-8").startswith("# circle"))
         self.assertTrue((self.piece / "LICENSE").is_file())
+        self.assertTrue((self.piece / "NOTICE").is_file())
         self.assertFalse([*self.piece.rglob("test_*")])
 
     def test_what_was_taken_earlier_stays(self):

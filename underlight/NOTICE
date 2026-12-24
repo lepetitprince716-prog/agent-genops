@@ -1,0 +1,65 @@
+Underlight Sketchiii
+Copyright 2026 lepetitprince716-prog and contributors
+
+Licensed under the Apache License, Version 2.0. The text is in LICENSE.
+What comes from others, or has terms of its own, is named here.
+
+
+Typefaces, in fonts/files
+
+Cut down to the letters the desk needs, some also made a little heavier, and named "Desk ..." inside.
+All of them stay under the SIL Open Font License 1.1.
+
+  Files                               Made from                Text in fonts/licences
+  pen-latin, heavy-latin              National Park            nationalpark.txt
+  pen-zh-Hans, heavy-zh-Hans          Maruko Gothic CJK SC     maruko.txt
+  pen-zh-Hant, heavy-zh-Hant          Maruko Gothic CJK TC     maruko.txt
+  pen-ja, heavy-ja                    Zen Maru Gothic          zenmarugothic.txt
+  pen-ko, heavy-ko                    Resource Han Rounded K   resourcehanrounded.txt
+  hand-zh-Hans-*                      LXGW WenKai              wenkai.txt
+  hand-zh-Hant-*                      LXGW WenKai TC           wenkaitc.txt
+  hand-ja-*                           Klee One                 kleeone.txt
+  hand-ko-*                           LXGW WenKai KR           wenkaikr.txt
+  book                                Literata                 literata.txt
+  figures, figures-heavy              IBM Plex Sans            plex.txt
+
+The name of the desk, fonts/name.svg, is drawn from the outlines of National Park.
+The typefaces for titles on pictures are not in the pack. They are downloaded when somebody uses them,
+and are under the same licence; poster/faces.json names each one and where it comes from.
+
+
+Code
+
+  moss/accel          unchanged from comfyui-moss-accel
+                      https://github.com/lepetitprince716-prog/comfyui-moss-accel    Apache-2.0
+  finish/sr           unchanged from comfyui-moss-sr
+                      https://github.com/lepetitprince716-prog/comfyui-moss-sr       Apache-2.0
+  drawers/search.py   parts from open-image-pipeline
+  drawers/faces.py    https://github.com/lepetitprince716-prog/open-image-pipeline   MIT, see drawers/NOTICE
+  trace/net.py        the layout of a network from informative-drawings
+                      https://github.com/carolineec/informative-drawings             MIT, see trace/NOTICE
+  canvas/cwc          the workflow compiler, Apache-2.0, see canvas/cwc/LICENSE
+                      What it makes from a workflow belongs to whoever owns that workflow, see canvas/cwc/LICENSE-OUTPUTS.md
+
+
+Pictures
+
+The pictures in cards/ and desk/ belong to the pack and are under the Apache License like the rest, except
+for two works in the public domain. The Cleveland Museum of Art gives both to everybody under CC0:
+
+  cards/colours_from/from.webp, the small painting
+      William Merritt Chase, Portrait of Dora Wheeler, 1882-83
+      https://clevelandart.org/art/1921.1239
+  desk/own/from.webp and to.webp
+      Gustave Caillebotte, Study of a Man with Hands in His Pockets, 1893
+      https://clevelandart.org/art/2020.260
+
+Several of the others were drawn with MOSS-Image Turbo by ZoeJoe, https://civitai.com/models/3079834.
+
+
+Not part of the pack
+
+ComfyUI, the models, styles, trainers, printing profiles and node packs that the desk can download each have
+terms of their own. The desk brings none of them along. Where they come from and their terms are listed in
+models/models.json, export/profiles.json, packs/offers.json and the about.json of each trainer
+in training/trainers/.
