@@ -1055,6 +1055,7 @@ DRIVER = textwrap.dedent(
 
         sweep.check = dying
     if "slow" in MODES:
+        until = time.monotonic() + 60
 
         def note(line):
             os.makedirs(os.environ["SWEEP_TRACE"], exist_ok=True)
@@ -1065,7 +1066,6 @@ DRIVER = textwrap.dedent(
             started = time.time()
             note(f"start {os.getpid()}")
             time.sleep(float(os.environ["SWEEP_SLOW"]))
-            until = time.monotonic() + 60
             while len(os.listdir(os.environ["SWEEP_TRACE"])) < int(os.environ.get("SWEEP_TOGETHER", 1)) and time.monotonic() < until:
                 time.sleep(0.02)
             result = real_check(run)
