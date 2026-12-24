@@ -1,3 +1,4 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,17 @@ def marked(height, width, box):
     left, top, right, bottom = box
     mark[top:bottom, left:right] = 1
     return mark
+
+
+def tiff(body, tags):
+    """The picture begins at byte 8, and what describes it stands behind."""
+    entries, longer, start = b"", b"", 8 + len(body)
+    for tag, values in sorted(tags.items()):
+        value = struct.pack(f"<{len(values)}H", *values)
+        if len(value) > 4:
+            value, longer = struct.pack("<I", start + 6 + 12 * len(tags) + len(longer)), longer + value
+        entries += struct.pack("<HHI", tag, 3, len(values)) + value.ljust(4, b"\0")
+    return struct.pack("<2sHI", b"II", 42, start) + body + struct.pack("<H", len(tags)) + entries + bytes(4) + longer
 
 
 class Files(unittest.TestCase):
@@ -47,6 +59,21 @@ class Files(unittest.TestCase):
             eight, sixteen = (pixels.read(self.folder / name) for name in ("eight.png", "sixteen.png"))
             self.assertEqual(sixteen.most, 65535)
             np.testing.assert_array_equal(sixteen.values // 257, eight.values, str(way))
+
+    def test_a_tiff_with_sixteen_bits_shows_its_own_colours_however_it_is_built(self):
+        kinds = {
+            "tiles": ((60000, 30000, 90), {262: (2,), 322: (16,), 323: (16,), 324: (8, 1544), 325: (1536, 1536)}, (233, 116, 0)),
+            "inks": ((0, 65535, 65535, 0), {262: (5,), 273: (8,), 279: (3072,)}, (255, 0, 0)),
+            "multiplied with their transparency": ((20480, 0, 10240, 32896), {262: (2,), 273: (8,), 279: (3072,), 338: (1,)}, (159, 0, 79, 128)),
+        }
+        for name, (colour, tags, wanted) in kinds.items():
+            values = np.zeros((16, 32 if 322 in tags else 24, len(colour)), "<u2")
+            values[:, :24] = colour
+            body = (values[:, :16].tobytes() + values[:, 16:].tobytes()) if 322 in tags else values.tobytes()
+            path = self.folder / "own.tif"
+            path.write_bytes(tiff(body, {256: (24,), 257: (16,), 258: (16,) * len(colour), 259: (1,), 277: (len(colour),), **tags}))
+            found = pixels.read(path)
+            np.testing.assert_allclose(found.values / found.most * 255, np.broadcast_to(wanted, (16, 24, len(wanted))), atol=1.5, err_msg=name)
 
     def test_a_smaller_piece_changes_only_where_it_lies(self):
         values = np.random.default_rng(1).integers(0, 65536, (30, 40, 4), dtype=np.uint16)
