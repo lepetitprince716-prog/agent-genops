@@ -2,11 +2,23 @@ import unittest
 
 from underlight.training import layers
 from underlight.training.test_outside import lora, pairs
+from underlight.training.trainers import about, copies
 from underlight.training.trainers.test_trainers import Place
 
 ATTENTION = "attn.to_q attn.to_k attn.to_v attn.to_gate attn.to_out.0"
 BLOCKS = [*(f"transformer_blocks.{n}" for n in range(28)), *(f"text_fusion.{which}_blocks.{n}" for which in ("layerwise", "refiner") for n in range(2))]
 AROUND = "img_in time_embed.linear_1 time_embed.linear_2 time_mod_proj txt_in.linear_1 txt_in.linear_2 text_fusion.projector final_layer.linear"
+
+
+class Found(Place):
+    def test_the_folder_it_was_cloned_to_and_the_one_of_the_programs_are_the_same_copy(self):
+        self.text("diffusers/src/diffusers/__init__.py", '__version__ = "0.38.0"\n')
+        programs = self.text("diffusers/examples/dreambooth/train_dreambooth_lora_sdxl.py", "").parent
+        for named in (self.base / "diffusers", programs):
+            with self.subTest(named=named.name):
+                copy, = copies.at(about.everyone(), named)
+                self.assertEqual((copy.about.name, copy.version, copy.folder, copy.source), ("diffusers scripts", "0.38.0", self.base / "diffusers", programs))
+                self.assertEqual([base for base in copy.about.bases if copy.can(base)], ["illustrious"], "the one for Krea 2 came with 0.39.0")
 
 
 class Finished(Place):
