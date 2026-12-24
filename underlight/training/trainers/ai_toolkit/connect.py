@@ -32,6 +32,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     elif train.get("lr_scheduler") == "constant_with_warmup":
         # Without a number it takes a thousand steps, more than most trainings have.
         train["lr_scheduler"] = "constant"
+    if _lacks_lion(plan):
+        train.pop("optimizer", None)
     # A training that is only written down, to be taken elsewhere, has no folder yet.
     if plan.here and Path(plan.here).is_dir():
         _ready_to_ask(Path(plan.run) / "asks.db")
@@ -40,7 +42,33 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    return ["warmup"] if plan.values.get("warmup") and not plan.values.get("scheduler", "constant").startswith("constant") else []
+    slow = plan.values.get("warmup") and not plan.values.get("scheduler", "constant").startswith("constant")
+    return [word for word, lost in (("warmup", slow), ("optimizer", _lacks_lion(plan))) if lost]
+
+
+def _lacks_lion(plan: Plan) -> bool:
+    """This optimizer comes from a package that its own list does not name. It looks for it only when model and pictures are ready, and ends there."""
+    if plan.values.get("optimizer") != "lion" or plan.practice:
+        return False
+    near = Path(plan.python).parent
+    return not any(any(folder.glob(shape)) for folder in (near, near.parent) for shape in ("Lib/site-packages/lion_pytorch", "lib/python3*/site-packages/lion_pytorch"))
+
+
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Its window writes the pace of the average into every file, also when nothing is averaged. The older way to gather counts every batch as a step."""
+    told, idle = dict(told), {}
+    train = "config.process.0.train"
+    if not told.pop(f"{train}.ema_config.use_ema", False) and f"{train}.ema_config.ema_decay" in told:
+        idle["ema_decay"] = told.pop(f"{train}.ema_config.ema_decay")
+    gather = told.get(f"{train}.gradient_accumulation_steps") or 1
+    if gather >= 1:
+        told.pop(f"{train}.gradient_accumulation_steps", None)
+    if gather > 1:
+        told[f"{train}.gradient_accumulation"] = gather
+        for name in (f"{train}.steps", "config.process.0.save.save_every"):
+            if told.get(name):
+                told[name] /= gather
+    return told, idle
 
 
 def _kind_of_job(source: Path) -> str:
@@ -76,9 +104,14 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
 
 
 def _lost(said: str) -> bool:
-    """It writes that the loss is no number, takes 0 instead and goes on, to an end that looks well. Five steps in a row do not come back."""
-    steps = re.split(r"\rstyle:[^\r\n]*?\| *\d+/\d+ \[[^\r\n]*?loss:", said)
-    return len(steps) > 6 and all("loss is nan" in step for step in steps[-6:-1])
+    """It writes that the loss is no number, takes 0 instead and goes on, to an end that looks well. Five steps in a row do not come back.
+
+    It draws its bar twice for a step, first with the new loss and then with the new number: what counts is the number, not the bar."""
+    parts = re.split(r"\rstyle:[^\r\n]*?\| *(\d+)/\d+ \[[^\r\n]*?loss:", said)
+    lost: dict[str, bool] = {}
+    for before, step in zip(parts[::2], parts[1::2]):
+        lost[step] = lost.get(step, False) or "loss is nan" in before
+    return len(lost) > 5 and all(list(lost.values())[-6:-1])
 
 
 def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:

@@ -1,0 +1,94 @@
+{
+ "name": "AnimaLoraStudio",
+ "home": "https://github.com/WalkingMeatAxolotl/AnimaLoraStudio",
+ "licence": "GPL-3.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "AnimaLoraStudio",
+   "marks": ["runtime/anima_train.py", "studio/domain/training.py", "studio.bat"],
+   "pythons": ["venv", ".venv"],
+   "version": ["studio/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"ANIMA_UI_LANG": "en"}
+  }
+ ],
+ "bases": {
+  "anima": {
+   "program": "runtime/training/families/anima/loader.py",
+   "files": {"dit": "transformer_path", "vae": "vae_path"},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"model_family": "anima"},
+   "pairs": {"lora": 280}
+  },
+  "krea2": {
+   "program": "runtime/training/families/krea2/loader.py",
+   "files": {"dit": "transformer_path", "vae": "vae_path"},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"model_family": "krea2"},
+   "pairs": {"lora": 264}
+  },
+  "moss": {
+   "program": "runtime/training/families/moss/loader.py",
+   "files": {"dit": "transformer_path", "vae": "vae_path"},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"model_family": "moss"}
+  }
+ },
+ "knows": {"settings.yaml": [{"fields": ["studio/domain/training.py"]}]},
+ "writes": {
+  "settings.yaml": {
+   "data_dir": "{pictures}",
+   "resolution": ["{resolution}"],
+   "shuffle_caption": false,
+   "flip_augment": false,
+   "output_dir": "{here}",
+   "output_name": "{name}",
+   "epochs": "{steps}",
+   "max_steps": "{steps}",
+   "batch_size": "{batch}",
+   "grad_accum": "{gather}",
+   "seed": "{seed}",
+   "save_every_epochs": 0,
+   "save_every_steps": "{save_every}",
+   "save_state_every_steps": "{save_every}",
+   "sample_every": 0,
+   "sample_steps": 0,
+   "no_progress": true,
+   "log_every": 1
+  }
+ },
+ "runs": [{"does": "train", "words": ["{python}", "runtime/anima_train.py", "--config", "{here}/settings.yaml"]}],
+ "words": {
+  "rank": "lora_rank",
+  "alpha": "lora_alpha",
+  "learning_rate": "learning_rate",
+  "network": {"to": "lora_type", "as": {"lora": "lora", "loha": "loha", "lokr": "lokr"}},
+  "optimizer": {"to": "optimizer_type", "as": {"adamw": "adamw", "lion": "lion", "prodigy": "prodigy", "came": "came", "automagic": "automagic", "muon": "muon"}},
+  "scheduler": {"to": "lr_scheduler", "as": {"constant": "none", "cosine": "cosine"}},
+  "timesteps": {
+   "as": {
+    "uniform": {"timestep_sampling": "uniform"},
+    "sigmoid": {"timestep_sampling": "logit_normal", "timestep_shift": 1},
+    "logit_normal": {"timestep_sampling": "logit_normal", "timestep_shift": 1},
+    "shift": {"timestep_sampling": "logit_normal"},
+    "krea2_shift": {"timestep_sampling": "krea2_shift"}
+   }
+  },
+  "shift": "timestep_shift",
+  "min_snr": {"to": "min_snr_gamma", "unless": [0]},
+  "precision": {"to": "mixed_precision", "as": {"bf16": "bf16", "fp16": "fp16", "full": "no"}},
+  "checkpointing": "grad_checkpoint",
+  "blocks_out": {"to": "blocks_to_swap", "unless": [0]}
+ },
+ "needs": ["settings.yaml:transformer_path", "settings.yaml:vae_path", "settings.yaml:data_dir", "settings.yaml:output_dir", "settings.yaml:output_name", "settings.yaml:max_steps", "settings.yaml:save_every_steps"],
+ "reports": {
+  "bar": "step={step}",
+  "loss": "step=\\d+ loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
+  "versions": "style_step{step}.safetensors",
+  "last": "style.safetensors",
+  "states": "state/task_unknown/training_state_step{step}.pt",
+  "ended": "Training finished, final LoRA"
+ },
+ "folder": "one",
+ "goes_on": {"with": "resume_state", "counts_from": "there"}
+}

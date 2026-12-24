@@ -6,13 +6,13 @@
  "houses": [
   {
    "name": "moss-thin-core",
-   "marks": ["moss_core/engine.py", "moss_core/recipe.py"],
+   "marks": ["moss_core/cache.py", "moss_core/lora.py"],
    "pythons": [".venv", "venv", "../env"],
    "version": ["pyproject.toml:project.version"],
    "environment": {"PYTHONPATH": "{source}"}
   }
  ],
- "bases": {"moss": {"program": "moss_core/engine.py", "networks": ["lora", "lokr"]}},
+ "bases": {"moss": {"program": "moss_core/engine.py", "networks": ["lora", "lokr"], "pairs": {"lora": 252, "lokr": 252}}},
  "writes": {
   "moss.json": {
    "prepare": {"model_dir": "{source}/../model", "src": "{pictures}", "cache": "{run}/prepared", "resolutions": "768,1024", "latent_dtype": "fp32"},
@@ -42,10 +42,20 @@
   "optimizer": {"to": "moss.json:train.optimizer", "as": {"adamw": "adamw", "muon": "muon"}},
   "scheduler": {"to": "moss.json:train.lr_schedule", "as": {"constant": "constant"}},
   "timesteps": {"to": "moss.json:train.sigma_mode", "as": {"truncated_logit_normal": "tln"}},
-  "precision": {"to": "moss.json:train.save_dtype", "as": {"bf16": "bf16", "full": "fp32"}},
+  "precision": {
+   "as": {
+    "bf16": {"moss.json:train.save_dtype": "bf16"},
+    "full": {"moss.json:train.stream": "fp32", "moss.json:train.save_dtype": "fp32"}
+   }
+  },
   "squeeze": {"to": "moss.json:train.base_quant", "as": {"none": "off", "fp8": "fp8"}},
-  "checkpointing": "moss.json:train.grad_checkpointing",
-  "blocks_out": {"to": "moss.json:train.blocks_to_swap", "unless": [0]}
+  "checkpointing": {
+   "as": {
+    "true": {"moss.json:train.grad_checkpointing": true, "moss.json:train.selective_olse": false},
+    "false": {"moss.json:train.grad_checkpointing": false, "moss.json:train.selective_olse": false}
+   }
+  },
+  "blocks_out": "moss.json:train.blocks_to_swap"
  },
  "reports": {"versions": "style_u{step}.safetensors"},
  "installs": [".[cache]"],

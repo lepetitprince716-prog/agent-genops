@@ -35,6 +35,8 @@ _TO_SAVE_ASIDE = 30
 # Below this Windows only keeps odds and ends in main memory.
 _SPILLED = 1536
 _HELD = 4000
+# Who says that it failed has a moment to write down why and to go.
+_TO_GO = 30
 _REPAIRS = {
     "training_not_a_number": "train_again", "training_word_unknown": "train_ways", "training_base_unreadable": "train_ways",
     "training_python_broken": "train_ways", "training_no_pictures_found": "train_check",
@@ -124,7 +126,8 @@ class Keeper:
             return "done", ""
         if why in ("person", "drawing", "game"):
             return why, who
-        trouble, again = self._trouble(final, log, spilled=why == "spilled"), self._once_more()
+        # Linux ends the largest program without a word when main memory is full, and this is the code of it.
+        trouble, again = self._trouble(final, log, spilled=why == "spilled", killed=code == -9 and not why), self._once_more()
         if trouble.code == "training_out_of_memory" and not run.versions and not run.resume:
             if guest[1] > _HELD:
                 trouble = Trouble("training_card_held", again, who=guest[0], taken=round(guest[1] / 1024, 1))
@@ -142,14 +145,15 @@ class Keeper:
         with open(log, "ab") as out:
             process = subprocess.Popen(command.words, cwd=command.folder, env=trainers.environment(**command.environment), stdin=subprocess.DEVNULL, stdout=out, stderr=out, **_apart())
             with _Tied(process) as tied:
-                watch, pace, looked, why, who, full = card.Watch(tied.pids), Pace(), 0.0, "", "", 0
+                watch, pace, looked, why, who, full, failed = card.Watch(tied.pids), Pace(), 0.0, "", "", 0, 0.0
                 while process.poll() is None and not why:
                     time.sleep(_TICK)
                     seen = trainers.seen(self.plan, self.place, part)
                     self._note(replace(seen, seconds_per_step=seen.seconds_per_step or pace.at(seen.step, time.monotonic())))
+                    failed = (failed or time.monotonic()) if seen.ended == "failed" else 0.0
                     if self.ends_it and begins and seen.step >= self.plan.total and self._may_end(seen, part):
                         why = "enough"
-                    elif seen.error == "not a number":
+                    elif seen.error == "not a number" or failed and time.monotonic() - failed > _TO_GO:
                         why = "broken"
                     elif (order := self._order()) in ("pause", "aside"):
                         why = "person" if order == "pause" else "drawing"
@@ -186,7 +190,10 @@ class Keeper:
         tied.end()
 
     def _put_there(self) -> float:
-        """Megabytes of the model that wait in main memory because the plan says so: they may show in the same figure."""
+        """Megabytes of the model that wait in main memory because the plan says so, or the trainer by itself: they may show in the same figure."""
+        hands = trainers.connect(self.about)
+        if hasattr(hands, "put_there"):
+            return hands.put_there(self.plan)
         blocks = recipes.bases().get(self.plan.base, {}).get("blocks")
         sizes = [Path(file).stat().st_size for file in self.plan.files.values() if Path(file).is_file()]
         return max(sizes, default=0) / 2**20 * self.plan.values.get("blocks_out", 0) / blocks if blocks else 0
@@ -269,9 +276,9 @@ class Keeper:
     def _once_more(self) -> Repair:
         return Repair("train_try" if self.tries else "train_run", {"training": state.load(self.place).id})
 
-    def _trouble(self, seen: Seen, log: Path, spilled: bool) -> Trouble:
+    def _trouble(self, seen: Seen, log: Path, spilled: bool, killed: bool) -> Trouble:
         kind, line, last = hearing.wrong(f"{hearing.tail(log)}\n{seen.error}")
-        kind = "training_out_of_memory" if spilled else kind
+        kind = "training_out_of_memory" if spilled else "training_main_memory_full" if killed else kind
         again, run = self._once_more(), state.load(self.place).run
         ways_out = [Repair(_REPAIRS[kind], again.given)] if kind in _REPAIRS else [again]
         if kind in ("training_failed", "training_silent") and not run.learnt:

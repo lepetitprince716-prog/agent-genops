@@ -2,7 +2,7 @@
  "bases": [
   {"base": "anima", "is": "Anima", "marks": "^blocks_\\d+_(self|cross)_attn_(q|k|v|output)_proj$", "width": ["^blocks_\\d+_self_attn_q_proj$", 2048], "as": "diffusion_model."},
   {"base": "moss", "is": "MOSS-Image", "marks": "^layers_\\d+_proj_(q|k|v|o|qkv|ffn_down|ffn_up_gate)$", "as": "diffusion_model."},
-  {"base": "krea2", "is": "Krea 2", "marks": "^(blocks_\\d+_attn_(wq|wk|wv|wo|gate)|transformer_blocks_\\d+_attn_to_gate)$", "as": "diffusion_model."},
+  {"base": "krea2", "is": "Krea 2", "marks": "^(blocks_\\d+_attn_(wq|wk|wv|wo|gate)|transformer_blocks_\\d+_(attn_to_gate|ff_(up|down|gate))|text_fusion_\\w+)$", "as": "diffusion_model."},
   {"base": "illustrious", "is": "SDXL", "marks": "^(input|output|down|up)_blocks_\\d+_|^(middle|mid)_block_", "width": ["attn2_to_k$", 2048], "as": "lora_unet_"},
   {"base": "sd15", "is": "Stable Diffusion 1.5", "marks": "^(input|output|down|up)_blocks_\\d+_|^(middle|mid)_block_", "width": ["attn2_to_k$", 768], "as": "lora_unet_"},
   {"base": "sd2", "is": "Stable Diffusion 2", "marks": "^(input|output|down|up)_blocks_\\d+_|^(middle|mid)_block_", "width": ["attn2_to_k$", 1024], "as": "lora_unet_"},

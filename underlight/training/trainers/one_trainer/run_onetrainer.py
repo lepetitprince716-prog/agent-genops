@@ -16,10 +16,11 @@ class Pace:
 
     def __init__(self, steps, every, gather, stop, commands):
         self.steps, self.every, self.gather, self.stop, self.commands = steps, every, gather, stop, commands
-        self.last, self.took = None, []
+        self.last, self.took, self.trains = None, [], False
 
     def progress(self, now, *_):
         batches, moment = now.global_step, time.monotonic()
+        self.trains = bool(batches)
         if not batches or batches % self.gather or self.last and self.last[0] == batches:
             return
         step = batches // self.gather
@@ -37,7 +38,8 @@ class Pace:
 
     def status(self, words):
         print(f"\n{words}", flush=True)
-        if self.stop.exists():
+        # It speaks before every batch too, and a step is not left half gathered.
+        if not self.trains and self.stop.exists():
             self.commands.stop()
 
 
@@ -67,6 +69,8 @@ def main():
     from modules.util.config.TrainConfig import TrainConfig
 
     told = json.loads(config.read_text(encoding="utf-8"))
+    # A copy that knows neither word would leave the style where nobody looks, so it ends here.
+    last = Path(told.get("output_model_destination") or f"{told['final_output_dir']}/style.safetensors")
     settings = TrainConfig.default_values().from_dict(told)
     commands = TrainCommands()
     gather = max(1, told.get("gradient_accumulation_steps", 1))
@@ -76,7 +80,7 @@ def main():
     trainer.start()
     trainer.train()
     trainer.end()
-    if pace.last and pace.last[0] >= steps * gather and (Path(told["final_output_dir"]) / "style.safetensors").is_file():
+    if pace.last and pace.last[0] >= steps * gather and last.is_file():
         print("\nstyle is finished", flush=True)
     else:
         print("\nstyle was stopped", flush=True)

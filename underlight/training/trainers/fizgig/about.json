@@ -8,7 +8,8 @@
    "name": "Fizgig",
    "marks": ["fizgig.py", "src/fizgig/families/train.py"],
    "pythons": ["venv", ".venv", "env"],
-   "version": ["README.md~Fizgig (\\d+\\.\\d+\\.\\d+)"]
+   "version": ["README.md~Fizgig (\\d+\\.\\d+\\.\\d+)"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"}
   }
  ],
  "bases": {
@@ -30,9 +31,10 @@
     "--blocks_to_swap": -1
    },
    "words": {
-    "timesteps": {"as": {"krea2_shift": {}, "logit_normal": {}}},
-    "squeeze": {"as": {"none": {}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
-   }
+    "timesteps": {"as": {"krea2_shift": {}}},
+    "squeeze": {"as": {"none": {"--precision": "bf16"}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
+   },
+   "pairs": {"lora": 264}
   },
   "anima": {
    "program": "src/fizgig/families/anima.py",
@@ -55,7 +57,7 @@
   },
   "illustrious": {
    "program": "src/fizgig/families/sdxl.py",
-   "files": {"checkpoint": "--dit"},
+   "files": {"checkpoint": "--dit", "folder": ""},
    "networks": ["lora", "lokr"],
    "keys": {
     "--family": "sdxl",
@@ -76,7 +78,28 @@
     "timesteps": {"as": {"uniform": {}}},
     "min_snr": {"to": "--family_option[]", "as": "min_snr={value}", "unless": [0]},
     "noise_offset": {"to": "--family_option[]", "as": "noise_offset={value}", "unless": [0]}
-   }
+   },
+   "pairs": {"lora": 722}
+  },
+  "moss": {
+   "program": "src/fizgig/families/moss_image.py",
+   "files": {"dit": "--dit", "vae": "--vae", "text_encoder": "--text_encoder", "folder": ""},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "--family": "moss_image",
+    "--output_dir": "{here}",
+    "--output_name": "{name}",
+    "--dataset_config": "{here}/data.toml",
+    "--max_train_epochs": "{looks}",
+    "--save_every_n_epochs": "{save_after_looks}",
+    "--save_state": true,
+    "--keep_last_n_states": 1,
+    "--precision": "auto",
+    "--metadata_thumbnail": "off",
+    "--blocks_to_swap": -1
+   },
+   "words": {"timesteps": {"as": {"truncated_logit_normal": {}}}},
+   "pairs": {"lora": 252}
   }
  },
  "knows": {"--": [{"argparse": ["src/fizgig/families/train.py"]}]},
@@ -162,15 +185,16 @@
   },
   "warmup": {"to": "--lr_warmup_steps", "unless": [0]},
   "leave_out_words": {"to": "--caption_dropout", "unless": [0]},
-  "squeeze": {"as": {"none": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}},
+  "squeeze": {"as": {"none": {"--precision": "bf16"}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}},
   "checkpointing": {"to": "--gradient_checkpointing", "as": {"true": "on", "false": "auto"}},
   "blocks_out": {"to": "--blocks_to_swap", "unless": [0]},
   "average": {"to": "--ema_decay", "unless": [0]}
  },
+ "also": {"looks": ["max_train_epochs"], "save_after_looks": ["save_every_n_epochs"], "squeeze": ["squeeze"]},
  "needs": ["--family", "--dit", "--dataset_config", "--output_dir", "--max_train_epochs"],
  "reports": {
   "bar": "steps:",
-  "loss": "avr_loss=([0-9.]+)",
+  "loss": "avr_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style-{epoch}.safetensors",
   "last": "style.safetensors",
   "states": "style-{epoch}-state",

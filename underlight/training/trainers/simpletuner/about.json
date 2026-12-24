@@ -6,14 +6,47 @@
  "houses": [
   {
    "name": "SimpleTuner",
+   "called": ["simpletuner"],
    "marks": ["simpletuner/train.py", "simpletuner/helpers/training/trainer.py"],
    "pythons": [".venv", "venv", "../.venv", "../venv", "../st-venv"],
    "version": ["simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
-   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json"}
+   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": ["lib/python3.12/site-packages/simpletuner/train.py"],
+   "inside": "lib/python3.12/site-packages",
+   "pythons": ["."],
+   "version": ["lib/python3.12/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": ["lib/python3.13/site-packages/simpletuner/train.py"],
+   "inside": "lib/python3.13/site-packages",
+   "pythons": ["."],
+   "version": ["lib/python3.13/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": [".venv/lib/python3.12/site-packages/simpletuner/train.py"],
+   "inside": ".venv/lib/python3.12/site-packages",
+   "pythons": [".venv"],
+   "version": [".venv/lib/python3.12/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": [".venv/lib/python3.13/site-packages/simpletuner/train.py"],
+   "inside": ".venv/lib/python3.13/site-packages",
+   "pythons": [".venv"],
+   "version": [".venv/lib/python3.13/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
   }
  ],
  "bases": {
-  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path"}, "keys": {"model_family": "sdxl", "offset_noise": true}},
+  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""}, "keys": {"model_family": "sdxl", "pretrained_vae_model_name_or_path": "{checkpoint}", "offset_noise": true, "noise_offset_probability": 1, "peft_lora_target_modules": ["to_q", "to_k", "to_v", "to_out.0", "ff.net.0.proj", "ff.net.2", "proj_in", "proj_out"]}},
   "anima": {"program": "simpletuner/train.py", "cannot": "form"},
   "moss": {"program": "simpletuner/train.py", "cannot": "form"},
   "krea2": {"program": "simpletuner/train.py", "cannot": "form"}
@@ -28,8 +61,7 @@
     "caption_strategy": "textfile",
     "resolution": "{resolution}",
     "resolution_type": "pixel_area",
-    "cache_dir_vae": "{run}/prepared/pictures",
-    "repeats": 0
+    "cache_dir_vae": "{run}/prepared/pictures"
    },
    {"id": "words", "type": "local", "dataset_type": "text_embeds", "default": true, "cache_dir": "{run}/prepared/words"}
   ],
@@ -38,6 +70,7 @@
    "lora_type": "standard",
    "lora_format": "comfyui",
    "data_backend_config": "{here}/pictures.json",
+   "allow_dataset_oversubscription": true,
    "output_dir": "{here}/style",
    "tracker_run_name": "{name}",
    "report_to": "none",
@@ -46,16 +79,23 @@
    "num_train_epochs": 0,
    "checkpoint_step_interval": "{save_every}",
    "checkpoints_total_limit": 100,
+   "checkpointing_use_tempdir": true,
    "resume_from_checkpoint": "latest",
    "resolution": "{resolution}",
    "resolution_type": "pixel_area",
    "train_batch_size": "{batch}",
    "gradient_accumulation_steps": "{gather}",
+   "optimizer": "torch-adamw",
+   "lora_dropout": 0,
+   "caption_dropout_probability": 0,
+   "noise_offset": 0,
+   "grad_clip_method": "norm",
+   "max_grad_norm": 1,
    "validation_disable": true,
    "disable_benchmark": true
   }
  },
- "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
+ "runs": [{"does": "train", "words": ["{python}", "{trainer}/run_simpletuner.py", "{program}", "{here}"]}],
  "words": {
   "rank": "lora_rank",
   "alpha": "lora_alpha",
@@ -82,7 +122,6 @@
     "constant_with_warmup": "constant_with_warmup",
     "linear": "linear",
     "cosine": "cosine",
-    "cosine_with_restarts": "cosine_with_restarts",
     "polynomial": "polynomial"
    }
   },
@@ -92,10 +131,11 @@
   "noise_offset": "noise_offset",
   "precision": {"to": "mixed_precision", "as": {"bf16": "bf16", "fp16": "fp16", "full": "no"}}
  },
+ "also": {"looks": ["max_train_steps", "num_train_epochs"], "save_after_looks": ["checkpoint_step_interval", "checkpoint_epoch_interval"]},
  "needs": ["config.json:max_train_steps", "config.json:output_dir", "config.json:data_backend_config"],
  "reports": {
   "bar": "Steps:",
-  "loss": "step_loss=([0-9.]+)",
+  "loss": "step_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style/checkpoint-{step}/pytorch_lora_weights.safetensors",
   "last": "style/pytorch_lora_weights.safetensors",
   "states": "style/checkpoint-{step}",

@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -55,6 +56,12 @@ class MusubiTuner(Place):
         _, told = self.settings(self.plan(24))
         self.assertNotIn("blocks_to_swap", told)
 
+    def test_no_more_blocks_wait_outside_than_the_trainer_allows(self):
+        for asked, handed in ((16, 16), (26, 26), (40, 26)):
+            plan = self.plan(source=str(self.copy()))
+            _, told = self.settings(replace(plan, values={**plan.values, "blocks_out": asked}))
+            self.assertEqual(told["blocks_to_swap"], handed)
+
     def test_after_a_pause_nothing_is_prepared_again(self):
         commands, told = self.settings(self.plan(), 2, str(self.base / "state"), 320)
         self.assertEqual([command.does for command in commands], ["train"])
@@ -72,6 +79,33 @@ class MusubiTuner(Place):
             plan = self.plan()
             told = handing.hand(replace(plan, values={**plan.values, "warmup": given})).files["train.toml"]
             self.assertEqual((told["lr_scheduler"], told["lr_warmup_steps"], type(told["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
+
+    def test_adafactor_keeps_to_the_learning_rate_of_the_plan(self):
+        ours, theirs = ["relative_step=False", "scale_parameter=False"], ["relative_step=True"]
+        for given, handed in (([], ours), (["weight_decay=0.01"], [*ours, "weight_decay=0.01"]), (theirs, theirs)):
+            plan = self.plan(source=str(self.copy()))
+            _, told = self.settings(replace(plan, values={**plan.values, "optimizer": "adafactor", "optimizer_args": given}))
+            self.assertEqual((told["optimizer_type"], told["optimizer_args"], told["learning_rate"]), ("adafactor", handed, 1e-4))
+        self.assertNotIn("optimizer_args", self.settings(self.plan())[1])
+
+    def test_what_counts_only_with_another_way_to_choose_timesteps_is_said_to_be_left_out(self):
+        for values, left_out in (
+            ({}, ()), ({"timestep_scale": 1.4}, ()), ({"weighting": "cosmap"}, ()), ({"timesteps": "sigma", "shift": 1.0, "weighting": "logit_normal"}, ()),
+            ({"timesteps": "krea2_shift"}, ("shift",)), ({"timesteps": "sigma"}, ("shift",)), ({"timesteps": "uniform", "shift": 1.0, "timestep_scale": 1.4}, ("timestep_scale",)), ({"weighting": "mode"}, ("weighting",)),
+        ):
+            plan = self.plan(source=str(self.copy()))
+            self.assertEqual(handing.hand(replace(plan, values={**plan.values, **values})).left_out, left_out, values)
+
+    def test_a_schedule_that_comes_out_as_a_plainer_one_is_said_to_be_left_out(self):
+        for scheduler, left_out in (("cosine", ()), ("linear", ()), ("rex", ()), ("cosine_with_restarts", ("scheduler",)), ("polynomial", ("scheduler",))):
+            plan = self.plan(source=str(self.copy()))
+            self.assertEqual(handing.hand(replace(plan, values={**plan.values, "scheduler": scheduler})).left_out, left_out, scheduler)
+
+    def test_the_style_says_the_resolution_it_was_trained_at(self):
+        plan = self.plan(source=str(self.copy(common=f"{COMMON} metadata_reso")))
+        for resolution in (768, 512):
+            _, told = self.settings(replace(plan, values={**plan.values, "resolution": resolution}))
+            self.assertEqual(told["metadata_reso"], f"{resolution},{resolution}")
 
     def test_the_word_list_of_comfyui_is_laid_where_the_trainer_looks(self):
         for name in connect._FROM_COMFY:
@@ -106,6 +140,13 @@ class MusubiTuner(Place):
         self.assertEqual((trainers.seen(replace(plan, total=60), self.place, 1).ended), "")
         self.assertFalse(trainers.ask_to_stop(plan, self.place, 1))
 
+    def test_a_loss_that_ran_away_is_not_taken_for_an_ordinary_one(self):
+        here = self.place / "run" / "part1"
+        here.mkdir(parents=True)
+        for shown, loss in (("0.0143", 0.0143), ("1.52e+3", 1520), ("9.54e-5", 0.0000954)):
+            (here / "log.txt").write_text(f"steps:  40%|####      | 12/30 [00:51<01:17,  4.29s/it, avr_loss={shown}]", encoding="utf-8")
+            self.assertEqual(trainers.seen(self.plan(total=30), self.place, 1).loss, loss)
+
     def test_it_is_found_alone_and_inside_its_windows(self):
         found, = copies.at(about.everyone(), self.copy())
         self.assertEqual((found.name, found.can("krea2")), ("musubi-tuner 0.3.6", True))
@@ -115,6 +156,23 @@ class MusubiTuner(Place):
         self.text("gui/pyproject.toml", '[project]\nversion = "0.5.0"\n')
         found, = copies.at(about.everyone(), self.base / "gui")
         self.assertEqual((found.name, found.source, found.can("krea2")), ("musubi-tuner-gui 0.5.0", self.base / "gui" / "musubi-tuner", True))
+
+    def test_it_is_found_in_a_pack_of_several_trainers_with_the_python_of_that_pack(self):
+        there = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+        for pack, inside, python, files, name in (
+            ("wwy-lora-trainer", "engines/musubi-tuner", "env", {"app/envsetup.py": "", "version.json": '{"version": "0.1.11"}'}, "wwy-lora-trainer (musubi-tuner) 0.1.11"),
+            ("Next-Trainer", "extensions/musubi_tuner/source", "extensions/musubi_tuner/.venv", {"mikazuki/engines/x.py": "", "VERSION": "3.5.0"}, "Next Trainer (musubi-tuner) 3.5.0"),
+        ):
+            source = self.base / pack / inside
+            source.parent.mkdir(parents=True)
+            self.copy().rename(source)
+            python = self.text(f"{pack}/{python}/{there}", "")
+            for file, text in files.items():
+                self.text(f"{pack}/{file}", text)
+            for folder in (source, self.base / pack):
+                found, = copies.at(about.everyone(), folder)
+                self.assertEqual((found.source, found.python, found.can("krea2")), (source, python, True))
+            self.assertEqual(found.name, name)
 
     def test_the_raw_base_trains_and_the_quick_one_draws(self):
         recipe = recipes.recipes()["krea2-style"]

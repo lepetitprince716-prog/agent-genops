@@ -8,17 +8,53 @@
    "name": "DiffSynth-Studio",
    "marks": ["diffsynth/version.py", "examples/anima/model_training/train.py"],
    "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
-   "version": ["diffsynth/version.py~__version__ = [\"']([^\"']+)[\"']"]
+   "version": ["pyproject.toml:project.version", "diffsynth/version.py~__version__ = [\"']([^\"']+)[\"']"],
+   "environment": {"PYTHONPATH": "{source}", "ACCELERATE_MIXED_PRECISION": "bf16", "DIFFSYNTH_SKIP_DOWNLOAD": "True", "DIFFSYNTH_MODEL_BASE_PATH": "{pictures}/../models"}
   }
  ],
  "bases": {
   "anima": {"program": "examples/anima/model_training/train.py", "cannot": "names"},
   "moss": {"program": "examples/moss_image/model_training/train.py", "cannot": "form"},
   "krea2": {"program": "examples/krea2/model_training/train.py", "cannot": "form"},
-  "illustrious": {"program": "examples/stable_diffusion_xl/model_training/train.py", "cannot": "form"}
+  "illustrious": {
+   "program": "examples/stable_diffusion_xl/model_training/train.py",
+   "files": {"checkpoint": ""},
+   "keys": {
+    "--model_paths": "[\"{checkpoint}\"]",
+    "--dataset_base_path": "{pictures}",
+    "--dataset_metadata_path": "{here}/pictures.jsonl",
+    "--output_path": "{here}/style",
+    "--save_steps": "{save_every}",
+    "--gradient_accumulation_steps": 1,
+    "--lora_base_model": "unet",
+    "--lora_target_modules": "to_q,to_k,to_v,to_out.0,net.0.proj,net.2,proj_in,proj_out",
+    "--remove_prefix_in_ckpt": "pipe.unet.",
+    "--align_to_opensource_format": true,
+    "--warm_up_steps": 0,
+    "--enable_csv_log": true
+   },
+   "pairs": {"lora": 722}
+  }
  },
- "writes": {},
+ "writes": {
+  "steps.json": {},
+  "pictures.jsonl": []
+ },
  "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
- "words": {},
- "reports": {}
+ "words": {
+  "resolution": "--max_pixels",
+  "rank": "--lora_rank",
+  "learning_rate": "--learning_rate",
+  "batch": {"as": {"*": {}}},
+  "gather": "--gradient_accumulation_steps",
+  "optimizer": {"as": {"adamw": {}}},
+  "scheduler": {"as": {"constant": {}, "constant_with_warmup": {}}},
+  "warmup": {"to": "--warm_up_steps", "unless": [0]},
+  "precision": {"as": {"bf16": {}}},
+  "checkpointing": "--use_gradient_checkpointing"
+ },
+ "reports": {},
+ "goes_on": {"with": "--lora_checkpoint", "counts_from": "zero", "hands": "left"},
+ "knows": {"--": [{"argparse": ["diffsynth/diffusion/parsers.py", "{program}"]}]},
+ "needs": ["--model_paths", "--align_to_opensource_format"]
 }

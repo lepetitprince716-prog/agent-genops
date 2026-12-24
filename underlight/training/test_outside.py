@@ -1,5 +1,6 @@
 import hashlib
 import json
+import shlex
 import shutil
 import struct
 import subprocess
@@ -192,6 +193,10 @@ class Out(Home):
                             self.assertNotIn(own, text, file.name)
                             self.assertNotIn(own.replace("\\", "/"), text, file.name)
                         self.assertNotRegex(text, r"(?<![@\w])@\w+@", file.name)
+
+    def test_paths_that_stand_in_a_list_are_named_in_full_as_well(self):
+        """The trainer runs from its own folder, so "./models" would be sought in there."""
+        self.assertEqual(shlex.split(taking_out._word('["./models/a b.safetensors", "./trainer/x"]')), ['["$HERE/models/a b.safetensors", "$TRAINER/x"]'])
 
     def test_what_a_base_needs_besides_its_files_is_fetched_there_too(self):
         job = self.job()

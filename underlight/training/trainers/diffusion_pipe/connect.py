@@ -8,9 +8,12 @@ from statistics import median
 from typing import Any
 
 from ...files import read_json, write
-from .. import Plan, Seen, hearing
+from .. import Plan, Seen, hearing, knowing
 
 _STEP = re.compile(r"steps: (\d+) loss: ([-+.\w]+) .*?iter time \(s\): ([\d.]+)")
+
+# A process of its own reads the pictures. When it or the trainer fails meanwhile, the other waits without end.
+_DIED = re.compile(r"Process [\w-]+:\s*$(?=[\s\S]*^Traceback )|\[rank0\]: Traceback ", re.M)
 
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
@@ -21,11 +24,27 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings["epochs"] = plan.total // max(1, round(plan.look * together)) + 1
     if warmup := settings.get("warmup_steps"):
         settings["warmup_steps"] = round(warmup if warmup >= 1 else warmup * plan.total)
+    if _too_old_for_lokr(plan):
+        settings["adapter"]["type"] = "lora"
     if plan.resume:
         # Left by a version that was being written when the trainer was ended; it refuses to write over it.
         for half in Path(plan.resume).glob("step*/tmp"):
             shutil.rmtree(half, ignore_errors=True)
+        # An order to stop that was never read would end it again after its first step.
+        (Path(plan.resume) / "save_quit").unlink(missing_ok=True)
     return files
+
+
+def leaves_out(plan: Plan) -> list[str]:
+    # Moments drawn evenly have no middle to stray from: it reads the word and does nothing with it.
+    even = plan.values.get("timesteps") == "uniform" and plan.values.get("timestep_scale", 1) != 1
+    return ["network"] * _too_old_for_lokr(plan) + ["timestep_scale"] * even
+
+
+def _too_old_for_lokr(plan: Plan) -> bool:
+    """Before June 2026 it knew lora alone and ended at once over any other name."""
+    said = knowing.words(Path(plan.source), [{"says": ["models/base.py"]}], "") if plan.values.get("network") == "lokr" else {}
+    return bool(said) and "lokr" not in said
 
 
 def _folder(place: Path, part: int) -> Path | None:
@@ -55,7 +74,7 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
     said, folder = hearing.tail(hearing.log_of(place, part)), _folder(place, part)
     steps = [(int(step), loss, float(pace)) for step, loss, pace in _STEP.findall(said)]
     broken = bool(steps) and re.fullmatch(r"[-+]?(nan|inf)", steps[-1][1], re.I) is not None
-    ended = "finished" if "TRAINING COMPLETE!" in said else "stopped" if "Manually quitting" in said else ""
+    ended = "finished" if "TRAINING COMPLETE!" in said else "stopped" if "Manually quitting" in said else "failed" if not steps and _DIED.search(said) else ""
     versions, kept = {}, 0
     if folder:
         kept = _state(folder)

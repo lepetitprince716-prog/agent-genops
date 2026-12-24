@@ -7,8 +7,9 @@
   {
    "name": "OneTrainer",
    "marks": ["scripts/train.py", "modules/trainer/GenericTrainer.py", "modules/util/config/TrainConfig.py"],
-   "pythons": ["venv", ".venv", ".pixi/envs/cuda", ".pixi/envs/default", "../../venv"],
-   "version": [".git/refs/heads/master~^([0-9a-f]{8})", ".git/HEAD~^([0-9a-f]{8})", "pyproject.toml~(?m)^version\\s*=\\s*[\"']([^\"']+)"]
+   "pythons": [".pixi/envs/cuda13", ".pixi/envs/cuda12", ".pixi/envs/rocm", ".pixi/envs/xpu", ".pixi/envs/cuda", ".pixi/envs/default", "venv", ".venv", "conda_env", "../../venv"],
+   "version": [".git/logs/HEAD~(?ms)\\A.*^[0-9a-f]{40} ([0-9a-f]{8})", ".git/HEAD~^([0-9a-f]{8})", ".git/refs/heads/master~^([0-9a-f]{8})", ".git/packed-refs~(?m)^([0-9a-f]{8})[0-9a-f]{32} refs/heads/master$", "pyproject.toml~(?m)^version\\s*=\\s*[\"']([^\"']+)"],
+   "environment": {"HF_HUB_CACHE": "{folder}/hub"}
   }
  ],
  "bases": {
@@ -46,8 +47,8 @@
   "config.json:train_dtype": [{"says": ["modules/util/enum/DataType.py"]}]
  },
  "needs": [
-  "config.json:training_method", "config.json:model_type", "config.json:base_model_name", "config.json:workspace_dir", "config.json:cache_dir", "config.json:final_output_dir",
-  "config.json:run_name", "config.json:concepts", "config.json:path", "config.json:learning_rate", "config.json:lora_rank", "config.json:epochs", "config.json:continue_last_backup"
+  "config.json:training_method", "config.json:model_type", "config.json:base_model_name", "config.json:workspace_dir", "config.json:cache_dir",
+  "config.json:concepts", "config.json:path", "config.json:learning_rate", "config.json:lora_rank", "config.json:epochs", "config.json:continue_last_backup"
  ],
  "writes": {
   "config.json": {
@@ -58,9 +59,12 @@
    "huggingface_cache_dir": "{folder}/hub",
    "offline_mode": true,
    "tensorboard_mode": "OFF",
+   "tensorboard": false,
    "run_name": "{name}",
    "run_name_mode": "CUSTOM",
    "final_output_dir": "{here}/out",
+   "output_model_destination": "{here}/out/{name}.safetensors",
+   "save_filename_prefix": "{name}-",
    "output_model_format": "KOHYA_LORA",
    "output_dtype": "BFLOAT_16",
    "train_dtype": "BFLOAT_16",
@@ -79,7 +83,7 @@
    "rolling_backup_count": 2,
    "sample_after_unit": "NEVER",
    "samples": [],
-   "concepts": [{"name": "pictures", "path": "{pictures}", "text": {"prompt_source": "sample"}}]
+   "concepts": [{"name": "pictures", "path": "{pictures}", "balancing": "{batch}", "text": {"prompt_source": "sample"}}]
   }
  },
  "runs": [{"does": "train", "words": ["{python}", "{trainer}/run_onetrainer.py", "{here}/config.json", "{run}/stop", "{steps}", "{save_every}"]}],

@@ -29,6 +29,22 @@
   },
   {
    "name": "Next Trainer",
+   "marks": ["NextTrainerData/gui.py", "NextTrainerData/mikazuki/engines", "NextTrainerData/vendor/sd-scripts/train_network.py"],
+   "inside": "NextTrainerData/vendor/sd-scripts",
+   "pythons": ["NextTrainerData/extensions/kohya/.venv"],
+   "version": ["NextTrainerData/mikazuki/VERSION"],
+   "called": ["NextTrainer", "NextTrainer-Desktop"]
+  },
+  {
+   "name": "Next Trainer",
+   "marks": ["gui.py", "mikazuki/engines", "vendor/sd-scripts/train_network.py", "mikazuki/VERSION"],
+   "inside": "vendor/sd-scripts",
+   "pythons": ["extensions/kohya/.venv"],
+   "version": ["mikazuki/VERSION"],
+   "called": ["NextTrainerData"]
+  },
+  {
+   "name": "Next Trainer",
    "marks": ["gui.py", "mikazuki/engines", "vendor/sd-scripts/train_network.py", "VERSION"],
    "inside": "vendor/sd-scripts",
    "pythons": ["extensions/kohya/.venv", "../python_embeded", "venv", ".venv"],
@@ -90,6 +106,42 @@
    "called": ["Kohya_lora_trainer"]
   },
   {
+   "name": "Anima-Standalone-Trainer",
+   "marks": ["training-ui/server.js", "train_network.py", "library/train_util.py", "networks/lora.py"],
+   "pythons": ["venv", ".venv"],
+   "version": ["README.md~v(\\d+\\.\\d+\\.\\d+)"]
+  },
+  {
+   "name": "Anima-TrainFlow",
+   "marks": ["start_trainer.bat", "app.py", "training/sd-scripts/train_network.py"],
+   "inside": "training/sd-scripts",
+   "pythons": ["python_embeded"],
+   "version": ["README.md~Anima-TrainFlow-v(\\d+\\.\\d+\\.\\d+)"]
+  },
+  {
+   "name": "Citron Anima LoRA Trainer",
+   "marks": ["app.py", "app_configs/accelerate_gpu.yaml", "sd-scripts/train_network.py"],
+   "inside": "sd-scripts",
+   "pythons": [".venv"],
+   "version": ["sd-scripts/README.md~Version (\\d+\\.\\d+\\.\\d+)", "sd-scripts/README.md~v(\\d+\\.\\d+\\.\\d+)"],
+   "called": ["citron-anima-lora-trainer-ui"]
+  },
+  {
+   "name": "LoRA Factory",
+   "marks": ["start.bat", "frontend/index.html", "backend/setup_check.py", "backend/sd-scripts/train_network.py"],
+   "inside": "backend/sd-scripts",
+   "pythons": ["venv"],
+   "version": ["frontend/index.html~>v(\\d+[\\d.]*)<"],
+   "called": ["Anima-LoRA-Factory", "SDXL-LoRA-Factory"]
+  },
+  {
+   "name": "wwy-lora-trainer",
+   "marks": ["version.json", "app/envsetup.py", "engines/sd-scripts/train_network.py"],
+   "inside": "engines/sd-scripts",
+   "pythons": ["env"],
+   "version": ["version.json:version"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],
@@ -107,10 +159,18 @@
   },
   "illustrious": {
    "program": "sdxl_train_network.py",
-   "files": {"checkpoint": "pretrained_model_name_or_path"},
-   "networks": ["lora", "loha", "lokr", "oft"],
+   "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""},
+   "networks": ["lora", "loha", "lokr"],
    "keys": {"network_module": "networks.lora", "max_token_length": 225, "no_half_vae": true, "sdpa": true},
    "words": {"leave_out_words": null, "blocks_out": null}
+  },
+  "moss": {
+   "program": "moss_image_train_network.py",
+   "files": {"dit": "pretrained_model_name_or_path", "text_encoder": "text_encoder", "vae": "vae", "folder": ""},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"network_module": "networks.lora_generic", "gradient_checkpointing": true, "text_encoder_blocks_to_swap": 28, "timestep_sampling": "shift", "discrete_flow_shift": 3.0},
+   "words": {"conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null},
+   "pairs": {"lora": 252}
   }
  },
  "knows": {"settings.toml": [{"follows": "{program}"}], "data.toml": [{"fields": ["library/config_util.py"]}]},
@@ -220,7 +280,7 @@
  "needs": ["settings.toml:max_train_steps", "settings.toml:dataset_config", "settings.toml:network_module", "settings.toml:output_dir"],
  "reports": {
   "bar": "steps:",
-  "loss": "avr_loss=([0-9.]+)",
+  "loss": "avr_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style-step{step}.safetensors",
   "last": "style.safetensors",
   "states": "style-step{step}-state",

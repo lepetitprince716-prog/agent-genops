@@ -115,8 +115,8 @@ def _notes(job: state.Training, title: str, strength: float, face: Image.Image |
     return {key: value for key, value in notes.items() if value}
 
 
-def write_clean(source: Path, target: Path, notes: dict[str, str], names: dict[str, str] | None = None) -> None:
-    """The same weights byte for byte under a header of our own, with other `names` for the layers if they are given. The trainer's header holds its date, its settings and the name of the run."""
+def write_clean(source: Path, target: Path, notes: dict[str, str], names: dict[str, str] | None = None, alphas: dict[str, float] | None = None) -> None:
+    """The same weights byte for byte under a header of our own, with other `names` for the layers and their `alphas` behind them if they are given. The trainer's header holds its date, its settings and the name of the run."""
     with open(source, "rb") as given:
         length, = struct.unpack("<Q", given.read(8))
         if not 2 <= length < LONGEST_HEADER:
@@ -124,12 +124,15 @@ def write_clean(source: Path, target: Path, notes: dict[str, str], names: dict[s
         tensors = json.loads(given.read(length))
         tensors.pop("__metadata__", None)
         tensors = {(names or {}).get(name, name): layer for name, layer in tensors.items()}
+        alphas, end = alphas or {}, max((layer["data_offsets"][1] for layer in tensors.values()), default=0)
+        tensors |= {name: {"dtype": "F32", "shape": [], "data_offsets": [end + 4 * number, end + 4 * number + 4]} for number, name in enumerate(alphas)}
         header = json.dumps({"__metadata__": notes, **tensors}, ensure_ascii=False, separators=(",", ":")).encode()
         header += b" " * (-len(header) % 8)
         draft = target.with_name(target.name + ".new")
         with open(draft, "wb") as out:
             out.write(struct.pack("<Q", len(header)) + header)
             shutil.copyfileobj(given, out, 1 << 22)
+            out.write(b"".join(struct.pack("<f", alpha) for alpha in alphas.values()))
         os.replace(draft, target)
 
 
