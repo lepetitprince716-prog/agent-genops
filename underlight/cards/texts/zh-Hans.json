@@ -28,7 +28,7 @@
  "trouble.words_not_read": "{model} 只读得懂英文。",
  "trouble.model_too_large": "{model} 还没下载，这台电脑多半也跑不动。{why}",
  "trouble.model_too_large.make": "换一个跑得动的来画",
- "trouble.clothes_not_named": "没写明穿着时，这个模型会漏画衣服。画里有孩子时，要请你的 AI 写清每个人穿什么，或者换一个模型照你的这句话来画。",
+ "trouble.clothes_not_named": "没写明穿着时，这个模型会漏画衣服。画里有孩子，或有人游泳、洗澡时，要请你的 AI 写清每个人穿什么，或者换一个模型照你的这句话来画。",
  "trouble.clothes_not_named.make": "换它来画",
  "trouble.clothes_not_named.write_letter": "复制给我的 AI",
  "trouble.change_would_go": "“{change}”改出来的部分盖在图上，不在描述里。用这些数值重画，这部分就没了。",

@@ -28,7 +28,7 @@
  "trouble.words_not_read": "{model} が読めるのは英語だけです。",
  "trouble.model_too_large": "{model} はまだこのパソコンになく、入れても動かない可能性が高いです。{why}",
  "trouble.model_too_large.make": "ここで動くモデルで描く",
- "trouble.clothes_not_named": "このモデルは、書かれていない服を描かないことがあります。子どものいる絵では、全員の服装を自分の AI に書いてもらうか、別のモデルにこの文のまま描かせてください。",
+ "trouble.clothes_not_named": "このモデルは、書かれていない服を描かないことがあります。子どもや、泳ぐ人、入浴する人のいる絵では、全員の服装を自分の AI に書いてもらうか、別のモデルにこの文のまま描かせてください。",
  "trouble.clothes_not_named.make": "そちらで描く",
  "trouble.clothes_not_named.write_letter": "AI 用にコピー",
  "trouble.change_would_go": "「{change}」で変えた部分は絵の上に重なっているだけで、説明の文には入っていません。この値で描き直すと、その部分は消えます。",

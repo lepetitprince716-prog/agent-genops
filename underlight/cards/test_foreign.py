@@ -141,7 +141,7 @@ class Foreign(Desk):
 
     def test_nobodys_clothes_are_left_to_a_model_that_leaves_them_out(self):
         for idea, sent in {
-            "a woman waits for the bus in the rain": "safe, a woman waits for the bus in the rain, everybody fully clothed, closed raincoat, long trousers, rubber boots",
+            "a woman waits for the bus in the rain": "safe, a woman waits for the bus in the rain, fully clothed, closed raincoat, long trousers, rubber boots",
             "an old man in a blue sweater, brown trousers and shoes": "safe, an old man in a blue sweater, brown trousers and shoes",
         }.items():
             sheet, _ = self.drawn(idea)
@@ -149,7 +149,7 @@ class Foreign(Desk):
         self.assertTrue(self.node(self.drawn("雨夜的老人")[1][1], words.NODE)[1]["clothes"])
 
     def test_a_child_nobody_dressed_goes_to_another_model_or_to_the_ai(self):
-        for idea in ("two children feed ducks", "两个孩子在喂鸭子", "公園で子どもが遊ぶ", "아이가 웃는다", "dos niños en el parque", "a family at breakfast", "a girl reads"):
+        for idea in ("two children feed ducks", "两个孩子在喂鸭子", "公園で子どもが遊ぶ", "아이가 웃는다", "dos niños en el parque", "a family at breakfast", "a girl reads", "people swimming in a lake", "a woman takes a bath"):
             self.assertEqual(self.choice(idea, "anima-turbo", "moss-turbo"), "moss-turbo", idea)
             with self.assertRaises(Trouble) as raised:
                 self.drawn(idea)
@@ -161,6 +161,10 @@ class Foreign(Desk):
             else:
                 with self.assertRaises(Trouble):
                     made()
+
+    def test_swimming_without_people_or_with_swimwear_named_is_drawn(self):
+        for idea in ("a duck swimming on a lake", "an empty swimming pool", "a woman in a red swimsuit swimming in a lake"):
+            self.drawn(idea)
 
     def test_no_picture_of_several_has_its_words_for_a_child_disturbed(self):
         said = "safe, two children in red coats, long trousers and boots"
@@ -178,7 +182,7 @@ class Foreign(Desk):
             try:
                 with mock.patch.object(trying, "missing", return_value=[]):
                     trying.try_values(self.call("page"), "cfg", sheet=sheet)
-                self.assertIn("everybody fully clothed", sheets.read(self.call("page"), sheet).version().prompt)
+                self.assertIn("fully clothed", sheets.read(self.call("page"), sheet).version().prompt)
                 self.assertEqual(code, "")
                 sheets.update(self.call("page"), sheet, lambda its: sheets.on_top(its, "v1"))
             except Trouble as trouble:
@@ -192,7 +196,7 @@ class Foreign(Desk):
         mark |= {"idea": "an old man reads", "prompt": "safe, an old man reads, no humans"}
         now = from_editor._dressed(typed("an old man reads"), {"extra": {"underlight": mark}}, mark)
         self.assertEqual((mark["prompt"], mark["written_by"]), (now[words_in]["inputs"]["value"], ""))
-        self.assertEqual(now[words_in]["inputs"]["value"], "safe, an old man reads, everybody fully clothed, knitted sweater, long trousers, shoes")
+        self.assertEqual(now[words_in]["inputs"]["value"], "safe, an old man reads, fully clothed, knitted sweater, long trousers, shoes")
         refused = from_editor._undressed(self.call("page"), typed("a boy reads"), {**mark, "idea": "a boy reads"})
         self.assertEqual(self.node(refused, words.PLAIN)[1]["words"], foreign.REFUSED + self.call("page").say("trouble.clothes_not_named"))
 

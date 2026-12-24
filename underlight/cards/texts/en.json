@@ -28,7 +28,7 @@
  "trouble.words_not_read": "{model} reads only English.",
  "trouble.model_too_large": "{model} is not on this computer, and it is probably too large for it. {why}",
  "trouble.model_too_large.make": "Draw it with one that runs here",
- "trouble.clothes_not_named": "This model leaves clothes out when nobody names them, so for a picture with children your AI has to write what everybody wears. Another model can draw it from your sentence.",
+ "trouble.clothes_not_named": "This model leaves clothes out when nobody names them, so for a picture with children or people bathing your AI has to write what everybody wears. Another model can draw it from your sentence.",
  "trouble.clothes_not_named.make": "Draw it with that one",
  "trouble.clothes_not_named.write_letter": "Copy it for my AI",
  "trouble.change_would_go": "What “{change}” made lies over the picture and is not in its words. Drawn anew with these values, the picture loses it.",

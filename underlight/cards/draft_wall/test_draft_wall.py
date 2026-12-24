@@ -333,7 +333,7 @@ class Wall(Desk):
 
     def test_every_line_of_a_person_is_led_in_and_dressed(self):
         card = shelf.card(CARD)
-        self.assertEqual(card.plainly(card.choice("anima"), "a harbour\nan old man reads", "", {}).splitlines(), ["safe, a harbour, no humans", "safe, an old man reads, everybody fully clothed, knitted sweater, long trousers, shoes"])
+        self.assertEqual(card.plainly(card.choice("anima"), "a harbour\nan old man reads", "", {}).splitlines(), ["safe, a harbour, no humans", "safe, an old man reads, fully clothed, knitted sweater, long trousers, shoes"])
         self.assertEqual(card.plainly(card.choice("moss"), "a harbour\na boat", "", {}), "a harbour\na boat")
 
     def test_an_ai_adds_what_the_person_says_and_takes_nothing_they_wrote(self):

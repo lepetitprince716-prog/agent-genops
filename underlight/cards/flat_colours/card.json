@@ -50,7 +50,7 @@
    "graph": "words.json",
    "model": "colour-lines",
    "writing": "anima_colours",
-   "example": "safe, flat color, everybody fully clothed, pink coat, long navy blue trousers, brown boots, white hair, fair skin, brown eyes, pale violet sky, plain cream background",
+   "example": "safe, flat color, fully clothed, pink coat, long navy blue trousers, brown boots, white hair, fair skin, brown eyes, pale violet sky, plain cream background",
    "reads": [
     "en"
    ],

@@ -1,4 +1,4 @@
-"""What people wear in a sentence for a model that leaves clothes out when nobody names them, and which sentences speak of children."""
+"""What people wear in a sentence for a model that leaves clothes out when nobody names them, and which sentences need them written out."""
 from __future__ import annotations
 
 import json
@@ -13,11 +13,11 @@ _AGE = re.compile(r"\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|
 _GROWN_UP = 18
 _TAG = re.compile(r"\b(?:\d\+?|multiple |many )(?:girl|boy|other)s?\b", re.I)
 """How drawings are tagged: `1girl` is one woman of any age."""
-NOBODY, SOMEBODY = "no humans", "everybody fully clothed"
+NOBODY, SOMEBODY = "no humans", "fully clothed"
 
 
 class ClothesNotNamed(ValueError):
-    """A child in the words, and nobody said what everybody wears."""
+    """A child or somebody bathing in the words, and nobody said what everybody wears."""
 
 
 @lru_cache(maxsize=1)
@@ -42,6 +42,17 @@ def children(words: str) -> bool:
         return True
     square = re.compile("|".join(_lists()["children_in_signs"])).search(said) is not None
     return square or (is_foreign(said) or perhaps_foreign(said)) and _in("children_elsewhere", said)
+
+
+def bathers(words: str) -> bool:
+    """Whether people bathe or swim in it. The clothes named for them reach the first of them, not the ones further back. Somebody who names swimwear has decided it."""
+    said = without_lettering(words)
+    english = " ".join([said, *(its for _, its in known_words(said))])
+    return _in("bathing", english) and not _in("own_wish", english) and (_TAG.search(english) is not None or _in("people", english))
+
+
+def to_be_dressed_by_hand(words: str) -> bool:
+    return children(words) or bathers(words)
 
 
 def named(words: str) -> bool:

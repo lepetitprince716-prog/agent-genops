@@ -12,7 +12,7 @@ from comfy_execution.utils import get_executing_context
 
 from ..hub import texts
 from .arriving import arrived, as_drawn, lines
-from .clothes import SOMEBODY, ClothesNotNamed, children, dressed
+from .clothes import SOMEBODY, ClothesNotNamed, dressed, to_be_dressed_by_hand
 from .english import NotUnderstood, in_english
 
 _KEPT = 200
@@ -35,7 +35,7 @@ class InEnglish(io.ComfyNode):
                 io.String.Input("words", force_input=True, tooltip="A sentence or a whole prompt, in any language. Every line is put into English by itself."),
                 io.Clip.Input("clip", tooltip="A text encoder that can write, such as Qwen3. CLIP-L, CLIP-G and T5 can only read."),
                 io.String.Input("sentence", default="", multiline=True, tooltip="Only this part of the words is put into English, for example a sentence between tags. Empty: all of it."),
-                io.Boolean.Input("clothes", default=False, tooltip="For a model that leaves clothes out where the words name none: adds everyday clothes when the sentence names none, and draws no children that way."),
+                io.Boolean.Input("clothes", default=False, tooltip="For a model that leaves clothes out where the words name none: adds everyday clothes when the sentence names none, and draws no children and nobody bathing that way."),
             ],
             outputs=[io.String.Output("text", display_name="words", tooltip="The same words in English. What the encoder could not make out comes through unchanged.")],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],
@@ -56,7 +56,7 @@ class InEnglish(io.ComfyNode):
 
 
 def _worn(sentence: str, english: str | None) -> str:
-    if children(sentence) or children(english or ""):
+    if to_be_dressed_by_hand(sentence) or to_be_dressed_by_hand(english or ""):
         raise ClothesNotNamed(texts.say(texts.nearest(texts.computers()), "trouble.clothes_not_named"))
     return dressed(english) if english else f"{sentence}, {SOMEBODY}"
 

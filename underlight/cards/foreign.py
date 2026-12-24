@@ -24,12 +24,12 @@ def surely_reads(choice: shelf.Choice, said: str) -> bool:
 
 def takes_it(choice: shelf.Choice, said: str) -> bool:
     """Whether it is a good first choice for this sentence. A model that reads the person's language itself goes before one that needs it put into English."""
-    return not (choice.reads and words.surely_foreign(said) or choice.clothes and words.children(said))
+    return not (choice.reads and words.surely_foreign(said) or choice.clothes and words.to_be_dressed_by_hand(said))
 
 
 def leaves_undressed(choice: shelf.Choice, said: str, bare: bool) -> bool:
-    """Whether this model would decide what a child wears. A bare sentence with one never goes to it, and a written prompt only with the clothes named and the word for all ages in front."""
-    return choice.clothes and words.children(said) and (bare or not words.named(said) or bool(choice.lead) and not re.search(r"\bsafe\b", said))
+    """Whether this model would decide what a child or somebody bathing wears. A bare sentence with one never goes to it, and a written prompt only with the clothes named and the word for all ages in front."""
+    return choice.clothes and words.to_be_dressed_by_hand(said) and (bare or not words.named(said) or bool(choice.lead) and not re.search(r"\bsafe\b", said))
 
 
 def writes_them(call: Call, card: shelf.Card, prompt: str, idea: str = "") -> shelf.Choice | None:
@@ -58,13 +58,13 @@ def in_english(graph: dict[str, Any], sentence: str, clothes: bool = False) -> d
 
 
 def is_careful(choice: shelf.Choice, said: list[str]) -> bool:
-    """Whether the words must reach the model undisturbed: they are what dresses a child."""
-    return choice.clothes and any(map(words.children, said))
+    """Whether the words must reach the model undisturbed: they are what dresses a child or somebody bathing."""
+    return choice.clothes and any(map(words.to_be_dressed_by_hand, said))
 
 
 @jobs.explains
 def _nobody_named_clothes(call: Call, failure: jobs.Failure) -> Trouble | None:
-    """A child came to light only once the sentence was English."""
+    """A child or somebody bathing came to light only once the sentence was English."""
     if not failure.kind.endswith(words.ClothesNotNamed.__name__):
         return None
     sheet, version = jobs.place_of(failure)
