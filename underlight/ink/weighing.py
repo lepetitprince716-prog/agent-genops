@@ -49,7 +49,8 @@ def _keep(path: Path, cover: np.ndarray) -> None:
     if (share := SIDE / max(height, width)) < 1:
         cover = np.asarray(Image.fromarray(cover).resize((round(width * share), round(height * share)), Image.Resampling.BOX), np.float32)
     its = strokes(cover)
-    bytes_ = np.stack([its.inside * FINE + ZERO, its.half * WIDE, its.dark * 255], 2)
+    # Further out than the first byte tells, 16 pixels, nothing is drawn, however heavy the nearest line is.
+    bytes_ = np.stack([its.inside * FINE + ZERO, its.half * WIDE, its.dark * 255 * (its.inside * FINE > -ZERO)], 2)
     whole = path.with_name(path.name + ".part")
     Image.fromarray(np.rint(np.clip(bytes_, 0, 255)).astype(np.uint8)).save(whole, "png")
     whole.replace(path)

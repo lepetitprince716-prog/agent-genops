@@ -156,6 +156,7 @@ def _parts(raw: bytes) -> tuple[dict[str, Any], bytes]:
 class _Reading:
     def __init__(self, document: dict[str, Any], data: bytes) -> None:
         self.document, self.data = document, data
+        self.hangs = {child: number for number, node in enumerate(document.get("nodes", [])) for child in node.get("children", [])}
 
     def values(self, number: int) -> np.ndarray:
         told = self.document["accessors"][number]
@@ -171,7 +172,7 @@ class _Reading:
     def solid(self, pictures: bool) -> Solid:
         nodes = self.document.get("nodes", [])
         stands = [np.eye(4)] * len(nodes)
-        parts, skin, order = [], None, [(number, np.eye(4)) for number in self._roots()]
+        parts, order = [], [(number, np.eye(4)) for number in self._roots()]
         seen: set[int] = set()
         while order:
             number, above = order.pop()
@@ -181,13 +182,15 @@ class _Reading:
             node = nodes[number]
             stands[number] = above @ _matrix(node)
             if "mesh" in node:
-                bound = self.document["skins"][node["skin"]] if "skin" in node else None
-                skin = skin or bound
-                parts += [(part, np.eye(4) if bound else stands[number], bound is not None) for part in self.document["meshes"][node["mesh"]]["primitives"] if part.get("mode", 4) == 4]
+                skin = self.document["skins"][node["skin"]] if "skin" in node else None
+                parts += [(part, number, skin) for part in self.document["meshes"][node["mesh"]]["primitives"] if part.get("mode", 4) == 4]
             order += [(child, stands[number]) for child in node.get("children", [])]
         if not parts:
             raise NotRead("no surface in it")
-        made = [self._part(part, stand, bound) for part, stand, bound in parts]
+        joints = [*dict.fromkeys(joint for *_, skin in parts if skin for joint in skin["joints"])]
+        made = [self._part(part, np.eye(4) if skin else stands[number]) for part, number, skin in parts]
+        if joints:
+            made = [self._held(one, part, number, skin, joints, stands) for one, (part, number, skin) in zip(made, parts)]
         skins: dict[str, np.ndarray] = {}
         if pictures:
             worn = [part.get("material", -1) for part, *_ in parts]
@@ -196,7 +199,7 @@ class _Reading:
         solid = _joined(made)
         extras = self.document.get("asset", {}).get("extras")
         shown = extras.get("shown") if isinstance(extras, dict) else None
-        return replace(self._with_bones(solid, skin, stands) if skin else solid, skins=skins, shown=shown if isinstance(shown, dict) else {})
+        return replace(self._with_bones(solid, joints, stands) if joints else solid, skins=skins, shown=shown if isinstance(shown, dict) else {})
 
     def _roots(self) -> list[int]:
         scenes = self.document.get("scenes")
@@ -205,7 +208,7 @@ class _Reading:
         below = {child for node in self.document.get("nodes", []) for child in node.get("children", [])}
         return [number for number in range(len(self.document.get("nodes", []))) if number not in below]
 
-    def _part(self, part: dict[str, Any], stand: np.ndarray, bound: bool) -> Solid:
+    def _part(self, part: dict[str, Any], stand: np.ndarray) -> Solid:
         has = part["attributes"]
         points = self.values(has["POSITION"]).astype(np.float64)
         faces = self.values(part["indices"]).reshape(-1, 3).astype(np.int64) if "indices" in part else np.arange(len(points)).reshape(-1, 3)
@@ -213,27 +216,40 @@ class _Reading:
         turned = np.linalg.inv(stand[:3, :3]).T
         if np.linalg.det(stand[:3, :3]) < 0:
             faces = faces[:, ::-1]
-        return Solid(
-            points @ stand[:3, :3].T + stand[:3, 3], faces, None if looks is None else _unit(looks @ turned.T), self.values(has["TEXCOORD_0"]).astype(np.float32) if "TEXCOORD_0" in has else None,
-            held_by=self.values(has["JOINTS_0"]).astype(np.int64) if bound and "JOINTS_0" in has else None, held=self.values(has["WEIGHTS_0"]).astype(np.float32) if bound and "WEIGHTS_0" in has else None,
-        )
+        return Solid(points @ stand[:3, :3].T + stand[:3, 3], faces, None if looks is None else _unit(looks @ turned.T), self.values(has["TEXCOORD_0"]).astype(np.float32) if "TEXCOORD_0" in has else None)
 
-    def _with_bones(self, solid: Solid, skin: dict[str, Any], stands: list[np.ndarray]) -> Solid:
-        """Bones hang on bones here. What a program put between two of them is worked into the lower one, and the way they stand in the file is how they rest."""
-        joints, nodes = skin["joints"], self.document["nodes"]
-        above = {child: number for number, node in enumerate(nodes) for child in node.get("children", [])}
-        rests = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64) if "inverseBindMatrices" in skin else np.linalg.inv([stands[joint] for joint in joints])
-        bones = []
-        for joint in joints:
-            before = above.get(joint, -1)
-            while before not in joints and before >= 0:
-                before = above.get(before, -1)
-            own = np.linalg.inv(stands[before]) @ stands[joint] if before >= 0 else stands[joint]
-            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), turn_of(own[:3, :3])))
-        stood = np.array([stands[joint] for joint in joints])
+    def _held(self, solid: Solid, part: dict[str, Any], node: int, skin: dict[str, Any] | None, joints: list[int], stands: list[np.ndarray]) -> Solid:
+        """The skin as it stands in the file, held by `joints`, the bones of all its skins. What has no bones goes with the one it hangs on, or with the first."""
+        if not skin:
+            bone = self._above(node, joints)
+            bone = bone if bone >= 0 else next(number for number, joint in enumerate(joints) if self._above(joint, joints) < 0)
+            return replace(solid, held_by=np.tile((bone, 0, 0, 0), (len(solid.points), 1)), held=np.tile(np.float32([1, 0, 0, 0]), (len(solid.points), 1)))
+        own, has = skin["joints"], part["attributes"]
+        held_by, held = self.values(has["JOINTS_0"]).astype(np.int64), self.values(has["WEIGHTS_0"]).astype(np.float32)
+        solid, stood = replace(solid, held_by=held_by, held=held / np.maximum(held.sum(1, keepdims=True), 1e-9)), np.array([stands[joint] for joint in own])
+        rests = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64) if "inverseBindMatrices" in skin else np.linalg.inv(stood)
         if np.abs(stood @ rests - np.eye(4)).max() > 1e-5:
             solid = blended(solid, stood @ rests)
+        return replace(solid, held_by=np.array([joints.index(joint) for joint in own])[held_by])
+
+    def _with_bones(self, solid: Solid, joints: list[int], stands: list[np.ndarray]) -> Solid:
+        """Bones hang on bones here and none has a scale. What a program put between two of them is worked into the lower one, and the way they stand in the file is how they rest."""
+        stood = np.array([stands[joint] for joint in joints])
+        for stand in stood:
+            stand[:3, :3] = turned(turn_of(stand[:3, :3]))
+        bones = []
+        for number, joint in enumerate(joints):
+            before = self._above(joint, joints)
+            own = np.linalg.inv(stood[before]) @ stood[number] if before >= 0 else stood[number]
+            bones.append(Bone(str(self.document["nodes"][joint].get("name") or f"bone_{joint}"), before, tuple(own[:3, 3].tolist()), turn_of(own[:3, :3])))
         return replace(solid, bones=tuple(bones), rests=np.linalg.inv(stood))
+
+    def _above(self, node: int, joints: list[int]) -> int:
+        """The place in `joints` of the bone it hangs on, -1 for none."""
+        while (node := self.hangs.get(node, -1)) >= 0:
+            if node in joints:
+                return joints.index(node)
+        return -1
 
     def _pictures(self, number: int) -> dict[str, np.ndarray]:
         from PIL import Image

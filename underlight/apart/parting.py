@@ -16,6 +16,7 @@ _TINT = 0.08
 
 def laid(picture: np.ndarray, found: list[Found], holes: list[np.ndarray], painted: list[np.ndarray], network: Network) -> tuple[np.ndarray, list[np.ndarray]]:
     """The ground and the sheet of every thing, in the order of `found`, as bytes. `painted` is the picture without each thing and what stood before it."""
+    picture = np.clip(picture, 0, 1)
     rest, lifted = picture, []
     for number, (one, place, behind) in enumerate(zip(found, holes, painted, strict=True)):
         cover = one.cover

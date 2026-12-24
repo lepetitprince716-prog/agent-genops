@@ -48,7 +48,7 @@ def empty_paper(parts: np.ndarray, flat: np.ndarray, guide: np.ndarray, cover: n
 def most_frequent(colours: np.ndarray) -> np.ndarray:
     """The middle of the fullest neighbourhood: a sea with a gradient is one colour here, and no border between two cells splits it."""
     seen = oklab(colours[None])[0]
-    count, sides = np.histogramdd(seen, [np.arange(low, high + _CELL, _CELL) for low, high in ((0, 1), (-0.4, 0.4), (-0.4, 0.4))])
+    count, sides = np.histogramdd(seen, [np.arange(low, high + _CELL, _CELL) for low, high in ((0, 1 + _CELL), (-0.4, 0.4), (-0.4, 0.4))])
     fullest = np.unravel_index(ndimage.uniform_filter(count, 3, mode="constant").argmax(), count.shape)
     centre = np.array([side[at] for side, at in zip(sides, fullest)]) + _CELL / 2
     return np.median(colours[np.abs(seen - centre).max(1) <= 1.5 * _CELL], axis=0)

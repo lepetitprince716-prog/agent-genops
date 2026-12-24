@@ -29,6 +29,7 @@ _SAME = 0.5
 _TO_SPREAD = 0.2089
 """From the mean of this ripple to the spread of the grain, after Immerkaer."""
 _GRAIN = 0.8
+_CALM_PLACE = 16
 
 Files = Callable[[str], Path]
 
@@ -55,10 +56,12 @@ def manner(colours: np.ndarray, file: Files) -> Manner:
 
 def is_grainy(colours: np.ndarray) -> bool:
     """Paper, paint and film lie as fine grain even over the calm places of a picture. Flat colour and clean lines have none there."""
+    if min(colours.shape[:2]) < _CALM_PLACE + 2:  # not one place with its rim
+        return False
     grey = _batch(colours).mean(1, keepdim=True) * 255
     ripple = torch.tensor([[1.0, -2, 1], [-2, 4, -2], [1, -2, 1]])[None, None]
-    fine = F.avg_pool2d(F.conv2d(grey, ripple).abs(), 16) * _TO_SPREAD
-    return bool(fine.numel()) and torch.quantile(fine, 0.25).item() > _GRAIN
+    fine = F.avg_pool2d(F.conv2d(grey, ripple).abs(), _CALM_PLACE) * _TO_SPREAD
+    return torch.quantile(fine, 0.25).item() > _GRAIN
 
 
 @lru_cache(maxsize=5)

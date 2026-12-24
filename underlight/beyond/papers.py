@@ -11,7 +11,7 @@ SHAPES = {"square": (1, 1), "print": (3, 2), "classic": (4, 3), "post": (4, 5), 
 """Wide over high. `print` and `classic` lie or stand as the picture does."""
 EITHER_WAY = ("print", "classic")
 _PARTS = 8
-"""A number up to this is a part of the picture, a larger one is pixels."""
+"""A number up to this is a part of the picture, a larger one is pixels. Four whole numbers, as `told` gives them, are always pixels."""
 
 
 @dataclass(frozen=True)
@@ -41,17 +41,18 @@ def read(given: Any, width: int, height: int) -> Paper:
         given = {"shape": given}
     if not isinstance(given, Mapping) or (strange := {*given} - {*SIDES, "all", "shape", "at", "of"}):
         raise ValueError(", ".join(sorted(map(str, strange))) if isinstance(given, Mapping) else str(given)[:80])
-    sides = [_pixels(given.get(side, given.get("all", 0)), whole) for side, whole in zip(SIDES, (width, height) * 2)]
+    parts = 0 if all(isinstance(given.get(side), int) for side in SIDES) else _PARTS
+    sides = [_pixels(given.get(side, given.get("all", 0)), whole, parts) for side, whole in zip(SIDES, (width, height) * 2)]
     paper = Paper(*sides)
     return _shaped(paper, width, height, given["shape"], given.get("at") or (0.5, 0.5)) if given.get("shape") else paper
 
 
-def _pixels(value: Any, whole: int) -> int:
+def _pixels(value: Any, whole: int, parts: int) -> int:
     if isinstance(value, str) and (share := re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*%\s*", value)):
         value = float(share[1]) / 100
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < 10**6:
         raise ValueError(str(value)[:40])
-    return round(value * whole if value <= _PARTS else value)
+    return round(value * whole if value <= parts else value)
 
 
 def _shaped(paper: Paper, width: int, height: int, shape: Any, at: Any) -> Paper:

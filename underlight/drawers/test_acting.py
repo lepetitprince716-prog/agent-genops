@@ -154,6 +154,14 @@ class Wearing(Shelf):
         self.make(sheet=told["sheet"], prompt=words().replace("graphite (medium), ", ""), settings={"styles": []})
         self.assertEqual(words(), said)
 
+    def test_the_words_of_a_style_come_also_when_they_stand_inside_another_word(self):
+        for word, prompt, wanted in (
+            ("sks", "two masks on a wall", "two masks on a wall, sks"), ("ink", "a pink tram.", "a pink tram. ink"), ("rain", "a train", "a train, rain"),
+            ("sks", "a photo of SKS tram", "a photo of SKS tram"), ("rain", "wet (rain:1.2)", "wet (rain:1.2)"), ("水墨", "一幅水墨画", "一幅水墨画"), ("@ink", "a tram, @ink", "a tram, @ink"),
+        ):
+            styles = {"styles": [{"name": "a.safetensors", "strength": 1, "trigger": word}]}
+            self.assertEqual(worn.Wardrobe().said(self.page, prompt, styles, ""), wanted)
+
     def test_a_style_that_is_only_words_is_worn_and_taken_off_like_any_other(self):
         first = self.make().result
         plain, untouched = self.start.call_args.args[1], sheets.read(self.page, first["sheet"]).version()

@@ -26,7 +26,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
+from underlight.training import card, checking, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -41,6 +41,14 @@ def drawing(seed: int, size=(900, 900)) -> Image.Image:
         x, y, r = chance.integers(100, size[0] - 100), chance.integers(100, size[1] - 100), chance.integers(40, 180)
         draw.ellipse((x - r, y - r, x + r, y + r), fill=tuple(int(v) for v in chance.integers(40, 230, 3)), outline=(30, 26, 40), width=6)
     return image
+
+
+def changed_over() -> bytes:
+    """A profile that is not sRGB: red and green stand in each other's place."""
+    told = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    for one, other in (("sRGB".encode("utf-16-be"), "Mine".encode("utf-16-be")), (b"rXYZ", b"...."), (b"gXYZ", b"rXYZ"), (b"....", b"gXYZ")):
+        told = told.replace(one, other)
+    return told
 
 
 def style_file(path: Path, notes: dict[str, str]) -> bytes:
@@ -127,6 +135,11 @@ class LookingOver(unittest.TestCase):
         self.assertIn((6, "strip", 0), found)
         self.assertEqual({number for number, _, _ in found}, {3, 4, 5, 6})
 
+    def test_a_thin_line_in_the_folder_hides_no_odd_picture(self):
+        usual = [drawing(seed, (600, 600)) for seed in range(12)]
+        odd = Image.effect_noise((600, 600), 120).convert("RGB")
+        self.assertIn((13, "more_detail", 0), self.found([*usual, odd, Image.new("RGB", (1500, 4), (90, 90, 90))]))
+
     def test_every_kind_of_file_becomes_a_plain_picture(self):
         with tempfile.TemporaryDirectory() as folder:
             place = Path(folder)
@@ -168,6 +181,30 @@ class LookingOver(unittest.TestCase):
                     self.assertEqual((before.convert("RGB").tobytes(), before.info["icc_profile"]), (after.convert("RGB").tobytes(), after.info["icc_profile"]), name)
                     self.assertFalse(after.getexif())
 
+    def prepared(self, image: Image.Image, kind="png", **more) -> tuple[Image.Image, tuple[str, ...]]:
+        with tempfile.TemporaryDirectory() as folder:
+            image.save(Path(folder) / f"a.{kind}", **more)
+            made = imaging.prepare(Path(folder) / f"a.{kind}", Path(folder) / "out", 1 << 20)
+            with Image.open(Path(folder) / made.file) as opened:
+                return opened.convert("RGB"), made.changes
+
+    def test_what_is_see_through_lies_on_white_whatever_its_colours_are_written_in(self):
+        cut = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        cut.paste((200, 60, 60, 255), (16, 16, 48, 48))
+        for mode in ("RGBA", "LA"):
+            made, changes = self.prepared(cut.convert(mode), icc_profile=changed_over())
+            self.assertEqual((made.getpixel((2, 2)), made.getpixel((32, 32)) != (255, 255, 255)), ((255, 255, 255), True), mode)
+            self.assertIn("see_through", changes)
+
+    def test_a_palette_has_the_colours_of_its_profile_too(self):
+        made, _ = self.prepared(Image.new("RGB", (64, 64), (200, 60, 60)).quantize(4), icc_profile=changed_over())
+        self.assertLess(np.abs(np.subtract(made.getpixel((9, 9)), (60, 200, 60))).max(), 3)
+
+    def test_sixteen_bits_of_grey_keep_their_light(self):
+        for order, kind, more in (("<u2", "png", {}), ("<u2", "png", {"icc_profile": changed_over()}), ("<u2", "tif", {}), (">u2", "tif", {})):
+            made, _ = self.prepared(Image.fromarray(np.repeat(np.array([0, 10000, 30000], order), 64).reshape(3, 64)), kind, **more)
+            self.assertEqual([made.getpixel((9, row)) for row in range(3)], [(value,) * 3 for value in (0, 39, 117)], (order, kind, *more))
+
     def test_something_that_is_no_picture_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.png").write_bytes(b"not a picture")
@@ -202,6 +239,31 @@ class Folders(unittest.TestCase):
                 leaving.stdout.readline()
                 files.anew(folder)
             self.assertEqual(list(folder.iterdir()), [])
+
+
+class LaidOut(Home):
+    """What the trainer finds in its folder."""
+
+    def prepared(self, job):
+        place = state.folder(self.call, job.id)
+        with mock.patch.object(card, "memory", lambda: card.Memory(16384, 15000)):
+            running._prepare(state.read(self.call, job.id), recipes.Recipe(**job.recipe), "sd-scripts", place)
+        return {path.name for path in (place / "run" / "pictures").iterdir()}
+
+    def test_a_picture_left_out_after_a_try_is_not_learnt_from(self):
+        job = self.job(4)
+        place = state.folder(self.call, job.id)
+        running.lay_out(job, place)
+        checking.train_check(self.call, job.id, leave_out=[2])
+        self.assertEqual(self.prepared(job), {f"000{number}.{kind}" for number in (1, 3, 4) for kind in ("png", "txt")})
+
+    def test_what_was_prepared_with_other_values_is_not_taken_for_the_new_ones(self):
+        job = self.job(2)
+        made = state.folder(self.call, job.id) / "run" / "prepared" / "0001_1024x1024.safetensors"
+        made.parent.mkdir(parents=True)
+        made.write_bytes(b"of another size")
+        self.prepared(job)
+        self.assertFalse(made.exists())
 
 
 class Paced(unittest.TestCase):
@@ -430,6 +492,58 @@ class Compared(unittest.TestCase):
             self.assertTrue(users, name)
             self.assertEqual({n for n, node in dressed.items() if ["model", 0] in node["inputs"].values()}, {"style"}, name)
             self.assertEqual({n for n, node in dressed.items() if ["style", 0] in node["inputs"].values()}, users, name)
+
+
+class Drawn(Home):
+    """The comparison while ComfyUI draws it: every picture is one colour, made from the words, the version and the strength it was asked for."""
+
+    def setUp(self):
+        super().setUp()
+        self.training = self.finished()
+        self.place = state.folder(self.call, self.training.id)
+        self.page = replace(self.call, door="page")
+        self.begun, self.go_on = threading.Event(), threading.Event()
+        for name, stand_in in (("_can_draw", lambda *_: None), ("graph", lambda job, row, column: (row, column)), ("as_comfy_names", lambda call, model, drawn: drawn), ("_one", self.one)):
+            hold = mock.patch.object(comparing, name, stand_in)
+            hold.start()
+            self.addCleanup(hold.stop)
+        self.addCleanup(self.over)
+
+    def one(self, call, drawn, progress, done):
+        self.begun.set()
+        self.go_on.wait(20)
+        return Image.new("RGB", (8, 8), self.colour(*drawn))
+
+    def colour(self, row, column):
+        return tuple(hashlib.sha256(f"{row['words']} {column['version']} {column['strength']}".encode()).digest()[:3])
+
+    def over(self):
+        self.go_on.set()
+        while task := comparing.drawing(self.training.id):
+            tasks.wait(task.id, 20)
+
+    def drawn(self, which) -> list[tuple]:
+        """What does not show what its row and its column say, once all is drawn."""
+        self.over()
+        sheet = getattr(state.load(self.place), which)
+        wrong = [(row["id"], column["id"]) for row, column in sheet.missing]
+        for row, column in ((row, column) for row in sheet.rows for column in sheet.columns if (row["id"], column["id"]) not in wrong):
+            with Image.open(self.place / "sheet" / sheet.cells[f"{row['id']}/{column['id']}"]) as opened:
+                if opened.getpixel((0, 0)) != self.colour(row, column):
+                    wrong.append((row["id"], column["id"]))
+        return wrong
+
+    def test_other_ideas_get_pictures_of_their_own_although_the_first_ones_are_being_drawn(self):
+        comparing.train_compare(self.page, self.training.id, ideas=["cat, roof, night, moon"])
+        self.assertTrue(self.begun.wait(20))
+        comparing.train_compare(self.page, self.training.id, ideas=["ship, sea, day, wind"])
+        self.assertEqual(self.drawn("comparison"), [])
+
+    def test_the_strengths_are_drawn_although_the_versions_still_are(self):
+        comparing.train_compare(self.page, self.training.id, ideas=["cat, roof, night, moon"])
+        self.assertTrue(self.begun.wait(20))
+        comparing.train_compare(self.page, self.training.id, strength_of="v1")
+        self.assertEqual((self.drawn("strengths"), self.drawn("comparison")), ([], []))
 
 
 class Theirs(Home):

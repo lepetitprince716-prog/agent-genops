@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, tasks
 from ..models import missing, told_size
 from . import allowing, card, state, trainers, ways, words
-from .files import link, write, write_json
+from .files import anew, link, write, write_json
 from .recipes import Recipe, bases
 
 ACTIVE = ("starting", "training", "waiting")
@@ -174,12 +174,14 @@ def _prepare(job: state.Training, recipe: Recipe, trainer: str, place: Path) -> 
 
 
 def lay_out(job: state.Training, place: Path) -> None:
-    """The pictures with their descriptions, the way every trainer reads them."""
+    """The pictures with their descriptions, the way every trainer reads them. What a try or an earlier attempt left there may be of pictures, words or sizes that count no longer."""
+    folder = place / "run" / "pictures"
+    anew(folder)
+    shutil.rmtree(place / "run" / "prepared", ignore_errors=True)
     for picture in job.kept_pictures:
         for again in range(job.turns(picture)):
-            file = place / "run" / "pictures" / (f"{Path(picture.file).stem}-{again + 1}{Path(picture.file).suffix}" if again else picture.file)
-            if not file.exists():
-                link(place / "pictures" / picture.file, file)
+            file = folder / (f"{Path(picture.file).stem}-{again + 1}{Path(picture.file).suffix}" if again else picture.file)
+            link(place / "pictures" / picture.file, file)
             write(file.with_suffix(".txt"), words.finished(picture.words, job.recipe["words"]["form"], job.trigger))
 
 

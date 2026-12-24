@@ -46,12 +46,12 @@ def picture(path: Path) -> Drawing:
         from ..layers import flatten, read_psd
 
         document = read_psd(path)
-        return Drawing(flatten(document), dots=(document.dpi, document.dpi))
+        return Drawing(flatten(document), dots=_dots((document.dpi, document.dpi)))
     found = pixels.read(path)
     colours, profile = _in_srgb(found)
     clear = found.values.shape[2] in (2, 4)
     alpha = found.values[..., -1:].astype(np.float32) / found.most if clear else np.ones(colours.shape[:2] + (1,), np.float32)
-    return Drawing(np.concatenate([colours, alpha], 2), found.most > 255, found.dots, profile)
+    return Drawing(np.concatenate([colours, alpha], 2), found.most > 255, _dots(found.dots), profile)
 
 
 def drawing(path: Path) -> Drawing | None:
@@ -106,6 +106,11 @@ def _off_white(rgb: np.ndarray) -> np.ndarray:
     cover = 1 - rgb.min(2, keepdims=True)
     colour = np.where(cover > 0, (rgb - 1 + cover) / np.maximum(cover, 1e-6), 0)
     return np.concatenate([colour.clip(0, 1), cover], 2).astype(np.float32)
+
+
+def _dots(said: tuple[float, float] | None) -> tuple[float, float] | None:
+    """Dots per inch where the file knows them. A TIFF that does not is read as 1, and a PSD takes nothing below that."""
+    return said if said and all(1 < dots <= 30000 for dots in said) else None
 
 
 def _in_srgb(found: pixels.Pixels) -> tuple[np.ndarray, bytes]:

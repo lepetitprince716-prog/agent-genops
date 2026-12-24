@@ -100,9 +100,8 @@ def _kinds(document: Document) -> set[str]:
 def _flattened(document: Document, defs: NodeDefs) -> Document:
     """The sheets inside a sheet, laid out on one level. A part keeps the number it runs under, such as 5:12:7."""
     document = copy.deepcopy(document)
-    for sheet in (kept := document.get("definitions") or {}).get("subgraphs") or []:
-        there = {-10, -20, *(node["id"] for node in sheet.get("nodes") or [])}
-        sheet["links"] = [link for link in sheet.get("links") or [] if {link["origin_id"], link["target_id"]} <= there]
+    for sheet in (document, *((kept := document.get("definitions") or {}).get("subgraphs") or [])):
+        sheet["links"] = [*_named_wires(sheet)]
     canvas = Canvas(document)
     for _ in range(_DEEPEST):
         inside = subgraph_definitions(canvas)
@@ -118,6 +117,18 @@ def _flattened(document: Document, defs: NodeDefs) -> Document:
                 node[_TOLD] = told
         canvas = Canvas({**raw, "definitions": kept})
     return {**canvas.raw, "definitions": {}}
+
+
+def _named_wires(sheet: Document) -> Iterator[Any]:
+    """The wires that a part, or the end of a sheet, names in one of its places. Files also keep some that were pulled out long ago; the editor goes by the names, and so does the place a wire ends on."""
+    nodes = sheet.get("nodes") or []
+    there = {-10, *(node["id"] for node in nodes)}
+    ends = {(node["id"], slot.get("link")): place for node in nodes for place, slot in enumerate(node.get("inputs") or [])}
+    ends |= {(-20, number): place for place, slot in enumerate(sheet.get("outputs") or []) for number in slot.get("linkIds") or []}
+    for link in sheet.get("links") or []:
+        number, origin, target = (link["id"], link["origin_id"], link["target_id"]) if isinstance(link, dict) else (link[0], link[1], link[3])
+        if origin in there and (place := ends.get((target, number))) is not None:
+            yield {**link, "target_slot": place} if isinstance(link, dict) else [*link[:4], place, *link[5:]]
 
 
 def _in_order(raw: Document, inside: dict[str, Any], defs: NodeDefs) -> None:

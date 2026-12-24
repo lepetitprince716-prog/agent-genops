@@ -26,6 +26,12 @@ class Reading(unittest.TestCase):
         self.assertEqual(papers.read("21:9", 900, 900).size(900, 900), (2100, 900))
         self.assertEqual(papers.read({"shape": "print"}, 600, 800).size(600, 800), (600, 900), "a standing picture stands")
 
+    def test_what_is_told_is_read_as_the_same_paper(self):
+        for given, size in (({"shape": "screen"}, (1920, 1088)), ({"shape": "square"}, (1000, 996)), ({"shape": "print"}, (6016, 4000)), ({"top": 1}, (600, 800))):
+            laid = papers.read(given, *size)
+            self.assertEqual(papers.read({**laid.told(), "of": "v1"}, *size), laid, given)
+        self.assertEqual(papers.read({"top": 1, "of": "v1"}, 600, 800).top, 800, "a part is still a part")
+
     def test_what_is_no_paper_is_told(self):
         for given in ({"above": 3}, {"top": -1}, {"top": "much"}, {"top": True}, {"shape": "round"}, {"shape": "1:90"}, {"shape": "square", "at": [2, 0]}, [1, 2], 7):
             with self.assertRaises(ValueError, msg=given):

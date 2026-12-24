@@ -63,6 +63,41 @@ def person() -> glb.Solid:
     return glb.Solid(places, np.array([[0, 1, 2], [2, 3, 4]]), np.tile((0, 0, 1.0), (len(order), 1)), bones=skeleton, held_by=held_by, held=held, rests=rests)
 
 
+def upwards(solid: glb.Solid) -> glb.Solid:
+    """The same bones named from the last to the first."""
+    last = len(solid.bones) - 1
+    return replace(solid, bones=tuple(replace(bone, before=last - bone.before if bone.before >= 0 else -1) for bone in solid.bones[::-1]), rests=solid.rests[::-1], held_by=np.where(solid.held > 0, last - solid.held_by, 0))
+
+
+def under_a_scale(raw: bytes, times: float) -> bytes:
+    """The same thing as other programs write it: its bones hang on a node with a scale and are told in the measure below it."""
+    document, data = glb._parts(raw)
+    first = [bone for bone in document["skins"][0]["joints"] if bone in document["scenes"][0]["nodes"]]
+    for bone in document["skins"][0]["joints"]:
+        document["nodes"][bone]["translation"] = [value / times for value in document["nodes"][bone]["translation"]]
+    document["nodes"].append({"name": "Armature", "scale": [times] * 3, "children": first})
+    document["scenes"][0]["nodes"] = [*(node for node in document["scenes"][0]["nodes"] if node not in first), len(document["nodes"]) - 1]
+    lies = document["bufferViews"][document["accessors"][document["skins"][0]["inverseBindMatrices"]]["bufferView"]]
+    rests = np.frombuffer(data, "<f4", lies["byteLength"] // 4, lies["byteOffset"]).reshape(-1, 4, 4) * np.float32([1 / times] * 3 + [1])
+    return glb._whole(document, data[: lies["byteOffset"]] + rests.astype("<f4").tobytes() + data[lies["byteOffset"] + lies["byteLength"] :])
+
+
+def beside(raw: bytes, other: bytes, on: str = "") -> bytes:
+    """Two files in one: the second thing hangs on a node of the first, or stands free. When both have bones, its skin is bound to those of the first with the same names."""
+    (one, data), (two, more) = glb._parts(raw), glb._parts(other)
+    views, values = len(one["bufferViews"]), len(one["accessors"])
+    one["bufferViews"] += [{**view, "byteOffset": view["byteOffset"] + len(data)} for view in two["bufferViews"]]
+    one["accessors"] += [{**told, "bufferView": told["bufferView"] + views} for told in two["accessors"]]
+    part = two["meshes"][0]["primitives"][0]
+    one["meshes"].append({"primitives": [{"attributes": {name: number + values for name, number in part["attributes"].items()}, "indices": part["indices"] + values, "material": 0}]})
+    known = {node["name"]: number for number, node in enumerate(one["nodes"])}
+    one["nodes"].append({"name": "more", "mesh": 1, **({"skin": 1} if "skins" in two else {})})
+    if "skins" in two:
+        one["skins"].append({"joints": [known[two["nodes"][joint]["name"]] for joint in two["skins"][0]["joints"]], "inverseBindMatrices": two["skins"][0]["inverseBindMatrices"] + values})
+    (one["nodes"][known[on]].setdefault("children", []) if on else one["scenes"][0]["nodes"]).append(len(one["nodes"]) - 1)
+    return glb._whole(one, data + more)
+
+
 class Files(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -84,6 +119,41 @@ class Files(unittest.TestCase):
         np.testing.assert_allclose(back.rests, bent.rests, atol=1e-6)
         self.assertEqual([(bone.name, bone.before) for bone in back.bones], [("low", -1), ("high", 0)])
         self.assertLess(np.abs(back.skins["colour"].astype(int) - bent.skins["colour"]).mean(), 4)
+
+    def test_bones_under_a_scale_are_as_long_as_they_look(self) -> None:
+        """Figures of Mixamo hang on a hundredth in Blender, and whoever makes one larger there gives its bones a scale."""
+        her = person()
+        turns = bones.turns(bones.poses(her)["wave"])
+        for times in (0.01, 2.0):
+            with self.subTest(times=times):
+                came = glb.read(under_a_scale(glb.told(her, "her"), times))
+                again = glb.read(glb.told(came, "her"))
+                np.testing.assert_allclose(again.points, her.points, atol=1e-5)
+                np.testing.assert_allclose([bone.place for bone in came.bones], [bone.place for bone in her.bones], atol=1e-5)
+                np.testing.assert_allclose(form.posed(came, turns).points, form.posed(her, turns).points, atol=1e-5)
+
+    def test_a_hat_without_bones_goes_with_the_one_it_hangs_on(self) -> None:
+        her, hat = person(), form.with_looks(form.standing(ball(8, 12), 20))
+        turns = bones.turns(bones.poses(her)["crouch"])
+        head = [bone.name for bone in her.bones].index("mixamorig:Head")
+        for on, stood in (("mixamorig:Head", her.points[head]), ("", np.zeros(3))):
+            with self.subTest(on=on):
+                came = glb.read(beside(glb.told(her, "her"), glb.told(hat, "hat"), on))
+                mine, hers = ([int(np.linalg.norm(came.points - point, axis=1).argmin()) for point in points] for points in (hat.points + stood, her.points))
+                np.testing.assert_allclose(came.points[mine], hat.points + stood, atol=1e-6)
+                np.testing.assert_allclose(came.held.sum(1), 1, atol=1e-6)
+                after = form.posed(came, turns).points
+                np.testing.assert_allclose(np.linalg.norm(after[mine] - after[mine[40]], axis=1), np.linalg.norm(hat.points - hat.points[40], axis=1), atol=1e-6, err_msg="it is as large as before")
+                if on:
+                    np.testing.assert_allclose(np.linalg.norm(after[mine] - after[hers[head]], axis=1), np.linalg.norm(hat.points, axis=1), atol=1e-6)
+
+    def test_every_skin_in_a_file_keeps_to_its_own_bones(self) -> None:
+        her = person()
+        turns = bones.turns(bones.poses(her)["sit"])
+        came = glb.read(beside(glb.told(her, "her"), glb.told(replace(upwards(her), held=her.held / 2), "coat")))
+        self.assertEqual(sorted(bone.name for bone in came.bones), sorted(bone.name for bone in her.bones))
+        np.testing.assert_allclose(came.held.sum(1), 1, atol=1e-6)
+        np.testing.assert_allclose(form.posed(came, turns).points, np.tile(form.posed(her, turns).points, (2, 1)), atol=1e-6)
 
     def test_a_file_whose_parts_hang_on_each_other_in_a_circle_is_refused(self) -> None:
         document, data = glb._parts(glb.told(self.jug, "thing"))
@@ -439,6 +509,16 @@ class Bones(unittest.TestCase):
         np.testing.assert_array_equal(given.points, her.points)
         self.assertEqual([bone.name for bone in given.bones], [bone.name for bone in her.bones])
         np.testing.assert_allclose(glb.read(glb.told(given, "her")).points, form.posed(her, turns).points, atol=1e-5)
+
+    def test_a_file_may_name_its_bones_in_any_order(self) -> None:
+        her = person()
+        turns = bones.turns(bones.poses(her)["sit"])
+        other = glb.read(glb.told(upwards(her), "her"))
+        self.assertEqual(other.bones[0].before, 1, "a foot comes before its knee")
+        np.testing.assert_allclose(other.rests[::-1], her.rests, atol=1e-6)
+        np.testing.assert_allclose(form.posed(other, turns).points, form.posed(her, turns).points, atol=1e-6)
+        np.testing.assert_allclose(glb.read(glb.told(form.bending(other, turns), "her")).points, form.posed(her, turns).points, atol=1e-5)
+        self.assertEqual({name: turn.round(5).tolist() for name, turn in bones._turned(other, "sit").items()}, {name: turn.round(5).tolist() for name, turn in bones._turned(her, "sit").items()})
 
     def test_poses_hold_after_she_came_back_sitting(self) -> None:
         her = person()

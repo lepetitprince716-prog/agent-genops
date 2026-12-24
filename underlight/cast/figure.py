@@ -43,6 +43,8 @@ def keep_cut(data: Path, key: str, picture: np.ndarray, cover: np.ndarray) -> No
     """The model's outline takes the place of the print. Where it saw nobody, the print stays."""
     from PIL import Image
 
+    if not key.isalnum():
+        raise ValueError("a figure is kept under a plain key")
     if (cover > 0.5).any():
         _keep(path_of(data, key), _along(Image.fromarray((picture * 255).round().astype("uint8")), cover))
 
@@ -57,10 +59,13 @@ def _keep(path: Path, figure: Image.Image) -> None:
 
 
 def _whole(file: Path) -> Image.Image:
+    import numpy as np
     from PIL import Image, ImageOps
 
     with Image.open(file) as opened:
         whole = ImageOps.exif_transpose(opened)
+        if whole.mode.startswith("I"):  # 16 bits of grey: Pillow makes white of everything above 255
+            whole = Image.fromarray(np.clip(np.rint(np.asarray(whole) / 257), 0, 255).astype(np.uint8))
         whole = whole.convert("RGBA" if whole.has_transparency_data else "RGB")
     whole.thumbnail((LONGEST * 2, LONGEST * 2), Image.Resampling.LANCZOS)
     return whole
@@ -90,7 +95,7 @@ def _along(whole: Image.Image, cover: np.ndarray) -> Image.Image:
     rows, columns = np.nonzero(cover > 0.5)
     height, width = cover.shape
     room = round(_ROOM * max(height, width))
-    box = (max(columns.min() - room, 0), max(rows.min() - room, 0), min(columns.max() + room, width), min(rows.max() + room, height))
+    box = (max(columns.min() - room, 0), max(rows.min() - room, 0), min(columns.max() + 1 + room, width), min(rows.max() + 1 + room, height))
     figure = whole.convert("RGB")
     figure.putalpha(Image.fromarray((cover * 255).round().astype(np.uint8)))
     figure = figure.crop(box)

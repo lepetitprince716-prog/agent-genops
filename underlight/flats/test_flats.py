@@ -5,6 +5,7 @@ import numpy as np
 from scipy import ndimage
 
 from underlight.flats import areas_redrawn, paint, regions, shade, split, stack
+from underlight.flats.paper import most_frequent
 
 SKIN, CLOTH, HAIR, SKY = (
     np.array(colour, np.float32) / 255
@@ -299,6 +300,11 @@ class EmptyPaper(unittest.TestCase):
         self.guide[self.outside] = SKIN * 0.7
         painted = self.cleared()
         self.assertLess(np.abs(painted[20, 20] - SKIN * 0.7).max(), 0.01)
+
+    def test_white_paper_stays_as_white_as_it_was_painted(self) -> None:
+        self.assertEqual(most_frequent(np.ones((9, 3), np.float32)).tolist(), [1, 1, 1])
+        self.guide[self.outside] = 1
+        self.assertEqual(self.cleared()[20, 20].tolist(), [1, 1, 1])
 
     def test_a_fold_across_the_paper_does_not_make_two_of_it(self) -> None:
         self.marks[298:301, :250, 3] = self.marks[298:301, 550:, 3] = 1

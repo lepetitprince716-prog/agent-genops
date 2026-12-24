@@ -102,6 +102,7 @@ def shine(
     import numpy as np
     from PIL import Image
 
+    from ..circle import pixels
     from . import shade, store
     from .lamps import read
 
@@ -109,14 +110,16 @@ def shine(
     forms = store.read(call.places.data, store.key_of(path))
     if forms is None:
         raise Trouble("forms_gone", Repair("take_lamp", {"sheet": sheet, "version": version}))
-    with Image.open(path) as opened:
-        image = opened.convert("RGB")
+    own = pixels.read(path)
+    values = own.values if own.most == 255 else np.rint(own.values / (own.most / 255)).astype(np.uint8)
+    image = Image.fromarray(values if values.shape[2] > 1 else values[..., 0])
     image.thumbnail((900, 900))
-    lit = shade.lit(np.asarray(image, np.float32) / 255, forms, read(lamps), background)
+    small = pixels.Pixels(np.asarray(image).reshape(image.height, image.width, -1))
+    lit = small.with_change(np.ones(image.size[::-1], bool), shade.lit(small.shares(), forms, read(lamps), background))
     folder = Path(folder_paths.get_temp_directory())
     folder.mkdir(parents=True, exist_ok=True)
-    name = f"underlight-lamp-{sheet}-{version}.jpg"
-    Image.fromarray((lit * 255).round().astype(np.uint8)).save(folder / name, quality=88)
+    name = f"underlight-lamp-{sheet}-{version}.webp"
+    Image.fromarray(lit.values).save(folder / name, quality=88, method=0, icc_profile=own.profile)
     return Answer({"picture": f"/view?filename={name}&type=temp&at={time.monotonic_ns()}"})
 
 

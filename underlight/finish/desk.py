@@ -282,10 +282,14 @@ def ways_of(call: Call, card_id: str, manner: str, size: tuple[int, int], **sett
 
 
 def _opened(call: Call, sheet: str, version: str) -> Image.Image:
+    import numpy as np
     from PIL import Image, ImageOps
 
     with Image.open(path_of(call, sheet, version)) as opened:
-        return ImageOps.exif_transpose(opened).convert("RGB")
+        picture = ImageOps.exif_transpose(opened)
+    if picture.mode.startswith("I"):  # sixteen bits of grey: Pillow makes white of all that is above 255
+        picture = Image.fromarray(np.rint(np.asarray(picture, np.float32) / 257).astype(np.uint8))
+    return picture.convert("RGB")
 
 
 def _colours(picture: Image.Image) -> np.ndarray:
