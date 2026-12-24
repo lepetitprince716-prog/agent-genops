@@ -402,6 +402,14 @@ class WhileItIsOpen(Bench):
         self.assertFalse(settings_file.connected(program))
         self.assertEqual(program.file.read_bytes(), raw)
 
+    def test_a_python_that_never_ran_comfyui_cannot_tell_and_takes_the_entry_out_all_the_same(self):
+        program, raw = self.placed("claude_desktop")
+        settings_file.connect(program)
+        with mock.patch.dict(sys.modules, {"psutil": None}), mock.patch.object(operations, "one", self.program), mock.patch.object(operations, "all_programs", lambda host: []):
+            answer = run("disconnect_ai", {"program": program.id}, Call("en", "page", places.guessed(), mock.Mock()))
+        self.assertTrue(answer["ok"], answer)
+        self.assertEqual(program.file.read_bytes(), raw)
+
 
 class Skills(Bench):
     def test_a_skill_is_given_and_taken_back_and_an_older_one_rests(self):

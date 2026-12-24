@@ -38,8 +38,10 @@ def _follow(program: AiProgram, wanted: bool, choice: object) -> None:
 
 
 def _processes(program: AiProgram) -> list:
-    import psutil
-
+    try:
+        import psutil
+    except ImportError:  # the installer may run this with a Python that never ran ComfyUI
+        return []
     found = []
     for process in psutil.process_iter(["name", "exe"]):
         # Claude Code and the desktop app are both called claude.exe; only the desktop app has a folder "resources" beside it.
