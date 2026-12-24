@@ -409,6 +409,17 @@ class OtherComfyUI(Bench):
         self.assertHere()
         self.assertTrue(os.path.samefile(kept, self.target))
 
+    def test_what_cannot_be_read_among_the_downloads_is_passed_over(self):
+        self.listing("good")
+        self.downloads.mkdir()
+        (self.downloads / "small (1).safetensors").write_bytes(BODY)
+        self.assertEqual(ready.size_to_fetch(self.call, "small"), "")
+        try:
+            (self.downloads / "itself").symlink_to("itself")
+        except OSError:
+            self.skipTest("this computer lets nobody make a link")
+        self.assertEqual(ready.size_to_fetch(self.call, "small"), "")
+
     def test_two_files_of_one_size_are_told_apart_by_their_names(self):
         self.use([{"id": which, "folder": "vae", "name": f"{which}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": []} for which in ("high", "low")], [self.bundle("pair", "high", "low"), self.bundle("one", "low")])
         self.theirs.write_bytes(BODY)
