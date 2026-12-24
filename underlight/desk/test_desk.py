@@ -730,6 +730,100 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["", "print", "", "", ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_poster_made_larger_is_printed_once_its_letters_stand_on_it(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { show } = await import('./state.js'), { takeWhenDone } = await import('./taking.js')
+            desk.lettering = 'lettering'
+            desk.cards.push({ id: 'print', takes: { picture: 'picture' }, models: [], settings: [] })
+            const said = [], on = [], one = (id, card, state, more = {}) => ({ ...paper('a').versions[0], id, card, state, ...more })
+            const poster = one('v2', 'lettering', 'done'), larger = (state, more) => one('v3', 'enlarge', state, { source: 'v1', settings: { picture: 'v2' }, ...more }), worn = state => one('v4', 'lettering', state, { source: 'v3', settings: { picture: 'v3' } })
+            const seen = async (now, ...versions) => { desk.sheet = { id: 'a', now, versions: [poster, ...versions] }; show(); await new Promise(done => setTimeout(done, 20)); said.push(desk.hand) }
+            desk.sheet = { id: 'a', now: 'v3', versions: [poster, larger('drawing')] }
+            takeWhenDone('print', { sheet: 'a', version: 'v3' }, version => on.push(version.id))
+            await seen('v3', larger('drawing'))
+            await seen('v3', larger('done'))
+            await seen('v4', larger('done'), worn('drawing'))
+            await seen('v4', larger('done'), worn('done'))
+            desk.hand = ''
+            desk.sheet = { id: 'a', now: 'v3', versions: [poster, larger('drawing')] }
+            takeWhenDone('print', { sheet: 'a', version: 'v3' }, version => on.push(version.id))
+            await seen('v3', larger('done', { trouble: { code: 'x' } }))
+            console.log(JSON.stringify([said, on]))
+            process.exit(0)
+        """
+        said, on = self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"})
+        self.assertEqual((said, on), (["", "", "", "print", ""], ["v4"]))
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_poster_is_called_by_its_title_on_the_way_and_a_photo_is_offered_what_changes_it(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { isLettered } = await import('./state.js'), { becomes } = await import('./own.js')
+            const source = (await (await import('node:fs/promises')).readFile('way.js', 'utf8')).replace(/^import .*$/gm, '')
+            const did = new Function('desk', 'isLettered', 'filmOf', 'isWall', 'say', source.replace(/^export /gm, '') + '; return did')(desk, isLettered, () => null, () => false, key => key)
+            desk.lettering = 'lettering'
+            desk.cards = ['picture_to_lines:line', 'flat_colours:colour', 'colours_from:colour', 'change_by_words:change', 'light:change', 'grade:change'].map(one => one.split(':')).map(([id, envelope]) => ({ id, envelope, name: id, takes: { picture: 'picture' }, pictures: { to: 'x' }, models: [], settings: [] }))
+            const offered = file => { desk.sheet = paper('a', { card: '', pieces: [{ file, kind: 'picture' }] }); return becomes().map(({ id }) => id) }
+            const poster = { id: 'v2', card: 'lettering', settings: { poster: { shown: [{ blocks: [{ role: 'where', words: 'Busan' }, { role: 'title', words: '밤바다' }] }] } } }
+            console.log(JSON.stringify([did(poster, { id: 'v1', card: 'c', settings: {} }), offered('photo.png'), offered('house.clear.png')]))
+            process.exit(0)
+        """
+        said = self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"})
+        self.assertEqual(said, ["밤바다", ["change_by_words", "light", "grade"], ["picture_to_lines", "flat_colours", "colours_from"]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_an_empty_table_is_offered_no_card_that_changes_a_picture(self):
+        code = self.ROOM + """
+            const { canServe } = await import('./state.js')
+            const cards = [{ id: 'light', takes: { picture: 'picture' } }, { id: 'clip', takes: { idea: 'words' } }, { id: 'own', takes: { picture: 'picture' } }]
+            console.log(JSON.stringify([undefined, { picture: 'a.png' }].map(version => cards.map(card => canServe(card, version)))))
+        """
+        self.assertEqual(self.played(code), [[False, True, True], [True, True, True]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_an_envelope_that_opens_puts_the_window_for_saving_away(self):
+        code = """
+            const any = new Proxy(function () {}, { get: (_, name) => name === Symbol.toPrimitive ? () => '' : any, apply: () => any, set: () => true })
+        """ + self.ROOM + """
+            globalThis.addEventListener = () => {}
+            globalThis.matchMedia = () => ({ matches: false, addEventListener() {} })
+            Object.assign(document, { getElementById: () => any, querySelector: () => null, createElement: () => any })
+            globalThis.ResizeObserver = class { observe() {} }
+            const { openEnvelope } = await import('./envelopes.js'), { toolOn } = await import('./hand.js'), { nameOf } = await import('./state.js')
+            desk.sheet = paper('a')
+            const on = []
+            for (const tool of ['savingOn', 'slipOn']) {
+              desk.open = ''
+              desk[tool] = nameOf('a', 'v1') + 'a.png'
+              openEnvelope('use')
+              on.push(toolOn(), desk.open)
+            }
+            console.log(JSON.stringify(on))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}", "wall/wall.js": "export const numbersOf = () => []"}), ["", "use", "slipOn", "use"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_solid_thing_that_cannot_be_turned_says_so(self):
+        turntable = (self.PAGE / "turntable" / "turntable.js").read_text("utf-8")
+        code = """
+            const some = () => ({ dataset: {}, style: {}, classList: { add() {} }, append() {}, setAttribute() {}, addEventListener() {}, getContext: () => null })
+            globalThis.document = { createElement: some, body: {} }
+            globalThis.Image = class {}
+            globalThis.ResizeObserver = globalThis.MutationObserver = class { observe() {} }
+            const { turntable } = await import('./turntable.js'), told = []
+            for (const file of ['gone', 'here']) turntable({ file, cover: '', about: '', still: true, failed: () => told.push(file) })
+            await new Promise(done => setTimeout(done, 20))
+            console.log(JSON.stringify(told))
+        """
+        given = {"turntable.js": re.sub(r"from '\.\./stage/(\w+)\.js'", r"from './stage_\1.js'", turntable), "glb.js": "export const fetchSolid = file => file === 'gone' ? Promise.reject(new Error('gone')) : Promise.resolve({ size: [1, 1, 1] }), between = 0, inSize = solid => solid, posed = 0"}
+        given |= {"stage_draw.js": "export const drawer = 0", "stage_setting.js": "export class Setting {}", "stage_math.js": "export const clamp = value => value, radians = value => value, round = value => value"}
+        self.assertEqual(sorted(self.played(code, given)), ["gone", "here"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_lora_put_on_and_taken_off_leaves_no_trace_and_one_that_goes_is_named(self):
         code = self.ROOM + """
             const { differs } = await import('./dials.js'), { undrawnValues } = await import('./controls.js')

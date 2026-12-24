@@ -15,7 +15,9 @@ export function stroke(from, to, level, seed, shake = 1) {
 const upright = path => path.replace(/(-?[\d.]+) (-?[\d.]+)/g, '$2 $1')
 
 function around(width, height, seed) {
-  const chance = random(seed), turn = value => Math.sign(value) * Math.abs(value) ** .8
+  // a long ring runs straight above and below its words and turns beside them, or its ends would cross them
+  const bow = .8 * Math.min(1, 130 / width) ** .6
+  const chance = random(seed), turn = value => Math.sign(value) * Math.abs(value) ** bow
   return smooth(Array.from({ length: 14 }, (_, part) => {
     const angle = -2.2 + part / 12 * Math.PI * 2, wide = 1 + (part - 6) * .006 + (chance() - .5) * .03
     return [width / 2 + turn(Math.cos(angle)) * (width / 2 - 1) * wide, height / 2 + turn(Math.sin(angle)) * (height / 2 - 1) * wide]

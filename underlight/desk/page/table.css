@@ -32,6 +32,7 @@
 
 /* a narrow sheet keeps its three words and lets go of the title, then of the signs */
 .head { container: head / inline-size }
+@container head (max-width: 480px) { :lang(en) body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto } } }
 @container head (max-width: 356px) { body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
 @container head (max-width: 430px) { :is(:lang(en), :lang(ja), :lang(ko)) body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
 @container head (max-width: 312px) { .head .act svg { display: none } }

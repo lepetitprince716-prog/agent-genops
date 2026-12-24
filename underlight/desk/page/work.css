@@ -165,7 +165,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   .say .slip { flex: 1 0 100%; min-height: clamp(64px, 17dvh, 148px) }
   .say .key { min-width: 136px; min-height: 56px; margin-left: auto }
   .tall:not(.opened) .words { align-self: start }
-  .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: stretch; --lines: 4; max-height: var(--h) }
+  .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: start; --lines: 4; max-height: var(--h) }
   .opened .say .slip { min-height: 0 }
   .opened .words .say { margin-top: auto }
   .opened .tasks { display: none }
