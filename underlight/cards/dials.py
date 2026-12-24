@@ -82,6 +82,12 @@ def same_number(one: Any, other: Any) -> bool:
         return False
 
 
+def within(value: Any, ends: Iterable[Any]) -> bool:
+    """Whether a node takes this number. One that names no ends takes any."""
+    low, high = [*ends] or (value, value)
+    return low <= float(value) <= high
+
+
 def as_number(name: str, value: Any) -> float:
     try:
         if isinstance(value, bool):

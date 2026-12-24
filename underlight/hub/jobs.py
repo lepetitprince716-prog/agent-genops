@@ -129,6 +129,7 @@ def explained(call: Call, failure: Failure) -> Trouble:
     for function in _explainers:
         try:
             if known := function(call, failure):
+                known.told(call.language)  # an explanation that cannot be said would leave the picture waiting for ever
                 return known
         except Exception:
             log.exception("an explainer failed on %s", failure.kind)

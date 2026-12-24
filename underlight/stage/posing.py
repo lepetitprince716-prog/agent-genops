@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble, jobs, path_of, sheets
-from ..models import as_comfy_names, missing, told_size
+from ..models import as_comfy_names, missing, terms, told_size
 
 RULE = 1
 _GRAPH = Path(__file__).parent / "graphs" / "pose.json"
@@ -54,7 +54,7 @@ def _path(call: Call, picture: str) -> Path:
 
 def _ask(call: Call, path: Path, key: str) -> str:
     if absent := missing(call, "pose"):
-        raise Trouble("model_missing", Repair("get_ready", {"model": "pose"}), model="SDPose", files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
+        raise Trouble("model_missing", Repair("get_ready", {"model": "pose"}), model="SDPose", files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)), terms=terms("pose"))
     folder = call.places.input / "underlight"
     folder.mkdir(parents=True, exist_ok=True)
     if not path.is_relative_to(call.places.input.resolve()):

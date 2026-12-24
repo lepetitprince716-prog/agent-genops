@@ -13,7 +13,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, events, nearest, operation, settings, tasks, texts
 from ..machine import shown, summary
 from . import kept
-from .model_list import bundle, called, catalogue, files, link
+from .model_list import bundle, called, catalogue, files, link, terms
 from .choosing import RUNS, fit, fit_said
 from .fetch import fetch, take_over
 from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
@@ -127,7 +127,7 @@ def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
     how = "all_here" if not planned.download else "some_here" if planned.here else "download"
     return {
         "name": called(model), "how": {"text": f"models.ask.{how}", "download": download, "here": here}, "folder": shown(planned.folder),
-        "free": told_size(free(planned.folder)), "terms": {"text": f"models.terms.{bundle(model)['terms']}"},
+        "free": told_size(free(planned.folder)), "terms": terms(model),
     }
 
 

@@ -1,5 +1,5 @@
 from . import first_start, kept
-from .model_list import bundle, called, catalogue, files, link, styles
+from .model_list import bundle, called, catalogue, files, link, styles, terms
 from .choosing import RUNS, fit, fit_told, offered, ran, standing_in, suits, why
 from .damage import check_model_files, half_there
 from ..hub import nearest
@@ -10,4 +10,4 @@ from .ready import broken_off, size_to_fetch, told_download, told_part, told_siz
 
 DownloadStopped = nearest.Stopped
 
-__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "broken_off", "bundle", "called", "catalogue", "check_model_files", "elsewhere", "fetch_file", "files", "index", "kept", "listed_now", "fit", "fit_told", "half_there", "link", "missing", "names_in_comfy", "offered", "only_the_newest", "ran", "size_to_fetch", "standing_in", "styles", "suits", "to_fetch", "told_download", "told_part", "told_size", "why"]
+__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "broken_off", "bundle", "called", "catalogue", "check_model_files", "elsewhere", "fetch_file", "files", "index", "kept", "listed_now", "fit", "fit_told", "half_there", "link", "missing", "names_in_comfy", "offered", "only_the_newest", "ran", "size_to_fetch", "standing_in", "styles", "suits", "terms", "to_fetch", "told_download", "told_part", "told_size", "why"]

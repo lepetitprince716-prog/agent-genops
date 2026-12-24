@@ -4,7 +4,7 @@ import threading
 import time
 from unittest import mock
 
-from underlight.cards import drawing, from_editor, on_the_canvas, shelf, trying, turning
+from underlight.cards import drawing, from_editor, knobs, on_the_canvas, shelf, trying, turning
 from underlight.cards.test_dials import GoingOn
 from underlight.desk import drawing as page
 from underlight.hub import events, jobs, settings, sheets, table, turned
@@ -104,6 +104,19 @@ class Turning(TwoHands):
         self.by_hand(sheet, scheduler="karras")
         self.by_hand(sheet, steps=9)
         self.assertEqual({name: to for name, (_, to, _) in self.pending(sheet).items()}, {"sampler": "heun", "scheduler": "karras", "steps": 9})
+
+    def test_a_sheet_with_values_this_comfyui_cannot_take_says_so_and_goes_on(self):
+        sheet = self.first(model="anima")
+        drew = self.top(sheet)
+        sheets.change(self.page, sheet, drew.id, settings={**drew.settings, "sampler": "res_6s", "steps": 0})
+        lying = {knob["id"]: knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"]}
+        self.assertIn("res_6s", lying["sampler"]["all"])
+        for go_on in ({"once_more": True}, {}):
+            trouble = self.refused(lambda: page.draw(self.page, drew.idea, sheet=sheet, **go_on))
+            self.assertEqual((trouble.code, trouble.facts["given"], trouble.facts["tested"]), ("choice_not_here", "res_6s", drew.settings["sampler"]))
+        page.draw(self.page, **trouble.repairs[0].given)
+        now = self.top(sheet)
+        self.assertEqual((now.settings["sampler"], now.settings["steps"], now.prompt), (drew.settings["sampler"], shelf.card("text_to_picture").choice("anima").dial("steps").low, drew.prompt))
 
     def test_pages_hear_a_turn_in_a_short_message_and_can_tell_which_is_newer(self):
         sheet = self.first()

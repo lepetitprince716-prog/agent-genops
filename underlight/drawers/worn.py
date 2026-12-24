@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from .library import Library, Thing, library
 from .search import plain
 
 _LOADERS = {"UNETLoader": "unet_name", "CheckpointLoaderSimple": "ckpt_name", "UnderlightBase": "base"}
+_ENDED = r"""[.!?…]["”’)]*"""
 
 
 class Wardrobe:
@@ -47,7 +49,7 @@ class Wardrobe:
         changed = {style["trigger"] for style in before if only_words(style) and _some(words, style["trigger"])}
         for word in now:
             if plain(word) not in plain(words) and word not in changed:
-                words = f"{words}, {word}"
+                words = f"{words} {word}" if re.search(f"{_ENDED}$", words) else f"{words}, {word}"
         return words
 
     def put_on(self, graph: wearing.Graph, worn: wearing.Worn) -> wearing.Graph:
@@ -110,19 +112,28 @@ def only_words(style: dict[str, Any]) -> bool:
 
 def without(words: str, added: str, piece_by_piece: bool) -> str:
     """The prompt as it was before a style brought its words. The person may have changed some of a style that is only words."""
-    items, own = words.split(", "), added.split(", ")
-    for start in range(len(items) - len(own), 0, -1):
+    sentences, items = _behind(words)
+    if not {*items} & {*added.split(", ")}:
+        sentences, items = "", words.split(", ")
+    own, first = added.split(", "), 0 if sentences else 1
+    for start in range(len(items) - len(own), first - 1, -1):
         if items[start : start + len(own)] == own:
-            return ", ".join(items[:start] + items[start + len(own) :])
+            return (sentences + ", ".join(items[:start] + items[start + len(own) :])).rstrip()
     if piece_by_piece:
         for item in own:
-            if item in items[1:]:
+            if item in items[first:]:
                 del items[len(items) - 1 - items[::-1].index(item)]
-    return ", ".join(items)
+    return (sentences + ", ".join(items)).rstrip()
+
+
+def _behind(words: str) -> tuple[str, list[str]]:
+    """The sentences of a prompt, and one by one what stands behind the last of them."""
+    ended = re.match(f".*{_ENDED} ", words, re.S)
+    return (ended[0], words[ended.end() :].split(", ")) if ended else ("", words.split(", "))
 
 
 def _some(words: str, added: str) -> bool:
-    return bool({*words.split(", ")} & {*added.split(", ")})
+    return bool({*words.split(", "), *_behind(words)[1]} & {*added.split(", ")})
 
 
 def strength(given: Any, thing: Thing) -> float:

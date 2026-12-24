@@ -37,6 +37,11 @@ def called(wanted: str) -> str | dict[str, str]:
     return bundle(wanted).get("name") or {"text": f"models.for.{wanted}"}
 
 
+def terms(wanted: str) -> dict[str, str]:
+    """What may be done with its pictures, as a fact for a text."""
+    return {"text": f"models.terms.{bundle(wanted)['terms']}"}
+
+
 def styles(base: str) -> list[dict[str, Any]]:
     """The styles that work on this model."""
     family = bundle(base).get("family")

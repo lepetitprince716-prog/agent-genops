@@ -287,7 +287,7 @@ class Card:
     def settings(self, given: Mapping[str, Any], choice: Choice, known: Mapping[str, Iterable[str]] = {}, drawn: Iterable[Mapping[str, Any]] = ()) -> dict[str, Any]:
         """Every setting of this model with the value it draws with: what was given, brought to what the model can do, and what was tested for the rest.
 
-        `known` are the values ComfyUI has for the dials that are choices. A number that stands in `drawn` stays as it is: somebody typed
+        `known` is what ComfyUI takes for each dial. A number that stands in `drawn` stays as it is if ComfyUI takes it: somebody typed
         it into ComfyUI's own field and has its picture.
         """
         given = self.spelled_out(given, choice)
@@ -299,7 +299,7 @@ class Card:
         before = [*drawn]
 
         def stands(*names: str) -> dict[str, Any]:
-            return next(({name: was[name] for name in names} for was in before if all(name in was and dials.same_number(values.get(name), was[name]) for name in names)), {})
+            return next(({name: was[name] for name in names} for was in before if all(name in was and dials.same_number(values.get(name), was[name]) and dials.within(was[name], known.get(name, ())) for name in names)), {})
 
         turned = {dial.id: dial.fitted(values[dial.id], known.get(dial.id, ())) for dial in choice.dials if dial.id not in SIZE}
         turned |= {dial.id: value for dial in choice.dials if dial.is_number and dial.id not in SIZE for value in stands(dial.id).values()}
@@ -331,21 +331,27 @@ class Card:
             values |= chosen[name][value] if name in chosen else {name: value}
         return values
 
-    def known(self, call: Call, choice: Choice) -> dict[str, list[str]]:
-        """What ComfyUI offers for the dials that are choices, in its own words. A list of a node, so an add-on may have made it longer."""
+    def known(self, call: Call, choice: Choice) -> dict[str, list[Any]]:
+        """What ComfyUI takes for each dial: the values of a choice in its own words, the ends of a number. A node says it, so an add-on may have made a list longer."""
         graph = self._file(choice)
-        found = {}
-        for dial in choice.dials:
-            if not dial.is_number:
-                node, _, port = graph["_sheet"]["bind"][dial.id][0].rpartition(".")
-                kind = graph[node]["class_type"]
-                found[dial.id] = _listed(call.running().get(f"/object_info/{quote(kind)}").get(kind, {}), port)
-        return found
+        places = {dial: graph["_sheet"]["bind"][dial.id][0].rpartition(".") for dial in choice.dials}
+        kinds = {graph[node]["class_type"] for node, _, _ in places.values()}
+        nodes = {kind: call.running().get(f"/object_info/{quote(kind)}").get(kind, {}) for kind in sorted(kinds)}
+        return {dial.id: (_ends if dial.is_number else _listed)(nodes[graph[node]["class_type"]], port) for dial, (node, _, port) in places.items()}
+
+
+def _said(node: dict[str, Any], port: str) -> list[Any]:
+    return next((group[port] for group in node.get("input", {}).values() if port in group), [[]])
 
 
 def _listed(node: dict[str, Any], port: str) -> list[str]:
-    said = next((group[port] for group in node.get("input", {}).values() if port in group), [[]])
+    said = _said(node, port)
     return [*said[0]] if isinstance(said[0], list) else [*(said[1].get("options") or [])]
+
+
+def _ends(node: dict[str, Any], port: str) -> list[float]:
+    facts = next(iter(_said(node, port)[1:]), {})
+    return [facts["min"], facts["max"]] if {"min", "max"} <= facts.keys() else []
 
 
 _kinds: dict[tuple[str, str], type[Card]] = {}

@@ -131,10 +131,15 @@ class Jobs(Bench):
             jobs.reconcile()
         self.assertEqual(self.version().state, "waiting")
 
+    def test_an_explanation_that_cannot_be_said_does_not_leave_the_picture_waiting(self):
+        jobs.explains(lambda call, failure: Trouble("model_missing", model="x"))
+        with self.assertLogs("underlight", "ERROR"):
+            self.assertEqual(jobs.explained(self.call, jobs.Failure("ValueError", "no")).code, "drawing_failed")
+
     def test_an_error_arrives_whole_and_wakes_the_waiting(self):
         heard = []
         jobs.explains(lambda call, failure: 1 / 0)
-        jobs.explains(lambda call, failure: heard.append(failure) or Trouble("model_missing", Repair("get_ready", {"model": "x"}), model="x", files="y", size="1.0 GB"))
+        jobs.explains(lambda call, failure: heard.append(failure) or Trouble("model_missing", Repair("get_ready", {"model": "x"}), model="x", files="y", size="1.0 GB", terms="z"))
         said = {"exception_type": "torch.OutOfMemoryError", "exception_message": "out of memory\n", "node_type": "KSampler", "node_id": "draw", "traceback": ["one\n", "two\n"]}
 
         def fail():

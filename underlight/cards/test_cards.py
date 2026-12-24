@@ -162,9 +162,10 @@ class Desk(unittest.TestCase):
         started = mock.patch.object(jobs, "start")
         self.started = started.start()
         self.addCleanup(started.stop)
-        there = mock.patch.object(drawing, "missing", return_value=[])
-        there.start()
-        self.addCleanup(there.stop)
+        for look, seen in (("missing", []), ("elsewhere", {})):  # never at the models of the computer that runs the tests
+            there = mock.patch.object(drawing, look, return_value=seen)
+            there.start()
+            self.addCleanup(there.stop)
 
     def call(self, door):
         root = self.root
@@ -580,11 +581,12 @@ class Times(Desk):
 
     def test_only_a_few_small_files_away_is_not_the_whole_model_away(self):
         painter, *small = [{"name": name, "bytes": size, "id": name} for name, size in (("painter", 4_000_000_000), ("eyes", 44_000_000), ("hands", 62_000_000))]
-        for absent, lying, code, said in ((small, False, "model_incomplete", "106 MB"), (small, True, "model_incomplete", "Nothing to download"), ([painter, *small], False, "model_missing", "4.1 GB"), ([painter, *small], True, "model_incomplete", "Nothing to download")):
+        for absent, lying, code, said in ((small, False, "model_incomplete", "106 MB"), (small, True, "model_elsewhere", "Nothing to download"), ([painter, *small], False, "model_missing", "4.1 GB"), ([painter, *small], True, "model_elsewhere", "Nothing to download")):
             with self.subTest(code=code, lying=lying), mock.patch.object(drawing, "half_there", return_value=None), mock.patch.object(drawing, "files", return_value=[painter, *small]), mock.patch.object(drawing, "elsewhere", return_value={file["id"]: "there" for file in absent} if lying else {}):
                 told = drawing.not_here(self.call("chat"), CARD.choice("moss"), absent).told("en")
                 self.assertEqual(told["code"], code)
                 self.assertIn(said, told["say"])
+                self.assertEqual("You may sell the pictures" in told["say"], code == "model_missing")
 
     def test_more_steps_and_more_pixels_take_longer_and_five_take_less_than_five_times_one(self):
         call, moss = self.call("page"), CARD.choice("moss")

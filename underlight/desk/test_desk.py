@@ -420,6 +420,10 @@ class Page(unittest.TestCase):
         """)
         self.assertEqual(([told_size(one) for one in sizes], seen), ([*sizes.values()], [*sizes.values()]))
 
+    def test_page_and_desk_wait_for_the_same_missing_models(self):
+        named = re.search(r"const notHere = trouble => (\[.*?\])", (self.PAGE / "actions.js").read_text(encoding="utf-8"))[1]
+        self.assertEqual(tuple(json.loads(named.replace("'", '"'))), waiting.NOT_HERE)
+
     def test_no_part_rounds_a_size_by_itself(self):
         rounds = re.compile(r"/ ?1e[69]\b[^\n]*(GB|MB)|(GB|MB)[^\n]*/ ?1e[69]\b|unit: '(giga|mega)byte'")
         root, may = self.PAGE.parents[1], {"models/ready.py", "desk/page/server.js", "packs/renew.py"}
@@ -448,6 +452,23 @@ class Page(unittest.TestCase):
             process.exit(0)
         """
         self.assertEqual(self.played(code), [[[4, True, False], [8, True, True, True], [4, False, False], [8, True, True]], [["give_back", {"sheet": "a", "settings": ["cfg"]}]]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_of_a_repair_only_what_it_changes_becomes_the_persons(self):
+        sent = self.played("""
+            globalThis.document = { documentElement: { lang: 'en' } }
+            const sent = []
+            globalThis.fetch = async (path, { body }) => { sent.push(JSON.parse(body)); return { json: async () => ({ ok: false, trouble: { code: 'x', repairs: [] } }) } }
+            const { desk } = await import('./state.js'), { repair } = await import('./actions.js')
+            desk.sheet = { id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'anima', state: 'done', settings: { sampler: 'gone', steps: 12 }, touched: [] }] }
+            for (const chosen of ['', 'anima', 'moss']) for (const offered of ['anima', 'krea2']) {
+              desk.model = chosen
+              await repair({}, { do: 'make', with: { card: 'c', model: offered, sheet: 'a', settings: { sampler: 'euler', steps: 12 } } })
+            }
+            console.log(JSON.stringify(sent.map(({ model, settings }) => [model, settings])))
+            process.exit(0)
+        """)
+        self.assertEqual(sent, [[model, {"sampler": "euler"}] for model in ("", "krea2", "anima", "krea2", "anima", "krea2")])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_word_of_earlier_days_shows_the_numbers_it_stood_for(self):

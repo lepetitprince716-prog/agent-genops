@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
-from ..models import RUNS, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, told_download, told_part, told_size
+from ..models import RUNS, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
 from ..words import BY, unwritten
 from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
 from .foreign import here_first, reads, surely_reads, takes_it
@@ -188,6 +188,8 @@ def _settings(
         set_to = card.settings({**kept, **card.spelled_out(own, choice)}, choice, known, drawn)
         asked = holding.said(card, choice, given["asked_for"])
     except Trouble as trouble:
+        if trouble.code == "not_a_choice" and before and trouble.facts["given"] in (was.get(trouble.facts["argument"]) for was in (before.settings, before.drew)):
+            raise _with_the_tested_one(call, card, choice, given, trouble) from None
         raise with_another_model(call, card, given, trouble) if trouble.code == "dial_not_here" else trouble from None
     if held is None:
         _ask_first(call, card, choice, given, before, set_to, [*(set(set_to) - {*wearing.NAMES}), "model"])
@@ -243,6 +245,15 @@ def with_another_model(call: Call, card: shelf.Card, given: dict[str, Any], trou
     return Trouble("dial_not_here", *repairs, model=call.say(f"card.{card.id}.model.{facts['model']}"), setting=holding.name_of(call, card, facts["setting"]), other=call.say(f"card.{card.id}.model.{other.id}"))
 
 
+def _with_the_tested_one(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], trouble: Trouble) -> Trouble:
+    """The sheet comes from a ComfyUI with more to choose from, or a node pack went since."""
+    name = trouble.facts["argument"]
+    tested = card.tested(choice)[name]
+    from_the_sheet = ("prompt", "added", "written_by", "wrote") if call.door == "page" else ()  # the page's own door takes them from there
+    again = {key: value for key, value in given.items() if value and key not in from_the_sheet} | {"settings": {**given["settings"], name: tested}}
+    return Trouble("choice_not_here", Repair("make", again), setting=holding.name_of(call, card, name), given=trouble.facts["given"], tested=tested)
+
+
 def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:
     """A picture somebody gave on purpose, for which this model's graph has no place, would be left out without a word."""
     for name in thing.values.keys() & takes.given_on_purpose(card.takes):
@@ -294,15 +305,17 @@ def _with_less_to_load(call: Call, card: shelf.Card, choice: shelf.Choice, given
 
 
 def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:
-    names, ready = ", ".join(file["name"] for file in absent), Repair("get_ready", {"model": choice.model})
+    ready, facts = Repair("get_ready", {"model": choice.model}), {"model": called(choice.model), "files": ", ".join(file["name"] for file in absent)}
     if half := half_there(call, choice.model):
-        return Trouble("model_half_here", ready, *instead, model=called(choice.model), files=names, size=told_download(call, sum(file["bytes"] for file in absent)), **told_part(*half))
+        return Trouble("model_half_here", ready, *instead, **facts, size=told_download(call, sum(file["bytes"] for file in absent)), **told_part(*half))
     whole, lying = files(choice.model), elsewhere(call, absent)
     lacks, load = sum(file["bytes"] for file in absent), sum(file["bytes"] for file in absent if file.get("id") not in lying)
-    if load and lacks * 2 > sum(file["bytes"] for file in whole):
-        return Trouble("model_missing", ready, *instead, model=called(choice.model), files=names, size=told_download(call, load))
-    how = {"text": f"models.ask.{'download' if load == lacks else 'some_here' if load else 'all_here'}", "download": told_download(call, load), "here": told_size(lacks - load)}
-    return Trouble("model_incomplete", ready, *instead, model=called(choice.model), files=names, count=len(absent), whole=len(whole), how=how)
+    if not load:
+        return Trouble("model_elsewhere", ready, *instead, **facts)
+    if lacks * 2 > sum(file["bytes"] for file in whole):
+        return Trouble("model_missing", ready, *instead, **facts, size=told_download(call, load), terms=terms(choice.model))
+    how = {"text": f"models.ask.{'download' if load == lacks else 'some_here'}", "download": told_download(call, load), "here": told_size(lacks - load)}
+    return Trouble("model_incomplete", ready, *instead, **facts, count=len(absent), whole=len(whole), how=how)
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:

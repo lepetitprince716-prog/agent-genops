@@ -24,7 +24,7 @@ def knobs_of(
     choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
     # a style that was turned on together with another model is not one of the model before
     kept = {**holding.carried(before, its, choice, True), **{name: change["to"] for name, change in before.turned.items() if name in wearing.NAMES}} if before else {}
-    known = its.known(call, choice)
+    known = {name: [*here, kept[name]] if isinstance(kept.get(name), str) and kept[name] not in here else here for name, here in its.known(call, choice).items()}
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
     settings = its.settings({**kept, **held}, choice, known, [kept])
     taken, places = its.knobs(call)

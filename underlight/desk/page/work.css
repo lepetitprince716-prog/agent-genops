@@ -83,7 +83,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 #notes, #tasks { display: grid; gap: 12px }
 :is(#notes, #tasks):empty { display: none }
 .note, .task { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px }
-.note p { flex: 1 1 11em; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty }
+.note p { flex: 1 1 15em; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty }
 .files { order: 1; flex: 1 0 100%; font: var(--type-small); overflow-wrap: anywhere }
 .files summary { cursor: pointer; width: max-content }
 .note p a { text-underline-offset: 4px }

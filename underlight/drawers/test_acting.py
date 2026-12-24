@@ -143,6 +143,17 @@ class Wearing(Shelf):
         off = self.make(sheet=told["sheet"], prompt=version.prompt, settings={"styles": []}).result
         self.assertEqual(sheets.read(self.page, off["sheet"]).version().prompt, "a tram")
 
+    def test_behind_a_sentence_the_words_of_a_style_stand_by_themselves(self):
+        said, both = "A tram in the rain. Its lamp is lit.", {"styles": [{"name": "anima-pencil"}, self.id("rain")]}
+        told = self.make(prompt=said, settings=both).result
+        words = lambda: sheets.read(self.page, told["sheet"]).version().prompt
+        self.assertEqual(words(), f"{said} sketch, graphite (medium), monochrome, rnwndw")
+        self.make(sheet=told["sheet"], prompt=words(), settings={"styles": [self.id("rain")]})
+        self.assertEqual(words(), f"{said} rnwndw")
+        self.make(sheet=told["sheet"], prompt=words(), settings=both)
+        self.make(sheet=told["sheet"], prompt=words().replace("graphite (medium), ", ""), settings={"styles": []})
+        self.assertEqual(words(), said)
+
     def test_a_style_that_is_only_words_is_worn_and_taken_off_like_any_other(self):
         first = self.make().result
         plain, untouched = self.start.call_args.args[1], sheets.read(self.page, first["sheet"]).version()
