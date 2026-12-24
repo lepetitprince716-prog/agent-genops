@@ -348,6 +348,10 @@ class Shortcuts(unittest.TestCase):
             with self.subTest(page), mock.patch("os.name", "nt"), mock.patch("ctypes.windll", windows, create=True):
                 self.assertEqual(targets(self.link(path.encode(f"cp{page}"))), [path])
 
+    def test_a_target_in_a_folder_that_is_shared_is_read_to_its_end(self):
+        for share in (b"D:\\AI\\", b"D:\\AI"):
+            self.assertEqual(targets(self.link(share, b"desk\\Underlight.bat")), ["D:\\AI\\desk\\Underlight.bat"])
+
 
 class Installs(Case):
     def test_portable(self):
