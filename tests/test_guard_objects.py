@@ -515,7 +515,7 @@ class ExplicitIgnoreFileTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, combined(result))
 
     def test_without_a_named_file_the_working_tree_ignore_file_still_applies(self) -> None:
-        # The documented way to allow a false positive in a clone (PRIVACY.md) stays as it was.
+        # The documented way to allow a false positive in a clone (tools/README.md) stays as it was.
         (self.repo.path / ".betterleaksignore").write_text("\n".join(self.prints) + "\n")
         result = self.repo.secret("rev", "HEAD")
         self.assertEqual(result.returncode, 0, combined(result))
