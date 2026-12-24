@@ -46,7 +46,7 @@
   }
  ],
  "bases": {
-  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""}, "keys": {"model_family": "sdxl", "pretrained_vae_model_name_or_path": "{checkpoint}", "offset_noise": true, "noise_offset_probability": 1}},
+  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""}, "keys": {"model_family": "sdxl", "pretrained_vae_model_name_or_path": "{checkpoint}", "offset_noise": true, "noise_offset_probability": 1, "peft_lora_target_modules": ["to_q", "to_k", "to_v", "to_out.0", "ff.net.0.proj", "ff.net.2", "proj_in", "proj_out"]}},
   "anima": {"program": "simpletuner/train.py", "cannot": "form"},
   "moss": {"program": "simpletuner/train.py", "cannot": "form"},
   "krea2": {"program": "simpletuner/train.py", "cannot": "form"}

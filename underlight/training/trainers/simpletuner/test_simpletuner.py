@@ -69,6 +69,12 @@ class SimpleTuner(Place):
         without = handing.hand(replace(plan, values={name: value for name, value in plan.values.items() if name != "noise_offset"} | {"leave_out_words": 0.1})).files["config.json"]
         self.assertEqual((without["noise_offset"], without["caption_dropout_probability"]), (0, 0.1))
 
+    def test_it_trains_all_layers_of_a_block_and_not_only_those_that_look_around(self):
+        """By itself it takes the attention alone, and the numbers of the recipe count on the layers between as well."""
+        plan = self.plan(f"{WORDS} peft_lora_target_modules")
+        Path(plan.here).mkdir(parents=True)
+        self.assertLessEqual({"to_q", "to_k", "to_v", "to_out.0", "ff.net.0.proj", "ff.net.2", "proj_in", "proj_out"}, {*handing.hand(plan).files["config.json"].get("peft_lora_target_modules", ())})
+
     def test_a_cosine_comes_down_once_and_ends_with_the_training(self):
         """It takes the steps of the warm-up for the length of one swing, so nothing can warm up before it. Its cosine with restarts stands still or ends the training."""
         plan = self.plan(f"{WORDS} lr_warmup_steps")
