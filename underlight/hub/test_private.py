@@ -1,3 +1,4 @@
+import time
 import unittest
 from unittest import mock
 
@@ -21,6 +22,27 @@ class Leaving(unittest.TestCase):
         for key in (f"pst-{letters}", f"sk-{letters}", f"hf_{letters}", f"github_pat_{letters}", f"r8_{letters}", f"AIza{letters}", letters, "0f" * 16, f"Bearer {letters}", "BEARER abc12345"):
             self.assertEqual(self.cleaned(f"see {key} here"), "see  here", key)
 
+    def test_a_name_goes_the_way_files_and_addresses_spell_it_too(self):
+        with mock.patch.object(private, "names", return_value={"Mariette Duval", "Zoé Weiß"}):
+            for name in ("mariette_duval", "Mariette%20Duval", "MARIETTE  DUVAL", "mariette-duval", "Zoe\u0301 Weiß", "ZOÉ WEISS"):
+                self.assertEqual(private.cleaned(f"by {name} today"), "by  today", name)
+
+    def test_beside_words_without_spaces_keys_paths_and_addresses_go_too(self):
+        home = "/".join(("", "home", "mariette", "a.png"))
+        for before in ("密钥在", "これは", "이것은"):
+            for secret in ("sk-" + "aB3dE" * 9, "aB3dE" * 9, home, f"file://{home}", "~/a.png", "//nas/family/a.png", "http://localhost:8188", "2001:db8::8a2e:370:7334"):
+                self.assertEqual(self.cleaned(f"{before}{secret} 谢谢"), f"{before} 谢谢", secret)
+
+    def test_a_text_without_a_space_in_it_is_read_in_the_time_its_length_takes(self):
+        for part in ("字", "1+", "key-", "-eyJabcdefghij"):
+            began = time.perf_counter()
+            self.assertEqual(self.cleaned(part * (30_000 // len(part))), part * (30_000 // len(part)))
+            self.assertLess(time.perf_counter() - began, 1, part)
+
     def test_ordinary_words_stay(self):
         for words in ("a tram, 1/2 view, either/or, 16:9, (rain:1.2), it's 12:30:45", "skateboarding_in_the_park with keyframes", "Bearer of light", "r8_anime_style, sketch-like", "https://example.org/a/page"):
             self.assertEqual(self.cleaned(words), words)
+
+    def test_a_slash_or_a_wave_between_chinese_words_begins_no_folder(self):
+        words = "红/绿/蓝, 可爱~/清新"
+        self.assertEqual(self.cleaned(words), words)
