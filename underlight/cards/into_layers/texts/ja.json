@@ -1,5 +1,5 @@
 {
- "card.into_layers.name": "レイヤーに分ける",
+ "card.into_layers.name": "レイヤー分け",
  "card.into_layers.line": "ものが一枚ずつになり、後ろの背景も続きます。",
  "card.into_layers.example": "靴下と人物をそれぞれ別のレイヤーに",
  "card.into_layers.doing": "絵をレイヤーに分けています",
@@ -15,7 +15,7 @@
  "card.into_layers.network": "輪郭を見つける",
  "card.into_layers.behind": "隠れていた所",
  "card.into_layers.cut": "切り抜き",
- "card.into_layers.avoid": "いらないもの",
+ "card.into_layers.avoid": "ネガティブプロンプト",
  "card.into_layers.undeveloped": "現像前",
  "card.into_layers.where": "元の場所",
  "card.into_layers.start": "場所",

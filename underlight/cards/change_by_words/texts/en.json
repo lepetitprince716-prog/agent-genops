@@ -19,7 +19,7 @@
  "card.change_by_words.small": "At the size the model likes",
  "card.change_by_words.where": "The old picture",
  "card.change_by_words.result": "New picture",
- "card.change_by_words.avoid": "not wanted",
+ "card.change_by_words.avoid": "Negative prompt",
  "card.change_by_words.undeveloped": "not developed yet",
  "card.change_by_words.developer": "between pixels and model",
  "card.change_by_words.paper": "empty paper",

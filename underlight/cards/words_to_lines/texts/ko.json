@@ -1,5 +1,5 @@
 {
- "card.words_to_lines.name": "바로 선화로",
+ "card.words_to_lines.name": "선화 생성",
  "card.words_to_lines.line": "한 줄 쓰면 깔끔한 검은 선 그림이 돼요.",
  "card.words_to_lines.example": "빨랫줄에 널린 거인의 장갑",
  "card.words_to_lines.doing": "선화를 그리는 중",
@@ -50,7 +50,7 @@
  "card.words_to_lines.card.read": "글 읽기",
  "card.words_to_lines.card.paint": "그림 그리기",
  "card.words_to_lines.card.pace": "스텝 수와 CFG",
- "card.words_to_lines.avoid": "넣지 않을 것",
+ "card.words_to_lines.avoid": "네거티브 프롬프트",
  "card.words_to_lines.undeveloped": "현상 전 그림",
  "card.words_to_lines.part.understand": "글을 이해하기",
  "card.words_to_lines.part.said": "글이 들어오는 곳",

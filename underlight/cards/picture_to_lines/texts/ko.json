@@ -1,5 +1,5 @@
 {
- "card.picture_to_lines.name": "선화로 바꾸기",
+ "card.picture_to_lines.name": "선화 추출",
  "card.picture_to_lines.line": "사진도 스케치도 다 그린 그림도 흑백 선화가 돼요.",
  "card.picture_to_lines.doing": "선을 뜨는 중",
  "card.picture_to_lines.kind": "원본",
@@ -34,7 +34,7 @@
  "card.picture_to_lines.part.sampler": "샘플러",
  "card.picture_to_lines.part.draw": "그리기",
  "card.picture_to_lines.part.develop": "현상",
- "card.picture_to_lines.avoid": "원하지 않는 것",
+ "card.picture_to_lines.avoid": "네거티브 프롬프트",
  "card.picture_to_lines.undeveloped": "아직 현상 전",
  "card.picture_to_lines.developer": "픽셀과 모델 사이",
  "card.picture_to_lines.model.klein": "사진이나 색이 있는 그림: 새로 그림, 끊김이 적음 (FLUX.2 klein)",

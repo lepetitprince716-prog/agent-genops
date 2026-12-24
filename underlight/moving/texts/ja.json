@@ -1,7 +1,7 @@
 {
  "moving.next.go_on": "このコマが一番上の絵になりました。ほかの絵と同じように直すことも、ここから続けて動かすこともできます。",
  "trouble.no_clip_here": "「{sheet}」にはまだ動画がありません。",
- "trouble.no_clip_here.make": "動かす",
+ "trouble.no_clip_here.make": "画像から動画",
  "trouble.poses_missing": "絵が二枚以上、順番に必要です。",
  "trouble.poses_missing.list_cards": "渡し方を読む",
  "trouble.wrong_poses": "並べられるのは 2～{most} 枚です。いまは {given} 枚あります。",

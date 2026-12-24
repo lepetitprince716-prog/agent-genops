@@ -11,7 +11,7 @@
  "export.place.layers": "分层 PSD",
  "export.layer.paper": "纸",
  "export.layer.picture": "图",
- "export.next.bigger": "先放大",
+ "export.next.bigger": "先高清放大",
  "export.next.faces_first": "有 {count} 张脸太小，放大了也糊。先修清楚，再放大。",
  "export.next.if_right": "还没有存。要紧的东西都还在画面里吗？都在，就照这样存。不在，就换个用处或比例，或者问问对方。",
  "export.tell": "文件叫 {name}，在电脑的“{folder}”文件夹里。想放到手机上，用你平时聊天的软件发给自己就行。",

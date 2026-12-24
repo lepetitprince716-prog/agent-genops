@@ -1,8 +1,8 @@
 {
- "card.colours_from.name": "絵から配色",
+ "card.colours_from.name": "参照着色",
  "card.colours_from.line": "好きな絵の色を、線画にそのまま移します。",
  "card.colours_from.example": "この夕暮れの色で巨人の靴下を塗って",
- "card.colours_from.doing": "配色を移しています",
+ "card.colours_from.doing": "参照着色しています",
  "card.colours_from.next": "どの線画に、どの絵の色を使うかを決めます。",
  "card.colours_from.how": "Two pictures: a drawing, and one whose colours they love. make(card=\"flat_colours\", model=\"picture\", sheet=<the drawing>, settings={{\"like\": <a sheet such as k7dq, or a file>}}) gives the drawing those colours, area by area: skin stays skin, and where the other picture shows the same person or thing, hair gets the colour of the hair and cloth that of the cloth. The other picture may show something quite different: only its colours come over. Empty paper gets one even colour; when they want a painted background there, add \"ground\": true to the settings. The answer is the flat colours and a PSD, as always with this card.\nThen say in one sentence which colour went where. To change it: colour_areas(colours={{\"#c23a2e\": \"#2f4b78\", \"#2f4b78\": \"#c23a2e\"}}) lets two colours change places, and a number such as {{\"3\": \"#f4e9d8\"}} changes a single area. A photo or painting that is no drawing yet goes through make(card=\"picture_to_lines\") first."
 }

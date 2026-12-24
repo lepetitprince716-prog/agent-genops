@@ -1,5 +1,5 @@
 {
- "card.make_it_solid.name": "3Dモデルにする",
+ "card.make_it_solid.name": "画像から 3D",
  "card.make_it_solid.line": "回して見たり、3D プリントしたり。後ろは想像で作り、平塗りの人物の顔には目が付きません。",
  "card.make_it_solid.note": "向いているのは、物が一つ、全体が入り、少し斜めから見た絵。平塗りで描いた人物の顔には目や口が付きません。絵に写っていない後ろ側は想像で作られます。",
  "card.make_it_solid.example": "この粘土の子を棚に飾りたい",
@@ -22,7 +22,7 @@
  "card.make_it_solid.fine": "細部",
  "card.make_it_solid.model": "モデル",
  "card.make_it_solid.card.picture": "元の絵",
- "card.make_it_solid.card.make": "3Dモデルにする",
+ "card.make_it_solid.card.make": "画像から 3D",
  "card.make_it_solid.card.cut": "切り抜いて、よく見る",
  "card.make_it_solid.card.rough": "大まかな形",
  "card.make_it_solid.card.fine": "細かい形",

@@ -53,7 +53,7 @@
  "cards.dial.inner_name": "檔案裡的名字",
  "cards.dial.longest_side": "最長邊（公分）",
  "cards.dial.cube": ".cube 檔案",
- "cards.dial.base": "基礎模型",
+ "cards.dial.base": "底模",
  "trouble.person_holds": "這是本人自己設定的：{held}。要改之前，先問一聲。",
  "trouble.person_holds.make": "本人同意了，改",
  "trouble.dial_not_here": "{model}沒有{setting}這一項，{other}有。",

@@ -165,7 +165,7 @@
  "models.short.wan22-5b": "让图动起来，模型小一些。",
  "models.short.wan22-from-words": "一句话变成短片。",
  "models.short.wan22-from-words-base": "一句话变成短片，慢一些，不经过 Civitai。",
- "models.joined.circle-it": "改一处，修脸和手，拆成图层。",
+ "models.joined.circle-it": "局部重绘，修脸修手，图层分离。",
  "models.joined.clear-faces": "放大图，让小脸和手变清楚。",
  "models.from.card": "{least} GB 显存起",
  "models.from.less": "{least} GB 显存起，这台是 {card} GB",

@@ -10,7 +10,7 @@
  "change.faces.drawn_anew": "几张脸都重新画过，看看还像不像。",
  "change.faces.some": "{all} 张脸里有 {count} 张变了，别的没动。",
  "change.next.look": "把两张并排看一看。",
- "change.nothing": "几乎没有变化。换个说法，或者用“圈一处改”指出那个地方。",
+ "change.nothing": "几乎没有变化。换个说法，或者用“局部重绘”指出那个地方。",
  "change.all_of_it": "整张图都重新画过了。",
  "change.shade": "{where}换了颜色，线条都没动。",
  "change.shade_of_all": "线条都没动，光和颜色变了。",

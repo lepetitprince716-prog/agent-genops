@@ -1,5 +1,5 @@
 {
- "card.into_layers.name": "Into layers",
+ "card.into_layers.name": "Split layers",
  "card.into_layers.line": "Each thing on its own layer, and what was hidden behind it filled in.",
  "card.into_layers.example": "Put the sock and each person on separate layers",
  "card.into_layers.doing": "is taking the picture apart",
@@ -15,7 +15,7 @@
  "card.into_layers.network": "Finds outlines",
  "card.into_layers.behind": "What was hidden",
  "card.into_layers.cut": "The cut-out",
- "card.into_layers.avoid": "not wanted",
+ "card.into_layers.avoid": "Negative prompt",
  "card.into_layers.undeveloped": "not developed yet",
  "card.into_layers.where": "where it was",
  "card.into_layers.start": "the spot",

@@ -197,7 +197,7 @@ class OnTheDesk(unittest.TestCase):
         settings.change(self.call, "desk", language="ko")
         with mock.patch.object(jobs, "start"):
             making.make(replace(self.call, door="chat"), card="picture_to_lines", model="photo", sheet=paper.id, settings={"picture": "v1"})
-        self.assertEqual(sheets.read(self.call, paper.id).version().idea, "선화로 바꾸기")
+        self.assertEqual(sheets.read(self.call, paper.id).version().idea, "선화 추출")
 
     def test_other_lines_come_from_the_picture_again_and_not_from_the_lines(self) -> None:
         paper = self.bring(Image.fromarray((np.mgrid[:300, :400][1][..., None] / 2 + (20, 30, 40)).astype(np.uint8)), "soft.png")

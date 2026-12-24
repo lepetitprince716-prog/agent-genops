@@ -165,7 +165,7 @@
  "models.short.wan22-5b": "Setting a picture in motion, with a smaller model.",
  "models.short.wan22-from-words": "A clip from one line.",
  "models.short.wan22-from-words-base": "A clip from one line, slower, without Civitai.",
- "models.joined.circle-it": "Changes a spot, redraws faces and hands, takes a picture apart.",
+ "models.joined.circle-it": "Inpaint, fix face and hands, split layers.",
  "models.joined.clear-faces": "Enlarges pictures, makes small faces and hands clear.",
  "models.from.card": "{least} GB card and up",
  "models.from.less": "{least} GB card and up, this one has {card}",

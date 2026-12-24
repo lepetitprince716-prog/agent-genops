@@ -1,5 +1,5 @@
 {
- "card.into_layers.name": "拆成图层",
+ "card.into_layers.name": "图层分离",
  "card.into_layers.line": "每样东西各占一层，挡住的地方也补全。",
  "card.into_layers.example": "把袜子和每个人拆成单独的图层",
  "card.into_layers.doing": "正在拆图层",
@@ -15,7 +15,7 @@
  "card.into_layers.network": "认出轮廓",
  "card.into_layers.behind": "被挡住的地方",
  "card.into_layers.cut": "剪下来的一块",
- "card.into_layers.avoid": "不要的",
+ "card.into_layers.avoid": "反向提示词",
  "card.into_layers.undeveloped": "还没显影",
  "card.into_layers.where": "原来的位置",
  "card.into_layers.start": "这个位置",

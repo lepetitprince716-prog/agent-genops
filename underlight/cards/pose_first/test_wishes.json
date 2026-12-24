@@ -1,7 +1,7 @@
 {
- "en": ["I want the pose from this photo", "a dancer in the same pose", "can she strike a pose like a fencer", "pose a person jumping and then draw it", "take the pose in my photo", "use it as a pose reference", "I need an action pose for a fighter", "copy the pose of the statue", "like a drawing doll, I bend it myself", "first the pose, then the picture", "one leg up, arms wide, let me set the body position"],
- "zh-Hans": ["照片里的姿势给我用", "我想先摆好一个姿势再画", "照着照片里的姿势画一个骑士", "让她用这个姿势站着", "想要和雕像一样的姿势", "给人物摆个跳舞的姿势", "先把动作摆出来，像木头人那样", "踢腿的姿势怎么摆", "有没有动作参考可以调", "姿势我自己来掰", "帮我摆一个战斗姿势"],
- "zh-Hant": ["照片裡的姿勢給我用", "我想先擺好一個姿勢再畫", "照著照片裡的姿勢畫一個騎士", "讓她用這個姿勢站著", "想要和雕像一樣的姿勢", "給人物擺個跳舞的姿勢", "先把動作擺出來，像木頭人那樣", "踢腿的姿勢怎麼擺", "有沒有動作參考可以調", "姿勢我自己來掰", "幫我擺一個戰鬥姿勢"],
- "ja": ["この写真のポーズを使いたい", "先にポーズを決めてから描きたい", "写真と同じポーズの騎士を描いて", "ジャンプのポーズを作りたい", "デッサン人形みたいに自分で曲げたい", "踊っているポーズをつけて", "像と同じ姿勢にして", "戦うポーズの参考がほしい", "片足を上げたポーズにしたい", "人物のポーズから始めたい"],
- "ko": ["이 사진 속 자세를 쓰고 싶어요", "먼저 포즈를 잡고 그리고 싶어요", "조각상과 같은 자세로 그려 주세요", "점프하는 포즈를 만들래요", "관절 인형처럼 직접 굽히고 싶어요", "춤추는 자세를 잡아 줘", "싸우는 포즈 참고가 필요해요", "한쪽 다리를 들고 있는 자세", "인물 포즈부터 시작할게요", "사진에 있는 포즈 그대로 기사를 그려 줘"]
+ "en": ["I want the pose from this photo", "a dancer in the same pose", "can she strike a pose like a fencer", "pose a person jumping and then draw it", "take the pose in my photo", "use it as a pose reference", "I need an action pose for a fighter", "copy the pose of the statue", "like a drawing doll, I bend it myself", "first the pose, then the picture", "one leg up, arms wide, let me set the body position", "please do Pose first here"],
+ "zh-Hans": ["照片里的姿势给我用", "我想先摆好一个姿势再画", "照着照片里的姿势画一个骑士", "让她用这个姿势站着", "想要和雕像一样的姿势", "给人物摆个跳舞的姿势", "先把动作摆出来，像木头人那样", "踢腿的姿势怎么摆", "有没有动作参考可以调", "姿势我自己来掰", "帮我摆一个战斗姿势", "帮我先摆姿势一下"],
+ "zh-Hant": ["照片裡的姿勢給我用", "我想先擺好一個姿勢再畫", "照著照片裡的姿勢畫一個騎士", "讓她用這個姿勢站著", "想要和雕像一樣的姿勢", "給人物擺個跳舞的姿勢", "先把動作擺出來，像木頭人那樣", "踢腿的姿勢怎麼擺", "有沒有動作參考可以調", "姿勢我自己來掰", "幫我擺一個戰鬥姿勢", "幫我先擺姿勢一下"],
+ "ja": ["この写真のポーズを使いたい", "先にポーズを決めてから描きたい", "写真と同じポーズの騎士を描いて", "ジャンプのポーズを作りたい", "デッサン人形みたいに自分で曲げたい", "踊っているポーズをつけて", "像と同じ姿勢にして", "戦うポーズの参考がほしい", "片足を上げたポーズにしたい", "人物のポーズから始めたい", "先にポーズをお願い"],
+ "ko": ["이 사진 속 자세를 쓰고 싶어요", "먼저 포즈를 잡고 그리고 싶어요", "조각상과 같은 자세로 그려 주세요", "점프하는 포즈를 만들래요", "관절 인형처럼 직접 굽히고 싶어요", "춤추는 자세를 잡아 줘", "싸우는 포즈 참고가 필요해요", "한쪽 다리를 들고 있는 자세", "인물 포즈부터 시작할게요", "사진에 있는 포즈 그대로 기사를 그려 줘", "자세 먼저 해 줘"]
 }

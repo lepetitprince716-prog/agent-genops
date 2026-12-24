@@ -1,5 +1,5 @@
 {
- "card.words_to_lines.name": "直接画线稿",
+ "card.words_to_lines.name": "生成线稿",
  "card.words_to_lines.line": "写一句，画出来就是干净的黑线稿。",
  "card.words_to_lines.example": "巨人的手套晾在绳子上",
  "card.words_to_lines.doing": "正在画线稿",
@@ -50,7 +50,7 @@
  "card.words_to_lines.card.read": "读懂文字",
  "card.words_to_lines.card.paint": "画",
  "card.words_to_lines.card.pace": "步数和 CFG",
- "card.words_to_lines.avoid": "不要",
+ "card.words_to_lines.avoid": "反向提示词",
  "card.words_to_lines.undeveloped": "还没显影的图",
  "card.words_to_lines.part.understand": "理解文字",
  "card.words_to_lines.part.said": "你的话到这里",

@@ -1,7 +1,7 @@
 {
- "en": ["draw line art", "draw line drawing", "draw in lines", "draw in ink", "draw only lines", "draw with a pen", "draw with a brush", "draw in pencil", "a pencil drawing of", "a pen drawing of", "a line drawing of a", "an ink drawing of", "brush drawing of", "draw coloring page", "draw colouring page", "coloring page of a", "a colouring page with", "in a single line", "one line drawing", "draw in one line"],
- "zh-Hans": ["画一 线稿", "画个 线稿", "线稿 画一", "直接画线稿", "一张 的线稿", "画 填色", "用铅笔画", "用钢笔画", "用毛笔画", "用墨线画", "铅笔画一", "钢笔画一", "毛笔画一", "一笔画", "画一 黑白线", "画两 黑白线", "画 简笔", "只用线条画", "画 白描"],
- "zh-Hant": ["畫一 線稿", "畫個 線稿", "線稿 畫一", "直接畫線稿", "一張 的線稿", "畫 著色頁", "用鉛筆畫", "用鋼筆畫", "用毛筆畫", "用墨線畫", "鉛筆畫一", "鋼筆畫一", "毛筆畫一", "一筆畫", "畫一 黑白線", "畫兩 黑白線", "畫 簡筆", "只用線條畫", "畫 白描"],
- "ja": ["線画を描い", "線画で 描い", "線だけで描い", "線画がほしい", "塗り絵を描いて", "塗り絵を描いてほしい", "塗り絵を作", "鉛筆で描い", "ペンで描い", "ペン画", "筆で描い", "筆で描いた 絵がほしい", "ペンで描いた 絵がほしい", "一筆書き", "鉛筆画で", "墨で描い"],
- "ko": ["선화로 그려", "선화를 그려", "선으로만 그려", "선만으로 그려", "연필로 그려", "펜으로 그려", "붓으로 그려", "한 줄로 그려", "한 줄 그림", "색칠 공부 그려", "색칠 공부 도안 만들어", "연필 그림", "펜화", "라인아트로 그려"]
+ "en": ["draw line art", "draw line drawing", "draw in lines", "draw in ink", "draw only lines", "draw with a pen", "draw with a brush", "draw in pencil", "a pencil drawing of", "a pen drawing of", "a line drawing of a", "an ink drawing of", "brush drawing of", "draw coloring page", "draw colouring page", "coloring page of a", "a colouring page with", "in a single line", "one line drawing", "text to line art"],
+ "zh-Hans": ["画一 线稿", "画个 线稿", "线稿 画一", "直接画线稿", "一张 的线稿", "画 填色", "用铅笔画", "用钢笔画", "用毛笔画", "用墨线画", "铅笔画一", "钢笔画一", "毛笔画一", "一笔画", "画一 黑白线", "画两 黑白线", "画 简笔", "只用线条画", "画 白描", "生成线稿"],
+ "zh-Hant": ["畫一 線稿", "畫個 線稿", "線稿 畫一", "直接畫線稿", "一張 的線稿", "畫 著色頁", "用鉛筆畫", "用鋼筆畫", "用毛筆畫", "用墨線畫", "鉛筆畫一", "鋼筆畫一", "毛筆畫一", "一筆畫", "畫一 黑白線", "畫兩 黑白線", "畫 簡筆", "只用線條畫", "畫 白描", "生成線稿"],
+ "ja": ["線画を描い", "線画で 描い", "線だけで描い", "線画がほしい", "塗り絵を描いて", "塗り絵を描いてほしい", "塗り絵を作", "鉛筆で描い", "ペンで描い", "ペン画", "筆で描い", "筆で描いた 絵がほしい", "ペンで描いた 絵がほしい", "一筆書き", "鉛筆画で", "墨で描い", "線画を描く", "線画生成"],
+ "ko": ["선화로 그려", "선화를 그려", "선으로만 그려", "선만으로 그려", "연필로 그려", "펜으로 그려", "붓으로 그려", "한 줄로 그려", "한 줄 그림", "색칠 공부 그려", "색칠 공부 도안 만들어", "연필 그림", "펜화", "라인아트로 그려", "바로 선화로", "선화 생성"]
 }

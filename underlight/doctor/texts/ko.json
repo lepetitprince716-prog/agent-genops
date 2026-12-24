@@ -161,7 +161,7 @@
  "trouble.comfy_in_onedrive": "ComfyUI가 OneDrive 폴더 안에 있습니다. 필요할 때 모델 파일이 사라질 수 있으니 밖에 두는 편이 안전합니다.",
  "trouble.input_picture_gone": "바탕이 되는 그림 {file}이(가) ComfyUI 입력 폴더에 없습니다. 그림을 다시 넣어 주세요.",
  "trouble.input_picture_unreadable": "넣은 그림을 열 수 없습니다. PNG나 JPEG로 다시 저장해 주세요. ComfyUI가 한 말: {said}",
- "trouble.negative_ignored": "“{words}”은(는) 반영되지 않았습니다. CFG가 1이면 이 모델은 빼고 싶은 것을 읽지 않습니다. 대신 있었으면 하는 것을 말해 주세요.",
+ "trouble.negative_ignored": "“{words}”은(는) 반영되지 않았습니다. CFG가 1이면 이 모델은 네거티브 프롬프트를 읽지 않습니다. 대신 있었으면 하는 것을 말해 주세요.",
  "trouble.words_rewritten": "그리기 전에 {node} 단계에서 글이 바뀌었습니다.",
  "trouble.words_rewritten.repair": "내가 쓴 글 그대로 다시 그리기",
  "trouble.lora_half_loaded": "LoRA {lora}이(가) 거의 효과가 없었습니다. 불러온 노드가 {model}에서는 일부를 빠뜨립니다.",

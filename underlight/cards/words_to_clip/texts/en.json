@@ -1,5 +1,5 @@
 {
- "card.words_to_clip.name": "Words to clip",
+ "card.words_to_clip.name": "Text to video",
  "card.words_to_clip.line": "No picture needed: a line becomes a few seconds of film.",
  "card.words_to_clip.example": "Grandma rocks behind the round window",
  "card.words_to_clip.doing": "is making a clip",
@@ -24,7 +24,7 @@
  "card.words_to_clip.part.first_save": "Keep the first picture",
  "card.words_to_clip.words": "What happens",
  "card.words_to_clip.picture": "Your picture",
- "card.words_to_clip.avoid": "not wanted",
+ "card.words_to_clip.avoid": "Negative prompt",
  "card.words_to_clip.unused": "Not used",
  "card.words_to_clip.blank": "blank film",
  "card.words_to_clip.laid": "film with movement",

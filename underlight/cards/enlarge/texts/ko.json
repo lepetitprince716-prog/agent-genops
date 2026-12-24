@@ -1,8 +1,8 @@
 {
- "card.enlarge.name": "크게 만들기",
+ "card.enlarge.name": "업스케일",
  "card.enlarge.line": "최대 4배까지. 여기서 그린 그림이면 A3로 인쇄할 만큼 커져요.",
  "card.enlarge.example": "인쇄할 수 있게 크게 해 줘",
- "card.enlarge.doing": "크게 만드는 중",
+ "card.enlarge.doing": "업스케일하는 중",
  "card.enlarge.how": "No words are needed. settings.scale is 1.5 to 4: 4 turns 832x1216 into 3328x4864, which is A3 at 285 dots per inch. drawing keeps lines clean and flat colour flat; it smooths away paper and grain. photo keeps skin, cloth, paint and paper, and detail 0.1 to 1 says how sharp. quick needs the smallest download and does either. The right one of the first two is taken when you name none. Repair faces and hands before enlarging, never after: a small wrong face becomes a large wrong face. It always starts from the picture before it was enlarged. Compare with look(beside=...) and a small part.",
  "card.enlarge.scale": "배율",
  "card.enlarge.model.drawing": "선과 평면 채색",

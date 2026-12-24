@@ -1,5 +1,5 @@
 {
- "card.words_to_clip.name": "ひとことで動画",
+ "card.words_to_clip.name": "文章から動画",
  "card.words_to_clip.line": "絵がなくても、ひとことが数秒の動画になります。",
  "card.words_to_clip.example": "丸窓の奥で揺り椅子が揺れ、煙が夜空へ流れる",
  "card.words_to_clip.doing": "動画を作っています",
@@ -24,7 +24,7 @@
  "card.words_to_clip.part.first_save": "はじめの絵を残す",
  "card.words_to_clip.words": "何が起きるか",
  "card.words_to_clip.picture": "あなたの絵",
- "card.words_to_clip.avoid": "避けたいもの",
+ "card.words_to_clip.avoid": "ネガティブプロンプト",
  "card.words_to_clip.unused": "使わない",
  "card.words_to_clip.blank": "まだ何もないフィルム",
  "card.words_to_clip.laid": "動きの入ったフィルム",

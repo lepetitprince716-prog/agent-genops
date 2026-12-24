@@ -10,7 +10,7 @@
  "change.faces.drawn_anew": "얼굴이 모두 새로 그려졌어요. 같은 사람으로 보이는지 확인해 보세요.",
  "change.faces.some": "얼굴 {all}개 중 {count}개가 바뀌었어요. 나머지는 그대로예요.",
  "change.next.look": "두 장을 나란히 보기.",
- "change.nothing": "거의 바뀌지 않았어요. 다르게 말하거나 ‘한 곳 고치기’로 그곳을 표시해 보세요.",
+ "change.nothing": "거의 바뀌지 않았어요. 다르게 말하거나 ‘인페인트’로 그곳을 표시해 보세요.",
  "change.all_of_it": "그림 전체가 새로 그려졌어요.",
  "change.shade": "{where}의 색이 바뀌었어요. 선은 모두 그대로예요.",
  "change.shade_of_all": "선은 모두 그대로예요. 빛과 색이 바뀌었어요.",

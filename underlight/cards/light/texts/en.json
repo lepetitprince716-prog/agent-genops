@@ -1,5 +1,5 @@
 {
- "card.light.name": "Light",
+ "card.light.name": "Relight",
  "card.light.line": "Drag the lamp left, right or overhead.",
  "card.light.waits": "First a model reads what is near and what is far. Then a lamp hangs over the picture, and you drag it.",
  "card.light.doing": "is moving the lamp",
@@ -24,7 +24,7 @@
  "card.light.result": "The lit picture",
  "card.light.light": "The light",
  "card.light.card.picture": "The picture",
- "card.light.card.light": "Light it",
+ "card.light.card.light": "Relight",
  "card.light.card.result": "The lit picture",
  "card.light.part.picture": "The picture as it was",
  "card.light.part.depth_model": "Sees near and far",

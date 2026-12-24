@@ -1,5 +1,5 @@
 {
- "card.picture_to_lines.name": "線画にする",
+ "card.picture_to_lines.name": "線画抽出",
  "card.picture_to_lines.line": "写真も下描きも完成した絵も、白黒の線画にします。",
  "card.picture_to_lines.doing": "線を起こしています",
  "card.picture_to_lines.kind": "元の画像",
@@ -34,7 +34,7 @@
  "card.picture_to_lines.part.sampler": "サンプラー",
  "card.picture_to_lines.part.draw": "描く",
  "card.picture_to_lines.part.develop": "現像する",
- "card.picture_to_lines.avoid": "いらないもの",
+ "card.picture_to_lines.avoid": "ネガティブプロンプト",
  "card.picture_to_lines.undeveloped": "現像前の絵",
  "card.picture_to_lines.developer": "ピクセルとモデルの間",
  "card.picture_to_lines.model.klein": "写真や色のついた絵：描き直す、途切れは少なめ（FLUX.2 klein）",

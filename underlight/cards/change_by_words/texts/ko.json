@@ -1,5 +1,5 @@
 {
- "card.change_by_words.name": "배경 바꾸기",
+ "card.change_by_words.name": "배경 교체",
  "card.change_by_words.line": "장소, 계절, 날씨, 시간을 바꾸고 옛 사진에 색을 입혀요. 사람과 자세는 남겨요.",
  "card.change_by_words.example": "모두 바다 밑으로 옮겨 줘",
  "card.change_by_words.note": "작은 한 곳만 바꿀까요?",
@@ -19,7 +19,7 @@
  "card.change_by_words.small": "모델에 맞는 크기",
  "card.change_by_words.where": "원래 그림",
  "card.change_by_words.result": "새 그림",
- "card.change_by_words.avoid": "원하지 않는 것",
+ "card.change_by_words.avoid": "네거티브 프롬프트",
  "card.change_by_words.undeveloped": "아직 현상 전",
  "card.change_by_words.developer": "픽셀과 모델 사이",
  "card.change_by_words.paper": "빈 종이",

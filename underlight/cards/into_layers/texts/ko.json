@@ -1,5 +1,5 @@
 {
- "card.into_layers.name": "레이어로 나누기",
+ "card.into_layers.name": "레이어 분리",
  "card.into_layers.line": "물건마다 한 장씩, 뒤의 배경도 이어져요.",
  "card.into_layers.example": "양말과 사람들을 각각 다른 레이어로",
  "card.into_layers.doing": "그림을 나누는 중이에요",
@@ -15,7 +15,7 @@
  "card.into_layers.network": "윤곽을 찾아요",
  "card.into_layers.behind": "가려졌던 곳",
  "card.into_layers.cut": "잘라 낸 조각",
- "card.into_layers.avoid": "원하지 않는 것",
+ "card.into_layers.avoid": "네거티브 프롬프트",
  "card.into_layers.undeveloped": "아직 현상 전",
  "card.into_layers.where": "원래 자리",
  "card.into_layers.start": "자리",

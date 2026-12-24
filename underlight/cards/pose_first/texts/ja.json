@@ -1,5 +1,5 @@
 {
- "card.pose_first.name": "先にポーズ",
+ "card.pose_first.name": "ポーズ指定",
  "card.pose_first.line": "一人のポーズを決めてから、その絵を描きます。",
  "card.pose_first.example": "おばあさんが針を槍のように投げる",
  "card.pose_first.doing": "ポーズを付けています",

@@ -1,5 +1,5 @@
 {
- "card.words_to_clip.name": "한마디로 영상",
+ "card.words_to_clip.name": "텍스트→영상",
  "card.words_to_clip.line": "그림이 없어도 한마디가 몇 초짜리 영상이 돼요.",
  "card.words_to_clip.example": "둥근 창 안에서 흔들의자가 흔들리고 연기가 밤하늘로 흐른다",
  "card.words_to_clip.doing": "영상을 만들고 있어요",
@@ -24,7 +24,7 @@
  "card.words_to_clip.part.first_save": "첫 그림 남기기",
  "card.words_to_clip.words": "무슨 일이 일어나는지",
  "card.words_to_clip.picture": "내 그림",
- "card.words_to_clip.avoid": "원하지 않는 것",
+ "card.words_to_clip.avoid": "네거티브 프롬프트",
  "card.words_to_clip.unused": "쓰지 않음",
  "card.words_to_clip.blank": "빈 필름",
  "card.words_to_clip.laid": "움직임이 담긴 필름",

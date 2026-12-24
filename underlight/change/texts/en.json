@@ -10,7 +10,7 @@
  "change.faces.drawn_anew": "The faces were drawn again, so check that they are still the same people.",
  "change.faces.some": "{count} of {all} faces changed, the others stayed.",
  "change.next.look": "See both side by side.",
- "change.nothing": "Hardly anything changed. Say it another way, or circle the spot with “Change a spot”.",
+ "change.nothing": "Hardly anything changed. Say it another way, or circle the spot with “Inpaint”.",
  "change.all_of_it": "The whole picture was drawn again.",
  "change.shade": "{where}: another colour. Every line stayed.",
  "change.shade_of_all": "Every line stayed. Light and colour are different.",

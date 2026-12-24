@@ -209,7 +209,7 @@ class Listing(Desk):
 
     def test_a_short_list_names_what_each_card_gives(self):
         found = drawing.list_cards(self.call("chat")).result["cards"]
-        self.assertEqual(found[0], {"id": "text_to_picture", "envelope": "draw", "name": "New picture", "line": "Write a line, get the picture."})
+        self.assertEqual(found[0], {"id": "text_to_picture", "envelope": "draw", "name": "Text to image", "line": "Write a line, get the picture."})
 
 
 class Making(Desk):

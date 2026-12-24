@@ -1,5 +1,5 @@
 {
- "card.words_to_clip.name": "一句话短片",
+ "card.words_to_clip.name": "文生视频",
  "card.words_to_clip.line": "没有图也行，写一句就是几秒的短片。",
  "card.words_to_clip.example": "奶奶摇着摇椅，烟飘进夜里",
  "card.words_to_clip.doing": "正在做一段短片",
@@ -24,7 +24,7 @@
  "card.words_to_clip.part.first_save": "留下第一张",
  "card.words_to_clip.words": "会发生什么",
  "card.words_to_clip.picture": "你的画",
- "card.words_to_clip.avoid": "不要的",
+ "card.words_to_clip.avoid": "反向提示词",
  "card.words_to_clip.unused": "用不到",
  "card.words_to_clip.blank": "空白胶片",
  "card.words_to_clip.laid": "有了动作的胶片",

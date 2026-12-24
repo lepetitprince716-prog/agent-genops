@@ -1,5 +1,5 @@
 {
- "card.change_by_words.name": "背景を変える",
+ "card.change_by_words.name": "背景変更",
  "card.change_by_words.line": "場所、季節、天気、時間を変え、古い写真に色も。人とポーズは残します。",
  "card.change_by_words.example": "みんなまとめて海の底へ",
  "card.change_by_words.note": "変えたいのは一か所だけ？",
@@ -19,7 +19,7 @@
  "card.change_by_words.small": "モデルに合う大きさ",
  "card.change_by_words.where": "もとの絵",
  "card.change_by_words.result": "新しい絵",
- "card.change_by_words.avoid": "いらないもの",
+ "card.change_by_words.avoid": "ネガティブプロンプト",
  "card.change_by_words.undeveloped": "現像前の絵",
  "card.change_by_words.developer": "ピクセルとモデルの間",
  "card.change_by_words.paper": "白い紙",

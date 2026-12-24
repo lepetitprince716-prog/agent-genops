@@ -1,5 +1,5 @@
 {
- "card.same_person.name": "같은 사람",
+ "card.same_person.name": "캐릭터 유지",
  "card.same_person.line": "어디서 무엇을 하든, 그대로 그 사람.",
  "card.same_person.example": "할머니가 연을 날린다",
  "card.same_person.doing": "다시 그리는 중",
@@ -15,7 +15,7 @@
  "card.same_person.names": "이름",
  "card.same_person.undeveloped": "아직 현상 전",
  "card.same_person.developer": "픽셀과 모델 사이",
- "card.same_person.avoid": "원하지 않는 것",
+ "card.same_person.avoid": "네거티브 프롬프트",
  "card.same_person.part.nothing": "피할 것 없음",
  "card.same_person.card.read": "글과 사람 읽기",
  "card.same_person.card.paint": "그리기",

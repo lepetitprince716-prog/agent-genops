@@ -161,7 +161,7 @@
  "trouble.comfy_in_onedrive": "ComfyUI が OneDrive のフォルダーにあります。必要なときにモデルが手元から消えることがあるので、外に置くほうが安全です。",
  "trouble.input_picture_gone": "元になる絵 {file} が ComfyUI の入力フォルダーにありません。もう一度渡してください。",
  "trouble.input_picture_unreadable": "渡された絵を開けません。PNG か JPEG で保存し直してください。ComfyUI の表示：{said}",
- "trouble.negative_ignored": "「{words}」は効いていません。CFG が 1 のとき、このモデルは「入れたくないもの」を読みません。代わりに、あってほしいものを書いてください。",
+ "trouble.negative_ignored": "「{words}」は効いていません。CFG が 1 のとき、このモデルはネガティブプロンプトを読みません。代わりに、あってほしいものを書いてください。",
  "trouble.words_rewritten": "描く前に、{node} の段階で言葉が書き換えられています。",
  "trouble.words_rewritten.repair": "自分の言葉のまま描き直す",
  "trouble.lora_half_loaded": "LoRA {lora} はほとんど効いていません。読み込みに使ったノードが、{model} では一部を落とします。",

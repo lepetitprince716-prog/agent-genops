@@ -1,5 +1,5 @@
 {
- "card.to_print.name": "印刷する",
+ "card.to_print.name": "入稿データ",
  "card.to_print.line": "紙にしたときの大きさを見て、印刷に合うファイルを受け取ります。",
  "card.to_print.example": "靴下の絵を丸いシールに",
  "card.to_print.doing": "印刷の用意をしています",

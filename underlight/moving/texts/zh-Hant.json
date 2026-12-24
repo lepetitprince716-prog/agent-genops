@@ -1,7 +1,7 @@
 {
  "moving.next.go_on": "這一格已經是桌上最新的一張，可以像別的圖一樣改，也可以從這裡接著動。",
  "trouble.no_clip_here": "「{sheet}」上還沒有短片。",
- "trouble.no_clip_here.make": "讓它動",
+ "trouble.no_clip_here.make": "圖生影片",
  "trouble.poses_missing": "至少要兩張圖，按先後排好。",
  "trouble.poses_missing.list_cards": "看看怎麼給",
  "trouble.wrong_poses": "一排可以放 2 到 {most} 張，現在是 {given} 張。",

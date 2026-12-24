@@ -161,7 +161,7 @@
  "trouble.comfy_in_onedrive": "ComfyUI 放在 OneDrive 文件夹里。要用模型时，OneDrive 可能把文件收走；放到外面更稳。",
  "trouble.input_picture_gone": "这张图要用的原图 {file} 不在 ComfyUI 的输入文件夹里了。请再放一次。",
  "trouble.input_picture_unreadable": "给的那张图打不开。请另存为 PNG 或 JPEG 再试。ComfyUI 说：{said}",
- "trouble.negative_ignored": "“{words}”没有起作用：CFG 为 1 时，这个模型不看“不要什么”。请改成说“要什么”。",
+ "trouble.negative_ignored": "“{words}”没有起作用：CFG 为 1 时，这个模型不看反向提示词。请改成说“要什么”。",
  "trouble.words_rewritten": "画之前，你的话被 {node} 这一步改写过。",
  "trouble.words_rewritten.repair": "用你原来的话再画一次",
  "trouble.lora_half_loaded": "LoRA {lora} 几乎没起作用：载入它的节点配 {model} 时会漏掉一部分。",

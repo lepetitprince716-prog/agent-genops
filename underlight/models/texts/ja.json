@@ -165,7 +165,7 @@
  "models.short.wan22-5b": "小さめのモデルで絵を動かします。",
  "models.short.wan22-from-words": "ひとことから短い動画を作ります。",
  "models.short.wan22-from-words-base": "ひとことから動画に。少し遅め、Civitai は不要です。",
- "models.joined.circle-it": "一か所の手直し、顔と手、レイヤー分けに。",
+ "models.joined.circle-it": "インペイント、顔と手の修正、レイヤー分けに。",
  "models.joined.clear-faces": "絵を拡大し、小さな顔や手をくっきりさせます。",
  "models.from.card": "VRAM {least} GB から",
  "models.from.less": "VRAM {least} GB から、ここは {card} GB",

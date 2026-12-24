@@ -19,7 +19,7 @@
  "card.change_by_words.small": "缩放到适合模型的大小",
  "card.change_by_words.where": "原来的图",
  "card.change_by_words.result": "新的图",
- "card.change_by_words.avoid": "不要",
+ "card.change_by_words.avoid": "反向提示词",
  "card.change_by_words.undeveloped": "还没显影的图",
  "card.change_by_words.developer": "像素和模型之间",
  "card.change_by_words.paper": "空白的纸",

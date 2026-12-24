@@ -1,5 +1,5 @@
 {
- "card.words_to_lines.name": "線画を描く",
+ "card.words_to_lines.name": "線画生成",
  "card.words_to_lines.line": "ひとこと書けば、きれいな黒い線の絵になります。",
  "card.words_to_lines.example": "物干しに巨人のミトン",
  "card.words_to_lines.doing": "線画を描いています",
@@ -50,7 +50,7 @@
  "card.words_to_lines.card.read": "言葉を読み取る",
  "card.words_to_lines.card.paint": "絵を描く",
  "card.words_to_lines.card.pace": "ステップ数と CFG",
- "card.words_to_lines.avoid": "入れたくないもの",
+ "card.words_to_lines.avoid": "ネガティブプロンプト",
  "card.words_to_lines.undeveloped": "現像前の絵",
  "card.words_to_lines.part.understand": "言葉を読み取る",
  "card.words_to_lines.part.said": "言葉の入口",

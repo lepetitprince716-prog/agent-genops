@@ -1,7 +1,7 @@
 {
  "moving.next.go_on": "The picture lies on top now. It can be changed like any other, or move on from here.",
  "trouble.no_clip_here": "There is no clip on “{sheet}” yet.",
- "trouble.no_clip_here.make": "Make it move",
+ "trouble.no_clip_here.make": "Image to video",
  "trouble.poses_missing": "This needs at least two pictures, in order.",
  "trouble.poses_missing.list_cards": "Read how they are given",
  "trouble.wrong_poses": "Two to {most} pictures can go in a row, not {given}.",

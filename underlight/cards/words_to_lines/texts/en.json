@@ -1,5 +1,5 @@
 {
- "card.words_to_lines.name": "Draw in lines",
+ "card.words_to_lines.name": "Text to line art",
  "card.words_to_lines.line": "One sentence becomes a clean drawing in black lines.",
  "card.words_to_lines.example": "The giant’s mitten on the washing line",
  "card.words_to_lines.doing": "is drawing the lines",
@@ -50,7 +50,7 @@
  "card.words_to_lines.card.read": "Read the words",
  "card.words_to_lines.card.paint": "Paint",
  "card.words_to_lines.card.pace": "Steps and CFG",
- "card.words_to_lines.avoid": "not wanted",
+ "card.words_to_lines.avoid": "Negative prompt",
  "card.words_to_lines.undeveloped": "not developed yet",
  "card.words_to_lines.part.understand": "Understand the words",
  "card.words_to_lines.part.said": "Your words arrive",

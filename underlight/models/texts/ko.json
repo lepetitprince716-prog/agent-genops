@@ -165,7 +165,7 @@
  "models.short.wan22-5b": "더 작은 모델로 그림을 움직이게 해요.",
  "models.short.wan22-from-words": "한마디로 짧은 영상을 만들어요.",
  "models.short.wan22-from-words-base": "한마디로 영상을, 조금 느리게, Civitai 없이.",
- "models.joined.circle-it": "한 곳 고치기, 얼굴과 손, 레이어 나누기.",
+ "models.joined.circle-it": "인페인트, 얼굴·손 보정, 레이어 분리.",
  "models.joined.clear-faces": "그림을 키우고 작은 얼굴과 손을 또렷하게 해요.",
  "models.from.card": "VRAM {least}GB부터",
  "models.from.less": "VRAM {least}GB부터, 여기는 {card}GB",

@@ -34,7 +34,7 @@
  "card.picture_to_lines.part.sampler": "Sampler",
  "card.picture_to_lines.part.draw": "Draw",
  "card.picture_to_lines.part.develop": "Develop",
- "card.picture_to_lines.avoid": "not wanted",
+ "card.picture_to_lines.avoid": "Negative prompt",
  "card.picture_to_lines.undeveloped": "not developed yet",
  "card.picture_to_lines.developer": "between pixels and model",
  "card.picture_to_lines.model.klein": "Photo or coloured picture: drawn again, fewer gaps (FLUX.2 klein)",

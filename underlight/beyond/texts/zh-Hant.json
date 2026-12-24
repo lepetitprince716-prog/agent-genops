@@ -3,7 +3,7 @@
  "beyond.next.make": "把外面畫出來。",
  "trouble.no_paper": "還沒有往外拉，沒有可畫的地方。",
  "trouble.no_paper.lay_paper": "鋪好紙",
- "trouble.paper_too_large": "{size} 像素太大，一次畫不下來。先往外畫小一點，再從那裡接著畫。",
+ "trouble.paper_too_large": "{size} 像素太大，一次畫不下來。先少擴一點，再從那裡接著擴。",
  "trouble.paper_too_large.lay_paper": "換小一點的紙",
  "trouble.wrong_paper": "看不懂要往外多畫多少：{given}。",
  "trouble.wrong_paper.lay_paper": "重新鋪紙"

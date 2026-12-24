@@ -1,5 +1,5 @@
 {
- "card.into_layers.name": "拆成圖層",
+ "card.into_layers.name": "圖層分離",
  "card.into_layers.line": "每樣東西各佔一張，背後的景也補齊。",
  "card.into_layers.example": "把襪子和每個人拆成單獨的圖層",
  "card.into_layers.doing": "正在拆圖層",
@@ -15,7 +15,7 @@
  "card.into_layers.network": "認出輪廓",
  "card.into_layers.behind": "被擋住的地方",
  "card.into_layers.cut": "裁下來的一塊",
- "card.into_layers.avoid": "不要的",
+ "card.into_layers.avoid": "反向提示詞",
  "card.into_layers.undeveloped": "還沒顯影",
  "card.into_layers.where": "原來的位置",
  "card.into_layers.start": "這個位置",

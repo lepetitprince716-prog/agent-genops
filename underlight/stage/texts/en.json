@@ -3,7 +3,7 @@
  "stage.next.read": "Read how a stage is written down, then set one up.",
  "stage.next.again": "The pose is still being read. Ask again in a moment.",
  "trouble.nobody_in_picture": "No whole person could be made out in this picture. One where shoulders and legs show works best.",
- "trouble.stage_missing": "There is no stage on this sheet yet.",
+ "trouble.stage_missing": "There is no 3D scene on this sheet yet.",
  "trouble.stage_missing.set_stage": "Set one up",
  "trouble.stage_not_read": "{where} could not be read: {given}. Places are lists of metres such as [0.5, -1.2], everything else is a number or a name.",
  "trouble.stage_newer": "This stage was written by a newer Underlight (form {given}, this one knows {known}). Update Underlight to open it.",

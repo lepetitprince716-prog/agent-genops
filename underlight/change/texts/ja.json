@@ -10,7 +10,7 @@
  "change.faces.drawn_anew": "顔はみな描き直されています。同じ人に見えるか確かめてください。",
  "change.faces.some": "{all} 人のうち {count} 人の顔が変わりました。ほかはそのままです。",
  "change.next.look": "二枚を並べて見る。",
- "change.nothing": "ほとんど変わっていません。言い方を変えるか、「一か所直す」で場所を示してください。",
+ "change.nothing": "ほとんど変わっていません。言い方を変えるか、「インペイント」で場所を示してください。",
  "change.all_of_it": "絵ぜんぶが描き直されました。",
  "change.shade": "{where}の色が変わりました。線はすべてそのままです。",
  "change.shade_of_all": "線はすべてそのまま。光と色が変わりました。",

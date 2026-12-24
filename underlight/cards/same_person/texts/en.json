@@ -1,5 +1,5 @@
 {
- "card.same_person.name": "The same person",
+ "card.same_person.name": "Same character",
  "card.same_person.line": "Somewhere else, doing something else, and still them.",
  "card.same_person.example": "Grandma flies a kite",
  "card.same_person.doing": "is drawing them again",
@@ -15,7 +15,7 @@
  "card.same_person.names": "Their names",
  "card.same_person.undeveloped": "not developed yet",
  "card.same_person.developer": "between pixels and model",
- "card.same_person.avoid": "not wanted",
+ "card.same_person.avoid": "Negative prompt",
  "card.same_person.part.nothing": "Nothing to avoid",
  "card.same_person.card.read": "Words and figures",
  "card.same_person.card.paint": "Paint",

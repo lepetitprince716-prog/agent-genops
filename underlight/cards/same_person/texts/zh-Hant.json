@@ -1,5 +1,5 @@
 {
- "card.same_person.name": "同一個人",
+ "card.same_person.name": "角色一致",
  "card.same_person.line": "換個地方，做別的事，還是這個人。",
  "card.same_person.example": "奶奶在草地上放風箏",
  "card.same_person.doing": "正在再畫這個人",
@@ -15,7 +15,7 @@
  "card.same_person.names": "名字",
  "card.same_person.undeveloped": "還沒顯影的圖",
  "card.same_person.developer": "像素和模型之間",
- "card.same_person.avoid": "不要",
+ "card.same_person.avoid": "反向提示詞",
  "card.same_person.part.nothing": "沒有要避開的",
  "card.same_person.card.read": "讀懂文字和人",
  "card.same_person.card.paint": "畫",

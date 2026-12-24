@@ -1,7 +1,7 @@
 {
- "en": ["use the colours of this painting for my drawing", "colour it with the colors of my photo", "I love the palette of that poster, use it", "match the colours to this picture", "the same colours as in the character sheet", "give my line art the colours from this sunset", "can the drawing have colors like this one", "take the colour palette from the photo", "hair and dress in the colours of the reference sheet", "put this palette on my drawing"],
- "zh-Hans": ["用这张的颜色", "用这张的颜色给线稿上色", "照着这张图的颜色涂", "我喜欢这幅画的配色，用到我的线稿上", "把那张图的颜色搬到这里", "按设定图的颜色来上", "跟参考图一样的颜色", "头发和衣服照着设定图", "想要这张照片的配色", "从这张图里取色给线稿用", "这幅的颜色真好看，借来用用"],
- "zh-Hant": ["用這張圖的顏色", "用這張的顏色替線稿上色", "照著這張圖的顏色塗", "我喜歡這幅畫的配色，用到我的線稿上", "把那張圖的顏色搬到這裡", "按設定圖的顏色來上", "跟參考圖一樣的顏色", "頭髮和衣服照著設定圖", "想要這張照片的配色", "從這張圖裡取色給線稿用", "這幅的顏色真好看，借來用用"],
- "ja": ["この絵の色で塗って", "この写真の色を線画に使いたい", "この絵の配色が好きなので移してほしい", "設定画と同じ色で塗りたい", "好きな絵の色を線画に借りたい", "このパレットで線画を塗る", "参考の絵と同じ色にして", "線画を写真の色に合わせたい", "夕焼けの写真の色を線画に移して", "髪と服は設定画の色で"],
- "ko": ["이 그림의 색으로 칠해 줘", "이 사진의 색을 선화에 쓰고 싶어요", "좋아하는 그림의 배색을 옮기고 싶어", "설정화와 같은 색으로 칠하고 싶어요", "이 팔레트로 선화를 칠해 줘", "참고 그림이랑 똑같은 색으로", "노을 사진 색을 선화에 옮겨 줘", "이 그림의 색을 내 선화에", "머리와 옷은 설정화 색대로", "사진에서 색을 따서 선화에"]
+ "en": ["use the colours of this painting for my drawing", "colour it with the colors of my photo", "I love the palette of that poster, use it", "match the colours to this picture", "the same colours as in the character sheet", "give my line art the colours from this sunset", "can the drawing have colors like this one", "take the colour palette from the photo", "hair and dress in the colours of the reference sheet", "put this palette on my drawing", "please do Match colours here"],
+ "zh-Hans": ["用这张的颜色", "用这张的颜色给线稿上色", "照着这张图的颜色涂", "我喜欢这幅画的配色，用到我的线稿上", "把那张图的颜色搬到这里", "按设定图的颜色来上", "跟参考图一样的颜色", "头发和衣服照着设定图", "想要这张照片的配色", "从这张图里取色给线稿用", "这幅的颜色真好看，借来用用", "帮我照图配色一下"],
+ "zh-Hant": ["用這張圖的顏色", "用這張的顏色替線稿上色", "照著這張圖的顏色塗", "我喜歡這幅畫的配色，用到我的線稿上", "把那張圖的顏色搬到這裡", "按設定圖的顏色來上", "跟參考圖一樣的顏色", "頭髮和衣服照著設定圖", "想要這張照片的配色", "從這張圖裡取色給線稿用", "這幅的顏色真好看，借來用用", "幫我照圖配色一下"],
+ "ja": ["この絵の色で塗って", "この写真の色を線画に使いたい", "この絵の配色が好きなので移してほしい", "設定画と同じ色で塗りたい", "好きな絵の色を線画に借りたい", "このパレットで線画を塗る", "参考の絵と同じ色にして", "線画を写真の色に合わせたい", "夕焼けの写真の色を線画に移して", "髪と服は設定画の色で", "絵から配色をお願い"],
+ "ko": ["이 그림의 색으로 칠해 줘", "이 사진의 색을 선화에 쓰고 싶어요", "좋아하는 그림의 배색을 옮기고 싶어", "설정화와 같은 색으로 칠하고 싶어요", "이 팔레트로 선화를 칠해 줘", "참고 그림이랑 똑같은 색으로", "노을 사진 색을 선화에 옮겨 줘", "이 그림의 색을 내 선화에", "머리와 옷은 설정화 색대로", "사진에서 색을 따서 선화에", "그림 색 따오기 해 줘"]
 }

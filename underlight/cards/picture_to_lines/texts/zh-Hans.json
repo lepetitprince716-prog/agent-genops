@@ -1,5 +1,5 @@
 {
- "card.picture_to_lines.name": "变成线稿",
+ "card.picture_to_lines.name": "提取线稿",
  "card.picture_to_lines.line": "照片、草稿、画好的图，都能变成黑白线稿。",
  "card.picture_to_lines.doing": "正在描线",
  "card.picture_to_lines.kind": "原图",
@@ -34,7 +34,7 @@
  "card.picture_to_lines.part.sampler": "采样器",
  "card.picture_to_lines.part.draw": "画",
  "card.picture_to_lines.part.develop": "显影",
- "card.picture_to_lines.avoid": "不要",
+ "card.picture_to_lines.avoid": "反向提示词",
  "card.picture_to_lines.undeveloped": "还没显影的图",
  "card.picture_to_lines.developer": "像素和模型之间",
  "card.picture_to_lines.model.klein": "照片或有颜色的画，重新画，断口少些（FLUX.2 klein）",

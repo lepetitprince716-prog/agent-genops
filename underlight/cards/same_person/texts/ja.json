@@ -1,5 +1,5 @@
 {
- "card.same_person.name": "同じ人",
+ "card.same_person.name": "キャラ固定",
  "card.same_person.line": "場所が変わっても、何をしていても、その人のままです。",
  "card.same_person.example": "おばあさんが凧をあげる",
  "card.same_person.doing": "もう一度描いています",
@@ -15,7 +15,7 @@
  "card.same_person.names": "名前",
  "card.same_person.undeveloped": "現像前の絵",
  "card.same_person.developer": "ピクセルとモデルの間",
- "card.same_person.avoid": "いらないもの",
+ "card.same_person.avoid": "ネガティブプロンプト",
  "card.same_person.part.nothing": "避けるものはなし",
  "card.same_person.card.read": "言葉と人を読む",
  "card.same_person.card.paint": "描く",

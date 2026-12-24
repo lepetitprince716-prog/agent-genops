@@ -1,7 +1,7 @@
 {
- "en": ["I want to 3D print this", "Can this become a 3D model?", "Make a figurine of it", "Let me turn it around and see the back", "I need it as an STL", "Give me a glb I can open in Blender", "Turn this toy into 3d", "I'd like a little statue of it for my shelf", "show me from all sides", "Can my 3D printer make this?"],
- "zh-Hans": ["这个能打印出来吗", "把它变立体", "做成手办放桌上", "我想转着看看", "给我一个 STL 文件", "变成 3D 的", "做成立体的小狗", "看背面长什么样", "想要个小摆件", "把这辆车弄成 3d 模型"],
- "zh-Hant": ["這個能列印出來嗎", "把它變立體", "做成公仔放桌上", "我想轉著看看", "給我一個 STL 檔", "變成 3D 的", "做成立體的小狗", "看背面長什麼樣", "想要個小擺飾", "把這輛車弄成 3d 模型"],
- "ja": ["これを3Dプリントしたい", "立体にしてほしい", "フィギュアにして机に置きたい", "ぐるっと見てみたい", "STL ファイルがほしい", "3D にできる？", "この犬を立体化して", "裏側も見てみたい", "小さな置物にしたい", "この車を3Dモデルに"],
- "ko": ["이거 3D 프린터로 뽑고 싶어", "입체로 만들어 줘", "피규어로 만들어서 책상에 두고 싶어", "돌려 보고 싶어", "STL 파일이 필요해", "3D로 될까?", "이 강아지를 입체로", "뒷모습도 보고 싶어", "작은 소품으로 만들고 싶어", "이 자동차를 3d 모델로"]
+ "en": ["I want to 3D print this", "Can this become a 3D model?", "Make a figurine of it", "Let me turn it around and see the back", "I need it as an STL", "Give me a glb I can open in Blender", "Turn this toy into 3d", "I'd like a little statue of it for my shelf", "show me from all sides", "Can my 3D printer make this?", "please do Make it 3D here"],
+ "zh-Hans": ["这个能打印出来吗", "把它变立体", "做成手办放桌上", "我想转着看看", "给我一个 STL 文件", "变成 3D 的", "做成立体的小狗", "看背面长什么样", "想要个小摆件", "把这辆车弄成 3d 模型", "帮我变成 3D 模型一下"],
+ "zh-Hant": ["這個能列印出來嗎", "把它變立體", "做成公仔放桌上", "我想轉著看看", "給我一個 STL 檔", "變成 3D 的", "做成立體的小狗", "看背面長什麼樣", "想要個小擺飾", "把這輛車弄成 3d 模型", "幫我變成 3D 模型一下"],
+ "ja": ["これを3Dプリントしたい", "立体にしてほしい", "フィギュアにして机に置きたい", "ぐるっと見てみたい", "STL ファイルがほしい", "3D にできる？", "この犬を立体化して", "裏側も見てみたい", "小さな置物にしたい", "この車を3Dモデルに", "3Dモデルにするをお願い"],
+ "ko": ["이거 3D 프린터로 뽑고 싶어", "입체로 만들어 줘", "피규어로 만들어서 책상에 두고 싶어", "돌려 보고 싶어", "STL 파일이 필요해", "3D로 될까?", "이 강아지를 입체로", "뒷모습도 보고 싶어", "작은 소품으로 만들고 싶어", "이 자동차를 3d 모델로", "3D 모델로 해 줘"]
 }

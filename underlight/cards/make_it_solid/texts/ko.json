@@ -1,5 +1,5 @@
 {
- "card.make_it_solid.name": "3D 모델로",
+ "card.make_it_solid.name": "이미지→3D",
  "card.make_it_solid.line": "돌려 보고 3D로 출력해요. 뒷면은 짐작이고, 평면으로 칠한 사람은 눈이 없어요.",
  "card.make_it_solid.note": "물건 하나가 온전히 나오고 살짝 옆에서 본 그림이 좋아요. 평면으로 칠한 사람의 얼굴에는 눈과 입이 없어요. 그림에 보이지 않는 뒷면은 지어낸 모습이에요.",
  "card.make_it_solid.example": "이 점토 아이를 책장에 세워 두고 싶어요",
@@ -22,7 +22,7 @@
  "card.make_it_solid.fine": "세부",
  "card.make_it_solid.model": "모델",
  "card.make_it_solid.card.picture": "원래 그림",
- "card.make_it_solid.card.make": "3D 모델로",
+ "card.make_it_solid.card.make": "이미지→3D",
  "card.make_it_solid.card.cut": "오려내고 살펴보기",
  "card.make_it_solid.card.rough": "큰 덩어리",
  "card.make_it_solid.card.fine": "세밀한 형태",
