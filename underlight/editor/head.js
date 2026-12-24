@@ -2,6 +2,7 @@ import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
+import { bare } from './plan.js'
 import { layAgain } from './place.js'
 import { h, sign } from './signs.js'
 import { held, shapes } from './choices.js'
@@ -64,6 +65,35 @@ function swapOn(node) {
   if (!given.has(node)) given.set(node, act('swap', () => fileOf(node)?.click()))
   return given.get(node)
 }
+
+/** A sheet that waits for a picture nobody has to give, and one that only does its part. What ComfyUI puts on them is not ours to read, so our own words stand there instead. */
+const canBring = node => node.type === 'UnderlightExample', isEmpty = node => canBring(node) && !named(node)
+const steps = new WeakMap()
+function actOn(node) {
+  if (!steps.has(node)) steps.set(node, canBring(node) ? act('swap', () => bringTo(node)) : act('inside', () => app.canvas.openSubgraph(node.subgraph, node)))
+  return steps.get(node)
+}
+function bringTo(node) {
+  const file = h('input', { type: 'file', accept: 'image/*', onchange: async () => {
+    const form = new FormData()
+    form.append('image', file.files[0])
+    form.append('subfolder', 'underlight')
+    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    if (!answer?.ok) return void app.extensionManager.toast.add({ severity: 'warn', summary: say('desk.closed'), life: 8000 })
+    const { subfolder, name } = await answer.json(), field = node.widgets.find(widget => widget.name === 'picture')
+    field.value = `${subfolder}/${name}`
+    field.callback?.(field.value)
+    app.graph.setDirtyCanvas(true, true)
+    show()
+    layAgain()
+  } })
+  file.click()
+}
+/** Those of the sheets in front that take no words, give nothing and show nothing. */
+const quietSteps = now => sheets().filter(({ node, role }) => role === 'step' && node !== now?.node && (isEmpty(node) || node.subgraph))
+
+/** The people and things a picture was given for, each of which can be somebody else. */
+const broughtHere = mark => mark.settings?.mark ? [] : sheets().filter(({ node, role }) => role === 'given' && canBring(node) && !fileOf(node))
 
 const save = act('save', keep)
 const circle = act('circle', changeOnePlace)
@@ -147,6 +177,14 @@ function showPictures(mark, canOpen) {
     if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight]), [data-testid=advanced-inputs-button]) { display: none; }`
     if (given.has(node)) speak(given.get(node), say('editor.swap'))
   }
+  for (const { node } of quietSteps(said())) {
+    hides += bare(node.id, isEmpty(node))
+    if (steps.has(node)) speak(steps.get(node), say(isEmpty(node) ? 'desk.blank.pick' : 'editor.inside'))
+  }
+  for (const { node } of broughtHere(mark)) if (steps.has(node)) {
+    speak(steps.get(node), say('editor.swap'))
+    if (steps.get(node).parentElement) tighten(steps.get(node).parentElement)
+  }
   save.hidden = circle.hidden = moment().phase === 'drawing' || isBroken(facts()) || !mark.shown || !mark.sheet
   speak(save, saved?.version === mark.version ? say('editor.saved') : say('desk.save'))
   speak(circle, say(`card.${CIRCLE}.name`))
@@ -164,6 +202,7 @@ standing((all, why) => {
   }
   // A picture with a marked place belongs to its mark, so there another one begins on the page.
   for (const { node, role } of mark.settings?.mark ? [] : sheets()) if (role === 'given' && fileOf(node)) own(node, 'swap', swapOn(node), { head: true })
+  for (const { node } of [...quietSteps(now), ...broughtHere(mark)]) own(node, canBring(node) ? 'pick' : 'enter', actOn(node), { head: true })
   const gives = sheets().find(({ role }) => role === 'gives')
   if (gives) {
     own(gives.node, 'save', save, { head: true })

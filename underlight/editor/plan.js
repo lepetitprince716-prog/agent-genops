@@ -274,3 +274,6 @@ export function plan(sheets, { wide, high }, beside) {
   const boxes = at(scale, GOOD) ?? at(least, SMALL) ?? at(least, ANY) ?? row(sheets, wide / least, high / least, 0, ANY)
   return { scale, boxes: new Map([...boxes].map(([{ id }, box]) => [id, box.map(Math.round)])) }
 }
+
+/** What of ComfyUI's own rows and buttons stays away from a sheet that only does its part. An empty one waits for a picture and shows not even its field. */
+export const bare = (id, isEmpty) => ` :root[data-underlight-sheet] .lg-node[data-node-id="${id}"] :is([data-testid=advanced-inputs-button], [data-testid=subgraph-enter-button]${isEmpty ? ', [data-testid=node-widget]' : ''}) { display: none; }`

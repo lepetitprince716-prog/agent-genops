@@ -51,6 +51,15 @@ class Plan(unittest.TestCase):
                     self.assertTrue(other == name or left + wide <= x or x + w <= left or top + high <= y or y + h <= top, f"{name} and {other} in {room}")
         return plans
 
+    def test_a_sheet_that_only_does_its_part_shows_none_of_comfyuis_buttons_and_an_empty_one_no_field(self):
+        code = "import { bare } from './plan.js'; console.log(JSON.stringify([bare(2, false), bare(3, true)]))"
+        done = subprocess.run(["node", "--input-type=module", "-e", code], cwd=HERE, capture_output=True, text=True, timeout=60)
+        part, empty = json.loads(done.stdout)
+        for button in ("advanced-inputs-button", "subgraph-enter-button"):
+            self.assertIn(button, part)
+            self.assertIn(button, empty)
+        self.assertEqual(("node-widget" in part, "node-widget" in empty), (False, True))
+
     def test_what_is_written_under_a_picture_has_the_height_it_needs_when_it_gets_as_narrow_as_the_picture(self):
         ((_, boxes),) = self.plans(([words("words", 1, least=[760, 540, 500]), picture("result", "gives", 2)], (948, 1100), True))
         self.assertLess(boxes["words"][2], 760)
