@@ -55,6 +55,16 @@ class SimpleTuner(Place):
         self.assertIs(files["config.json"]["allow_dataset_oversubscription"], True)
         self.assertNotIn("repeats", files["pictures.json"][0])
 
+    def test_what_it_does_without_being_asked_is_switched_off(self):
+        """By itself it leaves out every tenth description and a tenth of the network, puts the offset on every fourth step only, and cuts gradients value by value instead of holding their length."""
+        plan = self.plan(f"{WORDS} lora_dropout caption_dropout_probability offset_noise noise_offset noise_offset_probability grad_clip_method max_grad_norm")
+        Path(plan.here).mkdir(parents=True)
+        told = handing.hand(plan).files["config.json"]
+        self.assertEqual({name: told[name] for name in ("lora_dropout", "caption_dropout_probability", "grad_clip_method", "max_grad_norm")}, {"lora_dropout": 0, "caption_dropout_probability": 0, "grad_clip_method": "norm", "max_grad_norm": 1})
+        self.assertEqual((told["offset_noise"], told["noise_offset_probability"], told["noise_offset"]), (True, 1, plan.values["noise_offset"]))
+        without = handing.hand(replace(plan, values={name: value for name, value in plan.values.items() if name != "noise_offset"} | {"leave_out_words": 0.1})).files["config.json"]
+        self.assertEqual((without["noise_offset"], without["caption_dropout_probability"]), (0, 0.1))
+
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
         style = Path(plan.here) / "style"
