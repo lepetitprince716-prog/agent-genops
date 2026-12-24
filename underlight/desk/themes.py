@@ -163,12 +163,12 @@ def _ruled(now: Look, hour: Hour, where: str, alone: bool) -> str:
     grain = f"--grain-of: {its['grain']}"
     paper = "/underlight/page/paper.svg" if its["grain"] == "paper" else f"/underlight/page/themes/{its['grain']}.svg"
     if not alone:
-        return f"{where} {{ {_lines(known)}; --its-paper: url({paper}); --air: {_small(at.get('air', 'none'))} }}"
+        return f"{where} {{ {_lines(known)}; --its-paper: url({paper}); --air: {_small(_air(now, at.get('air', 'none')))} }}"
     drawers = {name: known[theirs] for name, theirs in _DRAWERS.items()} | {name: known[name] for name in ("raised", "over", "bare")}
     training = {name: known[theirs] for name, theirs in _TRAINING.items()}
     said = [f"{where} {{ {scheme}; {_lines(known)}; {grain} }}", f"{where}[data-page=training] {{ {_lines(training)} }}", f"{where} .drawers {{ {_lines(drawers)} }}"]
     if air := _air(now, at.get("air", "")):
-        said.append(f"{where} body {{ background: {air}, radial-gradient(ellipse 1050px 820px at var(--lamp-x, 60%) var(--lamp-y, 45%), var(--glow) 0, var(--ground) 62%, var(--rim) 150%) fixed }}")
+        said.append(f"{where} body {{ background: {air} fixed, radial-gradient(ellipse 1050px 820px at var(--lamp-x, 60%) var(--lamp-y, 45%), var(--glow) 0, var(--ground) 62%, var(--rim) 150%) fixed }}")
     if now.theme != FIRST:
         said.append(f"{where} .lamp {{ box-shadow: var(--halo), 0 0 60px 34px var(--mat) }}")
     return "\n".join(said + behind)
@@ -176,10 +176,10 @@ def _ruled(now: Look, hour: Hour, where: str, alone: bool) -> str:
 
 def _air(now: Look, air: str) -> str:
     """The light of the room itself. In a theme of one's own it has the colour that was picked for the light."""
-    if not air or now.theme != OWN:
-        return air and f"{air} fixed"
+    if now.theme != OWN:
+        return air
     light = tuple(int(now.own.picked()["light"][at:at + 2], 16) for at in (1, 3, 5))
-    return re.sub(r"rgb\(\d+ \d+ \d+ /", f"rgb({' '.join(map(str, light))} /", air) + " fixed"
+    return re.sub(r"rgb\(\d+ \d+ \d+ /", f"rgb({' '.join(map(str, light))} /", air)
 
 
 def _small(air: str) -> str:

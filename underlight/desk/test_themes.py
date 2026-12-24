@@ -83,6 +83,14 @@ class Sheet(unittest.TestCase):
         self.assertIn("color-scheme: dark", before)
         self.assertIn("color-scheme: light", day)
 
+    def test_the_small_piece_of_an_own_theme_has_the_light_that_was_picked(self):
+        own = themes.Own(began="darkroom", light="#FFE08A")
+        now = themes.Look(theme=themes.OWN, own=own, chosen=True)
+        piece = next(line for line in themes.sheet(now, pieces=True).splitlines() if line.startswith('[data-theme="own"]'))
+        for said in (themes.sheet(now), piece):
+            self.assertIn("rgb(255 224 138 /", said)
+            self.assertNotIn("rgb(255 58 34 /", said)
+
     def test_every_page_waits_for_the_same_sheet_before_it_shows_anything(self):
         for page in (PAGE / "index.html", PAGE / "training" / "index.html"):
             head = page.read_text("utf-8").partition("</head>")[0]
