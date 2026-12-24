@@ -148,6 +148,17 @@ class EveryProgram(Bench):
                 self.assertEqual(program.file.read_bytes(), once)
                 self.assertNotIn(b"old", once)
 
+    def test_undoing_after_an_old_place_was_corrected_leaves_no_entry_of_ours(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program, raw = self.placed(name)
+                with mock.patch.object(programs, "server", lambda: {**SERVER, "command": "D:\\old\\python.exe"}):
+                    settings_file.connect(self.program(name))
+                settings_file.connect(program)
+                settings_file.disconnect(program)
+                self.assertIsNone(settings_file.entry_in(program))
+                self.assertEqual(program.file.read_bytes(), raw)
+
     def test_taking_out_what_was_never_there_is_no_mistake_in_the_file(self):
         for name in ("cursor", "codex"):
             with self.subTest(name):
