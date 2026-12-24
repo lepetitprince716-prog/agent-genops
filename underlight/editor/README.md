@@ -172,7 +172,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 
 ## What bites
 
-- The page of ComfyUI 0.46 has no `data-part` names, so sheets stay plain there and work the same. When the look needs something new of the page, add it to `PARTS` in `plain.js`.
+- The pages of ComfyUI 0.46 and 0.47 have no `data-part` names, so sheets stay plain there and work the same. When the look needs something new of the page, add it to `PARTS` in `plain.js`.
 - A control with `own` on a sheet that shows a picture makes ComfyUI give the sheet 232 px more. `trim` in `place.js` takes them off again, on the outermost level only.
 - ComfyUI makes a sheet that waits for its picture 106 px high while it loads. The places are therefore read from the file in `onConfigure`, not from the nodes.
 - ComfyUI builds no element for a sheet far outside the view, and one without an element cannot be measured. `fit` comes first for that.
