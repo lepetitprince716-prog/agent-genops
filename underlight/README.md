@@ -91,7 +91,7 @@ How far each one was run:
 |---|---|
 | sd-scripts | one whole training: 40 drawings, 960 steps, an Anima style |
 | kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig | 30 to 80 steps |
-| SimpleTuner, diffusion-pipe, ZenTrainer | connected, not run |
+| SimpleTuner, diffusion-pipe, AnimaLoraStudio, ZenTrainer | connected, not run |
 
 moss-thin-core, a trainer for MOSS-Image, is still being written.
 

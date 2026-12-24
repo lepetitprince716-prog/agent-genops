@@ -130,7 +130,7 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 ComfyUI を起動し直すと、`http://127.0.0.1:8188/underlight/` で開きます。どれも約 16 MB で、ページと「新しい一枚」が付いてきます。`skills` は 125 KB の文章だけなので、起動し直す必要はありません。
 
-**学習には、いま使っている学習ツールを使います。** sd-scripts では、40 枚の絵から Anima の画風を、RTX 5080 で 23 分で最後まで学習しました。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio、Fizgig は 30～80 ステップだけ試しました。SimpleTuner、diffusion-pipe、ZenTrainer は、つながりますがまだ動かしていません。
+**学習には、いま使っている学習ツールを使います。** sd-scripts では、40 枚の絵から Anima の画風を、RTX 5080 で 23 分で最後まで学習しました。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio、Fizgig は 30～80 ステップだけ試しました。SimpleTuner、diffusion-pipe、AnimaLoraStudio、ZenTrainer は、つながりますがまだ動かしていません。
 
 全体の仕組みは [ARCHITECTURE](underlight/ARCHITECTURE.md)（英語）にあります。
 

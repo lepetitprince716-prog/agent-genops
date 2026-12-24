@@ -130,7 +130,7 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 16 MB，網頁和「新的一張」會一起帶上。`skills` 只有 125 KB 文字，不用重新啟動。
 
-**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner、diffusion-pipe 和 ZenTrainer 已接上，還沒跑過。
+**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner、diffusion-pipe、AnimaLoraStudio 和 ZenTrainer 已接上，還沒跑過。
 
 各部分怎麼搭在一起，看 [ARCHITECTURE](underlight/ARCHITECTURE.md)（英文）。
 
