@@ -136,6 +136,21 @@ class OneTrainer(Place):
         self.assertEqual(self.paced(range(9, 13))[0], [(12, "stop")], "going on after a pause")
         self.assertEqual(self.paced(range(1, 6), stop_at=2)[0][0], (2, "stop"))
 
+    def test_a_pause_waits_for_the_last_batch_of_a_step(self):
+        """It speaks before every batch. What it gathered so far would be lost, and the first step after the pause would be made of the rest alone."""
+        for appears, ends in ((0, 0), (5, 8), (8, 8)):
+            asked, stop, now = [], self.base / f"stop{appears}", SimpleNamespace(global_step=0)
+            pace = run_onetrainer.Pace(6, 2, 4, stop, SimpleNamespace(stop=lambda asked=asked, now=now: asked.append(now.global_step), save=lambda: None, backup=lambda: None))
+            with contextlib.redirect_stdout(io.StringIO()):
+                for batches in range(9):
+                    now.global_step = batches
+                    if batches == appears:
+                        stop.write_text("")
+                    if batches:
+                        pace.progress(now, 1, 1)
+                    pace.status("Training ...")
+            self.assertEqual(asked[0], ends, appears)
+
     def test_the_slope_follows_the_steps_that_will_be_made(self):
         def make(*, num_epochs, approximate_epoch_length, warmup_steps):
             return num_epochs * approximate_epoch_length, warmup_steps

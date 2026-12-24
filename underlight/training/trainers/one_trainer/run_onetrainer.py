@@ -16,10 +16,11 @@ class Pace:
 
     def __init__(self, steps, every, gather, stop, commands):
         self.steps, self.every, self.gather, self.stop, self.commands = steps, every, gather, stop, commands
-        self.last, self.took = None, []
+        self.last, self.took, self.trains = None, [], False
 
     def progress(self, now, *_):
         batches, moment = now.global_step, time.monotonic()
+        self.trains = bool(batches)
         if not batches or batches % self.gather or self.last and self.last[0] == batches:
             return
         step = batches // self.gather
@@ -37,7 +38,8 @@ class Pace:
 
     def status(self, words):
         print(f"\n{words}", flush=True)
-        if self.stop.exists():
+        # It speaks before every batch too, and a step is not left half gathered.
+        if not self.trains and self.stop.exists():
             self.commands.stop()
 
 
