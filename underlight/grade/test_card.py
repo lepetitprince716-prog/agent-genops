@@ -162,6 +162,11 @@ class OnASheet(Desk):
             desk.save_cube(self.call("chat"), self.sheet, "v1")
         self.assertEqual(caught.exception.code, "nothing_graded")
 
+    def test_a_cube_that_is_too_fine_is_told_with_the_size_to_export(self) -> None:
+        with self.assertRaises(Trouble) as caught:
+            desk.bring_cube(self.call("page"), "a.cube", "LUT_3D_SIZE 256\n0 0 0\n")
+        self.assertEqual(caught.exception.code, "cube_too_fine")
+
     def test_what_is_no_cube_and_what_is_not_there_is_said(self) -> None:
         for given, code in ((lambda: desk.bring_cube(self.call("page"), "a.cube", "hello"), "not_a_cube"), (lambda: self.draw("chat", cube="C:/nowhere/a.cube"), "no_such_file"), (lambda: self.draw("page", like={"file": "../../outside.png"}), "no_such_file")):
             with self.assertRaises(Trouble) as caught:
