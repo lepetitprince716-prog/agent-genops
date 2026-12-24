@@ -36,9 +36,11 @@ _strip: Callable[[Path], tuple[list[Image], list[str]]] | None = None
 
 @contextmanager
 def opened_media(source: Path | str | BinaryIO) -> Iterator[InputContainer]:
-    """Read a file, not a URL, with only demuxers that read the media itself."""
+    """Read a file from its beginning, not a URL, with only demuxers that read the media itself."""
     import av
 
+    if not isinstance(source, (Path, str)):
+        source.seek(0)
     with (Path(source).open("rb") if isinstance(source, (Path, str)) else nullcontext(source)) as file:
         with av.open(file, options={"format_whitelist": _MEDIA}) as opened:
             yield opened
