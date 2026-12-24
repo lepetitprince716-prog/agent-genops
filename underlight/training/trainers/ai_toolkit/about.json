@@ -127,6 +127,7 @@
  },
  "runs": [{"does": "train", "words": ["{python}", "run.py", "{here}/config.yaml"]}],
  "words": {
+  "network": {"to": "config.process.0.network.type", "as": {"lora": "lora", "lokr": "lokr"}},
   "rank": "config.process.0.network.linear",
   "alpha": "config.process.0.network.linear_alpha",
   "conv_rank": {"to": "config.process.0.network.conv", "unless": [0]},

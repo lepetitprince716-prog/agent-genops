@@ -136,15 +136,21 @@ class AiToolkit(Place):
         handed, told = self.handed(replace(plan, values={**plan.values, "scheduler": "constant_with_warmup"}))
         self.assertEqual((told["train"]["lr_scheduler"], told["train"].get("lr_scheduler_params"), handed.left_out), ("constant", None, ()))
 
-    def old(self, **train) -> old_settings.Read:
+    def old(self, network=(), **train) -> old_settings.Read:
         """A file as its window saves it, with everything the window shows."""
         process = {
-            "type": "diffusion_trainer", "network": {"type": "lora", "linear": 24, "linear_alpha": 24, "lokr_factor": -1}, "save": {"dtype": "bf16", "save_every": 250, "max_step_saves_to_keep": 4},
+            "type": "diffusion_trainer", "network": {"type": "lora", "linear": 24, "linear_alpha": 24, "lokr_factor": -1, **dict(network)}, "save": {"dtype": "bf16", "save_every": 250, "max_step_saves_to_keep": 4},
             "datasets": [{"folder_path": "D:/x", "caption_ext": "txt", "caption_dropout_rate": 0.05, "resolution": [512, 768, 1024], "num_repeats": 1}], "model": {"name_or_path": "one/other", "arch": "anima", "low_vram": False},
             "train": {"steps": 3000, "batch_size": 1, "gradient_accumulation": 1, "lr": 1e-4, "optimizer": "adamw8bit", "timestep_type": "sigmoid", "ema_config": {"use_ema": False, "ema_decay": 0.99}, **train},
         }
         file = self.text("old/.job_config.json", json.dumps({"job": "extension", "config": {"name": "mine", "process": [process]}}))
         return old_settings.read(file, trainers.about.everyone(), 30)
+
+    def test_the_second_kind_of_network_of_its_window_is_not_read_as_a_plain_one(self):
+        self.assertEqual([self.old({"type": kind}).taken["network"] for kind in ("lora", "lokr")], ["lora", "lokr"])
+        plan = self.plan("anima-style")
+        handed, told = self.handed(replace(plan, values={**plan.values, "network": "lokr"}))
+        self.assertEqual((told["network"]["type"], handed.left_out.count("network")), ("lora", 1))
 
     def test_an_average_that_was_switched_off_is_not_taken_over(self):
         read = self.old()
