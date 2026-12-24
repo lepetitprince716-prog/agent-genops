@@ -8,7 +8,7 @@ A new blend mode needs its key in `PSD_KEYS` and its formula in `blend.py`.
 
 What bites:
 
-- Colours under full transparency stay in the file. Programs show them as soon as somebody paints on the mask.
+- Colours under full transparency do not go into the file. What was only made clear cannot be brought back.
 - Photoshop refuses more than 30000 pixels on a side and more than 2 GB. Both are checked before anything is written.
 - Letters are pixels, not type. Whoever wants to change the words does it on the desk.
 
