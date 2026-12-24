@@ -244,7 +244,7 @@ function follow(version) {
   const run = stage.querySelector('.run')
   run.style.setProperty('--share', share)
   run.setAttribute('aria-valuenow', Math.round(share * 100))
-  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : unread ? say('words.doing') : [doing && say(doing), left < 5 && share < .6 ? say('desk.drawing') : timeLeft(left)].filter(Boolean).join('  ')
+  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : unread ? say('words.doing') : [doing && say(doing), left < 5 ? say(share < .6 ? 'desk.drawing' : 'desk.left.soon') : timeLeft(left)].filter(Boolean).join('  ')
   const growing = stage.querySelector('.growing')
   if (growing && preview && growing.dataset.number !== String(preview)) {
     growing.dataset.number = preview
