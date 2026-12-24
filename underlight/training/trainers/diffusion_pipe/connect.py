@@ -30,6 +30,12 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     return files
 
 
+def leaves_out(plan: Plan) -> list[str]:
+    # Moments drawn evenly have no middle to stray from: it reads the word and does nothing with it.
+    even = plan.values.get("timesteps") == "uniform" and plan.values.get("timestep_scale", 1) != 1
+    return ["timestep_scale"] if even else []
+
+
 def _folder(place: Path, part: int) -> Path | None:
     """The one this start writes into: the one it goes on in, or the first that came after it."""
     start = place / "run" / f"part{part}" / "start.json"

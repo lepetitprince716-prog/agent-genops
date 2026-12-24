@@ -55,6 +55,11 @@ class DiffusionPipe(Place):
         plan = self.plan()
         self.assertEqual(set(handing.hand(replace(plan, values={**plan.values, "alpha": 16})).left_out), {"alpha", "seed"})
 
+    def test_how_far_moments_stray_counts_only_where_they_have_a_middle(self):
+        plan = self.plan("anima-style")
+        for timesteps, told in (("sigmoid", False), ("shift", False), ("uniform", True)):
+            self.assertEqual("timestep_scale" in handing.hand(replace(plan, values={**plan.values, "timesteps": timesteps})).left_out, told, timesteps)
+
     def test_the_optimizer_always_has_a_name(self):
         plan = self.plan()
         for chosen, named in (("adamw8bit", "adamw8bit"), ("prodigy", "Prodigy"), ("muon", "adamw")):
