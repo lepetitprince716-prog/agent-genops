@@ -203,7 +203,7 @@ const ROOM = 190, body = document.body, table = $('table'), work = $('work')
 /** The picture before lies whole below the sheet with the words where that leaves room, else as a strip under the new one. Settled when the sheet opens, with the window, and with the number of rulers. */
 let settled = {}
 /** Two pictures of this card lie on the sheet, or will as soon as the one under way has come. A word about one that did not come needs the place too. */
-const areTwo = () => isBroken(top()) || (desk.sheet?.versions ?? []).filter(canCompare).length + Number(isUnderWay(top())) > 1
+const areTwo = () => isBroken(top()) || (isUnderWay(top()) ? desk.sheet.versions.some(canCompare) : Boolean(before()))
 function lies(whole) {
   body.classList.toggle('paired', whole)
   body.classList.toggle('only-one', Boolean(desk.turning) && !whole && !areTwo())

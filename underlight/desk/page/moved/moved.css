@@ -25,6 +25,9 @@
 .may { align-items: center; margin-inline-start: -7px }
 .may .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
 .opened :is(.what-moved, .grip) { display: none }
+/* the sheet with the rulers needs its place */
+.dials .what-moved { display: none }
+@media (max-width: 560px) { .dials .glass { display: none } }
 @media (min-width: 761px) { .with-words { --under: 58px } }
 .tall .with-words { --under: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
 .tall .what-moved { align-content: center }

@@ -262,3 +262,5 @@
 @media (max-width: 520px) { .dials:not(.tooled) .stage { position: sticky; top: 0; z-index: 2; padding-block: 4px; background: var(--ground) } }
 .paired #beside { display: grid; grid-template-rows: minmax(0, 1fr); max-height: 380px }
 .compared { overflow: hidden; height: 100% }
+/* while a new one is drawn its place is kept, and no empty sheet lies there */
+.compared:has(> .knob-bare) { visibility: hidden }
