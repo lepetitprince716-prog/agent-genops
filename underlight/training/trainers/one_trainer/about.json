@@ -7,7 +7,7 @@
   {
    "name": "OneTrainer",
    "marks": ["scripts/train.py", "modules/trainer/GenericTrainer.py", "modules/util/config/TrainConfig.py"],
-   "pythons": ["venv", ".venv", ".pixi/envs/cuda", ".pixi/envs/default", "../../venv"],
+   "pythons": [".pixi/envs/cuda13", ".pixi/envs/cuda12", ".pixi/envs/rocm", ".pixi/envs/xpu", ".pixi/envs/cuda", ".pixi/envs/default", "venv", ".venv", "conda_env", "../../venv"],
    "version": [".git/refs/heads/master~^([0-9a-f]{8})", ".git/HEAD~^([0-9a-f]{8})", "pyproject.toml~(?m)^version\\s*=\\s*[\"']([^\"']+)"]
   }
  ],

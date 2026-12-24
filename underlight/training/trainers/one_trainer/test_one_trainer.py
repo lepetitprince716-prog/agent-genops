@@ -1,12 +1,13 @@
 import contextlib
 import io
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing, hearing
+from underlight.training.trainers import about, copies, handing, hearing
 from underlight.training.trainers.one_trainer import run_onetrainer
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
@@ -62,6 +63,16 @@ class OneTrainer(Place):
         self.assertEqual({"offset_noise_weight", "output_model_format", "learning_rate_scheduler"} & set(told), set())
         source = self.copy(values={"ModelType": "STABLE_DIFFUSION_XL_10_BASE"}, folder="other")
         self.assertEqual(self.handed(self.plan(source=source))[0].lacks, ("config.json:model_type",), "it would train another model without a word")
+
+    def test_its_python_is_where_its_installer_put_it_last(self):
+        """It went from conda to a venv and from there to pixi, and an update leaves the older folder where it is."""
+        folder, name = Path(self.copy()), "python.exe" if os.name == "nt" else "bin/python"
+        for mark in ("scripts/train.py", "modules/trainer/GenericTrainer.py"):
+            self.text(f"one/{mark}", "")
+        for place in ("conda_env", "venv", ".pixi/envs/cuda12", ".pixi/envs/cuda13"):
+            python = self.text(f"one/{place}/{name}", "")
+            found, = copies.at(about.everyone(), folder)
+            self.assertEqual(found.python, python, place)
 
     def test_a_slow_start_is_counted_in_batches(self):
         plan = self.plan("illustrious-style")
