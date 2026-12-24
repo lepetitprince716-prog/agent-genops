@@ -98,7 +98,7 @@
  "trouble.no_free_port": "从 {port} 开始的端口都被占用了。重启电脑，再来试一次。",
  "trouble.not_started_by_us": "这个 ComfyUI 不是从这里启动的，先关掉它的黑色窗口。找不到这个窗口，就重启电脑，再像平时一样打开 Underlight。",
  "trouble.not_started_by_us.open_desk": "我关好了，启动吧",
- "setup.ask_to_close": "请本人来做，绝不要用任务管理器。等他说做好了，再调用 open_desk()。",
+ "setup.ask_to_close": "请本人来做，不要用任务管理器。等他说做好了，再调用 open_desk()。",
  "trouble.restart_first": "{folder} 里的 ComfyUI 在装 Underlight 之前就开着了。把它的黑色窗口关掉一次。找不到这个窗口，就重启电脑。",
  "trouble.restart_first.open_desk": "我关好了，启动吧",
  "setup.renew": "更新",
@@ -126,7 +126,7 @@
  "setup.remove.models": "模型，占得最多，{size}：{folder}。ComfyUI 和别的程序可能也在用。",
  "setup.remove.stays": "取出 Underlight 只会拿走它自己。画纸、图片、模型和 ComfyUI 都还在，要本人自己删文件夹。",
  "setup.remove.one": "只要去掉一张图：{step}。以后还能拿回来。",
- "setup.remove.theirs": "你不删任何东西，由本人来删，先告诉他哪些删了就没了。不用他自己找文件夹：先提出替他一个个打开并选中，用 {step}。路径要么一字不差地照抄，要么不写。这些文件夹的上一级不能删，那里还有别的东西。回收站保持原样。",
+ "setup.remove.theirs": "你不删任何东西，由本人来删，先告诉他哪些删了就没了。不用他自己找文件夹：先提出替他一个个打开并选中，用 {step}。路径要么一字不差地照抄，要么不写。它们外面那层文件夹不能删，那里还有别的东西。回收站保持原样。",
  "setup.remove.marked": "打开了一个窗口，文件夹“{name}”已经选中。请本人在那里按 Delete，只删这一个。它会进回收站，还能拿回来；太大放不下时，Windows 会先问。",
- "setup.remove.no_window": "这里打不开窗口。把上面的路径一字不差地给本人；只删那个文件夹，上一级不动。"
+ "setup.remove.no_window": "这里打不开窗口。把上面的路径一字不差地给本人；只删那个文件夹，外面那层不动。"
 }
