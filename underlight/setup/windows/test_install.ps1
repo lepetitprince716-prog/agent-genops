@@ -11,7 +11,7 @@ $Home1 = Join-Path ([IO.Path]::GetTempPath()) "ul-$PID"
 [void][IO.Directory]::CreateDirectory($Home1)
 
 function Assert-Equal($Wanted, $Got, [string]$About) {
-    if ("$Wanted" -ne "$Got") { $script:Failed++; Write-Output "FAIL $About : wanted '$Wanted', got '$Got'" } else { Write-Output "ok   $About" }
+    if ("$Wanted" -ne "$Got") { $script:Failed++; Write-Output "FAIL $About : wanted '$Wanted', got '$Got'"; if ($script:Log -and (Test-Path -LiteralPath $script:Log)) { Get-Content -LiteralPath $script:Log -Tail 12 | ForEach-Object { "     $_" } } } else { Write-Output "ok   $About" }
 }
 function Get-TroubleOf([scriptblock]$Act) {
     $script:State.trouble = $null
@@ -222,7 +222,7 @@ try {
                     if ($way -eq 'quota') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('{"error": "come back tomorrow"}'); $from = 0 }
                     $raw = [Text.Encoding]::ASCII.GetBytes($head); $stream.Write($raw, 0, $raw.Length)
                     if ($way -eq 'silent') { [void]$over.WaitOne(20000) }
-                    elseif ($way -eq 'hushes') { $stream.Write($body, $from, 1000); [void]$over.WaitOne(20000) }
+                    elseif ($way -eq 'hushes') { $stream.Write($body, $from, 300000); [void]$over.WaitOne(20000) }
                     elseif ($way -eq 'crawls') { for ($at = $from; $at -lt $body.Length; $at += 2000) { $stream.Write($body, $at, [math]::Min(2000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
                     elseif ($way -eq 'thirds') { $stream.Write($body, $from, [math]::Min(1000000, $body.Length - $from)) }
                     elseif ($way -eq 'restarts') { $stream.Write($body, 0, 2900000) }
@@ -242,7 +242,7 @@ try {
         Get-TroubleOf { Get-Wanted $Wanted ($Ways | ForEach-Object { "$(if ($_ -eq 'good') { $here.Replace('127.0.0.1', 'localhost') } else { $here })/$_/got.bin" }) $Home1 }
     }
     function Set-Note([string]$Text) { $script:Notes += $Text }
-    $got = Join-Path $Home1 'got.bin'
+    $got = Join-Path $Home1 'got.bin'; $script:Log = Join-Path $Home1 'lines.log'
     $Near.pauses = @(0); $Near.listen = 60; $Near.hush = 60; $Near.trial = 3; $Near.worth = 0.1; $Near.decent = 1000000; $Near.enough = 1000000
 
     Assert-Equal 'none' (Get-From 'thirds') 'a connection that breaks off twice'
@@ -258,7 +258,7 @@ try {
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'the file is whole again'
     $Near.listen = 60; $Near.hush = 4
     Assert-Equal 'none' (Get-From 'hushes', 'good') 'a place that falls silent in the middle'
-    Assert-Equal 'hushes 0, good 1000' ($asked -join ', ') 'is left while its line is still open'
+    Assert-Equal 'hushes 0, good 300000' ($asked -join ', ') 'is left while its line is still open'
     $Near.hush = 60
 
     $Near.listen = 0.3; $Near.trial = 0.5; $Near.decent = 1e9
