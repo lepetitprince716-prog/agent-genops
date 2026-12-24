@@ -45,6 +45,7 @@ class Addresses(unittest.TestCase):
 
         class Ear(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
                 asked.append(self.path)
                 self.send_response(200)
                 self.end_headers()
