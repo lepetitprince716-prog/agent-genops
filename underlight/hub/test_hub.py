@@ -178,6 +178,24 @@ class Operations(Bench):
             self.assertEqual(operations.run("fetch", given, self.call)["trouble"]["code"], code, given)
         self.assertIn("fetch", operations.run("fetsh", {}, self.call)["trouble"]["say"])
 
+    def test_what_lies_inside_an_argument_is_checked_with_it(self):
+        @operations.operation()
+        def lay(call, files: list[str] = [], boxes: list[list[float]] = [], sizes: list[int] = [], lamps: list[dict] = [], share: float = 0, more: dict = {}) -> Answer:
+            """Lay."""
+            return Answer({"files": files, "boxes": boxes, "sizes": sizes, "lamps": lamps, "share": share, "more": more})
+
+        box = [0.1, 0.2, 0.5, 1]
+        for given, came in (
+            ({"files": "a\0.png\ud83e"}, {"files": ["a.png\ufffd"]}), ({"files": '["a\\u0000", 2]'}, {"files": ["a", "2"]}), ({"more": {"a\0": ["\0b", float("nan"), 10**40]}}, {"more": {"a": ["b", None, None]}}),
+            ({"boxes": box}, {"boxes": [box]}), ({"boxes": [box, box]}, {"boxes": [box, box]}), ({"sizes": 3}, {"sizes": [3]}), ({"lamps": {"x": 1}}, {"lamps": [{"x": 1}]}), ({"sizes": "", "share": "", "files": []}, {}),
+        ):
+            answer = operations.run("lay", given, self.call)
+            self.assertEqual({name: value for name, value in answer["result"].items() if value}, came, given)
+        for given, wanted in (({"files": ["a", None]}, "list of strings, not None"), ({"boxes": [[0.1, "x"]]}, "list of lists of numbers, not x"), ({"sizes": [1, "x"]}, "list of integers, not x"), ({"lamps": ["x"]}, "list of objects, not x"), ({"share": "[" * 5000}, "number, not [["), ({"share": "9" * 5000}, "number, not 99")):
+            trouble = operations.run("lay", given, self.call)["trouble"]
+            self.assertEqual(trouble["code"], "wrong_argument", given)
+            self.assertIn(f"should be a {wanted}", trouble["say"])
+
     def test_only_the_person_may_allow_what_asks(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]
         self.assertEqual(asked["question"], "Fetch 9?")

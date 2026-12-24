@@ -29,6 +29,9 @@ class FromSomebodyElse(unittest.TestCase):
         for said in ('{"\\ud83e": ["\\uDD8A", "\\ud83e\\udd8a"]}', '{"\ud83e": ["\udd8a", "\U0001f98a"]}'):
             self.assertEqual(parsing.parsed(said), {"\ufffd": ["\ufffd", "\U0001f98a"]})
 
+    def test_the_sign_that_ends_a_text_elsewhere_is_never_left(self):
+        self.assertEqual(parsing.parsed('{"a\\u0000": ["\\u0000b", "c\\\\u0000"]}'), {"a": ["b", "c\\u0000"]})
+
     def test_a_file_is_read_no_further_than_any_is_long(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "a.json")

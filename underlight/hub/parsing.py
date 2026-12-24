@@ -14,17 +14,18 @@ _MOST = 1_000_000
 _ONE_SHAPE = bytes.maketrans(b"{}", b"[]")
 _NO_SIGN = bytes(set(range(256)) - set(b'"[]{}'))
 _LONGEST_NUMBER = 32
+_TO_MEND = ("\\ud", "\\uD", "\\u0000")
 
 
 def parsed(text: str | bytes) -> Any:
-    """NaN, infinity and numbers that no field holds come out as None, the way a page writes them, and half a character as the sign for a lost one."""
+    """NaN, infinity and numbers that no field holds come out as None, the way a page writes them, and texts the way `sound` leaves them."""
     if isinstance(text, bytes):
         text = text.decode(json.detect_encoding(text), "replace")
     text = whole(text)
     if _is_too_much(text):
         raise ValueError("nested too deep or in too many pieces")
     found = json.loads(text, parse_constant=lambda name: None, parse_float=_float, parse_int=_int)
-    return json.loads(whole(json.dumps(found, ensure_ascii=False))) if "\\ud" in text or "\\uD" in text else found
+    return sound(found) if any(sign in text for sign in _TO_MEND) else found
 
 
 def parsed_file(path: Path, most: int = LARGEST) -> Any:
@@ -33,6 +34,19 @@ def parsed_file(path: Path, most: int = LARGEST) -> Any:
     if len(raw) > most:
         raise ValueError(f"more than {most} bytes")
     return parsed(raw)
+
+
+def sound(value: Any) -> Any:
+    """The same for a value that is there already. Half a character becomes the sign for a lost one, and the sign with the number 0 goes, because it ends every path and every text of other programs."""
+    if isinstance(value, str):
+        return whole(value).replace("\0", "")
+    if isinstance(value, (list, tuple)):
+        return [sound(one) for one in value]
+    if isinstance(value, dict):
+        return {sound(str(name)): sound(one) for name, one in value.items()}
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    return None if isinstance(value, int) and abs(value) >= 10**_LONGEST_NUMBER else value
 
 
 def whole(text: str) -> str:
