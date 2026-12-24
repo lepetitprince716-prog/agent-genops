@@ -318,6 +318,21 @@ class Older(Desk):
             laying._definitions(call, graph)
         self.assertEqual((caught.exception.code, caught.exception.facts), ("pack_missing", {"pack": "SkinTokens", "size": "19 MB"}))
 
+    def test_every_card_is_laid_by_each_comfyui_since_the_oldest_we_promise(self):
+        """`captured/older.json` holds what changed since 0.46.0 of the nodes on our cards: how the last version before each change described them, the newest first."""
+        pack = Path(shelf.__file__).parents[1]
+        known = {kind: entry for path in pack.glob("*/captured/object_info.json") for kind, entry in json.loads(path.read_text(encoding="utf-8")).items()}
+        graphs = {path: json.loads(path.read_text(encoding="utf-8")) for path in sorted(pack.glob("cards/*/graphs/*.json"))}
+        for version, older in json.loads((CAPTURED / "older.json").read_text(encoding="utf-8")).items():
+            known |= older
+            for path, graph in graphs.items():
+                nodes = [node for name, node in graph.items() if name != "_sheet"]
+                if {node["class_type"] for node in nodes} <= known.keys():
+                    with self.subTest(path.stem, comfyui=version):
+                        canvas.sheet(graph, known, str)
+                        listed = [(value, shelf._listed(older[node["class_type"]], port)) for node in nodes if node["class_type"] in older for port, value in node["inputs"].items()]
+                        self.assertEqual([value for value, values in listed if values and value not in values], [])
+
 
 class Canvas(Desk):
     def setUp(self):
