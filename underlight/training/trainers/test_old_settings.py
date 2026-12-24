@@ -61,6 +61,10 @@ class WindowOfKohya(Place):
             self.read("whole.toml", 'architecture = "sdxl"\nlearning_rate = 1e-6\ntrain_batch_size = 4\n')
         self.assertEqual(caught.exception.code, "training_settings_unknown")
 
+    def test_a_switch_that_was_off_is_told_only_where_ours_is_on(self):
+        read = self.read("ink.toml", "network_dim = 8\nnetwork_module = 'networks.lora'\ncache_latents = true\nsave_model_as = 'safetensors'\nenable_bucket = false\nno_half_vae = false\ncolor_aug = false\nv_pred_like_loss = 0.0\nkeep_tokens = 0\nclip_skip = 2\nrandom_crop = true\n")
+        self.assertEqual(read.strange, {"enable_bucket": False, "no_half_vae": False, "clip_skip": 2, "random_crop": True})
+
 
 if __name__ == "__main__":
     unittest.main()

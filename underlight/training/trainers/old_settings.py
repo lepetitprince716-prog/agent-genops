@@ -5,7 +5,7 @@ import json
 import math
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +53,9 @@ def read(file: Path, abouts: dict[str, About], a_look: int, repeats: int = 1, ba
         if lists := [about.name for about in able if _lists_pictures(_written(about), told)]:
             raise Trouble("training_settings_pictures", again, file=file.name, trainer=", ".join(lists))
         raise Trouble("training_settings_unknown", again, file=file.name, known=", ".join(about.name for about in able))
-    return best
+    # Windows save hundreds of switches that are off. Only where we write the same one does it mean something that it was off.
+    ours = {_name(target) for target in _beside_our_words(next(about for about in able if about.name == best.trainer))}
+    return replace(best, strange={name: value for name, value in best.strange.items() if value not in (False, 0) or _name(name) in ours})
 
 
 def _parsed(file: Path) -> dict[str, Any]:
@@ -145,7 +147,7 @@ def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: 
             (name, raw[word]), *rest = said
             steps |= {word} & _IN_STEPS.keys() if name in in_steps else set()
             idle |= {other: given for other, given in rest if other and other != name and not _same(given, raw[word])}
-    _look_at_the_rest(about, written, flat, used)
+    _look_at_the_rest(about, flat, used)
     listed = [number for name, value in flat.items() if _name(name) == "num_repeats" and (number := _number(value, None))]
     if len(set(listed)) < 2:
         used |= {name for name in flat if _name(name) == "num_repeats"}
@@ -200,11 +202,15 @@ def _said(about: About, written: dict[str, Any], word: str, rule: Any, look: Any
             yield target, max(_numbers(given), default=given) if one else given
 
 
-def _look_at_the_rest(about: About, written: dict[str, Any], flat: dict[str, Any], used: set[str]) -> None:
-    """What we write without a word of ours. A switch or a number that differs from ours is told, a path or a name is not."""
+def _beside_our_words(about: About) -> dict[str, Any]:
+    """What we write without a word of ours."""
     bases = about.bases.values()
-    ours = {**written, **{key: value for base in bases for key, value in base.keys.items()}, **{key: "" for base in bases for key in base.files.values() if key}}
-    for target, value in ours.items():
+    return {**_written(about), **{key: value for base in bases for key, value in base.keys.items()}, **{key: "" for base in bases for key in base.files.values() if key}}
+
+
+def _look_at_the_rest(about: About, flat: dict[str, Any], used: set[str]) -> None:
+    """A switch or a number that differs from ours is told, a path or a name is not."""
+    for target, value in _beside_our_words(about).items():
         key, given = _get(flat, target.split(":", 1)[-1])
         if given is None or not isinstance(value, (bool, int, float)) or _same(value, given) or target.split(":", 1)[-1].startswith("_"):
             used.update(key)
