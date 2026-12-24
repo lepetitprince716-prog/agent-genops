@@ -33,7 +33,7 @@ What is chosen on the page arrives as one `change_card`, so that `undo_change` t
 
 ## A file for somebody else
 
-A card of a workflow is given away as a workflow that opens in any ComfyUI, with the card in `extra.underlight_card`. `clean.py` takes out folders, names, keys and addresses; prompts of the first step, words the workflow came with, and names of pictures are left out before. Words of later steps go along, and the answer says so. A file that comes in is checked against the keys a card may have, and the person is asked before it is taken in.
+A card of a workflow is given away as a workflow that opens in any ComfyUI, with the card in `extra.underlight_card`. `clean.py` takes out folders, names, keys and addresses; prompts of the first step, words the workflow came with, and names of pictures are left out before. The workflow holds a harmless sentence in their place, because an empty one draws whatever the model likes. Words of later steps go along, and the answer says so. A file that comes in is checked against the keys a card may have, and the person is asked before it is taken in.
 
 ## Files, titles and what is missing
 

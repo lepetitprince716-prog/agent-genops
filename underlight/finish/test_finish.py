@@ -36,6 +36,7 @@ else:
     WHY = ""
 
 HERE = Path(__file__).parent
+NETWORKS = Path(sys.executable).resolve().parent.parent / "ComfyUI" / "models" / "detection"
 NODES = {name: entry for part in ("finish", "poster") for name, entry in json.loads((HERE.parent / part / "captured" / "object_info.json").read_text(encoding="utf-8")).items()}
 POSTER = {
     "look": "wall", "voice": "here", "script": "hans", "canvas": [1000, 666.67], "at": [0, 0], "tall": 666.67, "paper": "",
@@ -181,6 +182,26 @@ class Doors(unittest.TestCase):
         for text in PACK.glob("cards/*/texts/en.json"):
             for step in re.findall(r'(?:read|do)_more\(what="(\w+)"', " ".join(json.loads(text.read_text("utf-8")).values())):
                 self.assertRegex(told, rf"(?m)^{step} ", text.parent.parent.name)
+
+
+class Example(unittest.TestCase):
+    FOLDER = shelf.card("face_and_hands").folder
+
+    def given(self):
+        return [place.box for place in places.read(json.loads((self.FOLDER / "tour.json").read_text(encoding="utf-8"))["make"]["settings"]["places"])]
+
+    def test_its_faces_have_the_room_around_them_that_the_card_looks_at(self):
+        """A picture cut close to a face is found by nobody, and enlarged so far that the model leaves it blurred."""
+        for left, top, right, bottom in self.given():
+            self.assertLess(max(right - left, bottom - top), 0.5)
+
+    @unittest.skipUnless(torch and all((NETWORKS / name).is_file() for name in (parts.NAMES if torch else ())), "needs the networks that find faces")
+    def test_the_card_finds_them_by_itself(self):
+        with Image.open(self.FOLDER / "from.webp") as shown:
+            found = parts.find(np.asarray(shown.convert("RGB"), np.float32) / 255, ("face",), NETWORKS.joinpath)
+        self.assertEqual(len(found), len(self.given()))
+        for one, box in zip(found, self.given()):
+            self.assertGreater(parts.shared(one.box, box), 0.9)
 
 
 class Desk(unittest.TestCase):

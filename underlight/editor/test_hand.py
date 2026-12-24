@@ -80,6 +80,11 @@ class Hand(unittest.TestCase):
         written, = self.said(script.replace("{0}", "takePrompt('1dog, solo', 'an AI')"))
         self.assertEqual((written["prompt"], written["idea"], written["by"]), ("1dog, solo", "a dog", "an AI"))
 
+    def test_a_file_of_another_card_keeps_its_own_words(self):
+        """Neither file lies on a sheet of the desk yet, so only their cards tell them apart."""
+        opened, = self.said("mark.card = 'one'; mark.idea = 'a cat'; box.value = 'safe, a cat'; acts[0]([], 'level'); Object.assign(mark, { card: 'other', choice: 'two', idea: 'a boat' }); box.value = 'a boat'; acts[0]([], 'open'); acts[0]([], 'left')")
+        self.assertEqual((opened["prompt"], opened["idea"]), ("a boat", "a boat"))
+
     def test_only_words_that_were_changed_are_yellow(self):
         pairs = [("a red cat, sleeping", "a blue cat, sleeping"), ("one two three", "one two three"), ("the lamp is on", "the old brass lamp is on"), ("a b c d", "a x c y"), ("cat", "cat and\n\ndog "), ("a long tail", "a tail")]
         found = self.run_in_node(f"const {{ changedWords }} = await import('./yellow.js')\nfor (const [before, now] of {json.dumps(pairs)}) console.log(JSON.stringify(changedWords(before, now)))")

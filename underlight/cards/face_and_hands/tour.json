@@ -3,20 +3,24 @@
   "face_and_hands/from.webp"
  ],
  "make": {
-  "idea": "His face is blurry, make it clear",
+  "idea": "Their faces are blurry, make them clear",
   "settings": {
    "places": [
     {
      "part": "face",
-     "box": [
-      0.04,
-      0.0,
-      0.93,
-      1.0
-     ]
+     "box": [0.15, 0.129, 0.406, 0.527]
+    },
+    {
+     "part": "face",
+     "box": [0.596, 0.386, 0.819, 0.76]
     }
    ]
   }
  },
- "page": [["press", "#work .key"]]
+ "page": [
+  [
+   "press",
+   "#work .key"
+  ]
+ ]
 }

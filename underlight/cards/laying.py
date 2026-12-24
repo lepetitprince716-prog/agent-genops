@@ -46,7 +46,7 @@ class Laid:
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None, outside: tuple[str, ...] | None = None) -> Laid:
     """`outside` names the values that lie on the sheet to be turned, in this order, instead of those the card brings."""
-    graph = card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))
+    graph = card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt or card.own_words(choice), **settings, **taken.values}))
     size = taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))
     graph = {"_sheet": _with_room(beginning.laid_out(_laid_out(card, choice, outside, settings), graph), prompt, size), **graph}
     definitions = card.described(graph, _definitions(call, graph))

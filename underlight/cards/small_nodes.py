@@ -1,5 +1,6 @@
 from comfy_api.latest import io
 
+from ..hub import texts
 from .sizes import SIZES
 
 
@@ -37,5 +38,16 @@ class Words(io.ComfyNode):
         )
 
     @classmethod
+    def validate_inputs(cls, words: str | None = None) -> bool | str:
+        """A wire is None here. What it brings is only known in `execute`."""
+        return words is None or bool(words.strip()) or _nothing_written()
+
+    @classmethod
     def execute(cls, words: str) -> io.NodeOutput:
+        if not words.strip():  # some models draw undressed people when nobody says anything
+            raise ValueError(_nothing_written())
         return io.NodeOutput(words.strip())
+
+
+def _nothing_written() -> str:
+    return texts.say(texts.nearest(texts.computers()), "cards.nothing_written")

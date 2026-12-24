@@ -399,6 +399,14 @@ class Canvas(Desk):
             mark = {"card": "text_to_picture"}
             return seen({"prompt": graph, "extra_data": {"extra_pnginfo": {"workflow": {"extra": {"underlight": mark}}}}})["prompt"]
 
+    def test_what_nobody_chose_or_wrote_is_said_before_anything_is_loaded(self):
+        choose, words = {"class_type": "LoadImage", "inputs": {"image": ""}}, {"class_type": "UnderlightWords", "inputs": {"words": ["2", 0]}}
+        for typed in ("", " \n", "safe, "):
+            seen = self.through_the_handler({"1": choose, "2": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": typed}}, "3": words})
+            self.assertEqual((seen["1"]["inputs"], seen["3"]["inputs"]), ({"image": self.page.say("cards.choose.image")}, {"words": ""}))
+        given = {"1": {**choose, "inputs": {"image": "a.png"}}, "2": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "a cat"}}, "3": words}
+        self.assertEqual(from_editor._with_what_lacks(self.page, given), given)
+
     def test_the_editor_is_told_what_stands_for_something_else_in_the_graph(self):
         sheet, _, _ = self.draw(model="anima")
         (self.root / "output").mkdir(exist_ok=True)

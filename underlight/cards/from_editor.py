@@ -18,6 +18,7 @@ from .laying import in_order
 log = logging.getLogger("underlight")
 _EVERY = 0.4
 _ARRIVES_WITHIN = 20
+_FILES = {"LoadImage": "image", "LoadVideo": "file"}
 
 
 def listen(call: Call) -> None:
@@ -27,8 +28,11 @@ def listen(call: Call) -> None:
     def seen(asked: dict[str, Any]) -> dict[str, Any]:
         workflow = ((asked.get("extra_data") or {}).get("extra_pnginfo") or {}).get("workflow") or {}
         mark = (workflow.get("extra") or {}).get("underlight")
-        if not mark or asked.get("client_id") == jobs.CLIENT or mark.get("card") not in shelf.cards():
+        if not mark or asked.get("client_id") == jobs.CLIENT:
             return asked
+        ready = _with_what_lacks(replace(call, language=texts.nearest(mark.get("language") or call.language)), asked["prompt"])
+        if ready != asked["prompt"] or mark.get("card") not in shelf.cards():
+            return {**asked, "prompt": ready}
         asked = {**asked, "prompt_id": asked.get("prompt_id") or str(uuid.uuid4()), "prompt": in_order(asked["prompt"])}
         asked["prompt"] = _understood(asked["prompt"], mark)
         its = replace(call, language=texts.nearest(mark.get("language") or call.language))
@@ -36,6 +40,22 @@ def listen(call: Call) -> None:
         return asked
 
     server.add_on_prompt_handler(seen)
+
+
+def _with_what_lacks(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
+    """Where no picture is chosen or nothing is written, ComfyUI refuses the job before it loads anything, and says what to do. An empty name of a file
+    is its whole input folder to it, and it would begin. It repeats a name it does not find, so ours is the sentence."""
+    nothing = {"", *(choice.lead.strip(" ,") for card in shelf.ours().values() for choice in card.choices)}
+
+    def lacks(node: dict[str, Any]) -> dict[str, Any]:
+        port, inputs = _FILES.get(node["class_type"], ""), node["inputs"]
+        if port and isinstance(name := inputs.get(port), str) and not name.strip():
+            return {port: call.say(f"cards.choose.{port}")}
+        source = inputs.get("words") if node["class_type"] == PLAIN else None
+        said = graph.get(source[0], {}).get("inputs", {}).get("value") if isinstance(source, list) else source
+        return {"words": ""} if isinstance(said, str) and said.strip(" ,\n") in nothing else {}
+
+    return {id: {**node, "inputs": {**node["inputs"], **lacking}} if (lacking := lacks(node)) else node for id, node in graph.items()}
 
 
 def _understood(graph: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:

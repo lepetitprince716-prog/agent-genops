@@ -1,6 +1,7 @@
 """A card as one file for somebody else, and such a file coming in."""
 from __future__ import annotations
 
+import copy
 import json
 import re
 from pathlib import Path
@@ -30,6 +31,7 @@ def packed(call: Call, card: OwnCard, by: str, terms: str) -> tuple[dict[str, An
     graph = cards[card.id].get("graph")
     if not graph:
         return {MARK: inside}, cleaner
+    graph = _with_example(graph, card)
     names = {key: text for key, text in OwnCard.words(card, call.language).items()}
     definitions = needs.installed(call, {node["class_type"] for name, node in graph.items() if name != "_sheet"})
     if missing := sorted({node["class_type"] for name, node in graph.items() if name != "_sheet"} - definitions.keys()):
@@ -41,6 +43,15 @@ def packed(call: Call, card: OwnCard, by: str, terms: str) -> tuple[dict[str, An
     document["extra"][MARK] = inside
     packs = ", ".join(cards[card.id]["card"]["own"].get("needs", {}).get("packs", ()))
     return given_away.with_needs(call, document, first["name"], call.say("cards.given.packs", packs=packs) if packs else ""), cleaner
+
+
+def _with_example(graph: dict[str, Any], card: OwnCard) -> dict[str, Any]:
+    """What opens in ComfyUI holds harmless words in the place of the person's own. The card inside it holds none, because a desk asks for them."""
+    graph, choice = copy.deepcopy(graph), card.choices[0]
+    for place in graph["_sheet"]["bind"].get("prompt", ()):
+        node, _, port = place.rpartition(".")
+        graph[node]["inputs"][port] = card.example(choice, {})
+    return graph
 
 
 def _usual(language: str, key: str) -> str:

@@ -86,6 +86,17 @@ class Beyond(unittest.TestCase):
         self.assertEqual((first.source, again.source), ("v1", "v1"))
         self.assertEqual(self.make({"right": 100}).source, again.id)
 
+    def test_a_shape_ordered_a_second_time_is_another_try_on_the_same_picture(self):
+        shape = {"shape": "phone", "at": [0.5, 0.7]}
+        first = self.make(shape, door="chat", prompt="a beach")
+        wide, high = first.settings["paper"]["left"] + 600 + first.settings["paper"]["right"], first.settings["paper"]["top"] + 800 + first.settings["paper"]["bottom"]
+        Image.new("RGB", (wide, high)).save(self.root / "output" / "tall.png")
+        sheets.change(self.call, self.sheet, first.id, state="done", picture="tall.png", width=wide, height=high)
+        again = self.make(shape, door="chat", prompt="a beach")
+        self.assertEqual((again.source, again.settings["paper"]), (first.source, first.settings["paper"]))
+        shown = operations.run("lay_paper", {"sheet": self.sheet, "paper": shape}, self.at("chat"))
+        self.assertEqual(shown["result"]["paper"], first.settings["paper"])
+
     def test_it_can_be_drawn_once_more_by_another_door_without_saying_the_paper_again(self):
         first = self.finish(self.make({"right": 300}))
         answer = operations.run("make", {"idea": "a forest", "prompt": "a forest", "card": "draw_beyond", "sheet": self.sheet}, self.at("chat"))

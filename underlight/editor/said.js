@@ -117,7 +117,7 @@ export function look(anew = false) {
   const all = now ? JSON.stringify([now.mark, now.prompt, facts()?.version, now.node.widgets.map(({ value, type }) => type === 'underlight' ? 0 : value)]) : ''
   if (all === last && anew !== true) return
   last = all
-  if (now) before = { ...now, sheet: now.mark.sheet, version: now.mark.version, choice: now.mark.choice, own: Boolean(framed(now)) }
+  if (now) before = { ...now, card: now.mark.card, sheet: now.mark.sheet, version: now.mark.version, choice: now.mark.choice, own: Boolean(framed(now)) }
   for (const act of acts) {
     try {
       act(now)
@@ -135,7 +135,7 @@ function carry() {
     const { lead = '' } = laid
     now.mark.idea = laid.document.extra.underlight.idea ?? (now.prompt.startsWith(lead) ? now.prompt.slice(lead.length) : now.prompt)
   }
-  if (now && before && now.mark.sheet === before.sheet && now.mark.version === before.version && now.mark.choice !== before.choice) {
+  if (now && before && now.mark.card === before.card && now.mark.sheet === before.sheet && now.mark.version === before.version && now.mark.choice !== before.choice) {
     const { idea, by, wrote, older, own, prompt } = before
     Object.assign(now.mark, { idea, written_by: by, wrote, older })
     put(now, own && idea.trim() ? (laid?.lead ?? '') + idea.trim() : prompt)

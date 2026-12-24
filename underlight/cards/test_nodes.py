@@ -16,6 +16,7 @@ except ImportError as error:
     raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
 
 from underlight.cards.sizes import SIZES
+from underlight.cards.small_nodes import Words
 
 LOCALES = {path.parent.name: json.loads(path.read_text(encoding="utf-8")) for path in Path(cards.__file__).parents[1].glob("locales/*/nodeDefs.json")}
 SAYS_IT_ALL = {"model", "clip", "vae", "sampler", "words", "width", "height"}
@@ -37,6 +38,13 @@ class InTheEditor(unittest.TestCase):
                 for slots, said in (({slot.id: slot for slot in node.inputs}, its["inputs"]), ({str(n): slot for n, slot in enumerate(node.outputs)}, its["outputs"])):
                     self.assertEqual({name: bool(slot.tooltip) for name, slot in slots.items()}, {name: "tooltip" in slot for name, slot in said.items()}, (language, node.node_id))
                     self.assertTrue(all(slot["name"] for slot in said.values()), (language, node.node_id))
+
+    def test_without_words_nothing_is_drawn(self):
+        for nothing in ("", " \n"):
+            self.assertIsInstance(Words.validate_inputs(nothing), str)
+            with self.assertRaises(ValueError):
+                Words.execute(nothing)
+        self.assertEqual((Words.validate_inputs(), Words.validate_inputs("a cat"), Words.execute(" a cat ").args), (True, True, ("a cat",)))
 
     def test_the_sizes_of_a_shape_are_the_ones_it_gives(self):
         for language, words in LOCALES.items():

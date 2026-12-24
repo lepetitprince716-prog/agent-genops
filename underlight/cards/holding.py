@@ -6,11 +6,21 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..hub import Call, sheets, turned
-from . import beginning, wearing
+from ..models import files
+from . import beginning, shelf, wearing
 from .dials import SIZE
 from .shelf import Card, Choice, dial_name
 
 STARTING_CARD = "text_to_picture"
+
+
+def lead_of(names: Iterable[str]) -> str:
+    """What the first card puts before plain words for the model these files belong to, or nothing. It is known by a file that only such a model loads."""
+    known: dict[str, set[str]] = {"": set()}
+    for choice in shelf.ours()[STARTING_CARD].choices if STARTING_CARD in shelf.ours() else ():
+        known.setdefault(choice.lead, set()).update(file["name"] for file in (files(choice.model) if choice.model else ()))
+    given = {*names} - known[""]
+    return next((lead for lead, its in known.items() if lead and given & its), "")
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ FAST, PLAIN = "moss-turbo", "moss"
 STAND_INS = {
     "page.js": "export const app = { refreshComboInNodes: async () => {} }\nconst it = () => ({ classList: { toggle() {} }, replaceChildren(...rows) { this.rows = rows }, rows: [] })\nglobalThis.document = { head: { appendChild: one => one }, createElement: it, querySelector: () => null, querySelectorAll: () => globalThis.ruled.map(textContent => ({ textContent })), documentElement: { dataset: { ulKnobs: '' } } }\nglobalThis.ruled = []\nexport const make = (tag, props, ...rows) => Object.assign(it(), { tag, ...props, rows })\n",
     "hub.js": "export const asked = [], answers = {}, told = []\nexport const ask = async (name, given) => { asked.push([name, given]); const its = answers[name]; if (its?.trouble) throw Object.assign(new Error(), its); return its }\nexport const answer = ask\nexport const hear = act => told.push(act)\nexport const say = key => key\n",
-    "moment.js": "export const follow = () => {}\nexport const moment = () => ({ phase: 'idle' })\n",
+    "moment.js": "export const heard = [], follow = act => heard.push(act)\nexport const now = { phase: 'idle' }, moment = () => now\n",
     "place.js": "export const layAgain = () => {}\n",
     "signs.js": "export { make as h } from './page.js'\n",
     "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\nexport const wordless = () => null\n",
@@ -40,6 +40,18 @@ class Lacking(unittest.TestCase):
             seen.push(said())
             console.log(JSON.stringify(seen))
         """), [[True, []], [False, ["Sampler: euler instead of res_6s."]], True, [False, ["editor.lacks", "editor.lacks.where", "Sampler: euler instead of res_6s."]]])
+
+    def test_a_job_without_a_picture_or_words_is_told_in_our_sentence_alone(self):
+        self.assertEqual(self.played("""
+            const { app } = await import('./page.js'), { line } = await import('./trouble.js'), { opened } = await import('./table.js'), { answers } = await import('./hub.js'), { heard, now } = await import('./moment.js')
+            answers.what_is_missing = { files: [] }
+            await opened[0]([], 'open')
+            app.lastNodeErrors = { 1: { class_type: 'LoadImage', errors: [{ message: 'Custom validation failed for node', details: 'image - Invalid image file: cards.choose.image' }] } }
+            now.phase = 'broken'
+            for (const act of heard) act(now)
+            await new Promise(done => setTimeout(done, 1600))
+            console.log(JSON.stringify(line.rows.map(row => row.rows.join(''))))
+        """), ["cards.choose.image"])
 
     def test_a_style_that_is_gone_is_said_at_once_and_left_out_without_letting_go_of_anything(self):
         self.assertEqual(self.played("""

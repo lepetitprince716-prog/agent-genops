@@ -116,6 +116,11 @@ async function whyBroken() {
 /** ComfyUI did not take the job at all, so the desk has never heard of it. */
 function whyRefused() {
   if (broken || gone() || missing?.files.length || moment().phase !== 'broken') return
+  const refused = Object.values(app.lastNodeErrors ?? {}).flatMap(({ errors }) => errors.map(({ details }) => details ?? '')), lacks = ['cards.choose.image', 'cards.choose.file', 'cards.nothing_written'].map(key => say(key)).find(said => refused.some(details => details.includes(said)))
+  if (lacks) {
+    broken = { say: lacks, repairs: [] }
+    return show()
+  }
   const wrong = Object.values(app.lastNodeErrors ?? {}).flatMap(({ class_type: node, errors }) => errors.map(({ message, details }) => `${node}: ${message} ${details ?? ''}`.trim()))
   const detail = wrong.join('; ') || store('executionError')?.lastPromptError?.message
   if (!detail) return

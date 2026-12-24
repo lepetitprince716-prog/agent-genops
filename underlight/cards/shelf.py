@@ -22,6 +22,7 @@ _LARGEST_SEED = 2**53 - 1
 """A browser reads a larger number as another one."""
 ENVELOPES = ("draw", "line", "colour", "change", "move", "solid", "use")
 """Where the cards lie on the page, in this order. Their names are `desk.envelope.<id>`."""
+_HARMLESS = "a paper boat on a quiet lake"
 PICTURES = ("from", "to", "good", "moves", "samples")
 ControlKind = Literal["choice", "number", "switch", "seed", "words", "style"]
 
@@ -188,6 +189,23 @@ class Card:
     def plainly(self, choice: Choice, idea: str, says: str, settings: Mapping[str, Any], paper: Sheet | None = None) -> str:
         """The words for the model when nobody wrote a prompt: what the person said, and what has to agree with what lies there."""
         return choice.lead + ", ".join(filter(None, (idea, says)))
+
+    def own_words(self, choice: Choice) -> str:
+        """What the graph of a card says to its model when the card asks nobody for words."""
+        recipe = self.recipe(choice) if choice.graph and "words" not in self.takes.values() else {}
+        for place in recipe.get("bind", {}).get("prompt", ()):
+            node, _, port = place.rpartition(".")
+            return self._file(choice)[node]["inputs"][port]
+        return ""
+
+    def example(self, choice: Choice, settings: Mapping[str, Any]) -> str:
+        """The words of a graph that goes to somebody else before anybody wrote any: our own example in English, said to the model as the desk says a person's sentence."""
+        if self.own_words(choice) or "prompt" not in self.recipe(choice)["bind"]:
+            return ""
+        if choice.gone and "mark" not in self.takes.values():
+            return choice.gone
+        idea = _HARMLESS if self.is_own else texts.load("en").get(f"card.{self.id}.example", _HARMLESS)
+        return "\n".join(self.spread(self.plainly(choice, idea, "", settings), settings))
 
     def spread(self, words: str, settings: Mapping[str, Any]) -> list[str]:
         """The words of every picture when nobody wrote a prompt and there is only what the person said."""

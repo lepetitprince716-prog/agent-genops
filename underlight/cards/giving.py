@@ -60,13 +60,13 @@ def shown(path: Path) -> str:
 
 
 def one_of_ours(call: Call, card: shelf.Card, choice: shelf.Choice, name: str) -> dict[str, Any]:
-    """A card of the pack as a workflow, with what was tested and nothing of the person's: no words, no pictures, plain names of files."""
+    """A card of the pack as a workflow, with what was tested and nothing of the person's: our own example for words, no pictures, plain names of files."""
     from .. import canvas
     from . import laying
 
-    seeds = {control.id: 1 for control in card.own_controls(choice) if control.kind == "seed"}
+    settings = card.settings({control.id: 1 for control in card.own_controls(choice) if control.kind == "seed"}, choice)
     try:
-        document = laying.lay(call, card, choice, "", card.settings(seeds, choice)).document
+        document = laying.lay(call, card, choice, card.example(choice, settings), settings).document
     except canvas.CANNOT_LAY:
         raise Trouble("no_sheet_for_it", card=name) from None
     plain = {there: name for name, there in listed_now(call, choice.model).items()}
@@ -75,7 +75,35 @@ def one_of_ours(call: Call, card: shelf.Card, choice: shelf.Choice, name: str) -
         if node.get("type") == "LoadImage" and node.get("widgets_values", [None])[0] == "":
             node["widgets_values"][0] = _STAND_IN
     kinds = sorted({node["type"] for node in _nodes(document) if str(node.get("type", "")).startswith("Underlight")})
-    return with_needs(call, document, name, call.say("cards.given.ours", nodes=", ".join(kinds), page=_PAGE, part=card.part) if kinds else "", choice.loads(files(choice.model)) if choice.model else [])
+    first = [call.say("cards.given.all_ages", lead=choice.lead.partition(",")[0])] if choice.lead else []
+    return with_needs(call, document, name, "\n\n".join([*first, *([call.say("cards.given.ours", nodes=", ".join(kinds), page=_PAGE, part=card.part)] if kinds else [])]), choice.loads(files(choice.model)) if choice.model else [])
+
+
+def with_example(document: dict[str, Any]) -> dict[str, Any]:
+    """A sheet on which nobody wrote anything goes away with the example of its card, like the card itself. Words that stand there stay as they are."""
+    mark = (document.get("extra") or {}).get("underlight") or {}
+    card = shelf.cards().get(mark.get("card", ""))
+    choice = next((choice for choice in card.choices if choice.id == mark.get("choice")), None) if card else None
+    places = _places_of_words(document) if choice else []
+    if places and not any(node["widgets_values"][at].strip() for node, at in places):
+        said = card.own_words(choice) or card.example(choice, mark.get("settings") or {})
+        for node, at in places:
+            node["widgets_values"][at] = said
+            if "value" in node.get("widgets_values_named", {}):
+                node["widgets_values_named"]["value"] = said
+    return document
+
+
+def _places_of_words(document: dict[str, Any]) -> list[tuple[dict[str, Any], int]]:
+    """The field of the words lies inside a card, and each card around it shows it once more. A field for what to leave out is none of them."""
+    closed, found = {inner["id"] for inner in document.get("definitions", {}).get("subgraphs", ())}, []
+    for node in _nodes(document):
+        fields = [port["name"] for port in node.get("inputs") or () if port.get("widget")]
+        at = 0 if (node.get("properties") or {}).get("underlight") == "words" else fields.index("prompt") if node["type"] in closed and "prompt" in fields else -1
+        values = node.get("widgets_values")
+        if at >= 0 and isinstance(values, list) and at < len(values) and isinstance(values[at], str):
+            found.append((node, at))
+    return found
 
 
 def with_needs(call: Call, document: dict[str, Any], name: str, nodes: str, silent: list[dict[str, Any]] = []) -> dict[str, Any]:

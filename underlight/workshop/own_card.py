@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..cards import shelf
+from ..cards import holding, shelf
 from ..hub import Answer, Call, Repair, Trouble, places, texts
 from . import needs
 
@@ -235,9 +235,15 @@ def read(data: dict[str, Any], path: Path) -> OwnCard:
     own = data["own"]
     data = {name: value for name, value in data.items() if name != "own"}
     card = shelf.from_json(data, path.parent)
-    choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own)}) for choice in card.choices)
+    choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own), "lead": choice.lead or _lead(card, choice)}) for choice in card.choices)
     steps = ({"card": path.parent.name, "model": "own", "settings": {}}, *own["then"]) if own.get("then") else ()
     return OwnCard(**{**vars(card), "id": path.parent.name, "choices": choices}, own=own, steps=steps)
+
+
+def _lead(card: shelf.Card, choice: shelf.Choice) -> str:
+    """Plain words go to a model of a workflow as they go to the same model on our own cards."""
+    parts = json.loads((card.folder / "graphs" / choice.graph).read_text(encoding="utf-8")) if card.takes.get("idea") else {}
+    return holding.lead_of(needs.plain(value) for name, node in parts.items() if name != "_sheet" for value in node["inputs"].values() if isinstance(value, str))
 
 
 def _how(own: dict[str, Any]) -> str:

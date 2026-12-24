@@ -4,6 +4,7 @@ import copy
 from collections.abc import Iterator
 from typing import Annotated, Any
 
+from ..cards import giving
 from ..hub import Answer, Call, operation
 from . import partners
 from .library import library
@@ -18,7 +19,7 @@ _HEIGHT = 110
 @operation(doors=("page",))
 def for_anyone(call: Call, document: Annotated[dict[str, Any], "A graph as ComfyUI's editor saves it."]) -> Answer:
     """The same graph with ComfyUI's own nodes in place of ours, for people who do not have Underlight. Says which other packs it still needs."""
-    document = copy.deepcopy(document)
+    document = giving.with_example(copy.deepcopy(document))
     swapped = _Swap(call, document).all()
     known = call.running().get("/object_info")
     inner = {graph.get("id") for graph in (document.get("definitions") or {}).get("subgraphs", ())}

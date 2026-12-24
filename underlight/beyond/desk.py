@@ -29,9 +29,8 @@ def lay_paper(
 ) -> Answer:
     """Lay larger paper under a picture and see it before anything is drawn: how large it gets, and where the picture lies in it."""
     pile = sheets.read(call, sheet)
-    found = before_letters(pile, pile.version(version) if version else on_top(pile))
+    found, laid = _under(call, pile, paper or STEP_BACK, version, call.door == "chat")
     size = (found.width, found.height)
-    laid = _read(call, pile, paper or STEP_BACK, size)
     given = {**laid.told(), "of": found.id}
     if call.door == "page":
         return Answer({
@@ -75,12 +74,21 @@ def _paper(call: Call, pile: sheets.Sheet, name: str, given: Any) -> Taken:
     """The new paper, and the version it lies under. The same paper with other words begins with that version again."""
     given = given or STEP_BACK
     of = given.get("of") if isinstance(given, dict) else None
-    # A title goes around no corner: the picture under it grows, and the words are set anew in its new shape.
-    version = before_letters(pile, pile.version(str(of)) if of else on_top(pile))
+    version, laid = _under(call, pile, given, str(of or ""), True)
     size = (version.width, version.height)
-    laid = _read(call, pile, given, size)
     _allowed(call, pile, laid, size)
     return Taken({name: {**laid.told(), "of": version.id}}, {**laid.told(), "picture": loadable(call, pile.id, version.id)}, version.id, laid.size(*size))
+
+
+def _under(call: Call, pile: sheets.Sheet, given: Any, version: str, again: bool) -> tuple[sheets.Version, papers.Paper]:
+    """The picture that gets the paper, and the paper. A title goes around no corner: the picture under it grows, and the words are set anew in its new shape.
+    A shape that the picture on top was given already is another try, and that begins where the last one did."""
+    found = before_letters(pile, pile.version(version) if version else on_top(pile))
+    laid = _read(call, pile, given, (found.width, found.height))
+    while again and not version and not laid.is_any and found.card == CARD and found.source:
+        found = before_letters(pile, pile.version(found.source))
+        laid = _read(call, pile, given, (found.width, found.height))
+    return found, laid
 
 
 def _read(call: Call, pile: sheets.Sheet, given: Any, size: tuple[int, int]) -> papers.Paper:

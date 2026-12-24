@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import giving, on_the_canvas, pretend, shelf
-from underlight.hub import places
+from underlight.cards import giving, laying, on_the_canvas, pretend, shelf
+from underlight.hub import places, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 
@@ -38,6 +38,41 @@ class Given(unittest.TestCase):
             answer, note = self.give(id)
             self.assertEqual(answer["name"], f"{name} {self.call.say(f'card.{entry.opens}.model.{model}')}")
             self.assertIn(f"**{name}**", note)
+
+    def with_words(self):
+        """Every card and model that is told in words what to draw."""
+        return [(card, choice) for card in shelf.lying() if isinstance(card, shelf.Card) for choice in card.choices if "prompt" in card.recipe(choice)["bind"]]
+
+    def written(self, document):
+        """What the node with the words sends, and what the card around it shows."""
+        return {node["widgets_values"][at] for node, at in giving._places_of_words(document)}
+
+    def test_a_card_goes_away_with_the_words_the_desk_would_say(self):
+        """Without them Anima draws a half-undressed woman. A new card is held to it too."""
+        for card, choice in self.with_words():
+            with self.subTest(card=card.id, choice=choice.id):
+                said, = self.written(giving.one_of_ours(self.call, card, choice, "a card"))
+                self.assertTrue(said.strip())
+                self.assertTrue(all(line.startswith(choice.lead) for line in said.split("\n")), said)
+                if card.takes.get("idea") and not choice.gone:
+                    example = texts.load("en")[f"card.{card.id}.example"]
+                    self.assertEqual(said, "\n".join(card.spread(card.plainly(choice, example, "", {}), {})))
+
+    def test_every_card_for_a_model_that_undresses_people_says_safe(self):
+        """Whoever adds such a card without a `lead`, a hand or words of its own hears of it here."""
+        for card, choice in self.with_words():
+            graph = card.graph(choice, {})
+            if any(str(node["inputs"].get("unet_name", "")).startswith("anima") for node in graph.values()):
+                by_hand = any(node["class_type"] == "UnderlightHand" and node["inputs"]["way"] == "tags" for node in graph.values())
+                self.assertTrue(by_hand or (choice.lead or card.own_words(choice)).startswith("safe, "), f"{card.id} {choice.id}")
+
+    def test_an_empty_sheet_saved_for_anyone_gets_the_same_words_and_a_written_one_keeps_its_own(self):
+        for card, choice in self.with_words():
+            with self.subTest(card=card.id, choice=choice.id):
+                settings = card.settings({control.id: 1 for control in card.own_controls(choice) if control.kind == "seed"}, choice)
+                empty, own = (laying.lay(self.call, card, choice, words, settings).document for words in ("", "a cat, not safe"))
+                self.assertEqual(self.written(giving.with_example(empty)), {card.own_words(choice) or card.example(choice, settings)})
+                self.assertEqual(self.written(giving.with_example(own)), {"a cat, not safe"})
 
     def test_the_desk_knows_every_card_that_was_handed_out_though_no_sheet_of_it_lies_there(self):
         for card in (card for card in shelf.lying() if isinstance(card, shelf.Card) and card.choices):

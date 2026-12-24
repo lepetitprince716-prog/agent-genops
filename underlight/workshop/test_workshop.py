@@ -656,6 +656,20 @@ class Giving(Bench):
         self.assertEqual(kinds, sorted(node["class_type"] for name, node in card.graph(card.choices[0], {}).items()))
         self.assertFalse([kind for kind in kinds if kind.startswith("Underlight")])
 
+    def test_it_opens_with_harmless_words_and_those_its_model_needs(self):
+        card = shelf.card(self.private())
+        prompt = card.recipe(card.choices[0])["bind"]["prompt"][0].partition(".")[0]
+        for painter, lead in (("krea2.safetensors", ""), ("anima-turbo-v1.2b.safetensors", "safe, ")):
+            file = card.folder / "graphs" / "graph.json"
+            graph = json.loads(file.read_text(encoding="utf-8"))
+            next(node for name, node in graph.items() if name != "_sheet" and "ckpt_name" in node["inputs"])["inputs"]["ckpt_name"] = painter
+            file.write_text(json.dumps(graph), encoding="utf-8")
+            card = own_card.read(json.loads((card.folder / "card.json").read_text(encoding="utf-8")), card.folder / "card.json")
+            packed, _ = giving.packed(self.chat, card, "", "")
+            self.assertIn(f"{lead}a paper boat on a quiet lake", [value for node in job.read(packed, self.nodes).graph.values() for value in node["inputs"].values()])
+            self.assertEqual(packed["extra"]["underlight_card"]["cards"][card.id]["graph"][prompt]["inputs"][card.recipe(card.choices[0])["bind"]["prompt"][0].partition(".")[2]], "")
+            self.assertEqual(card.plainly(card.choices[0], "a cat", "", {}), f"{lead}a cat")
+
     def test_dropped_on_another_desk_it_is_the_card_again_once_the_person_agrees(self):
         mine = self.private()
         desk.change_card(self.chat, mine, outside=["lora_strength"], inside=["cfg"])
