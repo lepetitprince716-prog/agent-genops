@@ -13,6 +13,7 @@ from typing import Any
 
 from . import operations, toolbox
 from .client import LONGEST, Desk, attached, plain
+from .troubles import Trouble
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 """Protocol versions that begin with a handshake."""
@@ -153,6 +154,8 @@ class McpDoor:
         if state := params.get("requestState"):
             return self._told(name, name, self._after_question(str(state), params.get("inputResponses"), going))
         tool, (name, given) = name, toolbox.meant(name, given)
+        if not isinstance(given, dict):
+            return self._told(tool, name, {"ok": False, "trouble": Trouble("wrong_argument", argument="with", wanted="object", given=str(given)[:80]).told("en")})
         self._desk.ai, self._desk.can_ask = client.name, client.shows_questions
         if operations.takes(name, "written_by") and not given.get("written_by"):
             given = {**given, "written_by": client.name}

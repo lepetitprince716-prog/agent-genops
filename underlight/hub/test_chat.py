@@ -307,6 +307,13 @@ class Chat(unittest.TestCase):
             self.assertIn("did: add_pack", self.reply(id)["result"]["content"][0]["text"])
         self.assertEqual(self.desk.asked, [("add_pack", {"pack": "a"})] * 3)
 
+    def test_what_a_step_takes_written_as_a_sentence_is_told_as_a_wrong_argument(self):
+        self.begin(CLAUDE_CODE)
+        for id, (tool, what) in enumerate((("read_more", "node_packs"), ("read_more", "training"), ("do_more", "draw_again"), ("do_more", "make")), 1):
+            self.call(id, tool, {"what": what, "with": "the fox"})
+            self.assertIn("wrong_argument: with should be", json.dumps(self.reply(id)), what)
+        self.assertEqual(self.desk.asked, [])
+
     def test_what_a_single_step_takes_stands_in_the_list(self):
         """The first call of an AI is made from the list alone."""
         about = next(op.about for op in toolbox.tools() if op.name == "do_more")
