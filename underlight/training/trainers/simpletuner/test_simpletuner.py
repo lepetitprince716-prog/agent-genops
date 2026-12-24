@@ -167,3 +167,13 @@ class SimpleTuner(Place):
         self.assertEqual((read.trainer, read.steps, read.not_there, read.refused), ("SimpleTuner", 100, [], {}))
         self.assertEqual({name: read.taken[name] for name in ("rank", "learning_rate", "resolution", "batch", "looks")}, {"rank": 24, "learning_rate": 1e-4, "resolution": 768, "batch": 2, "looks": 20})
         self.assertEqual({name for name in read.strange if "." not in name}, {"vae_batch_size"})
+
+    def test_what_an_old_file_counts_or_measures_otherwise_is_translated(self):
+        """It does not count the first look at a picture, can say sizes in millions of dots, calls one optimizer by several names, and reads some settings only beside another one."""
+        pictures = [{"id": "p", "type": "local", "instance_data_dir": "/x", "resolution": 0.262144, "resolution_type": "area", "repeats": 4}]
+        read = self.old(pictures, num_train_epochs=3, max_train_steps=0, checkpointing_steps=50, optimizer="adamw_bf16", lr_scheduler="cosine", lr_warmup_steps=100, noise_offset=0.1)
+        self.assertEqual({name: read.taken.get(name) for name in ("looks", "save_after_looks", "resolution", "optimizer", "scheduler", "warmup", "noise_offset")},
+                         {"looks": 15, "save_after_looks": 5, "resolution": 512, "optimizer": "adamw", "scheduler": "cosine", "warmup": None, "noise_offset": None})
+        self.assertEqual((read.idle, read.refused), ({"lr_warmup_steps": 100, "noise_offset": 0.1}, {}))
+        read = self.old(pictures, max_train_steps=60, lr_scheduler="linear", lr_warmup_steps=10, noise_offset=0.1, offset_noise="true")
+        self.assertEqual({name: read.taken.get(name) for name in ("looks", "warmup", "noise_offset")}, {"looks": 6, "warmup": 10, "noise_offset": 0.1})

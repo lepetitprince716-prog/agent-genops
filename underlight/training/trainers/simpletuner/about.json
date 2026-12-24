@@ -131,6 +131,7 @@
   "noise_offset": "noise_offset",
   "precision": {"to": "mixed_precision", "as": {"bf16": "bf16", "fp16": "fp16", "full": "no"}}
  },
+ "also": {"looks": ["max_train_steps", "num_train_epochs"], "save_after_looks": ["checkpoint_step_interval", "checkpoint_epoch_interval"]},
  "needs": ["config.json:max_train_steps", "config.json:output_dir", "config.json:data_backend_config"],
  "reports": {
   "bar": "Steps:",
