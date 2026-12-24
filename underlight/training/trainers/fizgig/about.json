@@ -167,6 +167,7 @@
   "blocks_out": {"to": "--blocks_to_swap", "unless": [0]},
   "average": {"to": "--ema_decay", "unless": [0]}
  },
+ "also": {"looks": ["max_train_epochs"], "save_after_looks": ["save_every_n_epochs"], "squeeze": ["squeeze"]},
  "needs": ["--family", "--dit", "--dataset_config", "--output_dir", "--max_train_epochs"],
  "reports": {
   "bar": "steps:",

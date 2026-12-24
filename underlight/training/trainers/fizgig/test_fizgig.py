@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import about, copies, handing, knowing
+from underlight.training.trainers import about, copies, handing, knowing, old_settings
 from underlight.training.trainers import test_trainers as common
 from underlight.training.trainers.fizgig import connect
 
@@ -131,6 +131,30 @@ class Handed(Here):
         self.assertEqual((found.name, found.python is not None, found.can("anima"), found.can("illustrious"), found.can("nothing")), ("Fizgig 9.9.8", True, True, True, False))
         (folder / "src" / "fizgig" / "families" / "anima.py").unlink()
         self.assertFalse(found.can("anima"), "a copy from before this base")
+
+
+class Old(Here):
+    def read(self, **more):
+        told = {
+            "LEARNING_RATE": "5e-5", "NETWORK_DIM": "16", "NETWORK_ALPHA": "8", "NETWORK_TYPE": "LoRA (standard)", "MAX_TRAIN_EPOCHS": "30", "SAVE_EVERY_N_EPOCHS": "2", "SEED": "7", "DATASET_MEGAPIXELS": "1.0",
+            "FAMILY_EMA": "0.98 (recommended)", "FAMILY_PRECISION": "4-bit NF4 (smallest)", "BLOCKS_SWAP": "Auto (detect from GPU)", "OPTIMIZER_TYPE": "automagic4", "OPTIMIZER_ARGS": "", "LR_SCHEDULER": "cosine", "CAPTION_DROPOUT": "0.10 (strong)",
+            "SDXL_MIN_SNR": "5", "SDXL_NOISE_OFFSET": "0", "ADAPTIVE_LR": False, "SAVE_STATE": True, "ENABLE_BUCKET": True, "FAMILY_SLIDER_GUIDANCE": "3", "MAX_GRAD_NORM": "1.0", "FAMILY_FT": False,
+        }
+        return old_settings.read(Path(self.text("presets/mine.json", json.dumps({**told, **more}))), {"Fizgig": about.everyone()["Fizgig"]}, 40)
+
+    def test_a_preset_of_its_window_is_read(self):
+        """Its names are in capitals, its choices read as they do in the window, and most of it is for other kinds of training."""
+        old = self.read()
+        self.assertEqual(old.taken, {
+            "looks": 30, "save_after_looks": 2, "resolution": 1024, "rank": 16, "alpha": 8, "learning_rate": 5e-05, "network": "lora", "optimizer": "automagic", "scheduler": "cosine", "min_snr": 5, "leave_out_words": 0.1, "seed": 7,
+            "squeeze": "nf4", "blocks_out": 0, "average": 0.98,
+        })
+        self.assertEqual((old.refused, old.strange, old.idle, old.steps), ({}, {}, {}, 1200))
+
+    def test_what_a_preset_leaves_to_fizgig_or_has_no_counterpart_here_is_told(self):
+        old = self.read(ADAPTIVE_LR=True, FAMILY_PRECISION="Auto (fits your free VRAM)", MAX_GRAD_NORM="0.5", NETWORK_TYPE="LoKR (Kronecker)", LOKR_FACTOR="16")
+        self.assertEqual((old.refused, old.taken["network"], {*old.strange}), ({"squeeze": "auto"}, "lokr", {"ADAPTIVE_LR", "MAX_GRAD_NORM", "LOKR_FACTOR"}))
+        self.assertEqual((old.idle, {"learning_rate", "scheduler"} & old.taken.keys()), ({"LEARNING_RATE": "5e-5", "LR_SCHEDULER": "cosine"}, set()))
 
 
 class Heard(Here):

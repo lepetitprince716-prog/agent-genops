@@ -1,6 +1,7 @@
 """What data cannot say of Fizgig: it counts in looks at all pictures, and one look may have another number of steps than ours."""
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -12,6 +13,11 @@ from .. import Plan, Seen, hearing
 _BAR = re.compile(r"steps:[^\r\n]*?\|\s*(\d+)/(\d+)\s*\[")
 # Somebody who draws waits this long at most. A look that takes longer is given up, back to the last kept state.
 _WORTH_WAITING = 25
+# The presets of its window: names that its command line has in small letters, names that it has otherwise, what stands there when nothing special is asked, and switches that change nothing of the result.
+_SAME = ("NETWORK_DIM", "NETWORK_ALPHA", "NETWORK_TYPE", "LEARNING_RATE", "OPTIMIZER_TYPE", "LR_SCHEDULER", "LR_WARMUP_STEPS", "CAPTION_DROPOUT", "MAX_TRAIN_EPOCHS", "SAVE_EVERY_N_EPOCHS", "BATCH_SIZE", "SEED")
+_OTHERWISE = {"GRADIENT_ACCUMULATION": "gradient_accumulation_steps", "FAMILY_EMA": "ema_decay", "FAMILY_PRECISION": "precision", "BLOCKS_SWAP": "blocks_to_swap"}
+_USUAL = {"MAX_GRAD_NORM": ("", "1", "1.0"), "STAGE_MP": ("", "off"), "CONTEXT_LORA_PATH": ("",)}
+_ASIDE = ("SAVE_STATE", "SAVE_STATE_ON_TRAIN_END", "ENABLE_CACHE", "RECAPTION_REVISE", "FAMILY_FT_FUSED", "FAMILY_MP_FACECROPS_FIRST")
 
 
 def counts(total: int, save_every: int, look: float) -> tuple[int, int]:
@@ -57,6 +63,29 @@ def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if plan.shows:
         words += _pictures(plan, apart)
     return runs
+
+
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Its window saves a preset in capitals, with every choice as it reads there and with what other kinds of training need. Of that only a switch that is on is told."""
+    if "NETWORK_DIM" not in told:
+        return told, {}
+    said = {name: (str(value).split("(")[0].lower().split() or [""])[-1] for name, value in told.items()}
+    names = {name: name.lower() for name in _SAME} | _OTHERWISE
+    idle = {name: told[name] for name in ("LEARNING_RATE", "LR_SCHEDULER", "LR_WARMUP_STEPS") if told.get("ADAPTIVE_LR") and said.get(name)}
+    now = {theirs: "0" if said[name] == "off" else said[name] for name, theirs in names.items() if said.get(name) and name not in idle}
+    now |= {name.lower(): told[name] for name in ("OPTIMIZER_ARGS", "ENABLE_BUCKET", "BUCKET_NO_UPSCALE") if said.get(name)}
+    now["family_option"] = [f"{name.lower()}={said[f'SDXL_{name}']}" for name in ("MIN_SNR", "NOISE_OFFSET") if said.get(f"SDXL_{name}", "0") not in ("off", "0")]
+    if size := said.get("DATASET_MEGAPIXELS"):
+        now["resolution"] = round(math.sqrt(float(size) * 2**20))
+    # What it may choose by itself is no value of ours.
+    if now.get("precision") == "auto":
+        now["squeeze"] = now.pop("precision")
+    if now.get("blocks_to_swap") == "auto":
+        now["blocks_to_swap"] = 0
+    now |= {name: told[name] for name, usual in _USUAL.items() if said.get(name, "") not in usual}
+    if now.get("network_type") == "lokr" and said.get("LOKR_FACTOR", "8") != "8":
+        now["LOKR_FACTOR"] = told["LOKR_FACTOR"]
+    return now | {name: True for name, value in told.items() if value is True and name not in _ASIDE and name.lower() not in now}, idle
 
 
 def leaves_out(plan: Plan) -> list[str]:
