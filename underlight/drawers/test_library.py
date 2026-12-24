@@ -154,6 +154,12 @@ class Listing(Shelf):
         library.library(self.page).look_again()
         self.assertEqual(library.library(self.page).family(self.look("style")[0]).id, "sdxl")
 
+    def test_a_file_from_before_1970_comes_last_and_the_drawer_opens(self):
+        for name, date in ("new", 2_000_000_000), ("old", -1_000_000_000), ("begun", 0):
+            os.utime(self.style(name), (date, date))
+        found, _ = order.styles(self.page, library.library(self.page), hand.Hand(), "", 5)
+        self.assertEqual([style.thing.title for style in found], ["new", "begun", "old"])
+
     def test_names_are_there_before_the_files_are_read(self):
         for number in range(40):
             self.style(f"s{number}")

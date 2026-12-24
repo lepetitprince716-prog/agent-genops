@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,7 +35,8 @@ class File:
 
     @property
     def changed(self) -> int:
-        return int(self.stamp.split("-")[1])
+        """A date before 1970 has a minus of its own."""
+        return int(re.match(r"\d+-(-?\d+)", self.stamp)[1])
 
     @property
     def face(self) -> Path | None:
