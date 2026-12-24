@@ -81,12 +81,14 @@ h1, h2, h3, .title { font: var(--type-title) }
   :root { --side-gap: 32px; --gap: 20px; --bags: 142px; --high: 60px; --head: 48px }
   #bar { gap: 30px }
 }
+@media (max-width: 800px) { #bar .only span { display: none } }
+@media (max-width: 660px) { #bar h1 { width: 141px } }
 @media (max-width: 560px) {
   :root { --side-gap: 10px; --gap: 10px; --high: 46px; --head: 40px }
   #bar { gap: 10px }
-  #bar h1 { width: 141px }
   #bar > .act:not(.only, .ai, .mine) svg { display: none }
   #bar .mine svg, #bar h1 span { display: none }
+  #bar .only { flex: none; gap: 0 }
   #bar .act { min-width: 0 }
   #bar .act span { overflow: hidden; text-overflow: ellipsis }
   #bar .act wbr { display: none }
@@ -95,7 +97,7 @@ h1, h2, h3, .title { font: var(--type-title) }
   :is(#bar:has(.came), .noted #bar, :has(#beside .ask) > #bar) .ai { position: relative; flex: none }
   :is(#bar:has(.came), .noted #bar, :has(#beside .ask) > #bar) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
   #bar .came { flex: none }
-  :lang(en) #bar { gap: 8px }
+  :lang(en) #bar { gap: 6px }
   .acts { gap: 14px }
   .act { gap: 5px }
 }

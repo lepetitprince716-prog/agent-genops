@@ -35,7 +35,7 @@ view(() => {
       waiting() ? act('plug', asks(waiting()), { class: 'came', onclick: () => lookAtQuestion(waiting()) }) : act('plug', guest(), { class: isHere() ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } }),
       came() && act('image', say(isComing(came()) ? 'desk.came.drawing' : 'desk.came'), { class: 'came', onclick: () => lookAt(came()) })
     ],
-    desk.opened && [h('button', { type: 'button', class: 'act only', 'aria-label': say('desk.set'), 'aria-expanded': String(desk.menu), 'aria-controls': 'menu', onclick: () => { desk.menu = !desk.menu; show() } }, icon('globe')), desk.menu && menu()]
+    desk.opened && [h('button', { type: 'button', class: 'act only', 'aria-label': say('desk.set'), 'aria-expanded': String(desk.menu), 'aria-controls': 'menu', onclick: () => { desk.menu = !desk.menu; show() } }, icon('look'), h('span', {}, say('desk.light')), icon('globe')), desk.menu && menu()]
   ].flat())
 })
 

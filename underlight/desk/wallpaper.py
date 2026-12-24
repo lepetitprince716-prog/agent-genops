@@ -13,7 +13,7 @@ from .palette import Tokens
 
 LARGEST_FILE, LARGEST = 200_000_000, 120_000_000
 """Bytes, and pixels: what a computer opens within a few seconds."""
-_WIDE = 2560
+_WIDE = 3840
 _NAME = re.compile(r"[0-9a-f]{12}\.webp")
 _SHEET = re.compile(r"[\w-]+(?:/[\w-]+)?")
 

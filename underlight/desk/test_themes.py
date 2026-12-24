@@ -55,7 +55,7 @@ class Colours(unittest.TestCase):
 
     def test_words_can_be_read_over_the_whitest_and_the_blackest_wallpaper(self):
         for name, hour, known in self.every():
-            for dim in (0, 45, 100):
+            for dim in (0, themes.RESTS["dim"], 45, 100):
                 over, table = wallpaper.laid_over(known, dim), wallpaper._table(known)
                 for spot in ("#FFFFFF", "#000000"):
                     under = colour.mixed(table, spot, dim / 100)
@@ -162,10 +162,10 @@ class Choosing(unittest.TestCase):
 
         exif = Image.Exif()
         exif[0x010E] = "at my home"
-        first = self.do(self.chat, wallpaper=str(self.picture("holiday at home.jpg", (4000, 1000), exif=exif)))["look"]["wallpaper"]
+        first = self.do(self.chat, wallpaper=str(self.picture("holiday at home.jpg", (8000, 2000), exif=exif)))["look"]["wallpaper"]
         kept = wallpaper.path_of(self.page, first)
         with Image.open(kept) as opened:
-            self.assertEqual((opened.size, opened.format, dict(opened.getexif())), ((2560, 640), "WEBP", {}))
+            self.assertEqual((opened.size, opened.format, dict(opened.getexif())), ((3840, 960), "WEBP", {}))
         self.assertNotIn(b"home", kept.read_bytes())
         self.assertNotIn("holiday", (self.page.places.data / "settings.json").read_text("utf-8"))
         second = looks.lay(self.page, self.picture("other.png", mode="RGBA").read_bytes(), "other.png")["wallpaper"]

@@ -17,6 +17,7 @@ const PATHS = {
   pause: '<path fill="currentColor" d="M7 5h2.6v14H7zM14.4 5H17v14h-2.6z"/>',
   play: '<path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m4 17 5-5.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.5"/>',
+  look: '<circle cx="12" cy="12" r="4.6"/><path fill="currentColor" d="M12 7.4a4.6 4.6 0 0 1 0 9.2z"/><path d="M12 2.6v1.8M12 19.6v1.8M2.6 12h1.8M19.6 12h1.8M5.4 5.4l1.2 1.2M17.4 17.4l1.2 1.2M18.6 5.4l-1.2 1.2M6.6 17.4l-1.2 1.2"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c5 5 5 12 0 17c-5-5-5-12 0-17z"/>',
   pictures: '<rect x="3.5" y="7.5" width="13" height="13" rx="1.3"/><path d="M8 4h11.2A1.3 1.3 0 0 1 20.5 5.3V16"/>',
   quarters: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',

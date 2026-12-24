@@ -9,7 +9,6 @@ import { choose, chosen, colours, heedLook, layFile, pull } from './look.js'
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('./themes.css', import.meta.url).href }))
 
 const PICKED = ['room', 'paper', 'light', 'touch'], WHENS = { night: 'desk.light.night', day: 'desk.light.lit', system: 'themes.system' }
-const RESTS = { dim: 45, blur: 0 }
 const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,.gif,.avif', LARGEST = 200e6
 let settledColours = '', among = false, said = '', busy = false, shown = ''
 
@@ -84,9 +83,10 @@ export const isWallpaper = target => Boolean(target?.closest?.('#behind'))
 
 /** `slim` turns numbers, and the one for the wallpaper is kept when the hand is off. */
 function much(name) {
-  const one = slim({ name: say(`themes.${name}`), back: say('themes.back'), low: 0, high: 100, digits: 0, letGo: () => { one.set(RESTS[name], RESTS[name]); send({ [name]: RESTS[name] }) },
+  const rest = chosen().rests[name]
+  const one = slim({ name: say(`themes.${name}`), back: say('themes.back'), low: 0, high: 100, digits: 0, letGo: () => { one.set(rest, rest); send({ [name]: rest }) },
     turned: value => pull({ [name]: value }), rested: value => send({ [name]: value }) })
-  one.set(chosen()[name], RESTS[name], chosen().by_hand.includes(name))
+  one.set(chosen()[name], rest,chosen().by_hand.includes(name))
   return one.element
 }
 

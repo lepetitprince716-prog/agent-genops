@@ -22,6 +22,8 @@ FIRST, OWN = "underlight", "own"
 WHENS: tuple[When, ...] = ("night", "day", "system")
 PAGE = Path(__file__).with_name("page")
 _NAME = 40
+RESTS = {"dim": 10, "blur": 0}
+"""Where a picture behind the desk begins: as it is, and only a little paler."""
 
 _TRAINING = {
     "room": "ground", "deep": "rim", "slate": "sheet", "slate-up": "over", "glass": "lit", "soft": "school-soft", "pencil-lit": "focus", "done-ink": "text", "side-shadow": "shadow", "lit-soft": "ink-soft", "paper-far": "slip-empty", "rule": "lead-lit",
@@ -53,8 +55,8 @@ class Look:
     when: When = "night"
     own: Own = field(default_factory=Own)
     wallpaper: str = ""
-    dim: int = 45
-    blur: int = 0
+    dim: int = RESTS["dim"]
+    blur: int = RESTS["blur"]
     by_hand: tuple[str, ...] = ()
     """What the person chose with their own hand. An AI asks before it changes this."""
     chosen: bool = False
@@ -83,7 +85,7 @@ def parsed(kept: Any) -> Look:
     return Look(
         theme=kept["theme"] if kept.get("theme") in (*presets(), OWN) else FIRST,
         when=kept["when"] if kept.get("when") in WHENS else "night",
-        own=own, wallpaper=wallpaper.sound(kept.get("wallpaper")), dim=_share(kept.get("dim"), 45), blur=_share(kept.get("blur"), 0),
+        own=own, wallpaper=wallpaper.sound(kept.get("wallpaper")), dim=_share(kept.get("dim"), RESTS["dim"]), blur=_share(kept.get("blur"), RESTS["blur"]),
         by_hand=tuple(name for name in kept.get("by_hand") or () if isinstance(name, str)), chosen=True,
     )
 
@@ -101,7 +103,7 @@ def keep(call: Call, now: Look) -> None:
 def told(call: Call) -> dict[str, Any]:
     """For the page: what is chosen, and what there is to choose from."""
     now = look(call)
-    return {**asdict(now), "own": {**asdict(now.own), **now.own.picked()}, "themes": [*presets()]}
+    return {**asdict(now), "own": {**asdict(now.own), **now.own.picked()}, "themes": [*presets()], "rests": RESTS}
 
 
 def begun_from(now: Look) -> Look:
