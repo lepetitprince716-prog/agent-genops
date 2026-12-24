@@ -364,9 +364,9 @@ class BrokenDown(InAFolder):
         for door in ("chat", "shell"):
             for name, given in (("check_computer", {}), ("open_desk", {}), ("list_cards", {}), ("wait", {"id": "s"}), ("wait", {"id": "r-1"})):
                 with self.subTest(door=door, name=name):
-                    with mock.patch.object(comfy._direct, "open", side_effect=comfy._direct.open) as asked:
+                    with mock.patch.object(comfy._direct, "open", side_effect=comfy._direct.open) as asked, mock.patch.object(time, "sleep", side_effect=time.sleep) as slept:
                         answer = Desk(door).do(name, given)
-                    self.assertLess(sum(call.kwargs["timeout"] for call in asked.call_args_list), 3, "so long it waits for an answer that never comes")
+                    self.assertLess(sum(call.kwargs["timeout"] for call in asked.call_args_list) + sum(call.args[0] for call in slept.call_args_list), 3, "so long it waits for an answer that never comes")
                     self.assertEqual("comfy_is_busy", answer["trouble"]["code"])
                     self.assertEqual((name, given) if name == "wait" else ("check_computer", {}), (answer["trouble"]["repairs"][0]["do"], answer["trouble"]["repairs"][0]["with"]))
 
