@@ -11,7 +11,7 @@
 .solid .peek > .face { object-position: 50% 8% }
 .peek > .back { right: 0; top: 5px; rotate: 2.2deg; filter: brightness(calc(var(--peek) * .78)) }
 .peek > .face { left: 0; top: 0; rotate: -1.2deg }
-.peek i { inset: 0 6% 0 0; background: #E3EEEB; color: #17262A; display: grid; place-items: center; padding-bottom: 14px; filter: brightness(var(--peek)) }
+.peek i { inset: 0 6% 0 0; background: var(--press, #E3EEEB); color: #17262A; display: grid; place-items: center; padding-bottom: 14px; filter: brightness(var(--peek)) }
 .peek i.back { inset: 5px 0 0 6%; filter: brightness(calc(var(--peek) * .78)) }
 .peek i svg { width: clamp(18px, 26%, 30px); height: auto }
 .front {
@@ -92,7 +92,7 @@
 .pile { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px }
 .laid { position: relative; background: var(--sheet); border-radius: 3px; padding: 6px; text-align: center; box-shadow: 0 6px 14px -4px var(--shadow); transition: translate .15s; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start }
 .laid:hover { translate: 0 -3px }
-.laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: #E3EEEB; color: #17262A }
+.laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: var(--press, #E3EEEB); color: #17262A }
 .laid i svg { width: 26px; height: 26px }
 .laid span { display: block; font: var(--type-small); padding-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance }
 

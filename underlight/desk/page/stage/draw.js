@@ -3,6 +3,11 @@ import { lampWay, view, zoomOf } from './setting.js'
 
 /** The grey picture as the node draws it (`stage/pictures.py`), quick enough to follow the hand. The light is the same rule; change both. */
 const NEAR = 0.08, FAR = 220, SHADOW = 1024, OPEN_FLOOR = 0.67
+/** A colour of the page as red, green and blue from 0 to 1. */
+const ofTheme = (name, else_) => {
+  const said = globalThis.document && getComputedStyle(document.documentElement).getPropertyValue(name).trim(), colour = /^#[0-9a-f]{6}$/i.test(said) ? said : else_
+  return [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255)
+}
 const RULE = `
 vec3 stageLight(vec3 look, float open, float floorHere, float ahead, float toUs, vec3 dye) {
   float turned = clamp(dot(look, lamp), 0., 1.), above = .5 + .5 * look.y;
@@ -19,7 +24,7 @@ void main() { spot = mark; at = frame * place + foot; turnedLook = frame * look;
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 at, turnedLook; in vec2 spot; out vec4 colour;
-uniform vec3 lamp, eye, ahead, ground; uniform float strong, floorHere, grounded, picked, moved, bare, painted, bumpy, glossy; uniform sampler2D dye, bumps, shine; uniform mat4 toLamp; uniform sampler2DShadow shade;
+uniform vec3 lamp, eye, ahead, ground, touched; uniform float strong, floorHere, grounded, picked, moved, bare, painted, bumpy, glossy; uniform sampler2D dye, bumps, shine; uniform mat4 toLamp; uniform sampler2DShadow shade;
 ${RULE}
 float open(vec3 place) {
   vec3 p = (toLamp * vec4(place, 1.)).xyz * .5 + .5;
@@ -54,7 +59,7 @@ void main() {
   }
   if (floorHere * grounded > .5) shown = ground * min(shown.r / OPEN + (1. - exp(-max(far - 8., 0.) / 22.)) * (1. - (.5 + .12 * strong) / OPEN), 1.);
   float rim = 1. - abs(dot(look, normalize(way)));
-  colour = vec4(mix(shown, mix(vec3(1.), vec3(1., .847, .29), moved), picked * (.16 + .7 * rim * rim)), 1.);
+  colour = vec4(mix(shown, mix(vec3(1.), touched, moved), picked * (.16 + .7 * rim * rim)), 1.);
 }`.replace('SPREAD', (1.6 / SHADOW).toFixed(6)).replace('REACH', (5.2 / SHADOW).toFixed(6)).replaceAll('OPEN', OPEN_FLOOR.toFixed(3))
 const DARK = `#version 300 es
 precision mediump float; void main() {}`
@@ -80,7 +85,7 @@ class Drawn {
     gl.enable(gl.DEPTH_TEST)
   }
 
-  /** `picked` is the name of what glows, in yellow once a hand has changed it (`own`). `bare` leaves out the floor and the shadows, for the small pictures. `painted` shows solid things in their own colours, `ground` is the colour of floor and air, red, green, blue from 0 to 1. */
+  /** `picked` is the name of what glows, in the colour of the person once a hand has changed it (`own`). `bare` leaves out the floor and the shadows, for the small pictures. `painted` shows solid things in their own colours, `ground` is the colour of floor and air, red, green, blue from 0 to 1. */
   draw(stage, placed, picked = '', { own = false, bare = false, box, painted = false, ground = null } = {}) {
     const { gl } = this, [x, y, width, height] = box ?? [0, 0, this.canvas.width, this.canvas.height]
     const eyes = view(stage.camera), lamp = lampWay(stage.lamp), toLamp = bare ? IDENTITY : lampView(placed, lamp, this.setting)
@@ -98,7 +103,7 @@ class Drawn {
     gl.enable(gl.SCISSOR_TEST)
     gl.scissor(x, y, width, height)
     const sky = bare ? null : 0.5 + 0.12 * stage.lamp.strength
-    gl.clearColor(...bare ? [.863, .918, .902] : ground ?? [sky, sky, sky], 1)
+    gl.clearColor(...bare ? ofTheme('--press', '#DCEAE6') : ground ?? [sky, sky, sky], 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     const { program, at } = this.main
     gl.useProgram(program)
@@ -112,6 +117,7 @@ class Drawn {
     gl.uniform3fv(at('ahead'), eyes.ahead)
     gl.uniform1f(at('strong'), stage.lamp.strength)
     gl.uniform1f(at('moved'), Number(own))
+    gl.uniform3f(at('touched'), ...ofTheme('--you', '#FFD84A'))
     gl.uniform1f(at('bare'), Number(bare))
     gl.uniform1f(at('grounded'), Number(Boolean(ground)))
     gl.uniform3fv(at('ground'), ground ?? [0, 0, 0])
@@ -201,7 +207,7 @@ export class Flat {
     }
     pen.save()
     pen.beginPath(); pen.rect(left, top, width, height); pen.clip()
-    pen.fillStyle = bare ? '#DCEAE6' : `rgb(${Array(3).fill(255 * (.5 + .12 * strong))})`
+    pen.fillStyle = bare ? `rgb(${ofTheme('--press', '#DCEAE6').map(part => Math.round(part * 255))})` : `rgb(${Array(3).fill(255 * (.5 + .12 * strong))})`
     pen.fillRect(left, top, width, height)
     const horizon = top + height / 2 + eyes.ahead[1] / Math.hypot(eyes.ahead[0], eyes.ahead[2]) * zoom
     if (!bare && horizon < top + height) { pen.fillStyle = `rgb(${Array(3).fill(tone([0, 1, 0], .62, 5))})`; pen.fillRect(left, Math.max(horizon, top), width, height) }
@@ -224,7 +230,7 @@ export class Flat {
     }
     for (const [far, corners, look, glows] of faces.sort((a, b) => b[0] - a[0])) {
       const value = tone(look, .8, far / 3)
-      pen.fillStyle = pen.strokeStyle = glows ? `rgb(${value * .7 + 76} ${value * .7 + (own ? 65 : 76)} ${value * .7 + (own ? 22 : 76)})` : `rgb(${value} ${value} ${value})`
+      pen.fillStyle = pen.strokeStyle = glows ? `rgb(${(own ? ofTheme('--you', '#FFD84A') : [1, 1, 1]).map(part => value * .7 + Math.round(part * 76.4)).join(' ')})` : `rgb(${value} ${value} ${value})`
       pen.beginPath()
       corners.forEach(([x, y], n) => n ? pen.lineTo(x, y) : pen.moveTo(x, y))
       pen.closePath(); pen.fill(); pen.stroke()
