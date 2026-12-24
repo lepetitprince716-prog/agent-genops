@@ -105,16 +105,18 @@ class Saying(Fetching):
                 self.assertEqual(len(ours), door == "chat", "a line that a terminal cannot be given is not offered there")
 
     def test_a_line_for_a_terminal_holds_nothing_a_terminal_acts_on(self):
-        for value in ("$(calc)", "`calc`", "%PATH%", 'a" b', "a\nb", "\u201d; calc", "now!"):
-            self.assertEqual((operations.typed("fetch", {"name": value}), operations.typed("fetch", {"more": {"a": [value]}})), ("", ""), value)
+        for value in ("$(calc)", "`calc`", "%PATH%", 'a" b', "a\rb", "\u201d; calc", "now!"):
+            self.assertEqual(operations.typed("fetch", {"name": value}), "", value)
+            deep = operations.typed("fetch", {"more": {"a": [value]}})
+            self.assertFalse(value in deep or not deep, value)
         for value in ("a & calc", "a | b", "a;b", "it's", "(calc)", "a > b", "fox (1).png"):
-            self.assertEqual(operations.typed("fetch", {"more": {"a": [value]}}), "", value)
             self.assertTrue(operations.typed("fetch", {"name": value}).endswith(f'fetch --name "{value}"'), value)
         self.assertTrue(operations.typed("fetch", {"folder": "C:\\my things\\"}).endswith('"C:\\my things\\\\"'))
         call = replace(self.call, comfy=None)
         with mock.patch.dict(operations._known, fetch=replace(operations._known["fetch"], offline=True), open_desk=operations._known["open_desk"]):
             trouble = operations.run("fetch", {"size": 9, "more": {"a": "$(calc)"}}, call)["trouble"]
-        self.assertEqual((trouble["code"], "details" in trouble), ("ask_on_the_desk", False))
+        self.assertEqual(trouble["code"], "ask_on_the_desk")
+        self.assertNotIn("$(calc)", trouble["details"])
 
 
 del Bench, Fetching

@@ -4,9 +4,11 @@ import json
 import sys
 from typing import Any
 
-from . import operations
+from . import command_line, operations
 from .client import Desk, plain
 from .mcp_door import serve
+
+SETTING_BY_SETTING = ". Give each setting as a word of its own, without JSON: --cfg 3 --mark NAME"
 
 
 def main(words: list[str]) -> int:
@@ -25,11 +27,13 @@ def main(words: list[str]) -> int:
     if wants_help and (op := next((op for op in operations.offered("shell") if op.name == words[0]), None)):
         print(f"{_usage(op)}\n    {op.about}")
         for name, field in op.schema["properties"].items():
-            print(f"    --{name}  {'(JSON) ' if field.get('type') in ('object', 'array') else ''}{field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
+            print(f"    --{name}  {_how(name, field)}{field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
         return 0
-    given, wrong = _given(_with_name(words))
+    op = next((op for op in operations.offered("shell") if op.name == words[0]), None)
+    fields = op.schema["properties"] if op else {}
+    given, wrong = command_line.heard(fields, _with_name(words))
     if wrong:
-        print(f"expected --name value, got {wrong}", file=sys.stderr)
+        print(f"expected --name value, got {wrong}{SETTING_BY_SETTING if command_line.SETTINGS in fields else ''}", file=sys.stderr)
         return 2
     desk = Desk("shell")
     desk.can_ask = sys.stdin.isatty() and sys.stdout.isatty()
@@ -49,6 +53,14 @@ def _ask_here(desk: Desk, asked: dict[str, Any]) -> dict[str, Any]:
     return desk.do("wait", {"id": asked["asked"]})
 
 
+def _how(name: str, field: dict[str, Any]) -> str:
+    if name == command_line.SETTINGS and field["type"] == "object":
+        return "Not typed: each setting is a word of its own, such as --cfg 3 --mark NAME. "
+    if field["type"] == "array" and field["items"]["type"] == "string":
+        return "(once for each) "
+    return "(JSON) " if field["type"] in ("object", "array") else ""
+
+
 def _usage(op: operations.Operation) -> str:
     return f"{op.name} " + " ".join(f"--{name}" if name in op.schema["required"] else f"[--{name}]" for name in op.schema["properties"])
 
@@ -58,17 +70,3 @@ def _with_name(words: list[str]) -> list[str]:
     first = next((name for op in operations.offered("shell") if op.name == words[0] for name in op.schema["required"] if op.schema["properties"][name]["type"] == "array"), None)
     bare = next((n for n, word in enumerate(words[1:]) if word.startswith("--")), len(words) - 1)
     return [f"--{first}", json.dumps(words[1 : bare + 1]), *words[bare + 1 :]] if first and bare else words[1:]
-
-
-def _given(words: list[str]) -> tuple[dict[str, str], str]:
-    """`--name value`, `--name=value`, or a bare `--name`, which means yes."""
-    given: dict[str, str] = {}
-    while words:
-        flag, words = words[0], words[1:]
-        if not flag.startswith("--"):
-            return given, flag
-        name, equals, value = flag[2:].partition("=")
-        if not equals:
-            value, words = (words[0], words[1:]) if words and not words[0].startswith("--") else ("true", words)
-        given[name.replace("-", "_")] = value
-    return given, ""

@@ -4,7 +4,6 @@ import difflib
 import inspect
 import json
 import logging
-import re
 import subprocess
 import sys
 import typing
@@ -13,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import guests, orders, paths, places, requests, settings, texts
+from . import command_line, guests, orders, paths, places, requests, settings, terminal, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -44,9 +43,6 @@ _ASK_ON = ("ask_person", "open_desk", "stop")
 """An AI that does anything else has its answer from somewhere, and its open question to the person is over."""
 _FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
 _known: dict[str, Operation] = {}
-_ACTED_ON = re.compile(r"""[\x00-\x1f$`%!"\u201c-\u201f]""")
-"""Even between quotes. Outside of them these count as well."""
-_BARE = re.compile(r"[&|<>^;'()@#*?\u2018-\u201b]")
 
 
 def operation(
@@ -172,28 +168,12 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
 
 
 def typed(name: str, given: dict[str, Any]) -> str:
-    """The whole line for a terminal. With forward slashes it runs in PowerShell, cmd and bash alike. Empty when a value holds a sign that one of them would act on."""
-    words = [word for key, value in given.items() for word in (f"--{key}", _word(value))]
-    return " ".join([subprocess.list2cmdline([Path(sys.executable).as_posix(), "-s", (places.PACK / "cli.py").as_posix(), name]), *words]) if all(words) else ""
-
-
-def _word(value: Any) -> str:
-    if isinstance(value, str):
-        if _ACTED_ON.search(value):
-            return ""
-        return value if re.fullmatch(r"[\w./:\\,=+-]+", value) else f'"{value}{_slashes_at_the_end(value)}"'
-    # The marks inside end the quotes for one terminal and not for another.
-    return "" if any(_ACTED_ON.search(text) or _BARE.search(text) for text in _leaves(value)) else subprocess.list2cmdline([json.dumps(value, ensure_ascii=False)])
-
-
-def _slashes_at_the_end(value: str) -> str:
-    return value[len(value.rstrip("\\")) :]
-
-
-def _leaves(value: Any) -> list[str]:
-    if isinstance(value, dict):
-        value = [*value, *value.values()]
-    return [text for each in value for text in _leaves(each)] if isinstance(value, list) else [str(value)]
+    """The whole line for a terminal. Empty when a value holds a sign that one of them would act on. Forward slashes, because bash eats the others."""
+    said = command_line.words(_known[name].schema["properties"], given) if name in _known else None
+    if said is None:
+        return ""
+    program = subprocess.list2cmdline([Path(sys.executable).as_posix()])
+    return " ".join([f"& {program}" if program.startswith('"') and terminal.is_powershell() else program, "-s", subprocess.list2cmdline([(places.PACK / "cli.py").as_posix(), name]), *said])
 
 
 def person_decides(call: Call, name: str) -> str:
