@@ -230,7 +230,7 @@ class LetteringTest(unittest.TestCase):
         cls.work = Path(holder.name)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
-        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한")
+        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한补袜日周六三点起请自带梯子退潮")
         for face in faces():
             (cls.fonts / face.file).write_bytes(letters)
         for name, instead in (("path", lambda face, folder: folder / face.file), ("ready", lambda face, folder: (folder / face.file).is_file())):
@@ -332,6 +332,27 @@ class LetteringTest(unittest.TestCase):
                     self.assertIn([row["text"].strip() for row in blocks["when"]["rows"]], ([when], when.rsplit(" ", 1)))
                     unit = (one["canvas"][0] * one["canvas"][1]) ** 0.5 / 100
                     self.assertGreater(min(row["size"] for block in one["blocks"] for row in block["rows"]), 3.1 * unit)
+
+    def test_a_date_alone_under_its_title_is_as_wide_as_the_title(self) -> None:
+        picture, _ = poster_picture(480, 720)
+        title, when = "补袜日", "周六三点起，请自带梯子"
+        found = [one for one in self.propose(picture, f"title: {title}\nwhen: {when}", look="sheet", count=6) if one["at"] == [0, 0]]
+        self.assertTrue(found)
+        for one in found:
+            large, small = (block["rows"][0]["size"] for block in one["blocks"])
+            with self.subTest(voice=one["voice"]):
+                self.assertAlmostEqual(small * len(when) / (large * len(title)), 1, delta=0.12)
+
+    def test_a_title_alone_above_its_picture_begins_where_the_picture_begins_and_fills_the_paper(self) -> None:
+        picture, _ = poster_picture(720, 480)
+        for language, title in (("zh-Hans", "退潮"), ("ko", "눈오는 밤")):
+            found = [one for one in self.propose(picture, f"title: {title}", language=language, look="sheet", count=6) if one["at"][0]]
+            self.assertTrue(found)
+            for one in found:
+                [row, *_], margin = one["blocks"][0]["rows"], one["at"][0]
+                with self.subTest(language, voice=one["voice"]):
+                    self.assertAlmostEqual(row["x"], margin, delta=0.15 * row["size"])
+                    self.assertGreater(row["size"] * len(row["text"]), 0.85 * (one["canvas"][0] - 2 * margin))
 
     def test_longer_words_never_leave_their_paper_for_the_picture(self) -> None:
         picture, _ = poster_picture(720, 480)

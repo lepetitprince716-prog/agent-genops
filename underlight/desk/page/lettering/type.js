@@ -88,8 +88,10 @@ export const SMALL = 0.66
 /** A narrow space, which few faces have. */
 const THIN = 0.17
 
-/** Between Han, kana or Hangul and a Latin letter or a digit, in shares of the size. */
-const GAP = 0.06
+/** The white between Han or kana and a Latin letter or a digit, from ink to ink, and the least one between a day and its hour, in shares of the size. */
+const BESIDE = 0.11, HOUR = 0.28
+/** The foot of 月 reaches out to the left, below what one sees as its edge. */
+const FOOT = 0.04
 const LATIN = /[\p{Script=Latin}\d](?:[\p{Script=Latin}\d.:,/'’–-]*[\p{Script=Latin}\d])?/gu
 const heights = new Map()
 
@@ -134,10 +136,18 @@ function parts(text, stack, loud) {
   found.forEach((part, n) => {
     if (part.open) part.gap = -part.open
     const before = found[n - 1]
-    if (before && Boolean(before.latin) !== Boolean(part.latin) && touches.test(part.latin ? [...before.text].at(-1) : [...part.text][0])) part.gap = stack.at(-1).scripts.includes('ko') ? 0 : GAP
+    if (before && Boolean(before.latin) !== Boolean(part.latin) && touches.test(part.latin ? [...before.text].at(-1) : [...part.text][0])) part.gap = stack.at(-1).scripts.includes('ko') ? 0 : apart(before, part, stack)
+    else if (before && part.latin && /[日号號] $/.test(before.text)) part.gap = Math.max(0, HOUR * part.scale - spaceOf(stack))
   })
   return found
 }
+
+/** What is missing between two pieces until their ink stands `BESIDE` from each other. */
+function apart(one, other, stack) {
+  const [before, after] = [[...one.text].at(-1), [...other.text][0]]
+  return Math.max(0, BESIDE * Math.min(1, one.scale, other.scale) - edge(before, one.scale, false, stack).white - edge(after, other.scale, true, stack).white - (after === '月' ? FOOT * other.scale : 0))
+}
+const spaceOf = stack => { pen.font = `400 1000px ${css(stack)}`; return pen.measureText(' ').width / 1000 }
 
 /** The face for Han, kana or Hangul among those of a line. */
 const ownOf = stack => stack.find(face => !face.scripts.includes('latin') && !face.scripts.includes('figures'))
@@ -235,7 +245,9 @@ function edge(letter, scale, first, stack) {
   if (!letter?.trim()) return { white: 0, hang: 0 }
   pen.font = `400 1000px ${css(stack)}`
   const ink = pen.measureText(letter), white = (first ? -ink.actualBoundingBoxLeft : ink.width - ink.actualBoundingBoxRight) / 1000
-  if (/[\p{L}\p{N}]/u.test(letter)) return { white: (Math.min(0.12, Math.max(-0.12, white)) + (isTall(letter) ? closer(stack, 'across') / 2 : 0)) * scale, hang: 0 }
+  // 日 and its like are narrow in their squares
+  const most = /\p{Script=Han}/u.test(letter) ? 0.2 : 0.12
+  if (/[\p{L}\p{N}]/u.test(letter)) return { white: (Math.min(most, Math.max(-0.12, white)) + (isTall(letter) ? closer(stack, 'across') / 2 : 0)) * scale, hang: 0 }
   drawnBy(stack, 'across')
   ruler.textContent = letter
   const wide = ruler.offsetWidth / 1000, trimmed = Math.max(0, ink.width / 1000 - wide)
@@ -258,7 +270,7 @@ export function measure(text, stack, way = 'across', loud = false) {
   const ink = pieces.map(({ text, scale, lift }) => ({ ...inkOf(text), scale, lift }))
   const long = (way === 'down' ? box.height : box.width) / zoom / 1000, letters = [...text], whole = inkOf(text)
   const girth = way === 'down' ? Math.max(...letters.map(letter => { const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = pen.measureText(letter); return (left + right) / 1000 })) : 1
-  const [first, last] = way === 'down' ? [{ white: 0, hang: 0 }, { white: 0, hang: 0 }] : [edge(letters[0], ink[0].scale, true, stack), edge(letters.at(-1), ink.at(-1).scale, false, stack)]
+  const [first, last] = way === 'down' ? [{ white: isTall(letters[0]) ? Math.min(0.12, Math.max(0, 0.88 + closer(stack, way) / 2 - inkOf(letters[0]).up)) : 0, hang: 0 }, { white: 0, hang: 0 }] : [edge(letters[0], ink[0].scale, true, stack), edge(letters.at(-1), ink.at(-1).scale, false, stack)]
   const said = {
     long, up: Math.max(...ink.map(({ up, scale, lift }) => up * scale + lift)), down: Math.max(0, ...ink.map(({ down, scale, lift }) => down * scale - lift)),
     before: first.white, after: last.white, hang: [first.hang, last.hang], rise: whole.rise, fall: whole.fall, girth

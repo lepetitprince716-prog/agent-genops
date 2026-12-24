@@ -51,7 +51,7 @@ const PRINT = { title: 4.5, small: 7 }
 /** Over a picture letters are set large, date and place too, so they are read with less. */
 const LARGE = { title: 3.4, small: 4 }
 /** Letters with many strokes are thinner at the same size. */
-const DENSE = { title: 4.5, small: 4.5 }
+const DENSE = { title: 4.5, small: 4.5 }, HEAVY = { title: 3.4, small: 4.5 }
 
 /** With a small light in the dark among its own colours, before all others. */
 const shining = new WeakMap()
@@ -63,9 +63,9 @@ export function lit(scene) {
 
 /** What lies under the letters: how busy it is, how light, and whether it is what the picture is about. */
 export class Ground {
-  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0], dense = false } = {}) {
+  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0], dense = false, heavy = false } = {}) {
     if (dense) scene = lit(scene)
-    Object.assign(this, { scene, paper, canvas, behind, at, dense, least: paper ? PRINT : dense ? DENSE : LARGE })
+    Object.assign(this, { scene, paper, canvas, behind, at, dense, least: paper ? PRINT : dense ? heavy ? HEAVY : DENSE : LARGE })
     const { grid } = scene
     scene.sums ??= Object.fromEntries(['rough', 'figure', 'low', 'high', 'cutout'].filter(name => grid[name]).map(name => [name, summed(grid[name], grid.columns, grid.rows)]))
     scene.solid ??= summed(grid.figure.map(value => (value > 0.42 ? 1 : 0)), grid.columns, grid.rows)
@@ -168,8 +168,10 @@ export class Ground {
     const own = inks.own.filter(one => one.strength > 0.085 && this.goes(one.ink)).map(one => this.readable(one, title.boxes)).filter(Boolean)
     title.ink = (own.sort((a, b) => clear(b) - clear(a))[0] ?? best(title.boxes)).ink
     const small = blocks.filter(block => block !== title), every = small.flatMap(block => block.boxes)
+    // under a light title of Han, kana or Hangul on a picture a dark line looks like a mistake
+    const kin = !this.paper && this.dense && plain.find(ink => luminance(ink) > 0.35 === luminance(title.ink) > 0.35)
     // one ink for all of them is calmer than the last bit of contrast
-    const whole = !this.paper && plain.includes(title.ink) ? { ink: title.ink } : best(every)
+    const whole = !this.paper && plain.includes(title.ink) ? { ink: title.ink } : kin && this.contrast(kin, every) >= 2.8 ? { ink: kin } : best(every)
     for (const block of small) {
       const same = this.contrast(title.ink, block.boxes)
       block.ink = same >= least.small && block.voice === title.voice ? title.ink : whole.ink
