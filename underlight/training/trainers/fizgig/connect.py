@@ -47,6 +47,9 @@ def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if warmup := plan.values.get("warmup"):
         _say(words, "--lr_warmup_steps", [str(round(warmup * plan.total if warmup < 1 else warmup))])
     _say(words, "--optimizer_args", [" ".join(plan.values.get("optimizer_args", ()))])
+    # Left to itself it may take a base in four bits, and of that no block can wait in main memory.
+    if _said(words, "--precision") == ["auto"] and _said(words, "--blocks_to_swap") not in ([], ["-1"]):
+        _say(words, "--precision", ["int8"])
     if "--family_option" in words:
         first, *more = _said(words, "--family_option")
         _say(words, "--family_option", [first])

@@ -75,6 +75,11 @@ class Handed(Here):
         _, told = self.told(self.plan("krea2-style", values={"blocks_out": 12, "squeeze": "int8"}))
         self.assertEqual((told["--precision"], told["--blocks_to_swap"]), (["int8"], ["12"]))
 
+    def test_krea_2_keeps_eight_bits_when_parts_of_it_are_to_wait_in_main_memory(self):
+        """On a card with 16 GB it would choose four bits by itself, and then nothing waits there."""
+        _, told = self.told(self.plan("krea2-style"))
+        self.assertEqual((told["--precision"], told["--blocks_to_swap"]), (["int8"], ["16"]))
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")
