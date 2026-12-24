@@ -5,7 +5,7 @@ from collections.abc import Callable
 from typing import Annotated, Any, TypeVar
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
-from . import drawing, holding, shelf, takes, timing, wearing
+from . import bringing, drawing, holding, shelf, takes, timing, wearing
 
 AT_ONCE = 5
 """Seconds a picture may take for letting go of a ruler to be enough."""
@@ -57,7 +57,7 @@ def turn_values(
 
     paper, card, choice, before, wanted = _on_what_lies_there(lay)
     now = paper.version(before.version.id).turned
-    told = {"sheet": paper.id, "turned_and_not_drawn_yet": turned.line(now), "rulers": list(paper.outside or ()), **_brought(card, choice, given, wanted)}
+    told = {"sheet": paper.id, "turned_and_not_drawn_yet": turned.line(now), "rulers": list(paper.outside or ()), **bringing.told(call, card, bringing.between(card, choice, card.spelled_out(given, choice), wanted))}
     turned.tells(call.who, paper.id, turned.state(paper))
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.hand")))
 
@@ -173,6 +173,7 @@ def _fitted(call: Call, sheet: str, card: shelf.Card, choice: shelf.Choice, befo
     own = card.spelled_out(own, choice)
     kept, lists = holding.carried(before, card, choice, True), {dial.id for dial in choice.dials if not dial.is_number}
     known = card.known(call, choice) if lists & {*own} else {name: [kept[name]] for name in lists & {*kept}}  # what lies there was taken already
+    kept, _, _ = bringing.usable(card, choice, kept, known)
     set_to = card.settings({**kept, **own}, choice, known, [before.settings, *([{**before.settings, **own}] if exactly else [])])
     set_to |= takes.fitted(card.takes, own)
     set_to |= wearing.fitted(call, choice, {name: own[name] for name in wearing.NAMES if name in own}, {"idea": before.idea, "sheet": sheet, "card": card.id, "model": choice.id, "settings": given})
@@ -214,12 +215,6 @@ def _count(outside: tuple[str, ...], settings: dict[str, Any]) -> int:
     return styles + len({"size" if name in shelf.SIZE else name for name in outside} - {"styles", "seed"})
 
 
-def _brought(card: shelf.Card, choice: shelf.Choice, asked: dict[str, Any], came: dict[str, Any]) -> dict[str, Any]:
-    wanted = {name: value for name, value in card.spelled_out(asked, choice).items() if isinstance(came.get(name), (int, float))}
-    moved = {name: came[name] for name, value in wanted.items() if str(value) != str(came[name]) and float(value) != came[name]}
-    return {"brought_to": moved} if moved else {}
-
-
 _soon: dict[str, threading.Timer] = {}
 _begun: dict[str, tuple[str, turned.Turned]] = {}
 _one_by_one: dict[str, threading.Lock] = {}
@@ -258,7 +253,7 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
                 return
             if lay_drawn(call, sheet, its, before):
                 return
-            answer = drawing.draw(call, {"sheet": sheet, "card": card}, before.held)
+            answer = drawing.draw(call, {"sheet": sheet, "card": card, "settings": _instead(call, its, before)}, before.held)
             _begun[sheet] = answer.result["version"], before.turned
         except Trouble as trouble:
             jobs.log.info("nothing was drawn on letting go: %s", trouble.code)
@@ -266,9 +261,16 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
     threading.Thread(target=_clear_away, args=(call, sheet, _begun[sheet]), name="underlight at once", daemon=True).start()
 
 
+def _instead(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, Any]:
+    """The tested value for what this ComfyUI does not know. Nobody is there to be asked when a hand lets go."""
+    choice = card.choice(before.model or before.choice.id)
+    taken, _, swapped = bringing.usable(card, choice, holding.carried(before, card, choice, True), card.known(call, choice))
+    return {name: taken[name] for name in swapped}
+
+
 def _is_quick(call: Call, paper: sheets.Sheet, card: shelf.Card, before: holding.Before) -> bool:
     choice = card.choice(before.model or before.choice.id)
-    wanted = card.settings(holding.carried(before, card, choice, True), choice, card.known(call, choice), [before.settings])
+    wanted, _ = bringing.settled(card, choice, holding.carried(before, card, choice, True), card.known(call, choice), [before.settings])
     return is_quick(call, card, choice, wanted, timing.size_of_source(paper, before.version))
 
 

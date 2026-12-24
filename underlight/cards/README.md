@@ -10,6 +10,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `holding.py` | what a new version takes over from the one before, and what the person holds |
 | `trying.py` | several values side by side, going on with one |
 | `turning.py` | turning values without drawing, giving them back, drawing when the hand lets go |
+| `bringing.py` | what is used where a value cannot be drawn with here, and the sentence for it, for all doors |
 | `knobs.py` | what can be turned on a sheet, in one description for the page and the editor |
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
@@ -100,7 +101,7 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 - The words at the ends of its ruler are the texts `card.<id>.ends.<model>.<dial>.low` and `.high`, because CFG does something else to each model. Where all models agree, `card.<id>.ends.<dial>` is enough. Leave them out where nobody looked.
 - A choice may say how far a style goes on it: `"strength": {"low": 0, "high": 1.2, "step": 0.05, "five": [0, 0.3, 0.6, 0.9, 1.2]}`, which is also what counts without it. The recommended strength is the one its maker names.
 - `step` is what a ruler snaps to. A number that somebody types or an AI names stays as it is within the range, and whole where the steps are whole.
-- A number outside is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
+- A number outside is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`, `brought_because`), whoever set it. A sheet with a value this ComfyUI does not know opens in the editor with the tested one, and says so there; the button of the page asks first. One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
 
 A control whose `options` hold values, such as `shape`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it; two controls of one name give two models their own values for the same word. What is kept with a version are always the values. A word that was taken away stays in the choice under `once`, so that older sheets keep what they were drawn with.
 

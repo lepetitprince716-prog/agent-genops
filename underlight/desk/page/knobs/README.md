@@ -10,6 +10,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | `panel.js`, `list.js` | all rows of a sheet, the other parameters, giving back, when to draw; a list that opens at what was touched |
 | `hang.js` | five values as one strip under the ruler |
 | `pair.js` | the picture before, to compare with |
+| `brought.js` | the value that is drawn with where the sheet holds one that cannot be, and the line that says so (`knob.brought`) |
 | `places.js` | where marks, words and bands lie; only numbers, tested with Node |
 | `pencil.js` | lines drawn by hand, their roughness in the points |
 | `knobs.css`, `texts/` | the look, and its words in five languages |

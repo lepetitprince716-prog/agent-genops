@@ -1,3 +1,4 @@
+import { broughtTo, drawnWith } from './brought.js'
 import { listRow, openList } from './list.js'
 import { drawn, ringed, sign } from './pencil.js'
 import { plain, same, worded } from './places.js'
@@ -22,7 +23,7 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 /** Everything that can be turned on the sheet in front. What a door is stands in the README. */
 export function panel(door) {
   const { say } = door
-  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizes = el('div', 'knob-sizes', shapes, sideRow), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
+  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizeSays = el('div', 'knob-brought'), sizes = el('div', 'knob-sizes', shapes, sideRow, sizeSays), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
   const lamps = several({ door, pick, turn: (values, still) => door.turn(values, { still }), letGo: () => door.letGo() })
   const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, rulers, extra, sizes, lists, others, foot))
   const made = new Map()
@@ -107,7 +108,7 @@ export function panel(door) {
     }
     let all = false
     const opens = button('knob-choice', () => openList(opens, knob.name, ({ close, again }) => {
-      const first = [...new Set([...knob.tried, value].filter(Boolean))], rest = knob.all.filter(other => !first.includes(other))
+      const first = [...new Set([...knob.tried, value].filter(Boolean))], rest = knob.all.filter(other => !first.includes(other) && other !== knob.brought?.was[knob.id])
       const five = knob.id !== 'model' && knob.tried.length > 1 ? fiveTakes(knob) : false
       return [
         ...(all ? [...first, ...rest] : first).map(one => listRow({ face: door.face?.(knob, one), name: wordOf(knob, one), value: one === knob.tested && first.length > 1 ? say('knobs.tested.word') : undefined, on: one === value, act() { close(); if (one !== value) turn({ [knob.id]: one }) } })),
@@ -183,6 +184,7 @@ export function panel(door) {
     now = door.values()
     const told = door.knobs()
     if (told) knobs = told.knobs
+    now = drawnWith(now, knobs)
     const key = door.key?.()
     if (key && key.parentElement !== foot) foot.append(key)
     if (!knobs.length) return
@@ -195,7 +197,7 @@ export function panel(door) {
     const reasons = new Set()
     for (const { knob, its } of wanted) {
       const stand = stands(knob), why = `${stand.by} ${stand.why}`
-      its.set({ ...stand, ...reasons.has(why) && { by: '', why: '' }, five: fiveTakes(knob) })
+      its.set({ ...stand, ...reasons.has(why) && { by: '', why: '' }, five: fiveTakes(knob), brought: broughtTo(knob, now) })
       if (stand.why) reasons.add(why)
     }
     for (const key of made.keys()) if (!numbers.some(knob => keyOf(knob) === key)) made.delete(key)
@@ -206,6 +208,7 @@ export function panel(door) {
     fill(shapes, size && [lang, size, SIDES.map(side => now[side]?.value), reached > 0], () => size ? shapesOf(size) : [])
     fill(sideRow, size && [lang, size.width, size.height], () => { sides = size ? sideFields(size) : []; return sides.length ? [sides[0].element, '×', sides[1].element] : [] })
     if (size) sides.forEach((one, place) => { one.write(now[SIDES[place]]?.value ?? 0); one.element.classList.toggle('knob-held', isHeld(size)) })
+    sizeSays.textContent = size ? broughtTo(size, now) : ''
     sizes.hidden = !size
     const left = told?.left, bare = Boolean(door.openStyles) && (door.wearsStyles?.() ?? true) && !door.outside() && !knobs.some(knob => knob.style)
     fill(lists, [lang, choices, choices.map(knob => [now[knob.id]?.value, isHeld(knob)]), bare, left, seed && now.seed.value, fiveTakes(SEED)], () => [...choices.map(choiceOf), bare && stylesRow(left), seed && seedOf(seed)].filter(Boolean))

@@ -8,7 +8,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
 from ..models import listed_now, suits
-from . import drawing, holding, laying, shelf, takes
+from . import bringing, drawing, holding, laying, shelf, takes
 
 _REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_calls"}
 """Parts of the cards that turned a word into numbers before the numbers themselves could be turned."""
@@ -40,25 +40,30 @@ def lay_sheet(
     asked = drawing.for_another(card, choice, {"settings": settings})["settings"]
     seed = {"seed": drawn.settings["seed"]} if "seed" in drawn.settings else {}
     known, own = card.known(call, choice), [before.settings, before.drew] if before and choice.id == before.choice.id else []
-    free = card.settings({**kept, **seed}, choice, known, own)
-    wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, known, own), prompt=words or drawn.prompt)
+    free, _ = bringing.settled(card, choice, {**kept, **seed}, known, own)
+    settings_here, brought = bringing.settled(card, choice, {**kept, **seed, **asked}, known, own)
+    brought = brought if own else []  # another model has other values, and nothing was wrong with these
+    wanted = replace(drawn, choice=choice.id, settings=settings_here, prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
     under = sheets.under(paper, drawn) if drawn.state in ("failed", "stopped") else None
     thing = takes.take(call, card.takes, lies, {**drawn.settings, **settings})
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown or under and _picture(call, under), paper.outside)
-    if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
+    if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model), brought)):
         laid = altered
     if laid.document is None:
         raise Trouble("no_sheet_for_it", card=call.say(f"card.{card.id}.name"))
     document = laid.of(paper.id, drawn if wanted.prompt == drawn.prompt else replace(drawn, idea=wanted.prompt, prompt=wanted.prompt, written_by="", wrote=""))
     if free != wanted.settings:
         document["extra"]["underlight"]["free"] = free
+    if brought:
+        document["extra"]["underlight"]["brought"] = bringing.together(brought)
     return Answer({
         "document": document, "free": free, "as_drawn": _as_drawn(before, drawn, wanted), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
         "drawing": bool(jobs.on(paper.id)), "state": drawn.state, "held": drawn.touched, "touched": _touched(card, choice, drawn, wanted, free),
         "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads, "model": c.model} for c in card.choices],
         "lead": choice.lead, "on_top": drawn.id == paper.now, "drew_with": drawn.choice, "turned": drawn.turned, "turns": paper.turns, "outside": paper.outside,
         "dials": [dial.id for dial in choice.dials],
+        "brought": [{"was": one.was, "now": one.now, "say": one.sentence(call, card), "line": one.line(call)} for one in brought],
         "stands_for": thing.stands_for,
         "own": {control.id: {option: values[control.id] for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind in ("choice", "number", "switch")},
         "called": _called(call, card, choice),
@@ -119,7 +124,7 @@ def _picture(call: Call, version: sheets.Version) -> dict[str, str] | None:
     return {"filename": name, "subfolder": folder, "type": "output"}
 
 
-def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict[str, str] | None, listed: dict[str, str]) -> laying.Laid | None:
+def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict[str, str] | None, listed: dict[str, str], brought: list[bringing.Brought]) -> laying.Laid | None:
     """The document inside the picture, when the person rebuilt the sheet in the editor and our own no longer describes it."""
     if not shown or len(version.pieces) > 1:
         return None
@@ -131,10 +136,27 @@ def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict
     except (OSError, ValueError):
         return None
     mark = (document or {}).get("extra", {}).get("underlight")
-    if not ran or not mark or mark.get("tried") or _plain(ran) == _plain(laid.graph) or _only_older(ran, mark, laid):
+    if not ran or not mark:
         return None
-    document["extra"]["underlight"]["shown"] = shown
+    ran = _brought_in(ran, mark, brought)
+    if mark.get("tried") or _plain(ran) == _plain(laid.graph) or _only_older(ran, mark, laid):
+        return None
+    mark["shown"] = shown
+    mark["settings"] = {**mark.get("settings", {}), **bringing.together(brought)}
     return laying.Laid(ran, document)
+
+
+def _brought_in(ran: dict[str, Any], mark: dict[str, Any], brought: list[bringing.Brought]) -> dict[str, Any]:
+    """What ran, with the values this ComfyUI takes instead. They alone are no sign that somebody rebuilt the sheet."""
+    running = {name: id for id, name in mark.get("parts", {}).items()}
+    changed = {id: {**node, "inputs": {**node["inputs"]}} for id, node in ran.items()}
+    for one in brought:
+        for name, value in one.now.items():
+            for part, _, port in (place.rpartition(".") for place in mark.get("recipe", {}).get("bind", {}).get(name, ())):
+                inputs = changed.get(running.get(part, ""), {}).get("inputs", {})
+                if inputs.get(port) == one.was[name]:
+                    inputs[port] = value
+    return changed
 
 
 def _only_older(ran: dict[str, Any], mark: dict[str, Any], laid: laying.Laid) -> bool:

@@ -11,13 +11,14 @@ import { said, step, wordless } from './said.js'
 import { current, facts, fields, giveBack, isBroken, lay, open } from './sheet.js'
 import { h } from './signs.js'
 import { sheets, standing } from './table.js'
+import { leaveToRulers } from './trouble.js'
 
 const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120, HIDDEN = 100, RESTS = 150
 for (const href of ['/underlight/page/knobs/knobs.css', new URL('./rulers.css', import.meta.url)]) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }))
 
 const acts = new Set()
 /** The panel hears of everything: values, the run, and what this door finds out by asking. */
-const tellNow = () => { clearTimeout(clock); cancelAnimationFrame(frame); clock = frame = 0; stand(); for (const act of acts) act() }
+const tellNow = () => { clearTimeout(clock); cancelAnimationFrame(frame); clock = frame = 0; stand(); for (const act of acts) act(); leaveToRulers() }
 let clock = 0, frame = 0
 /** Once a frame is enough, however many moves of a hand come in between. A hidden page has no frames, so a clock runs beside. */
 export const tell = () => { if (!clock) frame = requestAnimationFrame(tellNow), clock = setTimeout(tellNow, HIDDEN) }

@@ -103,8 +103,19 @@ export async function open(sheet, version = '', changes = {}) {
   const laid = await ask('lay_sheet', { sheet, version, ...changes })
   keep(laid)
   await app.loadGraphData(laid.document, true, true, tabOf(laid.sheet) ?? `${laid.title.replace(/[\\/:*?"<>|.]/g, ' ').trim().slice(0, 40)} ${laid.sheet}`)
+  putRight(laid)
   return laid
 }
+
+/** A sheet the person rebuilt comes as it was drawn, so a value ComfyUI does not take still stands in its fields. */
+function putRight({ brought = [], document }) {
+  if (current()?.version !== document.extra.underlight.version) return
+  const wrong = brought.flatMap(({ was, now }) => Object.keys(now).map(name => [name, was[name], now[name]])).filter(([name, was, now]) => was !== now && fields(name).length && valueOf(name) === was)
+  if (wrong.length) notByHand(() => quietly(() => put(Object.fromEntries(wrong.map(([name, , now]) => [name, now])))))
+}
+
+/** What did not stand on the sheet like this, in the words of the page, as long as nobody turned it since: `{ say, line }`, the line as the ruler has it. */
+export const broughtHere = () => (facts()?.brought ?? []).filter(({ now }) => Object.entries(now).every(([name, value]) => !fields(name).length || String(valueOf(name)) === String(value)))
 
 const tabOf = sheet => app.extensionManager.workflow.openWorkflows.find(tab => tab.activeState?.extra?.underlight?.sheet === sheet || tab.path.endsWith(` ${sheet}.json`))
 

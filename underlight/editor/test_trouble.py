@@ -8,21 +8,41 @@ from pathlib import Path
 HERE = Path(__file__).parent
 FAST, PLAIN = "moss-turbo", "moss"
 STAND_INS = {
-    "page.js": "export const app = { refreshComboInNodes: async () => {} }\nconst it = () => ({ classList: { toggle() {} }, replaceChildren(...rows) { this.rows = rows }, rows: [] })\nglobalThis.document = { head: { appendChild: one => one }, createElement: it, querySelector: () => null, documentElement: {} }\nexport const make = (tag, props, ...rows) => Object.assign(it(), { tag, ...props, rows })\n",
+    "page.js": "export const app = { refreshComboInNodes: async () => {} }\nconst it = () => ({ classList: { toggle() {} }, replaceChildren(...rows) { this.rows = rows }, rows: [] })\nglobalThis.document = { head: { appendChild: one => one }, createElement: it, querySelector: () => null, querySelectorAll: () => globalThis.ruled.map(textContent => ({ textContent })), documentElement: { dataset: { ulKnobs: '' } } }\nglobalThis.ruled = []\nexport const make = (tag, props, ...rows) => Object.assign(it(), { tag, ...props, rows })\n",
     "hub.js": "export const asked = [], answers = {}, told = []\nexport const ask = async (name, given) => { asked.push([name, given]); const its = answers[name]; if (its?.trouble) throw Object.assign(new Error(), its); return its }\nexport const answer = ask\nexport const hear = act => told.push(act)\nexport const say = key => key\n",
     "moment.js": "export const follow = () => {}\nexport const moment = () => ({ phase: 'idle' })\n",
     "place.js": "export const layAgain = () => {}\n",
     "signs.js": "export { make as h } from './page.js'\n",
     "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\nexport const wordless = () => null\n",
-    "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const current = () => mark\nexport const facts = () => ({{ kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
+    "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const broughtHere = () => mark.brought ?? []\nexport const current = () => mark\nexport const facts = () => ({{ kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
     "table.js": "export const opened = []\nexport const standing = act => opened.push(act)\n",
 }
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
 class Lacking(unittest.TestCase):
+    def test_what_was_brought_to_another_value_is_one_quiet_line_until_something_is_wrong(self):
+        self.assertEqual(self.played("""
+            const { line, leaveToRulers } = await import('./trouble.js'), { mark } = await import('./sheet.js'), { opened } = await import('./table.js'), { answers } = await import('./hub.js')
+            const said = () => [line.hidden, line.rows.map(row => row.rows.join(''))], seen = []
+            answers.what_is_missing = { files: [] }
+            await opened[0]([], 'open')
+            seen.push(said())
+            mark.brought = [{ say: 'Sampler: euler instead of res_6s.', line: 'euler instead of res_6s.' }]
+            await opened[0]([], 'open')
+            seen.push(said())
+            globalThis.ruled = ['euler instead of res_6s.']
+            leaveToRulers()
+            seen.push(line.hidden)
+            globalThis.ruled = []
+            answers.what_is_missing = { files: ['big'], bytes: 9, size: '9 GB' }
+            await opened[0]([], 'open')
+            seen.push(said())
+            console.log(JSON.stringify(seen))
+        """), [[True, []], [False, ["Sampler: euler instead of res_6s."]], True, [False, ["editor.lacks", "editor.lacks.where", "Sampler: euler instead of res_6s."]]])
+
     def test_a_source_that_cannot_be_reached_offers_the_other_one_and_the_sheet_goes_on_with_it(self):
-        code = f"""
+        self.assertEqual(self.played(f"""
             const {{ line, lack }} = await import('./trouble.js'), {{ answers, asked, told }} = await import('./hub.js'), {{ opened }} = await import('./table.js'), {{ laid }} = await import('./sheet.js')
             const ways = () => line.rows.find(({{ className }}) => className === 'ul-ways')?.rows ?? []
             const wait = () => new Promise(done => setTimeout(done, 5))
@@ -50,7 +70,12 @@ class Lacking(unittest.TestCase):
             await wait()
             seen.push(asked.filter(([name]) => name.startsWith('get_')).map(([name, {{ model }}]) => `${{name}} ${{model}}`), laid, lack())
             console.log(JSON.stringify(seen))
-        """
+        """), [
+            ["go on", ["the other"]], [True, 0], 0,
+            [f"get_ready {FAST}", f"get_instead {FAST}", f"get_ready {PLAIN}"], [{"model": "plain"}], None,
+        ])
+
+    def played(self, code):
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, "trouble.js").write_text((HERE / "trouble.js").read_text(encoding="utf-8").replace("/scripts/app.js", "./page.js"), encoding="utf-8")
             for name, stand_in in STAND_INS.items():
@@ -59,7 +84,4 @@ class Lacking(unittest.TestCase):
             Path(folder, "try.js").write_text(code, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(done.stderr, "")
-        self.assertEqual(json.loads(done.stdout), [
-            ["go on", ["the other"]], [True, 0], 0,
-            [f"get_ready {FAST}", f"get_instead {FAST}", f"get_ready {PLAIN}"], [{"model": "plain"}], None,
-        ])
+        return json.loads(done.stdout)

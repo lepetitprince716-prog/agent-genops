@@ -16,9 +16,10 @@ class Places(unittest.TestCase):
     @staticmethod
     def told(what):
         with tempfile.TemporaryDirectory() as folder:
-            shutil.copy(PLACES, folder)
+            for script in (PLACES, PLACES.with_name("brought.js")):
+                shutil.copy(script, folder)
             Path(folder, "package.json").write_text('{"type": "module"}')
-            Path(folder, "scene.js").write_text(f"import * as p from './places.js'\nconsole.log(JSON.stringify({what}))", encoding="utf-8")
+            Path(folder, "scene.js").write_text(f"import * as p from './places.js'\nimport * as b from './brought.js'\nconsole.log(JSON.stringify({what}))", encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         if done.stderr:
             raise AssertionError(done.stderr)
@@ -32,6 +33,19 @@ class Places(unittest.TestCase):
                 self.assertAlmostEqual(steps, round(steps), 5, knob)
             self.assertTrue(2 <= sum(mark["tall"] for mark in marks) <= 6)
             self.assertGreaterEqual(268 / len(marks), 11)
+
+    def test_the_ruler_shows_what_is_drawn_with_and_says_so_until_somebody_turns_it(self):
+        knob = {"id": "steps", "brought": {"was": {"steps": 0}, "now": {"steps": 6}, "say": "6 instead of 0"}}
+        sampler = {"id": "sampler", "brought": {"was": {"sampler": "res_6s"}, "now": {"sampler": "euler"}, "say": "euler instead of res_6s"}}
+
+        def shown(value, turned=False):
+            values = json.dumps({"steps": {"value": value, "was": 0, "turned": turned}, "sampler": {"value": "res_6s", "turned": False}})
+            return self.told(f"(k => {{ const now = b.drawnWith({values}, k); return [now.steps.value, now.steps.was, b.broughtTo(k[0], now), now.sampler.value, b.broughtTo(k[1], now), b.broughtTo({{ id: 'cfg' }}, now) ?? ''] }})({json.dumps([knob, sampler])})")
+
+        self.assertEqual(shown(0), [6, 6, "6 instead of 0", "res_6s", "", ""])
+        self.assertEqual(shown(6), [6, 0, "6 instead of 0", "res_6s", "", ""], "in the editor the field holds it already")
+        self.assertEqual(shown(6, True)[2], "")
+        self.assertEqual(shown(9, True)[:3], [9, 0, ""])
 
     def test_a_typed_number_stays_and_only_the_ruler_goes_by_steps(self):
         knob = json.dumps(LORA)

@@ -5,7 +5,7 @@ from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, operation, sheets
-from . import drawing, holding, shelf, timing, trying, turning, wearing
+from . import bringing, drawing, holding, shelf, timing, trying, turning, wearing
 from .dials import SIZE, Dial
 
 
@@ -24,12 +24,15 @@ def knobs_of(
     choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
     # a style that was turned on together with another model is not one of the model before
     kept = {**holding.carried(before, its, choice, True), **{name: change["to"] for name, change in before.turned.items() if name in wearing.NAMES}} if before else {}
-    known = {name: [*here, kept[name]] if isinstance(kept.get(name), str) and kept[name] not in here else here for name, here in its.known(call, choice).items()}
+    here = its.known(call, choice)
+    known = {name: [*listed, kept[name]] if isinstance(kept.get(name), str) and kept[name] not in listed else listed for name, listed in here.items()}
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
-    settings = its.settings({**kept, **held}, choice, known, [kept])
+    settings, brought = bringing.settled(its, choice, {**kept, **held}, here, [kept])
     taken, places = its.knobs(call)
     writes = [{"id": control.id, "name": call.say(f"card.{its.id}.{control.id}"), **({"above": dict([control.above])} if control.above else {})} for control in its.own_controls(choice) if control.kind == "words"]
     single = _in_order(call, its, choice, settings, known)
+    beside = {one.name: {"was": one.was, "now": one.now, "say": one.line(call)} for one in brought}
+    single = [{**knob, "brought": beside[knob["id"]]} if knob["id"] in beside else knob for knob in single]
     if taken:
         single = [{**knob, "usual": True} if knob["kind"] == "switch" else knob for knob in single]  # nothing else of the card stands beside them
     return Answer({"knobs": [*taken, *single], **({"places": places} if places else {}), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings)})

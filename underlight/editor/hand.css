@@ -113,6 +113,7 @@
 .ul-hand .ul-key.ul-getting { background: linear-gradient(90deg, var(--ul-key) calc(var(--ul-share) * 1%), color-mix(in srgb, var(--ul-key) 74%, var(--ul-paper)) 0); }
 
 .ul-short span, .ul-short small { display: block; }
+.ul-short :is(span, small)[hidden] { display: none; }
 .ul-short { overflow-wrap: anywhere; }
 .ul-short span { color: oklch(from var(--ul-wrong) min(l, calc(1 - .5 * var(--ul-on, 0))) c h); }
 .ul-short.ul-calm span { color: inherit; }

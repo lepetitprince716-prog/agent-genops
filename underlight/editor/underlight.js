@@ -89,6 +89,13 @@ app.registerExtension({
   },
 })
 
+/** With no tab from last time ComfyUI lays a workflow of its own there. Behind our sentence it would pass for the sheet, so the table stays empty. */
+async function clearStart() {
+  const its = window.comfyAPI?.defaultGraph, types = graph => graph?.nodes.map(({ id, type }) => `${id} ${type}`).sort().join()
+  const { openWorkflows, activeWorkflow } = app.extensionManager.workflow
+  if (its?.blankGraph && openWorkflows.length === 1 && activeWorkflow.isTemporary && types(app.graph) === types(its.defaultGraph)) await app.loadGraphData(its.blankGraph, true, true, activeWorkflow)
+}
+
 /** ComfyUI brings back the tabs of last time after our setup; a sheet opened before that would be buried by them. */
 async function openFirst(wanted) {
   for (let tries = 0; tries < 200 && !(app.extensionManager.workflow?.tabsRestored && app.extensionManager.workflow.activeWorkflow); tries++) await new Promise(done => setTimeout(done, 50))
@@ -98,5 +105,6 @@ async function openFirst(wanted) {
   } catch (error) {
     app.extensionManager.toast.add({ severity: 'warn', summary: error.message, life: 8000 })
     borrowNewNodes(false)
+    await clearStart()
   }
 }

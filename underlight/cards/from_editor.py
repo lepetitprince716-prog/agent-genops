@@ -93,7 +93,7 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     else:  # laid for another model than the one that drew: `free` is what it was laid with when the person had turned nothing
         was = mark.get("free") or mark.get("settings", {})
     left_empty = {control.id: control.default for control in card.own_controls(choice) if control.above}
-    was = {**left_empty, **card.spelled_out(was, choice), "model": before.choice if before else choice.id, **{name: its["to"] for name, its in since.items()}}
+    was = {**left_empty, **card.spelled_out(was, choice), **mark.get("brought", {}), "model": before.choice if before else choice.id, **{name: its["to"] for name, its in since.items()}}
     changed = [name for name, value in {**settings, "model": choice.id}.items() if name != "seed" and was.get(name, value) != value]
     touched = tuple(name for name in holding.names(card, choice, [*(before.touched if before else ()), *turned.held(since), *changed]) if name in settings or name == "model")
     paper = mark["sheet"] if before else sheets.new(call, words["idea"], mark.get("sheet", "")).id

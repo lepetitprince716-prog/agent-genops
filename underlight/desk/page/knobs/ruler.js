@@ -174,14 +174,14 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
   let its = { value: knob.tested ?? knob.low }, told = '', offered = '', beyond = null, room = 0
   const line = scale({
     knob,
-    moved(value) { beyond = null; its = { ...its, value, held: true, by: '', why: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
+    moved(value) { beyond = null; its = { ...its, value, held: true, by: '', why: '', brought: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
     rested() { turned(its.value, { still: false }); letGo(); label() }
   })
-  const go = value => { beyond = null; its = { ...its, value, held: true, by: '', why: '' }; line.show(value, last()); write(); label(); turned(value, { still: false }); letGo() }
+  const go = value => { beyond = null; its = { ...its, value, held: true, by: '', why: '', brought: '' }; line.show(value, last()); write(); label(); turned(value, { still: false }); letGo() }
   const number = field({ knob, typed: go, nudge: line.nudge, beyond(end) { beyond = end; label() } })
   const title = knob.title && (choose ? button('knob-title', choose, el('span', '', knob.title), sign('more')) : el('span', 'knob-title', knob.title))
-  const why = el('span', 'knob-why'), try_ = five && button('knob-five', five), said = el('div', 'knob-said')
-  const element = el('div', 'knob', el('div', 'knob-top', el('span', 'knob-name', knob.name), title, why, try_, number.element), line.element, said)
+  const why = el('span', 'knob-why'), try_ = five && button('knob-five', five), said = el('div', 'knob-said'), brought = el('div', 'knob-brought')
+  const element = el('div', 'knob', el('div', 'knob-top', el('span', 'knob-name', knob.name), title, why, try_, number.element), line.element, said, brought)
   element.setAttribute('role', 'group')
   element.ariaLabel = line.element.ariaLabel
 
@@ -192,6 +192,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
     number.write(its.value)
     why.textContent = why.title = its.why ? [its.by, its.why].filter(Boolean).join(say('knobs.colon')) : ''
     why.hidden = !its.why
+    brought.textContent = its.brought ?? ''
     if (try_) try_.hidden = Boolean(its.why) || its.five === false, offer()
   }
   /** The time is told where it fits beside the number. */
@@ -229,7 +230,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
 
   return {
     element, busy: () => line.busy() || number.isIn(),
-    /** `value` now, `drawn` in the picture on top, `before` in the one under it, `held` by the person, `by` whom and `why`; `five`: `false` for not now, or how long it takes. */
+    /** `value` now, `drawn` in the picture on top, `before` in the one under it, `held` by the person, `by` whom and `why`; `five`: `false` for not now, or how long it takes; `brought`: why it is not the value that stood there. */
     set(given) {
       if (line.busy()) { its = { ...its, drawn: given.drawn, before: given.before, five: given.five }; return }
       its = { ...given }

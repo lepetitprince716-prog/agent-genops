@@ -52,6 +52,11 @@
 @media (pointer: coarse) { .knob-word::after { inset: -8px -4px -12px } .knob-five { height: 40px } }
 @media (prefers-reduced-motion: reduce) { .knob-settles :is(.knob-grip, .knob-done) { transition: none } }
 
+.knob-brought { font: var(--type-small); color: var(--knob-quiet); white-space: normal; text-wrap: pretty; overflow-wrap: anywhere }
+.knob-brought:empty { display: none }
+.knob-sizes:has(> .knob-brought:not(:empty)) { flex-wrap: wrap }
+.knob-sizes > .knob-brought { flex: 1 0 100% }
+
 /* all rows of a sheet. Two rulers beside each other where the sheet is wide enough */
 .knob-panel { container-type: inline-size; min-width: 0 }
 .knob-sheet { width: 100%; display: grid; gap: var(--knob-gap, 12px) 40px; align-content: space-between; height: 100% }

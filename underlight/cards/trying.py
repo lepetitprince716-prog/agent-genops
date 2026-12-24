@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import secrets
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, path_of, sheets
 from ..models import missing
-from . import draft_wall, drawing, holding, laying, shelf, takes, timing, wearing
+from . import bringing, draft_wall, drawing, holding, laying, shelf, takes, timing, wearing
 from .dials import with_facts
 
 MOST = 5
@@ -161,6 +161,9 @@ def ground(call: Call, sheet: str) -> Ground:
     card = shelf.card(before.version.card)
     if shelf.is_wall(before.version):
         raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
+    # five are drawn from values that can be drawn here, and each piece says the one it was drawn with
+    settings, _ = bringing.settled(card, before.choice, before.settings, card.known(call, before.choice), [before.settings])
+    before = replace(before, settings={**before.settings, **{name: value for name, value in settings.items() if name in before.settings}})
     return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew))
 
 

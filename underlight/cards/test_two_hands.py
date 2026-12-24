@@ -2,12 +2,16 @@
 import json
 import threading
 import time
+from dataclasses import replace
 from unittest import mock
 
-from underlight.cards import drawing, from_editor, knobs, on_the_canvas, shelf, trying, turning
+from PIL import Image
+from PIL.PngImagePlugin import PngInfo
+
+from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, shelf, trying, turning
 from underlight.cards.test_dials import GoingOn
 from underlight.desk import drawing as page
-from underlight.hub import events, jobs, settings, sheets, table, turned
+from underlight.hub import events, jobs, settings, sheets, table, texts, turned
 
 
 class TwoHands(GoingOn):
@@ -122,6 +126,82 @@ class Turning(TwoHands):
         page.draw(self.page, **trouble.repairs[0].given)
         now = self.top(sheet)
         self.assertEqual((now.settings["sampler"], now.settings["steps"], now.prompt), (drew.settings["sampler"], shelf.card("text_to_picture").choice("anima").dial("steps").low, drew.prompt))
+
+    def faulty(self, model="anima", **values):
+        sheet = self.first(model=model)
+        drew = self.top(sheet)
+        sheets.change(self.page, sheet, drew.id, settings={**drew.settings, **values})
+        return sheet, drew
+
+    def test_the_editor_opens_a_sheet_with_the_tested_value_for_what_is_not_here(self):
+        sheet, drew = self.faulty(sampler="res_6s", scheduler="beta57", steps=0, cfg="much", seed=9)
+        for language in texts.LANGUAGES:
+            laid = on_the_canvas.lay_sheet(replace(self.page, language=language), sheet).result
+            said = {name: one["say"] for one in laid["brought"] for name in one["now"]}
+            self.assertEqual({name: value for one in laid["brought"] for name, value in one["now"].items()}, {"sampler": drew.settings["sampler"], "scheduler": drew.settings["scheduler"], "steps": 4, "cfg": 1})
+            for name, was in (("sampler", "res_6s"), ("scheduler", "beta57"), ("steps", "0"), ("cfg", "much")):
+                self.assertIn(was, said[name])
+        mark = laid["document"]["extra"]["underlight"]
+        self.assertEqual({name: mark["settings"][name] for name in mark["brought"]}, mark["brought"])
+        ids = {name: id for id, name in mark["parts"].items()}
+        graph = {id: {"class_type": "", "inputs": {}} for id in ids.values()}
+        for name, value in mark["settings"].items():
+            for part, _, port in (place.rpartition(".") for place in mark["recipe"]["bind"].get(name, ())):
+                graph[ids[part]]["inputs"][port] = value
+        version, _ = from_editor.keep(self.page, graph, {**mark, "sheet": sheet, "version": drew.id})
+        self.assertEqual((version.settings["sampler"], [name for name in version.touched if name != "model"]), (drew.settings["sampler"], []), "nobody's hand set these")
+
+    def test_a_sheet_with_nothing_wrong_says_nothing(self):
+        sheet, _ = self.faulty(steps=2)
+        laid = on_the_canvas.lay_sheet(self.page, sheet).result
+        self.assertEqual((laid["brought"], laid["document"]["extra"]["underlight"]["settings"]["steps"]), ([], 2), "typed into ComfyUI's own field, which takes it")
+        self.assertNotIn("brought", laid["document"]["extra"]["underlight"])
+        self.assertFalse(any("brought" in knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"]))
+        self.assertNotIn("brought_to", self.make(sheet=sheet))
+
+    def test_a_rebuilt_sheet_is_still_the_persons_and_an_untouched_one_ours(self):
+        for rebuilt in (False, True):
+            sheet, drew = self.faulty()
+            laid = on_the_canvas.lay_sheet(self.page, sheet).result["document"]
+            graph = self.started.call_args.args[1]
+            sampler = next(node for node in graph.values() if "sampler_name" in node["inputs"])
+            sampler["inputs"]["sampler_name"] = laid["extra"]["underlight"]["settings"]["sampler"] = "res_6s"
+            laid["extra"]["by_hand"] = True
+            about = PngInfo()
+            about.add_text("prompt", json.dumps({**graph, **({"99": {"class_type": "Note", "inputs": {}}} if rebuilt else {})}))
+            about.add_text("workflow", json.dumps(laid))
+            (self.root / "output").mkdir(exist_ok=True)
+            Image.new("RGB", (8, 8)).save(self.root / "output" / "a.png", pnginfo=about)
+            sheets.change(self.page, sheet, drew.id, state="done", picture="a.png", settings={**drew.settings, "sampler": "res_6s"})
+            again = on_the_canvas.lay_sheet(self.page, sheet).result
+            self.assertEqual((again["document"]["extra"]["underlight"]["settings"]["sampler"], len(again["brought"])), (drew.settings["sampler"], 1))
+            self.assertEqual("by_hand" in again["document"]["extra"], rebuilt)
+
+    def test_a_number_that_is_not_drawn_with_says_so_at_its_ruler_and_to_an_ai(self):
+        sheet, _ = self.faulty(steps=0, width=100000)
+        lying = {knob["id"]: knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"]}
+        self.assertEqual((lying["steps"]["brought"]["was"], lying["steps"]["brought"]["now"]), ({"steps": 0}, {"steps": 4}))
+        self.assertIn("4 instead of 0", lying["steps"]["brought"]["say"])
+        self.assertEqual({*lying["size"]["brought"]["now"]}, {"width", "height"})
+        self.assertNotIn("brought", lying["cfg"])
+        told = self.make(sheet=sheet)
+        self.assertEqual(told["brought_to"], {**lying["size"]["brought"]["now"], "steps": 4})
+        self.assertRegex(told["brought_because"], r"^Size: .+ instead of 100000 × \d+, .+\. Steps: 4 instead of 0, .+\.$")
+        self.assertNotIn("brought_because", self.make(sheet=sheet))
+        asked = self.make(sheet=sheet, settings={"steps": 900})
+        self.assertRegex(asked["brought_because"], r"^Steps: \d+ instead of 900, the most")
+        self.assertRegex(self.by_ai(sheet, settings={"steps": 900}, asked_for=["steps"])["brought_because"], r"^Steps: \d+ instead of 900, the most")
+
+    def test_five_say_the_value_they_were_drawn_with(self):
+        sheet, _ = self.faulty(sampler="res_6s", steps=0)
+        trying.try_values(self.page, "steps", sheet=sheet)
+        self.assertGreaterEqual(min(piece.facts["steps"] for piece in self.top(sheet).pieces or [mock.Mock(facts=fact) for fact in self.started.call_args.args[6]]), 4)
+
+    def test_letting_go_draws_with_the_tested_value(self):
+        sheet, drew = self.faulty(sampler="res_6s")
+        self.by_hand(sheet, cfg=2)
+        its = shelf.card("text_to_picture")
+        self.assertEqual(turning._instead(self.page, its, holding.before(sheets.read(self.page, sheet), its)), {"sampler": drew.settings["sampler"]})
 
     def test_pages_hear_a_turn_in_a_short_message_and_can_tell_which_is_newer(self):
         sheet = self.first()

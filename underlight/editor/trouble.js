@@ -4,7 +4,7 @@ import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { h } from './signs.js'
 import { heed, look, said, wordless } from './said.js'
-import { askAi, current, facts, lay } from './sheet.js'
+import { askAi, broughtHere, current, facts, lay } from './sheet.js'
 import { standing } from './table.js'
 
 const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/', SEE = 'see'
@@ -194,17 +194,27 @@ function words() {
   return answered ? { quiet: true, first: answered } : null
 }
 
-let shown = ''
+let shown = '', besides = new Map()
+/** What stands at its ruler already is not said here once more. */
+export function leaveToRulers(ruled = atRulers()) {
+  for (const [row, its] of besides) row.hidden = ruled.includes(its)
+  const nothing = !words() && [...besides.keys()].every(row => row.hidden)
+  if (besides.size && line.hidden !== nothing) line.hidden = nothing, layAgain()
+}
+const atRulers = () => 'ulKnobs' in document.documentElement.dataset ? [...document.querySelectorAll('.ul-foot .knob-brought')].map(({ textContent }) => textContent) : []
+
 function show() {
   hush()
   if (!said() && !wordless()) return
-  const its = words(), key = JSON.stringify([its, busy])
+  const more = broughtHere(), its = words(), key = JSON.stringify([its, more, busy])
   if (key === shown) return
   shown = key
-  line.hidden = !its
-  line.classList.toggle('ul-calm', Boolean(its?.quiet))
+  line.classList.toggle('ul-calm', its ? Boolean(its.quiet) : true)
   line.ariaBusy = busy
-  line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', { title: its.whole ?? '' }, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [])
+  besides = new Map(more.map(({ say: said, line }) => [h(its ? 'small' : 'span', {}, said), line]))
+  line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', { title: its.whole ?? '' }, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [], ...besides.keys())
+  line.hidden = !its && !besides.size
+  leaveToRulers()
   layAgain()
   hush()
 }
