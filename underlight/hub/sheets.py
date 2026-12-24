@@ -161,7 +161,8 @@ def turned_on(paper: Sheet) -> turned.Turned:
 
 def held_by(version: Version) -> list[str]:
     """What the person holds, by the names they say."""
-    return plainly_named([*version.touched, *turned.held(version.turned)])
+    # a switch that is off and an empty field came along with the rest of a tool, and nobody holds them
+    return plainly_named([*(name for name in version.touched if version.settings.get(name, name) not in (False, "", None)), *turned.held(version.turned)])
 
 
 def plainly_named(settings: Iterable[str]) -> list[str]:

@@ -108,6 +108,15 @@ class Shelf(unittest.TestCase):
     NOT_DRAWN_YET = {"same_person", "into_layers", "draw_beyond", "between_two"}
     """Cards that wait for a picture of their own. A name leaves this list with its picture."""
 
+    def test_every_value_that_can_be_turned_has_a_name_in_every_language(self):
+        """The page looks in these places, and the heading over five pictures of one value is such a name."""
+        for language in texts.LANGUAGES:
+            known = texts.load(language)
+            for card in (card for card in self.OURS if getattr(card, "choices", ())):
+                for name in {*(dial.id for choice in card.choices for dial in choice.dials), *(control.id for control in card.controls)}:
+                    keys = (f"cards.dial.{name}", f"card.{card.id}.knob.{name}", f"card.{card.id}.{name}")
+                    self.assertTrue(any(key in known for key in keys), (language, card.id, name))
+
     def test_every_card_shows_what_it_made_and_of_what(self):
         own = self.OURS[0].folder.parents[1] / "desk" / "own"
         self.assertEqual({card.id for card in self.OURS if "to" not in card.pictures()}, {id for id in self.NOT_DRAWN_YET if shelf.there(id)})

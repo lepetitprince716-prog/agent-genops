@@ -3,7 +3,7 @@ import { $, h } from './dom.js'
 import { desk, drewWith, isBroken, isWall, model, nameOf, pictureAt, pictureUnder, show, top, turnedSince, view } from './state.js'
 import { act, choose, draw, putOnTop, sendOrKeep, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
-import { canTry, giveBack, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
+import { canTry, giveBack, nameOfDial, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
 import { writings } from './controls.js'
 import { drawers, wornBase } from './wearing.js'
 import { widest } from './table.js'
@@ -103,7 +103,7 @@ function five({ id }) {
   if (!its) return null
   const { style, ...facts } = pieces[0].facts, setting = style ? 'strength' : Object.keys(facts)[0], several = Object.keys(facts).length > 1
   const value = several ? 'size' : setting, known = its.knobs.find(knob => knob.id === value && (!style || knob.style === style))
-  const knob = known && known.kind !== 'size' && known.kind !== 'seed' ? known : { id: value, kind: 'choice', name: known?.name ?? say(`cards.dial.${value}`), title: '' }
+  const knob = known && known.kind !== 'size' && known.kind !== 'seed' ? known : { id: value, kind: 'choice', name: known?.name ?? nameOfDial(value), title: '' }
   const drawing = isUnderWay(version), going = drawing && desk.progress[nameOf(desk.sheet.id, id)] || {}, first = pieces.findIndex(piece => !piece.file) + 1
   const pictures = pieces.map((piece, place) => {
     const number = place + 1, name = nameOf(desk.sheet.id, id), isNow = drawing && !piece.file && number === (going.place ?? first)

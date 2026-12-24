@@ -653,6 +653,17 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [False, True, [["LoRA", "ink 0.8", "desk.none"]]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_value_only_one_card_has_is_called_as_on_that_card_and_never_by_its_key(self):
+        code = self.ROOM + """
+            const { nameOfDial } = await import('./dials.js')
+            desk.sheet = paper('a', { card: 'grade' })
+            console.log(JSON.stringify([nameOfDial('exposure'), nameOfDial('nothing')]))
+            process.exit(0)
+        """
+        said = (self.PAGE / "server.js").read_text("utf-8") + "\ntexts = { 'card.grade.knob.exposure': '曝光' }\n"
+        self.assertEqual(self.played(code, {"server.js": said}), ["曝光", ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

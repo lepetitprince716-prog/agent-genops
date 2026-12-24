@@ -1,7 +1,7 @@
 import { h } from './dom.js'
-import { known, say } from './server.js'
+import { say } from './server.js'
 import { desk, drawnFromWords, top, turnedSince } from './state.js'
-import { said, set, valueOf } from './dials.js'
+import { nameOfDial, said, set, valueOf } from './dials.js'
 import { fileName } from './names.js'
 
 const SIZE = ['width', 'height']
@@ -30,11 +30,11 @@ function changed(ids) {
 }
 /** A LoRA is called by its file. */
 const briefly = name => { const its = [...fileName(name)]; return its.length > 24 ? `${its.slice(0, 23).join('')}…` : its.join('') }
-const nameOf = id => id === 'styles' ? 'LoRA' : say(`cards.dial.${SIZE.includes(id) ? 'size' : id}`)
+const nameOf = id => id === 'styles' ? 'LoRA' : nameOfDial(SIZE.includes(id) ? 'size' : id)
 const shown = (id, value) => id === 'styles' ? value?.length ? value.map(({ name, strength }) => `${briefly(name)} ${strength}`).join(', ') : say('desk.none') : typeof value === 'boolean' ? '' : typeof value === 'number' ? Number(value.toFixed(3)) : id === 'model' ? desk.card.models.find(model => model.id === value)?.name ?? value : value ?? ''
 
 /** The same for all values of the card, for a sheet whose rulers are put away. */
 export function undrawnValues() {
-  const names = Object.keys(turnedSince(drawnFromWords(top()))).filter(name => known(`cards.dial.${name}`) || name === 'styles')
+  const names = Object.keys(turnedSince(drawnFromWords(top()))).filter(name => name === 'styles' || nameOfDial(name))
   return [...names.some(name => SIZE.includes(name)) ? [SIZE] : [], ...names.filter(name => !SIZE.includes(name)).map(name => [name])].map(changed)
 }

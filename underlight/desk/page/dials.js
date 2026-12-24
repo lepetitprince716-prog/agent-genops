@@ -1,6 +1,7 @@
 import { act } from './actions.js'
 import { turn } from './live.js'
 import { desk, drawnFromWords, drewWith, isBroken, model, show, top, turnedSince } from './state.js'
+import { known, say } from './server.js'
 
 /** The version whose values these are. */
 export const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
@@ -71,6 +72,12 @@ export async function giveBack(names) {
   desk.unsent = undrawn() || desk.words !== own().idea
   show()
   if (told.length) await act('give_back', { sheet: desk.sheet.id, settings: told })
+}
+
+/** What a value of the card on the table is called there. Only some are named alike on every card. */
+export function nameOfDial(id) {
+  const key = [`cards.dial.${id}`, ...[top()?.card, desk.card?.id].flatMap(card => [`card.${card}.knob.${id}`, `card.${card}.${id}`])].find(known)
+  return key ? say(key) : ''
 }
 
 /** Whether the next picture would be another one than the one that lies here. */
