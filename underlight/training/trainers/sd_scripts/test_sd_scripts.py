@@ -5,14 +5,23 @@ from underlight.training import recipes, trainers
 from underlight.training.trainers import handing
 from underlight.training.trainers.test_trainers import Place, plan_of
 
+DATA = "resolution caption_extension batch_size enable_bucket bucket_reso_steps min_bucket_reso max_bucket_reso image_dir num_repeats"
+
 
 class SdScripts(Place):
-    def plan(self, recipe: str = "anima-style", size: int = 16, **values):
-        plan = plan_of(self.place, recipes.recipes()[recipe], "sd-scripts", size)
+    def plan(self, recipe: str = "anima-style", size: int = 16, source: str = "/trainer/source", **values):
+        plan = plan_of(self.place, recipes.recipes()[recipe], "sd-scripts", size, source=source)
         return trainers.begin(replace(plan, shows=[], values={**plan.values, **values}), self.place, 1)
 
     def left_out(self, **values):
         return set(handing.hand(self.plan(**values)).left_out)
+
+    def copy(self, **choices) -> str:
+        """A copy that knows every word we write for Anima. `choices`: the values it takes for some of them."""
+        words = "".join(f'    parser.add_argument("--{name}", choices={choices.get(name)})\n' for name in {**handing.hand(self.plan()).files["settings.toml"], **choices})
+        self.text("s/anima_train_network.py", f"def setup_parser():\n    parser = argparse.ArgumentParser()\n{words}    return parser\n\nsetup_parser()\n")
+        self.text("s/library/config_util.py", "class A:\n" + "".join(f"    {name}: int = 0\n" for name in DATA.split()))
+        return str(self.base / "s")
 
     def test_a_word_that_does_not_count_beside_this_way_to_draw_a_step_is_told(self):
         """Its log: discrete_flow_shift=3.0 (IGNORED for timestep_sampling='sigmoid'; only 'sigma', 'shift' and 'truncated_logit_normal' use it)."""
@@ -26,6 +35,12 @@ class SdScripts(Place):
             self.assertEqual(self.left_out(weighting=weighting, timesteps="sigma", timestep_scale=1), set())
         for weighting in ("sigma_sqrt", "cosmap", "none"):
             self.assertEqual(self.left_out(weighting=weighting), set())
+
+    def test_a_way_to_draw_a_step_that_came_after_this_copy_is_told_and_not_handed_to_it(self):
+        """0.11.1 reads any name out of its settings, and draws a truncated_logit_normal as if it said sigma."""
+        for knows, left_out, handed in ((["sigma", "uniform", "sigmoid", "shift", "flux_shift"], {"timesteps", "shift"}, "sigmoid"), (["sigmoid", "truncated_logit_normal"], {"timestep_scale"}, "truncated_logit_normal")):
+            told = handing.hand(self.plan(source=self.copy(timestep_sampling=knows, discrete_flow_shift=None), timesteps="truncated_logit_normal", shift=3))
+            self.assertEqual((set(told.left_out), told.lacks, told.files["settings.toml"]["timestep_sampling"]), (left_out, (), handed))
 
 
 if __name__ == "__main__":

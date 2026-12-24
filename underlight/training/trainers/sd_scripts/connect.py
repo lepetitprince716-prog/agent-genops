@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ...files import read_json, write_json
-from .. import Plan, Seen, hearing
+from .. import Plan, Seen, hearing, knowing
 
 _KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
 _COUNTS_WITH = {"shift": ("shift", "sigma", "truncated_logit_normal"), "timestep_scale": ("sigmoid", "shift", "flux_shift")}
@@ -26,6 +26,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings |= {"max_data_loader_n_workers": 0} if os.name == "nt" else {"max_data_loader_n_workers": 2, "persistent_data_loader_workers": True}
     if settings.get("lr_scheduler") == "constant" and settings.get("lr_warmup_steps"):
         settings["lr_scheduler"] = "constant_with_warmup"
+    if "timestep_sampling" in settings:
+        settings["timestep_sampling"] = _draws(plan)
     # Ours has the tokenizers beside it. Any other finds them where it put them itself.
     tokenizers = Path(plan.source).parent / "tokenizers"
     if plan.ours:
@@ -40,9 +42,20 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 def leaves_out(plan: Plan) -> list[str]:
     """It takes these words beside any way to draw a step, names some of them as ignored in its log, and trains without them."""
+    way = _draws(plan)
+    idle = {
+        "timesteps": way != plan.values.get("timesteps", way),
+        "weighting": way != "sigma" and plan.values.get("weighting") in ("logit_normal", "mode"),
+        **{word: way not in ways and plan.values.get(word, 1) != 1 for word, ways in _COUNTS_WITH.items()},
+    }
+    return [word for word, so in idle.items() if so]
+
+
+def _draws(plan: Plan) -> str:
+    """The way this copy draws its steps. A name that came after it would be taken for `sigma`, without a word."""
     way = plan.values.get("timesteps", "sigmoid")
-    idle = [word for word, ways in _COUNTS_WITH.items() if plan.values.get(word, 1) != 1 and way not in ways]
-    return idle + (["weighting"] if plan.values.get("weighting") in ("logit_normal", "mode") and way != "sigma" else [])
+    known = knowing.words(Path(plan.source), [{"follows": "{program}"}], "anima_train_network.py").get("timestep_sampling")
+    return way if known is None or not known.choices or way in known.choices else "sigmoid"
 
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
