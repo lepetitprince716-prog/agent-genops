@@ -1252,7 +1252,7 @@ class SignalTest(unittest.TestCase):
     """
 
     SLOW = "3600"  # seconds per run
-    GROUP_BOUND = 15.0  # nothing of the group is left this soon after the parent left (wide: load)
+    GROUP_BOUND = 15.0  # the parent leaves this soon after the signal, and so soon after it nothing of the group is left (wide: load)
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -1312,7 +1312,7 @@ class SignalTest(unittest.TestCase):
         before = self.known.read_bytes()
         proc = self.start(mode)
         (os.killpg if group else os.kill)(proc.pid, signum)
-        code = proc.wait(timeout=60)
+        code = proc.wait(timeout=self.GROUP_BOUND)
         self.wait_for_the_group(proc.pid)
         self.assertEqual([line for line in traced(self.trace) if line.startswith("end ")], [], "somebody waited for a run")
         err = self.err_path.read_text(encoding="utf-8")
