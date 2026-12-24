@@ -96,6 +96,11 @@ class MusubiTuner(Place):
             plan = self.plan(source=str(self.copy()))
             self.assertEqual(handing.hand(replace(plan, values={**plan.values, **values})).left_out, left_out, values)
 
+    def test_a_schedule_that_comes_out_as_a_plainer_one_is_said_to_be_left_out(self):
+        for scheduler, left_out in (("cosine", ()), ("linear", ()), ("rex", ()), ("cosine_with_restarts", ("scheduler",)), ("polynomial", ("scheduler",))):
+            plan = self.plan(source=str(self.copy()))
+            self.assertEqual(handing.hand(replace(plan, values={**plan.values, "scheduler": scheduler})).left_out, left_out, scheduler)
+
     def test_the_word_list_of_comfyui_is_laid_where_the_trainer_looks(self):
         for name in connect._FROM_COMFY:
             self.text(f"comfy_here/comfy/text_encoders/qwen25_tokenizer/{name}", name)

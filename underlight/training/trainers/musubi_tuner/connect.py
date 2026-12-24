@@ -33,12 +33,13 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    """What it takes without a word and never looks at, because timesteps are chosen in another way. A shift or scale of 1 asks for nothing."""
+    """What it takes without a word and makes nothing of: what counts only when timesteps are chosen in another way, restarts and a curve without the number that shapes them. A shift or scale of 1 asks for nothing."""
     way, now = plan.values.get("timesteps"), plan.values
     idle = {
         "shift": way != "shift" and now.get("shift", 1) != 1,
         "timestep_scale": way in ("uniform", "sigma") and now.get("timestep_scale", 1) != 1,
         "weighting": way != "sigma" and now.get("weighting") in ("logit_normal", "mode"),
+        "scheduler": now.get("scheduler") in ("cosine_with_restarts", "polynomial"),
     }
     return [word for word, counts_for_nothing in idle.items() if counts_for_nothing]
 
