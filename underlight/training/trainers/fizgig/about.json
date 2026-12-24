@@ -30,7 +30,7 @@
     "--blocks_to_swap": -1
    },
    "words": {
-    "timesteps": {"as": {"krea2_shift": {}, "logit_normal": {}}},
+    "timesteps": {"as": {"krea2_shift": {}}},
     "squeeze": {"as": {"none": {"--precision": "bf16"}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
    }
   },

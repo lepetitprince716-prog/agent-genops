@@ -102,6 +102,10 @@ class Handed(Here):
             told = handing.hand(self.plan(values={"optimizer": optimizer, "scheduler": scheduler, "warmup": 20}), look_only=True).left_out
             self.assertEqual({"scheduler", "warmup"} & {*told}, idle, optimizer)
 
+    def test_krea_2_always_draws_its_steps_with_its_own_shift(self):
+        for way, told in (("krea2_shift", False), ("logit_normal", True), ("shift", True)):
+            self.assertEqual("timesteps" in handing.hand(self.plan("krea2-style", values={"timesteps": way}), look_only=True).left_out, told, way)
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")
