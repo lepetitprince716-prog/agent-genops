@@ -321,6 +321,21 @@ class RebuildTest(unittest.TestCase):
         document = sheet(GRAPHS["moss"], KNOWN, str)
         self.assertEqual(rebuild(document, KNOWN, str), document)
 
+    def test_a_field_without_a_value_in_the_file_is_read_like_the_editor_sends_it(self):
+        """No file keeps the view of a comparison, and only the editor knows of the picture of a 3D view and its buttons."""
+        core = json.loads((HERE / "cwc" / "data" / "core_nodedefs.json").read_text(encoding="utf-8"))["nodes"]
+        known = {**KNOWN, "Load3D": core["Load3D"], "SaveGLB": core["SaveGLB"]}
+        graph = {
+            **small(), "seen": {"class_type": "ImageCompare", "inputs": {"image_a": ["photo", 0], "image_b": ["two", 0]}},
+            "shape": {"class_type": "Load3D", "inputs": {"model_file": "none", "image": "", "width": 64, "height": 64}},
+            "mesh": {"class_type": "SaveGLB", "inputs": {"mesh": ["shape", 6], "filename_prefix": "x"}},
+        }
+        document = sheet(graph, known, str)
+        defs = of_types(known, set(known))
+        back, _ = as_a_graph(Reading(document, defs), defs, known)
+        self.assertEqual((back["seen"]["inputs"]["compare_view"], back["mesh"]["inputs"]["image"]), ({"__value__": ["", ""]}, ""))
+        self.assertEqual({name: set(node["inputs"]) for name, node in back.items()}, {document["extra"]["underlight"]["parts"][id]: set(node["inputs"]) for id, node in runs(document, known).items()})
+
     def test_a_fresh_sheet_with_inner_cards_comes_back_as_it_was(self):
         document = sheet(GRAPHS["clip"], KNOWN, str)
         self.assertEqual(rebuild(document, KNOWN, str), document)
