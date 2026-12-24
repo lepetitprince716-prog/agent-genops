@@ -92,7 +92,7 @@ def _along(whole: Image.Image, cover: np.ndarray) -> Image.Image:
     rows, columns = np.nonzero(cover > 0.5)
     height, width = cover.shape
     room = round(_ROOM * max(height, width))
-    box = (max(columns.min() - room, 0), max(rows.min() - room, 0), min(columns.max() + room, width), min(rows.max() + room, height))
+    box = (max(columns.min() - room, 0), max(rows.min() - room, 0), min(columns.max() + 1 + room, width), min(rows.max() + 1 + room, height))
     figure = whole.convert("RGB")
     figure.putalpha(Image.fromarray((cover * 255).round().astype(np.uint8)))
     figure = figure.crop(box)

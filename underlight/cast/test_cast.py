@@ -247,6 +247,16 @@ class Figures(Cast):
         figure.keep_cut(self.root / "user", key, noise.astype(np.float32) / 255, cover)
         self.assertEqual(figure.standing(self.root / "user", self.root / "input" / "crowd.png"), (key, True))
 
+    def test_a_small_figure_keeps_its_last_row_and_column(self):
+        """In a sprite of 16 pixels two hundredths are no room at all."""
+        for box in ((4, 0, 12, 16), (7, 2, 8, 14), (3, 15, 16, 16)):
+            sprite = Image.new("RGBA", (16, 16))
+            sprite.paste("#a33a2a", box)
+            sprite.save(self.root / "input" / "sprite.png")
+            key, cut = figure.standing(self.root / "user", self.root / "input" / "sprite.png")
+            with Image.open(figure.path_of(self.root / "user", key)) as shown:
+                self.assertEqual((cut, shown.size), (True, (box[2] - box[0], box[3] - box[1])))
+
     def test_a_key_that_is_none_writes_nowhere(self):
         """A workflow from elsewhere may hold any. A picture beside the figure would be written over, and all but the newest cleared away."""
         theirs = self.root / "holiday.webp"
