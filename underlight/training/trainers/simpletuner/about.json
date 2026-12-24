@@ -6,10 +6,43 @@
  "houses": [
   {
    "name": "SimpleTuner",
+   "called": ["simpletuner"],
    "marks": ["simpletuner/train.py", "simpletuner/helpers/training/trainer.py"],
    "pythons": [".venv", "venv", "../.venv", "../venv", "../st-venv"],
    "version": ["simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
    "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": ["lib/python3.12/site-packages/simpletuner/train.py"],
+   "inside": "lib/python3.12/site-packages",
+   "pythons": ["."],
+   "version": ["lib/python3.12/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": ["lib/python3.13/site-packages/simpletuner/train.py"],
+   "inside": "lib/python3.13/site-packages",
+   "pythons": ["."],
+   "version": ["lib/python3.13/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": [".venv/lib/python3.12/site-packages/simpletuner/train.py"],
+   "inside": ".venv/lib/python3.12/site-packages",
+   "pythons": [".venv"],
+   "version": [".venv/lib/python3.12/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
+  },
+  {
+   "name": "SimpleTuner",
+   "marks": [".venv/lib/python3.13/site-packages/simpletuner/train.py"],
+   "inside": ".venv/lib/python3.13/site-packages",
+   "pythons": [".venv"],
+   "version": [".venv/lib/python3.13/site-packages/simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
   }
  ],
  "bases": {

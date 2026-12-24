@@ -1,10 +1,11 @@
+import os
 import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing, hearing
+from underlight.training.trainers import copies, handing, hearing
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
 FIELDS = "simpletuner/simpletuner_sdk/server/services/field_registry/sections/all.py"
@@ -99,6 +100,18 @@ class SimpleTuner(Place):
         self.assertEqual((told["optimizer"], told["lr_warmup_steps"], told["snr_gamma"]), ("torch-adamw", round(plan.total / 10), 6))
         self.assertLessEqual({"optimizer", "seed"}, {*handed.left_out})
         self.assertNotIn("seed", handing.hand(plan).left_out)
+
+    def test_what_pip_installed_is_found_by_its_environment_and_by_the_folder_around_it(self):
+        """Its own guide tells most people to install it that way, and then there is no folder of the trainer."""
+        for number, environment, named in (("3.12", "st", "st"), ("3.13", "envs/any", "envs/any"), ("3.13", "work/.venv", "work"), ("3.12", "other/.venv", "other/.venv")):
+            with self.subTest(named):
+                python = self.text(f"{environment}/Scripts/python.exe" if os.name == "nt" else f"{environment}/bin/python", "")
+                inside = f"{environment}/lib/python{number}/site-packages"
+                self.text(f"{inside}/simpletuner/train.py", "")
+                self.text(f"{inside}/simpletuner/__init__.py", '__version__ = "5.3.0"\n')
+                found, = copies.at(trainers.about.everyone(), self.base / named)
+                self.assertEqual((found.name, found.python, found.source, found.can("illustrious")), ("SimpleTuner 5.3.0", python, self.base / inside, True))
+                self.assertNotIn("PYTHONPATH", found.environment)
 
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
