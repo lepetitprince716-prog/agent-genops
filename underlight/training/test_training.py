@@ -43,6 +43,14 @@ def drawing(seed: int, size=(900, 900)) -> Image.Image:
     return image
 
 
+def changed_over() -> bytes:
+    """A profile that is not sRGB: red and green stand in each other's place."""
+    told = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    for one, other in (("sRGB".encode("utf-16-be"), "Mine".encode("utf-16-be")), (b"rXYZ", b"...."), (b"gXYZ", b"rXYZ"), (b"....", b"gXYZ")):
+        told = told.replace(one, other)
+    return told
+
+
 def style_file(path: Path, notes: dict[str, str]) -> bytes:
     body = bytes(range(64))
     header = json.dumps({"__metadata__": notes, "lora_down": {"dtype": "F32", "shape": [4, 4], "data_offsets": [0, 64]}}).encode()
@@ -167,6 +175,30 @@ class LookingOver(unittest.TestCase):
                 with Image.open(place / name) as before, Image.open(made) as after:
                     self.assertEqual((before.convert("RGB").tobytes(), before.info["icc_profile"]), (after.convert("RGB").tobytes(), after.info["icc_profile"]), name)
                     self.assertFalse(after.getexif())
+
+    def prepared(self, image: Image.Image, kind="png", **more) -> tuple[Image.Image, tuple[str, ...]]:
+        with tempfile.TemporaryDirectory() as folder:
+            image.save(Path(folder) / f"a.{kind}", **more)
+            made = imaging.prepare(Path(folder) / f"a.{kind}", Path(folder) / "out", 1 << 20)
+            with Image.open(Path(folder) / made.file) as opened:
+                return opened.convert("RGB"), made.changes
+
+    def test_what_is_see_through_lies_on_white_whatever_its_colours_are_written_in(self):
+        cut = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        cut.paste((200, 60, 60, 255), (16, 16, 48, 48))
+        for mode in ("RGBA", "LA"):
+            made, changes = self.prepared(cut.convert(mode), icc_profile=changed_over())
+            self.assertEqual((made.getpixel((2, 2)), made.getpixel((32, 32)) != (255, 255, 255)), ((255, 255, 255), True), mode)
+            self.assertIn("see_through", changes)
+
+    def test_a_palette_has_the_colours_of_its_profile_too(self):
+        made, _ = self.prepared(Image.new("RGB", (64, 64), (200, 60, 60)).quantize(4), icc_profile=changed_over())
+        self.assertLess(np.abs(np.subtract(made.getpixel((9, 9)), (60, 200, 60))).max(), 3)
+
+    def test_sixteen_bits_of_grey_keep_their_light(self):
+        for order, kind, more in (("<u2", "png", {}), ("<u2", "png", {"icc_profile": changed_over()}), ("<u2", "tif", {}), (">u2", "tif", {})):
+            made, _ = self.prepared(Image.fromarray(np.repeat(np.array([0, 10000, 30000], order), 64).reshape(3, 64)), kind, **more)
+            self.assertEqual([made.getpixel((9, row)) for row in range(3)], [(value,) * 3 for value in (0, 39, 117)], (order, kind, *more))
 
     def test_something_that_is_no_picture_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:

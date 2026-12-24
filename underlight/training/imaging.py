@@ -64,21 +64,31 @@ def _plain(opened: Image.Image, moves: bool) -> tuple[Image.Image, list[str]]:
     image = ImageOps.exif_transpose(opened)
     if image.size != opened.size or opened.getexif().get(0x0112, 1) != 1:
         changes.append("turned")
+    if image.mode in ("I", "F") or image.mode.startswith("I;16"):
+        image = _eight_bits(image)
+        changes.append("colours")
+    grey = image.mode in ("1", "L", "LA")
+    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+        image = image.convert("LA" if grey else "RGBA")
+    elif image.mode != "CMYK":
+        image = image.convert("L" if grey else "RGB")
     profile = opened.info.get("icc_profile")
     if image.mode == "CMYK" or (profile and _is_wide(profile)):
         image = _to_srgb(image, profile)
         changes.append("colours")
-    if image.mode in ("I;16", "I", "F"):
-        values = np.asarray(image, dtype=np.float32)
-        image = Image.fromarray((values / max(float(values.max()), 1) * 255).astype(np.uint8))
-        changes.append("colours")
-    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+    if image.mode in ("RGBA", "LA") and image.getchannel("A").getextrema()[0] < 250:
         image = image.convert("RGBA")
-        if image.getchannel("A").getextrema()[0] < 250:
-            paper = Image.new("RGBA", image.size, "white")
-            image = Image.alpha_composite(paper, image)
-            changes.append("see_through")
+        image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), image)
+        changes.append("see_through")
     return image.convert("RGB"), changes
+
+
+def _eight_bits(image: Image.Image) -> Image.Image:
+    """White stands at 65535 in sixteen bits and at 1 in fractions. Longer numbers have no white of their own, so the largest one is it."""
+    values = np.asarray(image, dtype=np.float32)
+    most = float(values.max())
+    white = max(most, 1) if image.mode == "F" else max(most, 65535)
+    return Image.fromarray((values / white * 255).clip(0, 255).round().astype(np.uint8))
 
 
 def _is_wide(profile: bytes) -> bool:
@@ -90,12 +100,18 @@ def _is_wide(profile: bytes) -> bool:
 
 
 def _to_srgb(image: Image.Image, profile: bytes | None) -> Image.Image:
+    """What is see-through stays so: a profile only speaks of what is painted."""
+    alpha = image.getchannel("A") if image.mode in ("RGBA", "LA") else None
+    image = image.convert(image.mode.removesuffix("A")) if alpha else image
     if profile:
         try:
-            return ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
+            image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
         except (ImageCms.PyCMSError, OSError):
             pass
-    return image.convert("RGB")
+    image = image.convert("RGB")
+    if alpha:
+        image.putalpha(alpha)
+    return image
 
 
 def traits(file: Path) -> dict[str, list[float]]:
