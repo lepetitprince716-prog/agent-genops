@@ -106,6 +106,8 @@ class Sheet:
         for version in self.versions:
             if version.id == (wanted.removeprefix(f"{self.id}/") or self.now):
                 return version
+        if not self.versions and not wanted:
+            raise Trouble("sheet_is_empty", sheet=self.title)
         raise Trouble("unknown_version", sheet=self.title, given=wanted, known=", ".join(v.id for v in self.versions))
 
     def told(self, language: str = "") -> dict[str, Any]:

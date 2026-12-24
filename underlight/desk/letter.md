@@ -13,6 +13,6 @@ Model: {model}
 Answer with these lines and nothing else:
 
 PROMPT: the finished words for the model
-ADDED: one line for me in {language}: what you added to my idea
+{views}ADDED: one line for me in {language}: what you added to my idea
 BY: your name
 {settings}

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Trouble, operation, places, texts
+from ..hub import Answer, Call, Next, Trouble, guests, operation, places, texts
 from ..machine import Host
 from . import keeping, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, leads_to, one, server
@@ -23,6 +23,7 @@ def list_ai(call: Call) -> Answer:
     first = None if any(connected for _, connected in known) else next((program for program, _ in known if program.here), None)
     start = [server()["command"], *server()["args"]]
     return Answer({
+        "listens": "" if call.far else guests.listens(),
         "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
         "lines_note": call.say("connect.lines"),
         "lines": _lines(),

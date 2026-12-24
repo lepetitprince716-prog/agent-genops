@@ -121,5 +121,9 @@
  "hub.ran_already": "它本来就开着，没有重新启动。",
  "hub.ask_in_the_chat": "没有人开着页面，问题没有放上去。就在聊天里问。",
  "trouble.at_the_computer": "这件事要在电脑本机上做。",
- "trouble.on_another_computer": "{given} 在另一台电脑上，AI 不会打开它。本人可以在页面上选它，或者给那个文件夹分配一个盘符。"
+ "trouble.on_another_computer": "{given} 在另一台电脑上，AI 不会打开它。本人可以在页面上选它，或者给那个文件夹分配一个盘符。",
+ "trouble.unknown_ask": "这个请求已经不在桌上了。",
+ "trouble.ask_is_taken": "另一个 AI 刚接下了这个请求。",
+ "trouble.ask_taken_back": "你还在做的时候，对方收回了这个请求，所以什么也没有做。就此停下；对方再提出来时，同样的调用就会通过。",
+ "trouble.sheet_is_empty": "“{sheet}”上还没有画过东西。"
 }

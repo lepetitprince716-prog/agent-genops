@@ -121,5 +121,9 @@
  "hub.ran_already": "它本來就開著，沒有重新啟動。",
  "hub.ask_in_the_chat": "沒有人開著頁面，問題沒有放上去。就在聊天裡問。",
  "trouble.at_the_computer": "這件事要在電腦本機上做。",
- "trouble.on_another_computer": "{given} 在另一台電腦上，AI 不會打開它。本人可以在頁面上選它，或者給那個資料夾分配一個磁碟機代號。"
+ "trouble.on_another_computer": "{given} 在另一台電腦上，AI 不會打開它。本人可以在頁面上選它，或者給那個資料夾分配一個磁碟機代號。",
+ "trouble.unknown_ask": "這個請求已經不在桌上了。",
+ "trouble.ask_is_taken": "另一個 AI 剛接下了這個請求。",
+ "trouble.ask_taken_back": "你還在做的時候，對方收回了這個請求，所以什麼也沒有做。就此停下；對方再提出來時，同樣的呼叫就會通過。",
+ "trouble.sheet_is_empty": "「{sheet}」上還沒有畫過東西。"
 }

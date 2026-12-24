@@ -1,4 +1,4 @@
-from . import drawing, drawn, letter, noted, opening, waiting
+from . import asking, drawing, drawn, letter, noted, opening, waiting
 
 
 def open_door(server):
@@ -7,4 +7,4 @@ def open_door(server):
     door.open_door(server)
 
 
-__all__ = ["drawing", "drawn", "letter", "open_door", "opening"]
+__all__ = ["asking", "drawing", "drawn", "letter", "open_door", "opening"]

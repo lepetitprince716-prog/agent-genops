@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO
 
-from . import operations, toolbox
+from . import listening, operations, toolbox, whose
 from .client import LONGEST, Desk, attached, plain
 from .parsing import LARGEST, parsed
 
@@ -23,6 +23,7 @@ _STEP = 5
 _MOST = 100
 """Messages in one line."""
 _NAMES = {"claude-ai": "Claude", "claude-code": "Claude", "codex-mcp-client": "Codex"}
+_PROGRAMS = {"claude-code": "claude_code", "codex-mcp-client": "codex"}
 _LONGEST_NAME = 40
 _numbers = itertools.count(1)
 _META = "io.modelcontextprotocol/"
@@ -34,6 +35,7 @@ _MANNERS = (
     "Answer the person in their own language, and call the page \"the Underlight page\"."
 )
 _ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so, describe nothing, and ask the person to look at the Underlight page. Tell what is seen, not what was asked for; where a number was named, count it. When something is missing, draw once more at most, then tell the person what came and ask."
+_LISTEN_AGAIN = 'AFTER THAT: read_more(what="listen") waits for the next one, while the person works on the page.'
 _EMPTY = {"resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
 
 Message = dict[str, Any]
@@ -52,6 +54,7 @@ class Client:
     name: str = ""
     shows_questions: bool = False
     stateless: bool = False
+    program: str = ""
 
 
 @dataclass
@@ -158,9 +161,12 @@ class McpDoor:
             return self._told(name, name, self._after_question(str(state), params.get("inputResponses"), going))
         tool, (name, given) = name, toolbox.meant(name, given)
         self._desk.ai, self._desk.can_ask = client.name, client.shows_questions
+        self._desk.wakes = client.program in whose.WAKES
+        if client.program == "codex" and isinstance(thread := _group(params.get("_meta")).get("threadId"), str):
+            self._desk.thread = f"codex {thread}"
         if operations.takes(name, "written_by") and not given.get("written_by"):
             given = {**given, "written_by": client.name}
-        if tool == "read_more":
+        if tool == "read_more" and name != "listen":
             answer, more = toolbox.read(name, given, self._desk.do)
         else:
             answer, more = self._patiently(name, given, going), ""
@@ -173,6 +179,8 @@ class McpDoor:
 
     def _patiently(self, name: str, given: dict[str, Any], going: Going, until: Callable[[], bool] = lambda: False) -> Message:
         """Do an operation. Waiting is done in short steps, so that it can be cancelled and tells how far things are."""
+        if name == "listen":
+            return self._desk.do(name, given, LONGEST)
         if name != "wait":
             return self._desk.do(name, given)
         began, told = time.monotonic(), 0.0
@@ -181,7 +189,7 @@ class McpDoor:
             answer = self._desk.do(name, given, min(_STEP, max(left, 0)))
             following = answer.get("next") or {}
             still = answer["ok"] and following.get("do") == "wait" and following["with"].get("id") == (given.get("id") or following["with"].get("id"))
-            if not still or left <= _STEP or going.cancelled.is_set() or until():
+            if not still or "the_person_asks" in answer["result"] or left <= _STEP or going.cancelled.is_set() or until():
                 return answer
             given = {**given, **following["with"]}  # an empty id may mean another sheet by the next step
             if going.progress_token is not None:
@@ -232,7 +240,7 @@ class McpDoor:
             except Exception as error:
                 shown.append({"type": "text", "text": f"The picture could not be fetched ({type(error).__name__}). Do not describe it; open it by its file or ask the person."})
         came = sum(piece["type"] == "image" for piece in shown)
-        said = [plain(answer, "chat"), came and _ATTACHED.format(what="A picture is" if came == 1 else f"{came} pictures are"), more, toolbox.after(tool, did, answer)]
+        said = [plain(answer, "chat"), came and _ATTACHED.format(what="A picture is" if came == 1 else f"{came} pictures are"), more, toolbox.after(tool, did, answer), listening.invitation(self._desk, did, answer), _LISTEN_AGAIN if answer["ok"] and "ask" in answer["result"] and not self._desk.wakes else ""]
         return {"content": [{"type": "text", "text": "\n".join(filter(None, said))}, *shown], "isError": not answer["ok"]}
 
     def _send(self, message: Any) -> None:
@@ -291,7 +299,7 @@ def _group(value: Any) -> Message:
 def _client(info: Any, abilities: Any, stateless: bool = False) -> Client:
     info, window = _group(info), _group(abilities).get("elicitation")
     name = str(info.get("name") or "")
-    return Client((_NAMES.get(name) or str(info.get("title") or name))[:_LONGEST_NAME], isinstance(window, dict) and (not window or "form" in window), stateless)
+    return Client((_NAMES.get(name) or str(info.get("title") or name))[:_LONGEST_NAME], isinstance(window, dict) and (not window or "form" in window), stateless, _PROGRAMS.get(name, ""))
 
 
 def _tool(op: operations.Operation) -> Message:

@@ -179,6 +179,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | Request | Answer |
 |---|---|
 | `POST /underlight/do/<operation>` with JSON and the header `X-Underlight: 1` | `{"ok": true, "result", "next"}` or `{"ok": false, "trouble"}` |
+| `GET /underlight/listen?chat=&who=` with the header `X-Underlight: 1` | held open until the person asks their AI for something |
 | `GET /underlight/operations` | the operations this door offers |
 | `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
@@ -194,11 +195,19 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`; other parts add kinds of their own. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1, because ComfyUI takes them in an order of its own, and `progress` says with `of_place` how far that one is.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "ask" | "turned", ...}`; other parts add kinds of their own. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1, because ComfyUI takes them in an order of its own, and `progress` says with `of_place` how far that one is.
 
-`at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once that is over or it was quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
+`at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}, "listens": "Claude"}`, and `doing: null` once that is over or it was quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
 
 A question of an AI (`ask_person`) is a request with `choices`: `[{"words", "sheet", "version"}]`. The page answers with `answer_request(id, choice=2)` or with `words`.
+
+### A press that asks the person's AI
+
+The page never talks to an AI. `ask_ai(kind, idea, sheet, ...)` lays an errand on the desk (`hub/errands.py`), one a sheet: `waiting`, `taken`, `done` or `withdrawn`, each change an `ask` message. A new idea gets its empty sheet at once. An AI takes it with `listen`, or with any call that names the sheet, and answers with the tools it has: the errand is done when its version or its values arrive on that sheet. `desk/asking.py` words it, and brings the writing advice of a model once a chat.
+
+`GET /underlight/listen` is one held connection, and while it is there the desk counts the chat as listening (`hub/guests.py`). `python cli.py listen` holds it without a word, through a restart of ComfyUI, and ends with the first errand, which wakes a program that waits for its background commands (`hub/whose.py`). Exactly one listener gets an errand: the program whose window shows the page, then the chat that worked on the sheet last, then the newest. Any other AI hears of a waiting errand in its next answer.
+
+When nobody listens, `open_ai` goes by `connect/reaching.py`: a command that puts one line into a known conversation, then a link that opens the program with the line written, then the page copies the line. The templates stand in `connect/programs.json`. An AI without a connection gets the letter (`desk/letter.py`); one that can run commands on this computer sends its answer to `POST /underlight/do/take_answer?ask=<id>` as a plain text file.
 
 Every address answers only when it is asked for by a number, a `.local` name or this computer's own, and only to our own page: any other `Host` or `Origin` gets 403. A program that already runs as the person can do what the person can.
 
@@ -222,6 +231,8 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `cards/<id>/` | a card of the person's own, in the form of ours. It survives an update and a removal of the pack |
 | `cast.json`, `figures/` | who has a name and may be drawn again; their small cut-outs, which are made anew when they are gone |
 | `answers.json` | what came of the last 20 questions to the person |
+| `errands.json` | what the person asked their AI for: everything open, and the last 20 that are over |
+| `threads.json` | the conversations of an AI program that a line can be sent to, by sheet |
 | `drawing.json` | what was being drawn, to find it again after a restart |
 
 `hub.places.write` and `read` do this for any part.

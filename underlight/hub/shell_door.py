@@ -5,7 +5,7 @@ import json
 import sys
 from typing import Any
 
-from . import command_line, operations, places
+from . import command_line, listening, operations, places
 from .client import Desk, attached, plain
 from .comfy import Refused
 from .mcp_door import serve
@@ -13,6 +13,7 @@ from .troubles import Trouble
 
 SETTING_BY_SETTING = ". Give each setting as a word of its own, without JSON: --cfg 3 --mark NAME"
 _KEPT = 40
+AGAIN = "AFTER THAT, in the background once more:"
 
 
 def main(words: list[str]) -> int:
@@ -41,12 +42,16 @@ def main(words: list[str]) -> int:
         return 2
     desk = Desk("shell")
     desk.can_ask = sys.stdin.isatty() and sys.stdout.isatty()
-    answer = desk.do(words[0], given)
+    answer = desk.do(words[0], given) if words[0] != "listen" else desk.listen(given)
     if answer["ok"] and "asked" in answer["result"] and desk.can_ask:
         answer = _ask_here(desk, answer["result"])
     if answer["ok"]:
         _lay_down(desk, answer["result"])
-    print(plain(answer))
+    print(plain(answer, "shell" if words[0] != "listen" or desk.is_outside(given) else "chat"))
+    if invited := listening.invitation(desk, words[0], answer):
+        print(invited)
+    if answer["ok"] and "ask" in answer["result"]:
+        print(f"{AGAIN} {operations.typed('listen', given)}")
     return 0 if answer["ok"] else 1
 
 

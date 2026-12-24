@@ -423,7 +423,7 @@ class Guests(Bench):
         guests.comes(self.claude, "make", {"sheet": paper.id})
         guests.comes(self.claude, "wait", {})
         self.assertEqual(self.told, [("Claude", {"text": "hub.doing.make"}), ("Claude", None), ("Claude", {"text": "hub.doing.look"}), ("Claude", {"text": "card.light.doing"})], "a call that was refused is over")
-        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": {"text": "card.light.doing"}})
+        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": {"text": "card.light.doing"}, "listens": ""})
         self.during(mock.patch.object(guests, "QUIET", 0.3))
         with guests._changed:
             guests._changed.notify_all()
@@ -431,7 +431,7 @@ class Guests(Bench):
         while len(self.told) < 5 and time.monotonic() < until:
             time.sleep(0.02)
         self.assertEqual(self.told[4:], [("Claude", None)])
-        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": None})
+        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": None, "listens": ""})
 
     def test_a_drawing_that_is_over_ends_what_the_ai_does(self):
         going = threading.Event()

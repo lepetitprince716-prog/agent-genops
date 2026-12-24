@@ -41,9 +41,14 @@ class Comfy:
         known = {"Content-Type": "application/json", "X-Underlight": "1", **(headers or {})}
         return self._ask(urllib.request.Request(self._address(path), json.dumps(body).encode(), known), timeout)
 
-    def bytes(self, path: str, timeout: float = 30) -> bytes:
-        with _direct.open(self._address(path), timeout=timeout) as answer:
-            return answer.read()
+    def bytes(self, path: str, timeout: float = 30, headers: dict[str, str] | None = None) -> bytes:
+        try:
+            with _direct.open(urllib.request.Request(self._address(path), headers=headers or {}), timeout=timeout) as answer:
+                return answer.read()
+        except urllib.error.HTTPError as error:
+            if headers is None:
+                raise
+            raise Refused(error.code, "") from None
 
     def state(self, patience: float) -> Literal["open", "busy", "closed", "other"]:
         """Whether our desk is behind this address. `busy`: it takes the call and does not answer in time. `other`: something answers that is not our desk."""

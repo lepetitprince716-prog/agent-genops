@@ -3,18 +3,21 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import locale
 import mimetypes
 import socket
+import time
 from collections.abc import Awaitable, Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import replace
 from functools import wraps
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from aiohttp import web
 
-from . import jobs, operations, paths, pictures, places, requests, texts
+from . import errands, guests, jobs, operations, paths, pictures, places, requests, texts
 from .call import Call, Door, Missed, Talk
 from .comfy import Comfy, address
 from .troubles import Trouble
@@ -27,6 +30,8 @@ _DOORS: dict[str | None, Door] = {"chat": "chat", "shell": "shell"}
 _KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css"}
 # Threads of our own: waiting for a picture would otherwise use up the few that ComfyUI's own web server shares.
 _hands = ThreadPoolExecutor(48, "underlight")
+_LOOKS, _BREATHES = 0.2, 10
+"""Seconds between two looks for somebody who listens, and between two signs of life on their line."""
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 
 
@@ -53,6 +58,7 @@ def open_door(server: Any) -> None:
     here = places.inside()
     places.remember(comfy.url, here)
     requests.bring_back(here)
+    errands.bring_back(Call("en", "page", here, comfy))
     routes = server.routes
     server.loop.create_task(watch(Call("en", "page", here, comfy)))
 
@@ -63,7 +69,7 @@ def open_door(server: Any) -> None:
         except ValueError:
             patience = 45
         far = from_afar(request)
-        return Call(texts.nearest(language), door_of(request, far), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")), far=far)
+        return Call(texts.nearest(language), door_of(request, far), here, comfy, patience=patience, ai=unquote(request.headers.get("X-Underlight-Ai", ""))[:40], who=request.headers.get("X-Underlight-Who", ""), talk=Talk.heard(request.headers.get("X-Underlight-Talk", "")), missed=Missed.heard(request.headers.get("X-Underlight-Missed", "")), far=far, chat=request.headers.get("X-Underlight-Chat", "") or request.headers.get("X-Underlight-Who", ""), thread=unquote(request.headers.get("X-Underlight-Thread", "")))
 
     async def off_the_loop(act: Callable[..., Any], *given: Any) -> Any:
         return await asyncio.get_running_loop().run_in_executor(_hands, act, *given)
@@ -132,11 +138,71 @@ def open_door(server: Any) -> None:
     async def do(request: web.Request) -> web.StreamResponse:
         if request.headers.get("X-Underlight") != "1":
             raise web.HTTPForbidden(text="the header X-Underlight is missing")
-        try:
-            given = json.loads(await request.text() or "{}")
-        except ValueError:
-            raise web.HTTPBadRequest(text="not JSON") from None
+        if errand := request.query.get("ask"):
+            given = {"ask": errand, "answer": in_words(await request.read())}
+        else:
+            try:
+                given = json.loads(await request.text() or "{}")
+            except ValueError:
+                raise web.HTTPBadRequest(text="not JSON") from None
         return web.json_response(await off_the_loop(operations.run, request.match_info["name"], given, call_of(request)))
+
+    @routes.get("/underlight/listen")
+    @ours
+    async def listen(request: web.Request) -> web.StreamResponse:
+        """Held open until the person asks their AI for something. Empty lines are signs of life. A program of ours gets the answer as JSON, any other the letter."""
+        if request.headers.get("X-Underlight") != "1" or from_afar(request):
+            raise web.HTTPForbidden(text="only a program at this computer listens here")
+        ask = request.query.get
+        chat, who = ask("chat", ""), (ask("who", "") or "AI")[:40]
+        call = replace(call_of(request), ai=who, chat=chat)
+        line = web.StreamResponse(headers={"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"})
+        await line.prepare(request)
+        until, breathed = time.monotonic() + _seconds(ask("seconds")), time.monotonic()
+        await off_the_loop(errands.goes_on, call, chat)
+        ear = guests.sits_down(who, chat, min(_seconds(ask("ago"), 0), 1e9))
+        try:
+            while time.monotonic() < until and not _hung_up(request):
+                if errands.next_for(call, chat) and (told := await off_the_loop(errands.words.take_next, call, chat, who)):
+                    id, words = told
+                    if _hung_up(request):
+                        errands.lay_back(call, id)
+                        break
+                    try:
+                        await line.write(words.encode("utf-8", "replace"))
+                    except OSError:
+                        errands.lay_back(call, id)
+                    break
+                if time.monotonic() - breathed > _BREATHES:
+                    breathed = time.monotonic()
+                    await line.write(b"\n")
+                await asyncio.sleep(_LOOKS)
+        except OSError:
+            pass
+        finally:
+            guests.gets_up(ear)
+        return line
+
+
+def _hung_up(request: web.Request) -> bool:
+    return request.transport is None or request.transport.is_closing()
+
+
+def _seconds(said: str | None, otherwise: float = float("inf")) -> float:
+    try:
+        return max(float(said), 0) if said else otherwise
+    except ValueError:
+        return otherwise
+
+
+def in_words(sent: bytes) -> str:
+    """A text file as an AI wrote it. PowerShell 5.1 writes two bytes a letter, and some programs the letters of this computer's own language."""
+    if sent[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return sent.decode("utf-16", "replace")
+    try:
+        return sent.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return sent.decode(locale.getpreferredencoding(False), "replace")
 
 
 def ours(handler: Handler) -> Handler:

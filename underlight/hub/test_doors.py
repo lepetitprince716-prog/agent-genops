@@ -30,10 +30,10 @@ class Fetching(Bench):
 
 
 class AnotherDevice(Fetching):
-    MAY = {"make", "draw", "draw_again", "turn_by_hand", "turn_values", "stop", "put_on_top", "mark_place", "look", "read_sheet", "open_page", "bring_picture"}
+    MAY = {"make", "draw", "take_answer", "draw_again", "turn_by_hand", "turn_values", "stop", "put_on_top", "mark_place", "look", "read_sheet", "open_page", "bring_picture"}
     MAY_NOT = {
         "answer_request", "choose", "let_ai_read_pictures", "get_ready", "get_fonts", "add_pack", "add_to_comfyui", "restart_comfyui", "remove_underlight", "connect_ai", "repair", "use_thing", "read_workflow", "save_as", "save_cube",
-        "save_solid", "show_in_folder", "open_desk", "open_in_blender", "switch_addon", "forget_addon", "train_run", "train_connect", "train_bring_back", "train_take_out", "take_answer", "draw_when_ready", "put_card_away", "forget_person",
+        "save_solid", "show_in_folder", "open_desk", "open_in_blender", "switch_addon", "forget_addon", "train_run", "train_connect", "train_bring_back", "train_take_out", "ask_ai", "withdraw_ask", "open_ai", "draw_when_ready", "put_card_away", "forget_person",
         "train_ways", "list_comfyui", "forget_waiting",
     }
 

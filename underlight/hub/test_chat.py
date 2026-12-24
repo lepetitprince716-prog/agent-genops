@@ -36,6 +36,7 @@ class Desk:
 
     def __init__(self):
         self.asked, self.settled, self.go = [], [], threading.Event()
+        self.chat = ""
 
     def do(self, name, given, patience=45):
         self.asked.append((name, given))

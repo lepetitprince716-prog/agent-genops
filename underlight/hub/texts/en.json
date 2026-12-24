@@ -121,5 +121,9 @@
  "hub.ran_already": "It was running already. Nothing was started anew.",
  "hub.ask_in_the_chat": "Nobody has the page open, so the question was not put there. Ask it here in the chat.",
  "trouble.at_the_computer": "This is done at the computer itself.",
- "trouble.on_another_computer": "{given} is on another computer. An AI does not open that. The person can pick it on the page, or give the folder a drive letter."
+ "trouble.on_another_computer": "{given} is on another computer. An AI does not open that. The person can pick it on the page, or give the folder a drive letter.",
+ "trouble.unknown_ask": "That request is not on the desk any more.",
+ "trouble.ask_is_taken": "Another AI has just taken that request.",
+ "trouble.ask_taken_back": "The person took this request back while you were at it, so nothing was done. Stop here, unless they ask for it again; then the same call goes through.",
+ "trouble.sheet_is_empty": "Nothing has been drawn on “{sheet}” yet."
 }

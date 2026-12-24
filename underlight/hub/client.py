@@ -8,7 +8,7 @@ from contextlib import suppress
 from typing import Any
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
-from . import operations, pictures, places, texts
+from . import listening, operations, pictures, places, texts, whose
 from .call import Call, Door, Missed, Talk
 from .comfy import Comfy, Refused
 from .handed import Handed
@@ -20,7 +20,7 @@ _SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
 _BEGUN = places.PACK / ".state" / "begun"
 """What a terminal began last. Each of its lines is a program of its own."""
-_FOR_THE_PERSON = ("for_the_person", "tell_the_person")
+_FOR_THE_PERSON = ("for_the_person", "tell_the_person", "the_person_asks")
 _NOT_SEEN = "YOU HAVE NOT SEEN IT: this is only its file. Open it if you can see pictures, and tell what is in it, not what was asked for. If you cannot, say so and describe nothing."
 
 starting, coming_back = Handed("setup"), Handed("setup")
@@ -31,10 +31,14 @@ class Desk:
 
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language, self.who = door, texts.nearest(language), uuid.uuid4().hex if door == "chat" else ""
-        self.ai, self.can_ask = "", False
+        its = whose.terminal() if door == "shell" else whose.Whose(chat=self.who)
+        self.ai, self.chat, self.thread, self.can_ask = its.who, its.chat, its.thread, False
+        self.wakes = its.program in whose.WAKES
         self._talk, self._missed, self._begun = Talk(), Missed(), ""
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
+        if name == "listen":
+            return self.listen(given, patience)
         try:
             answer = self._wait_for_last(given, patience) if name == "wait" and not given.get("id") else self._done(name, given, patience)
             self._note(name, given, answer)
@@ -48,6 +52,15 @@ class Desk:
         if self.door == "chat" and sheet and isinstance(sheet, str):
             self._talk = Talk(sheet.partition("/")[0] or self._talk.sheet, time.monotonic())
         return answer
+
+    def listen(self, given: dict[str, Any], patience: float | None = None) -> dict[str, Any]:
+        """What the person asks next on the page. A terminal waits without a word for as long as it takes."""
+        chat, who = str(given.get("chat") or self.chat), str(given.get("written_by") or self.ai)
+        return listening.listen(self, chat, who, patience) or {"ok": True, "result": {"asked": False}, "next": {"do": "listen", "with": {}, "say": ""}}
+
+    def is_outside(self, given: dict[str, Any]) -> bool:
+        """Whether the chat behind this terminal types its calls, because it has no tools of ours."""
+        return not given.get("chat") or str(given["chat"]).startswith(whose.OUTSIDE)
 
     def _wait_for_last(self, given: dict[str, Any], patience: float) -> dict[str, Any]:
         """Without an id: a download, a repair or a question that was begun after the last drawing. The desk itself only knows of drawings."""
@@ -132,7 +145,7 @@ class Desk:
         try:
             return comfy.post(
                 f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90,
-                headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), "X-Underlight-Who": self.who, **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {}), **({"X-Underlight-Missed": call.missed.told()} if call.missed.order else {})},
+                headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), "X-Underlight-Who": self.who, **({"X-Underlight-Chat": self.chat} if self.chat else {}), **({"X-Underlight-Thread": quote(self.thread)} if self.thread else {}), **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {}), **({"X-Underlight-Missed": call.missed.told()} if call.missed.order else {})},
             )
         except TimeoutError:
             trouble = Trouble("no_answer_yet", Repair("wait", {"id": given["sheet"]} if given.get("sheet") else {})) if operations.draws(name) else Trouble("comfy_is_busy", Repair("check_computer"))
@@ -144,7 +157,7 @@ class Desk:
 
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
-        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask, missed=self._missed if door == "chat" else Missed())
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, chat=self.chat, thread=self.thread, talk=self._talk, can_ask=self.can_ask, missed=self._missed if door == "chat" else Missed())
 
 
 def _waits_for(answer: dict[str, Any]) -> str:

@@ -121,5 +121,9 @@
  "hub.ran_already": "이미 실행 중이었습니다. 새로 시작한 것은 없습니다.",
  "hub.ask_in_the_chat": "페이지를 연 사람이 없어 질문을 올리지 않았습니다. 이 대화에서 물어보세요.",
  "trouble.at_the_computer": "이 작업은 컴퓨터 본체에서 합니다.",
- "trouble.on_another_computer": "{given}은(는) 다른 컴퓨터에 있어 AI가 열지 않습니다. 본인이 페이지에서 고르거나 그 폴더에 드라이브 문자를 지정하세요."
+ "trouble.on_another_computer": "{given}은(는) 다른 컴퓨터에 있어 AI가 열지 않습니다. 본인이 페이지에서 고르거나 그 폴더에 드라이브 문자를 지정하세요.",
+ "trouble.unknown_ask": "그 요청은 이제 책상에 없습니다.",
+ "trouble.ask_is_taken": "다른 AI가 방금 그 요청을 받았습니다.",
+ "trouble.ask_taken_back": "작업하는 동안 요청이 취소되어 아무것도 하지 않았습니다. 여기서 멈추세요. 다시 부탁받으면 같은 호출이 그대로 됩니다.",
+ "trouble.sheet_is_empty": "“{sheet}”에는 아직 그린 것이 없습니다."
 }

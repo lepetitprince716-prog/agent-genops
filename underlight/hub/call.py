@@ -56,7 +56,7 @@ class Missed:
 
 @dataclass(frozen=True)
 class Call:
-    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat, and `who` tells one chat from another.
+    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat, and `who` tells one chat from another. `chat` does so for terminals too, as far as they know it, and `thread` is what the program itself calls the conversation.
     `can_ask`: while ComfyUI is closed, this program itself has a window or a keyboard to ask the person with. `read`: the facts of the question the person said yes to.
     `far`: it comes from another device in the network, which may look and draw."""
 
@@ -73,6 +73,8 @@ class Call:
     can_ask: bool = False
     far: bool = False
     missed: Missed = Missed()
+    chat: str = ""
+    thread: str = ""
 
     def say(self, key: str, **facts: object) -> str:
         return texts.say(self.language, key, **facts)

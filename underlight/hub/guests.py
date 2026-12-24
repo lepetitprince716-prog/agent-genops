@@ -1,4 +1,4 @@
-"""Which AI is at the table, and what it is doing now. The page shows it; after a minute without a call the AI has put its pen down."""
+"""Which AI is at the table, what it is doing now, and whether one listens for the person. The page shows it; after a minute without a call the AI has put its pen down."""
 from __future__ import annotations
 
 import logging
@@ -11,6 +11,8 @@ from . import events, jobs, settings, sheets, texts
 from .call import Call
 
 QUIET, LONGEST = 60, 3600
+BREATH = 1
+"""Seconds in which a chat that listened may listen again before anybody hears that it is gone."""
 log = logging.getLogger("underlight")
 _changed = threading.Condition()
 
@@ -25,7 +27,62 @@ class Guest:
     """The operation whose word this is."""
 
 
+@dataclass(frozen=True, eq=False)
+class Listener:
+    """A chat that holds a connection to the desk and waits for what the person asks. `since` goes on through a restart of ComfyUI."""
+
+    who: str
+    chat: str
+    since: float
+
+
 _now: Guest | None = None
+_ears: list[Listener] = []
+_said_listens = ""
+_working: dict[str, str] = {}
+"""The chat that worked on a sheet last."""
+
+
+def listens() -> str:
+    """The name of the AI that hears a press on the page now."""
+    newest = max(_ears, key=lambda ear: ear.since, default=None)
+    return newest.who if newest else ""
+
+
+def sits_down(who: str, chat: str, ago: float = 0) -> Listener:
+    ear = Listener(who, chat, time.monotonic() - ago)
+    with _changed:
+        _ears.append(ear)
+    _tell_ears()
+    return ear
+
+
+def gets_up(ear: Listener) -> None:
+    with _changed:
+        _ears.remove(ear)
+    timer = threading.Timer(BREATH, _tell_ears)
+    timer.daemon = True
+    timer.start()
+
+
+def works_on(chat: str, sheet: str) -> None:
+    if chat and sheet:
+        _working[sheet] = chat
+
+
+def who_hears(sheet: str, beside: str = "") -> Listener | None:
+    """The one that gets what is asked on this sheet: in the program whose window shows the page, the chat that worked on the sheet last, else the newest."""
+    with _changed:
+        return max(_ears, key=lambda ear: (bool(beside) and ear.who.lower() == beside.lower(), ear.chat == _working.get(sheet), ear.since), default=None)
+
+
+def _tell_ears() -> None:
+    global _said_listens
+    with _changed:
+        if listens() == _said_listens:
+            return
+        _said_listens = listens()
+    _tell(_now)
 
 
 def comes(call: Call, operation: str, given: dict[str, Any]) -> None:
@@ -64,13 +121,13 @@ def stops(operation: str, doing: str = "") -> None:
             return
         _now = None
         _changed.notify_all()
-    events.tell("at_work", who=gone.who, doing=None)
+    _tell(gone, over=True)
 
 
 def told(call: Call) -> dict[str, Any]:
     """For a page that opens: the AI that called last, and what it is doing if it still is."""
     here = _now
-    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here and texts.has(here.doing) else None}
+    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here and texts.has(here.doing) else None, "listens": "" if call.far else listens()}
 
 
 def last(call: Call) -> str:
@@ -80,10 +137,14 @@ def last(call: Call) -> str:
 def _doing(call: Call, operation: str, given: dict[str, Any]) -> str:
     known = texts.everything("en")
     if operation == "make":
-        card = given.get("card") or (sheets.read(call, given["sheet"]).version().card if given.get("sheet") else "")
+        card = given.get("card") or (_card_of(sheets.read(call, given["sheet"])) if given.get("sheet") else "")
         if (key := f"card.{card}.doing") in known:
             return key
     return key if (key := f"hub.doing.{operation}") in known else ""
+
+
+def _card_of(paper: sheets.Sheet) -> str:
+    return paper.version().card if paper.now else ""
 
 
 def _watch() -> None:
@@ -93,8 +154,8 @@ def _watch() -> None:
             _changed.wait(left)
         gone, _now = _now, None
     if gone:
-        events.tell("at_work", who=gone.who, doing=None)
+        _tell(gone, over=True)
 
 
-def _tell(guest: Guest) -> None:
-    events.tell("at_work", who=guest.who, doing={"text": guest.doing})
+def _tell(guest: Guest | None, over: bool = False) -> None:
+    events.tell("at_work", who=guest.who if guest else "", doing={"text": guest.doing} if guest and not over else None, listens=listens())

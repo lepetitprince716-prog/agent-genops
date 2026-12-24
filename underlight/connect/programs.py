@@ -16,7 +16,9 @@ _KNOWN = json.loads(Path(__file__).with_name("programs.json").read_text(encoding
 
 @dataclass(frozen=True)
 class AiProgram:
-    """`saves_over` names processes that write their settings back from memory while they run, and so undo ours."""
+    """`saves_over` names processes that write their settings back from memory while they run, and so undo ours.
+    `called` is what people say to it, and `beside` how the browser in its own window is known. `sends` and `opens` are the ways into it, see `reaching.py`.
+    `sends_since` is the first version that can take a message, and `opens_beside` the links for a page in its own window."""
 
     id: str
     name: str
@@ -27,6 +29,12 @@ class AiProgram:
     section: str
     entry: dict[str, Any]
     saves_over: tuple[str, ...] = field(default=())
+    called: str = ""
+    beside: str = ""
+    sends: tuple[str, ...] = ()
+    sends_since: str = ""
+    opens: tuple[str, ...] = ()
+    opens_beside: tuple[str, ...] = ()
 
 
 def all_programs(host: Host | None = None) -> list[AiProgram]:
@@ -38,6 +46,7 @@ def all_programs(host: Host | None = None) -> list[AiProgram]:
                 client.id, client.name, _here(client.found, known.get("command")), Path(client.mcp_config.path),
                 Path(client.skills_folder.path) if client.skills_folder else None,
                 known["format"], known["section"], _entry(known), tuple(known.get("saves_over", ())),
+                known.get("called", client.name), known.get("beside", ""), tuple(known.get("sends", ())), known.get("sends_since", ""), tuple(known.get("opens", ())), tuple(known.get("opens_beside", ())),
             ))
     return found
 

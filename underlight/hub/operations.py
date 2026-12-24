@@ -68,6 +68,22 @@ def operation(
     return register
 
 
+_first: list[Callable[[Call, str, dict[str, Any]], Answer | None]] = []
+_last: list[Callable[[Call, str, dict[str, Any], dict[str, Any]], dict[str, Any]]] = []
+
+
+def before_an_ai(function: Callable[[Call, str, dict[str, Any]], Answer | None]) -> Callable[[Call, str, dict[str, Any]], Answer | None]:
+    """Offer a function that hears of every call of an AI before it is done. It may raise a Trouble, or answer in its place."""
+    _first.append(function)
+    return function
+
+
+def after_an_ai(function: Callable[[Call, str, dict[str, Any], dict[str, Any]], dict[str, Any]]) -> Callable[[Call, str, dict[str, Any], dict[str, Any]], dict[str, Any]]:
+    """Offer a function that hears what came of every call of an AI, and returns the answer with what it adds."""
+    _last.append(function)
+    return function
+
+
 cards = Handed("cards")
 _loaded: list[bool] = []
 
@@ -99,6 +115,10 @@ def offered(door: Door) -> list[Operation]:
     return sorted(known, key=lambda op: _FIRST.index(op.name) if op.name in _FIRST else len(_FIRST))
 
 
+def offers(name: str) -> bool:
+    return name in _known
+
+
 def takes(name: str, argument: str) -> bool:
     return name in _known and argument in _known[name].schema["properties"]
 
@@ -120,7 +140,20 @@ def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         guests.stops(name)
         if draws(name) and isinstance(given, dict):
             orders.refused(call, name, str(given.get("sheet") or ""), begins_anew(name, given), said["trouble"])
+    for function in _last if call.door != "page" and isinstance(given, dict) else ():
+        try:
+            said = function(call, name, given, said)
+        except Exception:
+            log.exception("could not go on after %s", name)
     return said
+
+
+def said_by(act: Callable[[], Answer], call: Call) -> dict[str, Any]:
+    """The answer of something that no operation asked for, in the shape of all others."""
+    try:
+        return _in_full(act())
+    except Trouble as trouble:
+        return {"ok": False, "trouble": trouble.told(call.language)}
 
 
 def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
@@ -139,6 +172,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             raise Trouble("on_another_computer", given=path)
         if call.door == "chat":
             guests.comes(call, name, parsed)
+        if call.door != "page" and (instead := next(filter(None, (function(call, name, parsed) for function in _first)), None)):
+            return _in_full(instead)
         if op.draws and takes(name, "sheet"):
             orders.surely_meant(call, parsed.get("sheet", ""), begins_anew(name, parsed))
         if op.asks and (call.door != "page" or op.asks_page) and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
@@ -157,14 +192,18 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
                 orders.went(call, answer)
             elif op.draws and isinstance(answer.result, dict) and answer.result.get("drawn") is False:
                 orders.refused(call, name, parsed.get("sheet", ""), False, None)
-        following = answer.next and here(answer.next.do, answer.next.given) and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
-        return {"ok": True, "result": answer.result, "next": following or None}
+        return _in_full(answer)
     except Trouble as trouble:
         return {"ok": False, "trouble": trouble.told(call.language)}
     except Exception as error:
         log.exception("operation %s failed", name)
         trouble = Trouble.of_the_disk(error) or Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}")
         return {"ok": False, "trouble": trouble.told(call.language)}
+
+
+def _in_full(answer: Answer) -> dict[str, Any]:
+    following = answer.next and here(answer.next.do, answer.next.given) and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
+    return {"ok": True, "result": answer.result, "next": following or None}
 
 
 def typed(name: str, given: dict[str, Any]) -> str:
