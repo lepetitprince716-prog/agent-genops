@@ -26,6 +26,17 @@ class SimpleTuner(Place):
         self.assertEqual(handed.lacks, ())
         self.assertIn("config.json:max_train_steps", handing.hand(self.plan(WORDS.replace("max_train_steps", ""))).lacks)
 
+    def test_a_setting_without_a_default_is_known_and_one_without_a_flag_is_not(self):
+        """The family and the file of the model have to be told, so its text gives them no default."""
+        plan = self.plan(WORDS.replace("model_family", "").replace("pretrained_model_name_or_path", "").replace("seed", ""))
+        self.text(FIELDS.replace("all.py", "model.py"), "".join(f'registry._add_field(ConfigField(name="{name}", arg_name={flag}, choices=[]))\n' for name, flag in (("model_family", '"--model_family"'), ("path", '"--pretrained_model_name_or_path"'), ("seed", None))))
+        Path(plan.here).mkdir(parents=True)
+        handed = handing.hand(plan)
+        told = handed.files["config.json"]
+        self.assertEqual((told["model_family"], told["pretrained_model_name_or_path"]), ("sdxl", plan.files["checkpoint"]))
+        self.assertNotIn("seed", told)
+        self.assertIn("seed", handed.left_out)
+
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
         style = Path(plan.here) / "style"

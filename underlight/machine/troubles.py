@@ -60,9 +60,9 @@ def troubles(
         found += _path_troubles(folder, f"ComfyUI at {folder}", synced)
     if not isinstance(disks, Unknown):
         for disk in disks:
-            wanted = within(target or home, disk.root) or within(host.folders.system32, disk.root)
+            wanted = within(target or home, disk.drive) or within(host.folders.system32, disk.drive)
             if wanted and not isinstance(disk.free_gb, Unknown) and disk.free_gb < min_free_gb:
-                found.append(Trouble("low_disk", disk.root, f"{disk.free_gb} GB free, less than {min_free_gb:g} GB"))
+                found.append(Trouble("low_disk", disk.drive, f"{disk.free_gb} GB free, less than {min_free_gb:g} GB"))
     if not isinstance(system, Unknown) and system.proxy_set is True:
         found.append(Trouble("proxy_set", "Windows settings", "a proxy is configured; downloads and local connections may need it"))
     return tuple(found)

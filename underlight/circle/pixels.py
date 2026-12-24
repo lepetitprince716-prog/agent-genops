@@ -1,6 +1,7 @@
 """A picture file with its own numbers: 8 or 16 bits, with or without transparency. ComfyUI's own loader and saver keep neither."""
 from __future__ import annotations
 
+import io
 import os
 import struct
 import time
@@ -10,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import ExifTags, Image, ImageCms, ImageOps
 
 _KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
 _ROWS = 256
@@ -61,14 +62,16 @@ def read(path: Path) -> Pixels:
         profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
         deep = _deep(path) if _bits(path, opened) == 16 else None
         if deep is not None:
-            return Pixels(deep, profile, dots)
+            return Pixels(_upright(deep, opened.getexif().get(ExifTags.Base.Orientation)), profile, dots)
         image = ImageOps.exif_transpose(opened)
+        if image.mode.startswith("I;16"):
+            return Pixels(np.asarray(image).astype(np.uint16)[..., None], profile, dots)
+        if image.mode == "CMYK":
+            image, profile = _on_screen(image, profile) or image, b""
         clear = image.has_transparency_data
         wanted = ("LA" if clear else "L") if image.mode in ("L", "LA", "1") else "RGBA" if clear else "RGB"
         if image.mode != wanted:
             image = image.convert(wanted)
-        if opened.mode == "CMYK":
-            profile = b""
         values = np.asarray(image)
     return Pixels(values.reshape(*values.shape[:2], -1), profile, dots)
 
@@ -129,11 +132,22 @@ def _into_place(draft: Path, path: Path) -> None:
 def _bits(path: Path, opened: Image.Image) -> int:
     """Bits per colour as the file says it. Pillow tells only what it made of them."""
     if opened.format == "TIFF":
-        return max(opened.tag_v2.get(258, (8,)))
+        # Tiles, inks, and colours multiplied with their transparency are read by Pillow, because FFmpeg makes another picture of them.
+        other = 322 in opened.tag_v2 or opened.mode == "CMYK" or opened.tag_v2.get(338, ())[:1] == (1,)
+        return 8 if other else max(opened.tag_v2.get(258, (8,)))
     if opened.format != "PNG":
         return 8
     with path.open("rb") as file:
         return file.read(25)[24]
+
+
+def _on_screen(image: Image.Image, profile: bytes) -> Image.Image | None:
+    """What a picture with this profile looks like in sRGB, or None when the profile is damaged or made for another kind of picture."""
+    try:
+        own = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+        return ImageCms.profileToProfile(image, own, ImageCms.createProfile("sRGB"), ImageCms.Intent.RELATIVE_COLORIMETRIC, "RGB", flags=ImageCms.Flags.BLACKPOINTCOMPENSATION)
+    except (OSError, ImageCms.PyCMSError):
+        return None
 
 
 def _deep(path: Path) -> np.ndarray | None:
@@ -145,7 +159,17 @@ def _deep(path: Path) -> np.ndarray | None:
             frame = next(container.decode(video=0))
             if "16" not in frame.format.name and "48" not in frame.format.name and "64" not in frame.format.name:
                 return None
-            values = frame.to_ndarray()
+            if frame.format.name.startswith("ya16"):  # PyAV makes no array of grey with transparency
+                values = np.frombuffer(frame.planes[0], ">u2" if frame.format.is_big_endian else "<u2").reshape(frame.height, -1)[:, : frame.width * 2]
+            else:
+                values = frame.to_ndarray()
     except (av.error.FFmpegError, StopIteration, ValueError):
         return None
-    return values.reshape(*values.shape[:2], -1).astype(np.uint16)
+    return values.reshape(frame.height, frame.width, -1).astype(np.uint16)
+
+
+def _upright(values: np.ndarray, held: int | None) -> np.ndarray:
+    """Turned and mirrored the way the camera was held, as `exif_transpose` does it for eight bits."""
+    if held in (5, 6, 7, 8):
+        values = values.swapaxes(0, 1)
+    return np.ascontiguousarray(values[:: -1 if held in (3, 4, 7, 8) else 1, :: -1 if held in (2, 3, 6, 7) else 1])

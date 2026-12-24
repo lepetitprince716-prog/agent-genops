@@ -207,7 +207,7 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     whole = paper.version(taken.kept["picture"])
     return Answer({
         "version": whole.id, "source": taken.source, "width": whole.width, "height": whole.height, "most": MOST_PIXELS, "small_faces": small,
-        "look_at": _eye(largest.box) if largest else [0.5, 0.4],
+        "look_at": _eye(largest.box) if largest else _liveliest(call, paper.id, taken.source),
         "ways": ways_of(call, ENLARGE, taken.choice, taken.size),
     })
 
@@ -216,6 +216,25 @@ def _eye(face: tuple[float, float, float, float]) -> list[float]:
     """About where one eye lies: lashes and iris show best whether a picture became sharper."""
     left, top, right, bottom = face
     return [left + 0.28 * (right - left), top + 0.4 * (bottom - top)]
+
+
+def _liveliest(call: Call, sheet: str, version: str) -> list[float]:
+    """Where there is most to see in a picture without a face. An even sea or sky would show no difference."""
+    import numpy as np
+
+    try:
+        picture = _opened(call, sheet, version).convert("L")
+    except Trouble:
+        return [0.5, 0.4]
+    shares = 12
+    small = np.asarray(picture.resize((shares * 32, shares * 32)), np.float32)
+    turns = np.abs(np.diff(small, axis=0))[:, :-1] + np.abs(np.diff(small, axis=1))[:-1]
+    turns = np.pad(turns, ((0, 1), (0, 1))).reshape(shares, 32, shares, 32).mean((1, 3))
+    around = sum(np.roll(turns, (down, right), (0, 1)) for down in (-1, 0, 1) for right in (-1, 0, 1))[1:-1, 1:-1]
+    if around.max() <= around.mean() * 1.05:
+        return [0.5, 0.4]
+    down, right = np.unravel_index(around.argmax(), around.shape)
+    return [(int(right) + 1.5) / shares, (int(down) + 1.5) / shares]
 
 
 def _faces(call: Call, paper: sheets.Sheet, version: str) -> list[Place]:

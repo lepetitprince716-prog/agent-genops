@@ -12,6 +12,7 @@ from PIL import Image
 from underlight.cards.pretend import with_cards
 from underlight.hub import operations, pictures, places, saving, sheets, shell_door
 from underlight.hub.call import Call
+from underlight.hub.client import Desk
 from underlight.hub.troubles import Trouble
 
 
@@ -110,6 +111,18 @@ class Looking(Table):
         for wrong in ("1,2", "a,b,c,d", "0.5,0.5,0.5,0.5", "0.9,0,0.1,1", "nan,0,1,1"):
             with self.assertRaises(Trouble, msg=wrong):
                 self.seen(sheet, part=wrong)
+
+    def test_a_part_is_seen_while_comfyui_is_closed_too(self):
+        image = Image.new("RGB", (400, 400), "red")
+        image.paste("blue", (200, 200, 400, 400))
+        sheet, desk = self.drawn(image), Desk("chat")
+        last = places.LastStart("http://127.0.0.1:1", 1, "", (), "", self.call.places)
+        with mock.patch.object(places, "last_start", lambda: last), mock.patch.object(Desk, "running", lambda self: None):
+            told = desk.do("look", {"sheet": sheet, "part": "0.5,0.5,1,1"})
+            body, _ = desk.picture(told["result"]["pictures"][0]["path"])
+        part = Image.open(io.BytesIO(body))
+        self.assertEqual(part.size, (512, 512))
+        self.assertGreater(part.getpixel((9, 9))[2], 200)
 
     def test_a_terminal_gets_the_same_piece_as_a_file_and_is_told_that_nobody_has_seen_it(self):
         sheet = self.drawn(noise(400, 300))

@@ -1,13 +1,12 @@
 """Kinds of base model, told apart by the sizes of their weights.
 
-`python -m underlight.drawers.families learn <id> <name> <model file>` writes a kind down from one of its files, or adds a
+`python drawers learn <id> <name> <model file>`, in the folder of the pack, writes a kind down from one of its files, or adds a
 file that names its weights in another way to a kind that is known.
 """
 from __future__ import annotations
 
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -57,10 +56,12 @@ def nearest(of: Blocks) -> Family | None:
     return (same or fitting or [None])[0]
 
 
-def learn(id: str, name: str, file: Path) -> None:
+def learn(id: str, name: str, file: Path) -> str:
     found = header.read(file)
     if found is None:
-        raise SystemExit("this file has no header to learn from")
+        raise SystemExit(f"{file} is not there or has no header to learn from")
+    if blocks.of_style(found.sizes)[0]:
+        raise SystemExit(f"{file} is a style. A kind is learnt from a base model")
     sizes: dict[str, set[Size]] = {}
     of = blocks.of_base(found.sizes)
     for block, size in of.items():
@@ -72,7 +73,10 @@ def learn(id: str, name: str, file: Path) -> None:
     before |= {"name": name, "sizes": {block: sorted(found) for block, found in sorted(sizes.items())}}
     lines = ",\n".join(f" {json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}" for key, value in told.items())
     _FILE.write_text(f"{{\n{lines}\n}}\n", encoding="utf-8", newline="\n")
+    return f"{name} stands in {_FILE} now. ComfyUI knows it after a restart."
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["learn"]:
-    learn(sys.argv[2], sys.argv[3], Path(sys.argv[4]))
+def main(words: list[str]) -> None:
+    if len(words) != 4 or words[0] != "learn":
+        raise SystemExit("python drawers learn <id> <name> <model file>")
+    print(learn(words[1], words[2], Path(words[3])))

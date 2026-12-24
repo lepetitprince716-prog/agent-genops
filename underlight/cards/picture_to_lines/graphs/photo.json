@@ -53,7 +53,8 @@
      "MASK": "unused",
      "UNDERLIGHT_DRAWING": "drawing",
      "UNDERLIGHT_FLATS": "result",
-     "STRING": "words"
+     "STRING": "words",
+     "kind": "dial.reads_as"
     },
     "show": [
      {
@@ -76,7 +77,8 @@
      0
     ],
     "names": {
-     "drawing": "drawing"
+     "drawing": "drawing",
+     "strokes": "dial.strokes"
     },
     "picture": true
    }

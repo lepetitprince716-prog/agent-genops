@@ -1,5 +1,9 @@
 export const $ = id => document.getElementById(id)
 
+/** What this browser keeps for the page from one visit to the next. One that keeps nothing, or has no room left, forgets it. */
+export const remembered = name => { try { return localStorage.getItem(name) } catch { return null } }
+export const remember = (name, value) => { try { localStorage.setItem(name, value) } catch { /* the page goes on without */ } }
+
 let put = (element, text) => element.append(text)
 /** The page lays its texts with places for breaking, in the face of their language. Whoever takes this file alone goes without. */
 export const putWordsWith = how => { put = how }

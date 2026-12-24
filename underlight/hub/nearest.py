@@ -463,8 +463,8 @@ class _Load:
             if isinstance(reason, _OtherLength):
                 self.unlike.append(line.address)
         else:
-            # Only what the file gained counts: a place may begin at nothing every time.
-            gained = line is self.line and self.done - self.had > NUMBERS["enough"]
+            # Only what the file gained counts: a place may begin at nothing every time, and a file of unknown length always does.
+            gained = self.size is not None and line is self.line and self.done - self.had > NUMBERS["enough"]
             self.failed[line.address] = 1 if gained else self.failed[line.address] + 1
         _remember(line.address, -1)
         if line is self.line:

@@ -9,6 +9,7 @@
  "solid.straight": "原样",
  "solid.flaw.arm": "腋下可能裂一点",
  "solid.flaw.coat": "衣摆可能裂开",
+ "solid.flat": "模型在这里转不了，看到的只是一张图。",
  "solid.saved": "存好了：{file}",
  "solid.reveal": "打开文件夹",
  "solid.glb": "带颜色，给 Blender 和游戏",

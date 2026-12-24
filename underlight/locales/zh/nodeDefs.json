@@ -106,24 +106,58 @@
   }
  },
  "UnderlightDrafts": {
+  "display_name": "一次画许多小图",
+  "description": "运行一次就画出许多张小图，每行文字一张，每张都会保存。先读完所有文字再开始画，文本编码器和绘图模型只需要换一次。",
   "inputs": {
-   "begins": {
-    "name": "从这些图开始"
+   "model": {
+    "name": "模型"
    },
-   "cfg": {
-    "name": "CFG"
+   "clip": {
+    "name": "CLIP"
    },
-   "count": {
-    "name": "几张"
+   "vae": {
+    "name": "VAE"
    },
-   "denoise": {
-    "name": "重绘幅度"
+   "sampler": {
+    "name": "采样器"
    },
-   "seed": {
-    "name": "种子"
+   "sigmas": {
+    "name": "Sigmas",
+    "tooltip": "每张小图的步数安排，从调度器节点接过来。"
+   },
+   "paper": {
+    "name": "白纸",
+    "tooltip": "一张小图的尺寸。"
    },
    "words": {
-    "name": "文字"
+    "name": "文字",
+    "tooltip": "一行画一张。"
+   },
+   "count": {
+    "name": "几张",
+    "tooltip": "行数不够时，换种子再画一轮。多出来的行不画。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "小图有多贴近文字。大于 1 时，每一步要花两倍的时间。"
+   },
+   "seed": {
+    "name": "种子",
+    "tooltip": "第一张用这个种子，后面每张加 1。"
+   },
+   "begins": {
+    "name": "从这些图开始",
+    "tooltip": "输出文件夹里的图，一行一张，小图从它们画起。留空就从白纸画起。"
+   },
+   "denoise": {
+    "name": "重绘幅度",
+    "tooltip": "可以和那些图差多远。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小图",
+    "tooltip": "所有小图合成一批，按画的先后排列。"
    }
   }
  },
@@ -267,22 +301,74 @@
   }
  },
  "UnderlightHand": {
+  "display_name": "用这种笔法",
+  "description": "在文字前面写明怎么画：铅笔、细钢笔、毛笔、等粗线，或者一笔画。",
   "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "画面里要有什么。笔、墨、纸不用写，笔法已经写明了。"
+   },
    "hand": {
-    "name": "谁的笔"
+    "name": "笔法",
+    "tooltip": "pencil：铅笔，下笔有轻有重。pen：细钢笔，线条细而利落。brush：毛笔，有粗有细。even：等粗线，轮廓都闭合，适合填色。one：一笔画，一条线从头到尾不断。"
    },
    "way": {
-    "name": "词的写法"
+    "name": "词的写法",
+    "tooltip": "看模型读什么：tags 是标签，Anima 读这种；sentences 是整句话，MOSS-Image 和 Krea 2 读这种。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "先是笔法，再是你的文字。接到读文字的节点，比如“CLIP文本编码”。"
+   }
+  }
+ },
+ "UnderlightInEnglish": {
+  "display_name": "译成英文",
+  "description": "把其他语言写的词译成英文，给只看得懂英文的图像模型用。译文由文本编码器来写，本来就是英文的部分不动。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "一句话或整段提示词，什么语言都行。每行分开译。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "要接能生成文字的文本编码器，比如 Qwen3。CLIP-L、CLIP-G 和 T5 只会读，写不出来。"
+   },
+   "sentence": {
+    "name": "要译的部分",
+    "tooltip": "只译这一部分，比如夹在标签中间的那句话。留空就全部译。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "译成英文后的文字。编码器没读懂的句子会原样送出。"
    }
   }
  },
  "UnderlightInk": {
+  "display_name": "只留墨线",
+  "description": "去掉线稿上的纸色、晕染和杂点，只留下线条，放大到两倍。自己画的、模型画的都可以，不需要模型。",
   "inputs": {
+   "picture": {
+    "name": "图片",
+    "tooltip": "浅底深线的线稿。一次来了好几张时，只用第一张。"
+   },
    "hand": {
-    "name": "谁的笔"
+    "name": "笔法",
+    "tooltip": "这张线稿是用什么画的。pencil：画得比别处轻的线仍然浅一些。pen、brush：每条线都是全黑。even、one：每条线都是全黑，大块的黑变成轮廓线。"
    },
    "weight": {
-    "name": "线条粗细"
+    "name": "线条粗细",
+    "tooltip": "0.5 就是画出来时的粗细。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "线稿",
+    "tooltip": "只有线条，后面什么都没有。接到收线稿的节点，比如保存线稿的那个。"
    }
   }
  },
@@ -559,6 +645,24 @@
    }
   }
  },
+ "UnderlightShape": {
+  "display_name": "画幅",
+  "description": "选一次就给出宽和高：横的、方的或竖的，都在一百万像素左右。",
+  "inputs": {
+   "shape": {
+    "name": "画幅",
+    "tooltip": "wide 横的：1216 x 832，square 方的：1024 x 1024，tall 竖的：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "宽"
+   },
+   "1": {
+    "name": "高"
+   }
+  }
+ },
  "UnderlightSkinBack": {
   "inputs": {
    "words": {
@@ -601,6 +705,20 @@
   "inputs": {
    "scale": {
     "name": "放大几倍"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "文字",
+  "description": "把从连线进来的文字送出去，只去掉首尾的空白。它自己没有输入框，所以子图外面不会多出一个空框。",
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字"
    }
   }
  }

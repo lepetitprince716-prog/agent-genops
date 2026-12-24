@@ -8,9 +8,8 @@ import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
-from ..hub import Call
 from .comfy import find_comfy
 from .graphics import graphics
 from .host import this_host
@@ -20,6 +19,12 @@ from .survey import redactor
 
 _lock = threading.Lock()
 _kept: dict[str, tuple[float, Any]] = {}
+
+
+class Says(Protocol):
+    """Whoever has the words of `texts/` in the reader's language, such as a `Call` of the hub. Nothing here needs more of the hub."""
+
+    def say(self, key: str, **facts: object) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -37,12 +42,12 @@ def computer() -> Computer:
     return _once("computer", 24 * 3600, _read, keep=lambda found: found.card_gb is not None and found.memory_gb is not None)
 
 
-def card_gb(call: Call) -> int:
+def card_gb(call: Says) -> int:
     """The largest card's memory as it stands on the box, 0 when it could not be read."""
     return computer().card_gb or 0
 
 
-def summary(call: Call) -> str:
+def summary(call: Says) -> str:
     """The computer in one sentence, for the page and the AI. Read once, then kept."""
     found = computer()
     known = "nothing" if not found.memory_gb else "both" if found.card_gb else "memory" if found.card_gb is None else "no_card"
@@ -101,8 +106,10 @@ def _read() -> Computer:
         seen = graphics(host)
     except Exception:
         seen = Unknown("the card could not be read")
-    sized = [] if isinstance(seen, Unknown) else [gpu for gpu in seen.gpus if isinstance(gpu.vram_total_mb, int)]
-    best = max(sized, key=lambda gpu: (gpu.vendor == "nvidia", gpu.vram_total_mb), default=None)
+    cards = () if isinstance(seen, Unknown) else seen.gpus
+    # an NVIDIA card is the one that draws, also when it would not say how large it is
+    cards = [gpu for gpu in cards if gpu.vendor == "nvidia"] or cards
+    best = max((gpu for gpu in cards if isinstance(gpu.vram_total_mb, int)), key=lambda gpu: gpu.vram_total_mb, default=None)
     if best:
         return Computer(best.name, round(best.vram_total_mb / 1024), memory)
     none = not isinstance(seen, Unknown) and not seen.gpus and not seen.problems

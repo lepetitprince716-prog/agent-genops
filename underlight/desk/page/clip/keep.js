@@ -20,7 +20,7 @@ export function keepOver(version, name, width, card, away) {
     beside.replaceChildren(h('p', { class: 'line', role: 'status' }, say(kind === 'gif' || kind === 'webp' ? 'clip.keep.making' : 'clip.keep.writing')))
     const kept = await ask('save_as', { sheet: desk.sheet.id, version: version.id, place: kind })
     if (!kept) return draw()
-    beside.replaceChildren(h('p', { class: 'line', role: 'status' }, say('clip.keep.done')), h('p', { class: 'quiet' }, kept.file),
+    beside.replaceChildren(h('p', { class: 'line', role: 'status' }, say('saving.kept', { name: kept.file.split(/[\\/]/).at(-1) })),
       h('div', { class: 'foot' }, desk.offers.has('show_saved') && act('image', say('clip.keep.show'), { onclick: () => ask('show_saved', { file: kept.file }) }), button(say('clip.keep.enough'), away)))
   }
 

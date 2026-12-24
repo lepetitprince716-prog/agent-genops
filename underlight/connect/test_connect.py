@@ -1,8 +1,12 @@
+import errno
 import json
 import os
+import queue
+import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from dataclasses import replace
@@ -148,6 +152,29 @@ class EveryProgram(Bench):
                 self.assertEqual(program.file.read_bytes(), once)
                 self.assertNotIn(b"old", once)
 
+    def test_undoing_after_an_old_place_was_corrected_leaves_no_entry_of_ours(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program, raw = self.placed(name)
+                with mock.patch.object(programs, "server", lambda: {**SERVER, "command": "D:\\old\\python.exe"}):
+                    settings_file.connect(self.program(name))
+                settings_file.connect(program)
+                program.file.with_name(f"{program.file.name}.2099-01-01-000000-1.before-underlight").mkdir()
+                settings_file.disconnect(program)
+                self.assertIsNone(settings_file.entry_in(program))
+                self.assertEqual(program.file.read_bytes(), raw)
+
+    def test_taking_out_what_was_never_there_is_no_mistake_in_the_file(self):
+        for name in ("cursor", "codex"):
+            with self.subTest(name):
+                program = self.program(name)
+                self.assertIsNone(settings_file.disconnect(program))
+                self.assertFalse(program.file.exists())
+                program.file.parent.mkdir(parents=True)
+                program.file.write_bytes(b"\n")
+                self.assertIsNone(settings_file.disconnect(program))
+                self.assertEqual(program.file.read_bytes(), b"\n")
+
     def assert_nothing_lost(self, before: bytes, after: bytes) -> None:
         left = iter(after.decode("utf-8-sig").replace(",", "").splitlines())
         for line in before.decode("utf-8-sig").replace(",", "").splitlines():
@@ -242,6 +269,32 @@ class Refusals(Bench):
                 self.assertEqual(program.file.read_bytes(), wrong)
                 self.assertEqual([p.name for p in program.file.parent.iterdir() if p.is_file()], [program.file.name])
 
+    def test_a_file_nested_without_end_is_left_alone_and_the_other_programs_are_still_told(self):
+        call = Call("en", "page", places.guessed(), mock.Mock())
+        settings_file.connect(self.placed("zed")[0])
+        for name, endless in {"cursor": b'{"a": ' + b"[" * 100_000, "gemini_cli": b'{"a":' * 5_000 + b"1" + b"}" * 5_000, "codex": b"a = " + b"[" * 5_000 + b"]" * 5_000}.items():
+            program, _ = self.placed(name)
+            program.file.write_bytes(endless)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, program.file.read_bytes() == endless), ("ai_settings_unreadable", True))
+        with mock.patch.object(operations, "all_programs", lambda: programs.all_programs(self.host)), mock.patch.object(operations, "one", self.program):
+            told = operations.list_ai(call).result["programs"]
+        self.assertIn(("zed", True), [(program["id"], program["connected"]) for program in told])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "Windows has no pipes among the files")
+    def test_what_is_no_file_is_neither_read_nor_replaced(self):
+        for name, make in {"cursor": lambda file: os.mkfifo(file), "gemini_cli": lambda file: file.mkdir(), "zed": lambda file: file.symlink_to(file)}.items():
+            program, _ = self.placed(name)
+            program.file.unlink()
+            make(program.file)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, caught.exception.repairs[0].given), ("ai_settings_locked", {"program": name}))
+            self.assertEqual((settings_file.connected(program), [path.name for path in program.file.parent.iterdir()]), (False, [program.file.name]))
+
     def test_a_section_of_another_kind_is_left_alone(self):
         program, _ = self.placed("gemini_cli")
         program.file.write_text('{"mcpServers": []}', encoding="utf-8")
@@ -276,6 +329,40 @@ class Refusals(Bench):
         self.assertIn("Ask the person first", said.splitlines()[-1])
 
 
+class WholeOrNotAtAll(Bench):
+    def lying(self, program) -> dict[str, bytes]:
+        return {path.name: path.read_bytes() for path in program.file.parent.iterdir()}
+
+    def test_what_cannot_be_written_leaves_nothing_beside_the_file(self):
+        full, held = OSError(errno.ENOSPC, "No space left on device"), PermissionError(errno.EACCES, "Permission denied")
+        program, raw = self.placed("cursor")
+        for name, error in {"fsync": full, "replace": held}.items():
+            with self.subTest(name), mock.patch.object(settings_file.os, name, side_effect=error), mock.patch.object(settings_file.time, "sleep"), self.assertRaises(Trouble) as caught:
+                settings_file.connect(program)
+            self.assertEqual((caught.exception.code, caught.exception.facts["detail"]), ("ai_settings_locked", error.strerror))
+            self.assertEqual(self.lying(program), {program.file.name: raw})
+
+    def test_a_write_protected_file_stays_as_it_is(self):
+        program, raw = self.placed("cursor")
+        with mock.patch.object(settings_file.os, "access", lambda file, mode: False), self.assertRaises(Trouble) as caught:
+            settings_file.connect(program)
+        self.assertEqual((caught.exception.code, self.lying(program)), ("ai_settings_locked", {program.file.name: raw}))
+
+    @unittest.skipIf(os.name == "nt", "Windows gives rights by folder")
+    def test_keys_in_the_file_are_never_readable_for_others_and_its_rights_and_owner_stay(self):
+        program, _ = self.placed("cursor")
+        program.file.chmod(0o640)
+        given = (program.file.stat().st_uid, os.getgid())
+        if not os.geteuid():
+            os.chown(program.file, *(given := (1234, 1235)))
+        meanwhile = []
+        with mock.patch.object(settings_file.os, "fsync", lambda opened: meanwhile.append(stat.S_IMODE(os.fstat(opened).st_mode))):
+            kept = settings_file.connect(program)
+        self.assertEqual(meanwhile, [0o600, 0o600])
+        for file in (program.file, kept):
+            self.assertEqual((stat.S_IMODE(file.stat().st_mode), file.stat().st_uid, file.stat().st_gid), (0o640, *given))
+
+
 class Places(Bench):
     def test_claudes_own_data_folder_wins_over_an_older_file(self):
         folders = self.host.folders
@@ -300,6 +387,37 @@ class Places(Bench):
         self.assertTrue(program.file.is_symlink())
         self.assertIn(b"underlight", real.read_bytes())
 
+    def linked(self, name, real) -> AiProgram:
+        program, _ = self.placed(name)
+        program.file.unlink()
+        try:
+            program.file.symlink_to(real)
+        except OSError:
+            self.skipTest("Windows allows links only to developers")
+        return program
+
+    def test_a_linked_settings_file_is_a_link_again_afterwards(self):
+        real = self.host.folders.home / "dotfiles.json"
+        program = self.linked("cursor", real)
+        real.write_bytes(raw := (SAMPLES / "cursor.json").read_bytes())
+        settings_file.connect(program)
+        settings_file.disconnect(program)
+        self.assertEqual((program.file.is_symlink(), real.read_bytes()), (True, raw))
+
+    def test_a_link_to_a_file_that_is_not_there_yet_stays_one(self):
+        real = self.host.folders.home / "dotfiles.json"
+        program = self.linked("cursor", real)
+        settings_file.connect(program)
+        self.assertIn(b"underlight", real.read_bytes())
+        settings_file.disconnect(program)
+        self.assertEqual((program.file.is_symlink(), real.exists()), (True, False))
+
+    def test_no_folder_is_made_where_a_link_leads_to_a_drive_that_is_gone(self):
+        program = self.linked("cursor", self.host.folders.home / "stick/dotfiles.json")
+        with self.assertRaises(Trouble) as caught:
+            settings_file.connect(program)
+        self.assertEqual((caught.exception.code, (self.host.folders.home / "stick").exists()), ("ai_settings_locked", False))
+
 
 class Text(unittest.TestCase):
     def test_the_comma_goes_before_a_remark_and_leaves_with_us(self):
@@ -320,9 +438,25 @@ class Text(unittest.TestCase):
         self.assertIn("// nothing yet", put)
         self.assertEqual(jsonc.take_out(put, "s", "u"), text)
 
+    def test_a_neighbour_put_out_of_use_by_a_remark_stays_when_we_leave(self):
+        for before, after in (
+            ('{\n  "s": {\n    // "old": {"KEY": "1"},\n    "u": {},\n    "b": 2\n  }\n}\n', '{\n  "s": {\n    // "old": {"KEY": "1"},\n    "b": 2\n  }\n}\n'),
+            ('{\n  "s": {\n    "a": 1,\n    // "old": {"KEY": "1"},\n    "u": {}\n  }\n}\n', '{\n  "s": {\n    "a": 1\n    // "old": {"KEY": "1"},\n  }\n}\n'),
+            ('{\n  "s": {\n    "a": 1,\n    /* "old": {"KEY": "1"}, */\n    "u": {},\n    "b": 2\n  }\n}\n', '{\n  "s": {\n    "a": 1,\n    /* "old": {"KEY": "1"}, */\n    "b": 2\n  }\n}\n'),
+            ('{"s": { // mine\n  "u": {}, "b": 2\n}}', '{"s": { // mine\n   "b": 2\n}}'),
+            ('{"s": { // mine\n  "u": {} /* us */ }}', '{"s": { // mine\n   /* us */ }}'),
+        ):
+            with self.subTest(before):
+                self.assertEqual(jsonc.take_out(before, "s", "u"), after)
+
     def test_a_table_with_tables_below_it_leaves_whole(self):
         text = "[mcp_servers.underlight]\ncommand = 'x'\n\n[mcp_servers.\"underlight\".env]\nA = '1'\n\n# about the next\n[tui]\n"
         self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "# about the next\n[tui]\n")
+
+    def test_remarks_at_the_end_of_the_file_stay_when_our_table_is_the_last(self):
+        text = "[tui]\nx = 1\n\n[mcp_servers.underlight]\ncommand = 'x'\n\n# [mcp_servers.old]\n# command = 'y'\n"
+        self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "[tui]\nx = 1\n\n# [mcp_servers.old]\n# command = 'y'\n")
+        self.assertEqual(toml.put(text, "mcp_servers", "underlight", {"command": "z"}), text.replace("'x'", "'z'"))
 
     def test_a_path_with_an_apostrophe_is_still_a_path(self):
         put = toml.put("", "mcp_servers", "underlight", {"command": "D:\\it's\\python.exe"})
@@ -347,6 +481,37 @@ class KeptThroughRestart(Bench):
             while not settings_file.connected(program) and time.monotonic() < until:
                 time.sleep(0.05)
         self.assertTrue(settings_file.connected(program))
+
+
+class WhileItIsOpen(Bench):
+    def test_what_the_person_chose_last_holds_once_the_program_has_closed(self):
+        program, raw = self.placed("claude_desktop")
+        ends, followers, heard = (threading.Event(), threading.Event()), [], queue.Queue()
+
+        def wait_procs(found, timeout):
+            heard.put(threading.current_thread())
+            return (found, []) if found[0].wait(5) else ([], found)
+
+        with mock.patch.dict(sys.modules, {"psutil": mock.Mock(wait_procs=wait_procs)}):
+            for act, wanted, end in zip((settings_file.connect, settings_file.disconnect), (True, False), ends):
+                with mock.patch.object(keeping, "_processes", lambda _, end=end: [end]):
+                    act(program)
+                    keeping.see_through_restart(program, wanted)
+                    followers.append(heard.get(timeout=5))
+            # Whoever waits since the earlier choice wakes last.
+            for follower, end in reversed([*zip(followers, ends)]):
+                end.set()
+                follower.join(5)
+        self.assertFalse(settings_file.connected(program))
+        self.assertEqual(program.file.read_bytes(), raw)
+
+    def test_a_python_that_never_ran_comfyui_cannot_tell_and_takes_the_entry_out_all_the_same(self):
+        program, raw = self.placed("claude_desktop")
+        settings_file.connect(program)
+        with mock.patch.dict(sys.modules, {"psutil": None}), mock.patch.object(operations, "one", self.program), mock.patch.object(operations, "all_programs", lambda host: []):
+            answer = run("disconnect_ai", {"program": program.id}, Call("en", "page", places.guessed(), mock.Mock()))
+        self.assertTrue(answer["ok"], answer)
+        self.assertEqual(program.file.read_bytes(), raw)
 
 
 class Skills(Bench):

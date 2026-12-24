@@ -37,7 +37,7 @@ With `asks=True` the person is asked first, with `doctor.ask.<code>`.
 
 In `explaining.py`. The pattern is searched in ComfyUI's own words. Take them from a real run and add them to `samples/`. Return None when the words turn out to mean something else; what nobody explains reaches the person as ComfyUI said it.
 
-Messages without a rule here are looked up in `known_messages.json`. It is copied from the toolbox's `comfyui/skills/comfyui/data/errors.json` by `python underlight/doctor/copy_known.py`. To add one, name its id and a sentence in `known_messages.py`, write the sentence in the five languages, and run the script.
+Messages without a rule here are looked up in `known_messages.json`. To add one, write its pattern there, its id and trouble into `known_messages.py`, and `trouble.<code>` in the five languages. In the repository the pattern goes into `comfyui/skills/comfyui/data/errors.json`, and `python doctor/copy_known.py` copies it.
 
 A new exception can hide the one it came from, and ComfyUI passes on only the last. `around.window` holds what ComfyUI wrote; `after_a_full_card` looks there for the first one.
 
@@ -63,8 +63,8 @@ A rule in `silent.py` reads a graph and gives the graph without the fault. Which
 
 `break_it.py` breaks a bench on purpose and puts it right again:
 
-    python underlight/doctor/break_it.py                    what can be broken
-    python underlight/doctor/break_it.py pack_stops_start
+    python doctor/break_it.py                    what can be broken
+    python doctor/break_it.py pack_stops_start
 
 It refuses anything but a ComfyUI started with `--base-directory` on a port other than 8188. A new fault is a generator in `faults.py`: break, `yield`, put right. `test_faults.py` runs them all.
 

@@ -31,7 +31,7 @@
  "trouble.ai_settings_busy": "{name}에서 마침 설정을 저장하고 있어서 아무것도 바꾸지 않았습니다.",
  "trouble.ai_settings_busy.connect_ai": "다시 해 보기",
  "trouble.ai_settings_busy.disconnect_ai": "다시 해 보기",
- "trouble.ai_settings_locked": "Windows가 {file}에 쓰지 못하게 합니다({detail}). 먼저 {name} 프로그램을 닫아 주세요.",
+ "trouble.ai_settings_locked": "{name}의 설정 파일 {file}을(를) 지금은 바꿀 수 없습니다({detail}). 먼저 {name} 프로그램을 닫아 주세요. 그래도 안 되면 이 파일에 쓸 수 있는지 살펴봐 주세요.",
  "trouble.ai_settings_locked.connect_ai": "닫았으니 다시 해 보기",
  "trouble.ai_settings_locked.disconnect_ai": "닫았으니 다시 해 보기"
 }

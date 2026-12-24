@@ -36,6 +36,7 @@ class Request:
     made_at: str = ""
     choices: list[dict[str, str]] | None = None
     who: str = ""
+    chat: str = ""
 
     def told(self, call: Call) -> dict[str, Any]:
         return {**asdict(self), "question": call.say(f"ask.{self.do}", **self.facts), "for_person": self.for_person(call)}
@@ -51,7 +52,7 @@ def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any], choi
         known = next((request for request in waiting() if request.do == do and _the_same(request, given, facts)), None)
         if known and (known.given, known.facts) == (given, facts):
             return known
-        request = replace(known, given={**known.given, **given}, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp(), choices=choices, who=call.ai)
+        request = replace(known, given={**known.given, **given}, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp(), choices=choices, who=call.ai, chat=call.who)
         _set(request)
     return request
 
@@ -76,8 +77,8 @@ def waiting() -> list[Request]:
 
 
 def open_of(call: Call) -> Request | None:
-    """The question this AI put to the person last, while nobody has answered it."""
-    return next((request for request in reversed(waiting()) if request.choices is not None and request.who == call.ai), None) if call.door == "chat" else None
+    """The question this chat put to the person last, while nobody has answered it."""
+    return next((request for request in reversed(waiting()) if request.choices is not None and (request.who, request.chat) == (call.ai, call.who)), None) if call.door == "chat" else None
 
 
 def withdraw(call: Call) -> None:

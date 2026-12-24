@@ -214,7 +214,7 @@ def _widget_inputs(
             value = positional[index] if index < len(positional) else spec.default
         if spec.name in dynamic and isinstance(value, str):
             value = process(value).text
-        inputs[spec.name] = wrap_widget_value(value)
+        inputs[spec.name] = wrap_widget_value(value, spec.wrapped_as)
     return inputs
 
 

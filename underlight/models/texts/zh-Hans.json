@@ -130,6 +130,8 @@
  "trouble.login_needed.get_ready": "我下载好了",
  "trouble.model_needs_room": "{name} 需要 {needed} 空间，{folder} 只剩 {free}。先腾出地方，再继续。",
  "trouble.model_needs_room.get_ready": "腾好了，继续",
+ "trouble.model_needs_more_room": "{name} 需要 {needed} 空间。{folder} 还有 {free}，但正在下载的还要用掉其中 {coming}。先腾出地方，再继续。",
+ "trouble.model_needs_more_room.get_ready": "腾好了，继续",
  "trouble.download_stopped": "{name} 下到 {done}（共 {total}）时断了，别处现在也下不到。已经下好的都留着。过会儿接着下，或者用浏览器下载 {file}，放进 {folder}：{address}",
  "trouble.download_stopped.get_ready": "接着下载",
  "trouble.download_stopped.get_instead": "换个来源，用慢一些的那个",

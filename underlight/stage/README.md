@@ -18,7 +18,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
 | `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `places.js` where things land and new ones stand, `draw.js` WebGL and a plain way without |
-| `desk.py`, `nodes.py` | the operations and the node |
+| `desk.py`, `nodes.py` | the operations and the nodes |
 | `letters.py`, `letter.md` | the stage for an AI that can only chat: what is copied into the chat, and its answer |
 
 ## The words
@@ -37,9 +37,9 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 }
 ```
 
-A thing with `"of": "k7dq"` is the 3D model of that sheet (`solid/`); with joints it takes a `"pose"` too. A word that does nothing for a thing, such as a pose for a box, is refused. Metres and degrees. x goes right, z comes towards the first viewer, `at` is `[x, z]`, `size` is `[width, height, depth]`. A turn of 0 looks along z, 90 along x. `lens` is in millimetres for a picture whose long side is 36 mm. `held` is what the person moved by hand.
+A thing with `"of": "k7dq"` is the 3D model of that sheet (`solid/`); with joints it takes a `"pose"` too. What only people take, such as `joints`, is refused for anything else. Metres and degrees. x goes right, z comes towards the first viewer, `at` is `[x, z]`, `size` is `[width, height, depth]`. A turn of 0 looks along z, 90 along x. `lens` is in millimetres for a picture whose long side is 36 mm. `held` is what the person moved by hand.
 
-Reading also takes wishes, and writes down what they come to: `on` without `at`, `faces`, `looks_at`, `left_hand_on` and the like for people; `from`, `distance`, `behind`, `shows` for the camera; directions in words. The full list for an AI is `card.set_the_stage.how`.
+Reading also takes wishes, and writes down what they come to: `on` without `at`, `faces`, `looks_at`, `left_hand_on` and the like for people; `from`, `distance`, `behind`, `shows` for the camera; directions in words. The list for an AI is `card.set_the_stage.how`.
 
 ## Another door into this room
 
@@ -53,7 +53,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 ## Adding something
 
 - A pose is a line in `poses.json`. Turns are in the words of `figure.py`; what is left out is straight. Look at it from two sides before it stays.
-- A shape needs its boxes or its outline in `shapes.py`, a size in `scene.SHAPES`, and the same in `desk/page/stage/shapes.js`.
+- A shape needs its boxes or its outline in `shapes.py` and `desk/page/stage/shapes.js`, a size in `scene.SHAPES` and a place in `PIECES` of `shelf.js`. Poses and shapes have their names in `desk/page/stage/texts/`.
 
 ## How it behaves under the hand
 
@@ -63,12 +63,12 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - A new wall stands behind everything one looks at, the next one closes a side, and what comes later stays on our side of them.
 - A second person looks at the first. "Two people talking" turns two who are there to each other; whoever sits goes on sitting.
 - Light through a window behind somebody falls to their feet, so that it is seen on the floor; from the side it reaches the chest.
-- What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
+- A thing that fills a fifth of the picture, or a person who fills a third, is ground to the hand, like a wall, until touched.
 - Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them. From above their head it keeps the whole body in place instead. The camera goes back for a head that rises over the edge on a step or in a talk of two.
 - While the control strength is turned, `strength/` shows one stage and what Anima drew from it at 0, 0.25, 0.5, 0.75 and 1, same words and seed. The other models have no such row yet.
-- Yellow is what differs from the AI's. What a person put up themselves has yellow only on its name.
+- Yellow is what differs from the AI's. What a person put up themselves has yellow too, but not on its name.
 - `mount.js` tells the page through `desk.speaks` what the AI is asked while the stage is up. `standsNew` puts a stage that an AI has just set up onto the table by itself, unless the table is in use.
-- A hand and an AI change one stage at the same time. `page/stage/joined.js` keeps what each of them did, and `keep_stage` takes `since`, the newest stage the page knows, and writes nothing over a newer one.
+- A hand and an AI change one stage at the same time. `desk/page/stage/joined.js` keeps what each of them did, and `keep_stage` takes `since`, the newest stage the page knows, and writes nothing over a newer one.
 
 ## What the models do with it
 
@@ -87,10 +87,10 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - `draw.js` lights the stage by the same rule as `pictures.py`, so that the page shows what the model is given. Change both.
 - What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. A file somebody saved in is never written over: opened again, it stays beside the new one as `<sheet> 1.blend` (`blending.make_way`), because not everything made there can come back. Files are opened with their scripts switched off.
 - The hands' part gives the stage element no class named like one of its parts: a class `joint` on the whole stage once made it 32 px wide while a joint was held.
-- The page draws the same figures and shapes with the same numbers (`desk/page/stage/figure.js`, `shapes.js`, `setting.js`). Change both; `test_page.py` compares them in a browser.
+- The page draws the same figures and shapes with the same numbers (`desk/page/stage/figure.js`, `shapes.js`, `setting.js`). Change both; `test_page.py` compares them with Node.
 - The legs are turned from the whole body and not from the hips, so that hips can tilt while the feet stay.
 - Words such as "left" for the lamp are meant as one sees the picture, a number is a turn on the stage.
-- A stage nobody drew from yet is changed where it lies when the person moves something. Once something was drawn from it, it stays, and the next change is a new version.
+- When the person moves something, their own stage is changed where it lies. One that an AI or Blender set, or that something was drawn from, stays, and the change is a new version.
 
 This part alone sets shapes, people, a camera and a lamp, and draws the picture from them.
 Along come the page and the chat with New picture.

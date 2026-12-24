@@ -53,6 +53,7 @@ class WidgetType:
     default_rule: str  # how the spec's default combines with the fallback (DEFAULT_RULES or "option:<key>")
     slot: bool = True  # the widget gets an input slot
     exact: bool = True  # False: derive cannot reproduce this widget's layout
+    wrapped_as: str | None = None  # the type the prompt names beside the value
     followers: tuple[Follower, ...] = ()
     control: Control | None = None
     remote_companions: tuple[Companion, ...] = ()
@@ -130,6 +131,7 @@ def _widget_type(name: str, raw: Mapping[str, Any]) -> WidgetType:
         default_rule=rule,
         slot=bool(raw.get("slot", True)),
         exact=bool(raw.get("exact", True)),
+        wrapped_as=raw.get("wrapped_as"),
         followers=followers,
         control=control,
         remote_companions=companions,

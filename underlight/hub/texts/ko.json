@@ -33,7 +33,7 @@
  "trouble.comfy_went_away": "ComfyUI가 응답하는 도중에 꺼졌습니다.",
  "trouble.comfy_went_away.open_desk": "켜고 책상 열기",
  "trouble.desk_is_empty": "책상에 아직 그림이 없습니다.",
- "trouble.drawing_failed": "{node}에서 그리기가 멈췄습니다: {detail}",
+ "trouble.drawing_failed": "그리다가 멈췄습니다. ComfyUI의 {node}에서 온 메시지: {detail}",
  "trouble.drawing_failed.check_computer": "컴퓨터 점검",
  "trouble.drawing_lost": "“{sheet}” 그림을 그리는 도중에 ComfyUI가 꺼졌습니다.",
  "trouble.drawing_lost.draw_again": "다시 그리기",

@@ -162,7 +162,7 @@ async function drawAgain(given) {
 }
 
 const quiet = document.head.appendChild(document.createElement('style'))
-const ROOT = ':root[data-underlight-sheet]:not([data-ul-inside])'
+const ROOT = ':root[data-underlight-sheet]:not([data-ul-inside])', INSIDE = ':root[data-underlight-sheet][data-ul-inside]'
 
 /** ComfyUI's red goes only where our line tells the same, and comes back with everything our line does not know of. */
 function hush() {
@@ -177,6 +177,8 @@ function hush() {
     const others = ['missingMedia', 'missingNodesError'].some(name => hasMore(store(name))) || (!broken && hasMore(store('executionError')))
     if ((candidates.length || broken) && candidates.every(told) && !others && (!stranger() || line.querySelector('.ul-ways'))) rules += `${ROOT} [data-testid=error-overlay] { display: none; }`
   }
+  // Inside, the part that lacks something says so at its foot and opens the same list. ComfyUI's note would lie on the picture.
+  if (document.querySelector(`${INSIDE} .lg-node[data-error] [data-part=node-footer]`)) rules += `${INSIDE} [data-testid=error-overlay] { display: none; }`
   if (quiet.textContent !== rules) quiet.textContent = rules
 }
 
