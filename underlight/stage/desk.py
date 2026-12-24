@@ -189,9 +189,8 @@ def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the l
         raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
     file = _blend(call, paper.id)
     if not blending.is_open(file):
-        if blending.changed_there(file):
-            _brought(call, paper.id, file)
-            stage = stage_of(sheets.read(call, paper.id))
+        blending.bring_first(call, paper.id, file, lambda saved: _brought(call, paper.id, saved))
+        stage = stage_of(sheets.read(call, paper.id)) or stage
         file.parent.mkdir(parents=True, exist_ok=True)
         blending.make_way(file)
         blender.write(stage, file)

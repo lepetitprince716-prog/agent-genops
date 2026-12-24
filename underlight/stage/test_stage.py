@@ -269,6 +269,18 @@ class DeskTest(unittest.TestCase):
         paper = sheets.read(self.chat, made["sheet"])
         self.assertEqual((paper.now, desk.stage_of(paper).camera.lens), ("v2", 50))
 
+    def test_a_file_that_cannot_be_read_makes_way_and_the_sheet_says_so(self) -> None:
+        sheet = desk.set_stage(self.chat, COUNTER).result["sheet"]
+        reads = mock.Mock(side_effect=Trouble("blender_failed", detail="no Blender file"))
+        with mock.patch.object(blender, "write", lambda stage, file: file.write_bytes(b"ours")), mock.patch.object(blender, "read", reads), mock.patch.object(blending, "show"), mock.patch.object(blending, "is_open", return_value=False):
+            file = Path(desk.open_in_blender(self.chat, sheet).result["file"])
+            file.write_bytes(b"broken")
+            os.utime(file, ns=(1, 1))
+            desk.open_in_blender(self.chat, sheet)
+        self.assertEqual((file.read_bytes(), file.with_name(f"{file.stem} 1.blend").read_bytes()), (b"ours", b"broken"))
+        paper = sheets.read(self.chat, sheet)
+        self.assertEqual(([one.state for one in paper.versions], desk.stage_of(paper).camera.lens), (["done", "failed"], scene.read(COUNTER).camera.lens))
+
     def saved_in_blender(self, sheet: str, writes) -> None:
         """Opens the sheet in a Blender that is none, and lets `writes` save there."""
         shown = {}
@@ -325,7 +337,7 @@ class DeskTest(unittest.TestCase):
             return theirs
 
         with mock.patch.object(blender, "read", read), mock.patch.object(blending, "did_not_come") as wrong:
-            self.saved_in_blender(sheet, [b"half"])
+            self.saved_in_blender(sheet, [b"half of it"])
         wrong.assert_not_called()
         paper = sheets.read(self.chat, sheet)
         self.assertEqual(([one.state for one in paper.versions], desk.stage_of(paper).camera.lens), (["done", "done"], 50))

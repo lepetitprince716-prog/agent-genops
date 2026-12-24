@@ -170,8 +170,7 @@ def open_solid_in_blender(
     paper, wanted, piece = on(call, sheet, version)
     file = _blend(call, paper.id)
     if not blending.is_open(file):
-        if blending.changed_there(file):
-            _brought(call, paper.id, wanted.id, file)
+        blending.bring_first(call, paper.id, file, lambda saved: _brought(call, paper.id, wanted.id, saved))
         file.parent.mkdir(parents=True, exist_ok=True)
         blending.make_way(file)
         given = file.with_suffix(".glb")

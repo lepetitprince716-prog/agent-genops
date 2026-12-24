@@ -68,6 +68,16 @@ def made_here(file: Path) -> None:
     file.with_suffix(".made").write_text(str(file.stat().st_mtime_ns), "utf-8")
 
 
+def bring_first(call: Call, sheet: str, file: Path, bring: Callable[[Path], object]) -> None:
+    """What was saved while nobody listened comes back before the file is opened anew. What cannot be read stays beside the new file, and the sheet says so."""
+    if not changed_there(file):
+        return
+    try:
+        bring(file)
+    except Trouble as trouble:
+        did_not_come(call, sheet, trouble)
+
+
 def make_way(file: Path) -> None:
     """Not everything somebody makes in Blender can come back, so a file they saved is never written over. It stays beside the new one."""
     if not file.is_file() or _noted(file, ".made") == str(file.stat().st_mtime_ns):
