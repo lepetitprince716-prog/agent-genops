@@ -246,6 +246,11 @@ class Chat(unittest.TestCase):
             answer, _ = toolbox.read(word, {}, lambda name, given: {"ok": True, "result": (name, given)})
             self.assertEqual(answer["result"], ("explain", {"word": word.lower()}))
 
+    @unittest.skipUnless((PACK / "desk").is_dir(), "not in this piece: desk")
+    def test_the_button_is_named_as_it_stands_on_the_persons_page(self):
+        with mock.patch.object(operations.settings, "language", return_value="ko"):
+            self.assertIn("“네”", operations.person_decides(mock.Mock(say=lambda key, **facts: texts.say("en", key, **facts)), "make"))
+
     def test_a_reading_step_nobody_knows_is_no_order(self):
         """An order that no part knows counts as refused, and the next look at the sheet would tell of it."""
         done = mock.Mock()

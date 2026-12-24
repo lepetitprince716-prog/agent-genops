@@ -280,7 +280,7 @@ def _value(name: str, field: dict[str, Any], value: Any) -> Any:
     if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):
         raise Trouble("wrong_argument", argument=name, wanted=kind, given=str(value)[:80])
     if "enum" in field and value not in field["enum"]:
-        raise Trouble("not_a_choice", argument=name, given=value, choices=", ".join(field["enum"]))
+        raise Trouble("not_a_choice", argument=name, given=value, choices=", ".join(filter(None, field["enum"])))
     return value
 
 

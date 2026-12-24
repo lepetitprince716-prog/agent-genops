@@ -29,7 +29,7 @@ _MANNERS = (
     "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. What no tool is named for begins with read_more: training a style, node packs, what may be sold, taking Underlight away. "
     "Answer the person in their own language, and call the page \"the Underlight page\"."
 )
-_ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so, describe nothing, and ask the person to look at the Underlight page. Tell what is seen, not what was asked for; where a number was named, count it."
+_ATTACHED = "PICTURE: {what} attached to this answer. If you cannot see it, say so, describe nothing, and ask the person to look at the Underlight page. Tell what is seen, not what was asked for; where a number was named, count it. When something is missing, draw once more at most, then tell the person what came and ask."
 _EMPTY = {"resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
 
 Message = dict[str, Any]
