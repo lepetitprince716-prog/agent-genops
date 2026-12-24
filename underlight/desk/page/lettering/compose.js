@@ -344,7 +344,7 @@ const BUILDERS = {
         found.push({ ground, cost: 2.4 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall + (given ? 0 : long(page, (from + tall) / W)) + (count > 2 ? 0.7 : 0) + (tight && page.script !== 'latin' ? 2 * (1 - title.wide / (right - left)) : 0), blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
       })
     }
-    if (tight) return [...found, ...(beside ? climbs : abreast)(page, papers, m)]
+    if (tight) return [...found, ...(beside ? climbs : abreast)(page, papers, m), ...beside && page.script !== 'latin' ? flanked(page, papers, m) : []]
     return given ? found : [...found, ...corner(page, papers)]
   },
 
@@ -468,6 +468,18 @@ function hangs(page, papers, m) {
   return found
 }
 
+/** A short title as high as the paper beside the picture, with date and place at its right on the same foot. */
+function flanked(page, papers, m) {
+  const { u } = page, [wide, tall] = page.sheet, room = wide - W - 2 * m, high = tall - 2 * m, facts = credits(page, { wide: 0.4 * room, size: 3.7 * u }), gap = 5 * u
+  if (facts.empty || !facts.fits) return []
+  const set = titled(page, 1), one = stacked(page, set, 1, 'left', 1), size = Math.min(high / one.high, (room - facts.wide - gap) / one.wide), title = stacked(page, set, size, 'left', 1)
+  if (set.lines.length > 1 || title.high < 0.6 * high) return []
+  return papers.map((paper, place) => ({
+    ground: groundOf(page, { paper, canvas: page.sheet }), cost: 2.1 + place * 0.12 + shrunk(size, 16 * u) + 2 * (1 - title.high / high) + 2 * (1 - (title.wide + gap + facts.wide) / room),
+    blocks: [moved(title, W + m, tall - m - title.high), ...facts.at(W + m + title.wide + gap, tall - m - facts.high)]
+  }))
+}
+
 /** Paper below the picture on a sheet of a given shape: where it is low, date and place stand to the right of the title and hang from the same line. */
 function abreast(page, papers, m) {
   const { u, scene } = page, high = page.sheet[1] - scene.tall - 2 * m, whole = W - 2 * m, facts = credits(page, { wide: 0.36 * whole, size: 3.5 * u })
@@ -493,6 +505,11 @@ function credits(page, { wide, size, big = 1.45, align = 'left', roles = FACTS, 
   for (const role of roles.filter(role => page.words[role])) {
     const strong = role === 'when', own = strong ? Math.max(size, Math.min(size * big, 0.99 * wide / widest(page, role))) : size
     let item = small(page, role, own, wide, align, strong)
+    if (!strong && page.script !== 'latin' && item.block.rows.length > page.words[role].split('\n').length) {
+      // a name that is a little too long stays whole and gets a little smaller
+      const whole = small(page, role, own * CLOSER, wide, align)
+      if (whole.block.rows.length < item.block.rows.length) item = whole
+    }
     if (strong && page.script !== 'latin' && flush > 0.78 * item.wide && flush < 1.25 * item.wide && flush <= wide) {
       const same = small(page, role, own * flush / item.wide, wide * 1.01, align, strong)
       if (Math.abs(same.wide - flush) < 0.02 * flush && own * flush / item.wide >= size) item = same
@@ -506,6 +523,8 @@ function credits(page, { wide, size, big = 1.45, align = 'left', roles = FACTS, 
   return { at: (x, top) => items.map(({ item, y }) => moved(item, align === 'left' ? x : x - item.wide, top + y)), wide: most, high: y, fits, empty: !items.length }
 }
 
+const CLOSER = 0.8
+
 /** How wide the date comes at size 1 when it breaks where it may. */
 const widest = (page, role) => Math.max(...page.words[role].split('\n').flatMap(line => halves(dressed(line, page.script, role), page.script)).map(text => measure(text.trim(), stackOf(dated(page), page.script)).long))
 
@@ -515,14 +534,14 @@ function corner(page, papers) {
   const words = { ...page, u }
   for (const count of counts(page).filter(count => count < 3)) {
     // two or three letters may be as large as they come, when they fill the paper
-    const most = page.script === 'latin' || sheet ? 34 * u : Math.min(48 * u, (0.6 * scene.tall - 1.9 * m) / 0.92)
+    const most = page.script === 'latin' ? 34 * u : Math.min((sheet ? 34 : 48) * u, ((sheet ? sheet[1] - scene.tall : 0.6 * scene.tall) - 1.9 * m) / (sheet ? 0.96 : 0.92))
     const set = titled(page, count), title = filling(page, set, wide - 2 * m, most), { size } = title.block.rows[0], needed = title.high + 1.9 * m, top = sheet ? sheet[1] - scene.tall : needed
     if (size < 8 * u || needed > top + 1 || !sheet && top > scene.tall * 0.62) continue
     const facts = credits(words, { wide: side - 1.6 * m, size: 3.7 * u })
     if (!facts.fits || facts.high + m > scene.tall - m) continue
     papers.forEach((paper, place) => {
       const ground = groundOf(page, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
-      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u) + (sheet ? 2 * (top - needed) / top : page.script === 'latin' ? 0 : 8 * Math.max(0, 0.97 - title.wide / (wide - 2 * m)) + long(page, (top + scene.tall) / wide)), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
+      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u) + (sheet ? 2 * (top - needed) / top + (page.script === 'latin' ? 0 : 2 * (1 - title.wide / (wide - 2 * m))) : page.script === 'latin' ? 0 : 8 * Math.max(0, 0.97 - title.wide / (wide - 2 * m)) + long(page, (top + scene.tall) / wide)), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
     })
   }
   return found
@@ -598,6 +617,12 @@ function judged({ scene, voices }, { paper, canvas, at, script, voice, blocks })
 
 const WORSE = 3
 
+/** How much of its paper's width a title takes. On coloured paper it is set to fill it. */
+const spread = ({ script, canvas, blocks }) => {
+  const boxes = boxesOf(script, blocks.find(block => block.role === 'title'))
+  return (Math.max(...boxes.map(box => box[2])) - Math.min(...boxes.map(box => box[0]))) / canvas[0]
+}
+
 /**
  * A poster after its words or its typeface have changed. Every line stays where it is as long as that is good. If not, the same look is
  * made anew; `byHand` says that the person has put lines in places of their own, and then they only get smaller until they fit.
@@ -616,11 +641,15 @@ export function reworded(page, was, { number, words, voice = was.voice, byHand }
     })
   })
   const same = like(1), most = judged(page, was) + WORSE
-  if (!other && !was.blocks[number].apart && judged(page, same) <= most) return same
+  const slack = script !== 'latin' && !byHand && was.paper && was.look === 'sheet' && was.blocks[number].role === 'title' && spread(same) < 0.85 * spread(was)
+  if (!other && !slack && !was.blocks[number].apart && judged(page, same) <= most) return same
   if (!byHand && all.title) {
     const speaks = writes(voice, script, said)
     const looks = was.paper && script !== 'latin' ? [was.look, 'sheet'] : [was.look]
-    const again = looks.reduce((found, look) => found ?? ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look, paper: was.paper, voice: speaks ? voice : '', count: 1 })[0], undefined)
+    const again = looks.reduce((found, look) => {
+      const made = found ? [] : ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look, paper: was.paper, voice: speaks ? voice : '', count: slack ? 6 : 1 })
+      return found ?? made.find(one => slack && one.at?.[0] > 0 === was.at?.[0] > 0) ?? made[0]
+    }, undefined)
     if (again) return withInks(again, was)
   }
   return [1, 0.85, 0.72, 0.6, 0.5, 0.4, 0.3].map(like).reduce((best, one) => judged(page, one) < judged(page, best) - 0.5 ? one : best)

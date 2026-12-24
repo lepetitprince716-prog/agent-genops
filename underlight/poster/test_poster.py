@@ -230,7 +230,7 @@ class LetteringTest(unittest.TestCase):
         cls.work = Path(holder.name)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
-        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한补袜日周六三点起请自带梯子退潮")
+        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한补袜日周六三点起请自带梯子退潮写给小行星的信两幕剧老码头场")
         for face in faces():
             (cls.fonts / face.file).write_bytes(letters)
         for name, instead in (("path", lambda face, folder: folder / face.file), ("ready", lambda face, folder: (folder / face.file).is_file())):
@@ -387,6 +387,35 @@ class LetteringTest(unittest.TestCase):
         self.assertGreater(title["rows"][0]["x"], title["rows"][1]["x"])
         self.assertGreater(title["rows"][1]["x"], 1000)
 
+    def test_a_chinese_title_hangs_or_runs_across_on_a_sheet_that_lies_and_never_on_its_side(self) -> None:
+        picture, _ = poster_picture(600, 400)
+        scene = read_scene(picture)
+        words = {"title": "写给小行星的信", "line": "两幕剧", "when": "12月24日 19:00", "where": "老码头剧场", "by": ""}
+        for sheet, way in (((2121, 1500), "down"), ((4500, 1500), "across")):
+            found = propose_for([{"scene": scene, "sheet": sheet, "like": "spine", "cost": 0}], words, self.fonts, voice="loud", paper="#7a1010", language="zh-Hans", work_dir=self.work)
+            with self.subTest(sheet=sheet):
+                self.assertEqual(found[1]["blocks"][0]["way"], way)
+
+    def test_a_chinese_poster_on_coloured_paper_fills_other_paper_too(self) -> None:
+        picture, _ = poster_picture(400, 600)
+        scene = read_scene(picture)
+        words = {"title": "退潮", "line": "", "when": "16日", "where": "老码头剧场", "by": ""}
+        for name, sheet, room, least in (("banner", (3 * scene["tall"], scene["tall"]), 3 * scene["tall"] - 1000, 0.65), ("page", (1400, 1980), 1400, 0.55)):
+            found = propose_for([{"scene": scene, "sheet": sheet, "like": "sheet", "cost": 0}], words, self.fonts, voice="loud", paper="#e89748", language="zh-Hans", work_dir=self.work)
+            with self.subTest(name):
+                self.assertIsNotNone(found)
+                title, place = (next(block for block in found[1]["blocks"] if block["role"] == role)["rows"] for role in ("title", "where"))
+                self.assertEqual([row["text"] for row in place], ["老码头剧场"])
+                self.assertGreater(len(title[0]["text"]) * title[0]["size"], least * room)
+
+    def test_a_shorter_chinese_title_fills_its_paper_again(self) -> None:
+        picture, _ = poster_picture(400, 600)
+        words = "title: 写给小行星的信\nwhen: 12月24日 19:00\nwhere: 老码头剧场"
+        poster = propose(picture, words, self.fonts, look="sheet", voice="loud", count=1, language="zh-Hans", work_dir=self.work)[0]
+        shorter = reword(picture, poster, words.replace("写给小行星的信", "两幕剧老"), self.fonts, language="zh-Hans", work_dir=self.work)
+        rows = shorter["blocks"][0]["rows"]
+        self.assertGreater(max(len(row["text"]) * row["size"] for row in rows), 0.8 * shorter["canvas"][0])
+
     def test_markup_and_line_ends_are_letters(self) -> None:
         picture, _ = poster_picture(600, 400)
         words = {"title": "<b>A</b></script>", "line": "", "when": "", "where": "", "by": ""}
@@ -497,17 +526,6 @@ class OurVoicesTest(unittest.TestCase):
                     sizes = {block["role"]: max(row["size"] for row in block["rows"]) for block in found[1]["blocks"]}
                     self.assertEqual(len(sizes), 4)
                     self.assertGreater(sizes["title"], 1.3 * sizes["when"])
-
-    def test_a_chinese_title_hangs_or_runs_across_on_a_sheet_that_lies_and_never_on_its_side(self) -> None:
-        picture, _ = poster_picture(600, 400)
-        scene = read_scene(picture)
-        words = {"title": "写给小行星的信", "line": "两幕剧", "when": "12月24日 19:00", "where": "老码头剧场", "by": ""}
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            for sheet, way in (((2121, 1500), "down"), ((4500, 1500), "across")):
-                found = propose_for([{"scene": scene, "sheet": sheet, "like": "spine", "cost": 0}], words, Path(holder), voice="loud", paper="#7a1010", language="zh-Hans", work_dir=Path(holder))
-                with self.subTest(sheet=sheet):
-                    self.assertEqual(found[1]["blocks"][0]["way"], way)
 
     def test_an_orange_picture_gets_orange_paper_and_no_brown_one(self) -> None:
         picture = np.full((720, 480, 3), (0.75, 0.75, 0.73), np.float32)
