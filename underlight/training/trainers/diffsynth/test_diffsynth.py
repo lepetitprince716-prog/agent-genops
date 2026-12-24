@@ -113,3 +113,12 @@ class DiffSynth(Place):
         style_file(self.place / "run" / "part2" / "style" / "step-8.safetensors")
         seen = trainers.seen(plan, self.place, 2)
         self.assertEqual((seen.step, round(seen.seconds_per_step, 2), [step for step, _ in seen.versions], seen.error), (6, 1.54, [6], "not a number"))
+
+    def test_a_loss_that_was_lost_for_one_picture_does_not_spoil_the_average(self):
+        """The page is told the number as it is, and cannot read one that is none."""
+        plan = self.plan(self.copy())
+        self.text("job/run/part1/steps.json", json.dumps({"steps": 8, "save_every": 2, "pictures_a_step": 4}))
+        for lost in ("nan", "inf", "-inf"):
+            self.text("job/run/part1/style/loss.csv", f"step,key,value\n1,loss,{lost}\n2,loss,0.5\n")
+            seen = trainers.seen(plan, self.place, 1)
+            self.assertEqual((seen.loss, seen.error), (0.5, ""))

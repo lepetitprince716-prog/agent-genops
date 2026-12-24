@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from itertools import cycle, islice
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -73,9 +74,9 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
     versions = {begins + int(path.stem[5:]) // together: str(path) for path in (here / "style").glob("step-*.safetensors") if path.stem[5:].isdigit() and hearing.whole(path)}
     kept = max(versions, default=0)
     # Each is the loss of a single picture, which says little.
-    losses = _LOSS.findall(hearing.tail(here / "style" / "loss.csv"))[-100:]
-    broken = bool(losses) and losses[-1] in ("nan", "inf", "-inf")
+    losses = [float(loss) for loss in _LOSS.findall(hearing.tail(here / "style" / "loss.csv"))[-100:]]
+    broken, losses = bool(losses) and not isfinite(losses[-1]), [loss for loss in losses if isfinite(loss)]
     return Seen(
-        "training" if int(done) else "starting", max(begins + int(done) // together, kept), seconds * together, 0 if broken or not losses else sum(map(float, losses)) / len(losses),
+        "training" if int(done) else "starting", max(begins + int(done) // together, kept), seconds * together, 0 if broken or not losses else sum(losses) / len(losses),
         tuple(sorted(versions.items())), (), versions.get(kept, ""), kept, "", "not a number" if broken else "",
     )
