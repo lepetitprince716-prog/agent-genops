@@ -22,7 +22,7 @@ function Start-Background([string]$Folder) {
     $words = "-NoProfile -ExecutionPolicy Bypass -File $(Get-Quoted (Join-Path $PSScriptRoot 'underlight.ps1')) -New $(Get-Quoted $root) -Background $(if ($Start) { '-Start' }) $script:HandedOn -Language $script:Language -Report `"$file`""
     Start-Apart $words
     $first = 'setup.step.ask'; if (Test-Path -LiteralPath (Join-Path $root '_setup\agreed')) { $first = 'setup.begun' }
-    Write-Host "$(Say $first) $(Say 'setup.time')`n`nTELL THE PERSON THIS NOW. This line shows how far it is:`n$(Get-Line "-Progress $(Get-Quoted $root)")"
+    Write-Host "$(Say $first) $(Say 'setup.time')`n`nTELL THE PERSON THIS NOW and end your turn: they hear nothing while you wait. When they write again, this line shows how far it is:`n$(Get-Line "-Progress $(Get-Quoted $root)")"
 }
 
 # Told to ask the person first, an AI often goes ahead, or answers for them. So a small window asks as well, once for each folder.
@@ -100,7 +100,7 @@ function Write-Progress-Of([string]$Folder, [int]$Seconds) {
         if (-not $silent -and [DateTime]::Now -ge $until) { break }
         Start-Sleep 1
     }
-    if ($now.step -ne 'end' -and -not $silent) { Write-Host "$(Format-Progress $now)`n`nTell the person. Then run the same line again." }
+    if ($now.step -ne 'end' -and -not $silent) { Write-Host "$(Format-Progress $now)`n`nTELL THE PERSON THIS NOW, ask them to write again around that time, and end your turn: they hear nothing while you wait. When they write, run the same line again." }
     elseif ($now.step -ne 'end') { Write-Host "It ended in the middle. This goes on where it stopped:`n$(Get-NewLine $root)`nIf it ends again, leave out -Background and give the call an hour."; $script:Ending = 1 }
     elseif ($now.trouble.code -eq 'not_wanted') { Write-Trouble $now.trouble; $script:Ending = 1 }
     elseif ($now.trouble) { Write-Trouble $now.trouble; Write-Host "`nTell the person. When that is done, this goes on where it stopped:`n$(Get-NewLine $root)"; $script:Ending = 1 }

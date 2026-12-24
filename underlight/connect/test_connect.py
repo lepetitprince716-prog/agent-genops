@@ -12,7 +12,7 @@ from unittest import mock
 
 from underlight.connect import disconnect_every, jsonc, keeping, offering, operations, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
-from underlight.hub import Trouble, places
+from underlight.hub import Trouble, places, texts
 from underlight.hub.call import Call
 from underlight.hub.client import plain
 from underlight.hub.operations import run
@@ -206,6 +206,15 @@ class Offering(Bench):
         self.program("opencode").file.write_text("{}", encoding="utf-8")
         following = operations.list_ai(self.call).next
         self.assertEqual(("connect_ai", {"program": "opencode"}), (following.do, following.given))
+
+    def test_the_question_names_every_place_that_is_written_to(self):
+        for name in ("opencode", "windsurf"):
+            program = self.program(name)
+            with mock.patch.object(operations, "one", self.program):
+                asked = texts.say("en", "ask.connect_ai", **operations._what_connecting_writes(self.call, name))
+            self.assertIn(str(program.file), asked)
+            self.assertEqual(program.skills is not None, "Our guides" in asked)
+            self.assertIn(str(program.skills or ""), asked)
 
     def test_nobody_is_asked_who_has_the_tools_or_no_page_or_drew_on_without_them(self):
         self.assertIsNone(self.offered(door="chat"))

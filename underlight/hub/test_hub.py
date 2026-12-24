@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
@@ -170,6 +171,13 @@ class Operations(Bench):
     def test_values_written_as_text_are_read(self):
         answer = operations.run("fetch", {"size": "3", "more": '{"a": 1}'}, self.call)
         self.assertEqual(answer["result"], {"size": 3, "how": "fast", "more": {"a": 1}})
+
+    def test_a_place_written_as_four_numbers_in_a_list_is_read(self):
+        field = {"type": "string"}
+        self.assertEqual(operations._value("part", field, [0, 0.5, 1, 1]), "0,0.5,1,1")
+        for wrong in ([], ["a"], [True, 1], [[0, 1]]):
+            with self.assertRaises(Trouble):
+                operations._value("part", field, wrong)
 
     def test_wrong_calls_say_what_would_have_worked(self):
         for given, code in (({}, "argument_missing"), ({"size": "big"}, "wrong_argument"), ({"size": True}, "wrong_argument"),
@@ -588,6 +596,12 @@ class Tasks(Bench):
         self.assertEqual(tasks.wait(task.id, 5).state, "stopped")
         done = tasks.wait(tasks.start(self.call, "download", work, total=10).id, 5)
         self.assertEqual((done.state, done.done, done.result, done.facts), ("done", 10, {"kept": 1}, {"file": "a"}))
+
+    def test_long_work_is_told_in_minutes_so_that_nobody_waits_without_a_word(self):
+        began = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        for done, said in ((0, "It is still going."), (25, "about 15 minutes"), (99, "It is still going.")):
+            with mock.patch.dict(tasks._tasks, {"t-1": tasks.Task("t-1", "download", done=done, total=100, made_at=began)}):
+                self.assertIn(said, table.wait(replace(self.call, patience=0), "t-1").next.say)
 
     def test_what_comes_after_a_task_is_told_by_whoever_waits_for_it(self):
         for error, code in ((PermissionError(13, "no", "D:/there/a.part"), "file_held"), (OSError(28, "no"), "drive_full"), (OSError(5, "no"), "our_fault")):

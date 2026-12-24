@@ -9,7 +9,7 @@
  "trouble.unknown_mark": "{given} という囲みは見つかりません。",
  "trouble.unknown_mark.mark_place": "もう一度囲む",
  "trouble.wrong_box": "{argument} には、左・上・右・下の順に0から1の数を4つ入れます。これは合いません：{given}",
- "circle.next.look": "まず絵を見ます。次に、どうしたいかに合うカードを選ぶか、変えたいところに印をつけます。",
+ "circle.next.look": "まず絵を見ます。次に、どうしたいかに合うカードを選ぶか、変えたいところに印をつけます。黄ばんだり色があせたりした古い写真や白黒写真は、全体を change_by_words に渡します。",
  "trouble.no_such_picture": "{given} に絵がありません。",
  "trouble.no_such_picture.bring_picture": "別の絵を選ぶ",
  "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。",

@@ -1,6 +1,7 @@
 {
- "ask.connect_ai": "Tell {name} about the desk? This is added to {file}, and a dated copy of the file stays beside it:\n{entry}",
- "ask.disconnect_ai": "Take the desk out of {name} again? Only our own entry leaves {file}.",
+ "ask.connect_ai": "Shall {name} have this desk in every conversation? Then you only tell it what to draw.\n{guides}This is added to {file}, and a dated copy of the file stays beside it:\n{entry}",
+ "connect.guides": "Our guides that tell it how to work here are copied to {folder}.\n",
+ "ask.disconnect_ai": "Take the desk out of {name} again? Only our own entry leaves {file}, and our guides go with it.",
  "connect.next.offer": "The picture is on their page. Ask them now whether you shall have these tools in every conversation, so that they only tell you what to draw. After a yes run this.",
  "connect.next.which": "Do you run in {name}? If not, put in the id of your own program from the list.",
  "connect.half": "Half connected: {name} has the tools of the desk, but not the skill that tells it when to use them.",

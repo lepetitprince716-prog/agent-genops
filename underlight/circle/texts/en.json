@@ -9,7 +9,7 @@
  "trouble.unknown_mark": "There is no circle called {given}.",
  "trouble.unknown_mark.mark_place": "Circle the spot again",
  "trouble.wrong_box": "{argument} takes boxes of four numbers from 0 to 1: left, top, right, bottom. This one does not fit: {given}.",
- "circle.next.look": "Look at the picture. Then choose a card for what should become of it, or mark a place that should change.",
+ "circle.next.look": "Look at the picture. Then choose a card for what should become of it, or mark a place that should change. An old photo that is yellowed or without colours goes whole to change_by_words: it gets its colours back.",
  "trouble.no_such_picture": "There is no picture at {given}.",
  "trouble.no_such_picture.bring_picture": "Choose another picture",
  "trouble.not_a_picture": "{given} is not a picture this computer can open. PNG, JPEG, WebP and TIFF work.",

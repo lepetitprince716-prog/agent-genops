@@ -9,6 +9,7 @@
  "hub.next.show_person": "给本人看。",
  "hub.next.bring_back": "只有本人想要回这一张时才用：它会重新放到最上面，下一张从它开始。",
  "hub.next.still_going": "还在进行。",
+ "hub.next.minutes_left": "还在进行，大约还要 {minutes} 分钟。现在就告诉本人，然后结束这一轮：你等着的时候，对方什么也听不到。对方再来说话时，用这一步看进度。",
  "hub.next.still_starting": "ComfyUI 还在启动。第一次可能要几分钟。",
  "hub.next.wait_more": "还在画。",
  "hub.nothing_to_stop": "这张画现在没有在画。",

@@ -9,6 +9,7 @@
  "hub.next.show_person": "Show it to the person.",
  "hub.next.bring_back": "Only when the person wants this one back: it lies on top again, and the next picture starts from it.",
  "hub.next.still_going": "It is still going.",
+ "hub.next.minutes_left": "It is still going, about {minutes} minutes more. Tell the person this now and end your turn, because they hear nothing while you wait. When they write again, look with this.",
  "hub.next.still_starting": "ComfyUI is still starting. This can take a few minutes the first time.",
  "hub.next.wait_more": "Still being drawn.",
  "hub.nothing_to_stop": "Nothing is being drawn on this sheet right now.",

@@ -41,7 +41,7 @@ A ComfyUI of its own in a new folder. `D:\Underlight` is an example; on a comput
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en
 ```
 
-It comes back at once. A small window asks the person for a yes, and then it goes on by itself for 10 to 25 minutes. Tell them both. This line says how far it is, and at the end the address of the desk or what is wrong and what helps:
+It comes back at once. A small window asks the person for a yes, and then it goes on by itself for 10 to 25 minutes. Tell them both and end your turn, because they hear nothing while you wait. When they write again, this line says how far it is, and at the end the address of the desk or what is wrong and what helps:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Progress "D:\Underlight" -Language en
@@ -88,7 +88,7 @@ CLI get_ready --model anima-turbo
 CLI wait
 ```
 
-`wait` answers after 45 seconds at the latest, so repeat it until the model is there. Then ask the person what they want to see:
+`wait` answers after 45 seconds at the latest and says about how many minutes are left. Tell the person and end your turn; look again when they write. Once the model is there, ask them what they want to see:
 
 ```
 CLI make --idea "a hen in a barn at night, its shadow is a dinosaur"

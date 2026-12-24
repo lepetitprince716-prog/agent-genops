@@ -9,6 +9,7 @@
  "hub.next.show_person": "本人に見せます。",
  "hub.next.bring_back": "本人がこの版に戻したいときだけ。いちばん上に戻り、次の絵はここから始まります。",
  "hub.next.still_going": "まだ続いています。",
+ "hub.next.minutes_left": "まだ続いています。あと約 {minutes} 分です。今それを本人に伝えて、この回を終えてください。待っている間、本人には何も聞こえません。次に話しかけられたら、これで見てください。",
  "hub.next.still_starting": "ComfyUI を起動しています。初回は数分かかることがあります。",
  "hub.next.wait_more": "まだ描いています。",
  "hub.nothing_to_stop": "この紙で描いているものは今ありません。",
