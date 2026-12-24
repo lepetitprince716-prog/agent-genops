@@ -112,5 +112,28 @@ save_model_as = "safetensors"\nsave_precision = "fp16"\nseed = 42\ntrain_batch_s
         self.assertEqual(read.strange, {"enable_bucket": False, "no_half_vae": False, "clip_skip": 2, "random_crop": True})
 
 
+class OtherWindows(Place):
+    def test_easy_training_keeps_words_for_the_network_in_a_table_and_names_no_network(self):
+        text = """subsets = [{num_repeats = 5, image_dir = "D:/ink", name = "subset 1"}]
+[general_args]
+args = {max_train_epochs = 10, mixed_precision = "bf16", sdxl = true, seed = 7}
+dataset_args = {resolution = 1024, batch_size = 2}
+[network_args.args]
+network_dim = 16
+network_alpha = 8.0
+%s
+[optimizer_args.args]
+optimizer_type = "AdamW8bit"
+lr_scheduler = "cosine"
+learning_rate = 0.0002
+warmup_ratio = 0.1
+optimizer_args = {weight_decay = "0.1", betas = "0.9,0.99"}
+"""
+        for words, network, filters in (("", "lora", None), ("network_args = {conv_dim = 4, conv_alpha = 2.0}", "lora", 4), ('network_args = {conv_dim = 4, algo = "lokr", factor = 8}', "lokr", 4), ('network_args = {algo = "loha"}', "loha", None), ('network_args = {algo = "ia3"}', None, None), ("network_args = {unit = 4}", None, None), ("fa = true", None, None)):
+            read = old_settings.read(self.text("ink.toml", text % words), about.everyone(), 40)
+            self.assertEqual((read.trainer, read.taken.get("network"), read.taken.get("conv_rank"), "network" in read.refused), ("sd-scripts", network, filters, network is None), words)
+            self.assertEqual([read.taken[name] for name in ("rank", "alpha", "learning_rate", "warmup", "optimizer_args", "looks", "batch")], [16, 8, 2e-4, 0.1, ["weight_decay=0.1", "betas=0.9,0.99"], 50, 2], words)
+
+
 if __name__ == "__main__":
     unittest.main()

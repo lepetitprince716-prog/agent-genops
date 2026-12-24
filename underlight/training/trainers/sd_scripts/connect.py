@@ -87,7 +87,7 @@ def _as_it_was_before(plan: Plan, settings: dict[str, Any]) -> None:
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """The window of kohya_ss saves everything it shows, also what the chosen kind has no use for. LyCORIS is one program with many kinds."""
-    told, idle = _filled(told), {}
+    told, idle = _filled(_from_tables(told)), {}
     where = {name.split(".")[-1]: name for name in told}
     arguments = told.get(where.get("network_args", ""), [])
     arguments = arguments.split() if isinstance(arguments, str) else list(arguments)
@@ -119,6 +119,20 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     if arguments:
         told[where.get("network_args", "network_args")] = [text for text in arguments if not text.startswith("algo=")]
     return told, idle
+
+
+def _from_tables(told: dict[str, Any]) -> dict[str, Any]:
+    """LoRA Easy Training keeps the words for the network and the optimizer in tables, and names the network only when it starts the trainer."""
+    network, optimizer = "network_args.args", "optimizer_args.args"
+    if f"{network}.network_dim" not in told:
+        return told
+    tables = {name: f"{section}.{name}." for section, name in ((network, "network_args"), (optimizer, "optimizer_args"))}
+    words = {table: {name.removeprefix(start): value for name, value in told.items() if name.startswith(start)} for table, start in tables.items()}
+    told = {name: value for name, value in told.items() if not name.startswith(tuple(tables.values()))}
+    module = "networks.lora_fa" if told.pop(f"{network}.fa", False) else "lycoris.kohya" if "algo" in words["network_args"] else "networks.dylora" if "unit" in words["network_args"] else "networks.lora"
+    if f"{optimizer}.lr_scheduler_type" not in told and (share := told.pop(f"{optimizer}.warmup_ratio", None)):
+        told["lr_warmup_steps"] = share
+    return {"network_module": module, **told, **{table: [f"{name}={','.join(map(str, value)) if isinstance(value, list) else value}" for name, value in there.items()] for table, there in words.items() if there}}
 
 
 def _filled(told: dict[str, Any]) -> dict[str, Any]:
