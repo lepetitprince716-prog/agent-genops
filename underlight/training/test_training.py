@@ -582,7 +582,7 @@ class Trained(Home):
         running.make_room(self.call)
         aside = self.until("waiting")
         self.assertEqual((aside.why, aside.step, aside.step % aside.save_every), ("drawing", aside.resume_step, 0))
-        self.assertGreater(aside.lost, 0)
+        self.assertGreater(min(aside.resume_step, aside.lost), 0)
         for who, why in (("", "drawing"), ("Blender", "game")):
             said = running.sentence(self.call, replace(aside, why=why, who=who))
             self.assertIn(f"step {aside.resume_step}, and {aside.lost} steps are done again", said)
@@ -743,7 +743,7 @@ class Trained(Home):
         running.train_run(self.call, self.training.id, do="pause")
         paused = self.until("paused")
         self.assertEqual((paused.resume_step, paused.resume_step % paused.save_every), (paused.step, 0))
-        self.assertGreater(paused.lost, 0)
+        self.assertGreater(min(paused.resume_step, paused.lost), 0)
         self.assertIn(f"{paused.lost} steps are done again", running.sentence(self.call, paused))
         running.train_run(self.call, self.training.id)
         done = self.until("done", "failed")

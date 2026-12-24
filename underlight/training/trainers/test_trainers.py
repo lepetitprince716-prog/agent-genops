@@ -307,7 +307,7 @@ class Found(Place):
 
     def test_a_slow_disk_does_not_hold_up_the_others(self):
         folder = self.house("kohya_ss").parents[2]
-        slow, waits, through, ended = self.base / "slow", threading.Event(), threading.Event(), []
+        slow, waits, through, began, ended = self.base / "slow", threading.Event(), threading.Event(), threading.Event(), []
         self.addCleanup(waits.set)
         folders, below = finding._folders, finding._below
 
@@ -316,8 +316,14 @@ class Found(Place):
             if root == self.disk:
                 through.set()
 
-        clock = mock.Mock(monotonic=lambda: 60.0 if through.is_set() else 0.0)
-        with mock.patch.object(finding, "roots", lambda: [self.disk, slow]), mock.patch.object(finding, "_folders", lambda place: ended.append(waits.wait(20)) or [] if place == slow else folders(place)), \
+        def now():
+            """The time is over once the good disk is read. Whoever waits for the slow one, which comes first, looks at the clock only then."""
+            if began.is_set() and threading.current_thread() is threading.main_thread():
+                through.wait(15)
+            return 60.0 if through.is_set() else 0.0
+
+        clock = mock.Mock(monotonic=now)
+        with mock.patch.object(finding, "roots", lambda: began.set() or [slow, self.disk]), mock.patch.object(finding, "_folders", lambda place: ended.append(waits.wait(20)) or [] if place == slow else folders(place)), \
                 mock.patch.object(finding, "_below", searched), mock.patch.object(finding, "time", clock):
             found = finding.everywhere(about.everyone(), 60)
         self.assertEqual(ended, [], "the slow disk is still being read")
