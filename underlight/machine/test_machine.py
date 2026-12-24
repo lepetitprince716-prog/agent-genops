@@ -607,6 +607,12 @@ class Whole(Case):
         folders = {Path(i.folder).as_posix() for i in result.comfyui.installs}
         self.assertEqual(folders, {"~/Documents/ComfyUI"})
 
+    def test_who_set_the_page_file_is_told_also_to_a_person_called_user(self):
+        self.host.identity = lambda: ("User", COMPUTER)
+        self.host.registry[("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management")] = {
+            "PagingFiles": ["C:\\pagefile.sys 4096 8192"]}
+        self.assertEqual(look(host=self.host).memory.page_file.managed_by, "user")
+
     def test_redactor_leaves_versions_alone(self):
         redactor = Redactor([Path("C:/Users/you")], "you", "pc")
         self.assertEqual(redactor.text("32.0.16.3020"), "32.0.16.3020")
