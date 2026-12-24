@@ -59,6 +59,11 @@ def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return runs
 
 
+def leaves_out(plan: Plan) -> list[str]:
+    """Of a base in four bits no block waits in main memory: it says so in its log and goes on."""
+    return ["blocks_out"] if plan.values.get("squeeze") == "nf4" and plan.values.get("blocks_out") else []
+
+
 def _said(words: list[str], flag: str) -> list[str]:
     after = words[words.index(flag) + 1:] if flag in words else []
     return after[: next((place for place, word in enumerate(after) if word.startswith("--")), len(after))]
