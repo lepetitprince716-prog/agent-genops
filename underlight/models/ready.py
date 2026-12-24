@@ -15,7 +15,7 @@ from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files, link, terms
 from .choosing import RUNS, fit, fit_said, fit_told
-from .fetch import fetch, take_over
+from .fetch import fetch, itself, take_over
 from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
@@ -46,7 +46,7 @@ class Item:
     @property
     def to_write(self) -> int:
         """A file on the same drive is linked and takes no room."""
-        return 0 if self.lying and volume(self.lying.parent) == volume(self.target.parent) else self.file["bytes"] - self.arrived
+        return 0 if self.lying and volume(itself(self.lying).parent) == volume(self.target.parent) else self.file["bytes"] - self.arrived
 
 
 @dataclass(frozen=True)

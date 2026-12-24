@@ -384,6 +384,19 @@ class OtherComfyUI(Bench):
         self.assertEqual(self.server.log, [])
         self.assertTrue(os.path.samefile(self.theirs, self.target))
 
+    def test_where_it_has_only_a_link_the_file_itself_is_taken(self):
+        self.listing("good")
+        kept = self.top / "another" / "kept" / "real.safetensors"
+        kept.parent.mkdir()
+        kept.write_bytes(BODY)
+        try:
+            self.theirs.symlink_to(os.path.join("..", "..", "kept", kept.name))
+        except OSError:
+            self.skipTest("this computer lets nobody make a link")
+        self.assertEqual((self.get().state, missing(self.call, "small")), ("done", []))
+        self.assertHere()
+        self.assertTrue(os.path.samefile(kept, self.target))
+
     def test_two_files_of_one_size_are_told_apart_by_their_names(self):
         self.use([{"id": which, "folder": "vae", "name": f"{which}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": []} for which in ("high", "low")], [self.bundle("pair", "high", "low"), self.bundle("one", "low")])
         self.theirs.write_bytes(BODY)
