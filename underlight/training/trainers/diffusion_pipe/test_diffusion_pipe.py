@@ -94,6 +94,14 @@ class DiffusionPipe(Place):
         self.text("d/.git/HEAD", older + "\n")
         self.assertEqual(version(), older[:7], "an older one, taken out by itself")
 
+    def test_a_copy_from_before_anima_is_not_offered_for_it(self):
+        for name in ("train.py", "utils/saver.py", "models/base.py", "models/cosmos_predict2.py", "submodules/ComfyUI/x"):
+            self.text(f"d/{name}", "")
+        found, = copies.at(about.everyone(), self.base / "d")
+        self.assertFalse(found.can("anima"))
+        self.text("d/models/llm_adapter.py", "")
+        self.assertTrue(found.can("anima"))
+
     def test_its_steps_versions_and_state_are_heard(self):
         plan = self.plan(total=40, save_every=20)
         old = self.folder("20261130_10-00-00")

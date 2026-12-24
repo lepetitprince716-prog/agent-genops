@@ -18,7 +18,7 @@
  ],
  "bases": {
   "anima": {
-   "program": "models/cosmos_predict2.py",
+   "program": "models/llm_adapter.py",
    "files": {"dit": "model.transformer_path", "vae": "model.vae_path", "text_encoder": "model.llm_path"},
    "networks": ["lora", "lokr"],
    "keys": {"model.type": "anima", "model.llm_adapter_lr": 0},
