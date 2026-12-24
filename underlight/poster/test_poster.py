@@ -314,6 +314,33 @@ class LetteringTest(unittest.TestCase):
         ink = (piece.cover > 200).sum() / ((title["rows"][0]["size"] * 0.48 * 0.8) ** 2)
         self.assertAlmostEqual(ink, 4, delta=0.2)
 
+    def test_three_posters_in_chinese_japanese_and_korean_differ_and_a_time_is_never_torn(self) -> None:
+        said = {"zh-Hans": ("写给小行星的信", "两幕剧", "12月24日 19:00"), "zh-Hant": ("寫給小行星的信", "兩幕劇", "12月24日 19:00"), "ja": ("真夜中のパン屋", "二幕の芝居", "12月24日 19:00"), "ko": ("등대지기의 밤", "2막 연극", "12월 24일 19:00")}
+        for (language, (title, line, when)), (height, width) in product(said.items(), ((720, 480), (480, 720))):
+            picture, _ = poster_picture(height, width)
+            found = self.propose(picture, f"title: {title}\nline: {line}\nwhen: {when}", language=language)
+            with self.subTest(language, shape=(height, width)):
+                self.assertEqual(len({(one["look"], one["paper"]) for one in found}), 3)
+                self.assertIn("gallery", {one["look"] for one in found})
+                for one in found:
+                    blocks = {block["role"]: block for block in one["blocks"]}
+                    rows = [row["text"].strip() for row in blocks["title"]["rows"]]
+                    self.assertEqual(len({row["size"] for row in blocks["title"]["rows"]}), 1)
+                    self.assertGreater(min(map(len, rows)), 1)
+                    self.assertTrue(language != "ko" or all(word in title.split() for row in rows for word in row.split()))
+                    self.assertEqual(blocks["when"]["way"], "across")
+                    self.assertIn([row["text"].strip() for row in blocks["when"]["rows"]], ([when], when.rsplit(" ", 1)))
+                    unit = (one["canvas"][0] * one["canvas"][1]) ** 0.5 / 100
+                    self.assertGreater(min(row["size"] for block in one["blocks"] for row in block["rows"]), 3.1 * unit)
+
+    def test_a_chinese_title_hangs_beside_an_upright_picture_and_the_columns_begin_at_the_right(self) -> None:
+        picture, _ = poster_picture(720, 480)
+        one = self.propose(picture, "title: 写给小行星的信\nwhen: 12月24日 19:00", look="spine", count=1)[0]
+        title = one["blocks"][0]
+        self.assertEqual((one["look"], title["way"], [row["text"] for row in title["rows"]]), ("spine", "down", ["写给", "小行星的信"]))
+        self.assertGreater(title["rows"][0]["x"], title["rows"][1]["x"])
+        self.assertGreater(title["rows"][1]["x"], 1000)
+
     def test_markup_and_line_ends_are_letters(self) -> None:
         picture, _ = poster_picture(600, 400)
         words = {"title": "<b>A</b></script>", "line": "", "when": "", "where": "", "by": ""}

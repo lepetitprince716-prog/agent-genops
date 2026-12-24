@@ -95,7 +95,7 @@ const heights = new Map()
 
 /** How large Latin letters and digits of another face stand beside the letters of a script, and how much higher, so that both have one middle. */
 function beside(stack) {
-  const own = stack.find(face => !face.scripts.includes('latin') && !face.scripts.includes('figures')), latin = stack[0]
+  const own = ownOf(stack), latin = stack[0]
   if (!own || own === latin || own.whole) return { scale: 1, lift: 0 }
   const key = `${latin.id} ${own.id}`
   if (!heights.has(key)) {
@@ -137,30 +137,72 @@ function parts(text, stack, loud) {
   return found
 }
 
+/** The face for Han, kana or Hangul among those of a line. */
+const ownOf = stack => stack.find(face => !face.scripts.includes('latin') && !face.scripts.includes('figures'))
+
+const airs = new Map()
+
+/** How much closer letters that fill a square are set than their typeface stands them. Some leave a third of a letter between two, and a title falls apart; in a column that goes for Hangul too. */
+function closer(stack, way) {
+  const own = ownOf(stack), korean = own?.scripts.includes('ko'), key = `${css(stack)} ${way}`
+  if (!own || korean && way !== 'down') return 0
+  if (!airs.has(key)) {
+    pen.font = `400 1000px ${css(stack)}`
+    const gaps = [...korean ? '한밤빵' : '永夜海'].map(letter => {
+      const ink = pen.measureText(letter)
+      if (way !== 'down') return (ink.width - ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 1000
+      drawnBy(stack, way)
+      ruler.textContent = letter
+      return (ruler.offsetHeight - ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 1000
+    })
+    const gap = gaps.reduce((sum, one) => sum + one, 0) / gaps.length
+    airs.set(key, gap > 0.14 ? 0.09 - gap : 0)
+  }
+  return airs.get(key)
+}
+
+function drawnBy(stack, way) {
+  if (!drawer.isConnected) document.body.append(drawer)
+  Object.assign(ruler.style, { fontFamily: css(stack), fontWeight: weightOf(stack), writingMode: way === 'down' ? 'vertical-rl' : 'horizontal-tb', fontFeatureSettings: way === 'down' ? FEATURES.down : FEATURES.across })
+}
+
 /** One figure or two side by side stand upright in a column, more of them lie down. */
 const PAIR = /(?<![\dA-Za-z.])\d{1,2}(?![\dA-Za-z.])/g
 
+/** Letters in a size of their own; `air` is taken off both sides of each. */
+function piece(content, scale, air) {
+  const span = document.createElement('span')
+  if (scale !== 1) span.style.fontSize = `${scale}em`
+  if (air) Object.assign(span.style, { letterSpacing: `${air}em`, wordSpacing: `${0.12 - air}em`, marginInline: `${air / 2}em ${-air / 2}em` })
+  span.append(...content)
+  return span
+}
+
+/** Two figures side by side. text-combine-upright sets a pair with a narrow 1 beside the middle of the column. */
+function abreast(figures) {
+  const span = document.createElement('span'), size = figures.length > 1 ? 0.88 : 1
+  span.style.cssText = `display:inline-flex; justify-content:center; align-items:center; writing-mode:horizontal-tb; font-size:${size}em; width:${1 / size}em; height:${1 / size}em; line-height:1; letter-spacing:0`
+  span.textContent = figures
+  return span
+}
+
 export function fillRow(row, text, loud, way = 'across', stack = []) {
-  if (way === 'down') {
+  const air = stack.length ? closer(stack, way) : 0
+  if (way === 'down') return row.replaceChildren(...runs(text, loud).map(({ text, small }) => {
     let from = 0
     const inside = []
     for (const pair of text.matchAll(PAIR)) {
-      const span = document.createElement('span')
-      // text-combine-upright sets a pair with a narrow 1 beside the middle of the column
-      const size = pair[0].length > 1 ? 0.88 : 1
-      span.style.cssText = `display:inline-flex; justify-content:center; align-items:center; writing-mode:horizontal-tb; font-size:${size}em; width:${1 / size}em; height:${1 / size}em; line-height:1`
-      span.textContent = pair[0]
-      inside.push(text.slice(from, pair.index), span)
+      inside.push(text.slice(from, pair.index), abreast(pair[0]))
       from = pair.index + pair[0].length
     }
-    return row.replaceChildren(...inside, text.slice(from))
-  }
-  row.replaceChildren(...parts(text, stack, loud).map(({ text, scale, lift, gap }) => {
-    if (scale === 1 && !lift && !gap) return document.createTextNode(text)
-    const span = document.createElement('span')
+    return piece([...inside, text.slice(from)], small ? SMALL : 1, air)
+  }))
+  row.replaceChildren(...parts(text, stack, loud).map(({ text, scale, lift, gap, latin }) => {
+    const close = latin || !isTall(text) ? 0 : air
+    if (scale === 1 && !lift && !gap && !close) return document.createTextNode(text)
+    const span = piece([text], 1, close)
     // a span in its own size would pull at the line; its box is taken out of the count and its place told by hand
-    span.style.cssText = `font-size:${scale}em; line-height:0; position:relative; top:${-lift / scale}em; margin-inline-start:${gap / scale}em`
-    span.textContent = text
+    span.style.cssText += `;font-size:${scale}em; line-height:0; position:relative; top:${-lift / scale}em; margin-inline-start:${gap / scale + close / 2}em`
     return span
   }))
 }
@@ -177,24 +219,21 @@ function edge(letter, scale, first, stack) {
   if (!letter?.trim()) return { white: 0, hang: 0 }
   pen.font = `400 1000px ${css(stack)}`
   const ink = pen.measureText(letter), white = (first ? -ink.actualBoundingBoxLeft : ink.width - ink.actualBoundingBoxRight) / 1000
-  if (/[\p{L}\p{N}]/u.test(letter)) return { white: Math.min(0.12, Math.max(-0.12, white)) * scale, hang: 0 }
-  if (!drawer.isConnected) document.body.append(drawer)
-  Object.assign(ruler.style, { fontFamily: css(stack), fontWeight: 400, writingMode: 'horizontal-tb', fontFeatureSettings: FEATURES.across })
+  if (/[\p{L}\p{N}]/u.test(letter)) return { white: (Math.min(0.12, Math.max(-0.12, white)) + (isTall(letter) ? closer(stack, 'across') / 2 : 0)) * scale, hang: 0 }
+  drawnBy(stack, 'across')
   ruler.textContent = letter
   const wide = ruler.offsetWidth / 1000, trimmed = Math.max(0, ink.width / 1000 - wide)
   return { white: Math.max(0, white - trimmed) * scale, hang: HANGS.test(letter) ? wide * scale : 0 }
 }
 
-/** Width and the ink around the baseline, for letters of size 1. `before` and `after` are the white at its ends. */
+/** Width and the ink around the baseline, for letters of size 1. `before` and `after` are the white at its ends, `girth` is how wide the letters of a column are. */
 export function measure(text, stack, way = 'across', loud = false) {
   const name = css(stack)
   const key = `${name}|${way}|${loud}|${text}`
   if (sizes.has(key)) return sizes.get(key)
-  if (!drawer.isConnected) document.body.append(drawer)
-  ruler.style.fontFamily = name
-  ruler.style.fontWeight = weightOf(stack)
-  ruler.style.writingMode = way === 'down' ? 'vertical-rl' : 'horizontal-tb'
-  ruler.style.fontFeatureSettings = way === 'down' ? FEATURES.down : FEATURES.across
+  closer(stack, way)
+  if (way !== 'down') parts(text, stack, loud)
+  drawnBy(stack, way)
   fillRow(ruler, text, loud, way, stack)
   const box = ruler.getBoundingClientRect()
   const zoom = ruler.offsetHeight ? (way === 'down' ? box.width / ruler.offsetWidth : box.height / ruler.offsetHeight) || 1 : 1
@@ -202,10 +241,11 @@ export function measure(text, stack, way = 'across', loud = false) {
   pen.font = `400 1000px ${name}`
   const ink = pieces.map(({ text, scale, lift }) => ({ ...inkOf(text), scale, lift }))
   const long = (way === 'down' ? box.height : box.width) / zoom / 1000, letters = [...text], whole = inkOf(text)
+  const girth = way === 'down' ? Math.max(...letters.map(letter => { const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = pen.measureText(letter); return (left + right) / 1000 })) : 1
   const [first, last] = way === 'down' ? [{ white: 0, hang: 0 }, { white: 0, hang: 0 }] : [edge(letters[0], ink[0].scale, true, stack), edge(letters.at(-1), ink.at(-1).scale, false, stack)]
   const said = {
     long, up: Math.max(...ink.map(({ up, scale, lift }) => up * scale + lift)), down: Math.max(0, ...ink.map(({ down, scale, lift }) => down * scale - lift)),
-    before: first.white, after: last.white, hang: [first.hang, last.hang], rise: whole.rise, fall: whole.fall
+    before: first.white, after: last.white, hang: [first.hang, last.hang], rise: whole.rise, fall: whole.fall, girth
   }
   sizes.set(key, said)
   return said

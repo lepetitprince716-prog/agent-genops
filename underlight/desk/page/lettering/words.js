@@ -58,7 +58,7 @@ export function scriptOf(text, language = '') {
 
 const LANGUAGE = { hans: 'zh-Hans', hant: 'zh-Hant', ja: 'ja', ko: 'ko', latin: 'en' }
 const OPENING = /^[（《「『【〈〔“‘([¿¡]+$/
-const JOINS_PREVIOUS = /^(?:[のとにをはがでへもやかなよねら的了着地们們吗嗎呢吧啊]|[^\p{L}\p{N}])+$/u
+const JOINS_PREVIOUS = /^(?:[のとにをはがでへもやかなよねらただて的了着地们們吗嗎呢吧啊]|[^\p{L}\p{N}])+$/u
 const UNITS = /^[年月日号號時时点點分회시분월일]/
 
 /** Pieces a line may break between: words, with the punctuation and the particles that lean on them. */
@@ -90,8 +90,9 @@ export function dressed(text, script, role = '') {
 }
 export const NARROW = '\u202f'
 
-/** A date and an hour are one thing each: they come apart at the last comma or nowhere. */
-export function halves(text) {
+/** A date and an hour are one thing each: in Latin letters they come apart at the last comma or nowhere, in Asian ones between the day and what follows it. */
+export function halves(text, script) {
+  if (script !== 'latin') return text.split(/(?<=[，、,])|(?<=\s)(?=\S)(?<![年月년월]\s+)|(?<=[日号號])(?=[^\s（(，、,）)])/u).reduce((found, part) => found.length && (/^[–—~～-]/.test(part) || /[–—~～-]\s*$/.test(found.at(-1))) ? [...found.slice(0, -1), found.at(-1) + part] : [...found, part], [])
   const at = text.lastIndexOf(', ')
   return at < 0 ? [text] : [text.slice(0, at + 2), text.slice(at + 2)]
 }

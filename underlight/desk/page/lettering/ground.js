@@ -48,13 +48,13 @@ export function alike(a, b) {
 
 /** The contrast a title and the small lines need. */
 const PRINT = { title: 4.5, small: 7 }
-/** Latin letters over a picture are set large, date and place too, so they are read with less. */
+/** Over a picture letters are set large, date and place too, so they are read with less. */
 const LARGE = { title: 3.4, small: 4 }
 
 /** What lies under the letters: how busy it is, how light, and whether it is what the picture is about. */
 export class Ground {
-  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0], latin = false } = {}) {
-    Object.assign(this, { scene, paper, canvas, behind, at, latin, least: latin && !paper ? LARGE : PRINT })
+  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0] } = {}) {
+    Object.assign(this, { scene, paper, canvas, behind, at, least: paper ? PRINT : LARGE })
     const { grid } = scene
     scene.sums ??= Object.fromEntries(['rough', 'figure', 'low', 'high', 'cutout'].filter(name => grid[name]).map(name => [name, summed(grid[name], grid.columns, grid.rows)]))
     scene.solid ??= summed(grid.figure.map(value => (value > 0.42 ? 1 : 0)), grid.columns, grid.rows)
@@ -146,22 +146,22 @@ export class Ground {
 
   /** The title takes the picture's own strongest colour that can be read there; the small texts take what reads best. */
   ink(blocks) {
-    const { latin, least } = this, { inks } = this.scene, plain = [inks.light, inks.dark]
+    const { least } = this, { inks } = this.scene, plain = [inks.light, inks.dark]
     // where neither can be read everywhere, the one that most of the letters stand out in: a small light spot must not turn a line on a dark sky dark
     const best = boxes => {
       const both = plain.map(ink => ({ ink, value: this.contrast(ink, boxes), most: this.contrast(ink, boxes, 0.5) })), poor = both.every(one => one.value < 3)
       return both.sort((a, b) => poor ? b.most - a.most : b.value - a.value)[0]
     }
     const title = blocks.find(block => block.role === 'title')
-    const clear = one => (latin && this.paper ? Math.sqrt(one.strength) : one.strength) * Math.min(one.value, 6)
+    const clear = one => (this.paper ? Math.sqrt(one.strength) : one.strength) * Math.min(one.value, 6)
     const own = inks.own.filter(one => one.strength > 0.085 && this.goes(one.ink)).map(one => this.readable(one, title.boxes)).filter(Boolean)
     title.ink = (own.sort((a, b) => clear(b) - clear(a))[0] ?? best(title.boxes)).ink
     const small = blocks.filter(block => block !== title), every = small.flatMap(block => block.boxes)
     // one ink for all of them is calmer than the last bit of contrast
-    const whole = latin && !this.paper && plain.includes(title.ink) ? { ink: title.ink } : best(every)
+    const whole = !this.paper && plain.includes(title.ink) ? { ink: title.ink } : best(every)
     for (const block of small) {
       const same = this.contrast(title.ink, block.boxes)
-      block.ink = same >= least.small && block.voice === title.voice ? title.ink : latin || whole.value >= least.small ? whole.ink : best(block.boxes).ink
+      block.ink = same >= least.small && block.voice === title.voice ? title.ink : whole.ink
     }
   }
 
@@ -177,7 +177,7 @@ export class Ground {
   readable(own, boxes) {
     const parts = partsOf(own.ink)
     for (const share of [0, 0.1, 0.2, 0.3, 0.4]) for (const lighter of [false, true]) {
-      if (this.latin && !lighter && share > 0.2 && browns(own.ink)) continue
+      if (!lighter && share > 0.2 && browns(own.ink)) continue
       const ink = hexOf(lighter ? lifted(parts, share) : parts.map(part => part * (1 - share)))
       const value = this.contrast(ink, boxes)
       if (value >= this.least.title) return { ...own, ink, value, strength: own.strength * (1 - share / 2) }
