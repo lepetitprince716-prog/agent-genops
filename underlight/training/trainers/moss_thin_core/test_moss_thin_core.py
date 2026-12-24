@@ -108,3 +108,6 @@ class MossThinCore(Place):
             self.text(f"older/{name}", '[project]\nversion = "0.2.0"\n')
         found, = copies.at(about.everyone(), self.base / "older")
         self.assertEqual((found.name, found.can("moss")), ("moss-thin-core 0.2.0", False))
+
+    def test_a_try_knows_how_many_layers_moss_has_to_learn_in(self):
+        self.assertEqual(about.everyone()["moss-thin-core"].bases["moss"].pairs, {"lora": 42 * 6, "lokr": 42 * 6})
