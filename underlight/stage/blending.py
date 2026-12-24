@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from itertools import count
 from pathlib import Path
 
 from ..hub import Trouble
@@ -47,7 +48,38 @@ def is_open(source: Path) -> bool:
     return known is not None and known.poll() is None
 
 
-def watch(source: Path, changed: Callable[[Path], None], going_on: Callable[[], bool], every: float = 0.7) -> None:
+def changed_there(file: Path) -> bool:
+    """Whether somebody saved in Blender while nobody here was listening."""
+    return file.is_file() and _noted(file, ".seen") != str(file.stat().st_mtime_ns)
+
+
+def seen_there(file: Path, stood: int = 0) -> None:
+    """What was saved until then has come back."""
+    file.with_suffix(".seen").write_text(str(stood or file.stat().st_mtime_ns), "utf-8")
+
+
+def made_here(file: Path) -> None:
+    """Nobody has worked on it yet."""
+    seen_there(file)
+    file.with_suffix(".made").write_text(str(file.stat().st_mtime_ns), "utf-8")
+
+
+def make_way(file: Path) -> None:
+    """Not everything somebody makes in Blender can come back, so a file they saved is never written over. It stays beside the new one."""
+    if not file.is_file() or _noted(file, ".made") == str(file.stat().st_mtime_ns):
+        return
+    aside = next(path for number in count(1) if not (path := file.with_name(f"{file.stem} {number}.blend")).exists())
+    file.rename(aside)
+
+
+def _noted(file: Path, note: str) -> str:
+    try:
+        return file.with_suffix(note).read_text("utf-8")
+    except OSError:
+        return ""
+
+
+def watch(source: Path,changed: Callable[[Path], None], going_on: Callable[[], bool], every: float = 0.7) -> None:
     seen, until = _stamp(source), time.monotonic() + _LONGEST
     while time.monotonic() < until:
         still = going_on()

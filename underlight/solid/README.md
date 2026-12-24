@@ -35,7 +35,7 @@ On an RTX 5080 with 16 GB, in one job with the model loaded: 60 to 76 s for a mo
 - A sleeve that touches the side is one skin with it, and the bones change there from one point to the next. `bones.eased` spreads that over the neighbourhood, or a flap hangs from the raised arm to the belt. The armpit itself was never seen by anyone and tears when the upper arm goes above the shoulder, so `_GENTLER` in `bones.py` waves with a low elbow and crouches on both feet with the hands before the knees. What stays is said on the page beside the pose: `FLAWS` in `mount.js`.
 - Bones know nothing of each other's skin. In `crouch` the trousers of somebody with a coat over the hips come through its hem.
 - A posed GLB keeps its rest in the inverse bind matrices and has the pose in its nodes, so that Blender opens it posed and it bends on. `glb.py` works such a pose into the skin when it reads the file.
-- `solid-<sheet>.seen` beside the Blender file says which save was taken. A newer one is offered on the page and is never written over.
+- `solid-<sheet>.seen` beside the Blender file says which save was taken. A newer one is offered on the page and is never written over (`stage/blending.py`).
 - Joints are offered in the head only for something upright on two legs. The card in the envelope takes everything.
 - Colours cut the skin open along seams. `welded` closes them before anything is counted or printed.
 - STL has no unit. It is written in millimetres with z up, as slicers expect.

@@ -189,22 +189,25 @@ def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the l
         raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
     file = _blend(call, paper.id)
     if not blending.is_open(file):
+        if blending.changed_there(file):
+            _came_back(call, paper.id, file)
+            stage = stage_of(sheets.read(call, paper.id))
         file.parent.mkdir(parents=True, exist_ok=True)
+        blending.make_way(file)
         blender.write(stage, file)
-        blending.show(file, lambda saved: _came_back(call, paper.id, blender.read(saved)))
+        blending.made_here(file)
+        blending.show(file, lambda saved: _came_back(call, paper.id, saved))
     return Answer({"sheet": paper.id, "file": str(file)})
 
 
 @operation(writes=True, draws=True)
 def bring_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
     """Read the stage back from the Blender file of a sheet, when ComfyUI was closed while the person worked on it. Otherwise it comes by itself."""
-    from . import blender
-
     paper = sheets.read(call, sheet)
     file = _blend(call, paper.id)
     if not file.is_file():
         raise Trouble("no_blender_file", Repair("open_in_blender", {"sheet": paper.id}), sheet=paper.title)
-    version = _came_back(call, paper.id, blender.read(file)) or paper.version()
+    version = _came_back(call, paper.id, file) or paper.version()
     return _shown(call, paper.id, version.id, stage_of(sheets.read(call, paper.id)))
 
 
@@ -238,7 +241,12 @@ def _blend(call: Call, sheet: str) -> Path:
     return call.places.data / "blender" / f"{sheet}.blend"
 
 
-def _came_back(call: Call, sheet: str, changed: Stage) -> sheets.Version | None:
+def _came_back(call: Call, sheet: str, saved: Path) -> sheets.Version | None:
+    from . import blender
+
+    stood = saved.stat().st_mtime_ns
+    changed = blender.read(saved)
+    blending.seen_there(saved, stood)
     paper = sheets.read(call, sheet)
     now = stage_of(paper)
     return None if now and now.told() == changed.told() else put_down(call, paper, changed, "", ("stage", "blender"))

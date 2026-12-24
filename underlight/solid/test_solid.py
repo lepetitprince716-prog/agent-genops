@@ -119,12 +119,12 @@ class Files(unittest.TestCase):
 
     def test_what_was_saved_in_blender_while_nobody_listened_is_noticed(self) -> None:
         file = self.folder / "solid-abcd.blend"
-        self.assertFalse(desk._changed_there(file))
+        self.assertFalse(blending.changed_there(file))
         file.write_bytes(b"one")
-        desk._seen_there(file)
-        self.assertFalse(desk._changed_there(file))
+        blending.seen_there(file)
+        self.assertFalse(blending.changed_there(file))
         os.utime(file, ns=(1, 1))
-        self.assertTrue(desk._changed_there(file))
+        self.assertTrue(blending.changed_there(file))
 
     def test_blender_takes_it_and_gives_it_back(self) -> None:
         if not blending.find():

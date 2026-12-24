@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,7 @@ from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.machine import Computer
 from underlight.models import choosing
-from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling, ways
+from underlight.stage import blender, blending, desk, figure, letters, photo, pictures, posing, scene, setting, telling, ways
 
 COUNTER = {
     "size": [608, 416],
@@ -252,6 +253,21 @@ class DeskTest(unittest.TestCase):
         self.assertTrue((self.folder / "output" / sheets.read(self.chat, first["sheet"]).version().picture).is_file())
         second = desk.set_stage(self.chat, {"camera": {"height": 0.5}}, first["sheet"]).result
         self.assertEqual((second["version"], second["stage"]["camera"]["height"], len(second["stage"]["things"])), ("v2", 0.5, 3))
+
+    def test_what_somebody_made_in_blender_is_brought_back_and_never_written_over(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        theirs = scene.read({**COUNTER, "camera": {**COUNTER["camera"], "lens": 50}})
+        with mock.patch.object(blender, "write", lambda stage, file: file.write_bytes(b"ours")), mock.patch.object(blender, "read", lambda file: theirs), mock.patch.object(blending, "show"), mock.patch.object(blending, "is_open", return_value=False):
+            file = Path(desk.open_in_blender(self.chat, made["sheet"]).result["file"])
+            desk.open_in_blender(self.chat, made["sheet"])
+            self.assertEqual([path.name for path in file.parent.glob("*.blend")], [file.name], "nobody had saved in it")
+            for number, work in enumerate((b"an hour of work", b"another hour"), 1):
+                file.write_bytes(work)
+                os.utime(file, ns=(number, number))
+                desk.open_in_blender(self.chat, made["sheet"])
+                self.assertEqual(file.with_name(f"{file.stem} {number}.blend").read_bytes(), work)
+        paper = sheets.read(self.chat, made["sheet"])
+        self.assertEqual((paper.now, desk.stage_of(paper).camera.lens), ("v2", 50))
 
     def test_what_the_person_moved_stays_where_it_is(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result

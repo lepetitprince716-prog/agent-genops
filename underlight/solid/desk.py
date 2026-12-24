@@ -47,7 +47,7 @@ def open_turntable(call: Call, sheet: Annotated[str, "Which sheet."], version: A
     file = _blend(call, paper.id)
     return Answer({
         "sheet": paper.id, "version": wanted.id, "file": piece.file, "facts": piece.facts, "longest": list(_LONGEST), "poses": poses(solid),
-        "blender": blending.find() is not None, "in_blender": "open" if blending.is_open(file) else "changed" if _changed_there(file) else "",
+        "blender": blending.find() is not None, "in_blender": "open" if blending.is_open(file) else "changed" if blending.changed_there(file) else "",
     })
 
 
@@ -170,14 +170,15 @@ def open_solid_in_blender(
     paper, wanted, piece = on(call, sheet, version)
     file = _blend(call, paper.id)
     if not blending.is_open(file):
-        if _changed_there(file):
+        if blending.changed_there(file):
             _came_back(call, paper.id, wanted.id, file)
         file.parent.mkdir(parents=True, exist_ok=True)
+        blending.make_way(file)
         given = file.with_suffix(".glb")
         given.write_bytes(_for_programs(piece.file, _name(paper), pose_of(in_pose(piece.file, pose, _name(paper), paper.id))[1]))
         into_blender(given, file)
         given.unlink(missing_ok=True)
-        _seen_there(file)
+        blending.made_here(file)
         blending.show(file, lambda saved: _came_back(call, paper.id, wanted.id, saved))
     return Answer({"sheet": paper.id, "version": wanted.id, "file": str(file)})
 
@@ -208,16 +209,6 @@ def out_of_blender(source: Path, target: Path) -> None:
 _SCRIPT = Path(__file__).with_name("in_blender.py")
 
 
-def _changed_there(file: Path) -> bool:
-    """Whether somebody saved in Blender while nobody here was listening."""
-    note = file.with_suffix(".seen")
-    return file.is_file() and note.is_file() and note.read_text("utf-8") != str(file.stat().st_mtime_ns)
-
-
-def _seen_there(file: Path) -> None:
-    file.with_suffix(".seen").write_text(str(file.stat().st_mtime_ns), "utf-8")
-
-
 def _for_programs(of: str, name: str, pose: str) -> bytes:
     """With its bones, standing in the pose, and still to be bent."""
     from .bones import poses, turns
@@ -239,19 +230,20 @@ def _in_it(piece: sheets.Piece, file: str) -> dict[str, Any]:
 def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Version:
     from PIL import Image
 
+    from ..stage import blending
     from .drawing import shown
     from .form import facts, with_looks
     from .glb import read, write
 
     target = _free(call, sheet)
     given = target.with_suffix(".told.glb")
-    stood = str(saved.stat().st_mtime_ns)
+    stood = saved.stat().st_mtime_ns
     out_of_blender(saved, given)
     paper = sheets.read(call, sheet)
     before = kept(on(call, sheet, source)[2].file)
     write(replace(with_looks(read(given)), shown=before.shown), target, _name(paper))
     given.unlink(missing_ok=True)
-    saved.with_suffix(".seen").write_text(stood, "utf-8")
+    blending.seen_there(saved, stood)
     file = _below(call, target)
     solid, cover = kept(file), target.with_suffix(".png")
     picture = Image.fromarray(shown(file))

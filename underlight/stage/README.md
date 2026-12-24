@@ -85,7 +85,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - `hear` in the page's `server.js` keeps one listener for each kind of news. Whoever needs `sheet` too is called from `desk.js`.
 - Nothing on the page may lie over the stage while it is up. The first save lifts the new sheet onto the table, and with a view transition the page took no click for 0.4 s; `lay` in `actions.js` leaves it out.
 - `draw.js` lights the stage by the same rule as `pictures.py`, so that the page shows what the model is given. Change both.
-- What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. Files are opened with their scripts switched off.
+- What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. A file somebody saved in is never written over: opened again, it stays beside the new one as `<sheet> 1.blend` (`blending.make_way`), because not everything made there can come back. Files are opened with their scripts switched off.
 - The hands' part gives the stage element no class named like one of its parts: a class `joint` on the whole stage once made it 32 px wide while a joint was held.
 - The page draws the same figures and shapes with the same numbers (`desk/page/stage/figure.js`, `shapes.js`, `setting.js`). Change both; `test_page.py` compares them in a browser.
 - The legs are turned from the whole body and not from the hips, so that hips can tilt while the feet stay.
