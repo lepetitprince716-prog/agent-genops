@@ -48,7 +48,7 @@ class Wardrobe:
                 words = without(words, word, only_words(style))
         changed = {style["trigger"] for style in before if only_words(style) and _some(words, style["trigger"])}
         for word in now:
-            if plain(word) not in plain(words) and word not in changed:
+            if not _says(words, word) and word not in changed:
                 words = f"{words} {word}" if re.search(f"{_ENDED}$", words) else f"{words}, {word}"
         return words
 
@@ -130,6 +130,11 @@ def _behind(words: str) -> tuple[str, list[str]]:
     """The sentences of a prompt, and one by one what stands behind the last of them."""
     ended = re.match(f".*{_ENDED} ", words, re.S)
     return (ended[0], words[ended.end() :].split(", ")) if ended else ("", words.split(", "))
+
+
+def _says(words: str, word: str) -> bool:
+    """Whether a prompt says this by itself: `sks` is not said by `masks`. Chinese and Japanese have no spaces to look for."""
+    return bool(re.search(f"(?<![a-z0-9]){re.escape(plain(word))}(?![a-z0-9])", plain(words)))
 
 
 def _some(words: str, added: str) -> bool:
