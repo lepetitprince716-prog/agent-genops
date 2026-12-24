@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from .host import Host
@@ -124,20 +125,21 @@ def _busy(used: int | Unknown, total: int | Unknown, load: int | Unknown, progra
 
 
 def _nvidia(host: Host, smi: str, timeout: float) -> list[Gpu]:
+    until = time.monotonic() + timeout
     rows = _rows(_ask(host, smi, f"--query-gpu={_FIELDS}", timeout), 8)
     if not rows:
         raise RuntimeError("nvidia-smi listed no card")
     capabilities: dict[str, float] = {}
     programs: dict[str, list[str]] | None = {}
     try:
-        for index, value in _rows(_ask(host, smi, "--query-gpu=index,compute_cap", min(timeout, 2)), 2):
+        for index, value in _rows(_ask(host, smi, "--query-gpu=index,compute_cap", min(until - time.monotonic(), 2)), 2):
             parsed = number(value)
             if parsed is not None:
                 capabilities[index] = parsed
     except (OSError, RuntimeError, subprocess.TimeoutExpired):
         pass  # older drivers lack this field; the name table covers them
     try:
-        listing = _ask(host, smi, "--query-compute-apps=gpu_uuid,pid,process_name", min(timeout, 2))
+        listing = _ask(host, smi, "--query-compute-apps=gpu_uuid,pid,process_name", min(until - time.monotonic(), 2))
         for uuid, pid, path in _rows(listing, 3):
             base = re.split(r"[\\/]", path)[-1].lower()
             match = next((p for p in _AI_PROGRAMS if base.startswith(p)), None)

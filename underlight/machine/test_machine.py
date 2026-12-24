@@ -299,6 +299,20 @@ class Cards(Case):
         self.assertIn("did not answer", result.problems[0])
         self.assertEqual(result.gpus[0].name, "NVIDIA GeForce RTX 5080")
 
+    def test_a_slow_tool_has_no_more_time_for_three_questions_than_for_one(self):
+        now = [0.0]
+
+        def run(argv, timeout):
+            now[0] += min(1.25, timeout)
+            if timeout < 1.25:
+                raise subprocess.TimeoutExpired(argv, timeout)
+            return FakeHost.run(self.host, argv, timeout)
+
+        with mock.patch.object(self.host, "run", run), mock.patch("time.monotonic", lambda: now[0]):
+            card = graphics(self.host, timeout=3.0).gpus[0]
+        self.assertLessEqual(now[0], 3.0)
+        self.assertEqual((card.vram_total_mb, card.compute_capability), (16303, "12.0"))
+
     def test_nothing_can_be_read(self):
         self.host.broken = {"adapters"}
         self.host.smi = None
