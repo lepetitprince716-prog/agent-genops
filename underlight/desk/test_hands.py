@@ -6,12 +6,13 @@ import unittest
 from pathlib import Path
 
 PAGE = Path(__file__).parent / "page"
+CLOCK = PAGE.with_name("pretended_clock.js")
 STAGE = """
+import { rest } from './pretended_clock.js'
 import { hands } from './hands.js'
-const rest = ms => new Promise(done => setTimeout(done, ms))
 let turns = 1, answer = sent => ({ sheet: 'a', version: 'v1', turned: Object.fromEntries(Object.entries(sent.settings).map(([name, to]) => [name, { to }])), outside: null, turns: ++turns })
 const sent = [], seen = []
-const table = hands({ send: async message => { sent.push(message); await rest(5); return answer(message) }, changed: answered => seen.push([answered, table?.news().turned.cfg?.to]) })
+const table = hands({ send: async message => { sent.push(message); await new Promise(done => setTimeout(done, 5)); return answer(message) }, changed: answered => seen.push([answered, table?.news().turned.cfg?.to]) })
 table.take({ sheet: 'a', version: 'v1', turned: {}, turns: 1 })
 """
 
@@ -20,6 +21,7 @@ def played(test, script, scene):
     """What a scene with one script of the page writes."""
     with tempfile.TemporaryDirectory() as folder:
         shutil.copy(PAGE / script, folder)
+        shutil.copy(CLOCK, folder)
         Path(folder, "package.json").write_text('{"type": "module"}')
         Path(folder, "scene.js").write_text(scene + "\nprocess.exit(0)", encoding="utf-8")
         done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)

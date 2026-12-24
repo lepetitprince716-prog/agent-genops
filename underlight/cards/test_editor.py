@@ -78,6 +78,7 @@ STAGE = {
 }
 """What `sheet.js` and `live.js` stand on in ComfyUI's page, as little of it as it takes."""
 SCENE = """
+import { rest } from './pretended_clock.js'
 import './page.js'
 import { app } from './app.js'
 import { asked } from './hub.js'
@@ -114,7 +115,8 @@ class Turned(unittest.TestCase):
                 Path(folder, name).write_text(code)
             for name in ("sheet.js", "live.js", "lamps.js"):
                 Path(folder, name).write_text(CODE[name].replace("/scripts/", "./").replace("/underlight/page/", "./"), encoding="utf-8")
-            shutil.copy(EDITOR.parent / "desk" / "page" / "hands.js", folder)
+            for name in ("page/hands.js", "pretended_clock.js"):
+                shutil.copy(EDITOR.parent / "desk" / name, folder)
             Path(folder, "scene.js").write_text(SCENE + scene, encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
@@ -159,7 +161,7 @@ import { api } from './api.js'
 await opens('abcd', 'v1')
 top.turned = { steps: { to: 12, was: 8, by: 'Claude', why: 'finer', held: false } }
 api.dispatchEvent(new Event('reconnected'))
-await new Promise(done => setTimeout(done, 50))
+await rest(50)
 console.log(JSON.stringify([asked.at(-1)[0], steps, yellow, live.values().steps.why]))""")
         self.assertEqual(said, ["read_sheet", 12, [], "finer"])
 
@@ -169,7 +171,7 @@ await opens('abcd', 'v1')
 document.documentElement.dataset.ulKnobs = %s
 const before = asked.length
 await live.follow({ id: 'abcd', now: 'v1', turns: 2, outside: ['seed'], versions: [top] })
-await new Promise(done => setTimeout(done, 200))
+await rest(200)
 console.log(JSON.stringify([asked.slice(before).map(([name]) => name), live.values().steps.outside, live.values().seed.outside]))"""
         self.assertEqual(self.played(laid % "''"), [[], False, True])
         self.assertEqual(self.played(laid.replace("document.documentElement.dataset.ulKnobs = %s", ""))[0], ["lay_sheet"])
@@ -206,7 +208,7 @@ const lay = globalThis.lay
 globalThis.lay = document => { lay(document); app.graph.nodes[0].widgets.find(({ name }) => name === 'picture').value = 'underlight/a.png [output]' }
 await opens('abcd', 'v1')
 await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, turned: { steps: { to: 12, by: 'person', held: true } } }] })
-await new Promise(done => setTimeout(done, 900))
+await rest(900)
 console.log(JSON.stringify([sheet.widget('picture').widget.value, asked.filter(([name]) => name === 'turn_by_hand').map(([, given]) => given.settings)]))""")
         self.assertEqual(said, ["underlight/a.png [output]", []])
 
@@ -222,7 +224,7 @@ console.log(JSON.stringify(app.graph.extra.underlight.shown.filename))""")
         said = self.played("""
 await opens('abcd', 'v1')
 await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, state: 'drawing', prompt: 'a boat in the rain', written_by: 'this computer', wrote: '' }] })
-await new Promise(done => setTimeout(done, 50))
+await rest(50)
 console.log(JSON.stringify([sheet.widget('prompt').widget.value, sheet.facts().words, app.graph.extra.underlight.written_by, yellow, asked.map(([name]) => name).includes('turn_by_hand')]))""")
         self.assertEqual(said, ["a boat in the rain", "a boat in the rain", "this computer", [], False])
 
@@ -233,9 +235,9 @@ const real = globalThis.answer
 globalThis.answer = async (name, given) => { await new Promise(done => setTimeout(done, name === 'lay_sheet' ? 200 : 0)); return real(name, given) }
 const next = { ...top, id: 'v2', state: 'waiting' }, told = (turns, version) => live.follow({ id: 'abcd', now: 'v2', turns, versions: [top, version] })
 await told(2, next)
-await new Promise(done => setTimeout(done, 100))
+await rest(100)
 await told(3, { ...next, state: 'done', picture: 'underlight/two.png' })
-await new Promise(done => setTimeout(done, 800))
+await rest(800)
 console.log(JSON.stringify([app.graph.extra.underlight.version, app.graph.extra.underlight.shown?.filename]))""")
         self.assertEqual(said, ["v2", "two.png"])
 

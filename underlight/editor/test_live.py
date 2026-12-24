@@ -7,6 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 PAGE = HERE.parent / "desk" / "page"
+CLOCK = PAGE.with_name("pretended_clock.js")
 STAND_INS = {
     "app.js": """
 export const field = { name: 'prompt', value: 'a cat' }
@@ -60,12 +61,12 @@ export async function open(sheet, version, dress = {}) {
 """,
 }
 HEAD = """
+import { rest } from './pretended_clock.js'
 import { app, field } from './app.js'
 import { lays, laid, current, server } from './sheet.js'
 import { answers, heard } from './hub.js'
 import { stands } from './table.js'
 const live = await import('./live.js')
-const rest = ms => new Promise(done => setTimeout(done, ms))
 answers.lay_sheet = ({ version }) => laid(version)
 answers.turn_by_hand = ({ settings }) => {
   if (server.on !== current().version) Object.assign(server, { on: current().version, turned: {} })
@@ -89,6 +90,7 @@ class Live(unittest.TestCase):
             place = Path(folder)
             place.joinpath("live.js").write_text((HERE / "live.js").read_text(encoding="utf-8").replace("/scripts/", "./").replace("/underlight/page/hands.js", "./hands.js"), encoding="utf-8")
             shutil.copy(PAGE / "hands.js", place)
+            shutil.copy(CLOCK, place)
             shutil.copy(HERE / "lamps.js", place)
             for name, code in STAND_INS.items():
                 place.joinpath(name).write_text(code, encoding="utf-8")
