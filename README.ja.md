@@ -4,11 +4,17 @@
 
 # Underlight Sketchiii
 
-**いつもの AI のとなりに、ComfyUI。**
+**いつもの AI に、絵を描く机を。**
 
-「山のように大きな靴下を繕う家族」のように、見たい絵をひとこと書きます。いつも使っている AI が細かいところを考えて、画像モデル向けの英語にします。その英語をもとに、無料のソフト ComfyUI が、あなたのグラフィックボードで絵を描きます。直したい所があれば、AI に言うか、自分で直します。つまみを動かす、ランプの位置を変える、気になる所を丸で囲む、といったやり方です。
+「山のように大きな靴下を繕う家族」のように、見たい絵をひとこと書きます。どの瞬間を描くか、光はどこから差すか、だれがどこに立つか。そこから先はいつもの AI が考えて、画像モデルにいちばん伝わりやすい英語にします。絵の出来は、この文章に大きく左右されます。描くのは、あなたのグラフィックボードです。直したい所があれば、AI に言うか、自分で直します。つまみを動かす、ランプの位置を変える、気になる所を丸で囲む、といったやり方です。
 
-Underlight は、チャットの横に開いておくブラウザーのページです。画面では「机」と呼んでいます。AI は入っていないので、Claude、Codex、Gemini CLI など、いま使っている AI をつなぎます。
+作業をするのは、チャットの横に開いておくブラウザーのページです。画面では「机」と呼んでいます。AI は入っていないので、Claude、Codex、Gemini CLI など、いま使っている AI をつなぎます。裏で動いているのは、無料のソフト ComfyUI です。机のテーマは五つ。どれも昼と夜があり、システムに合わせることもできます。自分の色でテーマを作ったり、好きな絵を壁紙にしたりもできます。
+
+<p><img alt="描く。黄色い紙に「山のように大きな靴下を繕う家族」と書いたひとことと、そこから描いた絵。" src="assets/underlight/envelope-draw-ja.webp" width="100%"></p>
+
+このひとことから AI が書いた英語の一部です。
+
+> High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
 <p><img alt="左は AI とのチャット。右のページには、そこで頼んだ絵と、AI がモデルに書いた英語。下にはできることが七つ並んでいます。" src="assets/underlight/beside-ja.webp" width="100%"></p>
 
@@ -18,7 +24,6 @@ Underlight は、チャットの横に開いておくブラウザーのページ
 ## できること
 
 <p>
-  <img alt="描く。黄色い紙に「山のように大きな靴下を繕う家族」と書いたひとことと、そこから描いた絵。" src="assets/underlight/envelope-draw-ja.webp" width="99%">
   <img alt="線画。靴下の絵と、それを白黒の線画にしたもの。" src="assets/underlight/envelope-lines-ja.webp" width="49%">
   <img alt="着色。線画と、区切りごとに平らな色を置いたもの。" src="assets/underlight/envelope-colour-ja.webp" width="49%">
   <img alt="直す。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="49%">
@@ -27,7 +32,7 @@ Underlight は、チャットの横に開いておくブラウザーのページ
   <img alt="使う。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
 </p>
 
-- **描く**：ひとことから一枚。先に小さな絵を 32 枚見て、気に入ったものを選ぶこともできます。
+- **描く**：すぐに一枚描くか、先に小さな絵を 32 枚見て選びます。
 - **線画**：写真、下描き、完成した絵を、白黒の線画にします。
 - **着色**：線画の区切りごとに、平らな色を置きます。色は区切りごとに変えられます。
 - **直す**：丸で囲んで、どうしたいかを書きます。ほかの部分は元のままです。51 通りの直しを一度ずつ試して、うまくいったのは 36。服、色、顔はほとんど成功し、物の追加や入れ替えは半分、手と窓の外の景色は一つも成功しませんでした。

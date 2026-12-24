@@ -4,11 +4,17 @@
 
 # Underlight Sketchiii
 
-**늘 쓰는 AI 바로 옆에, ComfyUI.**
+**늘 쓰는 AI에게, 그림 그릴 책상을.**
 
-‘산만큼 큰 양말을 깁는 가족’처럼 한 줄을 써요. 늘 쓰던 AI가 세부를 채워서 이미지 모델이 읽을 영어로 써 줘요. 그러면 무료 프로그램인 ComfyUI가 내 그래픽카드로 그림을 그려요. 마음에 안 드는 곳은 AI에게 말하거나 직접 고쳐요. 슬라이더를 밀고, 램프를 옮기고, 그곳에 동그라미를 치면 돼요.
+‘산만큼 큰 양말을 깁는 가족’처럼 한 줄을 써요. 나머지는 늘 쓰던 AI가 생각해요. 어느 순간을 그릴지, 빛이 어디서 드는지, 누가 어디에 서 있는지 정해서 이미지 모델이 가장 잘 알아듣는 영어로 써 줘요. 그림이 얼마나 잘 나오는지는 이 글에 크게 달려 있어요. 그리는 건 내 그래픽카드예요. 마음에 안 드는 곳은 AI에게 말하거나 직접 고쳐요. 슬라이더를 밀고, 램프를 옮기고, 그곳에 동그라미를 치면 돼요.
 
-Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화면에서는 ‘책상’이라고 불러요. AI는 들어 있지 않아서 Claude, Codex, Gemini CLI처럼 지금 쓰는 AI를 연결해요.
+작업은 채팅 창 옆에 열어 두는 브라우저 페이지에서 해요. 화면에서는 ‘책상’이라고 불러요. AI는 들어 있지 않아서 Claude, Codex, Gemini CLI처럼 지금 쓰는 AI를 연결해요. 그 밑에서는 무료 프로그램 ComfyUI가 돌아가요. 책상 테마는 다섯 가지이고, 저마다 낮과 밤을 고르거나 시스템에 맞출 수 있어요. 내 색으로 테마를 만들거나 내 그림을 배경으로 깔아도 돼요.
+
+<p><img src="assets/underlight/envelope-draw-ko.webp" width="100%" alt="그리기. ‘산만큼 큰 양말을 깁는 가족’이라는 노란 한 줄과, 그 한 줄로 그린 그림."></p>
+
+이 한 줄을 받고 AI가 쓴 영어 가운데 일부예요.
+
+> High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
 <p><img src="assets/underlight/beside-ko.webp" width="100%" alt="왼쪽은 AI와 나눈 대화예요. 오른쪽은 그 대화로 그린 그림과 AI가 모델에게 쓴 프롬프트가 있는 페이지이고, 아래에 할 수 있는 일 일곱 가지가 있어요."></p>
 
@@ -18,7 +24,6 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
 ## 할 수 있는 것
 
 <p>
-  <img src="assets/underlight/envelope-draw-ko.webp" width="99%" alt="그리기. ‘산만큼 큰 양말을 깁는 가족’이라는 노란 한 줄과, 그 한 줄로 그린 그림.">
   <img src="assets/underlight/envelope-lines-ko.webp" width="49%" alt="선화. 채색된 양말 그림과, 같은 그림을 검은 선으로 바꾼 것.">
   <img src="assets/underlight/envelope-colour-ko.webp" width="49%" alt="채색. 선화와, 칸마다 밑색을 깐 같은 그림.">
   <img src="assets/underlight/envelope-change-ko.webp" width="49%" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
@@ -27,7 +32,7 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
   <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="활용. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
 </p>
 
-- **그리기:** 한 줄 쓰면 그림이 나와요. 작은 그림 32장을 먼저 보고 한 장을 골라도 돼요.
+- **그리기:** 바로 한 장을 그리거나, 작은 그림 32장을 먼저 보고 골라요.
 - **선화:** 사진, 스케치, 채색한 그림을 흑백 선화로 바꿔요.
 - **채색:** 선으로 나뉜 부분마다 밑색을 깔아요. 한 부분을 누르면 그 색만 바꿀 수 있어요.
 - **고치기:** 한 곳에 동그라미를 치고 어떻게 바꿀지 말하세요. 나머지는 그대로예요. 서로 다른 수정 51가지를 한 번씩 해 봤더니 36가지가 제대로 됐어요. 옷, 색, 얼굴은 거의 다 됐고, 무언가를 넣거나 바꾸는 일은 절반, 손과 창밖 풍경은 하나도 안 됐어요.

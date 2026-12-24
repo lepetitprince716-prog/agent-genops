@@ -1,6 +1,6 @@
 # Underlight Sketchiii
 
-A desk for making pictures on your own computer, with ComfyUI. Say an idea to the AI you already use, look at the picture on a page, open the same picture as a node graph.
+A drawing desk for the AI you already use. Say an idea, and your AI writes it out for the image model. Your own graphics card draws it with ComfyUI, and the same picture opens as a node graph.
 
 This page is for people who want to build on it. Everybody else: [the first page](https://github.com/lepetitprince716-prog/agent-genops#readme). For an AI that sets it up for somebody: [INSTALL.md](INSTALL.md).
 

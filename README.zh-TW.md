@@ -4,11 +4,17 @@
 
 # Underlight Sketchiii
 
-**ComfyUI，就放在你常用的 AI 旁邊。**
+**幫你常用的 AI 添一張畫桌。**
 
-你寫一句話，例如「一家人在補一隻像山那麼大的襪子」。你的 AI 補上細節，用英文寫給繪圖模型。ComfyUI 是一套免費軟體，用你自己的顯示卡把圖畫出來。哪裡還不對，可以告訴 AI，也可以自己動手：拉一下滑桿、挪一挪燈，或把那個地方圈起來。
+你寫一句話，例如「一家人在補一隻像山那麼大的襪子」。剩下的交給你的 AI 去想：畫哪一刻、光從哪裡來、每個人站在哪裡，再用繪圖模型最容易讀懂的寫法寫成英文。圖畫得好不好，有很大一部分取決於這段文字。畫圖的是你自己的顯示卡。哪裡還不對，可以告訴 AI，也可以自己動手：拉一下滑桿、挪一挪燈，或把那個地方圈起來。
 
-Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天視窗旁邊。它本身沒有 AI，要連上你平常用的那個，例如 Claude、Codex 或 Gemini CLI。
+這些都在「畫桌」上進行。它是瀏覽器裡的一個網頁，就開在聊天視窗旁邊，本身沒有 AI，要連上你平常用的那個，例如 Claude、Codex 或 Gemini CLI。背後執行的是免費軟體 ComfyUI。畫桌有五種主題，每種都能選白天、夜晚或跟隨系統，也可以自己調一套顏色，或鋪上自己的桌布。
+
+<p><img src="assets/underlight/envelope-draw-zh-Hant.webp" width="100%" alt="畫圖：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的圖。"></p>
+
+就憑這句話，AI 寫了一大段英文，以下是其中幾句：
+
+> High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
 <p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：剛才聊出來的那張圖、AI 寫給模型的英文，下面是七類能做的事。"></p>
 
@@ -18,7 +24,6 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 ## 能做什麼
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hant.webp" width="99%" alt="畫圖：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的圖。">
   <img src="assets/underlight/envelope-lines-zh-Hant.webp" width="49%" alt="線稿：畫裡的襪子，和同一張圖的黑白線稿。">
   <img src="assets/underlight/envelope-colour-zh-Hant.webp" width="49%" alt="上色：線稿，和每一塊都鋪上平整顏色的同一張圖。">
   <img src="assets/underlight/envelope-change-zh-Hant.webp" width="49%" alt="改圖：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
@@ -27,7 +32,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
   <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="拿去用：原本的圖，和加上標題、時間之後的海報。">
 </p>
 
-- **畫圖**：寫一句，畫一張。也可以先看 32 張小圖，挑一張。
+- **畫圖**：直接畫一張，或先看 32 張小圖，挑一張。
 - **線稿**：照片、草圖、畫好的圖，都能變成黑白線稿。
 - **上色**：替線稿的每一塊鋪上平整的顏色，點哪塊就換哪塊。
 - **改圖**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 36 個：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景一個也沒對。

@@ -1,7 +1,7 @@
 [project]
 name = "underlight-sketchiii"
 version = "0.1.0"
-description = "A light table for ComfyUI. Say an idea to the AI you already use, look at the picture on a page, open the same picture as a node graph."
+description = "A drawing desk for the AI you already use. Say an idea, your AI writes it out for the image model, your own graphics card draws it, and the same picture opens as a node graph."
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 dependencies = []

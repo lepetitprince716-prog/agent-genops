@@ -3,12 +3,12 @@
   "owner": {
     "name": "lepetitprince716-prog"
   },
-  "description": "Pictures on your own computer with ComfyUI and the AI you already use, and a toolbox for people who run image models with agents.",
+  "description": "A drawing desk for the AI you already use, with pictures drawn on your own computer, and a toolbox for people who run image models with agents.",
   "plugins": [
     {
       "name": "underlight-sketchiii",
       "source": "./underlight",
-      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a desk for pictures in ComfyUI. With them your AI sets the desk up on Windows, writes the prompts and trains a style from your pictures."
+      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a drawing desk for the AI you already use. With them your AI sets the desk up on Windows, writes the words an image model draws from, and trains a style from your pictures."
     },
     {
       "name": "agent-genops",

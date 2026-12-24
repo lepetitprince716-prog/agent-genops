@@ -4,11 +4,17 @@
 
 # Underlight Sketchiii
 
-**ComfyUI，就放在你常用的 AI 旁边。**
+**给你常用的 AI 添一张画桌。**
 
-你写一句话，比如“一家人在补一只像山那么大的袜子”。你的 AI 补上细节，用英文写给画图模型。ComfyUI 是一个免费软件，用你自己的显卡把画画出来。哪里还不对，可以告诉 AI，也可以自己动手：拖一下滑杆，挪一挪灯，或者把那个地方圈出来。
+你写一句话，比如“一家人在补一只像山那么大的袜子”。剩下的由你的 AI 去想：画哪一刻，光从哪里来，每个人站在什么位置，再按画图模型最好懂的写法写成英文。画得好不好，很大程度上就看这段词。画由你自己的显卡来画。哪里还不对，可以告诉 AI，也可以自己动手：拖一下滑杆，挪一挪灯，或者把那个地方圈出来。
 
-Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗口旁边。它自己不带 AI，要连上你平时用的那个，比如 Claude、Codex 或 Trae。
+这些都在“画桌”上做。它是浏览器里的一个网页，就开在聊天窗口旁边，自己不带 AI，要连上你平时用的那个，比如 Claude、Codex 或 Trae。在底下干活的是免费软件 ComfyUI。画桌有五套主题，每套都可以选白天、夜里或跟随系统，也能自己配一套颜色，铺一张自己的壁纸。
+
+<p><img src="assets/underlight/envelope-draw-zh-Hans.webp" width="100%" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。"></p>
+
+就这一句话，AI 写出了一大段英文，这是其中几句：
+
+> High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
 <p><img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边的网页上是聊出来的那张画、AI 写给模型的英文，下面是七类能做的事。"></p>
 
@@ -18,7 +24,6 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 ## 能做什么
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="99%" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
   <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="49%" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
   <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="49%" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
   <img src="assets/underlight/envelope-change-zh-Hans.webp" width="49%" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
@@ -27,7 +32,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
   <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="拿去用。原来的画，和加了标题、时间的海报。">
 </p>
 
-- **出图**：写一句，画一张。也可以先看 32 张小样，挑一张。
+- **出图**：直接画一张，或者先看 32 张小样，挑一张。
 - **线稿**：照片、草稿、画好的图，都能变成黑白线稿。
 - **上色**：给线稿的每一块铺平一种颜色，点哪块换哪块。
 - **改图**：圈一处，说想变成什么，画的其余部分照旧。我们试了 51 种不同的改法，每种一次，改对 36 个：衣服、颜色和脸几乎都对，加东西或换东西对了一半，手和窗外的景一个也没对。

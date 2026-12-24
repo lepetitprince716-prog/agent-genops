@@ -4,11 +4,17 @@
 
 # Underlight Sketchiii
 
-**ComfyUI beside the AI you already use.**
+**A drawing desk for the AI you already use.**
 
-You write one line, such as "A family is darning a sock as big as a hill". Your AI works out the details and puts them into English for the image model. ComfyUI, a free program, draws the picture on your own graphics card. If something is not right yet, tell the AI, or change it yourself: move a slider, move a lamp, or draw a circle around the spot.
+You write one line, such as "A family is darning a sock as big as a hill". Your AI thinks out the rest: the moment, the light, where everybody stands. It writes that down the way the image model reads best, and much of how good a picture gets is decided in those words. Your own graphics card draws it. If something is not right yet, tell the AI, or change it yourself: move a slider, move a lamp, or draw a circle around the spot.
 
-Underlight is a page in your browser, called the desk, that stays open next to the chat. It has no AI of its own. You connect the one you have, for example Claude, Codex or Gemini CLI.
+You work at the desk, a page in your browser that stays open next to the chat. It has no AI of its own: you connect the one you have, for example Claude, Codex or Gemini CLI. Underneath runs ComfyUI, a free program. The desk has five themes, each by day, by night or as your system has it. You can also mix one of your own, or put a picture of yours behind the desk.
+
+<p><img src="assets/underlight/envelope-draw-en.webp" width="100%" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it."></p>
+
+Some of what the AI wrote from that one line:
+
+> High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
 <p><img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right, the page with the picture it asked for, the words it wrote for the model, and the seven kinds of work below."></p>
 
@@ -18,7 +24,6 @@ Underlight is a page in your browser, called the desk, that stays open next to t
 ## What you can do with it
 
 <p>
-  <img src="assets/underlight/envelope-draw-en.webp" width="99%" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it.">
   <img src="assets/underlight/envelope-lines-en.webp" width="49%" alt="Lines. The painted sock, and the same picture as a black line drawing.">
   <img src="assets/underlight/envelope-colour-en.webp" width="49%" alt="Colour. The line drawing, and the same drawing with an even colour in each part.">
   <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
@@ -27,7 +32,7 @@ Underlight is a page in your browser, called the desk, that stays open next to t
   <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a time.">
 </p>
 
-- **Draw.** Write a line, get a picture. Or look at 32 small ones first and keep one.
+- **Draw.** One picture at once, or 32 small ones first, to choose from.
 - **Lines.** A photo, a sketch or a painting becomes a black line drawing.
 - **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
 - **Change.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 36 came out right: nearly all for clothes, colours and faces, half when something was added or replaced, none for hands or the view through a window.
