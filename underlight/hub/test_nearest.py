@@ -212,6 +212,19 @@ class Places(unittest.TestCase):
             self.fetch("quota")
         self.assertEqual(raised.exception.done, 0)
 
+    def test_of_a_line_that_began_earlier_only_the_new_bytes_are_kept(self):
+        part = open(self.target, "w+b")
+        self.addCleanup(part.close)
+        part.write(BODY[:10])
+        part.flush()
+        load = nearest._Load(["a"], part, 20, lambda *_: None, lambda *_: None)
+        load.line = mock.Mock(address="a", at=6, got=0)
+        load.mark = (time.monotonic(), 0)
+        load._keep(BODY[6:9])
+        load._keep(BODY[9:14])
+        part.seek(0)
+        self.assertEqual((load.done, part.read(), load.line.at), (14, BODY[:14], 14))
+
     def test_a_circle_and_a_dead_end_are_an_end(self):
         with self.assertRaises(nearest.Stopped) as raised:
             self.fetch("circle", "gone", "another_file")

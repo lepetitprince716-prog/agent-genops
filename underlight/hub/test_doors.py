@@ -151,3 +151,71 @@ class Saying(Fetching):
 
 
 del Bench, Fetching
+
+
+class WithoutComfy(unittest.IsolatedAsyncioTestCase):
+    """The door and the ears against a small server that stands in for ComfyUI."""
+
+    async def serve(self, routes):
+        from aiohttp import web
+        from aiohttp.test_utils import TestClient, TestServer
+
+        app = web.Application()
+        app.add_routes(routes)
+        page = TestClient(TestServer(app))
+        await page.start_server()
+        self.addAsyncCleanup(page.close)
+        return page
+
+    async def test_the_language_of_an_address_goes_before_the_one_of_the_browser(self):
+        from aiohttp import web
+
+        from underlight.hub import http_door
+
+        routes, calls = web.RouteTableDef(), []
+
+        async def nothing(_):
+            pass
+
+        def run(name, given, call):
+            calls.append(call.language)
+            return {}
+
+        args = SimpleNamespace(args=SimpleNamespace(listen="127.0.0.1", port=1))
+        with mock.patch.dict("sys.modules", {"comfy": SimpleNamespace(cli_args=args), "comfy.cli_args": args}), mock.patch.object(http_door, "places"), mock.patch.object(http_door.requests, "bring_back"), mock.patch.object(http_door, "watch", nothing), mock.patch.object(http_door.operations, "run", run):
+            http_door.open_door(SimpleNamespace(routes=routes, loop=asyncio.get_running_loop()))
+            page = await self.serve(routes)
+            for address in ("/underlight/do/x?language=ja", "/underlight/do/x"):
+                answer = await page.post(address, headers={"X-Underlight": "1", "Accept-Language": "ko"})
+                self.assertEqual(answer.status, 200)
+        self.assertEqual(calls, ["ja", "ko"])
+
+    async def test_the_ears_take_words_and_pictures(self):
+        import json
+        import struct
+        from aiohttp import web
+
+        from underlight.hub import watcher
+
+        about = json.dumps({"prompt_id": "p", "image_type": "image/png"}).encode()
+
+        async def comfy(request):
+            socket = web.WebSocketResponse()
+            await socket.prepare(request)
+            await socket.receive_json()
+            await socket.send_json({"type": "status"})
+            await socket.send_bytes(struct.pack(">II", watcher._PREVIEW_WITH_METADATA, len(about)) + about + b"picture")
+            await socket.receive()
+            return socket
+
+        page, seen = await self.serve([web.get("/ws", comfy)]), asyncio.Event()
+        call, loop = SimpleNamespace(running=lambda: SimpleNamespace(url=str(page.make_url("")).rstrip("/"))), asyncio.get_running_loop()
+        with mock.patch.object(watcher, "jobs", CLIENT="c", see=mock.Mock(side_effect=lambda *_: loop.call_soon_threadsafe(seen.set))) as jobs:
+            ears = asyncio.create_task(watcher.watch(call))
+            try:
+                await asyncio.wait_for(seen.wait(), 20)
+            finally:
+                ears.cancel()
+                await asyncio.gather(ears, return_exceptions=True)
+        jobs.hear.assert_called_once_with({"type": "status"})
+        jobs.see.assert_called_once_with("p", b"picture", "image/png")
