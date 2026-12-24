@@ -455,12 +455,12 @@ class ParseJsonLimitsTest(unittest.TestCase):
         text = data.decode()
         parse, parser = [], []
         for _ in range(3):  # the fastest of three: a busy machine slows a run, not every run
-            start = time.perf_counter()
+            start = time.process_time()
             limits.parse_json(data, "doc")
-            parse.append(time.perf_counter() - start)
-            start = time.perf_counter()
+            parse.append(time.process_time() - start)
+            start = time.process_time()
             json.loads(text)
-            parser.append(time.perf_counter() - start)
+            parser.append(time.process_time() - start)
         self.assertLess(min(parse), 3 * min(parser), (parse, parser))
 
 

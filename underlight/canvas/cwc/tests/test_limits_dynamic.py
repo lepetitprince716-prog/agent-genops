@@ -22,14 +22,14 @@ from cwc.prompt.from_canvas import canvas_to_prompt
 # The comment pattern as it was before the linear scan: the reference for generated input.
 REFERENCE = re.compile(r"/\*[\s\S]*?\*/|//[^\n\r  ]*")
 
-# A generous bound: the linear scan needs milliseconds for these inputs, the old regex 20 s or more.
+# A generous bound, in seconds of the processor: the linear scan needs milliseconds for these inputs, the old regex 20 s or more.
 SLOW = 3.0
 
 
 def timed(fn, *args):
-    start = time.monotonic()
+    start = time.process_time()
     result = fn(*args)
-    return time.monotonic() - start, result
+    return time.process_time() - start, result
 
 
 class LinearTimeTest(unittest.TestCase):

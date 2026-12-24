@@ -138,9 +138,9 @@ class LargeBoxTest(unittest.TestCase):
         self.assertLess(best, 0.05)
 
     def build_time(self):
-        start = time.perf_counter()
+        start = time.process_time()
         BoxIndex([("a", Rect(0.0, 0.0, 3e5, 3e5)), ("b", Rect(10.0, 10.0, 50.0, 50.0))])
-        return time.perf_counter() - start
+        return time.process_time() - start
 
 
 if __name__ == "__main__":

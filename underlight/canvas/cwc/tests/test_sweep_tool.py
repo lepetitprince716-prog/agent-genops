@@ -1028,6 +1028,7 @@ class MainTest(ToolErrorAssertions):
 #   slow         each run sleeps SWEEP_SLOW seconds first, and logs to a file of its process in the
 #                folder SWEEP_TRACE a ``start <pid>`` line when it begins and ``end <pid> <t0> <t1>
 #                <SIGINT ignored>`` when it ends (Windows loses lines that two processes append at once)
+#                With SWEEP_TOGETHER a run goes on once so many processes have begun one
 #   no-executor  the process-pool executor cannot be built (the fallback pool runs)
 #   thread       ``sweep.main`` runs in a thread other than the main thread
 #   handlers     after ``sweep.main``, stderr gets ``handlers restored: <bool>`` for SIGINT and SIGTERM
@@ -1064,6 +1065,9 @@ DRIVER = textwrap.dedent(
             started = time.time()
             note(f"start {os.getpid()}")
             time.sleep(float(os.environ["SWEEP_SLOW"]))
+            until = time.monotonic() + 60
+            while len(os.listdir(os.environ["SWEEP_TRACE"])) < int(os.environ.get("SWEEP_TOGETHER", 1)) and time.monotonic() < until:
+                time.sleep(0.02)
             result = real_check(run)
             ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
             note(f"end {os.getpid()} {started!r} {time.time()!r} {int(ignored)}")
@@ -1188,7 +1192,7 @@ class WorkerTest(unittest.TestCase):
         trace = Path(self.directory.name) / f"trace-{mode}"
         with TempKnown(lambda data: None) as known:
             out = self.drive(
-                mode, "--entry", "wide", "--preset", "bento", "--seeds", "0:24", "--jobs", "3", known=known, SWEEP_TRACE=str(trace), SWEEP_SLOW="0.2"
+                mode, "--entry", "wide", "--preset", "bento", "--seeds", "0:24", "--jobs", "3", known=known, SWEEP_TRACE=str(trace), SWEEP_SLOW="0", SWEEP_TOGETHER="2"
             )
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         ends = [line.split()[1:] for line in traced(trace) if line.startswith("end ")]
@@ -1243,12 +1247,11 @@ class SignalTest(unittest.TestCase):
 
     The tool runs in a session of its own, so its process group holds the parent, the workers
     and (with ``spawn``) the resource tracker. Only the parent is signalled, except where a
-    terminal's Ctrl-C is imitated. Each run sleeps far longer than the bounds below, so a
-    worker that waited for its run or its chunk to end would be caught.
+    terminal's Ctrl-C is imitated. No run ends by itself while the test looks on, so a parent or
+    a worker that waited for its run or its chunk to end would be caught.
     """
 
-    SLOW = "5"  # seconds per run; a chunk of 8 runs is 40 s of work
-    PARENT_BOUND = 2.0  # the parent leaves this soon after the signal
+    SLOW = "3600"  # seconds per run
     GROUP_BOUND = 15.0  # nothing of the group is left this soon after the parent left (wide: load)
 
     def setUp(self):
@@ -1308,17 +1311,15 @@ class SignalTest(unittest.TestCase):
     def interrupt(self, mode: str, signum: int, *, group: bool = False) -> None:
         before = self.known.read_bytes()
         proc = self.start(mode)
-        sent = time.monotonic()
         (os.killpg if group else os.kill)(proc.pid, signum)
         code = proc.wait(timeout=60)
-        took = time.monotonic() - sent
         self.wait_for_the_group(proc.pid)
+        self.assertEqual([line for line in traced(self.trace) if line.startswith("end ")], [], "somebody waited for a run")
         err = self.err_path.read_text(encoding="utf-8")
         if signum == signal.SIGKILL:
             self.assertEqual(code, -signal.SIGKILL, err)
         else:
             self.assertEqual(code, 128 + signum, err)
-            self.assertLessEqual(took, self.PARENT_BOUND, err)
             name = signal.Signals(signum).name
             self.assertIn(f"error: interrupted by signal {name}; the sweep has no verdict", err.splitlines())
         self.assertNotIn("Traceback", err)

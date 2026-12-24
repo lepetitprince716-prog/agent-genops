@@ -19,33 +19,33 @@ from cwc.cli import main
 from cwc.nodedefs import registry
 from cwc.report import ExitCode
 
-SLOW = 20.0  # under a second with the linear scan, minutes with a copy of the rest of the file per member
+SLOW = 20.0  # of the processor: under a second with the linear scan, minutes with a copy of the rest of the file per member
 
 
 class ManyMembersTest(unittest.TestCase):
     def test_hundreds_of_thousands_of_empty_members(self):
         blob = gzip.compress(b"") * 200000  # 4 MB
-        start = time.monotonic()
+        start = time.process_time()
         self.assertEqual(registry._gunzip(blob, "test"), b"")
-        self.assertLess(time.monotonic() - start, SLOW)
+        self.assertLess(time.process_time() - start, SLOW)
 
     def test_the_cli_reports_an_empty_document_as_before(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "many.json.gz"
             path.write_bytes(gzip.compress(b"") * 200000)
-            start = time.monotonic()
+            start = time.process_time()
             err = io.StringIO()
             code = main(["node", "KSampler", "--nodedefs", str(path)], io.StringIO(), err)
-            elapsed = time.monotonic() - start
+            elapsed = time.process_time() - start
         self.assertEqual(code, ExitCode.NODEDEFS_MISSING)
         self.assertIn("not valid JSON", err.getvalue())
         self.assertLess(elapsed, SLOW)
 
     def test_padding_between_many_members_costs_nothing_either(self):
         blob = (gzip.compress(b"") + b"\0" * 1000) * 20000
-        start = time.monotonic()
+        start = time.process_time()
         self.assertEqual(registry._gunzip(blob, "test"), b"")
-        self.assertLess(time.monotonic() - start, SLOW)
+        self.assertLess(time.process_time() - start, SLOW)
 
 
 class SameBytesTest(unittest.TestCase):
