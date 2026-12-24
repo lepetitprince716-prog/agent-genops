@@ -21,6 +21,8 @@ _EDGE = 0.012
 _BORDER = 0.02
 _CALM = 0.06
 _FITTED = 768
+_LEAST = 16
+_LONG = 8
 _RIM = 16
 _KEPT = ("stayed", "in_another_light", "in_part", "drawn_anew")
 _INSIDE = 0.08
@@ -34,6 +36,9 @@ class Taken:
 
 def take_over(old: np.ndarray, new: np.ndarray, may: May) -> Taken:
     """Both are red, green and blue from 0 to 1 and of one size. Where nothing is taken over the old numbers stand exactly as they were."""
+    often = ceil(_LEAST / min(old.shape[:2]))
+    if often > 1:
+        return _by_several(old, new, may, often)
     new, made_up = _in_place(old, new)
     if may == "light and colour":
         picture = keep.carry_light(old, new)
@@ -44,26 +49,34 @@ def take_over(old: np.ndarray, new: np.ndarray, may: May) -> Taken:
     return Taken(picture, keep.moved(old, picture))
 
 
-def _in_place(old: np.ndarray, new: np.ndarray) -> tuple[np.ndarray, int]:
-    """A model moves the whole picture by a few pixels. It is moved back, unless too much of an edge would have to be made up; and how wide that edge is."""
+def _by_several(old: np.ndarray, new: np.ndarray, may: May, often: int) -> Taken:
+    """Too few pixels to compare anything, so each of them stands for several."""
+    taken, every = take_over(*(picture.repeat(often, 0).repeat(often, 1) for picture in (old, new)), may), np.s_[::often, ::often]
+    return Taken(taken.picture[every], replace(taken.moved, redrawn=taken.moved.redrawn[every], recoloured=taken.moved.recoloured[every]))
+
+
+def _in_place(old: np.ndarray, new: np.ndarray) -> tuple[np.ndarray, tuple[float, float]]:
+    """A model moves the whole picture by a few pixels. It is moved back, unless too much of an edge would have to be made up; and how wide that edge is, above and beside. A long strip is measured in its middle."""
     height, width = old.shape[:2]
-    less = max(1.0, max(height, width) / _FITTED)
-    small = [_sized(picture, round(width / less), round(height / less)) for picture in (old, new)]
+    high, wide = min(height, _LONG * width), min(width, _LONG * height)
+    middle = np.s_[(height - high) // 2 : (height + high) // 2, (width - wide) // 2 : (width + wide) // 2]
+    less = max(1.0, max(high, wide) / _FITTED)
+    small = [_sized(picture[middle], round(wide / less), round(high / less)) for picture in (old, new)]
     fit = keep.align(*small)
     fit = replace(fit, dx=fit.dx * less, dy=fit.dy * less)
     off = max(abs(fit.dx) / width, abs(fit.dy) / height) + abs(fit.scale - 1) / 2
     if not fit.trusted or not 0.0003 < off < _BORDER:
-        return new, 0
-    return keep.settle(new, fit, (height, width)), ceil(off * max(height, width))
+        return new, (0.0, 0.0)
+    return keep.settle(new, fit, (height, width)), tuple(abs(by) + abs(fit.scale - 1) / 2 * side for by, side in ((fit.dy, height), (fit.dx, width)))
 
 
-def _what_changed(old: np.ndarray, new: np.ndarray, made_up: int) -> np.ndarray:
+def _what_changed(old: np.ndarray, new: np.ndarray, made_up: tuple[float, float]) -> np.ndarray:
     moved = keep.moved(old, new)
     changed = np.maximum(moved.redrawn, moved.recoloured) > 0.5
-    if made_up:
+    if any(made_up):
         parts, _ = label(changed)
-        rim = made_up + _RIM
-        inner = np.unique(parts[rim:-rim, rim:-rim])
+        above, beside = (min(ceil(edge) + _RIM, side // 4) for edge, side in zip(made_up, changed.shape))
+        inner = np.unique(parts[above:-above, beside:-beside])
         changed &= np.isin(parts, inner[inner > 0])
     if changed.mean() > _ALL_OF_IT:
         return new
