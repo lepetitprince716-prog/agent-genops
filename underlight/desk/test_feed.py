@@ -17,7 +17,7 @@ TALL, WIDE = 832 / 1216, 1216 / 832
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js")]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js")]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -112,6 +112,38 @@ class Feed(unittest.TestCase):
         self.assertEqual((said["top"], said["bottom"], said["aside"]["at"]), ({"at": "top"}, {"at": "bottom"}, "free"))
         self.assertEqual((said["free"], said["low"]), ({"at": "free", "x": 450, "above": 300}, {"at": "free", "x": 422, "below": 12}))
         self.assertEqual((said["moved"]["left"], said["lowered"]["left"], said["lowered"]["above"]), (40, 68, 520))
+
+
+    def test_a_chat_that_takes_a_request_before_the_page_has_its_answer_keeps_it(self):
+        stubs = {
+            "server.js": "export const heard = {}, hear = (kind, act) => { heard[kind] = act }, say = (key, { who = '' } = {}) => `${key} ${who}`",
+            "state.js": "export const desk = { opened: true, offers: new Set(['ask_ai', 'near_ai']), guest: { near: { way: 'listens', who: 'Claude' } } }, show = () => {}, view = () => {}",
+            "actions.js": """
+                import { heard } from './server.js'
+                const ask = { id: 'a-1', kind: 'imagine', sheet: 'k7dq', state: 'waiting', who: '', idea: 'a fox', version: '', made_at: new Date().toISOString(), taken_at: '' }
+                export const first = { taken: true }, act = async () => { if (first.taken) heard.ask({ ask: { ...ask, state: 'taken', who: 'Claude', taken_at: ask.made_at } }); return { ask, way: 'listens' } }
+            """,
+        }
+        code = """
+            globalThis.addEventListener = () => {}
+            globalThis.setTimeout = () => 0
+            const { heard } = await import('./server.js'), { desk } = await import('./state.js'), { first } = await import('./actions.js'), { askAi, asksOf, stage } = await import('./asking/asking.js')
+            const told = [], look = () => { const [ask] = asksOf('imagine'); told.push([ask.state, stage(ask).says]) }
+            await askAi('imagine', { idea: 'a fox' }); look()
+            // the chat went away and the server laid the request back
+            heard.ask({ ask: { ...desk.asks['a-1'], state: 'waiting', who: '' } }); look()
+            const real = Date.now
+            Date.now = () => real() + 20000; look()
+            desk.guest.near = { way: 'listens', who: 'Claude', busy: true }; look()
+            // another program is the near one now, the request was meant for this one
+            Date.now = real; desk.guest.near = { way: 'program', who: 'Codex' }; look()
+            desk.asks = {}; first.taken = false; desk.guest.near = { way: 'listens', who: 'Claude' }; await askAi('imagine', { idea: 'a fox' }); look()
+            console.log(JSON.stringify(told))
+        """
+        self.assertEqual(self.played(code, stubs), [
+            ["taken", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.nobody "], ["waiting", "desk.ask.after Claude"],
+            ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"],
+        ])
 
 
 class Texts(unittest.TestCase):

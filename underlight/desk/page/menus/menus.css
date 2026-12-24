@@ -52,6 +52,9 @@
 .opens:is([data-menu=base], [data-menu=settings]) { flex: none }
 .dock > .foot > .key { margin-inline-start: auto }
 
+.opens[data-menu=style] { flex: 0 1 auto }
+@media (max-width: 860px) { .opens[data-menu=base] { flex: 0 4 auto } .opens[data-menu=style] { flex: 0 0 auto; max-width: 9em } .dock .lays span { display: none } }
+
 @media (prefers-reduced-transparency: reduce) { .menu-glass { background: var(--sheet); backdrop-filter: none } }
 @supports not (backdrop-filter: blur(1px)) { .menu-glass { background: var(--sheet) } }
 

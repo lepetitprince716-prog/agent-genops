@@ -50,16 +50,17 @@ async function copy(text, ask) {
 export async function askAi(kind, given = {}) {
   const told = near().far ? await byLetter(kind, given) : await act('ask_ai', { kind, beside: BESIDE, ...given })
   if (!told) return null
-  note(told.ask.id, { given, reached: told.way, waitsSince: Date.now() })
+  note(told.ask.id, { given, reached: told.way, who: near().who, waitsSince: Date.now() })
   if (told.way === 'letter') await copy(told.letter, told.ask)
-  keep(told.ask)
+  // a chat that listens is quicker than the answer: what the event said since counts
+  keep(desk.asks?.[told.ask.id] ?? told.ask)
   if (told.way === 'program') {
     const opened = await act('open_ai', { ask: told.ask.id })
     if (opened && !opened.sent && !opened.opened) await copy(opened.line, told.ask)
     note(told.ask.id, { reached: opened?.sent ? 'sent' : opened?.opened ? 'opened' : 'line', waitsSince: Date.now() })
     show()
   }
-  return told.ask
+  return desk.asks[told.ask.id] ?? told.ask
 }
 /** A page on another device cannot reach the program, so there the letter is all there is. */
 async function byLetter(kind, given) {
@@ -88,10 +89,11 @@ export const waitOn = ask => { note(ask.id, { waitsSince: Date.now() }); keep(as
 
 /** What stands beside a request while it is on its way, and what can be done then: names of acts. */
 export function stage(ask) {
-  const { reached = near()?.way === 'letter' ? 'letter' : '', text } = outOf(ask), who = ask.who || desk.guest.near?.who || say('desk.my_ai')
+  const { reached = near()?.way === 'letter' ? 'letter' : '', text, who: meant } = outOf(ask), who = ask.who || meant || desk.guest.near?.who || say('desk.my_ai')
   if (reached === 'letter' && ask.state === 'waiting') return { says: say('desk.ask.letter_copied'), paste: true, text, acts: ['copy_again', 'never_mind'] }
   if (ask.state === 'done') return { says: say('desk.ask.nothing_came', { who }), acts: ['copy', 'never_mind'] }
   if (ask.state === 'taken') return since(ask.taken_at, ask.id) > SLOW_AFTER ? { says: say('desk.ask.slow', { who }), acts: ['wait_on', 'copy', 'stop'] } : { says: say(`desk.ask.taken.${ask.kind}`, { who }), busy: true, acts: ['stop'] }
+  if (near()?.busy && near().way === 'listens') return { says: say('desk.ask.after', { who: near().who }), acts: ['copy', 'never_mind'] }
   if (since(ask.made_at, ask.id) > NOBODY_AFTER) return { says: say('desk.ask.nobody'), acts: ['copy', 'never_mind'] }
   if (reached === 'sent') return { says: say('desk.ask.sent', { who }), acts: ['copy', 'never_mind'] }
   if (reached === 'opened') return { says: say('desk.ask.opened', { who }), acts: ['copy', 'never_mind'] }
