@@ -17,7 +17,7 @@ from unittest import mock
 import numpy as np
 
 from underlight.hub.places import ForNow
-from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, letters_of, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
+from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, letters_of, missing_letters, propose, propose_for, read_scene, render, render_pdf, reword, speaking, voices
 
 def _is_here() -> bool:
     try:
@@ -410,6 +410,20 @@ class OurVoicesTest(unittest.TestCase):
                     self.assertEqual(bool(over), calm)
                     for one in over:
                         self.assertLess(max(row["y"] for row in one["blocks"][0]["rows"]), 220 / 720 * 1000)
+
+    def test_a_square_picture_and_any_title_find_room_on_a_sheet_that_lies_and_on_one_that_stands(self) -> None:
+        picture, _ = poster_picture(600, 600)
+        scene = read_scene(picture)
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            for title, sheet in product(("Undertow", "Night Bakery", "What We Found at the Last Stop"), ((1414, 1000), (1000, 1414))):
+                words = {"title": title, "line": "A play in two acts", "when": "24 December, 7 pm", "where": "Old Harbour Theatre", "by": ""}
+                found = propose_for([{"scene": scene, "sheet": sheet, "like": "sheet", "cost": 0}], words, Path(holder), voice="loud", paper="#f7bd0f", work_dir=Path(holder))
+                with self.subTest(title, sheet=sheet):
+                    self.assertIsNotNone(found)
+                    sizes = {block["role"]: max(row["size"] for row in block["rows"]) for block in found[1]["blocks"]}
+                    self.assertEqual(len(sizes), 4)
+                    self.assertGreater(sizes["title"], 1.3 * sizes["when"])
 
     def test_an_orange_picture_gets_orange_paper_and_no_brown_one(self) -> None:
         picture = np.full((720, 480, 3), (0.75, 0.75, 0.73), np.float32)

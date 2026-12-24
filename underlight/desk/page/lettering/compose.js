@@ -337,7 +337,7 @@ const BUILDERS = {
   /** The picture stays whole, and a strip of coloured paper beside it carries the words. */
   sheet(page) {
     if (page.script === 'latin') page = { ...page, u: Math.sqrt(page.sheet ? page.sheet[0] * page.sheet[1] : W * (page.scene.tall + 420)) / 100 }
-    const { scene, u } = page, m = 5 * u, found = [], beside = page.sheet?.[0] > W, given = page.sheet && (beside ? page.sheet[1] : page.sheet[1] - scene.tall)
+    const { scene, u } = page, tight = page.script === 'latin' && page.sheet, m = (tight ? 4 : 5) * u, found = [], beside = page.sheet?.[0] > W, given = page.sheet && (beside ? page.sheet[1] : page.sheet[1] - scene.tall)
     const left = beside ? W + m : m, right = (beside ? page.sheet[0] : W) - m, from = beside ? 0 : scene.tall
     const papers = papersOf(page)
     for (const count of counts(page).filter(count => count < 4)) for (const s of given ? [1, 0.8, 0.62, 0.48] : [1]) {
@@ -346,12 +346,13 @@ const BUILDERS = {
       const least = Math.min(...title.block.rows.map(row => row.size)), most = Math.max(...title.block.rows.map(row => row.size))
       const [across, under] = columns(page, { left, right, wide: right - left }), facts = beside && under || across
       const needed = title.high + (facts.high ? facts.high + 4 * u : 0) + 2 * m, tall = given || needed
-      if (needed > tall || !given && tall > scene.tall * 1.05 || least < 6 * u) continue
+      if (needed > tall || !given && tall > scene.tall * 1.05 || least < (tight ? 5 : 6) * u) continue
       papers.forEach((paper, place) => {
         const ground = groundOf(page, { paper, canvas: beside ? page.sheet : [W, from + tall] })
         found.push({ ground, cost: (page.script === 'latin' ? 2.4 : 1.9) + place * 0.12 + set.lonely + shrunk(least, 12 * u) + (most > 2.6 * least ? 0.6 : 0) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall + (page.script === 'latin' && !given && from + tall > 1.75 * W ? 1.5 : 0) + (page.script === 'latin' && count > 2 ? 0.7 : 0), blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
       })
     }
+    if (tight) return [...found, ...(beside ? climbs : abreast)(page, papers, m)]
     return given ? found : [...found, ...corner(page, papers)]
   },
 
@@ -400,6 +401,36 @@ const BUILDERS = {
     const ground = groundOf(page, { behind: true })
     return found.map(option => ({ ...option, ground, cost: option.cost + 0.3, blocks: option.blocks.map(block => block.role === 'title' ? { ...block, behind: true, boxes: block.boxes.flatMap((box, n) => lettersOf(box, [...block.rows[n].text].length)) } : block) }))
   }
+}
+
+/** Paper beside the picture on a sheet of a given shape: the title climbs it where across it would be small, or find no room. */
+function climbs(page, papers, m) {
+  const { u } = page, [wide, tall] = page.sheet, room = wide - W - 2 * m, facts = credits(page, { wide: room, size: 3.7 * u })
+  if (!facts.fits) return []
+  const area = { left: W + m, bottom: tall - m - (facts.empty ? 0 : facts.high + 5 * u) }
+  return counts(page).filter(count => count < 3).flatMap(count => {
+    const set = titled(page, count), size = Math.min((area.bottom - m) / Math.max(...set.lines.map(line => line.long)), room / climbing(page, set, 1, 'left', area).deep, 34 * u)
+    if (size < 6 * u) return []
+    const title = climbing(page, set, size, 'left', area)
+    return papers.map((paper, place) => ({
+      ground: groundOf(page, { paper, canvas: page.sheet }), cost: 2.4 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 1.2 * (1 - title.deep / room), blocks: [title.block, ...facts.at(W + m, tall - m - facts.high)]
+    }))
+  })
+}
+
+/** Paper below the picture on a sheet of a given shape: where it is low, date and place stand to the right of the title and hang from the same line. */
+function abreast(page, papers, m) {
+  const { u, scene } = page, high = page.sheet[1] - scene.tall - 2 * m, whole = W - 2 * m, facts = credits(page, { wide: 0.36 * whole, size: 3.5 * u })
+  if (high > 0.4 * W || facts.empty || !facts.fits || facts.high > high) return []
+  return counts(page).filter(count => count < 3).flatMap(count => {
+    const set = titled(page, count), leading = set.cap + 0.22, one = stacked(page, set, 1, 'left', leading), size = Math.min(0.58 * whole / one.wide, high / one.high, 34 * u)
+    if (size < 6 * u) return []
+    const title = stacked(page, set, size, 'left', leading), top = scene.tall + m
+    return papers.map((paper, place) => ({
+      ground: groundOf(page, { paper, canvas: page.sheet }), cost: 2.6 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 0.8 * (1 - Math.max(title.high, facts.high) / high),
+      blocks: [moved(title, m, top), ...facts.at(m + 0.64 * whole, top)]
+    }))
+  })
 }
 
 /** Papers the words may stand on: the picture's own strongest colours, its dark and its light. */
