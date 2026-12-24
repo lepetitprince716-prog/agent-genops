@@ -57,6 +57,12 @@ class SdScripts(Place):
             self.assertEqual((settings["lr_scheduler"], settings["lr_warmup_steps"], type(settings["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
         self.assertEqual(handing.hand(self.plan(warmup=100.0, scheduler="cosine")).files["settings.toml"]["lr_scheduler"], "cosine")
 
+    def test_an_optimizer_that_needs_no_schedule_is_not_said_to_have_one(self):
+        """It gets a schedule that does nothing: the learning rate stays the same from the first step to the last."""
+        self.assertEqual(self.left_out(optimizer="adamw_schedulefree", scheduler="cosine", warmup=100), {"scheduler", "warmup"})
+        self.assertEqual(self.left_out(optimizer="adamw_schedulefree"), set())
+        self.assertEqual(self.left_out(optimizer="adamw", scheduler="cosine", warmup=100), set())
+
 
 if __name__ == "__main__":
     unittest.main()

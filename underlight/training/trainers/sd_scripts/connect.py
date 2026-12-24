@@ -56,9 +56,11 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    """It takes these words beside any way to draw a step, names some of them as ignored in its log, and trains without them."""
-    way = _draws(plan)
+    """What it takes and then never looks at, because of another word. Its log says so of some of them."""
+    way, free = _draws(plan), plan.values.get("optimizer") == "adamw_schedulefree"
     idle = {
+        "scheduler": free and plan.values.get("scheduler", "constant") != "constant",
+        "warmup": free and plan.values.get("warmup"),
         "timesteps": way != plan.values.get("timesteps", way),
         "weighting": way != "sigma" and plan.values.get("weighting") in ("logit_normal", "mode"),
         **{word: way not in ways and plan.values.get(word, 1) != 1 for word, ways in _COUNTS_WITH.items()},
