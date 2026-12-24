@@ -28,6 +28,8 @@
 .sizes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font: var(--type-number); font-family: var(--values) }
 .sizes > :not(:last-child) { white-space: nowrap }
 .what-moved .sizes { min-width: 0 }
+/* under an upright picture the numbers and the way back do not stand side by side in every language */
+.tall .what-moved:has(.sizes) { flex-wrap: wrap; align-content: center }
 .sizes strong { font: var(--type-name); font-family: var(--values) }
 
 .magnified { position: relative; height: 100% }
