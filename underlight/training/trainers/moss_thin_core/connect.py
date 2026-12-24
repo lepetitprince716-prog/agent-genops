@@ -13,6 +13,14 @@ from .. import Plan, Seen, hearing
 _LOST = 10
 # Megabytes of one of its 42 blocks, and how many of them its profile for this card lets wait in main memory.
 _BLOCK, _OUT, _OUT_LOKR = 216, 32, 38
+# What it does where its own recipe says nothing.
+_PLAIN = {"adapter": "lokr", "rank": 32, "alpha": 32, "lr": 3.8e-5}
+# The words of its note on a run that say what was learnt, and what else shapes that with the value it has in every training of ours. The others are about files and the computer.
+_LEARNS = {"adapter", "rank", "alpha", "lr", "seed", "grad_accum", "optimizer", "lr_schedule", "sigma_mode", "stream", "save_dtype", "base_quant", "steps", "save_every"}
+_OURS = {
+    "sigma_mode": "shift5", "sigma_lineage": "core", "eps": 1e-6, "weight_decay": 0.01, "uniform_ratio": 0.01, "high_res_prob": 0.5, "max_grad_norm": 1, "early_attn_lr_mult": 1, "edge_weight": 0,
+    "high_noise_floor": 1, "ema_start_step": 0, "view_schedule": "none", "exclude_layer22": False, "unlock_heads": False, "factor": 8, "w1_gain": 0.5, "grad_checkpointing": False,
+}
 
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
@@ -26,6 +34,20 @@ def leaves_out(plan: Plan) -> list[str]:
     """Its LoKr always has the full rank, whatever number it is given."""
     now = plan.values
     return ["rank", *(["alpha"] if now.get("alpha") != now.get("rank") else [])] if now.get("network") == "lokr" else []
+
+
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A recipe of its own names its words plainly, where run_moss.py is handed them in two parts, and its note on a run has them among much else."""
+    if str(told.get("schema", "")).startswith("moss.run_manifest"):
+        said = {name.removeprefix("recipe."): value for name, value in told.items() if name.startswith("recipe.")}
+        said = {name: value for name, value in said.items() if name in _LEARNS | _OURS.keys()}
+    elif told.get("adapter") in ("lora", "lokr") or told.keys() & {"sigma_lineage", "sigma_mode", "grad_accum"}:
+        said = {**_PLAIN, **told}
+    else:
+        return told, {}
+    # Its other way of calculating twice belongs to a size of card and is chosen anew here.
+    idle = {name: said.pop(name) for name in ("selective_olse",) if name in said}
+    return {f"train.{name}": value for name, value in said.items() if name not in _OURS or value != _OURS[name]}, idle
 
 
 def seen(plan: Plan, place: Path, part: int) -> Seen:

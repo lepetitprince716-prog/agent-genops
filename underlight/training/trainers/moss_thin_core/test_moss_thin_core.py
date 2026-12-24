@@ -3,7 +3,7 @@ from dataclasses import asdict, replace
 
 from underlight.training import keeper, recipes, trainers
 from underlight.training.files import write_json
-from underlight.training.trainers import handing, hearing
+from underlight.training.trainers import about, handing, hearing, old_settings
 from underlight.training.trainers.moss_thin_core import run_moss
 from underlight.training.trainers.test_trainers import Place, plan_of
 
@@ -83,3 +83,22 @@ class MossThinCore(Place):
     def test_a_file_that_could_not_be_written_is_not_a_model_that_cannot_be_read(self):
         for line, kind in (("SafetensorError: Error while serializing: I/O error: No space left on device (os error 28)", "training_failed"), ("SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered", "training_base_unreadable")):
             self.assertEqual(hearing.wrong(f"Traceback (most recent call last):\nsafetensors._safetensors_rust.{line}")[0], kind)
+
+    def old(self, name: str, text: str) -> old_settings.Read:
+        return old_settings.read(self.text(name, text), about.everyone(), 10)
+
+    def test_a_recipe_of_its_own_is_read_with_what_it_does_when_nothing_is_said(self):
+        read = self.old("mine.toml", 'adapter = "lora"\nrank = 16\nlr = 5e-5\nsteps = 400\nsave_every = 100\nsigma_lineage = "core"\nsigma_mode = "tln"\nweight_decay = 0.1\ngrad_checkpointing = false\nselective_olse = true\n')
+        self.assertEqual(read.taken, {"looks": 40, "save_after_looks": 10, "rank": 16, "alpha": 32, "learning_rate": 5e-5, "network": "lora", "timesteps": "truncated_logit_normal"})
+        self.assertEqual((read.trainer, read.strange, read.refused, read.idle), ("moss-thin-core", {"train.weight_decay": 0.1}, {}, {"selective_olse": True}))
+        self.assertEqual(self.old("short.toml", "factor = 4\nsigma_mode = \"shift5\"\n").taken, {"rank": 32, "alpha": 32, "learning_rate": 3.8e-5, "network": "lokr"})
+
+    def test_its_note_on_a_run_is_read_without_what_belongs_to_that_computer(self):
+        recipe = {"adapter": "lora", "rank": 8, "alpha": 8.0, "lr": 1e-4, "seed": 7, "steps": 300, "save_every": 100, "save_state_every": 0, "optimizer": "adamw", "lr_schedule": "constant", "sigma_mode": "shift5", "sigma_lineage": "foundry", "save_dtype": "bf16",
+                  "grad_accum": 1, "grad_checkpointing": False, "selective_olse": True, "blocks_to_swap": 32, "hw": "swap16", "device": "cuda", "eps": 1e-6, "dit": "/models/moss", "cache": "/cache", "out": "/out"}
+        read = self.old("run_manifest.json", json.dumps({"schema": "moss.run_manifest.v1", "recipe": recipe, "step": 300, "status": "complete"}))
+        self.assertEqual(read.taken, {"looks": 30, "save_after_looks": 10, "rank": 8, "alpha": 8, "learning_rate": 1e-4, "gather": 1, "network": "lora", "optimizer": "adamw", "scheduler": "constant", "seed": 7, "precision": "bf16"})
+        self.assertEqual((read.trainer, read.strange, read.idle, read.steps), ("moss-thin-core", {"train.sigma_lineage": "foundry"}, {}, 300))
+
+    def test_a_plain_file_of_another_trainer_stays_that_ones(self):
+        self.assertNotEqual(self.old("theirs.toml", 'network_module = "networks.lora_krea2"\nnetwork_dim = 16\nlearning_rate = 1e-4\nseed = 3\ndit = "a.safetensors"\n').trainer, "moss-thin-core")
