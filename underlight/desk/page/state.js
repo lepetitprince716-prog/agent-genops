@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', wentOn: '', looksAt: '', retold: 0, came: [], mine: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', shape: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', wentOn: '', looksAt: '', retold: 0, came: [], mine: ''
 }
 
 const views = []
@@ -110,7 +110,8 @@ export function followTop() {
   desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name)) || Object.keys(turnedSince(version)).length > 0 || desk.known.under.length > 0 || Object.keys({ ...mine, ...now.held }).some(name => JSON.stringify(mine[name]) !== JSON.stringify(now.held[name]))
   Object.assign(desk, { touched, model, words, prompt: prompt ?? (turnedSince(version).prompt?.held ? turnedSince(version).prompt.to : null) })
   if (version || !desk.carried) return
-  Object.assign(desk, { words: desk.carried, carried: '', unsent: true })
+  const shape = desk.card.settings.find(({ id, only_for }) => id === 'shape' && (!only_for || only_for.includes(desk.model || desk.card.model)))
+  Object.assign(desk, { words: desk.carried, carried: '', touched: { ...touched, ...shape?.stands_for?.[desk.shape] }, shape: '', unsent: true })
 }
 
 /** What the person holds on a version, drawn or only turned, and its words. */

@@ -80,6 +80,7 @@
  "trouble.card_damaged": "This card is damaged, so it was left alone: {detail}",
  "trouble.own_card_lacks_cards": "“{card}” uses cards that this desk does not have: {cards}.",
  "workshop.editor.make": "Make a card of this workflow",
+ "workshop.editor.made": "The card lies in the new tab.",
  "workshop.editor.read": "Read exactly",
  "workshop.editor.read_back": "You can close this tab and go on at the desk.",
  "trouble.no_editor_open": "No editor with a workflow answered. It has to be open and in view in the browser. Or name a file.",

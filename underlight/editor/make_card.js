@@ -14,10 +14,15 @@ async function send(workflow = '') {
 const tell = (severity, summary, detail) => app.extensionManager.toast.add({ severity, summary, detail, life: 9000 })
 
 async function makeCard() {
+  // A browser lets a tab open only while the click is fresh, and a large workflow is read longer than that.
+  const tab = window.open('', '_blank')
   try {
-    const read = await send()
-    window.open(`/underlight/?language=${language()}&workflow=${read.id ?? ''}`, '_blank')
+    const read = await send(), address = `/underlight/?language=${language()}&workflow=${read.id ?? ''}`
+    if (!tab) return location.assign(address)
+    tab.location.replace(address)
+    tell('success', title(), say('workshop.editor.made'))
   } catch (error) {
+    tab?.close()
     tell('error', say('workshop.editor.make'), error.message)
   }
 }

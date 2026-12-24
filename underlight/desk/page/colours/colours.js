@@ -39,6 +39,7 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), chart = $('.chart'), told = $('.told'), mix = $('#mix'), idea_ = $('#idea')
   stage.style.setProperty('--shape', shape)
+  host.classList.toggle('upright', !like && shape < 1)
   $('.bench').prepend(heading(name, () => leave(), say))
   $('.tools').append(act('undo', say('colours.undo'), { id: 'undo', disabled: true }))
   $('#picture').before(...['pick', 'from', 'close'].map(id => choice('', { id })))

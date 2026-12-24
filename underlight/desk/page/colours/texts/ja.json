@@ -1,7 +1,7 @@
 {
  "colours.stage": "線画です。さわった場所が選んだ色になります。キーボードでは矢印で移り、Enter で塗ります。",
  "colours.chart": "色",
- "colours.first": "色を選んで、絵の塗りたい所にさわる",
+ "colours.first": "色を選んで、塗りたい所にさわるか、なぞる",
  "colours.looking": "線で囲まれた場所を探しています",
  "colours.mix": "この色を変える",
  "colours.more": "色を足す",

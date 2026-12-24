@@ -88,5 +88,38 @@ class Hand(unittest.TestCase):
         self.assertEqual([[text for text, changed in pieces if changed] for pieces in found], [["blue"], [], ["old brass"], ["x", "y"], ["and\n\ndog"], []])
 
 
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Card(unittest.TestCase):
+    """A workflow becomes a card on the desk, which lies in a tab of its own."""
+
+    def made(self, tab: str) -> list[str]:
+        script = (HERE / "make_card.js").read_text("utf-8").replace("'/scripts/app.js'", "'./app.js'")
+        scene = f"""
+            const acts = []
+            const app = {{ graphToPrompt: async () => {{ acts.push('read'); return {{ workflow: {{}}, output: {{}} }} }}, registerExtension(one) {{ make = one.commands[0].function }},
+              extensionManager: {{ toast: {{ add: one => acts.push(one.detail) }}, workflow: {{ activeWorkflow: {{ filename: 'usual' }} }} }} }}
+            let make
+            globalThis.window = {{ open: () => {{ acts.push('tab'); return {tab} }} }}
+            globalThis.location = {{ assign: address => acts.push('here ' + address) }}
+            globalThis.app = app
+            await import('./make_card.js')
+            await make()
+            console.log(JSON.stringify(acts))
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in {"package.json": '{"type": "module"}', "app.js": "export const app = globalThis.app", "hub.js": "export const answer = async () => ({ result: { id: 'w-1' } })\nexport const hear = () => {}, language = () => 'en', loadWords = async () => {}, say = key => key", "make_card.js": script, "try.js": scene}.items():
+                Path(folder, name).write_text(text, "utf-8")
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(done.stderr, "")
+        return json.loads(done.stdout)
+
+    def test_the_tab_opens_with_the_click_and_the_editor_says_where_the_card_is(self):
+        self.assertEqual(self.made("{ location: { replace: address => acts.push('there ' + address) } }"), ["tab", "read", "there /underlight/?language=en&workflow=w-1", "workshop.editor.made"])
+
+    def test_where_no_tab_may_open_the_card_comes_here(self):
+        self.assertEqual(self.made("null"), ["tab", "read", "here /underlight/?language=en&workflow=w-1"])
+
+
+
 if __name__ == "__main__":
     unittest.main()

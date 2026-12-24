@@ -42,6 +42,7 @@
 .with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 40px)) }
 .with-tool:is(.lamped, .coloured) { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100% }
 .with-tool.coloured { min-width: min(100cqw, 736px) }
+@media (min-width: 1101px) { .with-tool.coloured:has(.upright) { width: min(100cqw, var(--high-enough) * var(--ratio) + 460px) } }
 .sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
 

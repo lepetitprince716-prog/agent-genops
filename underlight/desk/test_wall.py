@@ -84,3 +84,16 @@ class Rounds(unittest.TestCase):
             ({"said": []}, {}, {"said": [{"number": 1, "words": "darker"}]}),
         ):
             self.assertEqual(self.told(f"difference({json.dumps(before)}, {json.dumps({**before, **change})})"), {"rating": given, "take_back": away}, change)
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Frames(unittest.TestCase):
+    def test_where_more_lies_below_the_last_row_is_cut(self):
+        code = "import { framesIn } from './frames.js'\nconst cut = (width, height, ratio) => { const { columns, wide } = framesIn(32, width, height, ratio), rows = (height - 6) / (wide / ratio + 28); return [32 / columns > rows, rows % 1] }\nconst seen = []\nfor (const [width, ratio] of [[370, 2 / 3], [370, 3 / 2], [340, 2 / 3], [370, 1]]) for (let height = 300; height < 520; height += 7) seen.push(cut(width, height, ratio))\nconsole.log(JSON.stringify(seen))"
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(WALL / "frames.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "scene.js").write_text(code, encoding="utf-8")
+            done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        for more, share in json.loads(done.stdout):
+            self.assertTrue(not more or 0.29 < share < 0.71, (more, share))

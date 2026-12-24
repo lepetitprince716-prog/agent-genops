@@ -32,11 +32,11 @@ export function written(field) {
 /** The same for fields that share a slip, without the breaking. */
 export const inTheirHand = field => heard(field, () => { field.lang = languageOf(field.value || field.placeholder) })
 
-/** On a sheet that holds the picture too, `others` take the height they need and the picture the rest. The page works with `--tool`. */
+/** On a sheet that holds the picture too, `others` take the height they need and the picture the rest. The page works with `--tool`. What a style lays beside the picture says `--beside` there and takes none. */
 export function fits(host, ...others) {
   let last = 0
   const measure = () => {
-    const sheet = host.closest('.with-tool'), high = others.reduce((sum, one) => sum + (one.offsetHeight && one.offsetHeight + parseFloat(getComputedStyle(one).marginTop)), 0)
+    const sheet = host.closest('.with-tool'), high = others.reduce((sum, one) => sum + (one.offsetHeight && !getComputedStyle(one).getPropertyValue('--beside') && one.offsetHeight + parseFloat(getComputedStyle(one).marginTop)), 0)
     if (!sheet || Math.abs(high - last) < 3) return
     last = high
     sheet.style.setProperty('--tool', `${Math.ceil(high)}px`)

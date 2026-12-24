@@ -5,6 +5,15 @@
 .bench:not(.like) { display: grid; grid-template-rows: auto 1fr auto auto; height: 100% }
 .bench:not(.like) > .stage { align-self: center }
 
+/* an upright drawing has its colours beside it as soon as there is room, and is as large as the table then */
+@container (min-width: 760px) {
+  :host(.upright) .bench { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 28px }
+  :host(.upright) .bench > .top { grid-column: 1 / -1 }
+  :host(.upright) .bench > .stage { grid-area: 2 / 1 / 4 / 2; align-self: start; width: calc(var(--high-enough) * var(--shape)); margin: 0 }
+  :host(.upright) .bench > .told { --beside: 1; grid-area: 2 / 2; align-self: end; margin: 0; text-align: start }
+  :host(.upright) .bench > .hand { --beside: 1; grid-area: 3 / 2; gap: 20px; padding: 0 }
+}
+
 /* A tall drawing stays whole beside its colours: `--high-enough` is the room the desk gives it. */
 .stage { position: relative; width: min(100%, var(--high-enough, max(100dvh - 424px, 300px)) * var(--shape, 1)); margin-inline: auto; aspect-ratio: var(--shape, 1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #FFFFFF; border-radius: 2px }
 .stage.picking { cursor: crosshair }

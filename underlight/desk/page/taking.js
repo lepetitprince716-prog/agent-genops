@@ -1,4 +1,4 @@
-import { desk, filmOf, isWall, nameOf, onlyWords, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isWall, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
@@ -96,7 +96,11 @@ export function take(id) {
   putAway()
   if (takes(card, 'file') && !card.own) return choosePicture()
   if (takes(card, 'stage')) return setUp(unfinished(card), '', null, card.begins ? card : null)
-  if (onlyWords(card)) return newSheet(card)
+  if (onlyWords(card)) {
+    // The empty sheet is for something new. Every other card for words begins with those of the picture that lies here.
+    const lies = card !== desk.cards.find(onlyWords) && drawnFromWords(top())
+    return lies ? newSheet(card, lies.idea, lies.width === lies.height ? 'square' : lies.width > lies.height ? 'wide' : 'tall') : newSheet(card)
+  }
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
   lay(card)
 }

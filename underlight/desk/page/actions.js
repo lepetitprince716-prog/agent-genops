@@ -94,11 +94,11 @@ export async function lift(id, { stay = false } = {}) {
   lay(sheet, known)
 }
 
-/** `words` go along onto the empty sheet. */
-export function newSheet(card = desk.card, words = '') {
+/** `words` go along onto the empty sheet, and the `shape` of their picture. */
+export function newSheet(card = desk.card, words = '', shape = '') {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
-  Object.assign(desk, { card, under: desk.sheet?.id ?? desk.under, hand: '', next: '', open: '', turning: false, writing: true, carried: words || unwritten })
+  Object.assign(desk, { card, under: desk.sheet?.id ?? desk.under, hand: '', next: '', open: '', turning: false, writing: true, carried: words || unwritten, shape })
   unwritten = ''
   lay(null)
 }
@@ -144,6 +144,8 @@ export async function goOn() {
   const next = desk.next.trim(), card = mover(top()) ?? changer()
   if (!next || desk.sending) return
   if (card) return sendOrKeep('draw', { idea: next, card: card.id, sheet: desk.sheet.id, settings: {} })
+  // On a wall of drafts nothing is chosen yet: other words mean another direction.
+  if (isWall(top())) return sendOrKeep('draw', { ...wanted(), idea: next })
   const before = desk.words.trim().replace(/[。.,，、]$/, ''), dense = /[\u3040-\u30ff\u4e00-\u9fff]/.test(before)
   await sendOrKeep('draw', { ...wanted(), idea: [before, next].filter(Boolean).join(dense ? '，' : ', ') })
 }

@@ -12,14 +12,14 @@ import { marks, partsOf } from './marks.js'
 import { fourOf } from './four.js'
 import { sizeOf } from '/underlight/fonts/type.js'
 import { endOf, nextWall, nextWallSays } from './end.js'
+import { framesIn } from './frames.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('wall.css', import.meta.url).href }))
 
-const GAP = 8, EDGE = 14, LARGEST = 576, FOUR = 4
+const EDGE = 14, LARGEST = 576, FOUR = 4
 /** The least width its words and its button need. */
 const WORDS = 236
 /** A finger needs a larger frame than a pointer. */
-const smallest = width => width < 560 ? 74 : 56
 const place = version => nameOf(desk.sheet.id, version.id)
 
 let shown = null
@@ -54,16 +54,10 @@ function likeWhich({ settings: { begins } }) {
 
 const measured = new ResizeObserver(() => shown && spread())
 
-/** As many columns as leave the pictures largest. When they would get too small to tell apart, the sheet is longer than the table instead. */
 function spread() {
-  const { room, grid, lying: count, ratio } = shown, width = room.clientWidth, height = room.clientHeight, under = 20
-  if (!width) return
-  const sizes = Array.from({ length: count }, (_, at) => at + 1).map(columns => ({ columns, wide: Math.min((width - GAP * (columns + 1)) / columns, ((height - 14) / Math.ceil(count / columns) - GAP - under) * ratio) }))
-  let best = sizes.reduce((one, other) => other.wide > one.wide ? other : one)
-  if (best.wide < smallest(width)) {
-    const columns = Math.max(3, Math.floor((width - GAP) / (smallest(width) + GAP)))
-    best = { columns, wide: (width - GAP * (columns + 1)) / columns }
-  }
+  const { room, grid, lying, ratio } = shown
+  if (!room.clientWidth) return
+  const best = framesIn(lying, room.clientWidth, room.clientHeight, ratio)
   shown.columns = best.columns
   grid.style.setProperty('--columns', best.columns)
   grid.style.setProperty('--wide', `${Math.floor(best.wide)}px`)

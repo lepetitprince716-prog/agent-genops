@@ -1,7 +1,7 @@
 {
  "colours.stage": "線稿。點哪塊，哪塊就換成手裡的顏色。用鍵盤：方向鍵換色塊，Enter 上色。",
  "colours.chart": "顏色",
- "colours.first": "選一個顏色，再點畫上的地方",
+ "colours.first": "選一個顏色，再在畫上點一下，或一筆塗過去",
  "colours.looking": "正在找線之間的色塊",
  "colours.mix": "改這個顏色",
  "colours.more": "加一個顏色",

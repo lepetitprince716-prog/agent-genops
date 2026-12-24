@@ -593,6 +593,38 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [1, 1, 2])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_other_words_under_a_wall_are_another_direction_and_not_more_of_the_same(self):
+        code = self.ROOM + """
+            Object.assign(answers, { draw: () => ({ ok: true, result: { sheet: 'b' } }), read_sheet: () => ({ ok: true, result: paper('b') }) })
+            desk.cards.push({ id: 'wall', settings: [], gives: 'drafts', takes: { idea: 'words' }, model: 'm', models: desk.card.models })
+            const drafts = paper('a', { card: 'wall', pieces: ['a.png', 'b.png'] })
+            actions.lay(drafts)
+            Object.assign(desk, { words: '雪地里的狐狸', next: '夜里的灯塔' })
+            await actions.goOn()
+            console.log(JSON.stringify(asked.find(([name]) => name === 'draw')[1].idea))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), "夜里的灯塔")
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_wall_of_drafts_begins_with_the_words_and_the_shape_of_the_picture_that_lies_here(self):
+        code = self.ROOM + """
+            const wall = { id: 'wall', takes: { idea: 'words' }, model: 'm', models: desk.card.models, settings: [{ id: 'shape', only_for: ['other'], stands_for: { wide: { width: 1 } } }, { id: 'shape', only_for: ['m'], stands_for: { wide: { width: 832, height: 576 } } }] }
+            desk.cards.push(wall)
+            actions.lay(paper('a', { width: 1216, height: 832 }))
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { take } = await import('./taking.js')
+            take('wall')
+            const seen = [desk.words, desk.touched]
+            actions.lay(paper('a', { width: 1216, height: 832 }))
+            take('c')
+            console.log(JSON.stringify([...seen, desk.words]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["猫", {"width": 832, "height": 576}, ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

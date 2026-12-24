@@ -80,6 +80,7 @@
  "trouble.card_damaged": "이 카드는 손상되어 받지 않았어요: {detail}",
  "trouble.own_card_lacks_cards": "“{card}”에는 이 책상에 없는 카드가 필요해요: {cards}.",
  "workshop.editor.make": "이 워크플로를 카드로 만들기",
+ "workshop.editor.made": "카드는 새 탭에 있습니다.",
  "workshop.editor.read": "정확히 읽었어요",
  "workshop.editor.read_back": "이 탭을 닫고 책상으로 돌아가 계속하세요.",
  "trouble.no_editor_open": "워크플로가 열린 편집기가 답하지 않았어요. 브라우저에서 열어 보이게 두거나 파일을 지정하세요.",

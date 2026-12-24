@@ -1,7 +1,7 @@
 {
  "colours.stage": "线稿。点哪块，哪块就换成手里的颜色。用键盘：方向键换色块，回车上色。",
  "colours.chart": "颜色",
- "colours.first": "选一个颜色，再点画上的地方",
+ "colours.first": "选一个颜色，再在画上点一下，或一笔涂过去",
  "colours.looking": "正在找线之间的色块",
  "colours.mix": "改这个颜色",
  "colours.more": "加一个颜色",

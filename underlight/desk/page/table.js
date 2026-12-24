@@ -47,6 +47,13 @@ const UNDER = 733, BESIDE = 364
 const liesLarger = ratio => desk.turning && innerWidth > 680 && innerWidth <= 1100 && innerWidth - BESIDE > (innerHeight - UNDER) * ratio
 const drawing = version => ['waiting', 'drawing'].includes(version?.state)
 
+/** On a narrow page the button that drew this lies far below it. What has just come is looked at from its top. */
+let lookedAt = ''
+function fromTheTop(name) {
+  if (name && name !== lookedAt && !desk.next.trim() && table.getBoundingClientRect().top < 0) scrollTo({ top: 0 })
+  lookedAt = name
+}
+
 const table = $('table'), stage = $('stage'), root = document.documentElement
 const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread', five: 'spread five' }
 
@@ -55,6 +62,7 @@ view(() => {
   table.hidden = desk.firstStart
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
+  fromTheTop(name)
   const wall = !tool && !coming && isWall(version), picking = wall && modeOf(version)
   const bare = tool === 'partsOn' ? withoutWords(version) : version
   const ratio = wall ? WIDE : bare !== version ? bare.width / bare.height : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))

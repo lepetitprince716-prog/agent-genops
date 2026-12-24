@@ -1,7 +1,7 @@
 {
  "colours.stage": "The drawing. Touch an area to give it the chosen colour. With the keyboard: arrows go from area to area, Enter colours.",
  "colours.chart": "Colours",
- "colours.first": "Choose a colour, then touch the drawing",
+ "colours.first": "Choose a colour, then touch the drawing or draw across it",
  "colours.looking": "Finding the areas between the lines",
  "colours.mix": "Change this colour",
  "colours.more": "New colour",

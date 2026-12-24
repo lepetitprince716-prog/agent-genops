@@ -43,7 +43,9 @@ function did(version, before) {
   if (isWall(version) && version.settings.begins && JSON.stringify(version.settings.begins) !== JSON.stringify(before?.settings.begins)) return say('card.draft_wall.like', { numbers: numbersOf(version.settings.begins) })
   if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
   if (!before || !card) return version.idea || card?.name || ''
-  if (version.idea !== before.idea && writes(card)) {
+  const like = version.settings.like && version.settings.like !== before.settings.like && desk.cards.find(({ id }) => id === 'colours_from')
+  if (like) return like.name
+  if (version.idea && version.idea !== before.idea && writes(card)) {
     const added = version.idea.startsWith(bare(before.idea)) ? version.idea.slice(bare(before.idea).length).replace(/^[\s。.,，、]+/, '') : ''
     return added || version.idea
   }

@@ -80,6 +80,7 @@
  "trouble.card_damaged": "このカードは壊れているため、受け取りませんでした：{detail}",
  "trouble.own_card_lacks_cards": "「{card}」は、この机にないカードを使います：{cards}。",
  "workshop.editor.make": "このワークフローをカードにする",
+ "workshop.editor.made": "カードは新しいタブにあります。",
  "workshop.editor.read": "正確に読めました",
  "workshop.editor.read_back": "このタブを閉じて、机に戻って続けられます。",
  "trouble.no_editor_open": "ワークフローを開いたエディターから返事がありません。ブラウザーで開いて表示しておくか、ファイルを指定してください。",
