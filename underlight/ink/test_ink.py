@@ -31,6 +31,26 @@ def drawn(size: int = 640) -> np.ndarray:
     return np.clip((grey + grain)[..., None] * np.array([1, 0.97, 0.92], np.float32), 0, 1)
 
 
+def on_the_page(cover: np.ndarray, weight: float) -> np.ndarray:
+    """What the browser draws over the picture while the hand turns the weight."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)
+        weighing._keep(path / "map.png", cover)
+        stored = np.asarray(Image.open(path / "map.png").convert("RGBA"))
+        (path / "map.raw").write_bytes(stored.tobytes())
+        shutil.copy(PACK / "desk" / "page" / "strokes" / "weigh.js", path)
+        (path / "package.json").write_text('{"type": "module"}')
+        thinnest = THINNEST * min(1, weighing.SIDE / max(cover.shape))
+        (path / "try.js").write_text(f"""
+            import {{ readFileSync, writeFileSync }} from 'node:fs'
+            import {{ weighed }} from './weigh.js'
+            const map = new Uint8ClampedArray(readFileSync('map.raw'))
+            writeFileSync('seen.raw', weighed(map, {{ weight: {weight}, reach: {REACH}, thinnest: {thinnest} }}))
+        """)
+        subprocess.run(["node", "try.js"], cwd=folder, check=True, timeout=60)
+        return np.frombuffer((path / "seen.raw").read_bytes(), np.uint8).reshape(stored.shape)[..., 3] / 255
+
+
 class OnlyInk(unittest.TestCase):
     def test_paper_and_wash_leave_nothing(self) -> None:
         for hand in HANDS:
@@ -99,6 +119,18 @@ class Weight(unittest.TestCase):
                     off = np.abs(seen - strokes(self.cover).drawn(weight))
                     self.assertLess(float(off.mean()), 0.002)
                     self.assertLess(float((off > 0.2).mean()), 0.0005)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_beside_heavy_strokes_a_black_shape_leaves_the_paper_empty(self) -> None:
+        large = Image.new("L", (2400, 1600))
+        draw = ImageDraw.Draw(large)
+        draw.line((160, 160, 1000, 1440), fill=255, width=52)
+        draw.ellipse((1600, 640, 1920, 960), fill=255)
+        cover = np.asarray(large.resize((600, 400), Image.Resampling.BOX), np.float32) / 255
+        seen, holds = on_the_page(cover, 1), strokes(cover).drawn(1)
+        self.assertEqual(float(holds[:, 550:].max()), 0)
+        self.assertEqual(float(seen[:, 550:].max()), 0)
+        self.assertLess(float(np.abs(seen - holds).mean()), 0.01)
 
     def test_the_lines_as_they_were_drawn_stay_beside_thicker_ones(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
