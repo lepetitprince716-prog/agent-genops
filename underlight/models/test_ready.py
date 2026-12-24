@@ -107,6 +107,18 @@ class Downloads(Bench):
         ready._remember_speed(self.call, 60 * 10**6, 6)
         self.assertEqual(texts.worded("en", ready.told_download(self.call, 12 * 10**9)), "12 GB, about 20 min here")
 
+    def test_only_what_came_over_the_line_says_how_fast_it_is(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        nearest.part_of(self.target).write_bytes(BODY[:-1000])
+        with mock.patch.object(ready, "_remember_speed") as told:
+            self.get()
+            self.assertEqual([each.args[1] for each in told.call_args_list], [1000], "the rest was here before")
+            self.target.rename(self.target.with_name("small (1).safetensors"))
+            self.get()
+            self.assertEqual(told.call_count, 1, "a file the person laid there was only read")
+        self.assertHere()
+
     def test_a_part_that_continues_wrongly_is_not_trusted(self):
         self.listing("elsewhere", "good")
         self.target.parent.mkdir(parents=True)

@@ -329,12 +329,15 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     for item in planned.items:
         owner = _owner(wanted, item.file)
         name, noted, place = _name(call, owner), "", ""
+        began: tuple[float, int] | None = None  # when loading began, and how much was here by then
 
         def note(sentence: str, host: str) -> None:
             nonlocal noted, place
             noted, place = sentence, host
 
         def report(done: int, doing: str) -> None:
+            nonlocal began
+            began = (began or (time.monotonic(), done)) if doing == "download" else None
             speed = pace.at(past + done) if doing == "download" else 0
             key, facts = (noted, {"place": place}) if noted and doing == "download" else (f"models.doing.{doing}", {})
             if pace.due(key + place, done == item.file["bytes"]):
@@ -345,11 +348,11 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
                 progress.ask()
 
         report(0 if item.lying else item.arrived, "check" if item.lying else "download")
-        began = time.monotonic()
         if aside := _bring(call, owner, called(owner), item, report, note):
             damaged.append(kept.said(call, aside, item.target.name))
-        if not item.lying:
-            _remember_speed(call, item.file["bytes"] - item.arrived, time.monotonic() - began)
+        if began:
+            then, had = began
+            _remember_speed(call, item.file["bytes"] - had, time.monotonic() - then)
         past += item.file["bytes"]
         pace.start_again()
         left.discard(item.file["id"])
