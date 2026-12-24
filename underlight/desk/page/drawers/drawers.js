@@ -20,7 +20,7 @@ export const lookAgain = on => again?.(on)
  *
  * `packs(found, { act, close })`: lays out node packs; without it there is no drawer for them. `said`: a sentence to begin with.
  *
- * `alone`: a page of its own for the one drawer `on`. `{ title, find, begin(api), hearts: { is(item), turn(item), words(item) }, tools(api), above(api), rest(item) }`: what stands beside the search, what lies above the files, and which files are still to be shown below it.
+ * `alone`: a page of its own for the one drawer `on`. `{ title, find, begin(api), hearts: { is(item), turn(item), words(item) }, tools(api), above(api), rest(item) }`: what stands beside the search, what lies above the files, and which files are still to be shown below it. `asks()` goes with every question, `hears(result)` gets the answer, and `picks(item, api)` takes a press before the thing opens.
  *
  * What the person decides comes back through the functions given: `wear(styles)`, `drawWith({ model, base, styles })`, `lay({ sheet, version })`.
  * For a node, `choose({ file, strength })` is given instead, and only the drawer `on` is shown, with `shelf` only what lies in that folder.
@@ -83,21 +83,22 @@ function drawer(host, given, offers) {
   /** While files are still being read, the first page is asked for again until all are there. */
   async function load(after = 0) {
     const turn = ++asked
-    const answer = state.on === 'pack' ? await ask('list_packs', { find: state.words }) : await ask('open_drawer', { what: state.on, words: state.words, after, ...(state.on === 'picture' ? {} : inHand()) })
+    const answer = state.on === 'pack' ? await ask('list_packs', { find: state.words }) : await ask('open_drawer', { what: state.on, words: state.words, after, ...(state.on === 'picture' ? {} : inHand()), ...alone?.asks?.() })
     if (turn !== asked) return
     if (!answer.ok) return void place.replaceChildren(wrong(answer.trouble))
     if (state.on === 'pack') return void place.replaceChildren(given.packs(answer.result, { act, close: () => dialog.close() }))
     const { items, total, unread, hand, tell_ai } = answer.result
+    alone?.hears?.(answer.result)
     const kept = after ? [...state.items.slice(0, after), ...items] : items
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
     Object.assign(state, { items: kept, total, unread, hand, tellAi: tell_ai })
     if (alone?.byBase && !unread && kept.length < total && items.length) return load(kept.length)
-    if (changed || !after || alone?.byBase) lay()
+    if (changed || !after || alone) lay()
     if (unread) follow()
   }
 
   /** What lies above the files belongs to the desk and comes from there. */
-  const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, words: () => state.words }
+  const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
   function lay() {
     if (state.one) return
     tools.replaceChildren(...(alone?.tools?.(api) ?? []).filter(Boolean))
@@ -115,6 +116,7 @@ function drawer(host, given, offers) {
 
   let left = 0
   async function pick(item) {
+    if (alone?.picks?.(item, api)) return void place.querySelector(`[data-id="${item.id}"]`)?.setAttribute('aria-pressed', String(alone.picked(item)))
     clearTimeout(timer)
     left = place.scrollTop
     state.one = item

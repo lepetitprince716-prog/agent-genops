@@ -85,6 +85,13 @@ class Drawn(unittest.TestCase):
         self.assertEqual(self.do("like", sheet=self.first, version="v1", number=2, on=False)["liked"], [])
         self.assertEqual(self.lying(liked=True)[0], [])
 
+    def test_the_gallery_hears_which_files_have_a_heart(self):
+        self.draw(self.first, 1)
+        self.do("like", sheet=self.first, version="v1", number=2)
+        self.assertEqual(self.do("list_hearts"), {"files": ["two.png"]})
+        places.write(drawn._file(self.page), '{"gone/v1": [1], "%s/v1": [1, 9], "%s/v7": [1]}' % (self.first, self.first))
+        self.assertEqual(self.do("list_hearts"), {"files": ["one.png"]})
+
     def test_a_sheet_that_did_not_change_is_not_read_again(self):
         self.draw(self.first, 1)
         self.lying()

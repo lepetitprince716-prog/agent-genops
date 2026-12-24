@@ -7,7 +7,7 @@ import sys
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Trouble, operation, settings
-from . import away, faces, order, ours, own, sharing
+from . import away, faces, narrowed, order, ours, own, sharing
 from .acting import the
 from .files import same
 from .finding import may_tell_all
@@ -31,13 +31,23 @@ def open_drawer(
     shelf: Annotated[str, "Only what lies in this folder of ComfyUI, for a node that loads nothing else."] = "",
     words: Annotated[str, "What to look for."] = "",
     after: Annotated[int, "Skip this many."] = 0,
+    narrow: Annotated[bool, "Pictures: only those in `among`."] = False,
+    among: Annotated[list[str], "Pictures by their files in the output folder."] = [],
+    model_file: Annotated[str, "Only pictures made with this base model, by the plain name of its file."] = "",
+    style_file: Annotated[str, "Only pictures made with this LoRA."] = "",
 ) -> Answer:
     """One page of a drawer, with what belongs to the sheet in hand first."""
     if what == "picture":
-        page, total, unread = gallery(call).newest(words, after, PAGE)
+        wanted, made = {same(file) for file in among}, narrowed.made_with(call) if model_file or style_file else {}
+
+        def fits(picture: Picture) -> bool:
+            base, styles = made.get(picture.file, ("", frozenset()))
+            return (not narrow or same(picture.file) in wanted) and (not model_file or base == model_file) and (not style_file or style_file in styles)
+
+        page, total, unread = gallery(call).newest(words, after, PAGE, only=fits)
         begins = set(sittings(page))
         items = [_picture(with_sheet(call, picture), n in begins) for n, picture in enumerate(page)]
-        return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0, "tell_ai": may_tell_all(call)})
+        return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0, "tell_ai": may_tell_all(call), **({} if after else {"used": narrowed.told(call)})})
     lib = library(call)
     hand = Hand() if model == "-" else of_sheet(call, sheet, model)
     if worn:
@@ -130,7 +140,7 @@ def _picture(picture: Picture, begins: bool) -> dict[str, Any]:
     known = picture.memory or Memory()
     return {
         "id": picture.id, "face": picture.stamp[-12:], "width": picture.width, "height": picture.height, "made": picture.made, "says": (known.idea or known.words)[:200],
-        "sheet": known.sheet, "version": known.version, **({"begins": True} if begins else {}),
+        "file": picture.file, "sheet": known.sheet, "version": known.version, **({"begins": True} if begins else {}),
     }
 
 

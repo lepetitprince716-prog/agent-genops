@@ -6,5 +6,14 @@
  "shelves.yours": "这里的其他文件",
  "shelves.now": "正在用",
  "shelves.find.style": "按名字或效果找 LoRA",
- "shelves.find.base": "找模型"
+ "shelves.find.base": "找模型",
+ "shelves.pick": "挑几张",
+ "shelves.picked": "挑了 {count} 张",
+ "shelves.done": "好了",
+ "shelves.gone": "收起了 {count} 张",
+ "shelves.in_use": "{count} 张还在画稿里用着。",
+ "shelves.anyway": "照样收起",
+ "shelves.keep": "留着",
+ "shelves.sheets": "画稿",
+ "shelves.back": "拿回来"
 }

@@ -6,5 +6,14 @@
  "shelves.yours": "ここにある他のファイル",
  "shelves.now": "使用中",
  "shelves.find.style": "名前や効果で LoRA を探す",
- "shelves.find.base": "モデルを探す"
+ "shelves.find.base": "モデルを探す",
+ "shelves.pick": "選ぶ",
+ "shelves.picked": "{count} 枚を選択",
+ "shelves.done": "完了",
+ "shelves.gone": "{count} 枚を片づけました",
+ "shelves.in_use": "{count} 枚はまだシートで使われています。",
+ "shelves.anyway": "それでも片づける",
+ "shelves.keep": "そのままにする",
+ "shelves.sheets": "シート",
+ "shelves.back": "元に戻す"
 }

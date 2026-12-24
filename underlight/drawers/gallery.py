@@ -8,6 +8,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from ..hub import Call
 from . import memory, picture_file, search, store
@@ -43,12 +44,13 @@ class Gallery:
         self._changed = threading.Condition()
         self._listed = (0.0, list[Picture]())
         self._by_id: dict[str, Picture] = {}
+        self._told: tuple[Any, dict[str, Memory]] = (None, {})
         self._read_already = {path: stamp for path, stamp in kept.ask("select path, stamp from pictures")}
         self._reading = False
         self._closed = False
         self._reader: threading.Thread | None = None
 
-    def newest(self, wanted: str = "", after: int = 0, count: int = 60, may_tell: Callable[[Picture], bool] | None = None) -> tuple[list[Picture], int, int]:
+    def newest(self, wanted: str = "", after: int = 0, count: int = 60, may_tell: Callable[[Picture], bool] | None = None, only: Callable[[Picture], bool] | None = None) -> tuple[list[Picture], int, int]:
         """A page of pictures, how many there are, and how many are still to be read before a search has seen them all.
         `may_tell`: whose words may answer the search. Of the others only the name of the file does, or each word could be guessed."""
         found = self._list()
@@ -57,6 +59,8 @@ class Gallery:
             if may_tell:
                 parts = search.words(wanted)
                 found = [picture for picture in found if all(part in search.plain(picture.file.replace("_", " ")) for part in parts) or may_tell(self._with_memory(picture))]
+        if only:
+            found = [picture for picture in found if only(picture)]
         page = [self._with_memory(picture) for picture in found[after : after + count]]
         self._read_behind()
         return page, len(found), self._unread()
@@ -79,6 +83,16 @@ class Gallery:
                 for name in (told.get("base", ""), *(style["name"] for style in told.get("styles", ()))):
                     last.setdefault(same(name), picture)
         return last
+
+    def memories(self) -> dict[str, Memory]:
+        """What every picture that was read knows, by its path in the output folder."""
+        there = {str(picture.path): picture for picture in self._list()}
+        self._read_behind()
+        state = (self._listed[0], len(self._read_already))
+        if self._told[0] != state:
+            rows = self._store.ask("select path, facts from pictures")
+            self._told = (state, {there[path].file: memory.again(json.loads(facts).get("memory", {})) for path, facts in rows if path in there})
+        return self._told[1]
 
     def look_again(self) -> None:
         self._listed = (0.0, self._listed[1])

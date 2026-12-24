@@ -53,6 +53,17 @@ def like(
     return Answer({"sheet": sheet, "version": its.id, "liked": now})
 
 
+@operation(doors=("page",))
+def list_hearts(call: Call) -> Answer:
+    """The files of all pictures with a heart, by their paths in the output folder."""
+    files, papers = [], {paper.id: paper for paper in _papers(call)}
+    for name, numbers in _hearts(call).items():
+        sheet, _, id = name.partition("/")
+        version = next((one for one in papers[sheet].versions if one.id == id), None) if sheet in papers else None
+        files += [version.pieces[number - 1].file for number in numbers if number <= len(version.pieces)] if version else []
+    return Answer({"files": [file for file in files if file]})
+
+
 def _all(call: Call) -> Iterator[tuple[str, sheets.Sheet, sheets.Version]]:
     """With a place that sorts by time. Two of one second stand in the order they were begun in."""
     lying = [(f"{version.made_at} {paper.id} {_number(version):06d}", paper, version) for paper in _papers(call) for version in paper.versions if _is_drawn(version) and not _is_picked(paper, version)]

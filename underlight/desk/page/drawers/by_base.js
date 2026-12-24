@@ -10,5 +10,5 @@ export function byBase(items, hand) {
     if (!groups.has(group)) groups.set(group, { rank, its: [] })
     groups.get(group).its.push({ ...item, group })
   }
-  return [...groups.values()].sort((one, other) => one.rank - other.rank || other.its.length - one.its.length).flatMap(({ its }) => its)
+  return [...groups.values()].sort((one, other) => one.rank - other.rank || other.its.length - one.its.length).flatMap(({ its }) => its.toSorted((one, other) => !one.face - !other.face))
 }

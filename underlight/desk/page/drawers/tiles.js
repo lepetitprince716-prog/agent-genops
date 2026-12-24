@@ -16,7 +16,7 @@ export function tiles(place, state, { pick, more, node, allow, away, teach }) {
     // Beside the styles somebody could take, never among those that are worn or are none.
     const first = begins && !item.worn && own
     if (first) own = null
-    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick) : state.alone?.hearts ? h('div', { class: 'thing' }, tile(item, state.on, pick), heart(item, state.alone.hearts)) : tile(item, state.on, pick)].filter(Boolean)
+    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick, state.alone?.picked?.(item)) : state.alone?.hearts ? h('div', { class: 'thing' }, tile(item, state.on, pick), heart(item, state.alone.hearts)) : tile(item, state.on, pick)].filter(Boolean)
   })
   if (own) parts.push(own)
   const end = h('div', { class: 'end' },
@@ -61,7 +61,7 @@ function teaching(teach) {
   return h('button', { type: 'button', class: 'tile', 'data-id': 'teach', onclick: teach }, face, h('span', {}, h('span', { class: 'name' }, say('drawers.teach')), h('span', { class: 'soft' }, say('drawers.teach.from'))))
 }
 
-const painting = (item, pick) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.5), 2.4)}`, onclick: () => pick(item) },
+const painting = (item, pick, picked) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, 'aria-pressed': picked === null || picked === undefined ? null : String(picked), style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.5), 2.4)}`, onclick: () => pick(item) },
   h('img', { src: face(item, 480), alt: item.says || say('drawers.a_picture'), loading: 'lazy', decoding: 'async' }))
 
 const when = made => new Intl.DateTimeFormat(spoken(), { dateStyle: 'long', timeStyle: 'short' }).format(new Date(made * 1000))

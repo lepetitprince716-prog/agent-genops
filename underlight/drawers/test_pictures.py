@@ -138,6 +138,25 @@ class Remembering(Pictures):
         self.assertEqual(find("100%"), ["two.png"])
         self.assertEqual(find("snow"), [])
 
+    def test_the_gallery_is_narrowed_by_what_drew_and_by_a_list_of_files(self):
+        self.drawn(settings={"seed": 5, "shape": "wide", "styles": [{"name": "ink/rain.safetensors", "strength": 1}]})
+        self.picture("two.png")
+        ask = lambda **given: operations.run("open_drawer", {"what": "picture", **given}, self.page)["result"]
+        for _ in range(100):
+            if not (told := ask())["unread"]:
+                break
+            time.sleep(0.05)
+        names = lambda **given: sorted(item["file"].replace("\\", "/") for item in ask(**given)["items"])
+        self.assertEqual(names(), ["Underlight/a.png", "two.png"])
+        [model], [style] = told["used"]["models"], told["used"]["styles"]
+        self.assertEqual((style["id"], style["count"], model["count"]), ("rain.safetensors", 1, 1))
+        self.assertEqual(names(style_file=style["id"]), ["Underlight/a.png"])
+        self.assertEqual(names(model_file=model["id"]), ["Underlight/a.png"])
+        self.assertEqual(names(model_file="another.safetensors"), [])
+        self.assertEqual(names(narrow=True, among=["two.png"]), ["two.png"])
+        self.assertEqual(names(narrow=True), [])
+        self.assertNotIn("used", ask(after=1))
+
     def test_a_style_without_a_picture_borrows_the_last_one_made_with_it(self):
         self.style("ink/rain")
         self.look("style")

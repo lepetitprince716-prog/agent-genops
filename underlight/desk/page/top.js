@@ -34,7 +34,7 @@ view(() => {
   fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, desk.menu === 'look' && [lookKey(), place()], guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
     h('h1', {}, h('button', { type: 'button', class: 'home', onclick: home }, 'Underlight', h('span', {}, ' Sketchiii'))),
     desk.opened && !desk.firstStart && [
-      act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),
+      act('pictures', say('desk.mine'), { class: 'mine', ...desk.offers.has('open_drawer') ? { 'aria-haspopup': 'dialog', onclick: () => { Object.assign(desk, { menu: '', open: '' }); show(); drawers('picture') } } : { 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') } }),
       waiting() ? act('plug', asks(waiting()), { class: 'came', onclick: () => lookAtQuestion(waiting()) }) : act('plug', guest(), { class: isHere() ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: '' }); show() } }),
       came() && act('image', say(isComing(came()) ? 'desk.came.drawing' : 'desk.came'), { class: 'came', onclick: () => lookAt(came()) })
     ],
