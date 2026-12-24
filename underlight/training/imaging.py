@@ -3,13 +3,14 @@ from __future__ import annotations
 import io
 import math
 import os
-import shutil
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
+
+from .bare import bare
 
 _AS_IT_IS = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}
 _SIDE = 16
@@ -28,7 +29,7 @@ class Prepared:
 
 
 def prepare(source: Path, target: Path, area: int) -> Prepared:
-    """Write a copy the trainers can read next to `target`, without its suffix. An ordinary picture is copied byte for byte."""
+    """Write a copy the trainers can read next to `target`, without its suffix. The pixels of an ordinary picture are not packed anew. What a camera or a program wrote beside them stays behind."""
     try:
         with Image.open(source) as opened:
             kind = opened.format or ""
@@ -45,9 +46,9 @@ def prepare(source: Path, target: Path, area: int) -> Prepared:
         scale = math.sqrt(area / (width * height))
         image = image.resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.LANCZOS)
         changes.append("reduced")
-    if not changes and kind in _AS_IT_IS:
+    if not changes and kind in _AS_IT_IS and (body := bare(source.read_bytes())):
         file = target.with_suffix(_AS_IT_IS[kind])
-        shutil.copyfile(source, file)
+        file.write_bytes(body)
     else:
         file = target.with_suffix(".png")
         image.save(file)

@@ -17,7 +17,8 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageCms, ImageDraw
+from PIL.PngImagePlugin import PngInfo
 
 from underlight.cards import shelf
 from underlight.hub import nearest, operations, places, requests, tasks, texts
@@ -144,6 +145,28 @@ class LookingOver(unittest.TestCase):
                 if change:
                     self.assertIn(change, made.changes)
                 file.replace(place / f"done-{name}")
+
+    def test_a_photograph_gives_its_pixels_and_not_where_and_by_whom_it_was_taken(self):
+        exif = Image.Exif()
+        exif[0x013B] = "Mariette Duval"
+        exif[0x010E] = "Mariette's garden"
+        note = PngInfo()
+        note.add_text("parameters", "Mariette in the garden")
+        xmp = b"<x:xmpmeta>Mariette</x:xmpmeta>"
+        kinds = {"a.jpg": {"xmp": xmp, "comment": b"Mariette", "progressive": True}, "a.png": {"pnginfo": note}, "a.webp": {"xmp": xmp}, "b.webp": {"xmp": xmp, "lossless": True}}
+        with tempfile.TemporaryDirectory() as folder:
+            place = Path(folder)
+            (place / "made").mkdir()
+            for name, more in kinds.items():
+                drawing(1, (300, 300)).save(place / name, exif=exif, icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes(), **more)
+                with (place / name).open("ab") as file:
+                    file.write(b"Mariette behind the end")
+                made = place / "made" / imaging.prepare(place / name, place / "made" / name.replace(".", "_"), 1 << 20).file
+                self.assertNotIn(b"Mariette", made.read_bytes(), name)
+                self.assertEqual(made.suffix, (place / name).suffix)
+                with Image.open(place / name) as before, Image.open(made) as after:
+                    self.assertEqual((before.convert("RGB").tobytes(), before.info["icc_profile"]), (after.convert("RGB").tobytes(), after.info["icc_profile"]), name)
+                    self.assertFalse(after.getexif())
 
     def test_something_that_is_no_picture_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
