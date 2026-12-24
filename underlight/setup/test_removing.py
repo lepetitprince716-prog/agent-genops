@@ -65,7 +65,7 @@ class Whole(Bench):
         super().setUp()
         whole = self.call.places.comfy / "Grüße, all of it"
         self.code = whole / "ComfyUI_windows_portable" / "ComfyUI"
-        for name in ("comfy", "custom_nodes/underlight-sketchiii", "custom_nodes/example", "models/loras", "user/underlight", "input/underlight", "output/video"):
+        for name in ("comfy", "custom_nodes/underlight-sketchiii", "custom_nodes/example", "models/loras", "user/underlight", "input/underlight", "input/3d", "output/video"):
             (self.code / name).mkdir(parents=True)
         for name in ("main.py", "nodes.py", "execution.py", "folder_paths.py", "output/video/a.mp4", "output/_output_images_will_be_put_here", "models/loras/put_loras_here", "input/example.png"):
             (self.code / name).write_text("")
@@ -94,7 +94,7 @@ class Whole(Bench):
         self.assertEqual(([str(self.whole)], [], 1), (told["goes"], told["stays"], told["pictures"]))
 
     def test_what_somebody_else_laid_into_it_stays_and_is_named(self):
-        theirs = [self.whole / "my taxes.txt", self.code / "models" / "loras" / "mine.safetensors", self.code / "custom_nodes" / "another", self.code / "input" / "cat.png", self.code / "user" / "default" / "workflows" / "w.json"]
+        theirs = [self.whole / "my taxes.txt", self.code / "models" / "loras" / "mine.safetensors", self.code / "custom_nodes" / "another.py", self.code / "input" / "cat.png", self.code / "user" / "default" / "workflows" / "w.json"]
         for path in theirs:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("")

@@ -105,7 +105,8 @@ def strangers(comfyui: placing.ComfyUI) -> list[Path]:
 
 
 def _beside(folder: Path, known: set[str]) -> list[Path]:
-    return [path for path in folder.iterdir() if path.name not in known] if folder.is_dir() else []
+    found = [path for path in folder.iterdir() if path.name not in known] if folder.is_dir() else []
+    return [path for path in found if path.is_file() or any(one.is_file() for one in path.rglob("*"))]
 
 
 def _without(folder: Path, others: list[Path]) -> list[Path]:
