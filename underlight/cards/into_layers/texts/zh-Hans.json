@@ -31,7 +31,7 @@
  "card.into_layers.part.network": "加载背景移除模型",
  "card.into_layers.part.depth_model": "加载Depth Anything 3",
  "card.into_layers.part.depth": "运行Depth Anything 3",
- "card.into_layers.part.find": "物体检测",
+ "card.into_layers.part.find": "目标检测",
  "card.into_layers.part.words": "字符串（多行）",
  "card.into_layers.part.cut": "裁切蒙版区域",
  "card.into_layers.part.redraw": "局部重绘",
