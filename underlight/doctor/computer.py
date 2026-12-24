@@ -44,6 +44,8 @@ def card(around: Around) -> Iterator[Wrong]:
         return
     ours = next((b for b in builds if b.tag == build), None)
     if ours is None:
+        if build not in machine.KNOWN_BUILDS:  # PyTorch has more builds than the table
+            return
         yield Wrong(Trouble("card_not_supported", card=cards[0].name, build=build), "stops")
     elif ours.driver_ok is False:
         yield Wrong(Trouble("driver_too_old", have=str(cards[0].driver_version), needs=ours.needs_driver), "stops")

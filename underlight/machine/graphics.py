@@ -12,6 +12,7 @@ from .host import Host
 from .model import Busy, Gpu, Graphics, TorchBuild, Unknown
 
 TABLE = json.loads((Path(__file__).parent / "torch_builds.json").read_text(encoding="utf-8"))
+KNOWN_BUILDS = frozenset(entry["tag"] for entry in TABLE["builds"])
 
 _VENDORS = {0x10DE: "nvidia", 0x1002: "amd", 0x1022: "amd", 0x8086: "intel", 0x1414: "microsoft"}
 _FIELDS = "index,uuid,name,memory.total,memory.used,memory.free,driver_version,utilization.gpu"

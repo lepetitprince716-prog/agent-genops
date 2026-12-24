@@ -442,6 +442,11 @@ class Computer(Stage):
         self.assertEqual(self.codes_of(computer.card, graphics=machine.Graphics((), ())), ["no_nvidia_card"])
         self.assertEqual(self.codes_of(computer.card, graphics=machine.Unknown("nvidia-smi says nothing")), ["card_does_not_answer"])
 
+    def test_a_pytorch_that_the_table_does_not_know_is_not_said_to_be_wrong_for_the_card(self):
+        card = replace(a_computer().graphics.gpus[0], torch_builds=(machine.TorchBuild("cu130", "13.0", "2.9", "2.14", "", "580", True),))
+        for build, codes in (("cu121", []), ("cu129", []), ("cu134", []), ("cu118", ["card_not_supported"])):
+            self.assertEqual(self.codes_of(computer.card, Engine(torch=f"2.8.0+{build}"), graphics=machine.Graphics((card,), ())), codes, build)
+
     def test_memory(self):
         off = replace(a_computer().memory, page_file=machine.PageFile("off", (), 0))
         full = replace(a_computer().memory, commit_free_mb=900)
