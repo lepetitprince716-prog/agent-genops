@@ -4,9 +4,17 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from ...files import read_json, write
 from .. import Plan, Seen, hearing
+
+
+def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
+    """Every start writes into the same file, and what the one before left there would count as steps while this one still loads."""
+    if plan.here and (rows := Path(plan.here) / "progress.jsonl").is_file():
+        rows.replace(rows.with_name(f"progress-before-part{plan.part}.jsonl"))
+    return files
 
 
 def seen(plan: Plan, place: Path, part: int) -> Seen:
@@ -44,8 +52,4 @@ def _last_rows(path: Path, count: int = 40) -> list[dict]:
             rows.append(json.loads(line))
         except ValueError:
             pass
-    # The clock starts again with every part.
-    for place in range(len(rows) - 1, 0, -1):
-        if rows[place]["elapsed_s"] < rows[place - 1]["elapsed_s"]:
-            return rows[place:]
     return rows
