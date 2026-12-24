@@ -1,6 +1,6 @@
 import { ROLES, broken, dressed, halves, isTall, pieces, scriptOf } from './words.js'
 import { HERE, capOf, isPlain, measure, plainOf, stackOf, writes } from './type.js'
-import { Ground, papers as coloured } from './ground.js'
+import { Ground, alike, framing, papers as coloured } from './ground.js'
 
 /**
  * A composition is plain data, in thousandths of the picture's width:
@@ -9,16 +9,18 @@ import { Ground, papers as coloured } from './ground.js'
  */
 const W = 1000
 const FACTS = ['line', 'when', 'where', 'by']
-const LOOKS = { open: ['book', 'loud', 'cut', 'tin', 'round', 'quiet', 'tale'], wall: ['loud', 'cut', 'round', 'tale', 'tin'], tower: ['tin', 'book', 'loud', 'tale', 'quiet', 'cut'], apart: ['quiet', 'book', 'tin', 'cut', 'round'], sheet: ['loud', 'book', 'round', 'cut', 'tale', 'tin', 'quiet'], behind: ['loud', 'round', 'tale', 'cut'], gallery: ['book', 'quiet', 'tin', 'tale'], spine: ['loud', 'cut', 'tin', 'round', 'tale'] }
+const LOOKS = { open: ['book', 'loud', 'cut', 'tin', 'round', 'quiet', 'tale'], wall: ['loud', 'cut', 'round', 'tale', 'tin'], tower: ['tin', 'book', 'loud', 'tale', 'quiet', 'cut'], apart: ['quiet', 'book', 'tin', 'cut', 'round'], sheet: ['loud', 'book', 'round', 'cut', 'tale', 'tin', 'quiet'], behind: ['loud', 'round', 'tale', 'cut'], gallery: ['book', 'quiet', 'tin'], spine: ['loud', 'cut', 'tin', 'round', 'tale'] }
 /** Looks that need paper beside the picture. */
 const PAPERED = ['sheet', 'gallery', 'spine']
 const looks = Object.keys(LOOKS)
 /** Looks in which a title in Latin letters comes apart. They are made when somebody asks for one. */
 const APART = ['tower', 'apart']
-/** Looks that stand in the picture itself. Letters on paper are read from further away. */
+/** Looks that stand in the picture itself. In Latin letters they are the best there is on a clear sky, and else nothing beside those on paper. */
 const ON_PICTURE = ['open', 'wall']
 /** Looks that not every script or every shape of picture can have. Another one comes where they are asked for and cannot stand. */
 const PARTIAL = ['gallery', 'spine']
+
+const groundOf = ({ scene, script }, more) => new Ground(scene, { latin: script === 'latin', ...more })
 
 const range = (count, make) => Array.from({ length: count }, (_, n) => make(n))
 const cross = lists => Object.entries(lists).reduce((all, [key, values]) => all.flatMap(item => values.map(value => ({ ...item, [key]: value }))), [{}])
@@ -44,16 +46,13 @@ export function ranked({ scene, words, voices, language = '', look = '', voice =
     const fit = LOOKS[name].filter(one => wanted.includes(one))
     const ranked = (fit.length ? fit : wanted).map((one, place) => ({ one, cost: unlike(voices[one].mood, scene.mood) + place * 0.12 })).sort((a, b) => a.cost - b.cost)
     for (const { one, cost } of ranked.slice(0, look ? 6 : 4)) {
-      for (const best of made(name, { ...page, voice: one, weight: voices[one].weight })) found.push({ ...best, cost: best.cost + cost * 1.6 - (name === like ? 1 : 0) + (script === 'latin' && ON_PICTURE.includes(name) ? 1.6 : 0) })
+      for (const best of made(name, { ...page, voice: one, weight: voices[one].weight })) found.push({ ...best, cost: best.cost + cost * 1.6 - (name === like ? 1 : 0) })
     }
   }
   return chosen(found, count, Boolean(look), Boolean(voice), script === 'latin').map(({ form, ...one }) => one)
 }
 
 const unlike = (mood, picture) => mood ? 0.35 * Math.abs(mood.graphic - picture.graphic) + 0.3 * Math.abs(mood.dark - picture.dark) + 0.5 * Math.abs(mood.colour - picture.colour) + 0.6 * Math.max(0, picture.busy - mood.busy) : 0
-
-/** Two papers that nobody tells apart at a glance. */
-const alike = (a, b) => a === b || Boolean(a && b) && Math.hypot(...[1, 3, 5].map(at => parseInt(a.slice(at, at + 2), 16) - parseInt(b.slice(at, at + 2), 16))) < 70
 
 /** Voices that look like one another from afar. */
 const HEAVY = ['loud', 'cut', 'round']
@@ -62,7 +61,7 @@ const HEAVY = ['loud', 'cut', 'round']
 function chosen(found, count, oneLook, oneVoice, latin) {
   const picked = []
   while (picked.length < count && found.length) {
-    const worth = one => one.cost + picked.reduce((sum, other) => sum + (!oneLook && other.look === one.look ? (other.form === one.form ? latin ? 5 : 2 : latin ? 1.8 : 1) + (other.paper === one.paper ? 0.4 : 0) : 0) + (!oneLook && latin && alike(other.paper, one.paper) ? 1.2 : 0) + (!oneVoice && other.voice === one.voice ? latin ? 2.2 : 1.5 : !oneVoice && latin && HEAVY.includes(other.voice) && HEAVY.includes(one.voice) ? 0.6 : 0), 0)
+    const worth = one => one.cost + picked.reduce((sum, other) => sum + (!oneLook && other.look === one.look ? (other.form === one.form ? latin ? 5 : 2 : latin ? 1.8 : 1) + (other.paper === one.paper ? 0.4 : 0) : 0) + (!oneLook && latin && alike(other.paper, one.paper) ? 2 : 0) + (!oneVoice && other.voice === one.voice ? latin ? 2.2 : 1.5 : !oneVoice && latin && HEAVY.includes(other.voice) && HEAVY.includes(one.voice) ? 0.6 : 0), 0)
     picked.push(found.splice(found.reduce((best, one, place) => (worth(one) < worth(found[best]) ? place : best), 0), 1)[0])
   }
   return picked
@@ -79,11 +78,22 @@ function made(look, page) {
 
 function finished(look, page, { ground, blocks, cost, form }) {
   ground.ink(blocks)
-  const plain = [ground.scene.inks.light, ground.scene.inks.dark].filter(ink => blocks.some(block => block.ink === ink)).length
   return {
-    cost: cost + ground.pale(blocks) + (page.script === 'latin' && plain > 1 ? 2 : 0), form, look, voice: page.voice, script: page.script, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
+    cost: cost + ground.pale(blocks) + (page.script === 'latin' ? unruly(look, ground, blocks) : 0), form, look, voice: page.voice, script: page.script, canvas: ground.canvas, at: ground.at, tall: page.scene.tall, paper: ground.paper,
     blocks: blocks.map(({ boxes, ...block }) => block)
   }
+}
+
+/** What a poster in Latin letters loses beyond its place: black and white beside each other, and over a picture a title that is small or hardly larger than the date, or ground that is not calm. */
+function unruly(look, ground, blocks) {
+  const both = [ground.scene.inks.light, ground.scene.inks.dark].every(ink => blocks.some(block => block.ink === ink)) ? 2 : 0
+  if (!ON_PICTURE.includes(look)) return both
+  const title = blocks.find(block => block.role === 'title'), largest = block => Math.max(...block.rows.map(row => row.size))
+  const rank = largest(title) / Math.max(1, ...blocks.filter(block => block !== title).map(largest))
+  // two calm halves, night and snow, are no calm ground for a line that crosses them
+  const calm = ground.unrest(title.boxes) < 0.02 && ground.contrast(title.ink, title.boxes, 0.02) >= 3
+  const small = Math.max(0, Math.log2(0.1 * Math.sqrt(W * ground.scene.tall) / largest(title)))
+  return both + 3 * Math.max(0, 1.7 - rank) + 3 * small + (calm ? -1 : 4)
 }
 
 const inked = line => line.long - line.before - line.after
@@ -141,9 +151,12 @@ function justified(page, set, wide, most, gap) {
 
 const moved = ({ block }, x, y) => ({ ...block, rows: block.rows.map(({ box, ...row }) => ({ ...row, x: row.x + x, y: row.y + y })), boxes: block.rows.map(({ box: [left, top, wide, high] }) => [left + x, top + y, left + x + wide, top + y + high]) })
 
+/** Who says the date. Small capitals of a black letter are riddles, so there the plain voice does. */
+const dated = page => page.script === 'latin' && page.voice === 'tale' ? 'plain' : page.voice
+
 /** One of the small texts, broken where it has to be. */
 function small(page, role, size, wide, align, strong) {
-  const voice = strong ? page.voice : page.weight < 0.45 ? page.voice : plainOf(page.voice)
+  const voice = strong ? dated(page) : page.weight < 0.45 ? page.voice : plainOf(page.voice)
   const stack = stackOf(voice, page.script)
   const width = text => measure(text, stack).long * size
   const latin = page.script === 'latin'
@@ -194,7 +207,7 @@ const shrunk = (size, wanted) => 1.5 * Math.max(0, Math.log2(wanted / size))
 const BUILDERS = {
   /** In the emptiest part of the picture, as large as it allows. */
   open(page) {
-    const ground = new Ground(page.scene), area = room(page), found = [], wanted = 21 * page.u
+    const ground = groundOf(page), area = room(page), found = [], wanted = 21 * page.u
     for (const count of counts(page)) {
       const set = titled(page, count)
       const longest = Math.max(...set.lines.map(line => line.long))
@@ -228,7 +241,7 @@ const BUILDERS = {
 
   /** A wall of letters: every line fills the width. */
   wall(page) {
-    const ground = new Ground(page.scene), area = room(page, 4), found = []
+    const ground = groundOf(page), area = room(page, 4), found = []
     for (const count of counts(page).filter(count => count < 5)) {
       const set = titled(page, count)
       for (const s of [1, 0.8, 0.62]) {
@@ -241,7 +254,7 @@ const BUILDERS = {
           if (free < 0) continue
           const top = area.top + (above ? facts.high + 3 * page.u : 0) + free * step
           for (const x of s < 1 ? [area.left, area.right - title.wide] : [area.left])
-            found.push({ ground, cost: shrunk(least, 13 * page.u) + set.lonely + (most > 2.6 * least ? 0.8 : 0) + (step % 1 ? 0.35 : 0) + (1 - s) * 0.8 + (above && page.script === 'latin' ? 0.5 : 0), blocks: [moved(title, x, top), ...facts.at(above ? area.top : area.bottom - facts.high)] })
+            found.push({ ground, cost: shrunk(least, 13 * page.u) + set.lonely + (most > 2.6 * least ? 0.8 : 0) + (step % 1 ? 0.35 : 0) + (1 - s) * 0.8 + (above && page.script === 'latin' ? 1.5 : 0), blocks: [moved(title, x, top), ...facts.at(above ? area.top : area.bottom - facts.high)] })
         }
       }
     }
@@ -250,7 +263,7 @@ const BUILDERS = {
 
   /** One tall line along the side; in columns for scripts that know them. */
   tower(page) {
-    const ground = new Ground(page.scene), area = room(page), found = [], upright = !['latin', 'ko'].includes(page.script)
+    const ground = groundOf(page), area = room(page), found = [], upright = !['latin', 'ko'].includes(page.script)
     for (const count of counts(page).filter(count => count <= (upright ? 3 : 2))) {
       const set = titled(page, count, upright ? 'down' : 'across')
       const longest = Math.max(...set.lines.map(line => line.long))
@@ -274,7 +287,7 @@ const BUILDERS = {
 
   /** The words stand apart from each other, with the picture between them. */
   apart(page) {
-    const ground = new Ground(page.scene), area = room(page, 5), found = [], solid = !['latin', 'ko'].includes(page.script)
+    const ground = groundOf(page), area = room(page, 5), found = [], solid = !['latin', 'ko'].includes(page.script)
     const letters = [...page.words.title.replace(/\s/g, '')]
     const facts = (align, wide = 0.5) => list(page, { wide: area.wide * wide, align, size: Math.max(smallest(page), 2.9 * page.u), big: 1.8 })
     if (solid && letters.length > 1 && letters.length < 7 && letters.every(isTall) && !/[^\p{L}ー]/u.test(letters.join(''))) {
@@ -335,7 +348,7 @@ const BUILDERS = {
       const needed = title.high + (facts.high ? facts.high + 4 * u : 0) + 2 * m, tall = given || needed
       if (needed > tall || !given && tall > scene.tall * 1.05 || least < 6 * u) continue
       papers.forEach((paper, place) => {
-        const ground = new Ground(scene, { paper, canvas: beside ? page.sheet : [W, from + tall] })
+        const ground = groundOf(page, { paper, canvas: beside ? page.sheet : [W, from + tall] })
         found.push({ ground, cost: (page.script === 'latin' ? 2.4 : 1.9) + place * 0.12 + set.lonely + shrunk(least, 12 * u) + (most > 2.6 * least ? 0.6 : 0) + 0.8 * Math.max(0, tall / scene.tall - 0.5) + (tall - needed) / tall + (page.script === 'latin' && !given && from + tall > 1.75 * W ? 1.5 : 0) + (page.script === 'latin' && count > 2 ? 0.7 : 0), blocks: [moved(title, left, from + m), ...facts.at(from + tall - m - facts.high)] })
       })
     }
@@ -347,16 +360,16 @@ const BUILDERS = {
     if (page.script !== 'latin') return []
     const { scene } = page, found = [], tall = scene.tall
     const margin = 0.13 * Math.sqrt(W * Math.max(tall, W)), wide = W + 2 * margin, u = Math.sqrt(wide * (tall + 4 * margin)) / 100
-    const words = { ...page, u }, paper = page.paper || scene.inks.paper
+    const words = { ...page, u }, paper = page.paper || framing(scene.inks)
     for (const count of counts(page).filter(count => count < 4)) {
       const set = titled(page, count), leading = set.cap + 0.34
       const size = Math.min(W / Math.max(...set.lines.map(line => line.long)), 9 * u)
       if (size < 6.4 * u) continue
-      const title = stacked(page, set, size, 'left', leading), facts = credits(words, { wide: W, size: 4.4 * u })
+      const title = stacked(page, set, size, 'left', leading), facts = credits(words, { wide: W, size: 4.4 * u, big: 1.2 })
       if (!facts.fits) continue
       const top = margin + tall + 0.62 * margin, foot = top + title.high + (facts.empty ? 0 : 4.2 * u), high = foot + facts.high + margin
-      const ground = new Ground(scene, { paper, canvas: [wide, high], at: [margin, margin] })
-      found.push({ ground, cost: 1.5 + set.lonely + shrunk(size, 9 * u) + 0.45 * (count - 1), blocks: [moved(title, margin, top), ...facts.at(margin, foot)] })
+      const ground = groundOf(page, { paper, canvas: [wide, high], at: [margin, margin] })
+      found.push({ ground, cost: 1.5 + set.lonely + (page.weight > 0.45 ? 1 : 0) + shrunk(size, 9 * u) + 0.45 * (count - 1), blocks: [moved(title, margin, top), ...facts.at(margin, foot)] })
     }
     return found
   },
@@ -369,13 +382,13 @@ const BUILDERS = {
       const set = titled(page, count), facts = credits(words, { wide: column * u, size: 3.5 * u })
       if (!facts.fits) continue
       const area = { left: m, bottom: tall - m - (facts.empty ? 0 : facts.high + 5 * u) }
-      const size = Math.min((area.bottom - m) / Math.max(...set.lines.map(line => line.long)), 24 * u) * s
+      const size = Math.min((area.bottom - m) / Math.max(...set.lines.map(line => line.long)), 28 * u) * s
       if (size < 11 * u) continue
       const title = climbing(page, set, size, 'left', area), strip = 2 * m + Math.max(title.deep, facts.wide)
-      if (strip > 0.46 * W) continue
+      if (strip > 0.5 * W) continue
       papersOf(page).forEach((paper, place) => [0, 1].forEach(right => {
-        const ground = new Ground(scene, { paper, canvas: [W + strip, tall], at: [right ? 0 : strip, 0] }), x = right ? W : 0
-        found.push({ ground, cost: 1.5 + set.lonely + place * 0.12 + right * 0.1 + shrunk(size, 15 * u) + 1.2 * Math.abs(title.deep - facts.wide) / strip, blocks: [{ ...title.block, rows: title.block.rows.map(row => ({ ...row, x: row.x + x })), boxes: title.block.boxes.map(([left, top, right, bottom]) => [left + x, top, right + x, bottom]) }, ...facts.at(m + x, tall - m - facts.high)] })
+        const ground = groundOf(page, { paper, canvas: [W + strip, tall], at: [right ? 0 : strip, 0] }), x = right ? W : 0
+        found.push({ ground, cost: 1.5 + set.lonely + place * 0.12 + right * 0.1 + 4 * (1 - s) + shrunk(size, 15 * u) + (facts.empty ? 0 : 1.2 * Math.abs(title.deep - facts.wide) / strip), blocks: [{ ...title.block, rows: title.block.rows.map(row => ({ ...row, x: row.x + x })), boxes: title.block.boxes.map(([left, top, right, bottom]) => [left + x, top, right + x, bottom]) }, ...facts.at(m + x, tall - m - facts.high)] })
       }))
     }
     return found
@@ -384,7 +397,7 @@ const BUILDERS = {
   /** A large word that the figure stands in front of. */
   behind(page) {
     const found = BUILDERS.wall(page)
-    const ground = new Ground(page.scene, { behind: true })
+    const ground = groundOf(page, { behind: true })
     return found.map(option => ({ ...option, ground, cost: option.cost + 0.3, blocks: option.blocks.map(block => block.role === 'title' ? { ...block, behind: true, boxes: block.boxes.flatMap((box, n) => lettersOf(box, [...block.rows[n].text].length)) } : block) }))
   }
 }
@@ -393,11 +406,11 @@ const BUILDERS = {
 const papersOf = ({ scene, paper, script }) => paper ? [paper] : script === 'latin' ? [...new Set([...coloured(scene.inks), scene.inks.dark, scene.inks.paper])] : [...scene.inks.own.filter(one => one.strength > 0.09).slice(0, 2).map(one => one.ink), scene.inks.dark, scene.inks.paper]
 
 /** Date and place, what one has to know to come, larger than the rest. All of it begins at one edge, a line of it is one thing and only breaks after a comma. */
-function credits(page, { wide, size, align = 'left', roles = ['line', 'when', 'where', 'by'] }) {
+function credits(page, { wide, size, big = 1.45, align = 'left', roles = ['line', 'when', 'where', 'by'] }) {
   const items = []
   let y = 0, most = 0, fits = true
   for (const role of roles.filter(role => page.words[role])) {
-    const strong = role === 'when', item = small(page, role, strong ? Math.max(size, Math.min(size * 1.3, 0.99 * wide / widest(page, role))) : size, wide, align, strong)
+    const strong = role === 'when', item = small(page, role, strong ? Math.max(size, Math.min(size * big, 0.99 * wide / widest(page, role))) : size, wide, align, strong)
     if (items.length) y += size * (items.at(-1).role === 'line' ? 1 : 0.62)
     items.push({ item, y, role })
     y += item.high
@@ -408,11 +421,11 @@ function credits(page, { wide, size, align = 'left', roles = ['line', 'when', 'w
 }
 
 /** How wide the date comes at size 1 when it breaks where it may. */
-const widest = (page, role) => Math.max(...page.words[role].split('\n').flatMap(line => halves(dressed(line, page.script, role))).map(text => measure(text.trim(), stackOf(page.voice, page.script)).long))
+const widest = (page, role) => Math.max(...page.words[role].split('\n').flatMap(line => halves(dressed(line, page.script, role))).map(text => measure(text.trim(), stackOf(dated(page), page.script)).long))
 
 /** The title across the whole top of the paper, the small texts down its left side, and the picture running out to the lower right. */
 function corner(page, papers) {
-  const { scene, script } = page, upright = !['latin', 'ko'].includes(script), side = script === 'latin' ? 470 : 330, wide = W + side, u = Math.sqrt(wide * (scene.tall + side)) / 100, m = 5 * u, found = []
+  const { scene, script } = page, upright = !['latin', 'ko'].includes(script), side = script !== 'latin' ? 330 : FACTS.some(role => page.words[role]) ? 470 : 250, wide = W + side, u = Math.sqrt(wide * (scene.tall + side)) / 100, m = 5 * u, found = []
   const words = { ...page, u }
   for (const count of counts(page).filter(count => count < 3)) {
     const set = titled(page, count), title = justified(page, set, wide - 2 * m, 34 * u, 1.6 * u)
@@ -422,7 +435,7 @@ function corner(page, papers) {
     const together = script === 'latin', head = date ? null : list(words, { wide: space, align: 'left', size, big: 1.5, roles: together ? [] : ['when'] }), foot = list(words, { wide: space, align: 'left', size, roles: together ? ['line', 'when', 'where', 'by'] : FACTS.filter(role => role !== 'when') })
     if (!foot.fits || (date?.deep ?? head.high) + foot.high + m > scene.tall - m) continue
     papers.forEach((paper, place) => {
-      const ground = new Ground(scene, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
+      const ground = groundOf(page, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
       const facts = [...(date ? [date.block] : head.at(m, top)), ...foot.at(m, top + scene.tall - m - foot.high)]
       found.push({ ground, form: 'corner', cost: (scene.tall < W && script !== 'latin' ? 2.3 : 1.7) + place * 0.12 + set.lonely + shrunk(least, 15 * u) + (most > 2.2 * least ? 0.8 : 0) + (head && !head.fits ? 1 : 0), blocks: [moved(title, m, m), ...facts] })
     })
@@ -506,7 +519,7 @@ function boxesOf(script, block) {
 
 /** What a poster costs as it stands. Words on each other, over the edge or over the figure cost more than any other flaw. */
 function judged({ scene, voices }, { paper, canvas, at, script, voice, blocks }) {
-  const ground = new Ground(scene, { paper, canvas, at, behind: blocks.some(block => block.behind) })
+  const ground = groundOf({ scene, script }, { paper, canvas, at, behind: blocks.some(block => block.behind) })
   return ground.judge(blocks.filter(block => block.rows.length).map(block => ({ ...block, boxes: boxesOf(script, block) })), voices[voice]?.weight ?? 0.6)
 }
 

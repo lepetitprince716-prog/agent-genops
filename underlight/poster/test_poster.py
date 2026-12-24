@@ -397,6 +397,31 @@ class OurVoicesTest(unittest.TestCase):
             self.assertNotEqual(found[0]["look"], "spine")
 
 
+    def test_a_title_in_latin_letters_stands_over_the_picture_where_the_sky_is_clear_and_nowhere_else(self) -> None:
+        rough = np.random.default_rng(4).uniform(0, 1, (30, 45, 1)).repeat(16, 0).repeat(16, 1) * np.array((0.4, 0.5, 0.3)) + 0.05
+        clear = rough.copy()
+        clear[:220] = (0.72, 0.82, 0.92)
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            for picture, calm in ((clear, True), (rough, False)):
+                found = propose(picture.astype(np.float32), "title: Undertow", Path(holder), work_dir=Path(holder))
+                over = [one for one in found if not one["paper"]]
+                with self.subTest(calm=calm):
+                    self.assertEqual(bool(over), calm)
+                    for one in over:
+                        self.assertLess(max(row["y"] for row in one["blocks"][0]["rows"]), 220 / 720 * 1000)
+
+    def test_an_orange_picture_gets_orange_paper_and_no_brown_one(self) -> None:
+        picture = np.full((720, 480, 3), (0.75, 0.75, 0.73), np.float32)
+        picture[260:460, 160:320] = (0.74, 0.37, 0.15)
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            papers = [one["paper"] for one in propose(picture, "title: The Lighthouse Keeper", Path(holder), work_dir=Path(holder)) if one["paper"]]
+            colours = [[int(paper[at:at + 2], 16) for at in (1, 3, 5)] for paper in papers]
+            self.assertTrue(any(red > 230 and blue < 130 for red, _, blue in colours), papers)
+            self.assertFalse([paper for paper, (red, green, blue) in zip(papers, colours) if red - blue > 40 and red < 200], papers)
+
+
 class LeftoverTest(unittest.TestCase):
     def test_what_an_earlier_page_left_goes_and_a_page_at_work_stays(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -425,6 +450,14 @@ class SceneTest(unittest.TestCase):
         picture = np.full((600, 400, 3), 0.95, np.float32)
         picture[60:540, 40:360] = (0.6, 0.1, 0.1)
         np.testing.assert_allclose(read_scene(picture)["frame"], [100, 150, 900, 1350], atol=12)
+
+
+    def test_a_quiet_colour_that_covers_much_is_a_paper_and_no_ink(self) -> None:
+        meadow = np.full((300, 200, 3), (0.21, 0.34, 0.25), np.float32)
+        meadow[:120] = (0.8, 0.85, 0.86)
+        inks = read_scene(meadow)["inks"]
+        self.assertEqual(len(inks["tones"]), 2)
+        self.assertFalse(inks["own"])
 
 
 class FacesTest(unittest.TestCase):

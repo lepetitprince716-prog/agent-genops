@@ -200,7 +200,8 @@ def _rare(lab: np.ndarray) -> np.ndarray:
 
 
 def _inks(picture: np.ndarray) -> dict[str, Any]:
-    """Colours to letter with, taken from the picture: its own strong ones, its dark, its light, and a paper to go beside it."""
+    """Colours to letter with, taken from the picture: its own strong ones, its dark, its light, and a paper to go beside it.
+    `tones` are quiet colours that cover much of it, such as wet grass or a pale sky. They are papers, never letters."""
     flat = _oklab(_reduced(picture, 128, calm=3).reshape(-1, 3))
     lightness, chroma = flat[:, 0], np.hypot(flat[:, 1], flat[:, 2])
 
@@ -211,13 +212,15 @@ def _inks(picture: np.ndarray) -> dict[str, Any]:
     dark = _hex(0.2, *tint(lightness <= np.quantile(lightness, 0.2), 0.03))
     light = _hex(0.97, *tint(lightness >= np.quantile(lightness, 0.8), 0.012))
     paper = _hex(0.945, *tint(chroma >= np.quantile(chroma, 0.5), 0.018))
-    own = []
+    own, tones = [], []
     for centre, share in _clusters(flat):
         depth = float(np.hypot(centre[1], centre[2]))
         if depth > 0.055:
             own.append({"ink": _hex(*map(float, centre)), "share": round(share, 4), "strength": round(depth, 3)})
+        elif depth > 0.035 and share > 0.08 or 0.7 < centre[0] < 0.9 and share > 0.12:
+            tones.append({"ink": _hex(*map(float, centre)), "share": round(share, 4), "strength": round(depth, 3)})
     own.sort(key=lambda one: -one["strength"] * min(one["share"], 0.04) ** 0.25)
-    return {"dark": dark, "light": light, "paper": paper, "own": own[:6]}
+    return {"dark": dark, "light": light, "paper": paper, "own": own[:6], "tones": sorted(tones, key=lambda one: -one["share"])[:3]}
 
 
 def _clusters(flat: np.ndarray, count: int = 9) -> list[tuple[np.ndarray, float]]:
