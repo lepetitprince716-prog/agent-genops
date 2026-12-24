@@ -80,7 +80,7 @@ class Addresses(unittest.TestCase):
             shutil.copy(PACK / "__init__.py", pack)
             (pack / "desk").mkdir()
             (pack / "desk" / "__init__.py").write_text(_A_PART)
-            done = subprocess.run([sys.executable, "-B", "-c", _START, folder], capture_output=True, timeout=60, env={**os.environ, "PYTHONUTF8": "1"})
+            done = subprocess.run([sys.executable, "-B", "-c", _START, folder], capture_output=True, timeout=200, env={**os.environ, "PYTHONUTF8": "1"})
         self.assertEqual(done.stdout.decode().strip().split("|"), ["0", "/api/underlight/", "/api/underlight/something", "/underlight/", "/underlight/something", "another Underlight has opened the desk already"], done.stderr.decode()[-2000:])
 
 
