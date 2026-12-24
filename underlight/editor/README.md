@@ -31,6 +31,7 @@
 | `lamps.js` | the twelve rows of the light card as one or two lamps, and back |
 | `rulers.js`, `rulers.css` | what one turns: the door of `/underlight/page/knobs/` to a sheet in ComfyUI. Its panel stands at the foot in place of ComfyUI's rows |
 | `before.js` | the picture before, under the rulers where there is room, else as a strip under the new one |
+| `reach.js` | in a low window the row with the one button comes up over the rulers, so that it is always in view |
 | `tried.js` | five values of one setting as a strip over the whole table while they are the newest version |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
 | `ruler/` | measures an open workflow against the look we want |
