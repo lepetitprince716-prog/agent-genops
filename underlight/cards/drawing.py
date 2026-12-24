@@ -159,6 +159,8 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     set_to, hold, brought = _settings(call, chosen, choice, given, before, thing, held)
     if chosen.is_own and choice.clothes and call.door == "chat" and given["prompt"] and not given["prompt"].lstrip().startswith(choice.lead.strip()):
         given["prompt"] = choice.lead + chosen.dressed(choice, given["prompt"])  # nobody tells an AI how this model wants to be written to
+    elif "paper" in chosen.takes and call.door == "chat" and given["prompt"] and not foreign.is_careful(choice, [given["prompt"]]):
+        given["prompt"] = chosen.dressed(choice, given["prompt"])  # whoever stands at the old edge is finished on the new paper
     words = chosen.plain(given["prompt"]) or chosen.own_words(choice) or given["idea"]
     if not given["prompt"] and call.door != "page" and choice.writing:
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
