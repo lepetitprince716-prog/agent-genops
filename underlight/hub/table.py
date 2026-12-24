@@ -209,7 +209,7 @@ def answer_request(
     """The person's yes or no, what they chose, or what they wrote. A yes does what was asked."""
     choices = requests.read(id).choices
     if choices is None:
-        settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)), call.places)
+        settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True, read=asked.facts)), call.places)
         return Answer({"request": settled.told(call)})
     if choice and not 1 <= choice <= len(choices):
         raise Trouble("not_a_choice", argument="choice", given=choice, choices=", ".join(str(number + 1) for number in range(len(choices))))

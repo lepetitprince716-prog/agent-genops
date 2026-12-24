@@ -579,5 +579,9 @@
  "training.sum.looks": "{pictures} pictures, {looks} looks at each. A version is kept every {apart} looks.",
  "training.sum.rounded": " The gap is rounded, so that the last version is the finished one.",
  "training.sum.most": " It stops at {most} steps, more is not learnt.",
- "training.connect.no_python": "none found yet"
+ "training.connect.no_python": "none found yet",
+ "ask.train_run": "Let {name} train? It lies in {folder} and runs {programs} there, with this Python: {python}.",
+ "ask.train_try": "Let {name} train? It lies in {folder} and runs {programs} there, with this Python: {python}.",
+ "trouble.training_other_trainer": "Another trainer has been chosen since you were asked: {name}. Nothing was started.",
+ "trouble.training_other_trainer.train_run": "Go on"
 }

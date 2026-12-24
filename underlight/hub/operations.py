@@ -33,6 +33,7 @@ class Operation:
     writes: bool
     offline: bool
     asks: Callable[..., dict[str, Any] | None] | None
+    asks_page: bool = False
     draws: bool = False
     anew: tuple[str, ...] = ()
 
@@ -45,12 +46,13 @@ _known: dict[str, Operation] = {}
 
 def operation(
     *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None,
-    draws: bool = False, anew: tuple[str, ...] = (),
+    asks_page: bool = False, draws: bool = False, anew: tuple[str, ...] = (),
 ) -> Callable:
     """Offer a function through the doors. Its docstring and annotations are what the AI reads.
 
     `offline`: it works while ComfyUI is closed. `asks`: called with the same arguments, returns the facts for the
     question `ask.<name>` when only the person may allow this, or None when nothing needs asking.
+    `asks_page`: what is asked does not stand beside the button on the page, so a click there is no yes yet.
     `draws`: a picture comes of it, so `wait` says when it was refused instead.
     `anew`: with one of these arguments and no sheet it begins a sheet of its own; without them it goes on with the last one.
     """
@@ -59,7 +61,7 @@ def operation(
         name = function.__name__
         if name in _known:
             raise ValueError(f"two operations are called {name}")
-        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, draws, anew)
+        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, asks_page, draws, anew)
         return function
 
     return register
@@ -134,7 +136,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             guests.comes(call, name, parsed)
         if op.draws and takes(name, "sheet"):
             orders.surely_meant(call, parsed.get("sheet", ""), begins_anew(name, parsed))
-        if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
+        if op.asks and (call.door != "page" or op.asks_page) and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             if call.comfy is None and not call.can_ask:
                 raise Trouble("ask_on_the_desk", Repair("open_desk"), what=call.say(f"ask.{name}", **facts), command=typed(name, parsed))
             request = requests.file(call, name, parsed, facts).told(call)

@@ -7,7 +7,7 @@ from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Repair, Trouble, operation
-from . import choosing, running, state, ways
+from . import allowing, choosing, running, state, ways
 from .recipes import Recipe, look
 from .trainers import about, old_settings, whole_looks
 from .trainers.about import About
@@ -111,7 +111,9 @@ def _hands(call: Call, job: state.Training, trainer: str, folder: str) -> dict[s
         name = ways.known(call, trainer).name
         lie = [way.folder for way in ways.everyone(call, job) if way.about.name == name]
         hands = {"trainer": name, "folder": lie[0] if lie and "" not in lie else ""}
-    ways.chosen(call, replace(job, hands=hands))
+    taken = ways.chosen(call, replace(job, hands=hands))
+    if call.door == "page" and taken.folder:
+        allowing.keep(call, allowing.facts(taken.copy, job.recipe["base"]))
     return {**hands, "by": "person" if call.door == "page" else "ai"}
 
 

@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, tasks
 from ..models import missing, told_size
-from . import card, state, trainers, ways, words
+from . import allowing, card, state, trainers, ways, words
 from .files import link, write, write_json
 from .recipes import Recipe, bases
 
@@ -20,7 +20,20 @@ ACTIVE = ("starting", "training", "waiting")
 ROOM = 4_000_000_000
 
 
-@operation(writes=True, offline=True)
+def _asks(call: Call, training: str = "", do: str = "start") -> dict[str, Any] | None:
+    job = state.read(call, training)
+    if do != "start" or job.run and job.run.state in (*ACTIVE, "done"):
+        return None
+    return whose(call, job)
+
+
+def whose(call: Call, job: state.Training) -> dict[str, Any] | None:
+    """What the person has to allow before this training or a try of it may begin."""
+    described(job)
+    return allowing.question(ready(call, job, state.folder(call, job.id)).copy, job.recipe["base"], call)
+
+
+@operation(writes=True, offline=True, asks=_asks, asks_page=True)
 def train_run(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
@@ -99,9 +112,8 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     if job.run is None:
         job = _prepare(job, recipe, way.about.name, place)
     # Written anew at every start: the models or the trainer may lie somewhere else by now.
-    write_json(place / "run" / "plan.json", asdict(ways.plan(call, job, way.copy, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))))
-    state.change_run(place, state="paused", trouble=None)
-    launch(call, place)
+    plan = ways.plan(call, job, way.copy, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))
+    launch(call, job, place, way.copy, plan)
     job = until(place, lambda run: run.state != "paused", 15)
     _follow(call, job)
     told, without = standing(call, job), ways.goes_without(call, job, way)
@@ -189,9 +201,11 @@ def order(place: Path, do: str, who: str = "") -> None:
     write_json(place / "run" / "order.json", {"do": do, "who": who, "at": time.time()})
 
 
-def launch(call: Call, place: Path) -> None:
-    """A process of its own that outlives this one, ComfyUI and the chat."""
-    (place / "run").mkdir(exist_ok=True)
+def launch(call: Call, job: state.Training, place: Path, copy: trainers.copies.Copy, plan: trainers.Plan) -> None:
+    """A process of its own that outlives this one, ComfyUI and the chat. Nothing else starts a trainer."""
+    allowing.gate(call, copy, job.recipe["base"], job.id)
+    write_json(place / "run" / "plan.json", asdict(plan))
+    state.change_run(place, state="paused", trouble=None)
     order(place, "")
     command = [sys.executable, "-B", "-s", str(Path(__file__).with_name("keeper.py")), str(place), call.comfy.url if call.comfy else "", str(call.places.data)]
     log = open(place / "run" / "keeper.txt", "ab")

@@ -579,5 +579,9 @@
  "training.sum.looks": "絵 {pictures} 枚を {looks} 回ずつ見ます。{apart} 回ごとに版を残します。",
  "training.sum.rounded": "最後の版がちょうど学び終わりになるよう、間隔を丸めました。",
  "training.sum.most": "学ぶのは最大 {most} ステップまでです。",
- "training.connect.no_python": "まだ見つかっていません"
+ "training.connect.no_python": "まだ見つかっていません",
+ "ask.train_run": "{name} に学習を任せますか？ {folder} にあり、そこの {programs} をこの Python で実行します：{python}",
+ "ask.train_try": "{name} に学習を任せますか？ {folder} にあり、そこの {programs} をこの Python で実行します：{python}",
+ "trouble.training_other_trainer": "確認のあとで、学習プログラムが {name} に替わりました。まだ何も始めていません。",
+ "trouble.training_other_trainer.train_run": "続ける"
 }

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -20,6 +21,7 @@ from .fetching import Fetching
 _LONGEST_INSIDE = 145
 _LONGEST_PATH = 259
 _TRIES = 3
+_OWN = "underlight-trainers"
 _ARRIVING = "arriving"
 """Below the folder of all trainers: what is only needed until the trainer is put together."""
 
@@ -28,7 +30,7 @@ def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
     pin = wanted(name)
-    return {"name": name, "what": {"text": "training.fetch.program" if "source" in pin else "training.fetch.files", "name": name}, "download": told_size(download_bytes(call, pin)), "disk": told_size(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin.get("licence") or about.everyone()[name].licence}
+    return {"name": name, "what": {"text": "training.fetch.program" if "source" in pin else "training.fetch.files", "name": name}, "download": told_size(download_bytes(call, pin)), "disk": told_size(_disk_bytes(pin)), "folder": str(_root(call, folder)), "licence": pin.get("licence") or about.everyone()[name].licence}
 
 
 @operation(writes=True, asks=_asks)
@@ -76,10 +78,17 @@ def _gigabytes(size: int) -> str:
     return f"{size / 1e9:.1f}"
 
 
+def _root(call: Call, folder: str) -> Path:
+    """Always a folder of our own: what lies in the chosen one is the person's, whatever it is called."""
+    if not folder or Path(folder) == home(call):
+        return home(call)
+    return Path(folder) if Path(folder).name == _OWN else Path(folder) / _OWN
+
+
 def _place_for(call: Call, folder: str, pin: dict[str, Any]) -> Path:
     if folder and not Path(folder).is_absolute():
         raise Trouble("training_no_folder", given=folder)
-    root = Path(folder) if folder else home(call)
+    root = _root(call, folder)
     if os.name == "nt" and "source" in pin and len(str(root)) + _LONGEST_INSIDE > _LONGEST_PATH:
         raise Trouble("training_path_too_long", length=len(str(root)), most=_LONGEST_PATH - _LONGEST_INSIDE)
     above = next(parent for parent in (root, *root.parents) if parent.exists())
@@ -162,7 +171,7 @@ def _lead_to(folder: Path, pin: dict[str, Any]) -> None:
 def _uv(root: Path, fetching: Fetching) -> Path:
     pin, uv = pins()["uv"], root / "uv" / "uv.exe"
     packed = root / _ARRIVING / "uv.whl"
-    if uv.exists():
+    if uv.exists() and hashlib.sha256(uv.read_bytes()).hexdigest() == pin["program"]:
         fetching.past += pin["bytes"]
         return uv
     fetching.file(pin, packed)

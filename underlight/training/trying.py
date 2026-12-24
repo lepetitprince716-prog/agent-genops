@@ -2,19 +2,28 @@
 from __future__ import annotations
 
 import shutil
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from . import card, layers, running, state, ways
-from .files import anew, read_json, write_json
+from .files import anew, read_json
 from .recipes import Recipe
 
 _STEPS = 25
 
 
-@operation(writes=True, offline=True)
+def _asks(call: Call, training: str = "", again: bool = False) -> dict[str, Any] | None:
+    job = state.read(call, training)
+    there = state.folder(call, job.id) / state.TRY
+    now = state.load(there).run if (there / "job.json").is_file() else None
+    if job.run and (job.run.state != "failed" or job.run.versions) or now and now.state != "paused" or now is None and job.tried and not again:
+        return None
+    return running.whose(call, job)
+
+
+@operation(writes=True, offline=True, asks=_asks, asks_page=True)
 def train_try(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
@@ -55,8 +64,7 @@ def _begin(call: Call, job: state.Training, place: Path, there: Path) -> None:
     run = state.Run(_STEPS, _STEPS, size, state="paused", card=ways.card_name(), rehearsal=card.practising(), why="new", failed_at=before["run"].get("failed_at", -1))
     anew(there)
     state.save(there, replace(job, run=run, tried=None))
-    write_json(there / "run" / "plan.json", asdict(ways.plan(call, replace(job, tried=None), way.copy, run)))
-    running.launch(call, there)
+    running.launch(call, job, there, way.copy, ways.plan(call, replace(job, tried=None), way.copy, run))
     running.until(there, lambda run: run.state != "paused", 15)
 
 

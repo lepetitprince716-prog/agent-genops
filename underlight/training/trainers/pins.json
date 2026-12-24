@@ -3,7 +3,8 @@
   "url": "https://files.pythonhosted.org/packages/ce/f6/a9af9311c7f5640ca2bfcfdedb7aca37fa6d1d9f5c981fb50c5be02b7477/uv-0.12.5-py3-none-win_amd64.whl",
   "bytes": 21621812,
   "sha256": "455c3e57602e2141e66e2f0bf685898c9c5e5a70377d14c9a71554a3baf3ddbf",
-  "inside": "uv-0.12.5.data/scripts/uv.exe"
+  "inside": "uv-0.12.5.data/scripts/uv.exe",
+  "program": "8da6cedef60c27ac997ebf400fbfc6d373c5b0a7ae6a299b9d52be7fe63723fb"
  },
  "python": {
   "3.12": {

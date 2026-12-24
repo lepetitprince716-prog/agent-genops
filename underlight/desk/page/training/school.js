@@ -67,7 +67,7 @@ view(() => {
 
 view(() => {
   const trouble = school.trouble ?? school.data.trouble
-  fill($('notes'), [spoken(), school.closed, trouble, school.away, school.questions.map(question => question.id)], () => {
+  fill($('notes'), [spoken(), school.closed, trouble, school.away, school.questions.map(({ id, question }) => [id, question])], () => {
     if (school.closed) return h('div', { class: 'note' }, h('p', {}, say('training.page.closed')))
     const questions = school.questions.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.question), h('div', { class: 'choices' },
       h('button', { type: 'button', class: 'main', onclick: () => reply(question, true) }, say('desk.yes')),

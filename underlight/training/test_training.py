@@ -20,12 +20,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.hub import nearest, places, tasks, texts
+from underlight.hub import nearest, operations, places, requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
+from underlight.training import card, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -207,7 +207,7 @@ class Fetched(Home):
         self.pin = {"packages": str(self.base / "packages.txt"), "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)],
                     "source": {"url": self.serve(self.packed), "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
         self.trainers = {"small": self.pin}
-        self.pins = {"describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": {version: self.file("20251007/p%2B1.tar.gz", b"python" * 10, version=version) for version in ("3.12", "3.13")}}
+        self.pins = {"describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe", program=hashlib.sha256(b"uv").hexdigest()), "python": {version: self.file("20251007/p%2B1.tar.gz", b"python" * 10, version=version) for version in ("3.12", "3.13")}}
         self.wheel = self.file("torch-2.0-py3-none-any.whl", bytes(7000))
         self.wheels = {self.pin["packages"]: {self.wheel["to"]: self.wheel}}
         (self.base / "packages.txt").write_text(LISTED, encoding="utf-8")
@@ -302,6 +302,29 @@ class Fetched(Home):
         with mock.patch.object(installing, "_run"):
             self.assertEqual(self.get().state, "done", "the file from the browser is taken")
 
+    def test_a_uv_that_lies_there_is_only_run_when_it_is_the_right_one(self):
+        chosen = self.base / "chosen"
+        uv = chosen / "underlight-trainers" / "uv" / "uv.exe"
+        uv.parent.mkdir(parents=True)
+        uv.write_bytes(b"of somebody else")
+        tasks.wait(installing.get_trainer(self.call, "small", str(chosen)).result["task"], 60)
+        self.assertEqual(uv.read_bytes(), b"uv")
+
+    def test_what_the_person_has_in_the_chosen_folder_stays(self):
+        chosen = self.base / "chosen"
+        for name in ("cache", "python", "uv", "arriving", "small"):
+            (chosen / name).mkdir(parents=True)
+            (chosen / name / "mine.txt").write_text("mine")
+        self.assertEqual(installing._asks(self.call, "small", str(chosen))["folder"], str(chosen / "underlight-trainers"))
+        self.assertEqual(tasks.wait(installing.get_trainer(self.call, "small", str(chosen)).result["task"], 60).state, "done")
+        self.assertEqual(installing._root(self.call, str(chosen)), trainers.home(self.call), "named again it is the same place")
+        thrown = []
+        with mock.patch.object(installing, "_to_bin", thrown.append):
+            installing.remove_trainer(self.call, "small")
+        self.assertIn(trainers.home(self.call) / "small", thrown)
+        self.assertTrue(all(chosen / "underlight-trainers" in path.parents for path in thrown), thrown)
+        self.assertEqual(len(list(chosen.glob("*/mine.txt"))), 5)
+
 
 class Kept(Home):
     def keep(self, job, **more):
@@ -389,6 +412,54 @@ class Theirs(Home):
         with self.assertRaises(Trouble) as raised:
             choosing.train_pictures(self.call, str(self.pictures), "Ink", trainer_folder=str(self.pictures))
         self.assertEqual((raised.exception.code, state.recent(self.call)), ("training_no_trainer_there", []))
+
+
+class Allowed(Home):
+    """A program from a folder of the person's runs only after they said yes to exactly this one."""
+
+    def setUp(self):
+        super().setUp()
+        self.chat, self.page = replace(self.call, door="chat", can_ask=True), replace(self.call, door="page", can_ask=True)
+        self.training = self.job(30)
+        self.copy = self.house("given")
+        self.started, real = [], subprocess.Popen
+        plan = trainers.Plan("", "", "", "", "anima", "", "", {}, "", {}, 1, 1, 1, "")
+        for patch in (mock.patch.object(card, "memory", lambda: card.Memory(16000, 15000)), mock.patch.object(running, "ready", lambda *_: ways.Way(self.copy.about, self.copy)), mock.patch.object(ways, "plan", lambda *_, **__: plan),
+                      mock.patch.object(running.subprocess, "Popen", lambda words, **more: self.started.append(words) if "keeper.py" in str(words) else real(words, **more)), mock.patch.object(running, "until", lambda place, *_: state.load(place)), mock.patch.dict(requests._asked, clear=True)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def house(self, name):
+        folder = self.base / name
+        python = trainers.python_of(folder)
+        python.parent.mkdir(parents=True)
+        python.touch()
+        return trainers.copies.Copy(about.everyone()["sd-scripts"], "sd-scripts", folder, folder, python, "1")
+
+    def answered(self, asked, yes=True):
+        return operations.run("answer_request", {"id": asked["result"]["asked"], "yes": yes}, self.page)["result"]["request"]["answer"]
+
+    def test_the_question_shows_folder_python_and_program_and_a_yes_is_remembered(self):
+        for name in ("train_try", "train_run"):
+            for call in (self.chat, self.page):
+                asked = operations.run(name, {"training": self.training.id}, call)
+                self.assertEqual(self.started, [])
+                for part in (str(self.copy.folder), str(self.copy.python), "anima_train_network.py"):
+                    self.assertIn(part, requests.read(asked["result"]["asked"]).told(self.chat)["question"])
+        self.assertTrue(self.answered(asked)["ok"])
+        self.assertEqual(len(self.started), 1)
+        self.assertNotIn("asked", operations.run("train_try", {"training": self.training.id}, self.chat).get("result", {}))
+
+    def test_a_yes_to_one_does_not_start_another(self):
+        asked = operations.run("train_run", {"training": self.training.id}, self.chat)
+        self.copy = self.house("another")
+        self.assertEqual((self.answered(asked)["trouble"]["code"], self.started), ("training_other_trainer", []))
+
+    def test_what_the_person_takes_on_the_page_is_their_yes(self):
+        with mock.patch.object(ways, "name_folder", lambda *_: [self.copy]), mock.patch.object(ways, "chosen", lambda *_: ways.Way(self.copy.about, self.copy)), mock.patch.object(ways, "first", lambda *_: ways.Way(self.copy.about, self.copy)):
+            for call, asked in ((self.chat, True), (self.page, False)):
+                tuning.train_recipe(call, self.training.id, folder=str(self.copy.folder))
+                self.assertEqual(running._asks(self.chat, self.training.id) is not None, asked)
 
 
 class Standing(Home):

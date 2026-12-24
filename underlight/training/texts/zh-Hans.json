@@ -579,5 +579,9 @@
  "training.sum.looks": "{pictures} 张图，每张看 {looks} 遍。每 {apart} 遍存一版。",
  "training.sum.rounded": "间隔取了整，好让最后一版正好是学完的样子。",
  "training.sum.most": "最多学 {most} 步，再多不会学。",
- "training.connect.no_python": "还没找到"
+ "training.connect.no_python": "还没找到",
+ "ask.train_run": "让 {name} 来训练吗？它在 {folder}，会运行那里的 {programs}，用的 Python 是：{python}。",
+ "ask.train_try": "让 {name} 来训练吗？它在 {folder}，会运行那里的 {programs}，用的 Python 是：{python}。",
+ "trouble.training_other_trainer": "问过之后，训练器换成了 {name}。什么都还没有开始。",
+ "trouble.training_other_trainer.train_run": "接着来"
 }

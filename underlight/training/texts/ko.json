@@ -579,5 +579,9 @@
  "training.sum.looks": "그림 {pictures}장을 {looks}번씩 봅니다. {apart}번마다 버전을 남깁니다.",
  "training.sum.rounded": " 마지막 버전이 다 배운 상태가 되도록 간격을 맞췄습니다.",
  "training.sum.most": " 최대 {most}단계까지만 배웁니다.",
- "training.connect.no_python": "아직 찾지 못했습니다"
+ "training.connect.no_python": "아직 찾지 못했습니다",
+ "ask.train_run": "{name}에 학습을 맡길까요? {folder}에 있으며, 그곳의 {programs}을(를) 이 Python으로 실행합니다: {python}",
+ "ask.train_try": "{name}에 학습을 맡길까요? {folder}에 있으며, 그곳의 {programs}을(를) 이 Python으로 실행합니다: {python}",
+ "trouble.training_other_trainer": "확인한 뒤에 학습 프로그램이 {name}(으)로 바뀌었습니다. 아직 아무것도 시작하지 않았습니다.",
+ "trouble.training_other_trainer.train_run": "이어 하기"
 }

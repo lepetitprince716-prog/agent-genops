@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
-from . import state
+from . import allowing, state
 from .files import write_json
 from .recipes import bases
 from .trainers import HERE, about, copies
@@ -22,8 +22,7 @@ def _asks(call: Call, about: dict[str, Any] = {}, folder: str = "", training: st
     if not about:
         return None
     told, copy = _checked(call, about, folder)
-    programs = {base.program for base in told.bases.values()} | {word for run in told.runs for word in run["words"][1:2] if word != "{program}"}
-    return {"name": told.name, "programs": ", ".join(sorted(programs)), "folder": str(copy.folder), "python": str(copy.python) if copy.python else {"text": "training.connect.no_python"}}
+    return allowing.facts(copy)
 
 
 @operation(writes=True, offline=True, asks=_asks)
@@ -39,6 +38,8 @@ def train_connect(
     told, copy = _checked(call, about, folder)
     write_json(_home(call) / _plain(told.name) / "about.json", about)
     copies.remember(call, copy.folder)
+    if call.read == allowing.facts(copy):
+        allowing.keep(call, call.read)
     return Answer({"name": told.name, "version": copy.version, "python": str(copy.python or ""), "bases": [base for base in told.bases if copy.can(base)]}, Next("train_ways", {"training": training}, call.say("training.next.ways")))
 
 

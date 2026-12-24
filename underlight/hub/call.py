@@ -57,13 +57,14 @@ class Missed:
 @dataclass(frozen=True)
 class Call:
     """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat, and `who` tells one chat from another.
-    `can_ask`: while ComfyUI is closed, this program itself has a window or a keyboard to ask the person with."""
+    `can_ask`: while ComfyUI is closed, this program itself has a window or a keyboard to ask the person with. `read`: the facts of the question the person said yes to."""
 
     language: str
     door: Door
     places: Places
     comfy: Comfy | None
     agreed: bool = False
+    read: dict[str, Any] = field(default_factory=dict)
     patience: float = 45
     ai: str = ""
     talk: Talk = Talk()
