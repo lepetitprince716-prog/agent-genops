@@ -42,7 +42,12 @@
   "optimizer": {"to": "moss.json:train.optimizer", "as": {"adamw": "adamw", "muon": "muon"}},
   "scheduler": {"to": "moss.json:train.lr_schedule", "as": {"constant": "constant"}},
   "timesteps": {"to": "moss.json:train.sigma_mode", "as": {"truncated_logit_normal": "tln"}},
-  "precision": {"to": "moss.json:train.save_dtype", "as": {"bf16": "bf16", "full": "fp32"}},
+  "precision": {
+   "as": {
+    "bf16": {"moss.json:train.save_dtype": "bf16"},
+    "full": {"moss.json:train.stream": "fp32", "moss.json:train.save_dtype": "fp32"}
+   }
+  },
   "squeeze": {"to": "moss.json:train.base_quant", "as": {"none": "off", "fp8": "fp8"}},
   "checkpointing": {
    "as": {

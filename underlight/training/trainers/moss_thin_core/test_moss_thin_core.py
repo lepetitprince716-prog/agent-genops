@@ -54,3 +54,8 @@ class MossThinCore(Place):
             self.assertIn(said, words)
             self.assertIn("--no-selective_olse", words, "its profile for this card turns that one on by itself")
         self.assertFalse({"grad_checkpointing", "selective_olse"} & set(self.told()), "without a wish the profile decides")
+
+    def test_full_precision_is_what_it_calculates_with_and_not_only_what_it_saves(self):
+        full, short = self.told(precision="full"), self.told()
+        self.assertEqual((full["stream"], full["save_dtype"]), ("fp32", "fp32"))
+        self.assertEqual((short.get("stream"), short["save_dtype"]), (None, "bf16"))
