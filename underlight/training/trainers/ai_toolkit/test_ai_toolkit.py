@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import struct
 import threading
@@ -8,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import handing, hearing
+from underlight.training.trainers import handing, hearing, old_settings
 from underlight.training.trainers.ai_toolkit import connect
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
@@ -109,6 +110,22 @@ class AiToolkit(Place):
         plan = self.plan()
         handed, told = self.handed(replace(plan, values={**plan.values, "scheduler": "constant_with_warmup"}))
         self.assertEqual((told["train"]["lr_scheduler"], told["train"].get("lr_scheduler_params"), handed.left_out), ("constant", None, ()))
+
+    def old(self, **train) -> old_settings.Read:
+        """A file as its window saves it, with everything the window shows."""
+        process = {
+            "type": "diffusion_trainer", "network": {"type": "lora", "linear": 24, "linear_alpha": 24, "lokr_factor": -1}, "save": {"dtype": "bf16", "save_every": 250, "max_step_saves_to_keep": 4},
+            "datasets": [{"folder_path": "D:/x", "caption_ext": "txt", "caption_dropout_rate": 0.05, "resolution": [512, 768, 1024], "num_repeats": 1}], "model": {"name_or_path": "one/other", "arch": "anima", "low_vram": False},
+            "train": {"steps": 3000, "batch_size": 1, "gradient_accumulation": 1, "lr": 1e-4, "optimizer": "adamw8bit", "timestep_type": "sigmoid", "ema_config": {"use_ema": False, "ema_decay": 0.99}, **train},
+        }
+        file = self.text("old/.job_config.json", json.dumps({"job": "extension", "config": {"name": "mine", "process": [process]}}))
+        return old_settings.read(file, trainers.about.everyone(), 30)
+
+    def test_an_average_that_was_switched_off_is_not_taken_over(self):
+        read = self.old()
+        self.assertEqual((read.trainer, read.taken["rank"], read.taken["looks"], "average" in read.taken, read.idle), ("ai-toolkit", 24, 100, False, {"ema_decay": 0.99}))
+        read = self.old(ema_config={"use_ema": True, "ema_decay": 0.99})
+        self.assertEqual((read.taken["average"], read.idle, [name for name in read.strange if "ema" in name]), (0.99, {}, []))
 
     def heard(self, plan: trainers.Plan, log: str) -> trainers.Seen:
         place = hearing.log_of(self.place, 1)

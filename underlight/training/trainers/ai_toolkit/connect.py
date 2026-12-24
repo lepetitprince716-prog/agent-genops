@@ -43,6 +43,15 @@ def leaves_out(plan: Plan) -> list[str]:
     return ["warmup"] if plan.values.get("warmup") and not plan.values.get("scheduler", "constant").startswith("constant") else []
 
 
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Its window writes the pace of the average into every file, also when nothing is averaged."""
+    told, idle = dict(told), {}
+    average = "config.process.0.train.ema_config"
+    if not told.pop(f"{average}.use_ema", False) and f"{average}.ema_decay" in told:
+        idle["ema_decay"] = told.pop(f"{average}.ema_decay")
+    return told, idle
+
+
 def _kind_of_job(source: Path) -> str:
     try:
         said = (source / "extensions_built_in" / "sd_trainer" / "__init__.py").read_text(encoding="utf-8", errors="replace")
