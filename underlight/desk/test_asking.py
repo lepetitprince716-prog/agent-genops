@@ -6,6 +6,7 @@ import time
 import unittest
 from dataclasses import replace
 from importlib.util import find_spec
+from itertools import groupby
 from types import SimpleNamespace
 from unittest import mock
 
@@ -26,7 +27,7 @@ class Table(Desk):
         super().setUp()
         self.events = []
         for patch in (
-            mock.patch.dict(errands._laid, clear=True), mock.patch.dict(guests._working, clear=True), mock.patch.dict(asking._read, clear=True), mock.patch.object(guests, "_ears", []), mock.patch.object(guests, "_said_listens", ""),
+            mock.patch.dict(errands._laid, clear=True), mock.patch.dict(guests._working, clear=True), mock.patch.dict(asking._read, clear=True), mock.patch.object(guests, "_ears", []), mock.patch.object(guests, "_said_listens", ("", False)), mock.patch.dict(guests._busy, clear=True),
             mock.patch.object(guests, "BREATH", 0.05), mock.patch.object(reaching, "all_programs", lambda: []), mock.patch.object(guests.events, "tell", lambda kind, **facts: self.events.append((kind, facts))),
         ):
             patch.start()
@@ -233,6 +234,91 @@ class WhoGetsIt(Table):
             self.assertEqual((answer["result"]["ask"], answer["next"]["do"]), (ask["id"], "make"))
 
 
+class OneIsBusy(Table):
+    """Claude listened, got a request and writes. Its connection is gone, and Codex is known from before."""
+
+    def setUp(self):
+        super().setUp()
+        self.clock = 1000.0
+        for patch in (mock.patch.object(guests, "time", SimpleNamespace(monotonic=lambda: self.clock)), mock.patch.object(guests, "_later", lambda seconds, act: self.later.append((self.clock + seconds, act)))):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.later = []
+        self.ear = self.listener(self.claude)
+        self.first = self.ask(idea="a fox")
+        asking.take_next(self.claude, "aaaa", "Claude")
+        guests.goes_off(self.ear)
+        guests.gets_up(self.ear)
+
+    def goes_by(self, seconds):
+        end = self.clock + seconds
+        while due := [one for one in self.later if one[0] <= end]:
+            soonest = min(due, key=lambda one: one[0])
+            self.later.remove(soonest)
+            self.clock = soonest[0]
+            soonest[1]()
+        self.clock = end
+
+    def heard(self):
+        return [one for one, _ in groupby((facts["listens"], facts.get("busy", False)) for kind, facts in self.events if kind == "at_work")]
+
+    def test_it_stays_the_near_one_and_the_page_keeps_its_name(self):
+        known = SimpleNamespace(program=SimpleNamespace(called="Codex", id="codex"))
+        with mock.patch.object(reaching, "near", lambda *_: known):
+            self.goes_by(599)
+            self.assertEqual(self.do("near_ai"), {"way": "listens", "who": "Claude", "program": "", "far": False, "busy": True})
+            self.assertEqual(self.heard(), [("Claude", False), ("Claude", True)])
+            self.goes_by(1)
+            self.assertEqual(self.do("near_ai")["who"], "Codex")
+        self.assertEqual(self.heard()[-1], ("", False))
+
+    def test_every_call_gives_it_ten_minutes_more(self):
+        self.goes_by(500)
+        self.by(self.claude, "list_cards")
+        self.goes_by(500)
+        self.assertEqual(guests.listens(), "Claude")
+        self.by(self.other, "list_cards")
+        self.goes_by(100)
+        self.assertEqual((guests.listens(), self.heard()[-1]), ("", ("", False)))
+        self.by(self.claude, "list_cards")
+        self.assertEqual(guests.listens(), "", "who comes back later listens anew")
+
+    def test_a_second_press_waits_for_it_and_nobody_else_takes_it(self):
+        ask = self.ask(idea="a hare")
+        self.assertFalse(self.by(self.other, "listen")["result"]["asked"])
+        self.assertNotIn("ask", self.by(self.other, "read_sheet", sheet=ask["sheet"])["result"])
+        self.assertNotIn("the_person_asks", self.by(self.other, "list_cards")["result"])
+        self.assertEqual(self.state(ask), "waiting")
+        errands.goes_on(self.claude, "aaaa")
+        self.listener(self.claude)
+        self.assertEqual(asking.take_next(self.claude, "aaaa", "Claude")[0], ask["id"])
+        self.assertEqual((self.state(self.first), self.state(ask), self.do("near_ai")["busy"]), ("done", "taken", False))
+
+    def test_after_ten_quiet_minutes_a_waiting_press_is_for_everybody(self):
+        ask = self.ask(idea="a hare")
+        self.goes_by(600)
+        self.assertEqual(self.by(self.other, "listen")["result"]["ask"], ask["id"])
+
+    def test_it_hears_itself_that_something_waits_for_it(self):
+        self.ask(idea="a hare")
+        self.assertIn("listen", self.by(self.claude, "list_cards")["result"]["the_person_asks"])
+
+    def test_it_is_free_when_it_asks_and_nothing_waits(self):
+        self.assertFalse(self.by(self.claude, "listen")["result"]["asked"])
+        self.assertEqual((guests.listens(), self.do("near_ai")["way"]), ("", "letter"))
+
+    def test_a_chat_that_listens_twice_still_listens(self):
+        first, second = self.listener(self.other), self.listener(self.other)
+        guests.goes_off(first)
+        self.assertFalse(guests.who_hears("none", "codex").busy)
+        guests.gets_up(second)
+        self.assertEqual(guests.who_hears("none", "codex").chat, "aaaa")
+
+    def test_the_answer_carries_the_name_of_the_one_who_took_it(self):
+        self.by(self.claude, "make", sheet=self.first["sheet"], idea="a fox", prompt="a fox", written_by="Codex")
+        self.assertEqual((self.state(self.first), errands.read(self.first["id"]).who), ("done", "Claude"))
+
+
 class WaysIn(Table):
     def program(self, **known):
         return SimpleNamespace(**{"id": "codex", "name": "Codex", "called": "Codex", "here": True, "beside": "", "sends": ("codex", "queue", "--thread", "{thread}", "--message", "{line}"), "sends_since": "0.149.0", "opens": ("codex://threads/new?prompt={line}",), "opens_beside": (), **known})
@@ -375,7 +461,8 @@ class Held(Table):
                 waits.join(10)
             self.assertLess(time.monotonic() - pressed, 3)
             self.assertEqual((got[0]["result"]["ask"], self.state(ask)), (ask["id"], "taken"))
-            self.until(lambda: not guests.listens())
+            self.until(lambda: self.do("near_ai").get("busy"))
+            self.assertEqual(guests.listens(), "Claude", "it writes, and the next press is for it again")
 
         self.over_the_line(act)
 

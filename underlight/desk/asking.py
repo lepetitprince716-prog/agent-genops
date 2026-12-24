@@ -95,6 +95,7 @@ def listen(
     errands.goes_on(call, chat)
     errand = errands.next_for(call, chat)
     if errand is None:
+        guests.gives_up(chat)
         return Answer({"asked": False, "say": "Nobody has pressed anything. Go on with the conversation."})
     return _told(replace(call, chat=chat), errands.take(call, errand.id, chat, who))
 
@@ -103,7 +104,7 @@ def near(call: Call, beside: str = "", sheet: str = "") -> dict[str, Any]:
     if call.far:
         return {"way": "letter", "who": "", "program": "", "far": True}
     if ear := guests.who_hears(sheet, beside):
-        return {"way": "listens", "who": ear.who, "program": "", "far": False}
+        return {"way": "listens", "who": ear.who, "program": "", "far": False, "busy": ear.busy}
     way = reaching.near(call, sheet, beside)
     return {"way": "program" if way else "letter", "who": way.program.called if way else "", "program": way.program.id if way else "", "far": False}
 
@@ -202,17 +203,19 @@ def _reads(chat: str, advice: str) -> None:
 @operations.before_an_ai
 def _comes_for_it(call: Call, name: str, given: dict[str, Any]) -> Answer | None:
     """An AI that got only the number of the sheet, in the line of the chat, asks for that. The request is what it wants to hear."""
+    guests.calls(call.chat)
     if name in ("make", "turn_values") and given.get("sheet"):
         errands.still_wanted(call, given["sheet"].partition("/")[0], call.chat)
     if name not in ("wait", "read_sheet"):
         return None
     wanted = str(given.get("id" if name == "wait" else "sheet") or "").partition("/")[0]
-    errand = next((one for one in errands.waiting(call) if one.sheet == wanted and (wanted or name == "read_sheet")), None)
+    errand = errands.next_for(call, call.chat, wanted) if wanted or name == "read_sheet" else None
     return _told(call, errands.take(call, errand.id, call.chat, str(given.get("written_by") or call.ai or "AI"))) if errand else None
 
 
 @operations.after_an_ai
 def _hears(call: Call, name: str, given: dict[str, Any], said: dict[str, Any]) -> dict[str, Any]:
+    guests.calls(call.chat)
     result = said.get("result") or {}
     sheet = result.get("sheet") if isinstance(result.get("sheet"), str) else ""
     guests.works_on(call.chat, sheet or "")
@@ -223,7 +226,7 @@ def _hears(call: Call, name: str, given: dict[str, Any], said: dict[str, Any]) -
     if name in ("make", "turn_values") and sheet and result.get("drawn", True):
         top = sheets.read(call, sheet).version()
         errands.came(call, sheet, top.id, str(given.get("why" if name == "turn_values" else "added") or ""), str(given.get("written_by") or call.ai))
-    if name == "listen" or guests.listens() or not (waits := errands.waiting(call)):
+    if name == "listen" or not (waits := errands.waiting(call)) or (near := guests.who_hears(waits[0].sheet, waits[0].beside)) and not (near.busy and near.chat == call.chat):
         return said
     line = f"{texts.say('en', 'desk.ask.waits', idea=waits[0].idea or waits[0].sees.get('says', ''))} {spelled(call.door, 'listen', {})}"
     if said["ok"]:

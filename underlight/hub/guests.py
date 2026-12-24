@@ -4,7 +4,8 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from typing import Any
 
 from . import events, jobs, settings, sheets, texts
@@ -13,6 +14,8 @@ from .call import Call
 QUIET, LONGEST = 60, 3600
 BREATH = 1
 """Seconds in which a chat that listened may listen again before anybody hears that it is gone."""
+BUSY = 600
+"""Seconds without a call after which a chat that went off with a request is given up."""
 log = logging.getLogger("underlight")
 _changed = threading.Condition()
 
@@ -29,29 +32,33 @@ class Guest:
 
 @dataclass(frozen=True, eq=False)
 class Listener:
-    """A chat that holds a connection to the desk and waits for what the person asks. `since` goes on through a restart of ComfyUI."""
+    """A chat that holds a connection to the desk and waits for what the person asks. `since` goes on through a restart of ComfyUI.
+    With a request its connection ends. Then it is `busy`, `heard` is its last call, and what is asked meanwhile waits for it."""
 
     who: str
     chat: str
     since: float
+    busy: bool = False
+    heard: float = 0
 
 
 _now: Guest | None = None
 _ears: list[Listener] = []
-_said_listens = ""
+_busy: dict[str, Listener] = {}
+_said_listens = ("", False)
 _working: dict[str, str] = {}
 """The chat that worked on a sheet last."""
 
 
 def listens() -> str:
-    """The name of the AI that hears a press on the page now."""
-    newest = max(_ears, key=lambda ear: ear.since, default=None)
-    return newest.who if newest else ""
+    """The name of the AI that gets a press on the page: it hears it now, or as soon as it has done with the last one."""
+    return _newest()[0]
 
 
 def sits_down(who: str, chat: str, ago: float = 0) -> Listener:
     ear = Listener(who, chat, time.monotonic() - ago)
     with _changed:
+        _busy.pop(chat, None)
         _ears.append(ear)
     _tell_ears()
     return ear
@@ -59,10 +66,31 @@ def sits_down(who: str, chat: str, ago: float = 0) -> Listener:
 
 def gets_up(ear: Listener) -> None:
     with _changed:
+        if ear in _ears:
+            _ears.remove(ear)
+    _later(BREATH, _tell_ears)
+
+
+def goes_off(ear: Listener) -> None:
+    """It has a request and works on it. A chat that listens a second time beside this is not busy."""
+    with _changed:
         _ears.remove(ear)
-    timer = threading.Timer(BREATH, _tell_ears)
-    timer.daemon = True
-    timer.start()
+        if ear.chat and not any(other.chat == ear.chat for other in _ears):
+            _busy[ear.chat] = replace(ear, busy=True, heard=time.monotonic())
+            _later(BUSY, lambda: _looks_after(ear))
+    _tell_ears()
+
+
+def calls(chat: str) -> None:
+    with _changed:
+        if (ear := _busy.get(chat)) and _is_there(ear):
+            _busy[chat] = replace(ear, heard=time.monotonic())
+
+
+def gives_up(chat: str) -> None:
+    with _changed:
+        _busy.pop(chat, None)
+    _tell_ears()
 
 
 def works_on(chat: str, sheet: str) -> None:
@@ -73,16 +101,53 @@ def works_on(chat: str, sheet: str) -> None:
 def who_hears(sheet: str, beside: str = "") -> Listener | None:
     """The one that gets what is asked on this sheet: in the program whose window shows the page, the chat that worked on the sheet last, else the newest."""
     with _changed:
-        return max(_ears, key=lambda ear: (bool(beside) and ear.who.lower() == beside.lower(), ear.chat == _working.get(sheet), ear.since), default=None)
+        return max(_near(), key=lambda ear: (bool(beside) and ear.who.lower() == beside.lower(), ear.chat == _working.get(sheet), ear.since), default=None)
 
 
 def _tell_ears() -> None:
     global _said_listens
     with _changed:
-        if listens() == _said_listens:
+        if _newest() == _said_listens:
             return
-        _said_listens = listens()
+        _said_listens = _newest()
     _tell(_now)
+
+
+def _near() -> list[Listener]:
+    return [*_ears, *filter(_is_there, _busy.values())]
+
+
+def _is_there(ear: Listener) -> bool:
+    return time.monotonic() - ear.heard < BUSY
+
+
+def _newest() -> tuple[str, bool]:
+    with _changed:
+        newest = max(_near(), key=lambda ear: ear.since, default=None)
+    return (newest.who, newest.busy) if newest else ("", False)
+
+
+def _looks_after(ear: Listener) -> None:
+    with _changed:
+        now = _busy.get(ear.chat)
+        if now is None or now.since != ear.since:
+            return
+        if _is_there(now):
+            _later(now.heard + BUSY - time.monotonic(), lambda: _looks_after(ear))
+            return
+        del _busy[ear.chat]
+    _tell_ears()
+
+
+def _later(seconds: float, act: Callable[[], None]) -> None:
+    timer = threading.Timer(seconds, act)
+    timer.daemon = True
+    timer.start()
+
+
+def _told_listens() -> dict[str, Any]:
+    who, busy = _newest()
+    return {"listens": who, **({"busy": True} if busy else {})}
 
 
 def comes(call: Call, operation: str, given: dict[str, Any]) -> None:
@@ -127,7 +192,7 @@ def stops(operation: str, doing: str = "") -> None:
 def told(call: Call) -> dict[str, Any]:
     """For a page that opens: the AI that called last, and what it is doing if it still is."""
     here = _now
-    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here and texts.has(here.doing) else None, "listens": "" if call.far else listens()}
+    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here and texts.has(here.doing) else None, **({"listens": ""} if call.far else _told_listens())}
 
 
 def last(call: Call) -> str:
@@ -158,4 +223,4 @@ def _watch() -> None:
 
 
 def _tell(guest: Guest | None, over: bool = False) -> None:
-    events.tell("at_work", who=guest.who if guest else "", doing={"text": guest.doing} if guest and not over else None, listens=listens())
+    events.tell("at_work", who=guest.who if guest else "", doing={"text": guest.doing} if guest and not over else None, **_told_listens())

@@ -170,6 +170,7 @@ def open_door(server: Any) -> None:
                         break
                     try:
                         await line.write(words.encode("utf-8", "replace"))
+                        guests.goes_off(ear)
                     except OSError:
                         errands.lay_back(call, id)
                     break

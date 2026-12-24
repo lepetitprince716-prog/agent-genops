@@ -86,9 +86,11 @@ def waiting(call: Call) -> list[Errand]:
         return [one for one in _laid.values() if one.state == "waiting"]
 
 
-def next_for(call: Call, chat: str) -> Errand | None:
-    """The one this chat may take. Exactly one listener gets each; a chat that asks without listening gets what no listener is there for."""
+def next_for(call: Call, chat: str, sheet: str | None = None) -> Errand | None:
+    """The one this chat may take. Exactly one listener gets each, and what waits for one that is busy waits on; a chat that asks without listening gets what nobody is there for."""
     for one in waiting(call):
+        if sheet is not None and one.sheet != sheet:
+            continue
         hears = guests.who_hears(one.sheet, one.beside)
         if hears is None or hears.chat == chat:
             return one
@@ -123,7 +125,8 @@ def came(call: Call, sheet: str, version: str, why: str = "", who: str = "") -> 
     """An answer of an AI lies on this sheet, whichever way it came."""
     with _lock:
         for one in [one for one in still_open() if sheet and one.sheet == sheet]:
-            _set(call, replace(one, state="done", version=version, why=why, who=who or one.who))
+            _set(call, replace(one, state="done", version=version, why=why, who=one.who or who))
+            guests.calls(one.chat)
 
 
 def goes_on(call: Call, chat: str) -> None:
