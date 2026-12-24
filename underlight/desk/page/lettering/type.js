@@ -285,6 +285,18 @@ export function measure(text, stack, way = 'across', loud = false) {
   return said
 }
 
+/** How far apart the baselines of two Latin lines that begin at one edge must be for no tail of the first to touch a letter below it. */
+export function clearing(one, other, stack) {
+  pen.font = `400 1000px ${css(stack)}`
+  const placed = text => [...text].map((letter, n) => {
+    const from = pen.measureText(text.slice(0, n)).width / 1000, ink = pen.measureText(letter)
+    return { ...inkOf(letter), left: from - ink.actualBoundingBoxLeft / 1000, right: from + ink.actualBoundingBoxRight / 1000 }
+  }).filter(({ left, right }) => right > left)
+  const under = placed(other)
+  return Math.max(0, ...placed(one).filter(({ down }) => down > 0.05).flatMap(tail => under.filter(({ left, right }) => left < tail.right + AIR && right > tail.left - AIR).map(({ up }) => tail.down + up + AIR)))
+}
+const AIR = 0.05
+
 /** Capitals and figures reach this high; what hangs below does not count when lines are stacked. */
 export const capOf = stack => measure('H8', stack).up
 

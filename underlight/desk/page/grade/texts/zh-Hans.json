@@ -1,6 +1,6 @@
 {
  "grade.as_was": "原样",
- "grade.tidy": "理一理",
+ "grade.tidy": "调匀",
  "grade.like": "像这张",
  "grade.like.pick": "像另一张",
  "grade.like.file": "选文件",
@@ -17,7 +17,7 @@
  "grade.place.keeps": "圈里不变",
  "grade.place.only": "只改圈里",
  "grade.place.off": "去掉圈",
- "grade.keep": "就用这个颜色",
+ "grade.keep": "就用这些颜色",
  "grade.back": "还原",
  "grade.stage": "换了颜色的图",
  "grade.blind": "这个浏览器没法边转边看，按下按钮就能看到颜色。"

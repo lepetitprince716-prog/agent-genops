@@ -76,7 +76,15 @@
     "names": {
      "video": "clip",
      "VIDEO": "result",
-     "graded clip": "result"
+     "graded clip": "result",
+     "shadows_hue": "knob.shadows_hue",
+     "shadows_strength": "knob.shadows_strength",
+     "midtones_hue": "knob.midtones_hue",
+     "midtones_strength": "knob.midtones_strength",
+     "highlights_hue": "knob.highlights_hue",
+     "highlights_strength": "knob.highlights_strength",
+     "cube": "dial.cube",
+     "cube_amount": "knob.cube_amount"
     },
     "picture": true,
     "show": [

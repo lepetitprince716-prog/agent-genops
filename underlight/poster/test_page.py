@@ -1,5 +1,6 @@
 """The two slips of the page in a real browser, with what the server would answer put into their hands."""
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -81,6 +82,62 @@ class Slips(unittest.TestCase):
         self.assertIn("#ffd84a", json.dumps(found["kept"]).lower(), "a colour the picture does not have can be taken")
         self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
         self.assertLessEqual(found["tall"], 801)
+
+    def test_a_line_let_go_on_another_one_slides_beside_it(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": True, "bytes": 1} for voice in ("plain", "loud")]
+        line = lambda role, words, size, y: {"role": role, "words": words, "voice": "loud", "way": "across", "align": "left", "loud": False, "ink": "#ffffff", "rows": [{"text": words, "size": size, "x": 100, "y": y}]}
+        shown = {"look": "open", "voice": "loud", "script": "latin", "canvas": [1000, 1500], "at": [0, 0], "tall": 1500, "paper": "", "blocks": [line("title", "Night", 200, 400), line("when", "Friday", 60, 900), line("where", "Quay", 60, 1100)]}
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": {"words": "title: Night\nwhen: Friday\nwhere: Quay", "shown": [shown]}, "picture": DOT}
+        letters = block_font("NightFridayQuay")
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          let kept = null
+          const host = lettering({{ language: 'en', say: key => key, size: String, away: () => {{}}, take: async () => ({json.dumps(taken)}), fetchFonts: async () => true, keep: poster => {{ kept = poster }} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id)
+          const typed = await until(() => $('.hand textarea'))
+          const line = n => $(`.stage [data-number="${{n}}"] > span`).getBoundingClientRect()
+          const from = line(2), to = line(1)
+          drag($('.stage [data-number="2"] > span'), [from.left + 5, from.top + 5], [0, to.top + 12 - from.top], $('.stage'))
+          $('#done').click()
+          return {{ kept, unchecked: [...root.querySelectorAll('textarea')].every(field => !field.spellcheck) }}
+        """, **{"lettering/font.ttf": letters, "font.ttf": letters})
+        when, where = (found["kept"]["shown"][0]["blocks"][n]["rows"][0] for n in (1, 2))
+        self.assertLess(where["y"], 1050)
+        self.assertGreaterEqual(abs(where["y"] - when["y"]), 40, "a line lies on another one")
+        self.assertTrue(found["unchecked"], "a red line under a name looks like a mistake on the poster")
+
+    def test_the_first_word_about_the_lamp_covers_nobody(self):
+        css = (PAGE / "lamp" / "lamp.css").read_text(encoding="utf-8").replace(":host", "body")
+        room = re.search(r"hasRoomAbove = (.*)", (PAGE / "lamp" / "lamp.js").read_text(encoding="utf-8"))[1]
+        html = f"<!doctype html><style>{css}\n.stage {{ width: 400px; height: 600px; aspect-ratio: auto }}</style><div class='stage'><p class='told beside'>Drag the lamp</p></div>"
+        with browser.open_page(html, browser.Viewport(700, 800, 1), assets={}, work_dir=None, browser=None, timeout=60) as page:
+            for y in (0.05, 0.12, 0.3, 0.6, 0.9):
+                top, bottom = json.loads(page.evaluate(f"""(() => {{
+                  const told = document.querySelector('.told'), stage = document.querySelector('.stage'), room = {room}
+                  told.style.setProperty('--x', .2); told.style.setProperty('--y', {y})
+                  told.classList.toggle('above', room({y}, stage.clientHeight))
+                  const [one, all] = [told, stage].map(each => each.getBoundingClientRect())
+                  return JSON.stringify([one.top - all.top, one.bottom - all.top])
+                }})()"""))
+                self.assertTrue(top >= 0 and (bottom < y * 600 or top > 480), f"{y}: {top} to {bottom}")
+
+    def test_a_tail_never_touches_the_letter_below_it(self):
+        file = PAGE.parents[1] / "poster" / "files" / "loud-latin.woff2"
+        close, clear, title = self.seen("""
+          const { clearing, learn, load, stackOf } = await import('./lettering/type.js'), { compose } = await import('./lettering/compose.js')
+          const face = { id: 'loud-latin', voice: 'loud', scripts: ['latin'], weight: 0, url: new URL('loud.woff2', document.baseURI).href, ready: true, bytes: 1 }
+          learn([face]); await load(face)
+          const stack = stackOf('loud', 'latin')
+          const posters = compose({ scene: SCENE, voices: VOICES, language: 'en', words: { title: 'Night\\nBakery', line: '', when: '', where: '', by: '' }, count: 9 })
+          const rows = posters.flatMap(({ blocks }) => blocks).filter(({ role, rows }) => role === 'title' && rows.length === 2).map(({ way, rows: [one, two] }) => (way === 'up' ? two.x - one.x : two.y - one.y) / one.size)
+          return [clearing('Night', 'Bakery', stack), clearing('Moon', 'Bakery', stack), rows]
+        """.replace("SCENE", json.dumps(read_scene(poster_picture(600, 400)[0]))).replace("VOICES", json.dumps(voices())), **{"loud.woff2": file})
+        self.assertGreater(close, 0.9)
+        self.assertEqual(clear, 0)
+        self.assertTrue(title)
+        self.assertGreaterEqual(min(title), close - 0.001)
 
     def test_posters_stand_in_a_typeface_of_this_computer_and_more_come_only_when_asked_for(self):
         picture, _ = poster_picture(600, 400)

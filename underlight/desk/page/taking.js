@@ -1,4 +1,4 @@
-import { desk, drawnFromWords, filmOf, isWall, nameOf, onlyWords, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isLettered, isWall, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
@@ -110,13 +110,18 @@ export function take(id) {
 
 /** The card that goes on with a picture that is being made: it is taken by itself once the picture is there, unless somebody has gone on with something else. */
 let follows = null
-export const takeWhenDone = (id, { sheet, version }) => { follows = { id, name: nameOf(sheet, version) } }
+/** `ready(version)` is called just before. Without an `id` the picture is saved. */
+export const takeWhenDone = (id, { sheet, version }, ready = () => {}) => { follows = { id, name: nameOf(sheet, version), ready } }
+/** The letters of a poster are set anew on its larger picture, as a version of their own. That one is waited for too. */
+const lettersFollow = version => !isLettered(version) && desk.sheet.versions.some(other => other.id === version.settings.picture && isLettered(other))
 view(() => {
   const version = top()
-  if (!follows || ['waiting', 'drawing'].includes(version?.state) && nameOf(desk.sheet.id, version.id) === follows.name) return
-  const { id, name } = follows
+  if (!follows) return
+  if (version && isLettered(version) && nameOf(desk.sheet.id, version.source) === follows.name) follows.name = nameOf(desk.sheet.id, version.id)
+  const { id, name, ready } = follows, its = Boolean(version) && nameOf(desk.sheet.id, version.id) === name
+  if (its && ['waiting', 'drawing'].includes(version.state) || its && version.state === 'done' && !version.trouble && lettersFollow(version)) return
   follows = null
-  if (version?.state === 'done' && nameOf(desk.sheet.id, version.id) === name && !toolOn() && !desk.hand && !desk.next.trim()) queueMicrotask(() => take(id))
+  if (its && version.state === 'done' && !lettersFollow(version) && !toolOn() && !desk.hand && !desk.next.trim()) queueMicrotask(() => { ready(version); id ? take(id) : save() })
 })
 
 /** Takes the card that was offered for these words, and brings them along wherever they are still of use. */
@@ -146,7 +151,7 @@ function lay(card) {
   return hold(tool, nameOf(desk.sheet.id, top().id) + top().picture)
 }
 
-export const save = () => { desk.entry = ''; return hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(desk.sheet.id, top().id) + top().picture) }
+export const save = () => { Object.assign(desk, { entry: '', open: '' }); return hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(desk.sheet.id, top().id) + top().picture) }
 
 /** A card that waits for its picture, or for the step before it, goes on by itself when that is there. */
 let waited = ''

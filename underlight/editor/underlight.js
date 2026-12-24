@@ -84,8 +84,8 @@ app.registerExtension({
     document.addEventListener('input', () => sheet.current() && setTimeout(sheet.refresh, 50), true)
     document.addEventListener('click', () => sheet.current() && setTimeout(sheet.refresh, 200), true)
 
-    const wanted = new URLSearchParams(location.search).get('underlight')
-    if (wanted !== null) openFirst(wanted)
+    const address = new URLSearchParams(location.search), wanted = address.get('underlight')
+    if (wanted !== null) openFirst(wanted, address.get('card'))
   },
 })
 
@@ -97,11 +97,11 @@ async function clearStart() {
 }
 
 /** ComfyUI brings back the tabs of last time after our setup; a sheet opened before that would be buried by them. */
-async function openFirst(wanted) {
+async function openFirst(wanted, card) {
   for (let tries = 0; tries < 200 && !(app.extensionManager.workflow?.tabsRestored && app.extensionManager.workflow.activeWorkflow); tries++) await new Promise(done => setTimeout(done, 50))
   borrowNewNodes(true)
   try {
-    await sheet.open(wanted)
+    await sheet.open(wanted, '', card ? { empty_for: card } : {})
   } catch (error) {
     app.extensionManager.toast.add({ severity: 'warn', summary: error.message, life: 8000 })
     borrowNewNodes(false)

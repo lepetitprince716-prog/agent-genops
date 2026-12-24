@@ -20,7 +20,10 @@ _HEADER = re.compile(r"^[ \t]*\[\[?[ \t]*([^\n\]]+?)[ \t]*\]\]?", re.M)
 
 def read(text: str) -> dict[str, Any] | None:
     """None where nothing here can read TOML."""
-    return tomllib.loads(text) if tomllib else None
+    try:
+        return tomllib.loads(text) if tomllib else None
+    except RecursionError:
+        raise ValueError("nested too deep") from None
 
 
 def put(text: str, section: str, name: str, entry: dict[str, Any]) -> str:
@@ -54,7 +57,7 @@ def _span(text: str, section: str, name: str) -> tuple[int, int] | None:
         return None
     after = next((at for at, title in headers[first + 1 :] if title != ours and not title.startswith(ours + ".")), len(text))
     lines = text[headers[first][0] : after].splitlines(keepends=True)
-    while after < len(text) and lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("#")):
+    while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("#")):
         after -= len(lines.pop())
     return headers[first][0], after
 

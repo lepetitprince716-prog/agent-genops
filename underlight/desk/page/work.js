@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
-import { desk, drawnFromWords, filmOf, hears, isBroken, isWall, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
+import { desk, canServe, drawnFromWords, filmOf, hears, isBroken, isWall, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
 import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, redraw, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -9,7 +9,7 @@ import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, nameOfTool, putDown, take, takes, waitsForModel, writes } from './taking.js'
+import { accept, canLie, cardOf, comesFirst, held, liesBeside, linesCard, nameOfTool, putDown, take, takes, waitsForModel, writes } from './taking.js'
 import { toolOn } from './hand.js'
 import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
@@ -92,7 +92,8 @@ function offered(at_once) {
 function look(words) {
   read = words
   const inHand = top() ? mover(top()) ?? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id === 'own' ? !isOwn(top()) : top()?.picture || !takes(other, 'solid'))) : null
-  found = card && card !== inHand && card !== called() && !(onlyWords(card) && !top()) ? card : null
+  // without a picture there is nothing to change, however much the words sound like it
+  found = card && canServe(card, top()) && card !== inHand && card !== called() && !(onlyWords(card) && !top()) ? card : null
 }
 
 
@@ -144,11 +145,10 @@ const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand
 /** On an empty table a card that works on a picture stands beside the button and never in its place: whoever describes a picture uses its words too. */
 const leads = card => Boolean(card && (top() || onlyWords(card)))
 
-/** Enter draws. Where it would open a card or begin a download it goes to that button first, which says so; the next one presses it. */
+/** Enter draws, or opens the card that is offered, with the words in it. Where it would begin a download it goes to that button first, which says so; the next one presses it. */
 function enter() {
-  const seen = found && document.querySelector('.offer')
   const wish = kindNow === 'offered' || kindNow === 'rest' ? offered(true) : null, card = leads(wish) && wish
-  if (card) return seen?.dataset.card === card.id ? seen.focus() : show()
+  if (card) return accept(card, said())
   if (press().first && !key.disabled) return key.focus()
   begin()
 }
@@ -185,7 +185,7 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', leads(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = 1
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = version?.picture && !isDrawing() ? .5 : 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
@@ -327,7 +327,7 @@ function tops(kind, card, tool, version, begun, fetches) {
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
     kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
-      !desk.card.page && hasNodes(top()) && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
+      !desk.card.page && hasNodes(top()) && act('inside', say('desk.in_comfy'), { href: `/?underlight=${desk.sheet?.id ?? `new&card=${encodeURIComponent(desk.card.id)}`}`, target: 'underlight-editor' }),
       !desk.card.page && desk.given?.card === desk.card.id && giveAct(desk.card, model),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
   ]

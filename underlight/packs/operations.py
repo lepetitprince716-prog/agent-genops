@@ -182,7 +182,7 @@ def _told(call: Call, one: Offer, state: dict[str, Any], own: list[theirs.Theirs
     if here:
         how = "here" if here["version"] == one.version else "newer"
     elif copies:
-        how = "yours" if their == one.version or copies[0].commit == one.version else "newer"
+        how = "yours" if theirs.as_new_as(copies[0], one.version) else "newer"
     else:
         how = "offered"
     if how in ("offered", "newer") and not standing.stands(sets.home(call), one):

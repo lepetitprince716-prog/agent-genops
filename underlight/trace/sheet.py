@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+from ..keep import in_one_colour
 from .paper import paper_colour, paper_light
 
 _SIDE = 480
@@ -47,6 +48,20 @@ def small(rgb: np.ndarray, side: int) -> np.ndarray:
     return np.asarray(image, np.float32) / 255
 
 
+def is_old_photo(rgb: np.ndarray) -> bool:
+    """A photograph that has yellowed: one brown all over, with broad greys in it."""
+    view = small(rgb, _SIDE)
+    tint = paper_colour(view)
+    if np.ptp(tint) < 0.2 or not in_one_colour(rgb):
+        return False
+    darkest = (view / (tint * paper_light(view, tint)[..., None])).min(2)
+    return bool(_broad(darkest) > 0.1)
+
+
+def _broad(darkest: np.ndarray) -> float:
+    return ndi.binary_opening((darkest > 0.28) & (darkest < 0.78), iterations=3).mean()
+
+
 def looks_like_paper(rgb: np.ndarray) -> bool:
     """Whether the picture is one bare ground with marks on it, as a drawing has and a painting or photograph has not."""
     view = small(rgb, _SIDE)
@@ -58,9 +73,7 @@ def looks_like_paper(rgb: np.ndarray) -> bool:
         return False
     if 0.2 < np.ptp(tint) < 0.35 and tint[0] > tint[1] > tint[2]:
         return True  # aged or toned paper, often under broad chalk
-    grey = (even.min(2) > 0.28) & (even.min(2) < 0.78)
-    broad = ndi.binary_opening(grey, iterations=3).mean()
-    return bool(broad < 0.1 and (np.ptp(even, axis=2) > 0.18).mean() < 0.17)
+    return bool(_broad(even.min(2)) < 0.1 and (np.ptp(even, axis=2) > 0.18).mean() < 0.17)
 
 
 def find_sheet(rgb: np.ndarray) -> Sheet | None:

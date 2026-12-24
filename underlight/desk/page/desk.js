@@ -1,7 +1,7 @@
 import { put } from '/underlight/fonts/speaks.js'
 import { $, putWordsWith } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
-import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
+import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
 import { flip, lay, lift, received, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
@@ -127,6 +127,13 @@ hear('settings', ({ settings }) => {
   show()
 })
 
+/** An empty slip shows a caret, so what is typed goes there without a touch first. */
+addEventListener('keydown', event => {
+  const on = document.activeElement, letter = event.key.length === 1 && event.key !== ' ' || event.key === 'Process'
+  if (!letter || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isWall(top()) || on !== document.body && !on?.closest('#bags')) return
+  const slip = [...document.querySelectorAll('#work .slip.empty textarea')].find(text => text.checkVisibility())
+  slip?.focus({ preventScroll: true })
+})
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== desk.sheet?.id) lift(id) })
 addEventListener('keydown', event => {
   if (event.target.closest('input, textarea, select, dialog, [role=radiogroup]') || event.altKey || event.ctrlKey || event.metaKey) return

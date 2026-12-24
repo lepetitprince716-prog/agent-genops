@@ -4,7 +4,6 @@ from __future__ import annotations
 import heapq
 import os
 import re
-import sys
 import time
 import unicodedata
 from collections.abc import Iterable, Iterator

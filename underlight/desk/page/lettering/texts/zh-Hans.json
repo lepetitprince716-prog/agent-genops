@@ -4,7 +4,7 @@
  "lettering.when": "什么时候",
  "lettering.where": "在哪里",
  "lettering.by": "是谁",
- "lettering.first": "先写标题。三张海报会出现，边写边变。",
+ "lettering.first": "先写标题。会出现三张海报，边写边变。",
  "lettering.fonts": "正在下载这些字要用的字体，{size}。字体免费，下好就留在这台电脑上。",
  "lettering.too_long": "标题太长，在这张图上放不大。少几个字就行。",
  "lettering.take": "选第 {number} 张",

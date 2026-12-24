@@ -1,5 +1,5 @@
 import { ROLES, broken, dressed, halves, isTall, pieces, scriptOf } from './words.js'
-import { HERE, capOf, isPlain, measure, plainOf, stackOf, writes } from './type.js'
+import { HERE, capOf, clearing, isPlain, measure, plainOf, stackOf, writes } from './type.js'
 import { Ground, alike, framing, lit, papers as coloured } from './ground.js'
 
 /**
@@ -145,7 +145,7 @@ function stacked(page, set, size, align, leading) {
 }
 
 /** How far the lines of a title stand apart: `air` between the capitals of one and the feet of the other, a little less between letters that fill a square. */
-const leadingOf = (page, set, air) => page.script === 'latin' ? set.cap + air : 0.86 + air
+const leadingOf = (page, set, air) => page.script === 'latin' ? Math.max(set.cap + air, ...set.lines.slice(1).map((line, n) => clearing(set.lines[n].text, line.text, set.stack))) : 0.86 + air
 
 /** The longest line is as wide as the measure. A title keeps one size, or it reads as two. */
 const filling = (page, set, wide, most) => stacked(page, set, Math.min(wide / Math.max(...set.lines.map(inked)), most), 'left', leadingOf(page, set, 0.21))
@@ -576,7 +576,7 @@ function columns(page, area, title = 0) {
 
 /** Latin letters that climb the side. */
 function climbing(page, set, size, side, area) {
-  const leading = (set.cap + 0.18) * size, up = set.lines[0].up * size
+  const leading = leadingOf(page, set, 0.18) * size, up = set.lines[0].up * size
   const deep = up + leading * (set.lines.length - 1) + Math.max(...set.lines.map(line => line.down)) * size * (set.lines.length > 1 ? 1 : 0.3)
   const start = side === 'left' ? area.left + up : area.right - deep + up
   const rows = set.lines.map((line, n) => ({ text: line.text, size, x: start + n * leading, y: area.bottom + line.before * size }))

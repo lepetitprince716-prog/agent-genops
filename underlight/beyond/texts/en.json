@@ -3,7 +3,7 @@
  "beyond.next.make": "Draw what lies beyond.",
  "trouble.no_paper": "No side has been pulled out yet, so there is nothing to draw.",
  "trouble.no_paper.lay_paper": "Lay the paper",
- "trouble.paper_too_large": "{size} pixels are more than can be drawn at once. Go out a smaller step, and then once more from there.",
+ "trouble.paper_too_large": "{size} pixels is more than can be drawn at once. Take a smaller step, and then another from there.",
  "trouble.paper_too_large.lay_paper": "Lay smaller paper",
  "trouble.wrong_paper": "This cannot be read as paper around a picture: {given}.",
  "trouble.wrong_paper.lay_paper": "Lay it again"
