@@ -288,7 +288,7 @@ class Guests(Bench):
         self.told = []
         self.during(mock.patch.object(guests, "_now", None))
         self.during(mock.patch.object(guests.events, "tell", lambda kind, **facts: self.told.append((facts["who"], facts["doing"])) if kind == "at_work" else None))
-        self.during(mock.patch.object(guests, "QUIET", 0.3))
+        self.during(mock.patch.object(guests, "QUIET", 30))
         self.claude = replace(self.call, ai="Claude")
 
     @with_cards("light")
@@ -301,6 +301,9 @@ class Guests(Bench):
         guests.comes(self.claude, "wait", {})
         self.assertEqual(self.told, [("Claude", {"text": "hub.doing.make"}), ("Claude", None), ("Claude", {"text": "hub.doing.look"}), ("Claude", {"text": "card.light.doing"})], "a call that was refused is over")
         self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": {"text": "card.light.doing"}})
+        self.during(mock.patch.object(guests, "QUIET", 0.3))
+        with guests._changed:
+            guests._changed.notify_all()
         until = time.monotonic() + 10
         while len(self.told) < 5 and time.monotonic() < until:
             time.sleep(0.02)
@@ -308,7 +311,6 @@ class Guests(Bench):
         self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": None})
 
     def test_a_drawing_that_is_over_ends_what_the_ai_does(self):
-        self.during(mock.patch.object(guests, "QUIET", 30))
         going = threading.Event()
         self.during(mock.patch.object(guests.jobs, "wait", lambda sheet, seconds: going.wait(10) and None))
         guests.comes(self.claude, "draw_again", {"sheet": "k7fp"})
