@@ -390,6 +390,18 @@ class HighDefinition(Desk):
         self.assertEqual([(repair.do, repair.given.get("model"), repair.given.get("settings", {}).get("quality")) for repair in caught.exception.repairs], [("get_ready", its, None), ("make", "moss-turbo", "standard")])
         self.started.assert_not_called()
 
+    def test_a_press_that_waited_for_a_file_still_means_the_picture_it_was_made_under(self):
+        sheet = self.make(model="moss-turbo", settings={"count": 4, "variety": 60, "seed": 7})["sheet"]
+        self.drawn(sheet)
+        its = shelf.card("enlarge").choice("photo").model
+        press = {"idea": "a cat", "sheet": f"{sheet}/v1", "number": 3, "settings": {"quality": "hd"}}
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"id": "x", "name": "x", "bytes": 5}] if model == its else []):
+            self.assertFalse(operations.run("draw", press, self.call("page"))["ok"])
+        answer = operations.run("draw", press, self.call("page"))
+        self.assertTrue(answer["ok"], answer)
+        paper = sheets.read(self.call(), sheet)
+        self.assertEqual(([version.id for version in paper.versions], paper.version().source, paper.version().settings["seed"]), (["v1", "v2", "v3"], "v2", 9))
+
     def test_the_page_knows_what_each_quality_makes(self):
         with mock.patch.object(knobs, "missing", return_value=[]):
             told = knobs.knobs_of(self.call("page"), model="moss-turbo", settings={"width": 960, "height": 1440, "count": 2}).result

@@ -20,6 +20,12 @@ def piece_of(call: Call, paper: sheets.Sheet, many: sheets.Version, number: int)
     return pictures(many)[number - 1]
 
 
+def is_on_top(call: Call, paper: sheets.Sheet, many: sheets.Version, number: int) -> bool:
+    """A press that had to wait for a file already laid it there."""
+    piece, top = piece_of(call, paper, many, number), sheets.read(call, paper.id).version()
+    return top.source == many.id and [its.file for its in top.pieces] == [piece.file]
+
+
 def lay(call: Call, paper: sheets.Sheet, many: sheets.Version, number: int) -> sheets.Version:
     piece = piece_of(call, paper, many, number)
     facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}

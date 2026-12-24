@@ -98,7 +98,8 @@ def from_one(call: Call, given: dict[str, Any], number: int) -> dict[str, Any]:
         return _beginning_from(call, given, paper, many, number, batch.fitted("vary", how))
     alone = not any(given.get(name) for name in ("card", "idea", "prompt", "model")) and not {*given["settings"]} - {"count"}
     if len(picking.pictures(many)) > 1:
-        picking.lay(call, paper, many, number)
+        if not picking.is_on_top(call, paper, many, number):
+            picking.lay(call, paper, many, number)
         given = {**given, "sheet": paper.id}
     else:
         picking.piece_of(call, paper, many, number)

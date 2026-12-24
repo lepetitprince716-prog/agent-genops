@@ -5,8 +5,8 @@ import { picturesOf } from '../brothers.js'
 import { valueNow } from './values.js'
 
 const several = version => picturesOf(version).length > 1
-/** A press in the feed lies on a sheet that need not lie on the table. */
-const placeOf = version => version.sheet ? `${version.sheet}/${version.version}` : desk.sheet.id
+/** A press in the feed lies on a sheet that need not lie on the table, and one that waited for a file still means the pictures it was made under. */
+const placeOf = version => version.sheet ? `${version.sheet}/${version.version}` : `${desk.sheet.id}/${version.id}`
 const asDrawn = version => ({ idea: version.idea, card: version.card, sheet: placeOf(version) })
 const MOST = 4
 /** How many come is what stands in the row, also when that was turned after this one was drawn. Without a number the pack would draw this one alone. */
@@ -20,7 +20,7 @@ export const enlarge = (version, number) => { const card = larger(); return send
 export const finish = (version, number) => sendOrKeep('draw', { ...asDrawn(version), number, settings: { quality: 'hd' } })
 
 /** What is written under one picture changes that one. */
-export const change = (version, number, card, words) => sendOrKeep('draw', { idea: words, card: card.id, sheet: desk.sheet.id, settings: {}, ...several(version) && { number } })
+export const change = (version, number, card, words) => sendOrKeep('draw', { idea: words, card: card.id, sheet: placeOf(version), settings: {}, ...several(version) && { number } })
 
 /** A tool lies on a version. One picture out of several becomes one first, once. */
 export async function onto(version, number, id) {

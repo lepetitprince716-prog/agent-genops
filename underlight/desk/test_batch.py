@@ -81,6 +81,7 @@ class Batch(unittest.TestCase):
         self.assertEqual((new["number"], new["once_more"], new["settings"]), (3, True, {"count": 2}))
         self.assertEqual((larger["card"], larger["number"]), ("enlarge", 3))
         self.assertEqual((fine["number"], fine["settings"]), (3, {"quality": "hd"}))
+        self.assertEqual({press["sheet"] for press in (slight, new, larger, fine)}, {"cat/v1"}, "a press that waits for a file means the same four when its turn comes")
         once = {"name": "pick_one", "sheet": "cat", "version": "v1", "number": 3}
         self.assertEqual(tools, [once, {"take": "circle_it"}, {"top": "v5"}, {"take": "circle_it"}], "one of the four becomes a picture of its own once, not each time")
 
