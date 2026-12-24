@@ -1,6 +1,6 @@
 {
  "card.flat_colours.name": "铺底色",
- "card.flat_colours.line": "每一块先铺平一种颜色，点哪块换哪块。",
+ "card.flat_colours.line": "每一块先平铺一种颜色，点哪块换哪块。",
  "card.flat_colours.example": "粉外套，白头发，紫色的天",
  "card.flat_colours.doing": "正在铺底色",
  "card.flat_colours.kind": "颜色从哪来",
@@ -31,7 +31,7 @@
  "card.flat_colours.part.keeper": "让模型跟着线走",
  "card.flat_colours.part.reader": "读文字",
  "card.flat_colours.part.developer": "像素和模型之间",
- "card.flat_colours.part.said": "文字送到",
+ "card.flat_colours.part.said": "话到这里",
  "card.flat_colours.part.understand": "理解文字",
  "card.flat_colours.part.nothing": "没有要避开的",
  "card.flat_colours.part.paper": "同样形状的空白纸",

@@ -18,7 +18,7 @@
  "solid.wide": "宽",
  "solid.high": "高",
  "solid.deep": "深",
- "solid.range": "最长边可以是 {low} 到 {high} cm",
+ "solid.range": "最长边 {low} 到 {high} 厘米",
  "solid.blender_opens": "正在打开 Blender。",
  "solid.blender_open": "已在 Blender 里打开。在那里存盘，改动就回到这里。",
  "solid.blender_changed": "你在 Blender 里改过它。",
