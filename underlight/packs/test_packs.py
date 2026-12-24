@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -78,6 +79,18 @@ class List(unittest.TestCase):
             self.assertEqual(offers()["gguf"].registry, "ComfyUI-GGUF")
 
 
+class ByHand(InAFolder):
+    def test_the_tools_of_who_builds_on_this_find_the_pack_in_a_folder_of_any_name(self):
+        piece = self.root / "underlight-piece"
+        shutil.copytree(HERE / "stories", piece / "packs" / "stories")
+        shutil.copy(HERE / "renew.py", piece / "packs")
+        for name, text in {"__init__": "", "packs/__init__": "", "packs/archive": "contents_of = read_archive = None", "packs/room": "free_port = None", "packs/theirs": "plain = None"}.items():
+            (piece / f"{name}.py").write_text(text)
+        for words in ((str(piece / "packs" / "stories"), "--help"), ("-c", f"import runpy; runpy.run_path({str(piece / 'packs' / 'renew.py')!r})")):
+            done = subprocess.run([sys.executable, "-B", *words], cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+
 class Finding(InAFolder):
     def test_only_a_pack_that_does_what_was_asked_for_is_suggested(self):
         with mock.patch.object(operations.theirs, "installed", return_value=[]), mock.patch.object(operations.standing, "refresh"):
@@ -86,6 +99,17 @@ class Finding(InAFolder):
         self.assertEqual((found.result["packs"][0]["id"], found.next.do), ("nkd-vfx-tools", "add_pack"))
         self.assertGreater(len(nothing.result["packs"]), 1)
         self.assertIsNone(nothing.next)
+
+    def test_a_copy_newer_than_the_one_we_tried_is_not_offered_as_an_update(self):
+        ours = offers()["nkd-vfx-tools"]
+        self.assertEqual(ours.version, "1.18.2")
+
+        def state(version):
+            copy = theirs.Theirs(self.root / "NKD", "comfyui-nkd-vfx-tools", version)
+            return operations._told(self.call, ours, at_start.read(self.home), [copy])["state"]
+
+        self.assertEqual([state(version) for version in ("1.9.0", "1.18.2", "1.18.10", "2.0")], ["newer", "yours", "yours", "yours"])
+        self.assertEqual([state(version) for version in ("", "nightly")], ["newer", "newer"])
 
 
 class Archives(unittest.TestCase):

@@ -10,12 +10,13 @@ import threading
 import time
 import unittest
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
 from underlight.cards.pretend import with_cards
-from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts, watching
+from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, settings, sheets, table, tasks, texts, watching
 from underlight.hub.call import Answer, Call, Next, Talk
 from underlight.hub.client import Desk, plain
 from underlight.hub.troubles import Repair, Trouble
@@ -149,6 +150,16 @@ class Facts(unittest.TestCase):
         self.assertIn(texts.load("ja")["desk.draw"], Trouble.again(kept).told("ja")["say"])
 
 
+class Choices(Bench):
+    def test_choices_that_cannot_be_read_just_now_are_not_written_over(self):
+        settings.change(self.call, "desk", skin="paper")
+        with mock.patch.object(settings, "opened", side_effect=PermissionError(13, "in use")):
+            self.assertEqual(settings.read(self.call), {})
+            with self.assertRaises(PermissionError):
+                settings.change(self.call, "models", begun=["a"])
+        self.assertEqual(settings.read(self.call), {"desk": {"skin": "paper"}})
+
+
 class Operations(Bench):
     def setUp(self):
         super().setUp()
@@ -171,6 +182,13 @@ class Operations(Bench):
     def test_values_written_as_text_are_read(self):
         answer = operations.run("fetch", {"size": "3", "more": '{"a": 1}'}, self.call)
         self.assertEqual(answer["result"], {"size": 3, "how": "fast", "more": {"a": 1}})
+
+    def test_a_place_written_as_four_numbers_in_a_list_is_read(self):
+        field = {"type": "string"}
+        self.assertEqual(operations._value("part", field, [0, 0.5, 1, 1]), "0,0.5,1,1")
+        for wrong in ([], ["a"], [True, 1], [[0, 1]]):
+            with self.assertRaises(Trouble):
+                operations._value("part", field, wrong)
 
     def test_wrong_calls_say_what_would_have_worked(self):
         for given, code in (({}, "argument_missing"), ({"size": "big"}, "wrong_argument"), ({"size": True}, "wrong_argument"),
@@ -308,6 +326,18 @@ class Asking(Bench):
         sheets.add(self.call, paper.id, card="c", choice="m")
         with mock.patch.object(jobs, "again"):
             operations.run("draw_again", {}, call)
+        self.assertEqual(requests.read(asked).state, "no")
+
+    def test_a_question_belongs_to_the_chat_that_asked_it_and_not_to_every_chat_of_its_program(self):
+        one, other = (replace(self.call, ai="Claude", who=who) for who in ("one", "other"))
+        asked = operations.run("ask_person", {"question": "Which sky?"}, one)["result"]["asked"]
+        paper = sheets.new(self.call, "one")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        with mock.patch.object(jobs, "again"):
+            operations.run("draw_again", {}, other)
+            self.assertEqual(requests.read(asked).state, "asked", "somebody else goes on without the answer")
+            self.assertIsNone(requests.open_of(other))
+            operations.run("draw_again", {}, one)
         self.assertEqual(requests.read(asked).state, "no")
 
     def ask(self, **given):
@@ -655,6 +685,12 @@ class Tasks(Bench):
         self.assertEqual(tasks.wait(task.id, 5).state, "stopped")
         done = tasks.wait(tasks.start(self.call, "download", work, total=10).id, 5)
         self.assertEqual((done.state, done.done, done.result, done.facts), ("done", 10, {"kept": 1}, {"file": "a"}))
+
+    def test_long_work_is_told_in_minutes_so_that_nobody_waits_without_a_word(self):
+        began = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        for done, said in ((0, "It is still going."), (25, "about 15 minutes"), (99, "It is still going.")):
+            with mock.patch.dict(tasks._tasks, {"t-1": tasks.Task("t-1", "download", done=done, total=100, made_at=began)}):
+                self.assertIn(said, table.wait(replace(self.call, patience=0), "t-1").next.say)
 
     def test_what_comes_after_a_task_is_told_by_whoever_waits_for_it(self):
         for error, code in ((PermissionError(13, "no", "D:/there/a.part"), "file_held"), (OSError(28, "no"), "drive_full"), (OSError(5, "no"), "our_fault")):

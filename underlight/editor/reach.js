@@ -13,6 +13,8 @@ function seenTo(paper) {
   return (its && its.left < paper.right && its.right > paper.left && its.top > innerHeight / 2 ? its.top : innerHeight) - EDGE
 }
 
+/** The sheet the button stands on. The table may stay where it is while the sheet is laid higher. */
+let followed = null
 let row = null
 const lower = () => { row?.removeAttribute('data-ul-raised'); row = null }
 
@@ -21,6 +23,7 @@ function raise() {
   const now = key.isConnected && app.canvas.graph === front() ? key.parentElement : null, sheet = now?.closest('.lg-node')
   if (row !== now) lower()
   if (!sheet) return
+  if (sheet !== followed) moved.observe(followed = sheet, { attributes: true, attributeFilter: ['style'] })
   const { scale } = app.canvas.ds, by = Number(now.hasAttribute('data-ul-raised') && now.style.getPropertyValue('--ul-raise')) || 0
   const lies = now.getBoundingClientRect(), all = foot.getBoundingClientRect(), paper = sheet.getBoundingClientRect()
   const over = Math.round(Math.min((lies.bottom - seenTo(paper)) / scale + by, (lies.top - all.top) / scale + by))
@@ -37,6 +40,7 @@ addEventListener('resize', soon)
 standing((sheets, why) => {
   moved.disconnect()
   sized.disconnect()
+  followed = null
   if (why === 'left') return lower()
   const pane = document.querySelector('[data-testid=transform-pane]')
   if (pane) moved.observe(pane, { attributes: true, attributeFilter: ['style'] })

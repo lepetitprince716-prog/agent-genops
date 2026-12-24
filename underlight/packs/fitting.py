@@ -15,8 +15,8 @@ from ..hub import Call, Repair, Trouble, places
 from ..machine import comfyui_version
 from . import changes, page, theirs, trying
 from .offers import HERE, Offer
-from .room import DoesNotStart, Room, opened
-from .uses import Use, all_uses, of_graph
+from .room import DoesNotStart, opened
+from .uses import Use, all_uses
 
 log = logging.getLogger("underlight")
 ROOM_FOR_TWO = 8 << 30

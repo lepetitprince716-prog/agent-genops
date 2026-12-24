@@ -183,6 +183,7 @@ class McpDoor:
             still = answer["ok"] and following.get("do") == "wait" and following["with"].get("id") == (given.get("id") or following["with"].get("id"))
             if not still or left <= _STEP or going.cancelled.is_set() or until():
                 return answer
+            given = {**given, **following["with"]}  # an empty id may mean another sheet by the next step
             if going.progress_token is not None:
                 told = max(told + 0.001, float(answer["result"].get("share_done") or 0))
                 self._send({"jsonrpc": "2.0", "method": "notifications/progress", "params": {"progressToken": going.progress_token, "progress": told, "total": max(1.0, told)}})

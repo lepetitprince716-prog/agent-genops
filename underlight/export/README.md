@@ -41,7 +41,7 @@ A place is also any size as one writes it, with who prints it behind: `30x40cm`,
 - On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail, and the answer still says `soft`. The page says from how far away it looks sharp.
 - Letters go into the PDF as one-bit shapes at twice the resolution the browser drew them in. Small near-black type is printed with black ink alone and over the picture.
 - The printing profile (8.7 MB) is fetched when somebody first prints. `profiles.json` says which others exist and what their owners allow.
-- `mine` writes the bytes of the picture as they are. Anything that changes them loses the workflow inside.
+- `mine` writes the bytes of a PNG as they are. Anything that changes them loses the workflow inside.
 
 This part alone saves a picture for the place it goes to: a screen, a paper, a printer.
 Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.

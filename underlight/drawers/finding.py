@@ -70,7 +70,7 @@ def _pictures(call: Call, words: str, after: int) -> Answer:
     except Trouble as trouble:
         if trouble.code != "lies_nowhere":
             raise
-        return Answer({**result, "nothing": call.say("drawers.nothing", words=words)})
+        return Answer({**result, "nothing": call.say("drawers.nothing", words=words, address=trouble.facts["address"])})
     return Answer({"a_file_on_this_computer": str(path)}, Next("bring_picture", {"file": str(path)}, call.say("drawers.next.bring_picture")))
 
 

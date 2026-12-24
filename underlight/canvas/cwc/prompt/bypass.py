@@ -292,5 +292,5 @@ def _consumer_input(key: str, entry: dict, name: str, defs: DefLookup) -> tuple[
     # The layout for the chosen values: DynamicCombo sub-widgets fall back to their own default.
     for widget in widget_layout(nodedef, prompt_literals(inputs)):
         if widget.name == slot.widget and widget.to_prompt:
-            return slot.type, wrap_widget_value(widget.default)
+            return slot.type, wrap_widget_value(widget.default, widget.wrapped_as)
     return slot.type, _NO_WIDGET

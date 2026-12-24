@@ -15,12 +15,14 @@ _KEYS = re.compile(
     r"|(?<![A-Za-z0-9+])(?=[A-Za-z0-9+]*\d)(?=[A-Za-z0-9+]*[A-Z])(?=[A-Za-z0-9+]*[a-z])[A-Za-z0-9+]{40,}={0,2}"
     r"|(?<![A-Za-z0-9+/\\])(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[A-Z])(?=[A-Za-z0-9+/]*[a-z])[A-Za-z0-9+/]{40,}={0,2}"
 )
+# The words for names that were taken out already.
+_TAKEN = r"<(?:name|user|computer|organisation|account|address)>"
 _START = (
-    r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?a:\b)(?i:file):/+|(?a:(?<![\w:/.])//(?=[\w.$-]+/))|(?<![\w:/.])/(?=[\w.-]+/)|(?a:(?<![\w:/.]))/(?=(?i:home|users|volumes|mnt|media|root|run|srv|opt|data|tmp|var|workspace)/)"
+    rf"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?a:\b)(?i:file):/+|(?a:(?<![\w:/.])//(?=(?:[\w.$-]|{_TAKEN})+/))|(?<![\w:/.])/(?=(?:[\w.-]|{_TAKEN})+/|{_TAKEN}\\)|(?a:(?<![\w:/.]))/(?=(?i:home|users|volumes|mnt|media|root|run|srv|opt|data|tmp|var|workspace)/)"
     r"|(?<!\w)~[\\/]|(?a:(?<!\w)~[\\/](?=[\w.]))|%[A-Za-z]\w*%[\\/]|\$(?:env:)?[A-Z][A-Z_]+[\\/])"
 )
-# A name in a path may hold spaces, commas and an apostrophe, and the words for names that were taken out already.
-_LETTER = r"(?:<(?:name|user|computer|organisation|account|address)>|(?<=\w)'(?=\w)|[^\"'<>|*?\r\n\\/])"
+# A name in a path may hold spaces, commas and an apostrophe.
+_LETTER = rf"(?:{_TAKEN}|(?<=\w)'(?=\w)|[^\"'<>|*?\r\n\\/])"
 _ENDING = r"\.[A-Za-z]\w{1,11}(?=$|[\s,;:)\]])"
 _PATHS = re.compile(rf"{_START}(?:(?:(?!{_ENDING}){_LETTER})*[\\/])*(?:(?:(?![,;]){_LETTER})*?{_ENDING}|(?:(?![,;]){_LETTER})*)", re.M)
 _ADDRESSES = re.compile(
@@ -50,6 +52,7 @@ def _spelled(name: str) -> str:
 def cleaned(text: str, instead: Callable[[str, str], str] = lambda kind, found: "") -> str:
     """The text without keys, names, folders and addresses. `instead` gets the kind and what was found, and says what stands there now."""
     called = re.compile("|".join(rf"(?<![A-Za-z0-9])(?:{_spelled(name)})(?![A-Za-z0-9])" for name in sorted(names(), key=len, reverse=True)) or r"(?!)", re.I)
-    for kind, pattern in (("keys", _KEYS), ("names", called), ("folders", _PATHS), ("addresses", _ADDRESSES)):
+    # A path may begin with a name, and a name may stand before the rest of a path.
+    for kind, pattern in (("keys", _KEYS), ("folders", _PATHS), ("names", called), ("folders", _PATHS), ("addresses", _ADDRESSES)):
         text = pattern.sub(lambda found, kind=kind: instead(kind, found[0]), text)
     return text

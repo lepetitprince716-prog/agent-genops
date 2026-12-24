@@ -26,7 +26,7 @@ The words say what happens now. `casting.told` adds a line for each picture: who
 
 ## What bites
 
-- A name in Latin, Greek or Cyrillic letters is a word of its own, but a Korean or Japanese ending may follow it. The rule is written twice, in `people.py` and in `desk/page/cast/cast.js`.
+- A name in Latin, Greek or Cyrillic letters is a word of its own, but a Korean or Japanese ending may follow it. The rule is written twice, in `people.py` and `desk/page/cast/spelled.js`.
 - In a chat a name only calls this card with its large and small letters as they were given: Rose is somebody, a rose is a flower.
 - The colours say something only about strong ones, and nothing where the whole picture lies in one light. They cannot tell a face.
 - An outline is found by reckoning on an even ground. Elsewhere BiRefNet draws it when it lies here already; otherwise the figure stays a small print. Nobody downloads a model for that.

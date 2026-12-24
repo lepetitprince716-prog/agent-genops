@@ -27,6 +27,7 @@ function New-Smi([string]$Line) {
 }
 
 try {
+    Assert-Equal 'none' (Get-TroubleOf { Set-Share 1 2 }) 'how far it is can be told before the first step has a name'
     Assert-Equal 'driver_too_old' (Get-TroubleOf { Assert-Computer $Engine (New-Smi 'NVIDIA GeForce RTX 3060, 566.36, 12288, 8.6') }) 'an older driver'
     Assert-Equal 'card_too_old' (Get-TroubleOf { Assert-Computer $Engine (New-Smi 'NVIDIA GeForce GTX 1080 Ti, 591.10, 11264, 6.1') }) 'an older card'
     Assert-Equal 'none' (Get-TroubleOf { Assert-Computer $Engine (New-Smi 'NVIDIA GeForce GTX 1660 Ti, 580.88, 6144, 7.5') }) 'the oldest card and driver that work'
@@ -88,6 +89,16 @@ try {
     Assert-Equal 'True False' "$($told = Get-Told { Write-Found $found }; $told.Contains('A. Only now ask which')) $($told.Contains('-New'))" 'where no new one runs, only the one that is there is offered'
     $found.trouble = $computer
 
+    Assert-Equal 'Go? Go?' "$(Format-Asked 'Go?' 'YesNo' 'en-GB') $(Format-Asked 'Go?' 'OK' 'zh-CN')" 'buttons the person can read are not explained'
+    foreach ($windows in 'zh-CN', 'fr-FR') { foreach ($buttons in 'YesNo', 'RetryCancel') { Assert-Equal "Go?`n`n$(Say "setup.buttons.$buttons")" (Format-Asked 'Go?' $buttons $windows) "$buttons in the language of a $windows Windows" } }
+    foreach ($language in $Languages) {
+        Set-Language $language
+        Assert-Equal 'True True' "$((Say 'setup.buttons.YesNo').Length -gt 5) $((Say 'setup.step.ask').Contains('Windows'))" "and whoever tells them of the window in $language says so"
+    }
+    Set-Language 'zh-Hant'
+    Assert-Equal 'True False' "$((Format-Asked 'Go?' 'YesNo' 'zh-CN').Contains((Say 'setup.buttons.YesNo'))) $((Format-Asked 'Go?' 'YesNo' 'zh-TW').Contains((Say 'setup.buttons.YesNo')))" 'the two ways to write Chinese are two languages'
+    Set-Language 'en'
+
     [void][IO.Directory]::CreateDirectory("$Home1\asked\_setup"); $script:Shown = @()
     function Show-Question([string]$Text) { $script:Shown += $Text; $script:Yes }
     $Yes = $false
@@ -105,6 +116,7 @@ try {
     $quick = [pscustomobject]@{ step = 'unpack'; began = [DateTimeOffset]::Now.ToUnixTimeSeconds() - 14; share = 0.9; amount = ''; left = 2 }
     $fits = (Format-Progress $quick) -match 'It is (\d\d:\d\d) now, and the desk opens at about (\d\d:\d\d)\.'
     Assert-Equal 'True True' "$fits $((([DateTime]$Matches[2] - [DateTime]$Matches[1]).TotalMinutes + 1440) % 1440 -le 2)" 'a quick computer is not given minutes that a slow one needs'
+    Assert-Equal 'True' ($told.Contains('end your turn')) 'and nobody sits there without a word'
     Assert-Equal 'True' ((Get-Told { Write-Progress-Of $going 0 }).Contains('drawings about 19 minutes, photographs about 61 minutes')) 'and how long the model takes at this speed'
     $young = [pscustomobject]@{ step = 'fetch'; began = [DateTimeOffset]::Now.ToUnixTimeSeconds() - 30; share = 0.01; amount = 'Got 35 MB of 2.1 GB.'; left = 2000 }
     Assert-Equal "Downloading ComfyUI: 1%. Got 35 MB of 2.1 GB. $(Say 'setup.time')" (Format-Progress $young) 'and the first slow seconds promise nothing'
@@ -137,10 +149,12 @@ try {
         if (-not (Test-Path -LiteralPath $From)) { throw "nothing is in $From" }
         if ($Operation -eq 'remove_underlight') { [IO.Directory]::Move($From, "$From.disabled"); return [pscustomobject]@{ result = [pscustomobject]@{ moved_to = "$From.disabled" } } }
         $still = ''; if (Test-Path -LiteralPath $Pack) { $still = $Pack }
-        [pscustomobject]@{ result = [pscustomobject]@{ folder = $ours; size = '4.8 GB'; pictures = 0; stays = @('my taxes.txt'); pack = $still; goes = @("$ours\a.txt") } }
+        [pscustomobject]@{ result = [pscustomobject]@{ folder = $ours; size = '4.8 GB'; pictures = 0; trainings = $trained; stays = @('my taxes.txt'); pack = $still; goes = @("$ours\a.txt") } }
     }
     Remove-Everything $ours
     Assert-Equal "True True  " "$($asked.Contains('my taxes.txt')) $(Test-Path -LiteralPath $Pack) $gone $said" 'after a no nothing has changed, and the question named what is not from us'
+    $without = $asked; $trained = 2; Remove-Everything $ours; $clause = Say 'setup.away.trainings' @{ count = 2 }
+    Assert-Equal 'False True True' "$($without.Contains('raining')) $($clause.Contains('2')) $($asked.Contains($clause))" 'and trainings only where there are any'
     $yes = $true; Remove-Everything $ours; Set-Location $at
     Assert-Equal "$ours\a.txt True" "$gone $($said.StartsWith((Say 'setup.away.done' @{ folder = $ours })))" 'begun from the installed pack, which moves itself on the way, it still comes to the end'
     foreach ($part in 'report', 'computer', 'background', 'away') { . (Join-Path $PSScriptRoot "$part.ps1") }

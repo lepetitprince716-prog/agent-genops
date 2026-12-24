@@ -104,6 +104,12 @@ class AiToolkit(Place):
             self.assertEqual((told["train"]["lr_scheduler"], told["train"].get("lr_scheduler_params")), (scheduler, asked))
             self.assertEqual("warmup" in handed.left_out, asked is None)
 
+    def test_a_slow_start_nobody_gave_a_length_is_none(self):
+        """It would take a thousand steps by itself, and a short training would never reach its learning rate."""
+        plan = self.plan()
+        handed, told = self.handed(replace(plan, values={**plan.values, "scheduler": "constant_with_warmup"}))
+        self.assertEqual((told["train"]["lr_scheduler"], told["train"].get("lr_scheduler_params"), handed.left_out), ("constant", None, ()))
+
     def heard(self, plan: trainers.Plan, log: str) -> trainers.Seen:
         place = hearing.log_of(self.place, 1)
         place.parent.mkdir(parents=True, exist_ok=True)

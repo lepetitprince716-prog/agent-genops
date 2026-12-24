@@ -6,7 +6,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -15,7 +15,7 @@ from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files, link, terms
 from .choosing import RUNS, fit, fit_said, fit_told
-from .fetch import fetch, take_over
+from .fetch import fetch, itself, take_over
 from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
@@ -46,7 +46,7 @@ class Item:
     @property
     def to_write(self) -> int:
         """A file on the same drive is linked and takes no room."""
-        return 0 if self.lying and volume(self.lying.parent) == volume(self.target.parent) else self.file["bytes"] - self.arrived
+        return 0 if self.lying and volume(itself(self.lying).parent) == volume(self.target.parent) else self.file["bytes"] - self.arrived
 
 
 @dataclass(frozen=True)
@@ -245,7 +245,7 @@ def begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tasks.
             return None
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
-        _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
+        _room(call, wanted, called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
         task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(settings.to_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         settings.change(call, "models", begun=wanted)
@@ -299,20 +299,29 @@ def _allow(call: Call, name: str, planned: Plan) -> None:
         )
 
 
-def _room(name: str | dict[str, str], planned: Plan) -> None:
+def _room(call: Call, wanted: list[str], name: str | dict[str, str], planned: Plan) -> None:
+    others = {item.target: item for models in _going if _running(models) for item in plan(call, [*models]).items}
+    for item in planned.items:
+        others.pop(item.target, None)
     by_volume: dict[int, list[Item]] = {}
     for item in planned.items:
         by_volume.setdefault(volume(item.target.parent), []).append(item)
-    for items in by_volume.values():
+    for drive, items in by_volume.items():
         needed = sum(item.to_write for item in items)
+        coming = sum(item.to_write for item in others.values() if volume(item.target.parent) == drive)
         folder = items[0].target.parent
-        if needed and free(folder) < needed + SPARE:
-            raise _full(name, items[0].file, needed + SPARE, folder)
+        if needed and free(folder) < needed + coming + SPARE:
+            raise _full(_owner(wanted, items[0].file), name, needed + SPARE, folder, coming)
 
 
-def _full(name: str | dict[str, str], file: dict[str, Any], needed: int, folder: Path) -> Trouble:
-    owner = next(entry["id"] for entry in (*catalogue()["bundles"].values(), *catalogue()["styles"].values()) if file["id"] in entry["files"])
-    return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
+def _owner(wanted: list[str], file: dict[str, Any]) -> str:
+    """The first of these models that needs this file."""
+    return next(name for name in wanted if file["id"] in bundle(name)["files"])
+
+
+def _full(owner: str, name: str | dict[str, str], needed: int, folder: Path, coming: int = 0) -> Trouble:
+    code, more = ("model_needs_more_room", {"coming": told_size(coming)}) if coming else ("model_needs_room", {})
+    return Trouble(code, Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder), **more)
 
 
 def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress, left_out: Sequence[str] = ()) -> dict[str, Any]:
@@ -323,14 +332,17 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     damaged: list[str] = []
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
-        owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
+        owner = _owner(wanted, item.file)
         name, noted, place = _name(call, owner), "", ""
+        began: tuple[float, int] | None = None  # when loading began, and how much was here by then
 
         def note(sentence: str, host: str) -> None:
             nonlocal noted, place
             noted, place = sentence, host
 
         def report(done: int, doing: str) -> None:
+            nonlocal began
+            began = (began or (time.monotonic(), done)) if doing == "download" else None
             speed = pace.at(past + done) if doing == "download" else 0
             key, facts = (noted, {"place": place}) if noted and doing == "download" else (f"models.doing.{doing}", {})
             if pace.due(key + place, done == item.file["bytes"]):
@@ -341,11 +353,11 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
                 progress.ask()
 
         report(0 if item.lying else item.arrived, "check" if item.lying else "download")
-        began = time.monotonic()
         if aside := _bring(call, owner, called(owner), item, report, note):
             damaged.append(kept.said(call, aside, item.target.name))
-        if not item.lying:
-            _remember_speed(call, item.file["bytes"] - item.arrived, time.monotonic() - began)
+        if began:
+            then, had = began
+            _remember_speed(call, item.file["bytes"] - had, time.monotonic() - then)
         past += item.file["bytes"]
         pace.start_again()
         left.discard(item.file["id"])
@@ -380,7 +392,7 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
         raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"]), **_by_hand(item.file, item.target.parent)) from None
     except OSError as error:
         if error.errno == errno.ENOSPC:
-            raise _full(name, item.file, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
+            raise _full(owner, name, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
         raise
 
 

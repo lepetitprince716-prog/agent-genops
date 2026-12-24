@@ -250,6 +250,8 @@ def _value(name: str, field: dict[str, Any], given: Any, wanted: str = "") -> An
     kind, called, value = field["type"], _called(field), sound(given)
     if kind == "string" and isinstance(value, (int, float)):
         value = str(value)
+    elif kind == "string" and isinstance(value, list) and value and all(type(one) in (int, float) for one in value):
+        value = ",".join(map(str, value))
     elif kind != "string" and isinstance(value, str):
         try:
             value = parsed(value)

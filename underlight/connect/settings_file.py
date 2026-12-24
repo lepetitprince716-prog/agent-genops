@@ -82,8 +82,8 @@ def _before_ours(program: AiProgram, raw: bytes) -> bytes | None:
         try:
             before = _read(copy)
             text = _text(before)
-            again = form.put(text, program.section, NAME, program.entry)
-            if again == now and again != text and form.take_out(text, program.section, NAME) == text:
+            # A copy from before an old place was corrected still holds our entry.
+            if form.take_out(text, program.section, NAME) == text and form.put(text, program.section, NAME, program.entry) == now:
                 return before
         except (OSError, ValueError):
             continue
@@ -126,7 +126,7 @@ def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes | None) -
 
 
 def _lay(target: Path, content: bytes, like: Path | None) -> None:
-    """A new file with the owner and the rights of the old one. Keys may stand in it, so nobody else can read it before."""
+    """A new file that belongs to the same user and has the same rights as the old one. Keys may stand in it, so nobody else can read it before."""
     target.unlink(missing_ok=True)
     with open(target, "xb", opener=lambda path, flags: os.open(path, flags, 0o600 if like else 0o666)) as file:
         file.write(content)

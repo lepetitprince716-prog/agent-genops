@@ -174,7 +174,8 @@
     ],
     "names": {
      "UNDERLIGHT_DRAWING": "result",
-     "drawing": "result"
+     "drawing": "result",
+     "strokes": "dial.strokes"
     },
     "picture": true
    }

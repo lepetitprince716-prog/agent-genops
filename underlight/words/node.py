@@ -28,12 +28,13 @@ class InEnglish(io.ComfyNode):
             node_id="UnderlightInEnglish",
             display_name="Into English",
             category="Underlight",
+            description="Puts words in another language into English, for a picture model that reads only English. A text encoder writes the English. What is English already stays as it is.",
             inputs=[
-                io.String.Input("words", force_input=True),
-                io.Clip.Input("clip", tooltip="A text encoder that can write, such as Qwen3."),
-                io.String.Input("sentence", default="", multiline=True, tooltip="The part of the words to put into English. Empty: all of them."),
+                io.String.Input("words", force_input=True, tooltip="A sentence or a whole prompt, in any language. Every line is put into English by itself."),
+                io.Clip.Input("clip", tooltip="A text encoder that can write, such as Qwen3. CLIP-L, CLIP-G and T5 can only read."),
+                io.String.Input("sentence", default="", multiline=True, tooltip="Only this part of the words is put into English, for example a sentence between tags. Empty: all of it."),
             ],
-            outputs=[io.String.Output("text", display_name="words")],
+            outputs=[io.String.Output("text", display_name="words", tooltip="The same words in English. What the encoder could not make out comes through unchanged.")],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],
         )
 

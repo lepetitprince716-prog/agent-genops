@@ -1,5 +1,10 @@
 import copy
 import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -104,6 +109,9 @@ class SheetTest(unittest.TestCase):
         self.assertEqual((named(document, "photo")["title"], document["nodes"][0]["type"]), ("Yours", "LoadImage"))
         cards["in"]["fold"] = True
         self.assertNotEqual(self.check(small(cards=cards))["nodes"][0]["type"], "LoadImage")
+
+    def test_a_graph_of_one_node_is_a_sheet_too(self):
+        self.assertEqual([node["type"] for node in self.check({"photo": small()["photo"]})["nodes"]], ["LoadImage"])
 
     def test_one_control_drives_every_input_it_names(self):
         cards = {
@@ -321,6 +329,29 @@ class RebuildTest(unittest.TestCase):
         document = sheet(GRAPHS["moss"], KNOWN, str)
         self.assertEqual(rebuild(document, KNOWN, str), document)
 
+    def test_a_field_without_a_value_in_the_file_is_read_like_the_editor_sends_it(self):
+        """No file keeps the view of a comparison, and only the editor knows of the picture of a 3D view and its buttons."""
+        core = json.loads((HERE / "cwc" / "data" / "core_nodedefs.json").read_text(encoding="utf-8"))["nodes"]
+        known = {**KNOWN, "Load3D": core["Load3D"], "SaveGLB": core["SaveGLB"]}
+        graph = {
+            **small(), "seen": {"class_type": "ImageCompare", "inputs": {"image_a": ["photo", 0], "image_b": ["two", 0]}},
+            "shape": {"class_type": "Load3D", "inputs": {"model_file": "none", "image": "", "width": 64, "height": 64}},
+            "mesh": {"class_type": "SaveGLB", "inputs": {"mesh": ["shape", 6], "filename_prefix": "x"}},
+        }
+        document = sheet(graph, known, str)
+        defs = of_types(known, set(known))
+        back, _ = as_a_graph(Reading(document, defs), defs, known)
+        self.assertEqual((back["seen"]["inputs"]["compare_view"], back["mesh"]["inputs"]["image"]), ({"__value__": ["", ""]}, ""))
+        self.assertEqual({name: set(node["inputs"]) for name, node in back.items()}, {document["extra"]["underlight"]["parts"][id]: set(node["inputs"]) for id, node in runs(document, known).items()})
+
+    def test_a_curve_on_a_sheet_goes_out_with_its_type(self):
+        core = json.loads((HERE / "cwc" / "data" / "core_nodedefs.json").read_text(encoding="utf-8"))["nodes"]
+        known = {**KNOWN, "CurveEditor": core["CurveEditor"]}
+        curve = {"__type__": "CURVE", "__value__": {"points": [[0, 0.2], [1, 0.8]], "interpolation": "linear"}}
+        document = sheet({**small(), "curve": {"class_type": "CurveEditor", "inputs": {"curve": curve}}}, known, str)
+        defs = of_types(known, set(known))
+        self.assertEqual(as_a_graph(Reading(document, defs), defs, known)[0]["curve"]["inputs"], {"curve": curve})
+
     def test_a_fresh_sheet_with_inner_cards_comes_back_as_it_was(self):
         document = sheet(GRAPHS["clip"], KNOWN, str)
         self.assertEqual(rebuild(document, KNOWN, str), document)
@@ -410,6 +441,16 @@ class RebuildTest(unittest.TestCase):
 
     def test_words_this_pack_does_not_know_are_taken_from_the_file(self):
         self.assertEqual(rebuild(copy.deepcopy(EDITED), KNOWN, {}.__getitem__)["nodes"][0]["title"], EDITED["definitions"]["subgraphs"][0]["name"])
+
+
+class CompareTest(unittest.TestCase):
+    def test_it_runs_where_the_folder_around_the_parts_has_another_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for part in ("hub", "canvas"):
+                shutil.copytree(HERE.parent / part, Path(folder, "a-piece", part), ignore=shutil.ignore_patterns("tests", "docs", "showcase", "tools", "__pycache__"))
+            asked = [sys.executable, "-B", str(Path(folder, "a-piece", "canvas", "compare.py")), "--help"]
+            done = subprocess.run(asked, env={name: value for name, value in os.environ.items() if name != "PYTHONPATH"}, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
 
 
 if __name__ == "__main__":

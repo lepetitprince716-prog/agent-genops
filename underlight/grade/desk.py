@@ -248,8 +248,7 @@ def _outside(call: Call, file: str) -> Path:
 def _brought(call: Call, name: str, text: str) -> tuple[str, Cube]:
     """Kept under what is in it, so that a sheet of last month still finds its table."""
     table = _read(text, name)
-    called = saving.name_from(Path(name).stem).encode()[:180].decode(errors="ignore")
-    kept = f"{_FOLDER}/{hashlib.sha256(text.encode()).hexdigest()[:8]}-{called}.cube"
+    kept = f"{_FOLDER}/{hashlib.sha256(text.encode()).hexdigest()[:8]}-{saving.name_from(Path(name).stem)}.cube"
     target = call.places.input / kept
     if not target.is_file():
         places.write(target, text)

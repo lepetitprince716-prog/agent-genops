@@ -78,6 +78,18 @@ class SheetTest(unittest.TestCase):
         photo[350:] = np.clip(1.6 * grain - 0.4, 0.03, 0.93)[..., None]
         self.assertIsNone(from_paper(photo))
 
+    def test_an_old_yellowed_photo_is_no_drawing_and_a_drawing_on_yellowed_paper_is_one(self) -> None:
+        chance = np.random.default_rng(7)
+        light = np.full((600, 420), 0.88)
+        leaves = ndi.gaussian_filter(chance.random((260, 420)), 9)
+        light[340:] = np.where(leaves > 0.5, 0.75, 0.45)
+        for left in (60, 180, 300):
+            light[240:560, left:left + 34] = 0.35
+        light = np.clip(ndi.gaussian_filter(light, 1.5) + chance.normal(0, 0.02, light.shape), 0, 1)[..., None]
+        self.assertIsNone(from_paper((light * (0.9, 0.8, 0.66)).astype(np.float32)))
+        yellowed = drawing().mean(2, keepdims=True) * (1, 0.88, 0.72)
+        self.assertIsNotNone(from_paper(yellowed.astype(np.float32)))
+
     def test_a_narrow_rim_of_the_scanner_is_seen(self) -> None:
         page = drawing()
         page[:, -9:] = 0.8

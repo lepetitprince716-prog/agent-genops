@@ -423,6 +423,27 @@ class Leaving(Table):
         page = self.call.__class__("en", "page", self.call.places, self.call.comfy)
         self.assertEqual(operations.run("show_saved", {"file": "C:\\Windows\\win.ini"}, page)["trouble"]["code"], "saved_file_gone")
 
+    def test_looking_at_a_print_fetches_nothing_and_says_what_saving_would(self):
+        sheet = self.drawn(drawing())
+        self.assertEqual((self.seen(sheet, "a4")["printed"], self.seen(sheet, "a4")["fetches"]), (True, ""))
+        with mock.patch.object(desk, "_listed", lambda: {"url": "https://example.org/other.icc", "bytes": 9_000_000, "sha256": "", "registered_as": "TEST"}), mock.patch.object(desk, "_fetch") as fetched:
+            seen = self.seen(sheet, "a4")
+        self.assertEqual((seen["printed"], seen["fetches"]), (False, "9 MB"))
+        fetched.assert_not_called()
+
+    def test_the_size_and_the_kind_of_a_whole_picture_are_known_before_it_is_saved(self):
+        sheet = self.drawn(drawing())
+        for place, kind in (("mine", "PNG"), ("web", "JPG")):
+            seen = self.seen(sheet, place)
+            with Image.open(self.saved(sheet, place)[0]) as image:
+                self.assertEqual((tuple(seen["pixels"]), seen["format"]), (image.size, kind))
+
+    def test_each_scene_of_the_same_person_is_called_after_its_own_words(self):
+        sheet = self.drawn(drawing(), idea="a girl in the rain")
+        self.drawn(drawing(), sheet=sheet, idea="the girl builds a castle", source="v1")
+        sheets.change(self.call, sheet, "v2", card="same_person")
+        self.assertEqual(self.saved(sheet, "mine")[0].stem, "the girl builds a castle")
+
     def test_a_poster_is_called_after_its_title(self):
         sheet, _ = self.lettered(poster())
         self.assertEqual(self.saved(sheet, "a4")[0].name, "Words 0 A4.pdf")

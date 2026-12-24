@@ -2,6 +2,7 @@
 
     python underlight/packs/renew.py <pack id> [...]     with the Python of the newest portable ComfyUI
 """
+import importlib.util
 import json
 import re
 import subprocess
@@ -11,7 +12,10 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+# A piece of the pack lies in a folder of another name.
+spec = importlib.util.spec_from_file_location("underlight", HERE.parent / "__init__.py", submodule_search_locations=[str(HERE.parent)])
+sys.modules["underlight"] = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sys.modules["underlight"])
 from underlight.packs.archive import contents_of, read_archive  # noqa: E402
 
 PYTHONS = ("3.10", "3.11", "3.12", "3.13")

@@ -42,7 +42,7 @@
  "card.flat_colours.part.save": "레이어와 함께 저장",
  "card.flat_colours.model.picture": "다른 그림 (FLUX.2 klein)",
  "card.flat_colours.like": "색을 따올 그림",
- "card.flat_colours.card.like": "색을 따올 그림",
+ "card.flat_colours.card.like": "색 견본",
  "card.flat_colours.coloured": "모델이 칠한 그림",
  "card.flat_colours.part.like": "색을 따올 그림",
  "card.flat_colours.part.asked": "모델에게 하는 말",

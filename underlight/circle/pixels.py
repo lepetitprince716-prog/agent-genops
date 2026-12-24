@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageCms, ImageOps
+from PIL import ExifTags, Image, ImageCms, ImageOps
 
 _KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
 _ROWS = 256
@@ -62,7 +62,7 @@ def read(path: Path) -> Pixels:
         profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
         deep = _deep(path) if _bits(path, opened) == 16 else None
         if deep is not None:
-            return Pixels(_upright(deep, opened.getexif().get(0x0112)), profile, dots)
+            return Pixels(_upright(deep, opened.getexif().get(ExifTags.Base.Orientation)), profile, dots)
         image = ImageOps.exif_transpose(opened)
         if image.mode.startswith("I;16"):
             return Pixels(np.asarray(image).astype(np.uint16)[..., None], profile, dots)
@@ -150,17 +150,6 @@ def _on_screen(image: Image.Image, profile: bytes) -> Image.Image | None:
         return None
 
 
-def _upright(values: np.ndarray, way: int | None) -> np.ndarray:
-    """Turned as the file says it was held. Pillow does this for eight bits."""
-    if way in (5, 6, 7, 8):
-        values = values.swapaxes(0, 1)
-    if way in (2, 3, 6, 7):
-        values = values[:, ::-1]
-    if way in (3, 4, 7, 8):
-        values = values[::-1]
-    return np.ascontiguousarray(values)
-
-
 def _deep(path: Path) -> np.ndarray | None:
     """Sixteen bits per colour, which Pillow would cut down to eight."""
     import av
@@ -170,7 +159,17 @@ def _deep(path: Path) -> np.ndarray | None:
             frame = next(container.decode(video=0))
             if "16" not in frame.format.name and "48" not in frame.format.name and "64" not in frame.format.name:
                 return None
-            values = frame.to_ndarray()
+            if frame.format.name.startswith("ya16"):  # PyAV makes no array of grey with transparency
+                values = np.frombuffer(frame.planes[0], ">u2" if frame.format.is_big_endian else "<u2").reshape(frame.height, -1)[:, : frame.width * 2]
+            else:
+                values = frame.to_ndarray()
     except (av.error.FFmpegError, StopIteration, ValueError):
         return None
-    return values.reshape(*values.shape[:2], -1).astype(np.uint16)
+    return values.reshape(frame.height, frame.width, -1).astype(np.uint16)
+
+
+def _upright(values: np.ndarray, held: int | None) -> np.ndarray:
+    """Turned and mirrored the way the camera was held, as `exif_transpose` does it for eight bits."""
+    if held in (5, 6, 7, 8):
+        values = values.swapaxes(0, 1)
+    return np.ascontiguousarray(values[:: -1 if held in (3, 4, 7, 8) else 1, :: -1 if held in (2, 3, 6, 7) else 1])

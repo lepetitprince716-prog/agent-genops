@@ -10,7 +10,9 @@
 .knob { position: relative; min-width: 0; user-select: none }
 /* name, "try five" and number stand on one line of writing */
 .knob-top { display: flex; align-items: baseline; gap: 16px; height: 40px; white-space: nowrap }
-.knob-name { flex: none; font: var(--type-ruler) }
+.knob-top:has(> .knob-name) { align-items: last baseline }
+/* a long name takes a second line before it pushes the number over the edge */
+.knob-name { flex: 0 1 auto; min-width: 0; font: var(--type-ruler); white-space: normal; word-break: auto-phrase; text-wrap: balance }
 .knob-title { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; font-family: var(--file) }
 .knob-title span { overflow: hidden; text-overflow: ellipsis }
 .knob-five { position: relative; flex: none; margin-inline-start: auto }

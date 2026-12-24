@@ -2,7 +2,6 @@
 
 Needs the card `blank_picture`, which ComfyUI offers when it was started with UNDERLIGHT_DEV=1. Leaves one sheet behind, and two copies of its picture in ComfyUI's output folder.
 """
-import json
 import subprocess
 import sys
 import time

@@ -9,7 +9,7 @@ Midjourney has no interface for programs, and its [terms](https://docs.midjourne
 | `desk.py` | reading while somebody writes, remembering when the prompt was taken along, taking the picture in |
 | `writing/` | how V9 and Niji 8 read |
 
-The first part of `rules.py` is the check of [midjourney/scripts/mj.ts](../../midjourney/scripts/mj.ts) once more. `tests/mj_lint.json` holds what that script answers to 204 prompts, and where Bun is installed the test asks it again. Two of its rules are for people who send many and are left out on the desk: that the speed is always named, and that Turbo is never used.
+The first part of `rules.py` is the check of [midjourney/scripts/mj.ts](../../midjourney/scripts/mj.ts) once more. `tests/mj_lint.json` holds what that script answers to 204 prompts, and where Bun is installed the test asks it every ninth again. Two of its rules are for people who send many and are left out on the desk: that the speed is always named, and that Turbo is never used.
 
 For an AI that drives the page there is [the workshop](../../midjourney/). Midjourney forbids it and may close an account for it.
 
