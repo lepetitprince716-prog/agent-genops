@@ -15,6 +15,7 @@ sys.path.append(str(Path(__file__).parent))
 from painting import paint
 
 PACE = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02"))
+HOLD = int(os.environ.get("UNDERLIGHT_PRACTICE_HOLD", "0"))
 
 
 def read_toml(path: Path) -> dict:
@@ -108,6 +109,9 @@ class Run:
             return True
         return False
 
+    def holds(self, step: int) -> bool:
+        return step == HOLD and self.out.name == "part1"
+
     def lacks_memory(self) -> None:
         """So many starts end the way a card that is too small ends them."""
         if int(self.out.name.removeprefix("part") or 0) <= int(os.environ.get("UNDERLIGHT_PRACTICE_FULL", "0")):
@@ -146,7 +150,7 @@ class Run:
                 self.tell()
                 if self.s.get("sample_prompts"):
                     self.sample(step)
-            if time.time() - told > 0.5:
+            while time.time() - told > 0.5 or self.holds(step):
                 told = time.time()
                 self.tell()
                 if self.stop_asked(step):
@@ -154,6 +158,9 @@ class Run:
                     self.event("run_end", step, state="stopped", error=None)
                     self.tell(state="stopped")
                     return
+                if not self.holds(step):
+                    break
+                time.sleep(0.1)
         self.save(length, f"{self.name}.safetensors")
         print("model saved.", flush=True)
         self.event("run_end", length, state="finished", error=None)

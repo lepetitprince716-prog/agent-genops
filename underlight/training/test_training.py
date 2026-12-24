@@ -405,7 +405,7 @@ class Standing(Home):
         state.save(state.folder(self.call, job.id), replace(job, pictures=tuple(replace(p, words="") for p in job.pictures)))
         go_on = threading.Event()
         self.addCleanup(go_on.set)
-        tasks.start(self.call, "training_words", lambda progress: go_on.wait(20) and {}, total=3, unit="steps", training=job.id)
+        tasks.start(self.call, "training_words", lambda progress: go_on.wait() and {}, total=3, unit="steps", training=job.id)
         self.assertEqual(standing.train_status(self.call).next.do, "train_status")
 
     def test_a_person_reads_titles_and_an_ai_reads_the_number_beside_them(self):
@@ -455,6 +455,7 @@ class Trained(Home):
         return run
 
     def test_pause_saves_and_going_on_begins_there(self):
+        os.environ["UNDERLIGHT_PRACTICE_HOLD"] = "20"
         running.train_run(self.call, self.training.id)
         self.until("training", step=20)
         running.train_run(self.call, self.training.id, do="pause")
@@ -471,6 +472,7 @@ class Trained(Home):
         self.assertEqual(standing.train_status(self.call, self.training.id).next.do, "train_compare")
 
     def test_a_drawing_gets_the_card_and_the_training_goes_on_by_itself(self):
+        os.environ["UNDERLIGHT_PRACTICE_HOLD"] = "20"
         running.train_run(self.call, self.training.id)
         self.until("training", step=20)
         running.make_room(self.call)
@@ -480,9 +482,9 @@ class Trained(Home):
         self.assertEqual(self.until("done").part, 2)
 
     def test_whoever_gets_the_card_from_a_trainer_that_cannot_save_hears_what_is_done_again(self):
-        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_PACE="0.05")
+        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_HOLD="135")
         running.train_run(self.call, self.training.id)
-        self.until("training", step=state.load(self.place).run.save_every + 15)
+        self.until("training", step=135)
         running.make_room(self.call)
         aside = self.until("waiting")
         self.assertEqual((aside.why, aside.step, aside.step % aside.save_every), ("drawing", aside.resume_step, 0))
@@ -493,7 +495,7 @@ class Trained(Home):
             self.assertNotIn("Saved", said)
 
     def test_being_content_before_anything_was_kept_stops_nothing(self):
-        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.05"
+        os.environ["UNDERLIGHT_PRACTICE_HOLD"] = "3"
         running.train_run(self.call, self.training.id)
         self.until("training", step=3)
         with self.assertRaises(Trouble) as raised:
@@ -557,7 +559,7 @@ class Trained(Home):
         self.assertFalse((folder / "started").exists())
 
     def test_whoever_has_the_card_is_named_and_led_to(self):
-        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.2"
+        os.environ["UNDERLIGHT_PRACTICE_HOLD"] = "2"
         other = self.job(3, name="Second")
         running.train_run(self.call, self.training.id)
         self.until("training", step=2)
@@ -595,11 +597,12 @@ class Trained(Home):
         page = replace(self.call, door="page")
         shown = lambda: on_the_page.open_training(page, self.training.id).result["tried"]
         self.assertIsNone(shown())
+        os.environ["UNDERLIGHT_PRACTICE_HOLD"] = "2"
         trying.train_try(page, self.training.id)
         self.assertEqual(shown()["state"], "running")
         on_the_page.stop_trying(page, self.training.id)
         self.assertIsNone(shown())
-        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
+        os.environ.update(UNDERLIGHT_PRACTICE_HOLD="0", UNDERLIGHT_PRACTICE_FULL="99")
         for ends in ("failed", "done"):
             trying.train_try(page, self.training.id)
             end = time.monotonic() + 120
@@ -640,22 +643,23 @@ class Trained(Home):
         self.assertIn("SomeGame", failed.trouble["say"])
 
     def test_a_trainer_that_cannot_save_when_asked_goes_on_from_its_last_state_and_says_what_is_lost(self):
-        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_PACE="0.05")
+        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_HOLD="135")
         running.train_run(self.call, self.training.id)
-        self.until("training", step=state.load(self.place).run.save_every + 15)
+        self.until("training", step=135)
         running.train_run(self.call, self.training.id, do="pause")
         paused = self.until("paused")
         self.assertEqual((paused.resume_step, paused.resume_step % paused.save_every), (paused.step, 0))
         self.assertGreater(paused.lost, 0)
         self.assertIn(f"{paused.lost} steps are done again", running.sentence(self.call, paused))
-        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.01"
         running.train_run(self.call, self.training.id)
         done = self.until("done", "failed")
         self.assertEqual((done.state, [v.step for v in done.versions]), ("done", list(range(done.save_every, done.total + 1, done.save_every))))
 
     def test_pictures_are_prepared_before_the_training_begins(self):
         told = about.everyone()["sd-scripts"]
-        runs = [{"does": "prepare", "words": ["{python}", "-c", "print('prepared'); import time; time.sleep(2)"]}, *told.runs]
+        go_on = self.base / "go on"
+        self.addCleanup(go_on.touch)
+        runs = [{"does": "prepare", "words": ["{python}", "-c", "print('prepared', flush=True); import pathlib, sys, time\nwhile not pathlib.Path(sys.argv[1]).exists(): time.sleep(0.1)", str(go_on)]}, *told.runs]
         folder = self.base / "with preparation"
         folder.mkdir()
         (folder / "about.json").write_text(json.dumps({**json.loads((Path(told.place) / "about.json").read_text(encoding="utf-8")), "runs": runs}), encoding="utf-8")
@@ -663,6 +667,7 @@ class Trained(Home):
         with mock.patch.object(running.ways, "plan", lambda *given, **more: replace(plan(*given, **more), about=str(folder))):
             running.train_run(self.call, self.training.id)
         self.assertEqual(running.sentence(self.call, self.until("starting", why="preparing")), self.call.say("training.run.preparing"))
+        go_on.touch()
         self.assertEqual(self.until("done", "failed").state, "done")
         self.assertIn("prepared", (self.place / "run" / "part1" / "log.txt").read_text(encoding="utf-8"))
 
