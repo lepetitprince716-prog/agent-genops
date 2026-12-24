@@ -2,6 +2,7 @@ import getpass
 import io
 import json
 import socket
+import time
 import tracemalloc
 from dataclasses import replace
 from unittest import mock
@@ -100,6 +101,23 @@ class Remembering(Pictures):
         for damaged in ("{", "[]", "4", json.dumps(json.dumps(block))):
             self.assertEqual(memory.understand({"underlight": damaged, "prompt": json.dumps(GRAPH)}).words, "a tram in the rain", damaged)
             self.assertEqual(memory.understand({"prompt": damaged, "Comment": damaged, "parameters": WEBUI}).seed, 41, damaged)
+
+    def test_words_as_long_as_a_book_are_read_at_once_whatever_their_shape(self):
+        book = 20_000
+        behind = [" " * (book // 10), "a " * book, "a" * book, ", a" * book, 'a:"' * book, 'a: "' + "\\" * book, "a:" * book]
+        chain = {str(number): {"inputs": {"positive": [str(number + 1), 0]}} for number in range(book // 2)}
+        chain[str(book // 2)] = {"inputs": {"text": "a tram"}}
+        began = time.perf_counter()
+        for tail in behind:
+            self.assertEqual(memory.understand({"parameters": f"a tram\nSteps: 20, Seed: 41, {tail}"}).seed, 41)
+        for words in ("<lora:" * book, "<lora:a:" + "1" * book, "<lora:" + "a" * book):
+            self.assertEqual(memory.understand({"parameters": words + "\nSteps: 20, Seed: 41"}).seed, 41)
+        self.assertEqual(memory.understand({"prompt": json.dumps(chain)}).words, "a tram")
+        self.assertLess(time.perf_counter() - began, 3)
+
+    def test_the_values_behind_the_words_are_read_with_their_quotes(self):
+        known = memory.understand({"parameters": 'a tram, <lora:rain>, <lora:fog:.5:0.2>\nSteps: 20, Hires prompt: "a, \\"b\\", Seed: 5", Seed: 41, Model: a "b" c, CFG scale: 7'})
+        self.assertEqual((known.seed, known.base, known.settings, known.styles), (41, 'a "b" c', {"steps": "20", "cfg": "7"}, ({"name": "rain", "strength": 1}, {"name": "fog", "strength": 0.5})))
 
     def test_pictures_are_found_by_what_was_said(self):
         self.drawn()

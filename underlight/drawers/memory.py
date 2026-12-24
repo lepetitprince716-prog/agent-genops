@@ -17,7 +17,9 @@ _LONGEST_SEED = 32
 _UNET = ("unet_name", "ckpt_name", "base")
 _TEXTS = ("text", "prompt", "text_g", "text_l", "clip_l", "t5xxl", "value", "string", "string_a", "positive")
 _WEIGHTS = re.compile(r"\.(?:safetensors|sft|gguf|ckpt|pt|pth|bin)$", re.I)
-_TAG = re.compile(r"<lora:([^:>]+)(?::([-\d.]+))?[^>]*>", re.I)
+_TAG = re.compile(r"<lora:([^<>]*)>", re.I)
+_SAID = re.compile(r'(?:^|,)\s*(\w[\w ./-]*):\s*("(?:\\.|[^\\"])*"|[^,]*)', re.S)
+"""One of the values behind the words. A name begins right behind a comma, or a long line without one would be tried from every letter of it."""
 
 
 @dataclass(frozen=True)
@@ -104,10 +106,8 @@ def from_graph(graph: dict[str, Any]) -> Memory:
     """Follow the lines of a ComfyUI graph: which words reach the sampler, which files it loads."""
     nodes = {name: node for name, node in graph.items() if isinstance(node, dict) and isinstance(node.get("inputs"), dict)}
     inputs = [node["inputs"] for node in nodes.values()]
-    words = max((_words(nodes, given[port]) for given in inputs for port in ("positive", "conditioning") if port in given), key=len, default="")
-    negative = max((_words(nodes, given["negative"]) for given in inputs if "negative" in given), key=len, default="")
-    if not words:
-        words = max((_words(nodes, [name, 0]) for name in nodes), key=len, default="")
+    words = _words(nodes, [given[port] for given in inputs for port in ("positive", "conditioning") if port in given]) or _words(nodes, [[name, 0] for name in nodes])
+    negative = _words(nodes, [given["negative"] for given in inputs if "negative" in given])
     seed = next((value for given in inputs for port in ("seed", "noise_seed") if isinstance(value := _value(nodes, given.get(port)), int) and not isinstance(value, bool)), None)
     base = next((given[port] for given in inputs for port in _UNET if (name := _name(given.get(port))) and _WEIGHTS.search(name)), "")
     settings = {}
@@ -131,10 +131,10 @@ def _styles(inputs: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
                 yield {"name": name, "strength": round(strength, 3)}
 
 
-def _words(nodes: dict[str, Any], link: Any) -> str:
-    """The longest text that reaches this place."""
-    waiting, seen, best = [link], set(), ""
-    while waiting and len(seen) < 200:
+def _words(nodes: dict[str, Any], links: list[Any]) -> str:
+    """The longest text that reaches one of these places. No node is looked at twice."""
+    waiting, seen, best = links[::-1], set(), ""
+    while waiting:
         link = waiting.pop()
         if not isinstance(link, list) or not link or (name := str(link[0])) in seen or name not in nodes:
             continue
@@ -164,10 +164,11 @@ def _from_webui(text: str) -> Memory:
     if not mark and text.startswith("Steps: "):
         head, tail = "", text[7:]
     words, _, negative = head.partition("Negative prompt: ")
-    told = {name.strip(): value.strip().strip('"') for name, value in re.findall(r'\s*([\w ./-]+):\s*("(?:\\.|[^\\"])*"|[^,]*)(?:,|$)', "Steps: " + tail)} if tail else {}
+    told = {name.strip(): value.strip().strip('"') for name, value in _SAID.findall("Steps: " + tail)} if tail else {}
     seed = told.get("Seed", "")
     settings = {name: value for key, name in (("Steps", "steps"), ("CFG scale", "cfg"), ("Sampler", "sampler_name"), ("Schedule type", "scheduler")) if (value := _name(told.get(key)))}
-    styles = tuple({"name": name, "strength": _number(strength)} for name, strength in _TAG.findall(words))
+    tags = (found[1].split(":") for found in islice(_TAG.finditer(words), _MOST_STYLES))
+    styles = tuple({"name": tag[0], "strength": _number(tag[1] if tag[1:] else 1)} for tag in tags if _name(tag[0]))
     return Memory("webui", words=_text(words), negative=_text(negative), base=_name(told.get("Model")), styles=styles, settings=settings, seed=int(seed) if seed.isdecimal() and len(seed) <= _LONGEST_SEED else None)
 
 
