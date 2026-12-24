@@ -56,6 +56,12 @@ class MusubiTuner(Place):
         _, told = self.settings(self.plan(24))
         self.assertNotIn("blocks_to_swap", told)
 
+    def test_no_more_blocks_wait_outside_than_the_trainer_allows(self):
+        for asked, handed in ((16, 16), (26, 26), (40, 26)):
+            plan = self.plan(source=str(self.copy()))
+            _, told = self.settings(replace(plan, values={**plan.values, "blocks_out": asked}))
+            self.assertEqual(told["blocks_to_swap"], handed)
+
     def test_after_a_pause_nothing_is_prepared_again(self):
         commands, told = self.settings(self.plan(), 2, str(self.base / "state"), 320)
         self.assertEqual([command.does for command in commands], ["train"])

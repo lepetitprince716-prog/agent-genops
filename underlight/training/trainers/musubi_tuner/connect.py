@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from ....hub import places
+from ... import recipes
 from .. import Plan
 
 _VOCABULARY = "models--Qwen--Qwen3-VL-4B-Instruct"
@@ -23,6 +24,9 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     if settings.get("optimizer_type") == "adafactor" and not any(text.startswith("relative_step") for text in own):
         # Left to itself it finds a pace of its own, throws our learning rate away and refuses to warm up.
         settings["optimizer_args"] = ["relative_step=False", "scale_parameter=False", *own]
+    if blocks := settings.get("blocks_to_swap"):
+        # Two have to stay on the card. It refuses more, and only once the model is loaded.
+        settings["blocks_to_swap"] = min(blocks, recipes.bases()[plan.base]["blocks"] - 2)
     if plan.run and not plan.practice:
         _vocabulary(Path(plan.run) / "hub")
     return files
