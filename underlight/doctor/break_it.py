@@ -1,7 +1,7 @@
 """Break a bench on purpose, to see the doctor at work.
 
-    python underlight/doctor/break_it.py                 what can be broken
-    python underlight/doctor/break_it.py model_cut_short break it, say how to see it repaired, put it right with Enter
+    python doctor/break_it.py                 what can be broken
+    python doctor/break_it.py model_cut_short break it, say how to see it repaired, put it right with Enter
 """
 import importlib.util
 import sys

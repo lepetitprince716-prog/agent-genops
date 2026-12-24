@@ -15,7 +15,11 @@ const boxOf = node => {
 }
 
 /** The sheet of a card that needs no words, such as one for light. Its button and what went wrong stand with its values. */
-export const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : sheets().find(({ node, role }) => role === 'numbers' && node.subgraph) ?? null
+export const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : withNumbers()
+function withNumbers() {
+  const all = sheets().filter(({ role }) => role === 'numbers')
+  return all.find(({ node }) => node.subgraph) ?? all[0] ?? null
+}
 
 /** The person's sentence and the text for the model. As long as nobody wrote a prompt, the sentence stands in it.
  *  `older` is a prompt that no longer fits the sentence, `wrote` the prompt before the person changed words in it. */

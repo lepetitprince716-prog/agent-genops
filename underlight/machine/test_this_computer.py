@@ -1,5 +1,9 @@
 import json
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -54,6 +58,16 @@ class Summary(unittest.TestCase):
 
     def test_a_folder_without_comfyui_has_no_version(self):
         self.assertIsInstance(comfyui_version(Path("no such folder")), Unknown)
+
+
+class Alone(unittest.TestCase):
+    def test_this_folder_reads_the_computer_without_the_pack_and_without_a_package(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copytree(Path(__file__).parent, Path(folder) / "machine", ignore=shutil.ignore_patterns("test_*", "__pycache__"))
+            asks = "import sys; sys.path.insert(0, sys.argv[1]); import machine; print(machine.computer())"
+            done = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", asks, folder], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Computer(", done.stdout)
 
 
 if __name__ == "__main__":

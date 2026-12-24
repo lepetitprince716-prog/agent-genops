@@ -1,4 +1,5 @@
 import ast
+import errno
 import json
 import os
 import subprocess
@@ -9,6 +10,7 @@ import threading
 import time
 import unittest
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
@@ -181,11 +183,43 @@ class Operations(Bench):
         answer = operations.run("fetch", {"size": "3", "more": '{"a": 1}'}, self.call)
         self.assertEqual(answer["result"], {"size": 3, "how": "fast", "more": {"a": 1}})
 
+    def test_a_place_written_as_four_numbers_in_a_list_is_read(self):
+        field = {"type": "string"}
+        self.assertEqual(operations._value("part", field, [0, 0.5, 1, 1]), "0,0.5,1,1")
+        for wrong in ([], ["a"], [True, 1], [[0, 1]]):
+            with self.assertRaises(Trouble):
+                operations._value("part", field, wrong)
+
     def test_wrong_calls_say_what_would_have_worked(self):
         for given, code in (({}, "argument_missing"), ({"size": "big"}, "wrong_argument"), ({"size": True}, "wrong_argument"),
                             ({"size": 1, "how": "medium"}, "not_a_choice"), ({"siz": 1}, "unknown_argument")):
             self.assertEqual(operations.run("fetch", given, self.call)["trouble"]["code"], code, given)
         self.assertIn("fetch", operations.run("fetsh", {}, self.call)["trouble"]["say"])
+
+    def test_a_sentence_holds_no_more_than_the_beginning_of_what_was_given(self):
+        long = "a fox " * 50_000
+        for name, given in ((long, {}), ("fetch", {long: 1}), ("fetch", {"size": 1, "how": long})):
+            said = operations.run(name, given, self.call)["trouble"]["say"]
+            self.assertIn("a fox a fox", said)
+            self.assertLess(len(said), 500)
+
+    def test_what_lies_inside_an_argument_is_checked_with_it(self):
+        @operations.operation()
+        def lay(call, files: list[str] = [], boxes: list[list[float]] = [], sizes: list[int] = [], lamps: list[dict] = [], share: float = 0, more: dict = {}) -> Answer:
+            """Lay."""
+            return Answer({"files": files, "boxes": boxes, "sizes": sizes, "lamps": lamps, "share": share, "more": more})
+
+        box = [0.1, 0.2, 0.5, 1]
+        for given, came in (
+            ({"files": "a\0.png\ud83e"}, {"files": ["a.png\ufffd"]}), ({"files": '["a\\u0000", 2]'}, {"files": ["a", "2"]}), ({"more": {"a\0": ["\0b", float("nan"), 10**40]}}, {"more": {"a": ["b", None, None]}}),
+            ({"boxes": box}, {"boxes": [box]}), ({"boxes": [box, box]}, {"boxes": [box, box]}), ({"sizes": 3}, {"sizes": [3]}), ({"lamps": {"x": 1}}, {"lamps": [{"x": 1}]}), ({"sizes": "", "share": "", "files": []}, {}),
+        ):
+            answer = operations.run("lay", given, self.call)
+            self.assertEqual({name: value for name, value in answer["result"].items() if value}, came, given)
+        for given, wanted in (({"files": ["a", None]}, "list of strings, not None"), ({"boxes": [[0.1, "x"]]}, "list of lists of numbers, not x"), ({"sizes": [1, "x"]}, "list of integers, not x"), ({"lamps": ["x"]}, "list of objects, not x"), ({"share": "[" * 5000}, "number, not [["), ({"share": "9" * 5000}, "number, not 99")):
+            trouble = operations.run("lay", given, self.call)["trouble"]
+            self.assertEqual(trouble["code"], "wrong_argument", given)
+            self.assertIn(f"should be a {wanted}", trouble["say"])
 
     def test_only_the_person_may_allow_what_asks(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]
@@ -468,6 +502,47 @@ class WhereItIsAnswered(Bench):
             operations._known.pop("trial")
 
 
+class Kept(Bench):
+    """The files the desk keeps for the person."""
+
+    def setUp(self):
+        super().setUp()
+        self.file = self.call.places.data / "notes.json"
+        places.write(self.file, '{"n": 1}')
+        places.write(self.file, '{"n": 2}')
+
+    def lies(self):
+        return {path.name: path.read_text(encoding="utf-8") for path in self.file.parent.iterdir()}
+
+    def test_a_file_is_written_whole_or_stays_as_it_was_and_nothing_is_left_beside_it(self):
+        before = self.lies()
+        self.assertEqual(before, {"notes.json": '{"n": 2}', "notes.json.before": '{"n": 1}'})
+        self.during(mock.patch.object(places.time, "sleep"))
+        for name, error in (("fsync", OSError(errno.ENOSPC, "no room")), ("replace", PermissionError(errno.EACCES, "held"))):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertRaises(OSError):
+                places.write(self.file, '{"n": 3}')
+            self.assertEqual(self.lies(), before, name)
+        with mock.patch.object(places.shutil, "copy2", side_effect=OSError(errno.ENOSPC, "no room")), self.assertRaises(OSError):
+            places.write(self.file, '{"n": 3}')
+        self.assertEqual(self.lies(), before, "the one before it could not be kept")
+
+    def test_a_full_drive_and_a_file_that_is_held_are_told_as_that(self):
+        self.during(mock.patch.dict(operations._known))
+        self.during(mock.patch.object(places.time, "sleep"))
+
+        @operations.operation(offline=True)
+        def note(call) -> Answer:
+            """Note."""
+            places.write(self.file, "{}")
+            return Answer({})
+
+        for name, error, code in (("fsync", OSError(errno.ENOSPC, "no room"), "drive_full"), ("replace", PermissionError(errno.EACCES, "held", "a", None, "b"), "file_held")):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertLogs("underlight", "ERROR"):
+                trouble = operations.run("note", {}, self.call)["trouble"]
+            self.assertEqual(trouble["code"], code)
+        self.assertEqual(trouble["facts"], {"file": "notes.json", "folder": str(self.file.parent)})
+
+
 class Sheets(Bench):
     def test_versions_added_at_the_same_time_are_all_kept(self):
         paper = sheets.new(self.call, "a fox")
@@ -610,6 +685,12 @@ class Tasks(Bench):
         self.assertEqual(tasks.wait(task.id, 5).state, "stopped")
         done = tasks.wait(tasks.start(self.call, "download", work, total=10).id, 5)
         self.assertEqual((done.state, done.done, done.result, done.facts), ("done", 10, {"kept": 1}, {"file": "a"}))
+
+    def test_long_work_is_told_in_minutes_so_that_nobody_waits_without_a_word(self):
+        began = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        for done, said in ((0, "It is still going."), (25, "about 15 minutes"), (99, "It is still going.")):
+            with mock.patch.dict(tasks._tasks, {"t-1": tasks.Task("t-1", "download", done=done, total=100, made_at=began)}):
+                self.assertIn(said, table.wait(replace(self.call, patience=0), "t-1").next.say)
 
     def test_what_comes_after_a_task_is_told_by_whoever_waits_for_it(self):
         for error, code in ((PermissionError(13, "no", "D:/there/a.part"), "file_held"), (OSError(28, "no"), "drive_full"), (OSError(5, "no"), "our_fault")):

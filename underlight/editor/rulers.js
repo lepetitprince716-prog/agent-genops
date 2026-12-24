@@ -1,4 +1,6 @@
+import { app } from '/scripts/app.js'
 import { panel } from '/underlight/page/knobs/panel.js'
+import { aside, fed, layOutField } from './aside.js'
 import { holdBefore } from './developing.js'
 import { foot, key } from './go.js'
 import { openValues } from './head.js'
@@ -7,10 +9,10 @@ import { lampRows } from './lamps.js'
 import { allTold, heed, layOut, outside, turn, values } from './live.js'
 import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
-import { said, step, wordless } from './said.js'
-import { current, facts, fields, giveBack, isBroken, lay, open } from './sheet.js'
+import { look, said, step, wordless } from './said.js'
+import { current, facts, fields, giveBack, isBroken, lay, open, unwritten } from './sheet.js'
 import { h } from './signs.js'
-import { sheets, standing } from './table.js'
+import { front, sheets, standing } from './table.js'
 import { leaveToRulers } from './trouble.js'
 
 const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120, HIDDEN = 100, RESTS = 150
@@ -27,6 +29,11 @@ export const tell = () => { if (!clock) frame = requestAnimationFrame(tellNow), 
 let told = null, asked = ''
 const drawing = () => moment().phase === 'drawing'
 const turnedTo = () => Object.fromEntries(Object.entries(values()).filter(([, its]) => its.turned).map(([name, its]) => [name, its.value]))
+/** The desk refuses what is no setting of the card, such as the words, or a field nobody has filled in. */
+function ofTheCard(settings) {
+  const others = [...NOT_COMPARED, ...Object.keys(unwritten()), ...facts().taken ?? []]
+  return Object.fromEntries(Object.entries(settings).filter(([name]) => !others.includes(name)))
+}
 async function askKnobs() {
   const mark = current()
   if (!mark?.card || !facts()) return
@@ -35,7 +42,7 @@ async function askKnobs() {
   if (key === asked || (drawing() && told?.card === card && told.model === model)) return
   asked = key
   try {
-    const answer = await ask('knobs_of', { sheet, card, model, ...!version && { settings: turnedTo() } })
+    const answer = await ask('knobs_of', { sheet, card, model, ...!version && { settings: ofTheCard(turnedTo()) } })
     if (key !== asked) return
     told = { ...answer, card, model }
   } catch (error) {
@@ -51,7 +58,7 @@ let resting = 0
 const askSoon = () => { clearTimeout(resting); resting = setTimeout(askKnobs, RESTS) }
 
 /** Only what has a field in this file can be turned here, or it would change nothing. */
-const isHere = knob => knob.id === 'size' ? SIDES.every(side => fields(side).length) : knob.of ? values()[knob.of] !== undefined : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
+const isHere = knob => knob.kind === 'size' ? SIDES.every(side => fields(side).length) : knob.of ? values()[knob.of] !== undefined : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
 let here = {}
 function knobs() {
   const mark = current()
@@ -150,7 +157,8 @@ export const door = {
     tell()
     await ask('draw_at_once', { on })
   },
-  key: () => key,
+  key: () => 'ulKnobs' in page.dataset ? key : null,
+  others: () => beside().map(({ node, widget }) => ({ name: widget.label ?? widget.name, act() { layOutField(node, widget); laidOut++; look(true); tell() } })),
   extra: () => (knobs()?.writes ?? []).filter(({ id, above = {} }) => fields(id).length && Object.entries(above).every(([name, least]) => values()[name]?.value > least)).map(written)
 }
 
@@ -168,20 +176,29 @@ function written({ id, name }) {
   return row
 }
 
-let rows = null, stoodFor = []
+const beside = () => aside((knobs()?.writes ?? []).map(({ id }) => id))
+let rows = null, stoodFor = [], laidOut = 0
 const cover = document.head.appendChild(document.createElement('style'))
 
-/** The panel stands where the values are open and somebody has said what can be turned. Only then ComfyUI's own rows for the same values are away. */
+/** The panel stands where the values are open and somebody has said what can be turned. ComfyUI's own rows for the same values are away as soon as the panel could stand. */
 function stand() {
-  const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
-  if (stands === 'ulKnobs' in page.dataset && (!stands || (stoodFor[0] === told && stoodFor[1] === now.node))) return
-  stoodFor = [told, now?.node]
-  const names = stands ? [...knobs().knobs.flatMap(({ id, of }) => of ? lampRows() : id === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
+  const known = Boolean(page.dataset.underlight && app.canvas?.graph === front() && knobs()?.knobs.length)
+  const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && known)
+  const stoodNow = [current(), told, now?.node, stands, laidOut, known]
+  if (stands === 'ulKnobs' in page.dataset && stoodNow.every((one, place) => one === stoodFor[place])) return
+  stoodFor = stoodNow
+  const names = known ? [...knobs().knobs.flatMap(({ id, kind, of }) => of ? lampRows() : kind === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
-  const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []
-  const text = away.map(([node, name]) => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"] [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`).join('\n')
-  if (cover.textContent !== text) cover.textContent = text
-  if (stands === 'ulKnobs' in page.dataset) return
+  const all = known ? sheets() : [], choices = all.flatMap(({ node }) => ['kind', 'shape', 'give_back'].map(name => [node.id, `underlight_${name}`]))
+  const waiting = known ? beside().filter(({ isOut }) => !isOut).map(({ node, widget }) => [node.id, widget.name]) : []
+  const at = node => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"]`
+  const text = [
+    ...[...places, ...choices, ...waiting, ...all.flatMap(fed)].map(([node, name]) => `${at(node)} [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`),
+    ...all.map(({ node }) => `${at(node.id)} [data-testid=advanced-inputs-button] { display: none; }`)
+  ].join('\n')
+  const changed = cover.textContent !== text
+  if (changed) cover.textContent = text
+  if (stands === 'ulKnobs' in page.dataset) return void (changed && layAgain())
   if (stands) {
     rows ??= panel(door)
     if (rows.parentElement !== foot) foot.append(rows)

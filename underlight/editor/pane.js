@@ -1,6 +1,6 @@
 import { app } from '/scripts/app.js'
 import { languageOf } from '/underlight/fonts/speaks.js'
-import { say } from './hub.js'
+import { remember, say } from './hub.js'
 import { follow } from './moment.js'
 import { front, hostOf, markOf, sheets, standing } from './table.js'
 
@@ -16,18 +16,18 @@ document.head.appendChild(document.createElement('style')).textContent = `
 .ul-strip button:last-child { margin-left: auto; }
 .ul-strip button[hidden] { display: none; }`
 
-let folded = false
-const opened = () => sessionStorage.getItem(OPENED) === 'yes'
+let folded = false, opened = sessionStorage.getItem(OPENED) === 'yes'
 
 /** Beside a chat ComfyUI's own bars are away, in this page only. Its button at the top right brings them back, and then they stay. Returns whether this is such a window. */
 export function fold() {
   const bars = app.extensionManager, beside = Boolean(markOf(front())) && innerWidth <= PANE
   if (folded && beside && !bars.focusMode) {
-    sessionStorage.setItem(OPENED, 'yes')
+    remember(sessionStorage, OPENED, 'yes')
     folded = false
+    opened = true
   }
-  if (innerWidth > PANE) sessionStorage.removeItem(OPENED)
-  const want = beside && !opened()
+  if (innerWidth > PANE) sessionStorage.removeItem(OPENED), opened = false
+  const want = beside && !opened
   if (want !== folded) bars.focusMode = folded = want
   page.toggleAttribute('data-ul-pane', beside)
   page.toggleAttribute('data-ul-folded', folded)

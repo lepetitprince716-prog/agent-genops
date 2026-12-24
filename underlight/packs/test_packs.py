@@ -1,10 +1,13 @@
+import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import tracemalloc
 import types
 import unittest
 import zipfile
@@ -74,6 +77,18 @@ class List(unittest.TestCase):
         with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE_PACKS": "nowhere.json"}):
             os.environ.pop("UNDERLIGHT_DEV", None)
             self.assertEqual(offers()["gguf"].registry, "ComfyUI-GGUF")
+
+
+class ByHand(InAFolder):
+    def test_the_tools_of_who_builds_on_this_find_the_pack_in_a_folder_of_any_name(self):
+        piece = self.root / "underlight-piece"
+        shutil.copytree(HERE / "stories", piece / "packs" / "stories")
+        shutil.copy(HERE / "renew.py", piece / "packs")
+        for name, text in {"__init__": "", "packs/__init__": "", "packs/archive": "contents_of = read_archive = None", "packs/room": "free_port = None", "packs/theirs": "plain = None"}.items():
+            (piece / f"{name}.py").write_text(text)
+        for words in ((str(piece / "packs" / "stories"), "--help"), ("-c", f"import runpy; runpy.run_path({str(piece / 'packs' / 'renew.py')!r})")):
+            done = subprocess.run([sys.executable, "-B", *words], cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class Finding(InAFolder):
@@ -150,6 +165,45 @@ class Archives(unittest.TestCase):
                 unpacking.files_in(packed, 5 << 20)
             self.assertEqual(opened, ["p/a"])
             self.assertEqual(len(unpacking.files_in(packed, 9 << 20)), 3)
+
+    def test_what_lies_between_two_files_of_a_tar_is_short(self):
+        with places.ForNow() as folder:
+            packed = Path(folder) / "p.tar"
+            for kind in (tarfile.XHDTYPE, tarfile.GNUTYPE_LONGNAME, b"Z"):
+                for size, ends in ((1 << 10, contextlib.nullcontext()), (1 << 20, self.assertRaises(unpacking.TooLarge))):
+                    note = tarfile.TarInfo("p/note")
+                    note.type, note.size = kind, size
+                    packed.write_bytes(note.tobuf(tarfile.GNU_FORMAT) + bytes(size) + tarfile.TarInfo("p/a").tobuf() + bytes(1024))
+                    with self.subTest(kind=kind, size=size), ends:
+                        self.assertEqual(len(unpacking.files_in(packed)), 1)
+
+    def test_an_archive_of_more_files_than_any_program_has_is_refused_unread(self):
+        with places.ForNow() as folder, mock.patch.object(unpacking, "MOST_FILES", 3):
+            packed = Path(folder) / "p.tar"
+            for count in (2, 4):
+                with tarfile.open(packed, "w") as out:
+                    for number in range(count):
+                        out.addfile(tarfile.TarInfo(f"p/{number}"))
+                for raw in (packed, zipped({f"p/{number}": "" for number in range(count)})):
+                    with self.assertRaises(unpacking.TooLarge) if count > 3 else contextlib.nullcontext():
+                        self.assertEqual(len(unpacking.files_in(raw)), count)
+
+    def test_the_same_bytes_are_not_unpacked_for_one_file_after_another(self):
+        raw = bytearray(zipped({"p/a": bytes(200), "p/b": "", "p/c": ""}))
+        first = raw.index(b"PK\1\2")
+        for _ in range(2):
+            entry = raw.index(b"PK\1\2", first + 4)
+            raw[entry:entry + 46] = raw[first:first + 46]
+            first = entry
+        with self.assertRaises(unpacking.TooLarge):
+            unpacking.files_in(bytes(raw))
+
+    def test_a_large_file_of_an_archive_lies_in_memory_once(self):
+        packed = zipped({"p/a": bytes(8 << 20)})
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        unpacking.files_in(packed)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 12 << 20)
 
     def test_the_browser_that_looks_at_a_pack_speaks_to_this_computer_only(self):
         with mock.patch.object(page.subprocess, "Popen", side_effect=OSError) as opened, self.assertRaises(OSError):
@@ -499,6 +553,40 @@ class Theirs(InAFolder):
             found = {pack.id: pack for pack in theirs.installed(self.call)}
         self.assertEqual(set(found), {"comfyui-easy-use", "comfyui-gguf"})
         self.assertEqual(theirs.offer_for(found["comfyui-gguf"]).id, "gguf")
+
+    def test_what_a_pack_says_of_itself_is_a_name_a_version_and_a_commit_or_nothing(self):
+        folder, number = self.root / "some-pack-main", "0123456789abcdef0123456789abcdef01234567"
+        (folder / ".git" / "refs" / "heads").mkdir(parents=True)
+        (folder / ".git" / "refs" / "heads" / "main").write_text(number)
+        (folder / "words").write_text("some words\n")
+        (folder / ".git" / "packed-refs").write_text(f"# pack-refs with: peeled\n{number[::-1]} refs/heads/v1.0-old\n")
+        for project, head, known in (
+            ('name = "Lens Pack"\nversion = "v1.2"\n', "ref: refs/heads/main\n", ("lens-pack", "1.2", number[:7])),
+            ("name = 'two\nlines'\nversion = '1.0\n2.0'\n", f"{number}\n", ("some-pack", "", number[:7])),
+            (f'name = "{"long" * 50}"\nversion = "{"9" * 5000}"\n', "ref: refs/heads/v1.0-old\n", ("some-pack", "", number[::-1][:7])),
+            ("version = 5", "some words\n", ("some-pack", "", "")), ("", "ref: ../words\n", ("some-pack", "", "")), ("", f"ref: {folder / 'words'}\n", ("some-pack", "", "")), ("", "ref: refs/heads\n", ("some-pack", "", "")),
+        ):
+            (folder / "pyproject.toml").write_text(project)
+            (folder / ".git" / "HEAD").write_text(head)
+            pack = theirs.known(folder)
+            self.assertEqual((pack.id, pack.version, pack.commit), known, (project[:40], head))
+        (folder / "pyproject.toml").unlink()
+        (folder / "pyproject.toml").mkdir()
+        self.assertEqual(theirs.known(folder).id, "some-pack")
+
+    def test_a_folder_that_cannot_be_read_does_not_hide_the_packs_in_another(self):
+        for name in ("closed", "open/lens"):
+            (self.root / name).mkdir(parents=True)
+        (self.root / "open" / "lens" / "__init__.py").touch()
+        listed = Path.iterdir
+
+        def iterdir(folder):
+            if folder.name == "closed":
+                raise PermissionError
+            return listed(folder)
+
+        with mock.patch.object(theirs, "_folders", return_value=[self.root / "closed", self.root / "open"]), mock.patch.object(Path, "iterdir", iterdir):
+            self.assertEqual([pack.id for pack in theirs.installed(self.call)], ["lens"])
 
     def test_the_doctor_hears_of_a_pack_with_a_hole(self):
         for name, version in (("easy", "1.3.4"), ("fine", "9.9")):

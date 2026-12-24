@@ -4,9 +4,8 @@ import copy
 from typing import Any
 
 from . import definitions as known
-from .cwc.nodedefs.derive import widget_layout
+from .cwc.nodedefs.derive import export_widgets, widget_layout
 from .cwc.nodedefs.registry import NodeDefs
-from .cwc.nodedefs.types import WidgetKind
 from .cwc.prompt.dynamic import dynamic_widgets, process
 from .cwc.prompt.model import wrap_widget_value
 from .fold import Say, fold
@@ -93,16 +92,16 @@ def _inputs(name: str, old: Reading, defs: NodeDefs, definitions: dict[str, Any]
     layout = widget_layout(nodedef, values)
     dynamic = dynamic_widgets(nodedef, layout)
     inputs: dict[str, Any] = {}
-    for widget in layout:
-        if widget.name not in values or not widget.to_prompt or widget.kind not in (WidgetKind.VALUE, WidgetKind.COMPANION):
+    for widget, place in export_widgets(nodedef, values, layout):
+        if not widget.to_prompt or (place is not None and widget.name not in values):
             continue
-        value = values[widget.name]
+        value = values[widget.name] if place is not None else widget.default  # no file keeps the second kind
         if widget.name in dynamic and widget.name not in outside and isinstance(value, str):
             value = process(value).text
         here = _here(value, _choices(definitions[node["type"]], widget.name))
         if here != value:
             moved[name, widget.name] = here
-        inputs[widget.name] = wrap_widget_value(here)
+        inputs[widget.name] = wrap_widget_value(here, widget.wrapped_as)
     return {**inputs, **{slot: [*source] for (part, slot), source in old.wires.items() if part == name}}
 
 

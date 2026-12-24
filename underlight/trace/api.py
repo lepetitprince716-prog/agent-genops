@@ -9,7 +9,7 @@ import numpy as np
 
 from .contours import calm_surface, clean_contours, find_contours, resize, working_shape
 from .paper import are_lines, lift_marks
-from .sheet import find_sheet, looks_like_paper, rim, straighten
+from .sheet import find_sheet, is_old_photo, looks_like_paper, rim, straighten
 from .strokes import recover_strokes
 from .tone import drop_tone
 from .weigh import weigh
@@ -87,6 +87,8 @@ class Lifted:
 def from_paper(scan: np.ndarray) -> Lifted | None:
     """The drawing on a scan or photo, straight and evenly lit. None for a picture that is no drawing on paper."""
     rgb = _picture(scan, "scan")
+    if is_old_photo(rgb):
+        return None
     found = find_sheet(rgb)
     if found:
         rgb = straighten(rgb, found)

@@ -1,6 +1,8 @@
+import errno
 import json
 import os
 import queue
+import stat
 import subprocess
 import sys
 import tempfile
@@ -14,7 +16,7 @@ from unittest import mock
 
 from underlight.connect import disconnect_every, jsonc, keeping, offering, operations, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
-from underlight.hub import Trouble, places
+from underlight.hub import Trouble, places, texts
 from underlight.hub.call import Call
 from underlight.hub.client import plain
 from underlight.hub.operations import run
@@ -157,6 +159,7 @@ class EveryProgram(Bench):
                 with mock.patch.object(programs, "server", lambda: {**SERVER, "command": "D:\\old\\python.exe"}):
                     settings_file.connect(self.program(name))
                 settings_file.connect(program)
+                program.file.with_name(f"{program.file.name}.2099-01-01-000000-1.before-underlight").mkdir()
                 settings_file.disconnect(program)
                 self.assertIsNone(settings_file.entry_in(program))
                 self.assertEqual(program.file.read_bytes(), raw)
@@ -231,6 +234,15 @@ class Offering(Bench):
         following = operations.list_ai(self.call).next
         self.assertEqual(("connect_ai", {"program": "opencode"}), (following.do, following.given))
 
+    def test_the_question_names_every_place_that_is_written_to(self):
+        for name in ("opencode", "windsurf"):
+            program = self.program(name)
+            with mock.patch.object(operations, "one", self.program):
+                asked = texts.say("en", "ask.connect_ai", **operations._what_connecting_writes(self.call, name))
+            self.assertIn(str(program.file), asked)
+            self.assertEqual(program.skills is not None, "Our guides" in asked)
+            self.assertIn(str(program.skills or ""), asked)
+
     def test_nobody_is_asked_who_has_the_tools_or_no_page_or_drew_on_without_them(self):
         self.assertIsNone(self.offered(door="chat"))
         self.page = None
@@ -256,6 +268,32 @@ class Refusals(Bench):
                     self.assertEqual(caught.exception.code, "ai_settings_unreadable")
                 self.assertEqual(program.file.read_bytes(), wrong)
                 self.assertEqual([p.name for p in program.file.parent.iterdir() if p.is_file()], [program.file.name])
+
+    def test_a_file_nested_without_end_is_left_alone_and_the_other_programs_are_still_told(self):
+        call = Call("en", "page", places.guessed(), mock.Mock())
+        settings_file.connect(self.placed("zed")[0])
+        for name, endless in {"cursor": b'{"a": ' + b"[" * 100_000, "gemini_cli": b'{"a":' * 5_000 + b"1" + b"}" * 5_000, "codex": b"a = " + b"[" * 5_000 + b"]" * 5_000}.items():
+            program, _ = self.placed(name)
+            program.file.write_bytes(endless)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, program.file.read_bytes() == endless), ("ai_settings_unreadable", True))
+        with mock.patch.object(operations, "all_programs", lambda: programs.all_programs(self.host)), mock.patch.object(operations, "one", self.program):
+            told = operations.list_ai(call).result["programs"]
+        self.assertIn(("zed", True), [(program["id"], program["connected"]) for program in told])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "Windows has no pipes among the files")
+    def test_what_is_no_file_is_neither_read_nor_replaced(self):
+        for name, make in {"cursor": lambda file: os.mkfifo(file), "gemini_cli": lambda file: file.mkdir(), "zed": lambda file: file.symlink_to(file)}.items():
+            program, _ = self.placed(name)
+            program.file.unlink()
+            make(program.file)
+            for act in (settings_file.connect, settings_file.disconnect):
+                with self.subTest(name), self.assertRaises(Trouble) as caught:
+                    act(program)
+                self.assertEqual((caught.exception.code, caught.exception.repairs[0].given), ("ai_settings_locked", {"program": name}))
+            self.assertEqual((settings_file.connected(program), [path.name for path in program.file.parent.iterdir()]), (False, [program.file.name]))
 
     def test_a_section_of_another_kind_is_left_alone(self):
         program, _ = self.placed("gemini_cli")
@@ -291,6 +329,40 @@ class Refusals(Bench):
         self.assertIn("Ask the person first", said.splitlines()[-1])
 
 
+class WholeOrNotAtAll(Bench):
+    def lying(self, program) -> dict[str, bytes]:
+        return {path.name: path.read_bytes() for path in program.file.parent.iterdir()}
+
+    def test_what_cannot_be_written_leaves_nothing_beside_the_file(self):
+        full, held = OSError(errno.ENOSPC, "No space left on device"), PermissionError(errno.EACCES, "Permission denied")
+        program, raw = self.placed("cursor")
+        for name, error in {"fsync": full, "replace": held}.items():
+            with self.subTest(name), mock.patch.object(settings_file.os, name, side_effect=error), mock.patch.object(settings_file.time, "sleep"), self.assertRaises(Trouble) as caught:
+                settings_file.connect(program)
+            self.assertEqual((caught.exception.code, caught.exception.facts["detail"]), ("ai_settings_locked", error.strerror))
+            self.assertEqual(self.lying(program), {program.file.name: raw})
+
+    def test_a_write_protected_file_stays_as_it_is(self):
+        program, raw = self.placed("cursor")
+        with mock.patch.object(settings_file.os, "access", lambda file, mode: False), self.assertRaises(Trouble) as caught:
+            settings_file.connect(program)
+        self.assertEqual((caught.exception.code, self.lying(program)), ("ai_settings_locked", {program.file.name: raw}))
+
+    @unittest.skipIf(os.name == "nt", "Windows gives rights by folder")
+    def test_keys_in_the_file_are_never_readable_for_others_and_its_rights_and_owner_stay(self):
+        program, _ = self.placed("cursor")
+        program.file.chmod(0o640)
+        given = (program.file.stat().st_uid, os.getgid())
+        if not os.geteuid():
+            os.chown(program.file, *(given := (1234, 1235)))
+        meanwhile = []
+        with mock.patch.object(settings_file.os, "fsync", lambda opened: meanwhile.append(stat.S_IMODE(os.fstat(opened).st_mode))):
+            kept = settings_file.connect(program)
+        self.assertEqual(meanwhile, [0o600, 0o600])
+        for file in (program.file, kept):
+            self.assertEqual((stat.S_IMODE(file.stat().st_mode), file.stat().st_uid, file.stat().st_gid), (0o640, *given))
+
+
 class Places(Bench):
     def test_claudes_own_data_folder_wins_over_an_older_file(self):
         folders = self.host.folders
@@ -314,6 +386,37 @@ class Places(Bench):
         settings_file.connect(program)
         self.assertTrue(program.file.is_symlink())
         self.assertIn(b"underlight", real.read_bytes())
+
+    def linked(self, name, real) -> AiProgram:
+        program, _ = self.placed(name)
+        program.file.unlink()
+        try:
+            program.file.symlink_to(real)
+        except OSError:
+            self.skipTest("Windows allows links only to developers")
+        return program
+
+    def test_a_linked_settings_file_is_a_link_again_afterwards(self):
+        real = self.host.folders.home / "dotfiles.json"
+        program = self.linked("cursor", real)
+        real.write_bytes(raw := (SAMPLES / "cursor.json").read_bytes())
+        settings_file.connect(program)
+        settings_file.disconnect(program)
+        self.assertEqual((program.file.is_symlink(), real.read_bytes()), (True, raw))
+
+    def test_a_link_to_a_file_that_is_not_there_yet_stays_one(self):
+        real = self.host.folders.home / "dotfiles.json"
+        program = self.linked("cursor", real)
+        settings_file.connect(program)
+        self.assertIn(b"underlight", real.read_bytes())
+        settings_file.disconnect(program)
+        self.assertEqual((program.file.is_symlink(), real.exists()), (True, False))
+
+    def test_no_folder_is_made_where_a_link_leads_to_a_drive_that_is_gone(self):
+        program = self.linked("cursor", self.host.folders.home / "stick/dotfiles.json")
+        with self.assertRaises(Trouble) as caught:
+            settings_file.connect(program)
+        self.assertEqual((caught.exception.code, (self.host.folders.home / "stick").exists()), ("ai_settings_locked", False))
 
 
 class Text(unittest.TestCase):

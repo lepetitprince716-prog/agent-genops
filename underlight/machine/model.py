@@ -73,7 +73,7 @@ class Memory:
 
 @dataclass(frozen=True)
 class Disk:
-    root: str
+    drive: str
     total_gb: float | Unknown
     free_gb: float | Unknown
     kind: Literal["ssd", "hdd"] | Unknown

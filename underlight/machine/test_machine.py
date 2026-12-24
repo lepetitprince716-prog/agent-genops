@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
-from underlight.machine import Unknown, clients, look, survey
+from underlight.machine import Unknown, clients, environment, look, survey, version_in
 from underlight.machine.graphics import decode, graphics, number, torch_builds
 from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, PosixHost, Process, Ran
 from underlight.machine.modelfiles import extra_model_paths
@@ -353,6 +353,24 @@ class Shortcuts(unittest.TestCase):
             self.assertEqual(targets(self.link(share, b"desk\\Underlight.bat")), ["D:\\AI\\desk\\Underlight.bat"])
 
 
+class Versions(Case):
+    def test_a_version_is_a_short_word_that_begins_with_a_digit(self):
+        file = self.root / "version.py"
+        for written, version in (
+            (b'__version__ = "0.49.0"\n', "0.49.0"), (b"import x\n__version__: str = '2.14.0a0+git1f2e.nv26.1'\r\n", "2.14.0a0+git1f2e.nv26.1"), (b'\xff\xfe\n__version__ = "0.49.0"', "0.49.0"),
+            (b"", ""), (b'__version__ = "0.49.0', ""), (b'__version__ = "0.49\nof today"', ""), (b'__version__ = "<b>1</b>"', ""), (b'__version__ = "newest"', ""), (b'__version__ = "' + b"9" * 5000 + b'"', ""),
+        ):
+            file.write_bytes(written)
+            self.assertEqual(version_in(file), version, written[:40])
+        self.assertEqual((version_in(self.root), version_in(self.root / "none.py")), ("", ""))
+
+    def test_a_file_of_nothing_but_lines_is_read_at_once(self):
+        write(self.root / "pyvenv.cfg", "\n" * 100_000 + "home = x")
+        began = time.monotonic()
+        self.assertIsInstance(environment.python_version(self.root), Unknown)
+        self.assertLess(time.monotonic() - began, 2)
+
+
 class Installs(Case):
     def test_portable(self):
         package = self.host.drive / "AI" / "ComfyUI_windows_portable"
@@ -609,6 +627,9 @@ class Whole(Case):
         self.assertIsInstance(disk.kind, Unknown)
         self.assertEqual(disk.free_gb, 12.0)
 
+    def test_no_word_of_the_report_is_a_name_people_have_on_a_rented_computer(self):
+        self.assertNotIn('"root"', look(host=self.host).to_json())
+
     def test_a_stuck_probe_does_not_hold_up_the_rest(self):
         self.host.slow = {"memory"}
         self.addCleanup(self.host.goes_on.set)
@@ -655,6 +676,15 @@ class LinuxMemory(unittest.TestCase):
         for rule, free in (("0", 45), ("1", 45), ("2", 20)):
             with mock.patch.object(Path, "read_text", autospec=True, side_effect=lambda path, *_, **__: info if path.name == "meminfo" else f"{rule}\n"):
                 self.assertEqual(PosixHost().memory(), MemoryNumbers(100 * 1024, 40 * 1024, 90 * 1024, free * 1024), rule)
+
+
+class Report(Case):
+    def test_it_starts_as_its_help_says_also_with_the_python_of_the_portable(self):
+        # That Python is isolated: it finds nothing in the folder it is started in.
+        pack = Path(machine.__file__).resolve().parents[1]
+        done = subprocess.run([sys.executable, "-I", "-B", "machine", "--help"], cwd=pack, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("usage: python machine ", done.stdout)
 
 
 class ThisComputer(unittest.TestCase):

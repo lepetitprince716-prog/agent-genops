@@ -1,18 +1,18 @@
 {
  "poster.fetching": "Fonts",
  "ask.get_fonts": "Download more fonts for these posters? {size}. They are free and stay on this computer.",
- "poster.more": "Set in typefaces this computer has. More of them made for posters can be fetched, {size}, free: say so to the person, once. If they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
+ "poster.more": "Set in fonts this computer has. More fonts made for posters can be downloaded, {size}, free: tell the person so, once. If they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
  "trouble.fonts_wanted": "The font for these words is not on this computer yet. The fonts for this script are {size} together, and free.",
  "trouble.fonts_wanted.get_fonts": "Download them, {size}",
  "trouble.browser_missing": "The letters are drawn by Microsoft Edge or Google Chrome, and neither is on this computer. With one of them installed it works at once.",
  "trouble.fonts_on_the_way": "The fonts for these words are on their way: {done} of {total}.",
  "trouble.fonts_on_the_way.wait": "Wait for them",
- "trouble.fonts_unreachable": "{name} could not be downloaded from any place. What has arrived is kept. Try again later, or download it with your browser and put it into {folder}: {address}",
+ "trouble.fonts_unreachable": "{name} could not be downloaded from any source. What has arrived is kept. Try again later, or download it with your browser and put it into {folder}: {address}",
  "trouble.fonts_unreachable.get_fonts": "Try again",
  "trouble.poster_unclear": "The poster could not be read: {detail}.",
  "trouble.unknown_poster": "There is no number {given} here. {version} shows {count} posters.",
  "trouble.words_missing": "There are no words for the poster yet.",
  "trouble.words_missing.list_cards": "Read how the words are written",
  "trouble.words_too_long": "“{longest}” is too long to be large on this picture. A shorter title fits.",
- "poster.band": "The words stand on a band beside the picture. The picture itself is whole."
+ "poster.band": "The words are on a strip beside the picture. The picture itself is whole."
 }

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..cards import shelf
 from ..hub import Call, Repair, Trouble, jobs
-from ..models import catalogue, index, missing, only_the_newest, to_fetch, told_download
+from ..models import catalogue, index, only_the_newest, to_fetch, told_download
 
 
 class Damaged(ValueError):
@@ -32,12 +32,13 @@ def put_aside(call: Call, name: str) -> bool:
 
 
 def told(call: Call, name: str) -> Trouble:
+    """The size is that of this one file. The way out is a model that lacks nothing else, or the one for faces that lacks least."""
     file = next(file for file in catalogue()["files"].values() if file["name"] == name)
     holding = [id for id, bundle in catalogue()["bundles"].items() if any(catalogue()["files"][one] is file for one in bundle["files"])]
-    ours = [choice.model for choice in shelf.card("face_and_hands").choices if choice.model in holding] or holding
-    model = min(ours, key=lambda id: sum(one["bytes"] for one in missing(call, id)))
-    left = to_fetch(call, [model], index(call, {catalogue()["files"][one]["folder"] for one in catalogue()["bundles"][model]["files"]}))
-    return Trouble("network_damaged", Repair("get_ready", {"model": model}), name=name, size=told_download(call, max(left[model], file["bytes"])))
+    ours = [choice.model for choice in shelf.card("face_and_hands").choices if choice.model in holding]
+    left = to_fetch(call, dict.fromkeys(ours + holding), index(call, {catalogue()["files"][one]["folder"] for id in holding for one in catalogue()["bundles"][id]["files"]}))
+    model = min((id for id, size in left.items() if id in ours or size <= file["bytes"]), key=lambda id: left[id], default=holding[0])
+    return Trouble("network_damaged", Repair("get_ready", {"model": model}), name=name, size=told_download(call, file["bytes"]))
 
 
 @jobs.explains

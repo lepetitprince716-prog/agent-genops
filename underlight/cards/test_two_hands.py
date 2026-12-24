@@ -166,6 +166,9 @@ class Turning(TwoHands):
         self.assertIn(str(cfg["high"]), cfg["brought"]["say"])
         self.assertTrue(self.make(sheet=sheet)["past_the_end"]["cfg"].startswith("99. This model draws well"))
 
+    def test_a_seed_has_no_ruler_and_no_end(self):
+        self.assertNotIn("past_the_end", self.make(sheet=self.first(), settings={"seed": 424242}))
+
     def test_a_word_that_is_not_here_says_so_in_its_field(self):
         sheet, _ = self.faulty(sampler="res_6s")
         sampler = next(knob for knob in knobs.knobs_of(self.page, sheet).result["knobs"] if knob["id"] == "sampler")

@@ -91,7 +91,16 @@ class Whole(Bench):
         self.assertEqual(str(self.whole), words[words.index("-RemoveAll") + 1])
         self.assertTrue(Path(words[words.index("-File") + 1]).is_file())
         told = self.goes()
-        self.assertEqual(([str(self.whole)], [], 1), (told["goes"], told["stays"], told["pictures"]))
+        self.assertEqual(([str(self.whole)], [], 1, 0), (told["goes"], told["stays"], told["pictures"], told["trainings"]))
+
+    def test_trainings_go_with_it_and_are_counted_and_a_style_that_was_kept_stays(self):
+        begun, kept = self.code / "user" / "underlight" / "training" / "abcd" / "job.json", self.code / "models" / "loras" / "underlight" / "Ink.safetensors"
+        for path in (begun, kept):
+            path.parent.mkdir(parents=True)
+            path.write_text("{}")
+        told = self.goes()
+        self.assertEqual((1, [str(kept.relative_to(self.whole))]), (told["trainings"], told["stays"]))
+        self.assertTrue(any(begun.is_relative_to(path) for path in told["goes"]))
 
     def test_what_somebody_else_laid_into_it_stays_and_is_named(self):
         theirs = [self.whole / "my taxes.txt", self.code / "models" / "loras" / "mine.safetensors", self.code / "custom_nodes" / "another.py", self.code / "input" / "cat.png", self.code / "user" / "default" / "workflows" / "w.json"]

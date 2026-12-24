@@ -18,13 +18,13 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 ## 能做什么
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="824" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
-  <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="410" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
-  <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="410" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
-  <img src="assets/underlight/envelope-change-zh-Hans.webp" width="410" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
-  <img src="assets/underlight/envelope-motion-zh-Hans.webp" width="410" alt="动起来。静止的画，和起了风的同一张画。">
-  <img src="assets/underlight/envelope-3d-zh-Hans.webp" width="410" alt="3D。画里的袜子，和转到侧面的袜子模型。">
-  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="410" alt="拿去用。原来的画，和加了标题、日期的海报。">
+  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="99%" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
+  <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="49%" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
+  <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="49%" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
+  <img src="assets/underlight/envelope-change-zh-Hans.webp" width="49%" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
+  <img src="assets/underlight/envelope-motion-zh-Hans.webp" width="49%" alt="动起来。静止的画，和起了风的同一张画。">
+  <img src="assets/underlight/envelope-3d-zh-Hans.webp" width="49%" alt="3D。画里的袜子，和转到侧面的袜子模型。">
+  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="拿去用。原来的画，和加了标题、日期的海报。">
 </p>
 
 - **出图**：写一句，画一张。也可以先看 32 张小样，挑一张。
@@ -69,9 +69,9 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“新的一张”和“圈一处改”也能跑完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
 
 <p>
-  <img src="assets/underlight/lion.webp" width="270" alt="狮子坐在理发椅上，鬃毛正被吹干。">
-  <img src="assets/underlight/hen.webp" width="270" alt="谷仓里点着灯，母鸡的影子是一头霸王龙，狐狸正要溜走。">
-  <img src="assets/underlight/snowman.webp" width="270" alt="雪人用手替蜡烛挡雨，自己正在融化。">
+  <img src="assets/underlight/lion.webp" width="32%" alt="狮子坐在理发椅上，鬃毛正被吹干。">
+  <img src="assets/underlight/hen.webp" width="32%" alt="谷仓里点着灯，母鸡的影子是一头霸王龙，狐狸正要溜走。">
+  <img src="assets/underlight/snowman.webp" width="32%" alt="雪人用手替蜡烛挡雨，自己正在融化。">
 </p>
 
 三张都是在 RTX 5080 上画的，用的是 MOSS-Image 和画桌里能选的画风。
@@ -178,30 +178,12 @@ ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
 ### 模块
 
 <p>
-  <a href="comfyui/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-zh-dark.svg">
-    <img alt="comfyui：查服务，查工作流，讲清报错怎么修；出图、扫参、局部重画。" src="assets/card-comfyui-zh-light.svg" width="410">
-  </picture></a>
-  <a href="prompt-qa/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-zh-dark.svg">
-    <img alt="prompt-qa：按模型读得懂的写法写提示词；成图哪里坏了，点哪里重画。" src="assets/card-prompt-qa-zh-light.svg" width="410">
-  </picture></a>
-  <a href="hardware/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-zh-dark.svg">
-    <img alt="hardware：说出你的显卡装得下哪些模型，每个文件去哪下、放哪里。" src="assets/card-hardware-zh-light.svg" width="410">
-  </picture></a>
-  <a href="midjourney/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-zh-dark.svg">
-    <img alt="midjourney：离线检查提示词，给出图编号，只下载你选中的。" src="assets/card-midjourney-zh-light.svg" width="410">
-  </picture></a>
-  <a href="lab/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-zh-dark.svg">
-    <img alt="lab：训练 LoRA、做数据集、测速，还有背后的整套工作方法。" src="assets/card-lab-zh-light.svg" width="410">
-  </picture></a>
-  <a href="docs/INDEX.zh-CN.md"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-zh-dark.svg">
-    <img alt="实战手册：十四章实战经验，讲怎么让 agent 管好本地出图。" src="assets/card-manual-zh-light.svg" width="410">
-  </picture></a>
+  <a href="comfyui/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-zh-dark.svg"><img alt="comfyui：查服务，查工作流，讲清报错怎么修；出图、扫参、局部重画。" src="assets/card-comfyui-zh-light.svg" width="410"></picture></a>
+  <a href="prompt-qa/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-zh-dark.svg"><img alt="prompt-qa：出图前按模型家族检查提示词；成图哪里坏了，点哪里重画。" src="assets/card-prompt-qa-zh-light.svg" width="410"></picture></a>
+  <a href="hardware/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-zh-dark.svg"><img alt="hardware：说出你的显卡装得下哪些模型，每个文件去哪下、放哪里。" src="assets/card-hardware-zh-light.svg" width="410"></picture></a>
+  <a href="midjourney/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-zh-dark.svg"><img alt="midjourney：离线检查提示词，给出图编号，只下载你选中的。" src="assets/card-midjourney-zh-light.svg" width="410"></picture></a>
+  <a href="lab/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-zh-dark.svg"><img alt="lab：训练 LoRA、做数据集、测速，还有背后的整套工作方法。" src="assets/card-lab-zh-light.svg" width="410"></picture></a>
+  <a href="docs/INDEX.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-zh-dark.svg"><img alt="实战手册：十四章实战经验，讲怎么让 agent 管好本地出图。" src="assets/card-manual-zh-light.svg" width="410"></picture></a>
 </p>
 
 comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun，还要用你已登录的浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。

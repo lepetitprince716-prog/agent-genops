@@ -30,7 +30,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
       <div class="foot"><p class="kept" role="status"></p><button id="keep" class="key"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
-  $('#keep').textContent = say('saving.keep')
+  $('#keep').append(element('span', { textContent: say('saving.keep') }), element('small'))
   $('.told').append(act('plus', say('saving.enlarge'), { id: 'enlarge', hidden: true }))
   $('.kept').after(act('file', say('saving.reveal'), { id: 'reveal', hidden: true }))
   $('.says').textContent = say('saving.cut')
@@ -89,9 +89,10 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     view.classList.toggle('free', Boolean(free))
     view.tabIndex = free ? 0 : -1
     $('.says').hidden = !prints || !free
-    if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = last(now.folder)
+    if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = short()
     if (!now.only_places) $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
     $('#enlarge').hidden = !(now.soft && now.enlarge)
+    $('#keep small').textContent = now.fetches ? say('desk.get_first', { size: now.fetches }) : ''
     kept()
   }
 
@@ -109,7 +110,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
 
   function sentences() {
     const { kind, size, unit, soft, set_anew: anew, printed, lettered } = now
-    if (!size) return [say(kind === 'layers' && now.colours ? 'saving.layers_colours' : kind === 'layers' && now.apart ? 'saving.layers_apart' : `saving.${kind}`)]
+    if (!size) return [now.pixels && `${now.pixels.join(' × ')} px, ${now.format}${say('saving.stop')}`, say(kind === 'layers' && now.colours ? 'saving.layers_colours' : kind === 'layers' && now.apart ? 'saving.layers_apart' : `saving.${kind}`)].filter(Boolean)
     const sides = size.map(number).join(' × ')
     return [
       prints ? say(`saving.gets.${now.way}`, { size: prints.measured(now)[0], inches: prints.measured(now)[1] }) : `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
@@ -129,6 +130,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   function kept(file = '') {
     $('.kept').textContent = file && say('saving.kept', { name: file.split(/[\\/]/).at(-1) })
     $('#reveal').hidden = !file
+    $('.away span').textContent = say(file ? 'desk.close' : 'desk.never_mind')
     $('#reveal').onclick = () => reveal(file)
   }
 
@@ -172,20 +174,21 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   $('form').onsubmit = async event => {
     event.preventDefault()
     if (!now) return
-    const said = $('.folder input').value.trim(), folder = said === last(now.folder) ? now.folder : said
+    const said = $('.folder input').value.trim(), folder = said === short() ? now.folder : said
     $('#keep').disabled = true
     host.classList.add('busy')
     const done = await keep({ place: now.place, folder: folder === now.folder ? '' : folder })
     host.classList.remove('busy')
     $('#keep').disabled = false
     if (!done) return
-    now.folder = folder
+    if (folder !== now.folder) Object.assign(now, { folder, folder_name: '' })
+    if (now.fetches) await turn(now.place, now.at)
     kept(done.file)
   }
   // the whole path only for whoever touches it: a picture of the page is nobody's address
-  const field = $('.folder input'), last = path => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
-  field.onfocus = () => { if (now && field.value === last(now.folder)) field.value = now.folder }
-  field.onblur = () => { if (now && field.value.trim() === now.folder) field.value = last(now.folder) }
+  const field = $('.folder input'), short = () => now.folder_name || (now.folder.split(/[\\/]/).filter(Boolean).at(-1) ?? now.folder)
+  field.onfocus = () => { if (now && field.value === short()) field.value = now.folder }
+  field.onblur = () => { if (now && field.value.trim() === now.folder) field.value = short() }
   image.src = picture
   turn('')
   return host

@@ -274,11 +274,11 @@ def preview(sheet: str) -> tuple[int, bytes, str] | None:
 
 def hear(message: dict[str, Any]) -> None:
     """Take in one message from ComfyUI's websocket."""
-    kind, data = message.get("type"), message.get("data") or {}
+    kind, data = message.get("type"), message.get("data")
     if kind == "status":
         reconcile()
         return
-    job = _running.get(data.get("prompt_id"))
+    job = _running.get(str(data.get("prompt_id"))) if isinstance(data, dict) else None
     if job is None:
         return
     if kind == "execution_start":

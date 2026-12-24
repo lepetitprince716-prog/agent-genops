@@ -153,6 +153,8 @@ class Waiting(Desk):
         able = mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 32))
         able.start()
         self.addCleanup(able.stop)
+        with waiting._waiter:  # whoever waited in the test before is gone
+            pass
 
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
         self.assertIn("a dog on a beach", self.waits("draw").prompt)
@@ -395,6 +397,28 @@ class Page(unittest.TestCase):
             console.log(JSON.stringify([await after(paper('a', 'v1')), await after(paper('b', 'v1', 'v2')), await after(paper('a', 'v1', 'v2'))]))
         """)
         self.assertEqual(said, [False, False, True])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_between_two_pictures_the_paper_is_never_empty(self):
+        said = self.played("""
+            const { staysOver } = await import('./between.js')
+            const one = (tagName, given) => ({ tagName, ...given, hears: {}, addEventListener(kind, does) { this.hears[kind] = does }, ...tagName === 'IMG' && { decode: () => given.broken ? Promise.reject(new Error('nothing')) : Promise.resolve() } })
+            const sheet = (...inside) => ({ on: [], querySelectorAll: () => inside, append(it) { this.on.push(it) } })
+            const old = under => ({ classList: { add() {} }, querySelector: () => null, remove() { under.on.splice(under.on.indexOf(this), 1) } })
+            const rest = () => new Promise(done => setTimeout(done, 5))
+            const lies = async (inside, ...heard) => {
+                const next = sheet(...inside), seen = []
+                staysOver(old(next), next)
+                for (const [which, kind] of [[], ...heard]) { inside[which]?.hears[kind]?.(); await rest(); seen.push(next.on.length) }
+                return seen
+            }
+            const coming = () => one('IMG', { complete: false })
+            console.log(JSON.stringify([
+                await lies([coming()], [0, 'load']), await lies([coming(), coming()], [1, 'load'], [0, 'load']), await lies([one('IMG', { complete: false, broken: true })], [0, 'error']),
+                await lies([one('VIDEO', { readyState: 0 })], [0, 'loadeddata']), await lies([one('IMG', { complete: true }), one('VIDEO', { readyState: 4 }), one('IMG', { complete: false, hidden: true })])
+            ]))
+        """)
+        self.assertEqual(said, [[1, 0], [1, 1, 0], [1, 0], [1, 0], [0]])
 
     def played(self, code, instead={}):  # noqa: B006
         """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""
@@ -708,6 +732,100 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["", "print", "", "", ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_poster_made_larger_is_printed_once_its_letters_stand_on_it(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { show } = await import('./state.js'), { takeWhenDone } = await import('./taking.js')
+            desk.lettering = 'lettering'
+            desk.cards.push({ id: 'print', takes: { picture: 'picture' }, models: [], settings: [] })
+            const said = [], on = [], one = (id, card, state, more = {}) => ({ ...paper('a').versions[0], id, card, state, ...more })
+            const poster = one('v2', 'lettering', 'done'), larger = (state, more) => one('v3', 'enlarge', state, { source: 'v1', settings: { picture: 'v2' }, ...more }), worn = state => one('v4', 'lettering', state, { source: 'v3', settings: { picture: 'v3' } })
+            const seen = async (now, ...versions) => { desk.sheet = { id: 'a', now, versions: [poster, ...versions] }; show(); await new Promise(done => setTimeout(done, 20)); said.push(desk.hand) }
+            desk.sheet = { id: 'a', now: 'v3', versions: [poster, larger('drawing')] }
+            takeWhenDone('print', { sheet: 'a', version: 'v3' }, version => on.push(version.id))
+            await seen('v3', larger('drawing'))
+            await seen('v3', larger('done'))
+            await seen('v4', larger('done'), worn('drawing'))
+            await seen('v4', larger('done'), worn('done'))
+            desk.hand = ''
+            desk.sheet = { id: 'a', now: 'v3', versions: [poster, larger('drawing')] }
+            takeWhenDone('print', { sheet: 'a', version: 'v3' }, version => on.push(version.id))
+            await seen('v3', larger('done', { trouble: { code: 'x' } }))
+            console.log(JSON.stringify([said, on]))
+            process.exit(0)
+        """
+        said, on = self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"})
+        self.assertEqual((said, on), (["", "", "", "print", ""], ["v4"]))
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_poster_is_called_by_its_title_on_the_way_and_a_photo_is_offered_what_changes_it(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { isLettered } = await import('./state.js'), { becomes } = await import('./own.js')
+            const source = (await (await import('node:fs/promises')).readFile('way.js', 'utf8')).replace(/^import .*$/gm, '')
+            const did = new Function('desk', 'isLettered', 'filmOf', 'isWall', 'say', source.replace(/^export /gm, '') + '; return did')(desk, isLettered, () => null, () => false, key => key)
+            desk.lettering = 'lettering'
+            desk.cards = ['picture_to_lines:line', 'flat_colours:colour', 'colours_from:colour', 'change_by_words:change', 'light:change', 'grade:change'].map(one => one.split(':')).map(([id, envelope]) => ({ id, envelope, name: id, takes: { picture: 'picture' }, pictures: { to: 'x' }, models: [], settings: [] }))
+            const offered = file => { desk.sheet = paper('a', { card: '', pieces: [{ file, kind: 'picture' }] }); return becomes().map(({ id }) => id) }
+            const poster = { id: 'v2', card: 'lettering', settings: { poster: { shown: [{ blocks: [{ role: 'where', words: 'Busan' }, { role: 'title', words: '밤바다' }] }] } } }
+            console.log(JSON.stringify([did(poster, { id: 'v1', card: 'c', settings: {} }), offered('photo.png'), offered('house.clear.png')]))
+            process.exit(0)
+        """
+        said = self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"})
+        self.assertEqual(said, ["밤바다", ["change_by_words", "light", "grade"], ["picture_to_lines", "flat_colours", "colours_from"]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_an_empty_table_is_offered_no_card_that_changes_a_picture(self):
+        code = self.ROOM + """
+            const { canServe } = await import('./state.js')
+            const cards = [{ id: 'light', takes: { picture: 'picture' } }, { id: 'clip', takes: { idea: 'words' } }, { id: 'own', takes: { picture: 'picture' } }]
+            console.log(JSON.stringify([undefined, { picture: 'a.png' }].map(version => cards.map(card => canServe(card, version)))))
+        """
+        self.assertEqual(self.played(code), [[False, True, True], [True, True, True]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_an_envelope_that_opens_puts_the_window_for_saving_away(self):
+        code = """
+            const any = new Proxy(function () {}, { get: (_, name) => name === Symbol.toPrimitive ? () => '' : any, apply: () => any, set: () => true })
+        """ + self.ROOM + """
+            globalThis.addEventListener = () => {}
+            globalThis.matchMedia = () => ({ matches: false, addEventListener() {} })
+            Object.assign(document, { getElementById: () => any, querySelector: () => null, createElement: () => any })
+            globalThis.ResizeObserver = class { observe() {} }
+            const { openEnvelope } = await import('./envelopes.js'), { toolOn } = await import('./hand.js'), { nameOf } = await import('./state.js')
+            desk.sheet = paper('a')
+            const on = []
+            for (const tool of ['savingOn', 'slipOn']) {
+              desk.open = ''
+              desk[tool] = nameOf('a', 'v1') + 'a.png'
+              openEnvelope('use')
+              on.push(toolOn(), desk.open)
+            }
+            console.log(JSON.stringify(on))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}", "wall/wall.js": "export const numbersOf = () => []"}), ["", "use", "slipOn", "use"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_solid_thing_that_cannot_be_turned_says_so(self):
+        turntable = (self.PAGE / "turntable" / "turntable.js").read_text("utf-8")
+        code = """
+            const some = () => ({ dataset: {}, style: {}, classList: { add() {} }, append() {}, setAttribute() {}, addEventListener() {}, getContext: () => null })
+            globalThis.document = { createElement: some, body: {} }
+            globalThis.Image = class {}
+            globalThis.ResizeObserver = globalThis.MutationObserver = class { observe() {} }
+            const { turntable } = await import('./turntable.js'), told = []
+            for (const file of ['gone', 'here']) turntable({ file, cover: '', about: '', still: true, failed: () => told.push(file) })
+            await new Promise(done => setTimeout(done, 20))
+            console.log(JSON.stringify(told))
+        """
+        given = {"turntable.js": re.sub(r"from '\.\./stage/(\w+)\.js'", r"from './stage_\1.js'", turntable), "glb.js": "export const fetchSolid = file => file === 'gone' ? Promise.reject(new Error('gone')) : Promise.resolve({ size: [1, 1, 1] }), between = 0, inSize = solid => solid, posed = 0"}
+        given |= {"stage_draw.js": "export const drawer = 0", "stage_setting.js": "export class Setting {}", "stage_math.js": "export const clamp = value => value, radians = value => value, round = value => value"}
+        self.assertEqual(sorted(self.played(code, given)), ["gone", "here"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_lora_put_on_and_taken_off_leaves_no_trace_and_one_that_goes_is_named(self):
         code = self.ROOM + """
             const { differs } = await import('./dials.js'), { undrawnValues } = await import('./controls.js')
@@ -847,6 +965,23 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [True, False, False, False, True, False, "safe, ", ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_browser_that_keeps_nothing_shows_the_same_page(self):
+        code = self.ROOM + """
+            document.createElement = tag => ({ tag, append() {}, setAttribute() {} })
+            const { under, HERE } = await import('./english.js'), { remember, remembered } = await import('./dom.js')
+            const no = () => { throw new Error('no') }, seen = []
+            desk.sheet = paper('a')
+            for (const keeps of [{ configurable: true, get: no }, { configurable: true, value: { getItem: () => null, setItem: no } }]) {
+              Object.defineProperty(globalThis, 'localStorage', keeps)
+              remember('light', 'lit')
+              seen.push([remembered('light'), under(paper('a').versions[0], HERE).tag])
+            }
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"sign.js": "export const act = () => 'better'"}), [[None, "div"]] * 2)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_finds_the_card_somebody_means(self):
         """The rule in the browser and the one that `cards/test_wishes.py` measures the words with say the same."""
         folders = [*(path.parent for path in sorted((places.PACK / "cards").glob("*/wishes.json"))), self.PAGE.parent / "own"]
@@ -926,6 +1061,11 @@ class Page(unittest.TestCase):
                     self.fail(f"{path.name} imports {place}, which is not there")
         self.assertGreater(asked, 60)
 
+    def test_what_is_said_about_a_function_stands_over_it(self):
+        """Two descriptions in a row leave one of them over something else."""
+        for path in self.PAGE.rglob("*.js"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)\*/\n\s*/\*\*", path.name)
+
     def test_words_on_a_slip_can_be_read_while_the_sheet_is_dark(self):
         """A question takes the lamp away from the sheet. So words follow the colour of the sheet, and only what has a light ground of its own keeps dark ink."""
         for name in ("saving", "lettering"):
@@ -937,6 +1077,19 @@ class Page(unittest.TestCase):
                     self.assertEqual(ink and ink[1].strip(), "inherit", f"{name}: {where.strip()}")
                 elif ground and re.search(r"button|label|input|\.turn", where) and ground[1] != "none" and not where.strip().startswith("button:"):
                     self.assertIn("ink", ink[1] if ink else "", f"{name}: {where.strip()}")
+
+    def test_the_slip_of_an_example_has_room_for_six_letters_in_a_line(self):
+        """Three lines at most. Chinese and Japanese examples are 16 letters long, and a line of 75 pixels held four."""
+        css = (self.PAGE / "envelopes.css").read_text(encoding="utf-8")
+        whole = int(re.search(r"var\(--row, (\d+)px\)", css)[1])
+        slip, arrow, picture = map(float, re.search(r":is\(:lang\(zh\), :lang\(ja\)\) \{ grid-template-columns: ([\d.]+)fr (\d+)px ([\d.]+)fr", css).groups())
+        self.assertGreaterEqual((whole - arrow) * slip / (slip + picture), 6 * 16)
+
+    def test_what_goes_on_past_an_edge_fades_there(self):
+        for file, places, name in (("stage/stage.css", 2, "under-edge"), ("turntable/turntable.css", 1, "more-beside")):
+            css = (self.PAGE / file).read_text(encoding="utf-8")
+            self.assertEqual(len(re.findall(rf"animation: {name} linear; animation-timeline: scroll\(self", css)), places, file)
+            self.assertRegex(css, rf"@keyframes {name} {{ [\d%, ]+ {{ mask-image")
 
     def test_what_one_script_calls_of_another_is_imported(self):
         """A name that is called and stands nowhere else in a script was neither imported nor made there."""

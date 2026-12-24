@@ -10,7 +10,9 @@ import { front, isInner, named, paints, sheetAt, sheets, standing } from './tabl
 
 const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const EDGE = 24, OVER = 9, SAME = .02
-const moves = () => front().nodes.some(({ type }) => /^Save(Video|Animated|WEBM)/.test(type))
+const COMES = [['editor.blank.moves', /^Save(Video|Animated|WEBM)|^UnderlightSaveClip$/], ['editor.blank.solid', /^UnderlightKeepSolid$|^SaveGLB$/]]
+/** What will come onto this sheet. A folded part is known by what lies in it. */
+export const coming = node => COMES.find(([, kind]) => [node, ...node.subgraph?.nodes ?? []].some(({ type }) => kind.test(type)))?.[0] ?? 'editor.blank'
 const outside = () => front().nodes.map(node => ({ node }))
 const papers = new WeakMap()
 
@@ -167,7 +169,7 @@ function lay() {
     paper.picture.hidden = true
     paper.element.classList.remove('ul-inlaid')
     // a picture that is only being fetched says nothing
-    const words = role !== 'gives' || moment().phase === 'done' ? '' : say(moves() ? 'editor.blank.moves' : 'editor.blank')
+    const words = role !== 'gives' || moment().phase === 'done' ? '' : say(coming(node))
     if (paper.words.textContent !== words) paper.words.textContent = words
     own(node, 'blank', paper.element, { over: true })
     rule(paper)

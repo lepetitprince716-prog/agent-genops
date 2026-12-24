@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..hub import places
+from ..hub import Trouble, places, texts
 from . import photo, pictures, scene
 
 
@@ -30,7 +30,10 @@ class SetTheStage(io.ComfyNode):
 
     @classmethod
     def execute(cls, stage: str) -> io.NodeOutput:
-        set_up = scene.read(stage or "{}")
+        try:
+            set_up = scene.read(stage or "{}")
+        except Trouble as trouble:
+            raise ValueError(texts.say(texts.nearest(texts.computers()), f"trouble.{trouble.code}", **trouble.facts)) from None
         made = [_tensor(draw(set_up)) for draw in (pictures.grey, pictures.depth, pictures.bodies, pictures.regions, pictures.skeletons)]
         return io.NodeOutput(*made, *set_up.size, ui=ui.PreviewImage(made[0], cls=cls))
 

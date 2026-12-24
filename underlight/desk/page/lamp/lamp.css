@@ -22,8 +22,8 @@
 .lamp.held::after { outline: 2px solid #FFFFFF; outline-offset: 6px }
 
 .told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 6px; background: var(--ink, #1F2D33); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
-.told.beside { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), 32px); font-weight: 600 }
-.told.beside.above { transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
+.told.beside { font-weight: 600 }
+.told.beside.above { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
 
 /* the sheet reaches the envelopes; what is left over lies above and below the picture */
 .bench { display: grid; grid-template-rows: auto 1fr auto; height: 100% }
