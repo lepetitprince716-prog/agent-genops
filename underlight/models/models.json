@@ -870,7 +870,8 @@
     "wan22-i2v-high-lora4",
     "wan22-i2v-low-lora4",
     "umt5-fp8",
-    "wan21-vae"
+    "wan21-vae",
+    "moss-base-guide"
    ],
    "family": "wan22"
   },

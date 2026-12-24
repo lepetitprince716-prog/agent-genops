@@ -115,7 +115,7 @@ class Pairs(unittest.TestCase):
         first = {name.removeprefix("first_"): node for name, node in card.graph(card.choice("draft-base"), {}).items() if name.startswith("first_")}
         drawn = shelf.card("text_to_picture")
         for name, node in drawn.graph(drawn.choice("moss"), {}).items():
-            if name in ("model", "structure", "fewer_calls", "guide", "steps"):
+            if name in ("model", "taught", "shift", "structure", "early", "nothing", "guide", "steps", "stepper"):
                 same = {port: value for port, value in node["inputs"].items() if not isinstance(value, list)}
                 self.assertEqual((first[name]["class_type"], {port: first[name]["inputs"][port] for port in same}), (node["class_type"], same), name)
 

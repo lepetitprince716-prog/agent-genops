@@ -40,9 +40,10 @@
      "words",
      "said",
      "first_model",
+     "first_taught",
      "first_shift",
      "first_structure",
-     "first_fewer_calls",
+     "first_early",
      "first_reader",
      "first_developer",
      "first_understand",
@@ -51,6 +52,7 @@
      "first_guide",
      "first_noise",
      "first_steps",
+     "first_stepper",
      "first_draw",
      "first_develop",
      "models",
@@ -92,9 +94,10 @@
        "words",
        "said",
        "first_model",
+       "first_taught",
        "first_shift",
        "first_structure",
-       "first_fewer_calls",
+       "first_early",
        "first_reader",
        "first_developer",
        "first_understand",
@@ -103,6 +106,7 @@
        "first_guide",
        "first_noise",
        "first_steps",
+       "first_stepper",
        "first_draw",
        "first_develop"
       ],
@@ -351,9 +355,10 @@
    "words": "part.words",
    "said": "part.said",
    "first_model": "part.first_model",
+   "first_taught": "part.first_taught",
    "first_shift": "part.first_shift",
    "first_structure": "part.first_structure",
-   "first_fewer_calls": "part.first_fewer_calls",
+   "first_early": "part.first_early",
    "first_reader": "part.first_reader",
    "first_developer": "part.first_developer",
    "first_understand": "part.first_understand",
@@ -362,6 +367,7 @@
    "first_guide": "part.first_guide",
    "first_noise": "part.first_noise",
    "first_steps": "part.first_steps",
+   "first_stepper": "part.first_stepper",
    "first_draw": "part.first_draw",
    "first_develop": "part.first_develop",
    "first_save": "part.first_save",
@@ -399,13 +405,24 @@
    "weight_dtype": "default"
   }
  },
+ "first_taught": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "moss_base_guide_r32.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "first_model",
+    0
+   ]
+  }
+ },
  "first_shift": {
   "class_type": "ModelSamplingAuraFlow",
   "inputs": {
    "shift": 5.0,
    "sampling": "flow",
    "model": [
-    "first_model",
+    "first_taught",
     0
    ]
   }
@@ -423,17 +440,12 @@
    ]
   }
  },
- "first_fewer_calls": {
-  "class_type": "MOSSImageAccelerate",
+ "first_early": {
+  "class_type": "CFGOverride",
   "inputs": {
-   "preset": "exact",
-   "warmup": 0.6,
-   "pattern": [
-    "first_steps",
-    2
-   ],
-   "skip_mode": "hold",
-   "cache_space": "x0",
+   "cfg": 1.45,
+   "start_percent": 0.07,
+   "end_percent": 0.336,
    "model": [
     "first_structure",
     0
@@ -470,7 +482,7 @@
  "first_nothing": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "",
+   "text": "worst quality, lowres, blurry, bad anatomy, watermark, text, logo, signature, artist name, jpeg artifact, photorealistic, real person, selfie, photograph, 3d render, extra fingers, fused fingers, missing fingers, backwards hand, extra hands, extra arms, malformed hands",
    "clip": [
     "first_reader",
     0
@@ -488,9 +500,9 @@
  "first_guide": {
   "class_type": "CFGGuider",
   "inputs": {
-   "cfg": 3.0,
+   "cfg": 1.0,
    "model": [
-    "first_fewer_calls",
+    "first_early",
     0
    ],
    "positive": [
@@ -510,9 +522,18 @@
   }
  },
  "first_steps": {
-  "class_type": "UnderlightMossSteps",
+  "class_type": "ManualSigmas",
   "inputs": {
-   "steps": 20
+   "sigmas": "1, 0.99, 0.98, 0.968, 0.95, 0.925, 0.89, 0.84, 0.77, 0.67, 0.54, 0.37, 0.18, 0"
+  }
+ },
+ "first_stepper": {
+  "class_type": "MOSSRestartedAB2Sampler",
+  "inputs": {
+   "cfg_cutoff_sigma": 0.0,
+   "ratio_cap": 1.0,
+   "late_ratio_cap": 1.0,
+   "tail_ratio_cap": -1.0
   }
  },
  "first_draw": {
@@ -527,8 +548,8 @@
     0
    ],
    "sampler": [
-    "first_steps",
-    1
+    "first_stepper",
+    0
    ],
    "sigmas": [
     "first_steps",
