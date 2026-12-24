@@ -333,6 +333,20 @@ class LetteringTest(unittest.TestCase):
                     unit = (one["canvas"][0] * one["canvas"][1]) ** 0.5 / 100
                     self.assertGreater(min(row["size"] for block in one["blocks"] for row in block["rows"]), 3.1 * unit)
 
+    def test_a_weekday_stays_with_its_day_a_number_with_its_counter_and_every_comma_on_the_poster(self) -> None:
+        picture, _ = poster_picture(720, 480)
+        for language, title, line, when, halves in (
+            ("zh-Hant", "2026，再見！", "一場給12個孩子的音樂會", "12月24日（星期四）19:00開演", ["12月24日（星期四）", "19:00開演"]),
+            ("ko", "겨울아, 안녕!", "아이들을 위한, 작은 음악회", "12월 24일 (목) 19:00–21:30", ["12월 24일 (목)", "19:00–21:30"]),
+        ):
+            for look in ("spine", "sheet"):
+                for one in self.propose(picture, f"title: {title}\nline: {line}\nwhen: {when}", language=language, look=look):
+                    rows = {block["role"]: [row["text"].strip() for row in block["rows"]] for block in one["blocks"]}
+                    with self.subTest(language, look=one["look"], voice=one["voice"]):
+                        self.assertIn(rows["when"], ([when], halves))
+                        self.assertEqual("".join(rows["line"]).replace(" ", ""), line.replace(" ", ""))
+                        self.assertFalse([row for row in rows["line"] if row.endswith("12")])
+
     def test_a_chinese_title_hangs_beside_an_upright_picture_and_the_columns_begin_at_the_right(self) -> None:
         picture, _ = poster_picture(720, 480)
         one = self.propose(picture, "title: 写给小行星的信\nwhen: 12月24日 19:00", look="spine", count=1)[0]

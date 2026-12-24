@@ -169,7 +169,7 @@ function drawnBy(stack, way) {
 }
 
 /** One figure or two side by side stand upright in a column, more of them lie down. */
-const PAIR = /(?<![\dA-Za-z.])\d{1,2}(?![\dA-Za-z.])/g
+const UPRIGHT = /(?<![\dA-Za-z.])\d{1,2}(?![\dA-Za-z.])|[，、。．]/g
 
 /** Letters in a size of their own; `air` is taken off both sides of each. */
 function piece(content, scale, air) {
@@ -177,6 +177,20 @@ function piece(content, scale, air) {
   if (scale !== 1) span.style.fontSize = `${scale}em`
   if (air) Object.assign(span.style, { letterSpacing: `${air}em`, wordSpacing: `${0.12 - air}em`, marginInline: `${air / 2}em ${-air / 2}em` })
   span.append(...content)
+  return span
+}
+
+/** A comma or a full stop in a column: half as high as a letter and at its upper right, or in the middle as in Traditional Chinese. Many typefaces only know its place in a line. */
+function stop(letter, stack) {
+  const span = document.createElement('span'), inside = document.createElement('span')
+  pen.font = `400 1000px ${css(stack)}`
+  const ink = pen.measureText(letter), left = -ink.actualBoundingBoxLeft / 1000, right = ink.actualBoundingBoxRight / 1000, up = ink.actualBoundingBoxAscent / 1000, down = ink.actualBoundingBoxDescent / 1000
+  const middle = ownOf(stack)?.scripts.includes('hant'), baseline = (1 + (ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 1000) / 2
+  const x = middle ? 0.5 - (left + right) / 2 : 0.87 - right, y = (middle ? 0.25 - (down - up) / 2 : 0.06 + up) - baseline
+  span.style.cssText = 'display:inline-block; position:relative; writing-mode:horizontal-tb; width:1em; height:0.5em; line-height:1; letter-spacing:0'
+  inside.style.cssText = `position:absolute; left:${x}em; top:${y}em; white-space:pre`
+  inside.textContent = letter
+  span.append(inside)
   return span
 }
 
@@ -193,8 +207,8 @@ export function fillRow(row, text, loud, way = 'across', stack = []) {
   if (way === 'down') return row.replaceChildren(...runs(text, loud).map(({ text, small }) => {
     let from = 0
     const inside = []
-    for (const pair of text.matchAll(PAIR)) {
-      inside.push(text.slice(from, pair.index), abreast(pair[0]))
+    for (const pair of text.matchAll(UPRIGHT)) {
+      inside.push(text.slice(from, pair.index), /\d/.test(pair[0]) ? abreast(pair[0]) : stop(pair[0], stack))
       from = pair.index + pair[0].length
     }
     return piece([...inside, text.slice(from)], small ? SMALL : 1, air)

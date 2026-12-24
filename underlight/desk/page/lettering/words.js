@@ -69,7 +69,7 @@ export function pieces(text, script) {
   let glue = false
   for (const { segment } of new Intl.Segmenter(LANGUAGE[script], { granularity: 'word' }).segment(text)) {
     const before = found.at(-1) ?? ''
-    const joins = glue || !segment.trim() || JOINS_PREVIOUS.test(segment) && !OPENING.test(segment) || UNITS.test(segment) && /\d$/.test(before) || /^\d/.test(segment) && /[年月]$/.test(before)
+    const joins = glue || !segment.trim() || JOINS_PREVIOUS.test(segment) && !OPENING.test(segment) || (UNITS.test(segment) || [...segment].length === 1) && /\d$/.test(before) || /^\d/.test(segment) && /[年月]$/.test(before)
     if (found.length && joins) found[found.length - 1] += segment
     else found.push(segment)
     glue = OPENING.test(segment)
@@ -92,7 +92,7 @@ export const NARROW = '\u202f'
 
 /** A date and an hour are one thing each: in Latin letters they come apart at the last comma or nowhere, in Asian ones between the day and what follows it. */
 export function halves(text, script) {
-  if (script !== 'latin') return text.split(/(?<=[，、,])|(?<=\s)(?=\S)(?<![年月년월]\s+)|(?<=[日号號])(?=[^\s（(，、,）)])/u).reduce((found, part) => found.length && (/^[–—~～-]/.test(part) || /[–—~～-]\s*$/.test(found.at(-1))) ? [...found.slice(0, -1), found.at(-1) + part] : [...found, part], [])
+  if (script !== 'latin') return text.split(/(?<=[，、,])|(?<=\s)(?=\S)(?<![年月년월]\s+)|(?<=[日号號])(?=[^\s（(，、,）)])|(?<=[）)])(?=[^\s，、,])/u).reduce((found, part) => found.length && (/^[–—~～（(-]/.test(part) || /[–—~～-]\s*$/.test(found.at(-1))) ? [...found.slice(0, -1), found.at(-1) + part] : [...found, part], [])
   const at = text.lastIndexOf(', ')
   return at < 0 ? [text] : [text.slice(0, at + 2), text.slice(at + 2)]
 }

@@ -148,8 +148,8 @@ const filling = (page, set, wide, most) => stacked(page, set, Math.min(wide / Ma
 
 const moved = ({ block }, x, y) => ({ ...block, rows: block.rows.map(({ box, ...row }) => ({ ...row, x: row.x + x, y: row.y + y })), boxes: block.rows.map(({ box: [left, top, wide, high] }) => [left + x, top + y, left + x + wide, top + y + high]) })
 
-/** Who says the date. Small capitals of a black letter are riddles, so there the plain voice does. */
-const dated = page => page.script === 'latin' && page.voice === 'tale' ? 'plain' : page.voice
+/** Who says the date. Small capitals of a black letter are riddles, and so are the heaviest Hangul when they are small, so there the plain voice does. */
+const dated = page => page.script === 'latin' && page.voice === 'tale' || page.script === 'ko' && page.voice === 'loud' ? 'plain' : page.voice
 
 /** One of the small texts, broken where it has to be. */
 function small(page, role, size, wide, align, strong) {
@@ -161,7 +161,7 @@ function small(page, role, size, wide, align, strong) {
     const said = dressed(line, page.script, role), parts = role === 'when' ? halves(said, page.script) : pieces(said, page.script)
     let count = 1
     while (count < parts.length && Math.max(...broken(parts, count, width).map(width)) > wide) count++
-    return broken(parts, count, width).map((part, n, all) => n < all.length - 1 ? part.replace(/[,，、]$/, '') : part)
+    return broken(parts, count, width).map((part, n, all) => latin && n < all.length - 1 ? part.replace(/[,，、]$/, '') : part)
   })
   const set = { stack, loud: false, words: page.words[role], lines: lines.map(text => { const { hang, ...line } = measure(text, stack); return { text, ...line, before: hang[0] || (latin ? line.before : 0), after: hang[1] } }) }
   const leading = page.script === 'latin' ? strong ? 1.02 : 1.24 : strong ? 1.12 : 1.45
