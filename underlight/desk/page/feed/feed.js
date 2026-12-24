@@ -4,7 +4,9 @@ import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
 import { arranged, arrangedFew, BETWEEN } from './grid.js'
-import { group, widthOfPress } from './group.js'
+import { countOf, group, widthOfPress } from './group.js'
+import { asksOf, stageKey } from '../asking/asking.js'
+import { asPress, isOnItsWay } from './asked.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
 
@@ -37,7 +39,7 @@ const isDrawn = version => Boolean(version.card) && (['waiting', 'drawing', 'fai
 /** One press, new or known. A new one goes in where its time is; the hand that looks at something below keeps it under its eyes. */
 function put(its) {
   const name = nameOf(its), known = presses.get(name)
-  if (known) return known.show(its)
+  if (known) return known.show(its, lines ? linesOf(its) : undefined)
   const made = group(its), key = keyOf(its), place = order.findIndex(other => other.key < key)
   made.key = key
   presses.set(name, made)
@@ -101,7 +103,7 @@ const ratioOf = ({ width, height, settings }) => (width || settings.width || 832
 /** With four at a glance a press fills the view by itself, each in the way its shape is largest. With more of them all share the lines of the newest one. */
 const known = new Map()
 function linesOf(its) {
-  const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, few = glance === GLANCES[0] && its.pieces.length < 3 ? its.pieces.length || 1 : 0, key = `${few} ${ratio.toFixed(2)}`
+  const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, few = glance === GLANCES[0] && countOf(its) < 3 ? countOf(its) : 0, key = `${few} ${ratio.toFixed(2)}`
   if (!known.has(key)) known.set(key, few ? arrangedFew(few, ratio, lines.wide, lines.high) : arranged(glance, ratio, lines.wide, lines.high))
   return known.get(key)
 }
@@ -146,7 +148,7 @@ function follow() {
     if (taken.has(sheet)) continue
     taken.add(sheet)
     const there = new Set(sheet.versions.filter(isDrawn).map(({ id }) => `${sheet.id}/${id}`))
-    for (const name of [...presses.keys()]) if (name.startsWith(`${sheet.id}/`) && !there.has(name)) drop(name)
+    for (const name of [...presses.keys()]) if (name.startsWith(`${sheet.id}/`) && !there.has(name) && !name.endsWith(ASKED)) drop(name)
     for (const version of sheet.versions) {
       const its = fromSheet(sheet, version)
       if (there.has(nameOf(its)) && (!liked || presses.has(nameOf(its))) && (presses.has(nameOf(its)) || below === '' || !below || keyOf(its) > below)) put(its)
@@ -155,10 +157,26 @@ function follow() {
   first()
 }
 
+const ASKED = '/asked'
+/** Words that somebody writes just now have their places in the feed already. */
+let asked = ''
+function followAsks() {
+  const on = liked ? [] : asksOf('imagine').filter(isOnItsWay), names = new Set(on.map(ask => `${ask.sheet || ask.id}${ASKED}`)), key = JSON.stringify([stageKey('imagine'), [...names], spoken(), on.map(ask => asPress(ask).pieces.length)])
+  if (key === asked) return
+  asked = key
+  for (const name of [...presses.keys()]) if (name.endsWith(ASKED) && !names.has(name)) drop(name)
+  for (const ask of on) put(asPress(ask))
+  first()
+}
+
+/** The newest press that was drawn. */
+export const newest = () => order.find(({ its }) => !its.asked)?.its ?? null
+
 let said = ''
 view(() => {
   if (!desk.opened) return
   follow()
+  followAsks()
   if (below === null) load()
   if (!atFeed()) return
   arrange()

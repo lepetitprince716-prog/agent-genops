@@ -12,24 +12,33 @@ import { lookKey, looks } from './themes/chooser.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
 
-const doors = () => [
-  desk.offers.has('open_drawer') && ['base', 'style', 'picture', ...(desk.offers.has('list_packs') ? ['pack'] : [])].map(on => ['more', say(`drawers.${on}`), { onclick: () => drawers(on) }]),
-  desk.offers.has('list_models') && [['save', say('desk.title.models'), { onclick: () => openDrawer('models') }]],
-  desk.offers.has('check_computer') && [['tune', say('desk.title.computer'), { onclick: () => openDrawer('computer') }]],
-  desk.offers.has('open_training') && known('training.title.page') && [['pen', say('training.title.page'), { href: '/underlight/training/', id: 'open-training' }]]
-].filter(Boolean).flat()
+const drawer = on => desk.offers.has('open_drawer') && [say(`drawers.${on}`), { onclick: () => drawers(on) }]
+/** What draws, and how it draws: two places, and each opens only what belongs to it. */
+const DOORS = {
+  models: () => [
+    drawer('base'),
+    desk.offers.has('list_models') && [say('desk.title.models'), { onclick: () => openDrawer('models') }],
+    desk.offers.has('list_packs') && drawer('pack'),
+    desk.offers.has('check_computer') && [say('desk.title.computer'), { onclick: () => openDrawer('computer') }]
+  ],
+  styles: () => [
+    drawer('style'),
+    desk.offers.has('open_training') && known('training.title.page') && [say('training.title.page'), { href: '/underlight/training/', id: 'open-training' }]
+  ]
+}
+const doors = name => DOORS[name]().filter(Boolean)
 
 const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name, value, checked: on, onchange: change }), h('span', { lang: value in LANGUAGES && value }, words))
 
-/** Two sheets hang from the bar, one at a time: how the desk looks and speaks, and what it draws with. */
+/** The sheets that hang from the bar, one at a time. */
 const opens = (name, label, ...inside) => h('button', { type: 'button', class: `act only opens-${name}`, 'aria-label': label, 'aria-expanded': String(desk.menu === name), 'aria-controls': name === 'look' ? 'menu' : name, onclick: () => { desk.menu = desk.menu === name ? '' : name; show() } }, ...inside)
 
 const menu = () => h('div', { class: 'menu', id: 'menu' },
   h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.language') }, ...Object.entries(LANGUAGES).map(([language, name]) => opt('language', language, name, language === desk.language, () => choose({ language })))),
   looks())
 
-const shelves = () => h('div', { class: 'menu', id: 'shelves' },
-  h('div', { class: 'doors' }, ...doors().map(([, words, given]) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: 'act', ...(given.onclick && { onclick: () => { desk.menu = ''; show(); given.onclick() } }) }, h('span', {}, words)))))
+const shelves = name => h('div', { class: 'menu', id: name },
+  h('div', { class: 'doors' }, ...doors(name).map(([words, given]) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: 'act', ...(given.onclick && { onclick: () => { desk.menu = ''; show(); given.onclick() } }) }, h('span', {}, words)))))
 
 view(() => {
   document.body.dataset.depth = desk.depth
@@ -41,8 +50,7 @@ view(() => {
       came() && act('image', say(isComing(came()) ? 'desk.came.drawing' : 'desk.came'), { class: 'came', onclick: () => lookAt(came()) })
     ],
     desk.opened && [
-      doors().length > 0 && opens('shelves', say('desk.shelves'), icon('shelves'), h('span', {}, say('desk.shelves'))),
-      desk.menu === 'shelves' && shelves(),
+      ...[['models', 'shelves'], ['styles', 'brush']].flatMap(([name, sign]) => doors(name).length > 0 && [opens(name, say(`desk.shelves.${name}`), icon(sign), h('span', {}, say(`desk.shelves.${name}`))), desk.menu === name && shelves(name)]),
       opens('look', say('desk.set'), icon('look'), h('span', {}, say('desk.light')), icon('globe')),
       desk.menu === 'look' && menu()
     ]

@@ -16,5 +16,7 @@
  "menus.set.back": "{name} を戻す",
  "menus.set.lacks": "ファイルがありません",
  "menus.more": "その他",
- "menus.less": "閉じる"
+ "menus.less": "閉じる",
+ "menus.undo": "元に戻す",
+ "menus.lacks": "あと {size} のダウンロード"
 }

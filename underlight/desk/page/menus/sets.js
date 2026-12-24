@@ -1,22 +1,33 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
 import { desk, model, show } from '../state.js'
-import { set as turnTo } from '../dials.js'
+import { presets, set as turnTo, valueOf } from '../dials.js'
+import { batchOf, valueNow } from '../batch/values.js'
 import { icon } from '../icons.js'
 import { changeSets, keptSets } from './server_side.js'
 
-const NEVER = ['seed', 'prompt', 'idea', 'mark', 'begins', 'picture']
+const NEVER = ['seed', 'prompt', 'idea', 'mark', 'begins', 'picture', 'negative']
 /** All that stands on the slip apart from the words and the pictures. */
 const holds = () => Object.fromEntries(Object.entries(desk.touched).filter(([name, value]) => !NEVER.includes(name) && value !== ''))
-const alike = settings => JSON.stringify(Object.entries(settings).sort(([one], [other]) => one < other ? -1 : 1))
-export const nowSet = () => desk.card && keptSets().find(one => (one.model || desk.card.model) === model() && alike(one.settings) === alike(holds())) || null
+/** A set for any model says only the shape; each model has its own size for it. */
+const inSizes = ({ shape, ...settings }, of) => ({ ...presets(of).find(({ id }) => id === 'shape')?.stands_for[shape], ...settings })
+const usual = (name, of) => name === 'styles' ? [] : batchOf()?.[name]?.tested ?? desk.card.models.find(({ id }) => id === of)?.dials?.find(({ id }) => id === name)?.tested
+const alike = (one, other) => JSON.stringify(one) === JSON.stringify(other)
+const nowOf = name => name === 'styles' ? (valueOf(name) ?? []) : ['count', 'variety', 'quality'].includes(name) ? valueNow(name) : valueOf(name)
+const fits = one => (!one.model || one.model === model()) && Object.entries({ ...one.model && { styles: [] }, ...inSizes(one.settings, model()) }).every(([name, value]) => alike(nowOf(name) ?? '', value ?? ''))
+  && Object.keys(holds()).every(name => name in one.settings || name === 'styles' || ['width', 'height'].includes(name) && 'shape' in one.settings || alike(desk.touched[name], usual(name, model())))
+const isChanged = () => Boolean(desk.model) || Object.keys(holds()).length > 0
+export const nowSet = () => desk.card && isChanged() && keptSets().find(fits) || null
 
 let naming = '', gone = null, dragged = ''
-export const setsKey = () => [keptSets(), nowSet()?.id, naming, gone?.id]
+export const setsKey = () => [keptSets(), nowSet()?.id, isChanged(), naming, gone?.id]
 
+/** What a set holds goes onto the slip; what is as usual there says nothing. */
 function lay(one) {
-  desk.touched = {}
-  turnTo({ ...one.settings }, !one.model || one.model === desk.card.model ? '' : one.model)
+  const of = one.model || model(), values = Object.entries(inSizes(one.settings, of)).filter(([name, value]) => ['width', 'height', 'styles'].includes(name) || !alike(value, usual(name, of)))
+  desk.touched = one.model ? {} : Object.fromEntries(Object.entries(desk.touched).filter(([name]) => name === 'styles' || name === 'base'))
+  desk.tuned = null
+  turnTo(Object.fromEntries(values.filter(([name, value]) => name !== 'styles' || value.length)), of === desk.card.model ? '' : of)
 }
 async function keep() {
   const before = keptSets().map(({ id }) => id), told = await changeSets('keep_set', { model: model(), settings: holds() })
@@ -25,23 +36,17 @@ async function keep() {
   document.querySelector('.menu-set input')?.select()
 }
 async function forget(one) {
-  await changeSets('forget_set', { id: one.id })
-  gone = one
+  const done = await changeSets('forget_set', { id: one.id })
+  gone = done && { ...one, again: done.again }
   show()
 }
-const putBack = async () => { const { name, model, settings } = gone; gone = null; await changeSets('keep_set', { name, model, settings }) }
+const putBack = async () => { const { again } = gone; gone = null; await changeSets('keep_set', again) }
 async function call(one, name) {
   if (naming !== one.id) return
   naming = ''
   name.trim() && name.trim() !== one.name ? await changeSets('change_set', { id: one.id, name: name.trim() }) : show()
 }
-/** `before` nobody is the end: all that follow go before this one. */
-async function move(id, before) {
-  const all = keptSets().map(one => one.id), place = all.indexOf(id)
-  if (id === before || all[place + 1] === before) return
-  if (before) return changeSets('change_set', { id, before })
-  for (const other of all.slice(place + 1)) await changeSets('change_set', { id: other, before: id })
-}
+const move = (id, before) => { if (id !== before) changeSets('change_set', { id, before: before || 'last' }) }
 function step(event, one) {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key], all = keptSets().map(({ id }) => id), place = all.indexOf(one.id)
   if (!by) return
@@ -71,4 +76,4 @@ function chip(one) {
 /** The sets the person keeps, the one that lies there set apart, and a place to keep what stands on the slip now. */
 export const sets = all => h('div', { class: 'menu-sets', role: 'group', 'aria-label': say('menus.sets') }, ...all.map(chip),
   gone ? h('button', { type: 'button', class: 'menu-keep', onclick: putBack }, icon('undo'), h('span', {}, say('menus.set.back', { name: gone.name }))) : null,
-  !nowSet() && Object.keys(holds()).length + Number(Boolean(desk.model)) > 0 && h('button', { type: 'button', class: 'menu-keep', onclick: keep }, icon('plus'), h('span', {}, say('menus.keep'))))
+  !nowSet() && isChanged() && h('button', { type: 'button', class: 'menu-keep', onclick: keep }, icon('plus'), h('span', {}, say('menus.keep'))))

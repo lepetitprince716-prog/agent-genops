@@ -39,7 +39,9 @@ class Thing:
 
     @property
     def title(self) -> str:
-        return self.facts.title or Path(self.file.name).stem.replace("_", " ")
+        """What its maker calls it. Some write the word that calls a style there, which is no name."""
+        title = self.facts.title
+        return title if title and not title.startswith("@") and title not in self.facts.triggers else Path(self.file.name).stem.replace("_", " ")
 
 
 class Library:

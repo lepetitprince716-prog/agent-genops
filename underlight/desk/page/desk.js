@@ -68,7 +68,7 @@ async function open() {
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: page.cards.find(card => card.id === (desk.card?.id ?? new URLSearchParams(location.search).get('card')) && onlyWords(card)) ?? page.cards.find(onlyWords),
-    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, sheets: page.sheets, sheet: received(page.sheet), waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
+    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, asks: Object.fromEntries((page.asks ?? []).map(ask => [ask.id, ask])), sheets: page.sheets, sheet: received(page.sheet), waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   lookGiven(page.look)

@@ -107,8 +107,14 @@ def _card(call: Call, card: shelf.Card | shelf.Entry, lacks: dict[str, list[dict
         return {**inside, **shelf.told(call, card), "models": models, **({"model": only} if only else {}), "begins": card.begins, "place": card.place, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
     told = shelf.told(call, card)
     needs = [sum(file["bytes"] for file in choice.loads(lacks.get(choice.model, ()))) for choice in card.choices]
-    told["models"] = [{**model, "loads": choice.model, **({"called": bundle(choice.model)["name"], "fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": need, "fetch": need and fetch.get(choice.model, 0)} for model, choice, need in zip(told["models"], card.choices, needs)]
+    told["models"] = [{**model, "loads": choice.model, **({"called": bundle(choice.model)["name"], "fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": need, "fetch": need and fetch.get(choice.model, 0), "begun": bool(need) and _paints(choice.model, lacks.get(choice.model, ()))} for model, choice, need in zip(told["models"], card.choices, needs)]
     return {**told, **({"page": card.page} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
+
+
+def _paints(model: str, lacks: Iterable[dict[str, Any]]) -> bool:
+    """Whether the file that paints is here already and only something beside it is still to come."""
+    painters = [file for file in files(model) if file["folder"] in ("diffusion_models", "checkpoints")] if model else []
+    return bool(painters) and not any(file in painters for file in lacks)
 
 
 def _own(call: Call) -> dict[str, Any]:

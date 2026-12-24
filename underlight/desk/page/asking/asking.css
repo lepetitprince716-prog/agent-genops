@@ -1,0 +1,12 @@
+.asks-says { margin: 12px 0 0; font: var(--type-word); color: var(--text) }
+.asks-says.busy::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-inline-start: 5px; vertical-align: -.12em; background: currentColor; animation: asks-writes 1.1s steps(1) infinite }
+@keyframes asks-writes { 50% { opacity: 0 } }
+.asks-answer { margin-top: 8px; display: grid; gap: 8px; background: var(--slip-empty); color: var(--slip-empty-ink); padding: 10px 12px; border-radius: 2px; --focus: #2F6FD6 }
+.asks-paste { border: 0; padding: 0; background: none; color: inherit; font: var(--type-sentence); resize: none; max-height: 6lh; outline: 0; &::placeholder { color: inherit; opacity: .78 } }
+.asks-answer:focus-within { outline: 2px solid var(--focus); outline-offset: 1px }
+.asks-letter { margin-top: 8px; width: 100%; border: 0; padding: 8px 10px; background: var(--raised, var(--sheet)); color: var(--text); font: var(--type-small); resize: none }
+.asks-go { justify-self: end }
+.asks-mend { padding-bottom: 6px }
+.menu-asks { padding: 2px 8px 8px; & .asks-says { margin-top: 0 } & .acts { display: flex; gap: 18px } }
+.menu-why { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 4px 8px 2px; font: var(--type-word); & span { min-width: 0 } & .act { flex: none } }
+@media (prefers-reduced-motion: reduce) { .asks-says.busy::after { animation: none } }

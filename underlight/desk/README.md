@@ -13,6 +13,8 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `drawn.py` | every press on every sheet, newest first, in portions; the hearts |
 | `page/feed/`, `at_feed.js` | the page at rest, whenever no sheet lies on the table: the slip, its settings, and all presses below. `grid.js` finds how large 4, 8 or 16 pictures can lie in the window |
 | `page/batch/`, `brothers.js` | several pictures of one press: the rows of settings, one of them large with what goes on from it |
+| `page/menus/`, `loved.py`, `sets.py` | the three menus of glass on the slip: base models, LoRAs, settings; the hearts and the sets a person keeps. The glass lies beside the slip, since a layer of its own around it would keep the pictures from shining through |
+| `page/asking/` | one press for the person's own AI, what stands there until its words come, and the letter for an AI that cannot reach the desk |
 | `page/state.js` | what the server last said, and what the person has not sent yet |
 | `page/actions.js` | everything a click does |
 | `page/table.js` | the picture, its head, and the tool that lies on it |

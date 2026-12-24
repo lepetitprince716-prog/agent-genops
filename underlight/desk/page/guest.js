@@ -16,14 +16,14 @@ async function meet() {
 
 export const meetAgain = () => { programs = null; show() }
 view(() => { if (desk.opened && !desk.firstStart && !programs && desk.offers.has('list_ai')) meet() })
-hear('at_work', ({ who, doing }) => { desk.guest = { who: who || desk.guest.who, doing, came: true }; show() })
+hear('at_work', ({ who, doing, listens = '' }) => { desk.guest = { ...desk.guest, who: who || desk.guest.who, doing, listens, came: true }; show() })
 
 export const others = () => programs ?? []
 export const isHere = () => Boolean(desk.guest.doing || desk.guest.came) || others().some(program => program.connected)
 
 /** One line for the bar. */
 export function guest() {
-  const who = desk.guest.who || others().find(program => program.connected)?.name || say('desk.my_ai')
+  const who = desk.guest.who || desk.guest.near?.who || others().find(program => program.connected)?.name || say('desk.my_ai')
   if (desk.guest.doing && !desk.closed) return say('desk.does', { who, doing: desk.guest.doing })
   return isHere() ? say('desk.connected', { who }) : say('desk.connect')
 }

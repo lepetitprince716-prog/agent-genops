@@ -83,6 +83,15 @@
 [data-words=below] .its-words:not(.unfolded) :is(.read, .known), [data-words=below] .its-words:not(.unfolded) .by > :first-child { display: none }
 [data-words=below] .unfolded { & .sentence { max-width: none; white-space: normal; flex-basis: 100%; order: -1 } & .by { order: 1; margin: 6px 0 0; flex-basis: 100% } & .read { order: 2; flex-basis: 100% } & .known { order: 3; flex: 1 0 auto; padding: 0 } & .acts { order: 4 } }
 
+.by > .act { min-height: 0; font: var(--type-small); gap: 5px; margin-inline-start: auto; order: 1; & svg { width: 15px; height: 15px } }
+[data-words=below] .by > .act { order: 3; margin: 0 }
+.press.twice[data-words=below] > .its-words:not(.unfolded) > .asks-says { flex-basis: 100%; white-space: normal }
+.by:has(> .act) { flex-wrap: wrap; gap: 2px 12px; & > :nth-child(2) { order: 2 } }
+.its-words > .asks-says { flex: none }
+.press[data-words=below] > .its-words:not(.unfolded):has(> .asks-says) { flex-wrap: wrap; & > .asks-says { margin: 0; white-space: nowrap } & > .acts { margin-inline-start: auto } & > :is(.asks-answer, .asks-letter) { flex-basis: 100%; order: 3; margin-top: 4px } }
+.dock > .foot .key.second { background: color-mix(in srgb, currentColor 13%, transparent); color: inherit }
+.dock > .foot .key + .key { margin-inline-start: -8px }
+
 .press .heart { padding: 0 2px; & svg { width: 17px; height: 17px } }
 .heart[aria-pressed=true] svg { fill: currentColor }
 @media (hover: hover) {

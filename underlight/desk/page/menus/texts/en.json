@@ -7,7 +7,7 @@
  "menus.nothing": "Nothing found",
  "menus.strength": "Strength",
  "menus.add": "Add {name} on top",
- "menus.love": "Favorite {name}",
+ "menus.love": "Favourite {name}",
  "menus.sets": "Saved settings",
  "menus.keep": "Save these",
  "menus.set.name": "Name",
@@ -16,5 +16,7 @@
  "menus.set.back": "Undo {name}",
  "menus.set.lacks": "Files missing",
  "menus.more": "More",
- "menus.less": "Less"
+ "menus.less": "Less",
+ "menus.undo": "Undo",
+ "menus.lacks": "{size} to download"
 }

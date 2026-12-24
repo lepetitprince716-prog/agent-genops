@@ -17,7 +17,7 @@ TALL, WIDE = 832 / 1216, 1216 / 832
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js")]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js")]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -69,9 +69,42 @@ class Feed(unittest.TestCase):
         self.assertLessEqual(phone["size"] + 24, PHONE[0])
 
 
+    def test_a_set_that_is_kept_lies_there_until_something_is_turned_again(self):
+        stubs = {
+            "dom.js": "export const h = (tag, given, ...inside) => ({ tag, given, inside: inside.flat().filter(Boolean) })",
+            "icons.js": "export const icon = () => ''",
+            "state.js": "export const desk = { card: { id: 'text_to_picture', model: 'moss', models: [{ id: 'moss', dials: [{ id: 'steps', tested: 8 }, { id: 'cfg', tested: 1 }] }] }, touched: {}, model: '' }, model = () => desk.model || 'moss', show = () => {}",
+            "dials.js": "import { desk } from './state.js'\nconst USUAL = { steps: 8, cfg: 1, width: 1216, height: 832 }\nexport const valueOf = name => desk.touched[name] ?? USUAL[name], presets = () => [{ id: 'shape', stands_for: { tall: { width: 832, height: 1216 } } }], set = (values, model) => Object.assign(desk, { touched: { ...desk.touched, ...values }, model })",
+            "batch/values.js": "import { desk } from '../state.js'\nconst USUAL = { count: 4, variety: 40, quality: 'standard' }\nexport const valueNow = name => desk.touched[name] ?? USUAL[name], batchOf = () => Object.fromEntries(Object.entries(USUAL).map(([name, tested]) => [name, { tested }]))",
+            "server.js": """
+                let sets = [{ id: 's-1', name: 'Poster', model: '', settings: { shape: 'tall', quality: 'hd' }, holds: ['HD', '2:3'], lacks: [] }]
+                const does = { list_sets: () => ({ sets }), keep_set: ({ model, settings }) => { sets = [...sets, { id: 's-2', name: 'Two', model, settings: { steps: 8, cfg: 1, width: 1216, height: 832, count: 4, variety: 40, quality: 'standard', ...settings }, holds: [], lacks: [] }]; return {} } }
+                export const say = key => key, ask = async (name, given) => ({ ok: true, result: does[name](given) })
+            """,
+        }
+        code = """
+            globalThis.document = { querySelector: () => null }
+            const { desk } = await import('./state.js'), { learn, keptSets } = await import('./menus/server_side.js'), { sets, setsKey } = await import('./menus/sets.js')
+            desk.offers = new Set(['list_sets', 'keep_set'])
+            await learn()
+            const all = one => [one, ...(one.inside ?? []).flatMap(all)]
+            const told = [], look = () => { const shown = all(sets(keptSets())); told.push([shown.filter(({ given }) => given?.class?.startsWith('menu-set now')).map(({ given }) => given['data-id']), shown.some(({ given }) => given?.class === 'menu-keep'), JSON.stringify(setsKey())]) }
+            look()
+            desk.touched = { count: 2 }; look()
+            await all(sets(keptSets())).find(({ given }) => given?.class === 'menu-keep').given.onclick(); look()
+            desk.touched = { count: 2, steps: 12 }; look()
+            all(sets(keptSets())).filter(({ given }) => given?.class === 'menu-lay')[0].given.onclick(); look()
+            console.log(JSON.stringify({ told, touched: desk.touched }))
+        """
+        said = self.played(code, stubs)
+        self.assertEqual([one[:2] for one in said["told"]], [[[], False], [[], True], [["s-2"], False], [[], True], [["s-1"], False]])
+        self.assertEqual(len({one[2] for one in said["told"]}), 5, "what is shown is made anew each time")
+        self.assertEqual(said["touched"], {"width": 832, "height": 1216, "quality": "hd"})
+
+
 class Texts(unittest.TestCase):
     def test_the_same_words_are_there_in_every_language(self):
-        for part in ("feed", "menus"):
+        for part in ("feed", "menus", "asking"):
             texts = {language: json.loads((PAGE / part / "texts" / f"{language}.json").read_text(encoding="utf-8")) for language in LANGUAGES}
             for language, words in texts.items():
                 self.assertEqual(set(words), set(texts["en"]), language)

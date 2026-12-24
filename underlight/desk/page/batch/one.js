@@ -34,7 +34,7 @@ export function one(version, number) {
       h('a', { class: 'act', href: addressOf(version, number), target: '_blank' }, h('span', {}, say('batch.full'))),
       act('save', say('batch.save'), { href: addressOf(version, number), download: fileOf(version, number).split('/').at(-1) }))),
     h('div', { class: 'mat' }, h('figure', { class: 'cells' },
-      h('div', { class: 'view whole', tabindex: '0', ...swipes }, h('img', { src: addressOf(version, number, wide), alt: piece?.facts.prompt || version.idea, draggable: 'false' })),
+      h('div', { class: 'view whole', tabindex: '0', role: 'group', 'aria-label': say('batch.which', { number }), ...swipes }, h('img', { src: addressOf(version, number, wide), alt: piece?.facts.prompt || version.idea, draggable: 'false' })),
       h('figcaption', {}, lying.length > 1 && h('b', {}, say('batch.which', { number })), h('span', { class: 'facts' }, h('span', {}, `${version.width} × ${version.height}`), chosen?.called && h('span', {}, chosen.called), seed !== undefined && h('span', {}, say('batch.seed', { seed })))))),
     h('div', { class: 'under' }))
 }

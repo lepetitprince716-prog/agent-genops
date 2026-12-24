@@ -45,6 +45,8 @@ import { laysOut } from './batch/layout.js'
 import { feed } from './feed/feed.js'
 import { atFeed } from './at_feed.js'
 import { toFeed } from './feed/opening.js'
+import { mends } from './asking/shows.js'
+import { stageKey } from './asking/asking.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -273,7 +275,7 @@ export function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
   return [h('p', {}, trouble.say), exactly(trouble), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), repairs.length > 0 && h('div', { class: 'choices' },
-    ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)))]
+    ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say))), mends()]
 }
 
 let noted = false, calling = false
@@ -291,7 +293,7 @@ function showNotes() {
   if (calls && !calling) Object.assign(desk, { open: '' })
   calling = calls
   document.body.classList.toggle('noted', noted)
-  fill(notes, [spoken(), noted, desk.closed, desk.busy, trouble, doubts.map(one => one.id), questionKey(asked)], () => !noted ? [] : [
+  fill(notes, [spoken(), noted, desk.closed, desk.busy, trouble, doubts.map(one => one.id), questionKey(asked), trouble && stageKey('mend')], () => !noted ? [] : [
     desk.closed && h('div', { class: 'note' }, h('p', {}, known('desk.closed') ? say('desk.closed') : 'ComfyUI is closed.')),
     desk.busy && !desk.closed && h('div', { class: 'note', role: 'status' }, h('p', {}, known('desk.busy') ? say('desk.busy') : 'ComfyUI is busy.')),
     ...doubts.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.who && h('b', {}, question.who), question.question), h('div', { class: 'choices' },

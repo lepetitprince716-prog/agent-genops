@@ -15,10 +15,10 @@ export const name = () => valueOf('base') ? titleOf(valueOf('base')) : chosen()?
 const SPACES = '\u2002'
 /** Our models that lie on this computer, and the person's own files that one of our ways can draw with. */
 function all() {
-  const base = valueOf('base'), ours = desk.card.models.filter(one => !one.fetch || one.id === model())
-  const own = (listed('base', {})?.items ?? []).filter(one => one.way === 'same_kind' || one.file === base)
+  const base = valueOf('base'), ours = desk.card.models.filter(one => !one.fetch || one.begun || one.id === model())
+  const own = (listed('base', {})?.items ?? []).filter(one => one.file === base || one.way === 'same_kind' && !desk.card.models.some(({ loads }) => loads && loads === one.belongs))
   return [
-    ...ours.map(one => ({ id: one.id, name: one.called ?? one.name, line: [inTwo(one.name).wish, one.fetch ? size(one.fetch) : about(one.seconds)].filter(Boolean).join(SPACES), picture: () => face({ ours: one.id }), on: !base && one.id === model(), take: () => set(base ? { base: '' } : {}, one.id) })),
+    ...ours.map(one => ({ id: one.id, name: one.called ?? one.name, line: [inTwo(one.name).wish, one.fetch ? say('menus.lacks', { size: size(one.fetch) }) : about(one.seconds)].filter(Boolean).join(SPACES), picture: () => face({ ours: one.id }), on: !base && one.id === model(), take: () => set(base ? { base: '' } : {}, one.id) })),
     ...own.map(one => ({ id: one.file, name: one.name, line: one.kind, picture: () => face({ item: one }), on: one.file === base, take: () => set({ base: one.file }, one.choice || desk.model) }))
   ]
 }

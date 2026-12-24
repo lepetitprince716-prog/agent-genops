@@ -11,6 +11,9 @@ import { isBatch } from '../brothers.js'
 import { sent } from '../at_feed.js'
 import { openFrom } from './opening.js'
 import { handWords } from './set.js'
+import { onItsWay, aiAct } from '../asking/shows.js'
+import { near as nearAi, stage } from '../asking/asking.js'
+import { rewrite, asTheySaid } from './asked.js'
 import { APART, GAP, highOf, MARGIN, PAD, WORDS, widthOf } from './grid.js'
 
 const STEP = 160, FOUR = 4, SPEAKS = 250, TAKEN = 196, LINE = 23, ROOM = { zh: 208, ko: 214, ja: 262, en: 252 }
@@ -19,7 +22,8 @@ const nameOfIt = its => nameOf(its.sheet, its.version)
 const cardOf = its => desk.cards.find(({ id }) => id === its.card)
 
 /** A picture that was made in one piece has one place, also while it is still to come. */
-const placesOf = its => its.pieces.length ? its.pieces : [{ file: its.picture, kind: 'picture', facts: {}, width: its.width, height: its.height }]
+const placesOf = its => its.pieces.length ? its.pieces : Array.from({ length: isGoing(its) && its.batch?.count || 1 }, () => ({ file: its.picture, kind: 'picture', facts: {}, width: its.width || its.settings.width, height: its.height || its.settings.height }))
+export const countOf = its => placesOf(its).length
 const fileOf = (its, piece) => piece.kind === 'picture' ? piece.file : piece.file && its.picture
 const addressOf = (its, piece, number, width) => `${pictureAt(nameOfIt(its), fileOf(its, piece), width)}${its.pieces.length > 1 && piece.kind === 'picture' ? `&number=${number}` : ''}`
 
@@ -110,8 +114,9 @@ export function group(first) {
   }
 
   function speak() {
+    if (its.asked) return speakOfAsk()
     const going = isGoing(its), read = its.prompt && its.written_by && its.prompt !== its.idea ? its.prompt : '', failed = its.trouble && !its.pieces.some(piece => piece.file)
-    const key = JSON.stringify([its.state, its.idea, read, its.by_hand, its.seconds, isFirst, spoken(), Boolean(failed), desk.closed])
+    const key = JSON.stringify([its.state, its.idea, read, its.by_hand, its.seconds, isFirst, spoken(), Boolean(failed), desk.closed, nearAi()])
     if (words.dataset.key === key) return
     words.dataset.key = key
     const card = cardOf(its), set = handWords({ ...its.by_hand, ...its.batch?.quality && its.batch.quality !== 'standard' && { quality: its.batch.quality } }, { card: its.card })
@@ -121,7 +126,7 @@ export function group(first) {
     words.replaceChildren(...[
       h('button', { type: 'button', class: 'sentence', lang: languageOf(its.idea), onclick: unfold }, its.idea || its.title),
       failed && h('div', { class: 'note' }, ...troubled(told(its.trouble)).filter(Boolean)),
-      h('p', { class: 'by' }, h('span', {}, read ? say('feed.by', { who: its.written_by }) : ''), h('span', {}, when)),
+      h('p', { class: 'by' }, h('span', {}, read ? say('feed.by', { who: its.written_by }) : ''), h('span', {}, when), !going && read && aiAct('again', 'imagine', () => rewrite(its), () => desk.looksUp())),
       read && h('button', { type: 'button', class: 'read', lang: 'en', onclick: unfold }, read),
       h('p', { class: 'known' }, ...facts.map(fact => h('span', {}, fact))),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { onclick: () => stop(its.sheet) }) : [
@@ -129,6 +134,14 @@ export function group(first) {
         act('back', say('feed.reuse'), { onclick: reuse }),
         files > 1 && act('save', say('batch.save_all'), { onclick: saveAll })])
     ].filter(Boolean))
+  }
+
+  /** Still without words: the sentence, and who writes. A place for a pasted answer stays as it is while somebody uses it. */
+  function speakOfAsk() {
+    const key = JSON.stringify([its.asked.id, its.idea, stage(its.asked), spoken()])
+    if (words.dataset.key === key || words.contains(document.activeElement) && document.activeElement.value) return
+    words.dataset.key = key
+    words.replaceChildren(...[h('div', { class: 'sentence', lang: languageOf(its.idea) }, its.idea), ...onItsWay(its.asked, asTheySaid(its.asked))].filter(Boolean))
   }
 
   /** The browser takes one file after the other. */

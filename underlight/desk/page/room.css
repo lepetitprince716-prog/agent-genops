@@ -81,7 +81,7 @@ h1, h2, h3, .title { font: var(--type-title) }
   :root { --side-gap: 32px; --gap: 20px; --bags: 142px; --high: 60px; --head: 48px }
   #bar { gap: 30px }
 }
-#shelves { width: min(340px, 100vw - 2 * var(--side-gap)) }
+:is(#models, #styles).menu { width: min(340px, 100vw - 2 * var(--side-gap)) }
 @media (max-width: 900px) { #bar { gap: 18px } #bar .opens-look span { display: none } }
 @media (max-width: 960px) { :lang(en) #bar .opens-look span { display: none } }
 @media (max-width: 830px) { :lang(en) #bar .only span { display: none } }
@@ -91,19 +91,12 @@ h1, h2, h3, .title { font: var(--type-title) }
 @media (max-width: 560px) {
   :root { --side-gap: 10px; --gap: 10px; --high: 46px; --head: 40px }
   #bar { gap: 10px }
-  #bar > .act:not(.only, .ai, .mine) svg { display: none }
-  #bar .mine svg, #bar h1 span { display: none }
+  #bar h1 span { display: none }
   #bar .only { flex: none; gap: 0 }
-  #bar .opens-shelves { margin-right: -4px }
-  #bar .act { min-width: 0 }
-  #bar .act span { overflow: hidden; text-overflow: ellipsis }
-  #bar .act wbr { display: none }
-  #bar .mine { flex: none }
-  /* what is asked stands on the page itself then, with the name of who asks */
-  :is(#bar:has(.came), .noted #bar, :has(#beside .ask) > #bar) .ai { position: relative; flex: none }
-  :is(#bar:has(.came), .noted #bar, :has(#beside .ask) > #bar) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
-  #bar .came { flex: none }
-  :lang(en) #bar { gap: 6px }
+  /* signs alone; only what waits for an answer says its words */
+  #bar { gap: 0; & > .act { flex: none; min-width: 40px; height: 40px; justify-content: center } }
+  #bar > .act:not(.came) span { position: absolute; clip-path: inset(50%); width: 1px }
+  #bar .came { flex: 0 1 auto; & span { overflow: hidden; text-overflow: ellipsis } }
   .acts { gap: 14px }
   .act { gap: 5px }
 }

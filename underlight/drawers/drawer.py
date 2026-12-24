@@ -7,7 +7,7 @@ import sys
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Trouble, operation, settings
-from . import away, faces, order, sharing
+from . import away, faces, order, ours, sharing
 from .acting import the
 from .files import same
 from .finding import may_tell_all
@@ -119,7 +119,7 @@ def _style(style: order.Style, face: bool) -> dict[str, Any]:
 
 def _base(base: order.Base, face: bool) -> dict[str, Any]:
     kind = base.thing.facts.made_for or (base.family.name if base.family else "")
-    return {**_model(base.thing, face, base.used), "way": base.way, "choice": base.choice, "kind": kind, "bytes": base.thing.file.size}
+    return {**_model(base.thing, face, base.used), "way": base.way, "belongs": (ours.model_of(base.thing.file) or {}).get("id", ""), "choice": base.choice, "kind": kind, "bytes": base.thing.file.size}
 
 
 def _model(thing: Thing, face: bool, used: float) -> dict[str, Any]:

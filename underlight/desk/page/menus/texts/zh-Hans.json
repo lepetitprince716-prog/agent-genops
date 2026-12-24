@@ -16,5 +16,7 @@
  "menus.set.back": "放回 {name}",
  "menus.set.lacks": "缺文件",
  "menus.more": "更多",
- "menus.less": "收起"
+ "menus.less": "收起",
+ "menus.undo": "撤回",
+ "menus.lacks": "还差 {size}"
 }

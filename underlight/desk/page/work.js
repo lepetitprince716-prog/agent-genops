@@ -15,6 +15,9 @@ import { isBatch, openedIn, picturesOf, promptOf } from './brothers.js'
 import { atFeed } from './at_feed.js'
 import { line, lineKey } from './feed/dock.js'
 import { glass, showMenus } from './menus/menus.js'
+import { aiAct } from './asking/shows.js'
+import { near } from './asking/asking.js'
+import { toFeed } from './feed/opening.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
@@ -267,12 +270,12 @@ view(() => {
   const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall') && !batch) && desk.prompt === null
   const lead = rating(written), rated = lead || rating(version?.prompt ?? ''), plain = written.slice(lead.length)
   prompt.dataset.lead = lead
-  fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain, own && number], () => {
+  fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain, own && number, number && near()], () => {
     if (body.hidden) return []
     const from = own ? say('batch.prompt_of', { number }) : whose(who, mine, version), whole = on => () => { desk.reads = on; show() }
     all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
     return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, plain), all)
-      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
+      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, number > 0 && version.idea && !isDrawing() && aiAct('again', 'imagine', () => ({ idea: version.idea, sheet: desk.sheet.id, number, card: version.card }), toFeed), all)), prompt], under(version, who, mine)]
   })
   const drawn = kind === 'made' && version.state === 'done' && version.card && version
   fill(signPlace, drawn && [spoken(), version.id, notedKey(drawn)], () => drawn ? letters(drawn) : [])
@@ -297,6 +300,7 @@ view(() => {
   if (keyFirst.textContent !== (first || '')) keyFirst.textContent = first || ''
   key.disabled = Boolean(off || desk.sending)
   key.classList.toggle('low', leads(better))
+  key.classList.toggle('second', feeding && near()?.way === 'listens')
   key.hidden = !says
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next

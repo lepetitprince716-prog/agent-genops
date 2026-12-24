@@ -24,11 +24,11 @@ export const about = seconds => !seconds ? '' : seconds < 60 ? say('desk.about.s
 const row = (name, why, inside, value = '', { by = '', mine = [] } = {}) => h('div', { class: `deal ${mine.length ? 'yours' : ''}`, role: 'group', 'aria-label': name },
   mine.length ? h('button', { type: 'button', class: 'name', title: say('batch.usual', { name }), onclick: () => door.giveBack(mine) }, name) : h('span', { class: 'name' }, name, by && h('small', {}, by)),
   why ? tip(why, name) : h('span'), h('div', { class: 'control' }, ...[inside].flat()), typeof value === 'string' ? h('span', { class: 'value' }, value) : value)
-const mineOf = (...names) => names.filter(name => name in desk.touched)
+const mineOf = (...names) => names.filter(name => name in desk.touched && !desk.tuned?.names.includes(name))
 const pick = (words, on, act_, given = {}) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(Boolean(on)), onclick: act_, ...given }, typeof words === 'string' ? h('span', {}, words) : words)
 
 /** Who turned it, when that was not the person. */
-const by = (...names) => names.map(name => turnedSince(drawnFromWords(top()))[name]).find(its => its && !its.held && its.by !== 'person')?.by
+const by = (...names) => names.some(name => desk.tuned?.names.includes(name) && name in desk.touched) ? desk.tuned.who : names.map(name => turnedSince(drawnFromWords(top()))[name]).find(its => its && !its.held && its.by !== 'person')?.by
 
 
 
@@ -133,7 +133,7 @@ export function moveRuler(root, key, value, tested, held) {
 /** `version` and `number` name the picture that lies there large; without them the rows are for a new press. */
 export function layRows(version, number) {
   const batch = batchOf(), turned = turnedSince(drawnFromWords(top())), dealt = unfolded ? dials() : []
-  const key = number ? ['one', version.id, number, valueNow('count')] : ['new', valueNow('quality'), countNow(), valueOf('width'), valueOf('height'), model(), Object.keys(desk.touched), unfolded, dealt, dealt.filter(({ kind }) => kind !== 'number').map(({ id }) => valueOf(id)), desk.touched.seed, said().length, Object.entries(turned).map(([name, its]) => [name, its.by])]
+  const key = number ? ['one', version.id, number, valueNow('count')] : ['new', valueNow('quality'), countNow(), valueOf('width'), valueOf('height'), model(), Object.keys(desk.touched), desk.tuned?.names, unfolded, dealt, dealt.filter(({ kind }) => kind !== 'number').map(({ id }) => valueOf(id)), desk.touched.seed, said().length, Object.entries(turned).map(([name, its]) => [name, its.by])]
   if (!anyBusy()) fill(place, [spoken(), desk.card?.id, batch, desk.cards.length, ...key], () => number ? oneRows(version, number) : newRows())
   if (number) return
   if (batch?.variety) moveRuler(place, 'variety', valueNow('variety'), batch.variety.tested, 'variety' in desk.touched)
