@@ -64,6 +64,14 @@ class OneTrainer(Place):
         source = self.copy(values={"ModelType": "STABLE_DIFFUSION_XL_10_BASE"}, folder="other")
         self.assertEqual(self.handed(self.plan(source=source))[0].lacks, ("config.json:model_type",), "it would train another model without a word")
 
+    def test_no_picture_is_left_out_because_it_is_alone_in_its_shape(self):
+        """It drops what does not fill a batch in each shape of picture, in every round the same one when it is alone. Every picture as often as a batch is large fills them all."""
+        words = Path(self.copy(folder="theirs")) / "modules" / "util" / "config" / "ConceptConfig.py"
+        words.write_text(words.read_text(encoding="utf-8") + '    data.append(("balancing", None, float, False))\n', encoding="utf-8")
+        for recipe, often in (("anima-style", 1), ("illustrious-style", 2)):
+            told = self.handed(self.plan(recipe, source=str(self.base / "theirs")))[1]
+            self.assertEqual((told["batch_size"], told["concepts"][0]["balancing"]), (often, often))
+
     def whole(self) -> Path:
         """The copy with all that tells whose it is."""
         for mark in ("scripts/train.py", "modules/trainer/GenericTrainer.py"):

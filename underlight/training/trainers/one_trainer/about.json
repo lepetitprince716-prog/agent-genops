@@ -79,7 +79,7 @@
    "rolling_backup_count": 2,
    "sample_after_unit": "NEVER",
    "samples": [],
-   "concepts": [{"name": "pictures", "path": "{pictures}", "text": {"prompt_source": "sample"}}]
+   "concepts": [{"name": "pictures", "path": "{pictures}", "balancing": "{batch}", "text": {"prompt_source": "sample"}}]
   }
  },
  "runs": [{"does": "train", "words": ["{python}", "{trainer}/run_onetrainer.py", "{here}/config.json", "{run}/stop", "{steps}", "{save_every}"]}],
