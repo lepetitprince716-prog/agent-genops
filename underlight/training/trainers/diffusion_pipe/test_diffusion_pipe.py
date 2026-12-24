@@ -43,6 +43,12 @@ class DiffusionPipe(Place):
         model = handing.hand(trainers.begin(self.plan("anima-style"), self.place, 1)).files["settings.toml"]["model"]
         self.assertEqual((model["type"], model["transformer_path"], model["llm_adapter_lr"], model["sigmoid_scale"]), ("anima", "/models/anima-base", 0, 1.3))
 
+    def test_moss_is_moved_as_its_own_example_says(self):
+        told = handing.hand(self.plan("moss-style")).files["settings.toml"]
+        self.assertEqual([told["model"][name] for name in ("type", "timestep_sample_method", "shift")], ["moss_image", "logit_normal", 3])
+        self.assertEqual([one["type"] for one in told["model"]["text_encoders"]], ["moss_image"])
+        self.assertTrue(told["activation_checkpointing"], "the recipe says nothing of it")
+
     def test_the_steps_end_it_and_no_picture_is_dropped(self):
         plan = self.plan()
         plan = replace(plan, values={**plan.values, "batch": 2, "gather": 2}, look=10.0, total=160)

@@ -29,6 +29,15 @@
    "files": {"dit": "model.diffusion_model", "vae": "model.vae", "text_encoder": "model.text_encoders"},
    "networks": ["lora", "lokr"],
    "keys": {"model.type": "krea2", "model.text_encoders": [{"type": "krea2", "path": "{text_encoder}"}]}
+  },
+  "moss": {
+   "program": "models/moss_image.py",
+   "files": {"dit": "model.diffusion_model", "vae": "model.vae", "text_encoder": "model.text_encoders"},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "model.type": "moss_image", "model.text_encoders": [{"type": "moss_image", "path": "{text_encoder}"}],
+    "model.timestep_sample_method": "logit_normal", "model.shift": 3, "activation_checkpointing": true
+   }
   }
  },
  "knows": {
