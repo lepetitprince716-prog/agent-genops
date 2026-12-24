@@ -54,7 +54,7 @@ def _span(text: str, section: str, name: str) -> tuple[int, int] | None:
         return None
     after = next((at for at, title in headers[first + 1 :] if title != ours and not title.startswith(ours + ".")), len(text))
     lines = text[headers[first][0] : after].splitlines(keepends=True)
-    while after < len(text) and lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("#")):
+    while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("#")):
         after -= len(lines.pop())
     return headers[first][0], after
 

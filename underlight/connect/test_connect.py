@@ -348,6 +348,11 @@ class Text(unittest.TestCase):
         text = "[mcp_servers.underlight]\ncommand = 'x'\n\n[mcp_servers.\"underlight\".env]\nA = '1'\n\n# about the next\n[tui]\n"
         self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "# about the next\n[tui]\n")
 
+    def test_remarks_at_the_end_of_the_file_stay_when_our_table_is_the_last(self):
+        text = "[tui]\nx = 1\n\n[mcp_servers.underlight]\ncommand = 'x'\n\n# [mcp_servers.old]\n# command = 'y'\n"
+        self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "[tui]\nx = 1\n\n# [mcp_servers.old]\n# command = 'y'\n")
+        self.assertEqual(toml.put(text, "mcp_servers", "underlight", {"command": "z"}), text.replace("'x'", "'z'"))
+
     def test_a_path_with_an_apostrophe_is_still_a_path(self):
         put = toml.put("", "mcp_servers", "underlight", {"command": "D:\\it's\\python.exe"})
         self.assertIn(json.dumps("D:\\it's\\python.exe"), put)
