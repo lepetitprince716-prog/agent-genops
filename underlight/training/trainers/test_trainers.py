@@ -459,6 +459,12 @@ class Heard(Place):
         self.assertEqual(hearing.wrong("\n\r\n")[0], "training_silent")
         self.assertEqual(hearing._loss("avr_loss=0.1]\ravr_loss=nan]", "avr_loss=([0-9.]+)"), (0.1, True))
 
+    def test_a_warning_that_comes_with_the_processor_is_not_the_trouble(self):
+        """bitsandbytes misses a package there that nobody needs, and goes on."""
+        warned = "Failed to load CPU gemm_4bit_forward from kernels-community: No module named 'kernels'. Please make sure you already `pip install kernels`"
+        self.assertEqual(hearing.wrong(f"{warned}\nValueError: something else\n")[:2], ("training_failed", "ValueError: something else"))
+        self.assertEqual(hearing.wrong(f"{warned}\nModuleNotFoundError: No module named 'kernels'\n")[0], "training_python_broken")
+
 
 def style_file(path: Path) -> None:
     import struct

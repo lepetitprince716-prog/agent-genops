@@ -126,7 +126,8 @@ _KINDS = {
     "training_python_broken": r"ModuleNotFoundError: .*|ImportError: .*|No module named .*|DLL load failed.*|No Python at .*|Torch not compiled with CUDA.*|no kernel image is available.*|init_fs_encoding.*",
     "training_file_missing": r"FileNotFoundError: .*|No such file or directory.*|LocalEntryNotFoundError.*|OfflineModeIsEnabled.*|couldn't connect to 'https://huggingface.*|cannot find the (?:requested|path|file).*|\S+ not found\.$",
 }
-_BUSY = re.compile(r"\d+%\||\d+/\d+ \[")
+# Lines that say nothing of the end: progress, and what bitsandbytes writes at every start on many newer processors.
+_BUSY = re.compile(r"\d+%\||\d+/\d+ \[|kernels-community")
 
 
 def wrong(said: str) -> tuple[str, str, str]:
