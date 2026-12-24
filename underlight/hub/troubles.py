@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import errno
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from . import texts
@@ -27,6 +29,16 @@ class Trouble(Exception):
         known = cls(told["code"], *(Repair(r["do"], r["with"]) for r in told["repairs"]), **told["facts"])
         known.said = told.get("say", "")
         return known
+
+    @classmethod
+    def of_the_disk(cls, error: Exception) -> Trouble | None:
+        """What the person can do something about: a full drive, or a file that cannot be written."""
+        if isinstance(error, OSError) and error.errno in (errno.ENOSPC, errno.EDQUOT):
+            return cls("drive_full")
+        if isinstance(error, OSError) and error.errno in (errno.EACCES, errno.EPERM, errno.EROFS) and error.filename:
+            path = Path(error.filename)
+            return cls("file_held", file=path.name, folder=str(path.parent))
+        return None
 
     def told(self, language: str) -> dict[str, Any]:
         from . import operations

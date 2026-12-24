@@ -489,6 +489,22 @@ class Kept(Bench):
             places.write(self.file, '{"n": 3}')
         self.assertEqual(self.lies(), before, "the one before it could not be kept")
 
+    def test_a_full_drive_and_a_file_that_is_held_are_told_as_that(self):
+        self.during(mock.patch.dict(operations._known))
+        self.during(mock.patch.object(places.time, "sleep"))
+
+        @operations.operation(offline=True)
+        def note(call) -> Answer:
+            """Note."""
+            places.write(self.file, "{}")
+            return Answer({})
+
+        for name, error, code in (("fsync", OSError(errno.ENOSPC, "no room"), "drive_full"), ("replace", PermissionError(errno.EACCES, "held", "a", None, "b"), "file_held")):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertLogs("underlight", "ERROR"):
+                trouble = operations.run("note", {}, self.call)["trouble"]
+            self.assertEqual(trouble["code"], code)
+        self.assertEqual(trouble["facts"], {"file": "notes.json", "folder": str(self.file.parent)})
+
 
 class Sheets(Bench):
     def test_versions_added_at_the_same_time_are_all_kept(self):

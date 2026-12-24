@@ -164,7 +164,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         return {"ok": False, "trouble": trouble.told(call.language)}
     except Exception as error:
         log.exception("operation %s failed", name)
-        return {"ok": False, "trouble": Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}").told(call.language)}
+        trouble = Trouble.of_the_disk(error) or Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}")
+        return {"ok": False, "trouble": trouble.told(call.language)}
 
 
 def typed(name: str, given: dict[str, Any]) -> str:

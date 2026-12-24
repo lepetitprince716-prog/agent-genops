@@ -116,15 +116,17 @@ def write(path: Path, text: str) -> None:
 
 @contextmanager
 def drafted(path: Path) -> Iterator[Path]:
-    """A name beside `path` to write under. What was written there takes its place in one step, and goes away when something went wrong."""
+    """A name beside `path` to write under. What was written there takes its place in one step, and goes away when something went wrong. An error names `path`."""
     path.parent.mkdir(parents=True, exist_ok=True)
     draft = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.new")
     try:
         yield draft
         patiently(lambda: os.replace(draft, path))
-    except BaseException:
+    except BaseException as error:
         with suppress(OSError):
             draft.unlink()
+        if isinstance(error, OSError) and error.filename:
+            error.filename, error.filename2 = str(path), None
         raise
 
 
