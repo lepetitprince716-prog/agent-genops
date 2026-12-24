@@ -204,6 +204,13 @@ class English(unittest.TestCase):
         self.assertEqual(len(self.said("はるとくんが泣いてて、お姉ちゃんが頭をなでてる", " Haruto is crying, and his older sister is stroking his head\n")[1]), 1, "said together it is clear whose head it is")
         self.assertEqual(len(self.said("여동생은 폰만 보고 있음", " A little sister is looking only at a phone\n")[1]), 1)
 
+    def test_a_clause_of_english_or_of_lettering_stays_as_it_is_among_the_others(self):
+        for words, given, good in (
+            ("一个女孩在看书，一个男孩在喝茶，masterpiece", (" A girl is reading\n", " A boy is drinking tea\n"), "A girl is reading, a boy is drinking tea, masterpiece"),
+            ("海报，「晚安」，月亮", (" \n", " \n", " A poster\n", " The moon\n"), 'A poster, "晚安", the moon'), ("女の子が笑う、男の子が泣く、🌙", (" A girl is laughing\n", " A boy is crying\n"), "A girl is laughing, a boy is crying, 🌙"),
+        ):
+            self.assertEqual(self.said(words, *given)[0], good)
+
     def test_letters_without_a_known_word_are_not_made_into_a_picture(self):
         for words in ("啊呜咕噜叽里呱啦嘎嘣脆噗噗", "あぱぱぱ ふにゃふにゃ ぬぬぬ", "ㅁㄴㅇㄹ 뷁숑 ㅋㅋㅋㅋ"):
             ask, asked = answers(" A cute little dog\n")

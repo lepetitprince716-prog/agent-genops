@@ -163,7 +163,8 @@ def _clause_by_clause(words: str, _: Known, ask: Ask) -> str | None:
     clauses = [clause for clause in _clauses(words) if clause.strip(_ENDS)]
     if len(clauses) < 2:
         return None
-    first, *more = (ask(_asked(clause), _room(clause)).split("\n")[0].strip(_ENDS) for clause in clauses)
+    its = language(words)
+    first, *more = ((ask(_asked(clause, its), _room(clause)).split("\n")[0] if is_foreign(clause) else clause).strip(_ENDS) for clause in clauses)
     return ", ".join([first, *map(goes_on, more)])
 
 
