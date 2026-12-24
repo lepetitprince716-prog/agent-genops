@@ -329,6 +329,20 @@ class Joining(TwoHands):
             self.by_ai(sheet, settings={"steps": 24})
         self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (20, 24, "Claude")}))
 
+    def test_letting_go_of_one_value_leaves_what_a_hand_turns_in_the_same_moment(self):
+        sheet = self.first()
+        self.by_hand(sheet, cfg=5)
+        of_every_card = holding.of_every_card
+
+        def meanwhile(paper):
+            drew = of_every_card(paper)
+            self.by_hand(sheet, steps=24)
+            return drew
+
+        with mock.patch.object(holding, "of_every_card", meanwhile):
+            turning.give_back(self.chat, ["cfg"], sheet)
+        self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"steps": (20, 24, "person")}, ["steps"]))
+
     def test_a_value_the_person_asked_the_ai_for_does_not_come_back_as_turned(self):
         sheet = self.first()
         self.by_hand(sheet, cfg=5)
