@@ -180,6 +180,15 @@ class OneList(Bench):
         sections = {known["section"] for known in programs._KNOWN.values() if known["format"] == "json"}
         self.assertEqual({name for name in sections if name not in told["lines_note"]}, set())
 
+    @unittest.skipIf(sys.platform == "win32", "Windows takes other quotes")
+    def test_a_terminal_reads_the_command_as_it_is_meant_from_any_folder(self):
+        for folder in ("/srv/zoë", "/my tools", "/srv/O'Neil/R&D", "/50% $HOME"):
+            start = {"command": f"{folder}/python", "args": ["-s", f"{folder}/cli.py", "mcp"]}
+            with self.subTest(folder), mock.patch.object(operations, "all_programs", lambda: []), mock.patch.object(operations, "server", lambda: start):
+                told = operations.list_ai(Call("en", "shell", places.guessed(), mock.Mock())).result
+                heard = subprocess.run(["sh", "-c", f"printf '%s\\n' {told['command']}"], capture_output=True, encoding="utf-8", timeout=60).stdout.splitlines()
+                self.assertEqual(heard, [start["command"], *start["args"]])
+
 
 class Offering(Bench):
     def setUp(self):
