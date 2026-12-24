@@ -123,7 +123,8 @@ def read(path: Path) -> Any:
 
 class ForNow(tempfile.TemporaryDirectory):
     """A temporary folder. What another program still holds stays behind without a word. Python promises that with
-    `ignore_cleanup_errors`, and still raises for a file that Windows is about to remove."""
+    `ignore_cleanup_errors`, and still raises for a file that Windows is about to remove; Python 3.10 never comes to an
+    end with a folder that is held."""
 
     def __init__(self, **given: Any) -> None:
         super().__init__(ignore_cleanup_errors=True, **given)
@@ -131,7 +132,7 @@ class ForNow(tempfile.TemporaryDirectory):
     def cleanup(self) -> None:
         try:
             super().cleanup()
-        except OSError:
+        except (OSError, RecursionError):
             shutil.rmtree(self.name, ignore_errors=True)
 
 

@@ -85,6 +85,16 @@ class Folders(unittest.TestCase):
         system.CloseHandle(held)
         Path(folder).rmdir()
 
+    def test_a_folder_that_another_program_stands_in_does_not_end_the_work(self):
+        with places.ForNow() as folder:
+            inner, other = Path(folder, "inner"), Path(folder, "other")
+            inner.mkdir(), other.touch()
+            stands = subprocess.Popen([sys.executable, "-c", "print(1, flush=True); input()"], cwd=inner, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            stands.stdout.readline()
+        self.assertFalse(other.exists())
+        stands.communicate(b"\n")
+        inner.rmdir(), Path(folder).rmdir()
+
 
 class Texts(unittest.TestCase):
     def test_every_language_says_the_same_things_with_the_same_facts(self):
