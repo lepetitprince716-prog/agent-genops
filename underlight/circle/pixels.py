@@ -11,7 +11,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
-from PIL import ExifTags, Image, ImageCms, ImageOps
+from PIL import ExifTags, Image, ImageCms
+
+from ..hub import pictures
 
 _KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
 _ROWS = 256
@@ -62,10 +64,15 @@ def read(path: Path) -> Pixels:
         profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
         deep = _deep(path) if _bits(path, opened) == 16 else None
         if deep is not None:
-            return Pixels(_upright(deep, opened.getexif().get(ExifTags.Base.Orientation)), profile, dots)
-        image = ImageOps.exif_transpose(opened)
-        if image.mode.startswith("I;16"):
+            try:
+                held = opened.getexif().get(ExifTags.Base.Orientation)
+            except SyntaxError:
+                held = None
+            return Pixels(_upright(deep, held), profile, dots)
+        if opened.mode.startswith("I;16"):
+            image = pictures.oriented(opened)
             return Pixels(np.asarray(image).astype(np.uint16)[..., None], profile, dots)
+        image = pictures.upright(opened)
         if image.mode == "CMYK":
             image, profile = _on_screen(image, profile) or image, b""
         clear = image.has_transparency_data
@@ -155,7 +162,7 @@ def _deep(path: Path) -> np.ndarray | None:
     import av
 
     try:
-        with av.open(str(path)) as container:
+        with pictures.opened_media(path) as container:
             frame = next(container.decode(video=0))
             if "16" not in frame.format.name and "48" not in frame.format.name and "64" not in frame.format.name:
                 return None

@@ -5,21 +5,24 @@ import math
 import mimetypes
 import re
 import secrets
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO
 
 from . import places, sheets
 from .call import Call
 from .troubles import Repair, Trouble
 
 if TYPE_CHECKING:
+    from av.container import InputContainer
     from PIL.Image import Image
 
 LARGEST = 700_000
 """Bytes. A chat program refuses a tool's answer above 1 MB, and base64 adds a third."""
 _LONGEST_SIDE = 1024
 _SMALL, _MANY, _GAP = 320, 12, 3
+_MEDIA = "mov,matroska,webm,avi,asf,flv,mpeg,mpegts,m4v,gif,flac,mp3,aac,ogg,wav,png_pipe,tiff_pipe,apng"
 _WORDS = (
     "ANCHOR APPLE BRIDGE BUTTON CANDLE CASTLE CHERRY CLOUD COMPASS COPPER DOLPHIN DRUM FALCON FEATHER FOREST GARDEN GINGER HAMMER HARBOR "
     "HONEY ISLAND JACKET KETTLE LADDER LANTERN LEMON MAGNET MARBLE MEADOW MIRROR ORANGE PAPER PEPPER PIANO PLANET POCKET RABBIT RIVER "
@@ -29,6 +32,16 @@ _test_word = ""
 
 
 _strip: Callable[[Path], tuple[list[Image], list[str]]] | None = None
+
+
+@contextmanager
+def opened_media(source: Path | str | BinaryIO) -> Iterator[InputContainer]:
+    """Read a file, not a URL, with only demuxers that read the media itself."""
+    import av
+
+    with (Path(source).open("rb") if isinstance(source, (Path, str)) else nullcontext(source)) as file:
+        with av.open(file, options={"format_whitelist": _MEDIA}) as opened:
+            yield opened
 
 
 def films(strip: Callable[[Path], tuple[list[Image], list[str]]]) -> None:
@@ -156,15 +169,29 @@ def _numbered(call: Call, sheet: str, version: str, there: list[int]) -> list[st
     return [f"{number}   {value}" if value and len(value) <= 24 else str(number) for number, value in zip(there, said)]
 
 
-def upright(opened: Image) -> Image:
-    """An opened picture the way the camera was held. Grey of sixteen bits comes in eight: Pillow makes everything above 255 white when it turns that into colours."""
-    from PIL import Image, ImageOps
+def oriented(opened: Image) -> Image:
+    """Turn the picture as the camera was held, or keep its pixels as they are if that note is damaged."""
+    from PIL import ImageOps
 
-    image = ImageOps.exif_transpose(opened)
-    if image.mode.startswith("I"):
+    try:
+        return ImageOps.exif_transpose(opened)
+    except SyntaxError:
+        image = opened.copy()
+        image.info.pop("exif", None)
+        return image
+
+
+def upright(opened: Image) -> Image:
+    """An oriented picture for display. Keep the grey that Pillow would clip when turning it into colours."""
+    from PIL import Image
+
+    image = oriented(opened)
+    if image.mode.startswith("I") or image.mode == "F":
         import numpy
 
-        image = Image.fromarray((numpy.asarray(image).clip(0, 65535) / 257).round().astype(numpy.uint8))
+        values = numpy.asarray(image)
+        grey = numpy.nan_to_num(values.clip(0, 1), copy=False) * 255 if image.mode == "F" else values.clip(0, 65535) / 257
+        image = Image.fromarray(grey.round().astype(numpy.uint8))
     return image
 
 

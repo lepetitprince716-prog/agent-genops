@@ -9,6 +9,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..hub import pictures as media
+
 if TYPE_CHECKING:
     from PIL.Image import Image
 
@@ -29,18 +31,14 @@ class Facts:
 
 
 def facts(path: Path) -> Facts:
-    import av
-
-    with av.open(str(path)) as opened:
+    with media.opened_media(path) as opened:
         film = opened.streams.video[0]
         count = film.frames or sum(1 for _ in opened.decode(film))
         return Facts(count, float(film.average_rate or 16), film.codec_context.width, film.codec_context.height)
 
 
 def pictures(path: Path) -> Iterator[Image]:
-    import av
-
-    with av.open(str(path)) as opened:
+    with media.opened_media(path) as opened:
         for frame in opened.decode(opened.streams.video[0]):
             yield _seen(frame)
 
@@ -71,9 +69,7 @@ def strip(path: Path, count: int = 6) -> tuple[list[Image], list[str]]:
 
 def upright(path: Path, near: int) -> Image:
     """The first picture one can begin at before this one, at once also in a long film."""
-    import av
-
-    with av.open(str(path)) as opened:
+    with media.opened_media(path) as opened:
         film = opened.streams.video[0]
         if near and film.duration and film.frames:
             opened.seek((film.start_time or 0) + film.duration * near // film.frames, stream=film)
@@ -89,7 +85,7 @@ def without_words(path: Path) -> bytes:
 
     with tempfile.TemporaryDirectory() as folder:
         clean = Path(folder, "clip.mp4")
-        with av.open(str(path)) as opened, av.open(str(clean), "w", options={"movflags": "faststart"}) as written:
+        with media.opened_media(path) as opened, av.open(str(clean), "w", options={"movflags": "faststart"}) as written:
             copied = {stream.index: written.add_stream_from_template(stream) for stream in (opened.streams.video[0], *opened.streams.audio)}
             for packet in opened.demux(*(opened.streams[index] for index in copied)):
                 if packet.dts is not None:

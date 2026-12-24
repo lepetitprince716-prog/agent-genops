@@ -4,6 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ...hub import pictures
+
 if TYPE_CHECKING:
     from PIL import Image
 
@@ -58,9 +60,7 @@ def _on_grey(picture: Image.Image) -> Image.Image:
 
 
 def _ends(clip: Path) -> tuple[Image.Image, Image.Image, int]:
-    import av
-
-    with av.open(str(clip)) as film:
+    with pictures.opened_media(clip) as film:
         first, last, count = None, None, 0
         for frame in film.decode(video=0):
             first, last, count = first or frame, frame, count + 1

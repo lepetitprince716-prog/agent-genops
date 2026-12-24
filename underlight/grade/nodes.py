@@ -6,7 +6,6 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import BinaryIO
 
-import av
 import folder_paths
 import numpy as np
 import torch
@@ -14,6 +13,7 @@ from comfy_api.latest import InputImpl, io, ui
 from PIL import Image
 
 from ..circle import file_of, pixels, texts_of
+from ..hub import pictures
 from . import clip, cube, numbers, place
 from .work import Grade
 
@@ -121,11 +121,12 @@ class GradeClip(io.ComfyNode):
     def execute(cls, video: io.Video.Type, cube: str, cube_amount: float, filename_prefix: str, **values: float) -> io.NodeOutput:
         from comfy.utils import ProgressBar
 
-        width, height = video.get_dimensions()
-        folder, name, number, inside, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), width, height)
-        cover, film, bar = f"{name}_{number:05}_.png", f"{name}_{number:05}_.mp4", ProgressBar(1)
         with tempfile.TemporaryDirectory() as own:
-            done = clip.graded(_source(video, Path(own)), Path(folder) / film, _grade(values, cube, cube_amount), texts_of(cls.hidden), bar.update_absolute)
+            source = _source(video, Path(own))
+            width, height = video.get_dimensions()
+            folder, name, number, inside, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), width, height)
+            cover, film, bar = f"{name}_{number:05}_.png", f"{name}_{number:05}_.mp4", ProgressBar(1)
+            done = clip.graded(source, Path(folder) / film, _grade(values, cube, cube_amount), texts_of(cls.hidden), bar.update_absolute)
         Image.fromarray(done.cover).save(Path(folder) / cover, pnginfo=ui.ImageSaveHelper._create_png_metadata(cls), compress_level=4)
         return io.NodeOutput(InputImpl.VideoFromFile(str(Path(folder) / film)), ui={
             "images": [{"filename": film, "subfolder": inside, "type": "output"}], "animated": (True,), "cover": [{"filename": cover, "subfolder": inside, "type": "output"}],
@@ -167,10 +168,11 @@ def _grade(values: dict[str, float], name: str, amount: float) -> Grade:
 
 def _source(video: io.Video.Type, folder: Path) -> str | BinaryIO:
     """The clip's own file, while all of it is meant. A cut in time or in size is only noted beside that file, and pictures laid into a clip have none: ComfyUI writes these down first."""
-    if isinstance(video, InputImpl.VideoFromFile) and not any(video.get_active_trim_window()):
-        with av.open(video.get_stream_source()) as opened:
+    if isinstance(video, InputImpl.VideoFromFile):
+        # ComfyUI's trim and size helpers may open this file themselves.
+        with pictures.opened_media(video.get_stream_source()) as opened:
             whole = opened.streams.video[0].width, opened.streams.video[0].height
-        if whole == video.get_dimensions():
+        if not any(video.get_active_trim_window()) and whole == video.get_dimensions():
             return video.get_stream_source()
     video.save_to(str(folder / "clip.mp4"), crf=_FINER)
     return str(folder / "clip.mp4")

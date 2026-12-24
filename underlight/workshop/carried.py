@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ..canvas import CwcError, load_canvas
-from ..hub import Trouble, parsing
+from ..hub import Trouble, parsing, pictures
 
 _MEDIA = {".mp4", ".webm", ".mkv", ".mov", ".gif", ".flac", ".mp3", ".opus", ".ogg", ".wav"}
 _PICTURES = {".png", ".webp", ".jpg", ".jpeg"}
@@ -100,9 +100,7 @@ def _parsed(said: str | Path) -> Any:
 def _of_media(path: Path) -> dict[str, str]:
     """Clips and sounds hold it as a tag of the container. PyAV comes with ComfyUI."""
     try:
-        import av
-
-        with av.open(str(path)) as media:
+        with pictures.opened_media(path) as media:
             tags = {name.lower(): value for name, value in media.metadata.items()}
     except Exception as error:  # noqa: BLE001 - what PyAV raises for a broken file depends on its version
         raise Trouble("no_workflow_in_it", file=path.name) from error

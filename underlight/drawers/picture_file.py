@@ -132,11 +132,18 @@ def _jpeg(file: BinaryIO) -> Written:
         if len(mark) < 2 or mark[0] != 0xFF or mark[1] in (0xD9, 0xDA):
             break
         length = struct.unpack(">H", file.read(2))[0] - 2
-        body = file.read(length)
-        if mark[1] == 0xE1 and body.startswith(b"Exif\0\0"):
-            texts = {**texts, **_exif(body)}
-        elif 0xC0 <= mark[1] <= 0xCF and mark[1] not in (0xC4, 0xC8, 0xCC) and len(body) >= 5:
-            height, width = struct.unpack(">HH", body[1:5])
+        if length < 0:
+            break
+        if mark[1] == 0xE1:
+            body = file.read(length)
+            if body.startswith(b"Exif\0\0"):
+                texts = {**texts, **_exif(body)}
+        elif 0xC0 <= mark[1] <= 0xCF and mark[1] not in (0xC4, 0xC8, 0xCC):
+            body = file.read(length)
+            if len(body) >= 5:
+                height, width = struct.unpack(">HH", body[1:5])
+        else:
+            file.seek(length, 1)
     return Written(texts, width, height)
 
 
