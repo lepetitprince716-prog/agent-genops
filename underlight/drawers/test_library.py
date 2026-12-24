@@ -1,6 +1,8 @@
 import json
 import os
 import struct
+import subprocess
+import sys
 import threading
 import time
 import unittest
@@ -192,6 +194,24 @@ class Fitting(Shelf):
 
     def test_a_file_that_says_nothing_is_unsure(self):
         self.assertEqual(fit.measure({}, {"a": (1, 2)}).state, "unsure")
+
+    def test_a_new_kind_is_learnt_from_one_of_its_files(self):
+        kept, model = self.root / "families.json", made_up.weights(self.painters / "new.safetensors", {f"double_blocks.{n}.img_attn.proj.weight": (3072, 3072) for n in range(19)})
+        kept.write_bytes(families._FILE.read_bytes())
+        self.addCleanup(families.families.cache_clear)
+        with mock.patch.object(families, "_FILE", kept), mock.patch("builtins.print") as said:
+            families.main(["learn", "new", "New kind", str(model)])
+            families.families.cache_clear()
+            known = families.nearest(blocks.of_base(header.read(model).sizes))
+        self.assertEqual((known.id, known.name, known.layers), ("new", "New kind", 19))
+        self.assertIn(str(kept), said.call_args.args[0])
+
+    def test_the_line_that_learns_runs_in_a_pack_folder_of_any_name_and_says_what_it_needs(self):
+        pack, before = Path(families.__file__).parents[1], families._FILE.read_bytes()
+        for words, answer in ((), "<model file>"), (("new", "New", str(self.root / "gone.safetensors")), "gone.safetensors is not there"), (("new", "New", str(self.style("rain"))), "rain.safetensors is a style"):
+            done = subprocess.run([sys.executable, "-B", "drawers", "learn", *words], cwd=pack, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((done.returncode, answer in done.stderr, len(done.stderr.splitlines())), (1, True, 1), done.stderr)
+        self.assertEqual(families._FILE.read_bytes(), before)
 
     def test_the_families_belong_to_files_of_the_model_list(self):
         from underlight.models import catalogue
