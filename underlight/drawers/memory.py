@@ -1,15 +1,19 @@
 from __future__ import annotations
 
-import json
+import math
 import re
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field, replace
+from itertools import islice
 from typing import Any, Literal
 
-from ..hub import sheets
+from ..hub import parsing, sheets
 
 BLOCK = "underlight"
 _LONGEST = 20_000
+_LONGEST_NAME, _LONGEST_ID = 1000, 40
+_MOST_STYLES = 100
+_LONGEST_SEED = 32
 _UNET = ("unet_name", "ckpt_name", "base")
 _TEXTS = ("text", "prompt", "text_g", "text_l", "clip_l", "t5xxl", "value", "string", "string_a", "positive")
 _WEIGHTS = re.compile(r"\.(?:safetensors|sft|gguf|ckpt|pt|pth|bin)$", re.I)
@@ -55,36 +59,45 @@ def block(sheet: str, version: sheets.Version) -> dict[str, Any]:
 
 
 def understand(texts: dict[str, str]) -> Memory:
-    """Read what the desk, ComfyUI, the A1111 family and NovelAI write into their pictures."""
+    """Read what the desk, ComfyUI, the A1111 family and NovelAI write into their pictures. A text that is damaged takes no other one with it."""
+    if told := said(texts, BLOCK):
+        return _from_desk(told, said(texts, "prompt"))
+    if graph := said(texts, "prompt"):
+        return from_graph(graph)
+    if "prompt" in (told := said(texts, "Comment")):
+        return _from_novelai(told, texts)
+    return _from_webui(texts["parameters"]) if "parameters" in texts else Memory()
+
+
+def said(texts: dict[str, str], name: str) -> dict[str, Any]:
+    """The object that stands under a name, empty when there is none that can be read."""
     try:
-        if BLOCK in texts and isinstance(told := json.loads(texts[BLOCK]), dict):
-            return _from_desk(told, texts)
-        if "prompt" in texts and isinstance(graph := json.loads(texts["prompt"]), dict):
-            return from_graph(graph)
-        if "Comment" in texts and isinstance(told := json.loads(texts["Comment"]), dict) and "prompt" in told:
-            return _from_novelai(told, texts)
-        if "parameters" in texts:
-            return _from_webui(texts["parameters"])
-    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
-        pass
-    return Memory()
+        told = parsing.parsed(texts.get(name, ""))
+    except ValueError:
+        return {}
+    return told if isinstance(told, dict) else {}
 
 
-def _from_desk(told: dict[str, Any], texts: dict[str, str]) -> Memory:
-    seen = from_graph(json.loads(texts["prompt"])) if "prompt" in texts else Memory()
-    own = of_block(told)
+def _from_desk(told: dict[str, Any], graph: dict[str, Any]) -> Memory:
+    seen, own = from_graph(graph), of_block(told)
     return replace(own, base=own.base or seen.base, styles=own.styles or seen.styles, seed=seen.seed if own.seed is None else own.seed)
 
 
 def of_block(told: dict[str, Any]) -> Memory:
-    settings = dict(told.get("settings") or {})
-    styles = tuple({"name": str(one["name"]), **({"strength": one["strength"]} if "strength" in one else {})} for one in settings.pop("styles", None) or [])
+    settings = {**told["settings"]} if isinstance(told.get("settings"), dict) else {}
     return Memory(
-        made_by="desk", idea=_text(told.get("idea")), words=_text(told.get("words")), written_by=_text(told.get("written_by")), added=_text(told.get("added")),
-        base=str(settings.pop("base", "")), styles=styles, seed=settings.pop("seed", None), settings=settings,
-        touched=tuple(map(str, told.get("touched") or ())), card=_text(told.get("card")), choice=_text(told.get("choice")),
-        sheet=_text(told.get("sheet")), version=_text(told.get("version")), grew_from=_text(told.get("from")),
+        made_by="desk", idea=_text(told.get("idea")), words=_text(told.get("words")), written_by=_name(told.get("written_by")), added=_text(told.get("added")),
+        base=_name(settings.pop("base", "")), styles=tuple(_worn(settings.pop("styles", None))), seed=_seed(settings.pop("seed", None)), settings=settings,
+        touched=tuple(name for name in _listed(told.get("touched")) if isinstance(name, str)), card=_name(told.get("card")), choice=_name(told.get("choice")),
+        sheet=_name(told.get("sheet"), _LONGEST_ID), version=_name(told.get("version"), _LONGEST_ID), grew_from=_name(told.get("from"), _LONGEST_ID),
     )
+
+
+def _worn(styles: Any) -> Iterator[dict[str, Any]]:
+    """One without a strength is only words."""
+    for one in _listed(styles)[:_MOST_STYLES]:
+        if isinstance(one, dict) and (name := _name(one.get("name"))):
+            yield {"name": name, **({"strength": _number(one["strength"])} if "strength" in one else {})}
 
 
 def from_graph(graph: dict[str, Any]) -> Memory:
@@ -96,13 +109,13 @@ def from_graph(graph: dict[str, Any]) -> Memory:
     if not words:
         words = max((_words(nodes, [name, 0]) for name in nodes), key=len, default="")
     seed = next((value for given in inputs for port in ("seed", "noise_seed") if isinstance(value := _value(nodes, given.get(port)), int) and not isinstance(value, bool)), None)
-    base = next((given[port] for given in inputs for port in _UNET if isinstance(given.get(port), str) and _WEIGHTS.search(given[port])), "")
+    base = next((given[port] for given in inputs for port in _UNET if (name := _name(given.get(port))) and _WEIGHTS.search(name)), "")
     settings = {}
     for port in ("steps", "cfg", "sampler_name", "scheduler", "denoise"):
-        value = next((value for given in inputs if isinstance(value := _value(nodes, given.get(port)), (int, float, str)) and not isinstance(value, bool)), None)
+        value = next((value for given in inputs if (value := _setting(_value(nodes, given.get(port)))) is not None), None)
         if value is not None:
             settings[port] = value
-    return Memory("comfyui", words=words, negative="" if negative == words else negative, base=base, styles=tuple(_styles(inputs)), seed=seed, settings=settings)
+    return Memory("comfyui", words=words, negative="" if negative == words else negative, base=base, styles=tuple(islice(_styles(inputs), _MOST_STYLES)), seed=seed, settings=settings)
 
 
 def _styles(inputs: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
@@ -113,7 +126,7 @@ def _styles(inputs: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
         rows = [port.removesuffix(".lora_name") for port in given if port.endswith(".lora_name")]
         found += [(given[f"{row}.lora_name"], given.get(f"{row}.strength", 1)) for row in rows if given.get(f"{row}.enabled", True)]
         for name, strength in found:
-            if isinstance(name, str) and _WEIGHTS.search(name) and name not in seen and isinstance(strength, (int, float)) and strength:
+            if (name := _name(name)) and _WEIGHTS.search(name) and name not in seen and isinstance(strength, (int, float)) and strength:
                 seen.add(name)
                 yield {"name": name, "strength": round(strength, 3)}
 
@@ -142,9 +155,8 @@ def _value(nodes: dict[str, Any], given: Any) -> Any:
 
 
 def _from_novelai(told: dict[str, Any], texts: dict[str, str]) -> Memory:
-    settings = {name: told[name] for name in ("steps", "scale", "sampler") if isinstance(told.get(name), (int, float, str))}
-    seed = told.get("seed")
-    return Memory("novelai", words=_text(told["prompt"]), negative=_text(told.get("uc")), base=_text(texts.get("Source")), settings=settings, seed=seed if isinstance(seed, int) else None)
+    settings = {name: value for name in ("steps", "scale", "sampler") if (value := _setting(told.get(name))) is not None}
+    return Memory("novelai", words=_text(told["prompt"]), negative=_text(told.get("uc")), base=_name(texts.get("Source")), settings=settings, seed=_seed(told.get("seed")))
 
 
 def _from_webui(text: str) -> Memory:
@@ -154,16 +166,35 @@ def _from_webui(text: str) -> Memory:
     words, _, negative = head.partition("Negative prompt: ")
     told = {name.strip(): value.strip().strip('"') for name, value in re.findall(r'\s*([\w ./-]+):\s*("(?:\\.|[^\\"])*"|[^,]*)(?:,|$)', "Steps: " + tail)} if tail else {}
     seed = told.get("Seed", "")
-    settings = {name: told[key] for key, name in (("Steps", "steps"), ("CFG scale", "cfg"), ("Sampler", "sampler_name"), ("Schedule type", "scheduler")) if told.get(key)}
+    settings = {name: value for key, name in (("Steps", "steps"), ("CFG scale", "cfg"), ("Sampler", "sampler_name"), ("Schedule type", "scheduler")) if (value := _name(told.get(key)))}
     styles = tuple({"name": name, "strength": _number(strength)} for name, strength in _TAG.findall(words))
-    return Memory("webui", words=_text(words), negative=_text(negative), base=_text(told.get("Model")), styles=styles, settings=settings, seed=int(seed) if seed.isdigit() else None)
+    return Memory("webui", words=_text(words), negative=_text(negative), base=_name(told.get("Model")), styles=styles, settings=settings, seed=int(seed) if seed.isdecimal() and len(seed) <= _LONGEST_SEED else None)
 
 
-def _number(text: str) -> float:
+def _number(value: Any) -> float:
+    """A strength. What is no number stands for the usual one."""
     try:
-        return float(text)
-    except ValueError:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return 1
+    return number if math.isfinite(number) else 1
+
+
+def _seed(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _setting(value: Any) -> int | float | str | None:
+    return _name(value) or None if isinstance(value, str) else value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _listed(value: Any) -> list[Any]:
+    return [*value] if isinstance(value, (list, tuple)) else []
+
+
+def _name(value: Any, most: int = _LONGEST_NAME) -> str:
+    """What is longer than any name is none."""
+    return value if isinstance(value, str) and len(value) <= most else ""
 
 
 def _text(value: Any) -> str:
