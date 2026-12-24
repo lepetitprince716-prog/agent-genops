@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import giving, pretend, shelf
+from underlight.cards import giving, on_the_canvas, pretend, shelf
 from underlight.hub import places
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -38,6 +38,24 @@ class Given(unittest.TestCase):
             answer, note = self.give(id)
             self.assertEqual(answer["name"], f"{name} {self.call.say(f'card.{entry.opens}.model.{model}')}")
             self.assertIn(f"**{name}**", note)
+
+    def test_the_desk_knows_every_card_that_was_handed_out_though_no_sheet_of_it_lies_there(self):
+        for card in (card for card in shelf.lying() if isinstance(card, shelf.Card) and card.choices):
+            for choice in card.choices:
+                with self.subTest(card=card.id, choice=choice.id):
+                    document = giving.one_of_ours(self.call, card, choice, "a card")
+                    laid = on_the_canvas.lay_sheet(self.call, "new", empty_for=card.id, model=choice.id, standing=document["extra"]["underlight"]["settings"]).result
+                    self.assertEqual([kind["id"] for kind in laid["kinds"]], [other.id for other in card.choices])
+                    self.assertEqual(laid["document"]["extra"]["underlight"]["card"], card.id)
+
+    def test_no_field_on_a_card_that_was_handed_out_is_called_as_in_the_code(self):
+        for card in (card for card in shelf.lying() if isinstance(card, shelf.Card) and card.choices):
+            for choice in card.choices:
+                document = giving.one_of_ours(self.call, card, choice, "a card")
+                for node in document["nodes"]:
+                    if not node["type"].startswith(("Load", "UnderlightExample")):
+                        bare = [slot["name"] for slot in node["inputs"] if "widget" in slot and slot["name"] != "filename_prefix" and slot.get("label", slot["name"]) == slot["name"]]
+                        self.assertEqual(bare, [], f"{card.id} {choice.id} {node['type']}")
 
     @pretend.with_cards("to_print")
     def test_a_card_that_draws_nothing_says_so(self):

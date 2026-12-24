@@ -10,6 +10,8 @@
 .lg-node [data-widget-type=underlight]:has(.ul-hand) { display: block !important; height: auto !important; margin: 0 24px !important; min-width: 0; }
 .lg-node [data-widget-type=underlight]:has(.ul-hand) > :is([data-part=row-slot], [data-testid=growable-region-handle]) { display: none; }
 .lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
+/* What a node has besides its settings is opened from our own list. */
+:root[data-ul-knobs] .lg-node[data-ul-role] [data-testid=advanced-inputs-button] { display: none; }
 
 /* The place where lines end stays, its name goes, and the words begin beside it. */
 .lg-node:has(.ul-words, .knob-panel) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
@@ -31,7 +33,7 @@
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; }
 
 /* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
-:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role]) [data-testid=node-widget]:not([data-widget-type=underlight]) {
+:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role], :root:not([data-ul-inside]) [data-ul-role]:not([data-ul-role=given])) [data-testid=node-widget]:not([data-widget-type=underlight]) {
   --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0;
   & :is(span, div, input, button, label) { font: var(--type-word); font-family: var(--values); }
   & :is([data-part=widget-number], [data-part=widget-field], [data-part=widget-textarea]) { background: none; }

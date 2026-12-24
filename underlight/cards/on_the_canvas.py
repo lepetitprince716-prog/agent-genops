@@ -39,7 +39,7 @@ def lay_sheet(
     before = holding.before(replace(paper, now=drawn.id), card, as_drawn=True)
     kept = holding.carried(before, card, choice, True) if before else {}
     asked = drawing.for_another(card, choice, {"settings": settings})["settings"]
-    seed = {"seed": drawn.settings["seed"]} if "seed" in drawn.settings else {}
+    seed = {"seed": drawn.settings["seed"]} if "seed" in drawn.settings and "seed" in {control.id for control in card.own_controls(choice)} else {}
     known, own = card.known(call, choice), [before.settings, before.drew] if before and choice.id == before.choice.id else []
     free, _ = bringing.settled(card, choice, {**kept, **seed}, known, own)
     settings_here, brought = bringing.settled(card, choice, {**kept, **seed, **asked}, known, own)
@@ -50,7 +50,7 @@ def lay_sheet(
     wanted = replace(drawn, choice=choice.id, settings=settings_here, prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
     under = sheets.under(paper, drawn) if drawn.state in ("failed", "stopped") else None
-    thing = takes.take(call, card.takes, lies, {**drawn.settings, **settings})
+    thing = takes.take(call, card.takes, lies, {**drawn.settings, **settings}) if lies.version().id else _brought_along(call, card, settings)
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown or under and _picture(call, under), paper.outside)
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model), brought)):
         laid = altered
@@ -70,6 +70,7 @@ def lay_sheet(
         "brought": [{"was": one.was, "now": one.now, "say": one.sentence(call, card), "line": one.line(call)} for one in brought],
         "gone": _gone(call, card, choice, {"idea": drawn.idea, "settings": wearing.worn(settings_here), "sheet": paper.id} if own and not standing else {"idea": "", "settings": theirs or settings_here, "sheet": ""}),
         "stands_for": thing.stands_for,
+        "taken": [name for name, what in card.takes.items() if what != "words"],
         "own": {control.id: {option: values[control.id] for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind in ("choice", "number", "switch")},
         "called": _called(call, card, choice),
         "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
@@ -99,6 +100,11 @@ def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:
         if version or trouble.code not in ("unknown_sheet", "desk_is_empty"):
             raise
     return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(_undrawn(call, shelf.card(card)),))
+
+
+def _brought_along(call: Call, card: shelf.Card, given: dict[str, Any]) -> takes.Taken:
+    """What an empty sheet begins with. No picture lies on it yet, so nothing is missing."""
+    return takes.take(call, {name: what for name, what in card.takes.items() if given.get(name)}, None, given)
 
 
 def _undrawn(call: Call, card: shelf.Card) -> sheets.Version:

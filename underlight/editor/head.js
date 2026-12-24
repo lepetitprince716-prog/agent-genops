@@ -1,4 +1,5 @@
 import { app } from '/scripts/app.js'
+import { isLaidOut } from './aside.js'
 import { ask, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
@@ -177,7 +178,8 @@ function lookOver(now, mark) {
 function showPictures(mark, canOpen) {
   for (const { node, role } of sheets()) {
     if (role === 'given' ? !fileOf(node) && !named(node) : role !== 'gives' || !canOpen) continue
-    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight]), [data-testid=advanced-inputs-button]) { display: none; }`
+    const kept = (node.widgets ?? []).filter(isLaidOut).map(({ name }) => `:not([data-widget-name="${CSS.escape(name)}"])`).join('')
+    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight])${kept},[data-testid=advanced-inputs-button]) { display: none; }`
     if (given.has(node)) speak(given.get(node), say('editor.swap'))
   }
   for (const { node } of quietSteps(said())) {
