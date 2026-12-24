@@ -136,6 +136,17 @@ class Handed(Here):
         self.assertIn("folder", about.everyone()["Fizgig"].bases["illustrious"].files)
         self.assertEqual(self.laid(replace(plan, files={**plan.files, "folder": str(self.base / "words")})), ("models--sdxl", {"vae/config.json": "{}"}))
 
+    def test_moss_image_is_trained_there_with_the_word_list_of_our_folder(self):
+        self.text("words/hub/models--OpenMOSS-Team--MOSS-Image-SFT/refs/main", "abc")
+        self.text("words/hub/models--OpenMOSS-Team--MOSS-Image-SFT/snapshots/abc/tokenizer/tokenizer.json", "list")
+        plan = self.plan("moss-style", values={"timesteps": "truncated_logit_normal"})
+        runs, told = self.told(plan)
+        self.assertEqual([run.words[run.words.index("--model") + 1] for run in runs[:2]], [plan.files["vae"], plan.files["text_encoder"]])
+        self.assertEqual({run.words[run.words.index("--family") + 1] for run in runs}, {"moss_image"})
+        self.assertEqual((told["--dit"], told["--precision"], told["--blocks_to_swap"], told["--network_dim"]), ([plan.files["dit"]], ["auto"], ["-1"], ["32"]))
+        self.assertEqual((handing.hand(plan, look_only=True).left_out, handing.hand(replace(plan, values={**plan.values, "timesteps": "sigmoid"}), look_only=True).left_out), ((), ("timesteps",)))
+        self.assertEqual(self.laid(replace(plan, files={**plan.files, "folder": str(self.base / "words")})), ("models--OpenMOSS-Team--MOSS-Image-Base", {"tokenizer/tokenizer.json": "list"}))
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")

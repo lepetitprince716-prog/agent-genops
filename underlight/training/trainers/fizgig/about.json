@@ -78,6 +78,26 @@
     "min_snr": {"to": "--family_option[]", "as": "min_snr={value}", "unless": [0]},
     "noise_offset": {"to": "--family_option[]", "as": "noise_offset={value}", "unless": [0]}
    }
+  },
+  "moss": {
+   "program": "src/fizgig/families/moss_image.py",
+   "files": {"dit": "--dit", "vae": "--vae", "text_encoder": "--text_encoder", "folder": ""},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "--family": "moss_image",
+    "--output_dir": "{here}",
+    "--output_name": "{name}",
+    "--dataset_config": "{here}/data.toml",
+    "--max_train_epochs": "{looks}",
+    "--save_every_n_epochs": "{save_after_looks}",
+    "--save_state": true,
+    "--keep_last_n_states": 1,
+    "--precision": "auto",
+    "--metadata_thumbnail": "off",
+    "--blocks_to_swap": -1
+   },
+   "words": {"timesteps": {"as": {"truncated_logit_normal": {}}}},
+   "pairs": {"lora": 252}
   }
  },
  "knows": {"--": [{"argparse": ["src/fizgig/families/train.py"]}]},

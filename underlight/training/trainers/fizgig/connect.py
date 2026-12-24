@@ -45,9 +45,11 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def _word_lists(plan: Plan, hub: Path) -> None:
-    """It asks Hugging Face for the word lists of Anima and SDXL. ComfyUI brings those of Anima, those of SDXL lie in our folder. They are laid where the trainer looks first, and nothing goes online."""
-    if plan.files.get("folder") and (ours := Path(plan.files["folder"]) / "hub").is_dir():
-        shutil.copytree(ours, hub, dirs_exist_ok=True)
+    """It asks Hugging Face for the word lists of Anima, SDXL and MOSS-Image. ComfyUI brings those of Anima, the others lie in our folder. They are laid where the trainer looks first, and nothing goes online."""
+    if folder := plan.files.get("folder"):
+        for one in (Path(folder) / "hub").glob("models--*"):
+            # Ours is the list of MOSS-Image-SFT. MOSS-Image-Base has the same one, and Fizgig asks for that.
+            shutil.copytree(one, hub / one.name.replace("MOSS-Image-SFT", "MOSS-Image-Base"), dirs_exist_ok=True)
     if plan.base == "anima":
         last = places.last_start()
         comfy = (last.places if last else places.guessed()).comfy / "comfy" / "text_encoders"
