@@ -20,9 +20,10 @@ LIMIT = 480
 # Suites run side by side, so none of them may take every core for its arithmetic.
 THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
 WATCHED = """
-import faulthandler, sys, unittest
+import faulthandler, os, sys, unittest
 faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True)
-sys.path.insert(0, "")  # the Python that comes with ComfyUI's portable leaves the folder out
+# The Python that comes with ComfyUI's portable leaves out this folder and PYTHONPATH.
+sys.path[:0] = ["", *filter(None, os.environ.get("PYTHONPATH", "").split(os.pathsep))]
 class Loader(unittest.TestLoader):
     # A file that needs ComfyUI says so while it is imported. Named one by one, unittest would take that for a fault.
     def loadTestsFromName(self, name, module=None):
