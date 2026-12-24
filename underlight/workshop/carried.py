@@ -2,15 +2,13 @@
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..canvas import CwcError, exceeds_depth, load_canvas
-from ..hub import Trouble
+from ..canvas import CwcError, load_canvas
+from ..hub import Trouble, parsing
 
-_LARGEST = 64_000_000
 _MEDIA = {".mp4", ".webm", ".mkv", ".mov", ".gif", ".flac", ".mp3", ".opus", ".ogg", ".wav"}
 _PICTURES = {".png", ".webp", ".jpg", ".jpeg"}
 HOLD_WORDS = _PICTURES | _MEDIA
@@ -38,9 +36,7 @@ def open_file(path: Path) -> Carried:
     elif ending in _MEDIA:
         said = _of_media(path)
     else:
-        if path.stat().st_size > _LARGEST:
-            raise Trouble("no_workflow_in_it", file=path.name)
-        return from_json(_parsed(path.read_text(encoding="utf-8-sig", errors="replace")), path.stem)
+        return from_json(_parsed(path), path.stem)
     found = {name: _parsed(said[name]) for name in ("workflow", "prompt") if said.get(name)}
     if not any(isinstance(each, dict) and each for each in found.values()):
         raise Trouble("no_workflow_in_it", file=path.name)
@@ -91,14 +87,14 @@ def _checked(document: dict[str, Any]) -> dict[str, Any]:
         raise Trouble("workflow_damaged", detail="; ".join(each.message for each in error.findings)[:300]) from None
 
 
-def _parsed(text: str) -> Any:
-    """ComfyUI writes NaN where a node remembers one, which is no JSON."""
-    if exceeds_depth(text):
-        return None
+def _parsed(said: str | Path) -> Any:
+    """What a text or a file says. None for what is no JSON: there is no workflow in it."""
     try:
-        return json.loads(re.sub(r"(?<=[:\[,\s])(?:NaN|-?Infinity)(?=\s*[,\]}])", "null", text))
-    except (ValueError, RecursionError):
+        return parsing.parsed_file(said) if isinstance(said, Path) else parsing.parsed(said)
+    except ValueError:
         return None
+    except OSError:
+        raise Trouble("file_held", file=said.name, folder=str(said.parent)) from None
 
 
 def _of_media(path: Path) -> dict[str, str]:

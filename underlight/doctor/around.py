@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import re
 import sys
 import threading
 from collections.abc import Callable
@@ -57,14 +56,14 @@ class Around:
         return self.once("engine", self._engine)
 
     def _engine(self) -> Engine:
-        comfy = _version(self.call.places.comfy / "comfyui_version.py")
+        comfy = machine.version_in(self.call.places.comfy / "comfyui_version.py")
         if self.last is None:
             return Engine(comfy)
         home = Path(self.last.python).parent
         places_to_look = [home / "Lib" / "site-packages", home.parent / "Lib" / "site-packages", *home.parent.glob("lib/python3*/site-packages")]
         packages = next((p for p in places_to_look if (p / "torch").is_dir()), None)
         python = next((p.name[len("python3"):].split(".")[0].split("_")[0] for p in home.glob("python3*.dll") if p.stem != "python3"), "")
-        return Engine(comfy, _version(packages / "torch" / "version.py") if packages else "", f"3.{python}" if python else "", packages)
+        return Engine(comfy, machine.version_in(packages / "torch" / "version.py") if packages else "", f"3.{python}" if python else "", packages)
 
     @property
     def start(self) -> diary.Start | None:
@@ -142,11 +141,3 @@ class Around:
             if name not in self._kept:
                 self._kept[name] = read()
             return self._kept[name]
-
-
-def _version(file: Path) -> str:
-    try:
-        found = re.search(r"""^__version__\s*(?::\s*\w+\s*)?=\s*['"]([^'"]+)""", file.read_text(encoding="utf-8"), re.M)
-    except OSError:
-        return ""
-    return found[1] if found else ""

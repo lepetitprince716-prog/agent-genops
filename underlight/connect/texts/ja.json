@@ -1,6 +1,7 @@
 {
- "ask.connect_ai": "{name} にこの机を教えますか？{file} に次の部分を書き足します。元のファイルは、日付を付けた控えを隣に残します。\n{entry}",
- "ask.disconnect_ai": "{name} からこの机を外しますか？{file} から消えるのは、こちらで書き足した部分だけです。",
+ "ask.connect_ai": "{name} がどの会話でもこの机を使えるようにしますか？描きたいものを言うだけでよくなります。\n{guides}{file} に次の部分を書き足します。元のファイルは、日付を付けた控えを隣に残します。\n{entry}",
+ "connect.guides": "使い方を教える説明書を {folder} にコピーします。\n",
+ "ask.disconnect_ai": "{name} からこの机を外しますか？{file} から消えるのは、こちらで書き足した部分だけです。コピーした説明書も一緒に外します。",
  "connect.next.offer": "絵はもう本人のページにあります。ここで聞いてください：どの会話でもこの道具を使えるようにして、これからは描いてほしいものを言うだけにしますか。はい、と言われたらこれを実行します。",
  "connect.next.which": "あなたが動いているのは {name} ですか。違うときは、上の一覧にある自分のプログラムの id に替えてください。",
  "connect.half": "接続は半分だけです。{name} には机の道具がありますが、いつ使うかを教えるスキルがまだありません。",
@@ -30,7 +31,7 @@
  "trouble.ai_settings_busy": "ちょうど {name} が設定を保存していたため、何も変更していません。",
  "trouble.ai_settings_busy.connect_ai": "もう一度試す",
  "trouble.ai_settings_busy.disconnect_ai": "もう一度試す",
- "trouble.ai_settings_locked": "Windows が {file} への書き込みを許可しませんでした（{detail}）。先に {name} を閉じてください。",
+ "trouble.ai_settings_locked": "{name} の設定ファイル {file} を今は書き換えられません（{detail}）。先に {name} を閉じてください。それでも変わらないときは、このファイルに書き込めるか確かめてください。",
  "trouble.ai_settings_locked.connect_ai": "閉じたので、もう一度試す",
  "trouble.ai_settings_locked.disconnect_ai": "閉じたので、もう一度試す"
 }

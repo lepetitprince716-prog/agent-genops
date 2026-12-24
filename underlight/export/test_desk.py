@@ -1,5 +1,6 @@
 """One file for each place: what is cut, what the words do, and what a copy for others gives away."""
 import base64
+import errno
 import io
 import re
 import unittest
@@ -71,6 +72,13 @@ class Leaving(Table):
         self.drawn(image or drawing(), sheet=sheet, idea="my secret idea", source="v1", settings={"poster": {"words": "Words", "shown": [composition]}})
         return sheet, sheets.change(self.call, sheet, "v2", card="lettering")
 
+    def of_file(self, name, image, **more):
+        """A sheet whose picture is this file."""
+        sheet = self.drawn(drawing())
+        image.save(self.call.places.output / name, **more)
+        sheets.change(self.call, sheet, "v1", pieces=[sheets.Piece(name, "picture", {})], picture=name)
+        return sheet
+
     def seen(self, sheet, place, **more):
         answer = operations.run("show_save", {"sheet": sheet, "place": place, **more}, self.call.__class__(self.call.language, "page", self.call.places, self.call.comfy))
         self.assertTrue(answer["ok"], answer)
@@ -116,6 +124,11 @@ class Leaving(Table):
         np.testing.assert_array_equal(now[~holes][:, :3], before[~holes][:, :3])
         self.assertLessEqual(np.abs(now - before)[..., 3].max(), 1)
         self.assertEqual(self.saved(sheet, "square")[0].suffix, ".jpg")
+
+    def test_a_picture_in_printing_inks_looks_as_its_own_profile_says(self):
+        sheet = self.of_file("inks.tif", Image.new("CMYK", (9, 9), (255, 0, 0, 0)), icc_profile=cmyk_profile())
+        with Image.open(self.saved(sheet, "web")[0]) as saved:
+            np.testing.assert_allclose(saved.getpixel((4, 4)), (108, 255, 255), atol=6)
 
     def test_the_person_puts_the_frame_elsewhere_and_a_chat_saves_it_there(self):
         sheet = self.drawn(drawing())
@@ -410,6 +423,27 @@ class Leaving(Table):
         page = self.call.__class__("en", "page", self.call.places, self.call.comfy)
         self.assertEqual(operations.run("show_saved", {"file": "C:\\Windows\\win.ini"}, page)["trouble"]["code"], "saved_file_gone")
 
+    def test_looking_at_a_print_fetches_nothing_and_says_what_saving_would(self):
+        sheet = self.drawn(drawing())
+        self.assertEqual((self.seen(sheet, "a4")["printed"], self.seen(sheet, "a4")["fetches"]), (True, ""))
+        with mock.patch.object(desk, "_listed", lambda: {"url": "https://example.org/other.icc", "bytes": 9_000_000, "sha256": "", "registered_as": "TEST"}), mock.patch.object(desk, "_fetch") as fetched:
+            seen = self.seen(sheet, "a4")
+        self.assertEqual((seen["printed"], seen["fetches"]), (False, "9 MB"))
+        fetched.assert_not_called()
+
+    def test_the_size_and_the_kind_of_a_whole_picture_are_known_before_it_is_saved(self):
+        sheet = self.drawn(drawing())
+        for place, kind in (("mine", "PNG"), ("web", "JPG")):
+            seen = self.seen(sheet, place)
+            with Image.open(self.saved(sheet, place)[0]) as image:
+                self.assertEqual((tuple(seen["pixels"]), seen["format"]), (image.size, kind))
+
+    def test_each_scene_of_the_same_person_is_called_after_its_own_words(self):
+        sheet = self.drawn(drawing(), idea="a girl in the rain")
+        self.drawn(drawing(), sheet=sheet, idea="the girl builds a castle", source="v1")
+        sheets.change(self.call, sheet, "v2", card="same_person")
+        self.assertEqual(self.saved(sheet, "mine")[0].stem, "the girl builds a castle")
+
     def test_a_poster_is_called_after_its_title(self):
         sheet, _ = self.lettered(poster())
         self.assertEqual(self.saved(sheet, "a4")[0].name, "Words 0 A4.pdf")
@@ -532,9 +566,36 @@ class Saving(Table):
         sheets.add(self.call, sheet, card="circle_it", choice="", idea="without the tree", source=lies.id, state="done", picture=lies.picture, pieces=lies.pieces, width=8, height=8)
         self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).name, "A fox in the snow.png")
 
+    def test_a_file_has_its_name_only_when_it_is_whole(self):
+        sheet, folder = self.drawn(noise(8, 8), idea="fox"), self.home / "Pictures"
+        with mock.patch.object(saving.os, "fsync", side_effect=OSError(errno.ENOSPC, "No space left on device")):
+            self.assertEqual(self.do("save_as", sheet=sheet)["trouble"]["code"], "cannot_save")
+        self.assertEqual([*folder.iterdir()], [])
+
+    def test_what_has_the_name_already_is_left_alone_on_every_drive(self):
+        folder = self.home / "Pictures"
+        (folder / "fox.png").mkdir()
+        (folder / "fox 2.png").write_bytes(b"mine")
+        try:
+            (folder / "fox 3.png").symlink_to(self.home / "nowhere")
+        except OSError:  # Windows allows links only to developers
+            (folder / "fox 3.png").touch()
+        self.assertEqual(saving.write_new(folder, "fox", ".png", b"new").name, "fox 4.png")
+        with mock.patch.object(saving.os, "link", side_effect=PermissionError(errno.EPERM, "no second names here")):
+            self.assertEqual(saving.write_new(folder, "fox", ".png", b"newer").name, "fox 5.png")
+        self.assertEqual(sorted(file.name for file in folder.iterdir()), ["fox 2.png", "fox 3.png", "fox 4.png", "fox 5.png", "fox.png"])
+        self.assertEqual([(folder / f"fox {n}.png").read_bytes() for n in (2, 4, 5)], [b"mine", b"new", b"newer"])
+        self.assertFalse((self.home / "nowhere").exists())
+
     def test_names_windows_takes(self):
         for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60), ("a lighthouse keeper paints the railing while seagulls watch him closely", "a lighthouse keeper paints the railing while seagulls watch"), ("雨" * 40 + "，" + "雪" * 40, "雨" * 40)):
             self.assertEqual(saving.name_from(idea), name)
+
+    def test_names_show_every_letter_they_have_and_fit_on_every_drive(self):
+        for idea, name in (("\u202egnp.xof", "gnp.xof"), ("a fox\ud83e\x7f 2", "a fox 2"), ("\u200b\u2066", "picture"), ("com¹", "com¹ picture"), ("CONIN$.a", "CONIN$.a picture"), ("e\u0301té", "e\u0301té"), ("\U0001f468\u200d\U0001f469 می\u200cشود", "\U0001f468\u200d\U0001f469 می\u200cشود")):
+            self.assertEqual(saving.name_from(idea), name)
+        for letter in "狐\U0001f98a":
+            self.assertLess(len(f"{saving.name_from(letter * 300)} 1000.jpg".encode()), 143, letter)
 
     def test_the_folder_the_person_named_is_remembered(self):
         sheet, mine = self.drawn(noise(8, 8)), self.home / "foxes"

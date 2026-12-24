@@ -18,13 +18,13 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 ## 能做什么
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="824" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
-  <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="410" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
-  <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="410" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
-  <img src="assets/underlight/envelope-change-zh-Hans.webp" width="410" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
-  <img src="assets/underlight/envelope-motion-zh-Hans.webp" width="410" alt="动起来。静止的画，和起了风的同一张画。">
-  <img src="assets/underlight/envelope-3d-zh-Hans.webp" width="410" alt="3D。画里的袜子，和转到侧面的袜子模型。">
-  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="410" alt="拿去用。原来的画，和加了标题、时间的海报。">
+  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="99%" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
+  <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="49%" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
+  <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="49%" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
+  <img src="assets/underlight/envelope-change-zh-Hans.webp" width="49%" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
+  <img src="assets/underlight/envelope-motion-zh-Hans.webp" width="49%" alt="动起来。静止的画，和起了风的同一张画。">
+  <img src="assets/underlight/envelope-3d-zh-Hans.webp" width="49%" alt="3D。画里的袜子，和转到侧面的袜子模型。">
+  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="拿去用。原来的画，和加了标题、时间的海报。">
 </p>
 
 - **出图**：写一句，画一张。也可以先看 32 张小样，挑一张。
@@ -69,9 +69,9 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“新的一张”和“圈一处改”也能跑完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
 
 <p>
-  <img src="assets/underlight/lion.webp" width="270" alt="狮子坐在理发椅上，鬃毛正被吹干。">
-  <img src="assets/underlight/hen.webp" width="270" alt="谷仓里点着灯，母鸡的影子是一头霸王龙，狐狸正要溜走。">
-  <img src="assets/underlight/snowman.webp" width="270" alt="雪人用手替蜡烛挡雨，自己正在融化。">
+  <img src="assets/underlight/lion.webp" width="32%" alt="狮子坐在理发椅上，鬃毛正被吹干。">
+  <img src="assets/underlight/hen.webp" width="32%" alt="谷仓里点着灯，母鸡的影子是一头霸王龙，狐狸正要溜走。">
+  <img src="assets/underlight/snowman.webp" width="32%" alt="雪人用手替蜡烛挡雨，自己正在融化。">
 </p>
 
 三张都是在 RTX 5080 上画的，用的是 MOSS-Image 和画桌里能选的画风。

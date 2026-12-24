@@ -18,13 +18,13 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 ## 能做什麼
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hant.webp" width="824" alt="畫圖：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的圖。">
-  <img src="assets/underlight/envelope-lines-zh-Hant.webp" width="410" alt="線稿：畫裡的襪子，和同一張圖的黑白線稿。">
-  <img src="assets/underlight/envelope-colour-zh-Hant.webp" width="410" alt="上色：線稿，和每一塊都鋪上平整顏色的同一張圖。">
-  <img src="assets/underlight/envelope-change-zh-Hant.webp" width="410" alt="改圖：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
-  <img src="assets/underlight/envelope-motion-zh-Hant.webp" width="410" alt="動起來：靜止的圖，和起了風的同一張圖。">
-  <img src="assets/underlight/envelope-3d-zh-Hant.webp" width="410" alt="3D：畫裡的襪子，和轉了一點角度的襪子立體模型。">
-  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="410" alt="拿去用：原本的圖，和加上標題、日期之後的海報。">
+  <img src="assets/underlight/envelope-draw-zh-Hant.webp" width="99%" alt="畫圖：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的圖。">
+  <img src="assets/underlight/envelope-lines-zh-Hant.webp" width="49%" alt="線稿：畫裡的襪子，和同一張圖的黑白線稿。">
+  <img src="assets/underlight/envelope-colour-zh-Hant.webp" width="49%" alt="上色：線稿，和每一塊都鋪上平整顏色的同一張圖。">
+  <img src="assets/underlight/envelope-change-zh-Hant.webp" width="49%" alt="改圖：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
+  <img src="assets/underlight/envelope-motion-zh-Hant.webp" width="49%" alt="動起來：靜止的圖，和起了風的同一張圖。">
+  <img src="assets/underlight/envelope-3d-zh-Hant.webp" width="49%" alt="3D：畫裡的襪子，和轉了一點角度的襪子立體模型。">
+  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="拿去用：原本的圖，和加上標題、日期之後的海報。">
 </p>
 
 - **畫圖**：寫一句，畫一張。也可以先看 32 張小圖，挑一張。
@@ -69,9 +69,9 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 這些都是在 Windows 11 和這一張卡上試的。把它的顯示記憶體限制在 8 GB，「新的一張」和「圈一處改」也跑得完，真正的 8 GB 顯示卡還沒試過。Windows 10、AMD 顯示卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都還沒試過。
 
 <p>
-  <img src="assets/underlight/lion.webp" width="270" alt="獅子坐在理髮椅上，讓人吹乾鬃毛。">
-  <img src="assets/underlight/hen.webp" width="270" alt="提燈照亮的穀倉裡，一隻母雞的影子是暴龍，狐狸正要溜走。">
-  <img src="assets/underlight/snowman.webp" width="270" alt="雪人用手替蠟燭擋雨，自己正在融化。">
+  <img src="assets/underlight/lion.webp" width="32%" alt="獅子坐在理髮椅上，讓人吹乾鬃毛。">
+  <img src="assets/underlight/hen.webp" width="32%" alt="提燈照亮的穀倉裡，一隻母雞的影子是暴龍，狐狸正要溜走。">
+  <img src="assets/underlight/snowman.webp" width="32%" alt="雪人用手替蠟燭擋雨，自己正在融化。">
 </p>
 
 三張都是在 RTX 5080 上畫的，用的是 MOSS-Image 和畫桌裡可以選的畫風。
@@ -136,7 +136,7 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 ## 用 agent 管理繪圖模型
 
-這裡還有一套工具箱，讓程式開發 agent 替你照顧本機或伺服器上的 ComfyUI，並附實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md#给用-agent-管图像模型的人)。
+這個儲存庫還有一套工具箱，讓程式開發 agent 替你照顧本機或伺服器上的 ComfyUI，並附一本實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md#给用-agent-管图像模型的人)。
 
 ## 貢獻與授權
 

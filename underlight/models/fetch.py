@@ -17,6 +17,11 @@ def fetch(file: dict[str, Any], target: Path, report: nearest.Report, note: near
     nearest.fetch(places, target, file["bytes"], file["sha256"], report, note)
 
 
+def itself(lying: Path) -> Path:
+    """The file behind a link. A hard link to a link is one more link, and leads nowhere from another folder."""
+    return lying.resolve() if lying.is_symlink() else lying
+
+
 def take_over(file: dict[str, Any], lying: Path, target: Path, report: nearest.Report) -> bool:
     """Use a file that another ComfyUI on this computer has: linked on the same drive, copied from another. False when it is not the same file."""
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -24,7 +29,7 @@ def take_over(file: dict[str, Any], lying: Path, target: Path, report: nearest.R
         return False
     if not target.exists():
         try:
-            os.link(lying, target)
+            os.link(itself(lying), target)
             return True
         except OSError:
             pass

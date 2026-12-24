@@ -41,7 +41,7 @@ A ComfyUI of its own in a new folder. `D:\Underlight` is an example; on a comput
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en
 ```
 
-It comes back at once. A small window asks the person for a yes, and then it goes on by itself for 10 to 25 minutes. Tell them both. This line says how far it is, and at the end the address of the desk or what is wrong and what helps:
+It comes back at once. A small window asks the person for a yes: that is the left button, and its word is in the language of Windows. Then it goes on by itself for 10 to 25 minutes. Tell them both and end your turn, because they hear nothing while you wait or look again in a loop. When they write again, this line says how far it is, and at the end the address of the desk or what is wrong and what helps:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Progress "D:\Underlight" -Language en
@@ -55,7 +55,7 @@ Into a ComfyUI that is there already:
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyUI_windows_portable" -Language en
 ```
 
-The person says yes in a small window here too. This adds the folder `custom_nodes\underlight-sketchiii`, notes the language in `user\underlight`, and changes no file that was there. Then ask the person to close ComfyUI and start it the way they always do.
+The person says yes in a small window here too, and this command waits for it: tell them about the left button before you run it. It adds the folder `custom_nodes\underlight-sketchiii`, notes the language in `user\underlight`, and changes no file that was there. Then ask the person to close ComfyUI and start it the way they always do.
 
 Only one piece, for somebody who wants no more than titles on pictures (`poster`) or the doctor (`doctor`), needs no installer. Run this in the folder `underlight`, with the Python of that ComfyUI, then start ComfyUI again:
 
@@ -79,13 +79,14 @@ From here on `CLI` stands for that Python, `-s` and that `cli.py`. Every tool of
 
 ## 5. The first picture
 
-`anima-turbo` draws, `krea2-turbo` makes photographs:
+`anima-turbo` draws, `krea2-turbo` makes photographs. The person says yes on the desk:
 
 ```
 CLI get_ready --model anima-turbo
+CLI wait
 ```
 
-The person says yes on the desk. Run the line behind `NEXT:` in each answer until the model is there; `wait` takes 45 seconds at most. Then ask the person what they want to see:
+`wait` answers after 45 seconds at the latest and says about how many minutes are left. Tell the person and end your turn; look again when they write. Once the model is there, ask them what they want to see:
 
 ```
 CLI make --idea "a hen in a barn at night, its shadow is a dinosaur"
@@ -109,7 +110,7 @@ CLI connect_ai --program claude_code
 
 `list_ai` names the programs it found, with the word that goes after `--program`, and the lines to add for any other.
 
-The person says yes on the desk, because this adds one entry to your program's settings. A dated copy of the settings file is kept beside it. Then the person restarts your program once, and you have the tools `list_cards`, `make`, `look` and the rest. Until then the commands do the same.
+The person says yes on the desk, because this adds one entry to your program's settings and copies the guides of the desk into its folder for skills, where it has one. Tell them both. A dated copy of the settings file is kept beside it. Then the person restarts your program once, and you have the tools `list_cards`, `make`, `look` and the rest. Until then the commands do the same.
 
 ## Take it out again
 
@@ -119,7 +120,7 @@ All of it, where this installer made the ComfyUI:
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -RemoveAll "D:\Underlight" -Language en
 ```
 
-A small window asks the person. After their yes it saves the pictures, closes ComfyUI and puts the folder into the recycle bin. Never delete it with a command, not even after they said yes to you: that would be gone for good.
+A small window asks the person, with the yes on the left again. Tell them, and end your turn. After their yes it saves the pictures, closes ComfyUI and puts the folder into the recycle bin. Never delete it with a command, not even after they said yes to you: that would be gone for good.
 
 Only Underlight, out of a ComfyUI that stays. Ask first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
 

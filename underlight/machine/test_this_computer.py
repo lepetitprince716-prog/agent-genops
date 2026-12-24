@@ -1,5 +1,9 @@
 import json
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,6 +11,7 @@ from unittest import mock
 
 from underlight.hub.call import Call
 from underlight.machine import Graphics, Unknown, card_gb, comfyui_version, summary
+from underlight.machine.host import Adapter
 from underlight.machine.this_computer import Computer, _read, computer, model_folders, shown
 
 MODULE = "underlight.machine.this_computer"
@@ -31,6 +36,15 @@ class Summary(unittest.TestCase):
             with mock.patch(f"{MODULE}.this_host", lambda: host), mock.patch(f"{MODULE}.graphics", lambda host: seen):
                 self.assertEqual(_read(), Computer("", size, 16))
 
+    def test_a_card_that_would_not_say_is_not_hidden_by_the_processors_own_graphics(self):
+        for own in (Adapter(0x8086, 0x46A6, "Intel(R) Iris(R) Xe Graphics", 128, "31.0.101.4502"), Adapter(0x1002, 0x1681, "AMD Radeon(TM) Graphics", 2048, "31.0.21912.14")):
+            cards = [own, Adapter(0x10DE, 0x28E0, "NVIDIA GeForce RTX 4060 Laptop GPU", None, None)]
+            host = SimpleNamespace(adapters=lambda: cards, nvidia_smi=lambda: None, platform="win32", memory=lambda: SimpleNamespace(ram_total=16 * 1024**3))
+            with self.subTest(own.name), mock.patch(f"{MODULE}.this_host", lambda: host):
+                self.assertEqual(_read(), Computer("", None, 16))
+                cards.pop()
+                self.assertEqual(_read(), Computer(own.name, own.vram_mb // 1024, 16))
+
     def test_another_computer_is_pretended_only_while_developing(self):
         pretended = {"UNDERLIGHT_PRETEND": json.dumps({"card_gb": 3, "memory_gb": 4, "model_folders": []})}
         with mock.patch.dict(os.environ, {**pretended, "UNDERLIGHT_DEV": "1"}):
@@ -44,6 +58,16 @@ class Summary(unittest.TestCase):
 
     def test_a_folder_without_comfyui_has_no_version(self):
         self.assertIsInstance(comfyui_version(Path("no such folder")), Unknown)
+
+
+class Alone(unittest.TestCase):
+    def test_this_folder_reads_the_computer_without_the_pack_and_without_a_package(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copytree(Path(__file__).parent, Path(folder) / "machine", ignore=shutil.ignore_patterns("test_*", "__pycache__"))
+            asks = "import sys; sys.path.insert(0, sys.argv[1]); import machine; print(machine.computer())"
+            done = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", asks, folder], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Computer(", done.stdout)
 
 
 if __name__ == "__main__":

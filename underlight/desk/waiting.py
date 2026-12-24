@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 import time
+from dataclasses import replace
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, events, operation, operations, settings
@@ -35,8 +36,9 @@ def kept(call: Call) -> dict[str, Any] | None:
 
 
 def go_on(call: Call) -> None:
+    """The idea was given at this computer, whichever device has the page open now."""
     if kept(call) and _waiter.acquire(blocking=False):
-        threading.Thread(target=_wait_for_model, args=(call,), name="underlight waiting idea", daemon=True).start()
+        threading.Thread(target=_wait_for_model, args=(replace(call, far=False),), name="underlight waiting idea", daemon=True).start()
 
 
 def _wait_for_model(call: Call) -> None:

@@ -75,9 +75,16 @@ def _find(addon: str) -> AddOn:
 
 
 def _told(call: Call, addon: AddOn) -> dict[str, Any]:
-    words = addon.words(call.language)
+    try:
+        words = addon.words(call.language)
+    except (OSError, ValueError):
+        words = {}  # switching it on says what is wrong with them
+
+    def its(name: str, instead: str = "") -> str:
+        return words.get(f"addon.{addon.id}.{name}", instead)
+
     return {
-        "id": addon.id, "on": loading.is_on(addon.id), "cards": loading.cards_of(addon.id), "name": words[f"addon.{addon.id}.name"], "line": words[f"addon.{addon.id}.line"],
-        "keeps": words.get(f"addon.{addon.id}.keeps", "") if outside.keeps(call, addon.id) else "", "terms": addon.about.get("terms", ""),
-        **({"more": {"say": words[f"addon.{addon.id}.more"], "page": addon.about["more"]}} if "more" in addon.about else {}),
+        "id": addon.id, "on": loading.is_on(addon.id), "cards": loading.cards_of(addon.id), "name": its("name", addon.id), "line": its("line"),
+        "keeps": its("keeps") if outside.keeps(call, addon.id) else "", "terms": addon.about.get("terms", ""),
+        **({"more": {"say": its("more", addon.about["more"]), "page": addon.about["more"]}} if "more" in addon.about else {}),
     }

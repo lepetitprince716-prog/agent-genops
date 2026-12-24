@@ -22,6 +22,7 @@ def txt2img():
 SYNTHETIC = {
     "TestSocketless": {"input": {"required": {"names": ["COMFY_BRANCH_INPUT_NAMES", {}]}}, "output": ["INT"]},
     "TestMulti": {"input": {"required": {"pick": ["COMBO", {"options": ["a", "b"], "multi_select": True}]}}, "output": ["INT"]},
+    "TestDevice": {"input": {"required": {"device": ["INT", {"default": 0, "min": 0, "max": -1}]}}, "output": ["INT"]},
 }
 
 
@@ -261,6 +262,12 @@ class E5LiteralTest(CheckCase):
         self.assertEqual(finding.data, {"min": 1, "max": 10000})
         self.only(self.sampler_with(denoise=1.5), Code.E5)
         self.passes(self.sampler_with(steps=1, denoise=0.0))
+
+    def test_range_that_holds_no_number_is_a_warning(self):
+        self.registry = synthetic_registry()
+        authoring, findings = self.passes({"d": {"class_type": "TestDevice", "inputs": {"device": 0}}})
+        self.assertEqual([(f.code, f.severity, f.data) for f in findings], [(Code.E5, Severity.WARNING, {"min": 0, "max": -1})])
+        self.assertEqual(authoring.full[authoring.ids["d"]]["inputs"], {"device": 0})
 
     def test_combo_value_outside_the_list_is_a_warning(self):
         authoring, findings = self.passes(self.sampler_with(sampler_name="euler_new"))

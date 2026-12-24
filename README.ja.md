@@ -18,13 +18,13 @@ Underlight は、チャットの横に開いておくブラウザーのページ
 ## できること
 
 <p>
-  <img alt="描く。黄色い紙のひとこと「山のように大きな靴下を繕う家族」と、そこから描いた絵。" src="assets/underlight/envelope-draw-ja.webp" width="824">
-  <img alt="線画。靴下の絵と、それを白黒の線画にしたもの。" src="assets/underlight/envelope-lines-ja.webp" width="410">
-  <img alt="着色。線画と、区切りごとに一色ずつ塗ったもの。" src="assets/underlight/envelope-colour-ja.webp" width="410">
-  <img alt="直す。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="410">
-  <img alt="動かす。止まった絵と、風が吹きはじめた同じ絵。" src="assets/underlight/envelope-motion-ja.webp" width="410">
-  <img alt="3D。絵の中の靴下と、少し回して見た靴下の 3D モデル。" src="assets/underlight/envelope-3d-ja.webp" width="410">
-  <img alt="使う。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="410">
+  <img alt="描く。黄色い紙のひとこと「山のように大きな靴下を繕う家族」と、そこから描いた絵。" src="assets/underlight/envelope-draw-ja.webp" width="99%">
+  <img alt="線画。靴下の絵と、それを白黒の線画にしたもの。" src="assets/underlight/envelope-lines-ja.webp" width="49%">
+  <img alt="着色。線画と、区切りごとに一色ずつ塗ったもの。" src="assets/underlight/envelope-colour-ja.webp" width="49%">
+  <img alt="直す。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="49%">
+  <img alt="動かす。止まった絵と、風が吹きはじめた同じ絵。" src="assets/underlight/envelope-motion-ja.webp" width="49%">
+  <img alt="3D。絵の中の靴下と、少し回して見た靴下の 3D モデル。" src="assets/underlight/envelope-3d-ja.webp" width="49%">
+  <img alt="使う。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
 </p>
 
 - **描く**：ひとことから一枚描きます。先に小さな絵を 32 枚見て、気に入ったものを選ぶこともできます。
@@ -69,9 +69,9 @@ RTX 5080 では、二枚目から、Anima Turbo が約 2 秒、MOSS-Image Turbo 
 どれも Windows 11 と、この一枚のグラフィックボードで試した結果です。「新しい一枚」と「一か所直す」は、使えるビデオメモリを 8 GB に抑えても動きましたが、本物の 8 GB のグラフィックボードでは試していません。Windows 10、AMD、Mac、Linux、ComfyUI のデスクトップ版、Stability Matrix も未確認です。
 
 <p>
-  <img alt="床屋の椅子に座ったライオンが、たてがみを乾かしてもらっています。" src="assets/underlight/lion.webp" width="270">
-  <img alt="ランタンに照らされた納屋の雌鶏。影はティラノサウルスで、狐が出ていきます。" src="assets/underlight/hen.webp" width="270">
-  <img alt="雪だるまが溶けながら、両手でろうそくを雨から守っています。" src="assets/underlight/snowman.webp" width="270">
+  <img alt="床屋の椅子に座ったライオンが、たてがみを乾かしてもらっています。" src="assets/underlight/lion.webp" width="32%">
+  <img alt="ランタンに照らされた納屋の雌鶏。影はティラノサウルスで、狐が出ていきます。" src="assets/underlight/hen.webp" width="32%">
+  <img alt="雪だるまが溶けながら、両手でろうそくを雨から守っています。" src="assets/underlight/snowman.webp" width="32%">
 </p>
 
 三枚とも RTX 5080 で、MOSS-Image と Underlight の画風を使って描きました。
@@ -108,7 +108,7 @@ Underlight も ComfyUI も無料で、自分のパソコンで描くのに料金
 
 <p><img alt="狐の耳の女の子が、通りに渡した紐に R、A、I、N の文字を洗濯物のように干しています。" src="assets/underlight/rain.webp" width="100%"></p>
 
-## ComfyUI をもう使っている方へ
+## ComfyUI を使っている方へ
 
 欲しいものだけを加えられます。zip を展開し、`underlight` フォルダーでターミナルを開いて、いまの ComfyUI の Python でこの一行を実行します。題名を入れる機能が入ります。
 

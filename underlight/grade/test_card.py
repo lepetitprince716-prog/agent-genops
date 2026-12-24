@@ -10,6 +10,7 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -161,6 +162,19 @@ class OnASheet(Desk):
         with self.assertRaises(Trouble) as caught:
             desk.save_cube(self.call("chat"), self.sheet, "v1")
         self.assertEqual(caught.exception.code, "nothing_graded")
+
+    def test_a_cube_that_is_too_fine_is_told_with_the_size_to_export(self) -> None:
+        with self.assertRaises(Trouble) as caught:
+            desk.bring_cube(self.call("page"), "a.cube", "LUT_3D_SIZE 256\n0 0 0\n")
+        self.assertEqual(caught.exception.code, "cube_too_fine")
+
+    def test_a_brought_cube_is_kept_whole_or_not_at_all(self) -> None:
+        text = cube.written(cube.of(Grade(numbers.read(EVENING)).of, 2), "evening")
+        with mock.patch.object(places.os, "replace", side_effect=OSError(28, "No space left on device")), self.assertRaises(OSError):
+            desk.bring_cube(self.call("page"), "Evening.cube", text)
+        self.assertEqual([*(self.root / "input").rglob("*.cube")], [])
+        kept = desk.bring_cube(self.call("page"), "\U0001f305" * 80 + ".cube", text).result["cube"]
+        self.assertEqual((self.root / "input" / kept).read_text(encoding="utf-8"), text)
 
     def test_what_is_no_cube_and_what_is_not_there_is_said(self) -> None:
         for given, code in ((lambda: desk.bring_cube(self.call("page"), "a.cube", "hello"), "not_a_cube"), (lambda: self.draw("chat", cube="C:/nowhere/a.cube"), "no_such_file"), (lambda: self.draw("page", like={"file": "../../outside.png"}), "no_such_file")):

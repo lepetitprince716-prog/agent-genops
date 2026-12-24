@@ -78,9 +78,9 @@
 /* Words of another language than the page's take the face of theirs. A role on the same element goes first. */
 :where([data-letters] [lang], :host [lang]) { font-family: var(--pen) }
 /* The copy `reading()` of speaks.js lays over a field while nobody writes in it. Field and copy share one place in a grid. */
-:has(> .read.read) { display: grid; grid-template-columns: minmax(0, 1fr) }
-:has(> .read.read) > :is(textarea, .read) { grid-area: 1 / 1; padding: 0; margin: 0 }
-.read { position: relative; pointer-events: none; white-space: pre-line; overflow: hidden }
-.read[hidden] { display: none }
-:has(> .read:not([hidden])):not(:focus-within) > textarea { -webkit-text-fill-color: transparent; &::placeholder { -webkit-text-fill-color: transparent } }
-:focus-within > .read { visibility: hidden }
+:has(> .ul-read.ul-read) { display: grid; grid-template-columns: minmax(0, 1fr) }
+:has(> .ul-read.ul-read) > :is(textarea, .ul-read) { grid-area: 1 / 1; padding: 0; margin: 0 }
+.ul-read { position: relative; pointer-events: none; white-space: pre-line; overflow: hidden }
+.ul-read[hidden] { display: none }
+:has(> .ul-read:not([hidden])):not(:focus-within) > textarea { -webkit-text-fill-color: transparent; &::placeholder { -webkit-text-fill-color: transparent } }
+:focus-within > .ul-read { visibility: hidden }

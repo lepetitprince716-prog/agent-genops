@@ -7,6 +7,7 @@
 | `moved` | compares two whole pictures: where the drawing is another one, where only light or colour is, and the largest places. A night scene that became morning keeps its lines and counts as the same drawing |
 | `carry_light` | takes light and its colour from a changed picture and leaves the lines |
 | `skin_back` | gives the skin of faces and hands its old colour back where a model shifted it: measured on both pictures inside each place, moved through a soft mask, by one shift for the whole face or hand. A shift of more than 16 in lightness is no mistake and stays, and so does the shadow of a new hat on a face that is otherwise as it was |
+| `in_one_colour` | whether a picture is black and white, or toned like an old photo |
 | `smooth`, `without_strokes` | an edge-aware blur, and a picture without its thin strokes |
 
 Pictures are float RGB from 0 to 1, all of one size. Everything runs on the processor.

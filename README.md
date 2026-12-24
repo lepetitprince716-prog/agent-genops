@@ -18,13 +18,13 @@ Underlight is a page in your browser, called the desk, that stays open next to t
 ## What you can do with it
 
 <p>
-  <img src="assets/underlight/envelope-draw-en.webp" width="824" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it.">
-  <img src="assets/underlight/envelope-lines-en.webp" width="410" alt="Lines. The painted sock, and the same picture as a black line drawing.">
-  <img src="assets/underlight/envelope-colour-en.webp" width="410" alt="Colour. The line drawing, and the same drawing with an even colour in each part.">
-  <img src="assets/underlight/envelope-change-en.webp" width="410" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
-  <img src="assets/underlight/envelope-motion-en.webp" width="410" alt="Motion. The still picture, and the same picture with wind in it.">
-  <img src="assets/underlight/envelope-3d-en.webp" width="410" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
-  <img src="assets/underlight/envelope-use-en.webp" width="410" alt="Use it. The picture, and the poster made from it with a title and a time.">
+  <img src="assets/underlight/envelope-draw-en.webp" width="99%" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it.">
+  <img src="assets/underlight/envelope-lines-en.webp" width="49%" alt="Lines. The painted sock, and the same picture as a black line drawing.">
+  <img src="assets/underlight/envelope-colour-en.webp" width="49%" alt="Colour. The line drawing, and the same drawing with an even colour in each part.">
+  <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
+  <img src="assets/underlight/envelope-motion-en.webp" width="49%" alt="Motion. The still picture, and the same picture with wind in it.">
+  <img src="assets/underlight/envelope-3d-en.webp" width="49%" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
+  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a time.">
 </p>
 
 - **Draw.** Write a line, get a picture. Or look at 32 small ones first and keep one.
@@ -69,9 +69,9 @@ On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima
 All of this was tried on Windows 11 with that one card. "New picture" and "Change a spot" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
 <p>
-  <img src="assets/underlight/lion.webp" width="270" alt="A lion in a barber's chair has its mane blown dry.">
-  <img src="assets/underlight/hen.webp" width="270" alt="A hen in a barn by lantern light. Its shadow is a tyrannosaur, and a fox is leaving.">
-  <img src="assets/underlight/snowman.webp" width="270" alt="A snowman shelters a candle from the rain with its hands and is melting.">
+  <img src="assets/underlight/lion.webp" width="32%" alt="A lion in a barber's chair has its mane blown dry.">
+  <img src="assets/underlight/hen.webp" width="32%" alt="A hen in a barn by lantern light. Its shadow is a tyrannosaur, and a fox is leaving.">
+  <img src="assets/underlight/snowman.webp" width="32%" alt="A snowman shelters a candle from the rain with its hands and is melting.">
 </p>
 
 Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
@@ -104,7 +104,7 @@ The models belong to their makers, and each has its own terms. You may sell pict
 
 ## Uninstall
 
-Open `Install.bat` again and press "Take it out". The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove that ComfyUI too, ask your AI instead: a small window asks you first, then copies your pictures to your Pictures folder and puts the rest into the recycle bin.
+Open `Install.bat` again and press "Remove it". The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove that ComfyUI too, ask your AI instead: a small window asks you first, then copies your pictures to your Pictures folder and puts the rest into the recycle bin.
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street."></p>
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from collections import Counter
 import re
 from collections.abc import Iterator
@@ -10,13 +11,14 @@ from pathlib import Path
 from typing import Any
 
 from .. import machine
-from ..hub import Repair, Trouble
+from ..hub import Repair, Trouble, paths
 from .around import Around
 from .checks import Wrong, check
 from .mending import Done, mends
 
 _OLDEST_COMFY = (0, 46)
-_CODE = {".dll", ".pyd", ".so", ".exe"}
+_CODE = (".dll", ".pyd", ".so", ".exe")
+_LONGEST_LIST = 20_000_000
 
 
 @check("card")
@@ -98,12 +100,27 @@ def engine(around: Around) -> Iterator[Wrong]:
         yield Wrong(Trouble("comfy_too_old", have=around.engine.comfy), "watch")
     site = around.engine.packages
     for record in site.glob("*.dist-info/RECORD") if site else ():
-        gone = [name for name in _listed(record) if Path(name).suffix in _CODE and not name.startswith("..") and not (site / name).exists()]
+        gone = [name for name in _listed(record) if name.endswith(_CODE) and _is_gone(site / name)]
         if gone:
             package = record.parent.name.removesuffix(".dist-info")
             yield Wrong(Trouble("engine_file_gone", file=gone[0].rsplit("/", 1)[-1], count=str(len(gone)), package=package), "stops", package)
 
 
 def _listed(record: Path) -> list[str]:
-    with record.open(encoding="utf-8", newline="") as file:
-        return [row[0] for row in csv.reader(file) if row]
+    """The files of an installed package that lie beside it. A list that cannot be read names none."""
+    try:
+        names = [row[0] for row in csv.reader(io.StringIO(machine.read_text(record, _LONGEST_LIST) or "", newline="")) if row]
+    except csv.Error:
+        return []
+    return [name for name in names if name.isascii() and name.isprintable() and not paths.whole(name)]
+
+
+def _is_gone(file: Path) -> bool:
+    """Only what is certainly not there. A file that cannot be looked at may be whole."""
+    try:
+        file.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except OSError:
+        pass
+    return False

@@ -5,11 +5,11 @@
   --drawn-name: url(/underlight/fonts/name.svg) 0 0 / 257px 28px no-repeat;
   color-scheme: dark;
   --lit: #F1FBF7; --ink: #1B2A2E; --ink-soft: #465A60; --paper: var(--lit); --glass: var(--lit); --you: #FFD84A; --you-ink: #2E2300; --pencil: #2F6FD6;
-  --glow: #22363D; --ground: #121C20; --rim: #090F11; --sheet: #2B3C42; --text: #E6F0EE; --soft: #C8D7D7; --shadow: rgb(0 0 0 / .55); --wrong: #FF9C8E;
+  --glow: #2A4249; --ground: #121C20; --rim: #090F11; --sheet: #2B3C42; --text: #E6F0EE; --soft: #C8D7D7; --shadow: rgb(0 0 0 / .55); --wrong: #FF9C8E;
   --lead-off: #C9D8D8; --lead-lit: #2F4248; --tick-off: #6E8489; --tick-lit: #7D9694; --draw-near: #5C7175; --draw-far: #3E5257; --draw-ink: #F1FBF7; --draw-line: #AFC2C3;
   --slip-off: #F0C843; --slip-empty: #C9D8D6; --slip-empty-ink: #2B3C42; --side: 200 236 226; --side-by: .2; --key: #F1FBF7; --key-ink: #17262A; --key-off-ink: #17262A; --key-off: #C4D4D3;
   --blue: #7FB2FF; --run: #2F6FE0; --bag: #30454D; --bag-side: #2A3D45; --bag-in: #17242A; --peek: .84; --bar: #D6E3E2; --focus: #8CBBFF;
-  --halo: 0 0 10px 1px rgb(226 250 243 / .62), 0 0 58px 12px rgb(190 232 223 / .3), 0 0 210px 60px rgb(168 216 208 / .17);
+  --halo: 0 0 10px 1px rgb(226 250 243 / .62), 0 0 58px 12px rgb(190 232 223 / .3);
   --gap: 16px; --side-gap: 20px; --bags: 156px; --high: 52px; --head: 44px;
 }
 :root.lit {
@@ -33,6 +33,10 @@ body.opening > * { visibility: hidden }
 /* a computer that is busy takes a while to answer */
 body.opening::after { content: ''; position: fixed; inset: 0; margin: auto; width: 257px; height: 28px; background: currentColor; mask: var(--drawn-name); opacity: 0; animation: comes .6s .9s forwards }
 @keyframes comes { to { opacity: 1 } }
+/* the next state comes up over the last one: browsers by themselves add the two, and now and then a frame flashes */
+::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+::view-transition-new(root) { animation: rises .25s; mix-blend-mode: normal }
+@keyframes rises { from { opacity: 0 } }
 button, select, textarea, input { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
 button:disabled { cursor: default; opacity: .55 }
@@ -64,8 +68,9 @@ h1, h2, h3, .title { font: var(--type-title) }
 
 #bar { flex: none; height: var(--high); display: flex; align-items: center; gap: 24px; position: relative; z-index: 6 }
 /* the name is drawn: three i, in pencil, in line and in full. Its foot stands on the line of the words at the right */
-#bar h1 .home { display: block; width: 100%; height: 100%; font-size: 0; color: inherit; background: currentColor; cursor: pointer; border-radius: 0 }
-#bar h1 { flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px; background: currentColor; mask: var(--drawn-name); font-size: 0 }
+#bar h1 { flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px }
+#bar h1 .home { position: relative; display: block; width: 100%; height: 100%; font-size: 0; color: inherit }
+#bar h1 .home::before { content: ''; position: absolute; inset: 0; background: currentColor; mask: var(--drawn-name) }
 #bar .act { color: var(--bar) }
 #bar .ai { color: var(--text) }
 #bar .ai svg { color: var(--blue) }

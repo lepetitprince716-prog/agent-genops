@@ -3,7 +3,6 @@ from __future__ import annotations
 from . import reopening
 from .cwc.canvas.model import Canvas, NodeMode
 from .cwc.ingest.canvas import load_canvas
-from .cwc.ingest.limits import exceeds_depth
 from .cwc.nodedefs.derive import slot_layout, widget_layout
 from .cwc.nodedefs.registry import NodeDefs
 from .cwc.nodedefs.types import WidgetKind
@@ -19,6 +18,6 @@ CANNOT_LAY = (RecipeError, CwcError)
 """What `sheet` raises for a graph that no sheet can hold."""
 
 __all__ = [
-    "CANNOT_LAY", "HOST_VALUES", "Canvas", "CwcError", "NodeDefs", "NodeMode", "RecipeError", "ResolveError", "WidgetKind", "canvas_to_prompt", "compare", "exceeds_depth",
+    "CANNOT_LAY", "HOST_VALUES", "Canvas", "CwcError", "NodeDefs", "NodeMode", "RecipeError", "ResolveError", "WidgetKind", "canvas_to_prompt", "compare",
     "flatten_subgraphs", "load_canvas", "rebuild", "reopening", "sheet", "slot_layout", "subgraph_definitions", "text_of", "widget_layout",
 ]

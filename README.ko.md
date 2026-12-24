@@ -18,13 +18,13 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
 ## 할 수 있는 것
 
 <p>
-  <img src="assets/underlight/envelope-draw-ko.webp" width="824" alt="그리기. ‘산만큼 큰 양말을 깁는 가족’이라는 노란 한 줄과, 그 한 줄로 그린 그림.">
-  <img src="assets/underlight/envelope-lines-ko.webp" width="410" alt="선화. 채색된 양말 그림과, 같은 그림을 검은 선으로 바꾼 것.">
-  <img src="assets/underlight/envelope-colour-ko.webp" width="410" alt="채색. 선화와, 칸마다 밑색을 깐 같은 그림.">
-  <img src="assets/underlight/envelope-change-ko.webp" width="410" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
-  <img src="assets/underlight/envelope-motion-ko.webp" width="410" alt="움직임. 멈춰 있는 그림과, 바람이 부는 같은 그림.">
-  <img src="assets/underlight/envelope-3d-ko.webp" width="410" alt="3D. 그림 속 양말과, 옆으로 살짝 돌린 양말 3D 모델.">
-  <img src="assets/underlight/envelope-use-ko.webp" width="410" alt="활용. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
+  <img src="assets/underlight/envelope-draw-ko.webp" width="99%" alt="그리기. ‘산만큼 큰 양말을 깁는 가족’이라는 노란 한 줄과, 그 한 줄로 그린 그림.">
+  <img src="assets/underlight/envelope-lines-ko.webp" width="49%" alt="선화. 채색된 양말 그림과, 같은 그림을 검은 선으로 바꾼 것.">
+  <img src="assets/underlight/envelope-colour-ko.webp" width="49%" alt="채색. 선화와, 칸마다 밑색을 깐 같은 그림.">
+  <img src="assets/underlight/envelope-change-ko.webp" width="49%" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
+  <img src="assets/underlight/envelope-motion-ko.webp" width="49%" alt="움직임. 멈춰 있는 그림과, 바람이 부는 같은 그림.">
+  <img src="assets/underlight/envelope-3d-ko.webp" width="49%" alt="3D. 그림 속 양말과, 옆으로 살짝 돌린 양말 3D 모델.">
+  <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="활용. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
 </p>
 
 - **그리기:** 한 줄 쓰면 그림이 나와요. 작은 그림 32장을 먼저 보고 한 장을 골라도 돼요.
@@ -69,9 +69,9 @@ RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MO
 모두 Windows 11과 이 카드 한 장으로 해 본 결과예요. ‘새 그림’과 ‘한 곳 고치기’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
 
 <p>
-  <img src="assets/underlight/lion.webp" width="270" alt="미용사가 이발소 의자에 앉은 사자의 갈기를 드라이어로 말려요.">
-  <img src="assets/underlight/hen.webp" width="270" alt="등불을 켠 헛간의 암탉. 그림자는 티라노사우루스이고, 여우가 자리를 피하고 있어요.">
-  <img src="assets/underlight/snowman.webp" width="270" alt="눈사람이 두 손으로 비를 가려 촛불을 지키며 녹고 있어요.">
+  <img src="assets/underlight/lion.webp" width="32%" alt="미용사가 이발소 의자에 앉은 사자의 갈기를 드라이어로 말려요.">
+  <img src="assets/underlight/hen.webp" width="32%" alt="등불을 켠 헛간의 암탉. 그림자는 티라노사우루스이고, 여우가 자리를 피하고 있어요.">
+  <img src="assets/underlight/snowman.webp" width="32%" alt="눈사람이 두 손으로 비를 가려 촛불을 지키며 녹고 있어요.">
 </p>
 
 세 장 모두 RTX 5080에서 MOSS-Image와 책상에서 고를 수 있는 화풍으로 그렸어요.
@@ -134,7 +134,7 @@ ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페�
 
 각 부분이 어떻게 맞물리는지는 [ARCHITECTURE](underlight/ARCHITECTURE.md)(영어)에 있어요.
 
-## 에이전트로 이미지 모델을 운영한다면
+## 이미지 모델용 에이전트 도구
 
 이 저장소에는 코딩 에이전트로 내 컴퓨터나 서버의 ComfyUI를 관리하는 도구 모음과 안내서도 있어요. [영어 README](README.md#for-people-who-run-image-models-with-agents)를 보세요.
 

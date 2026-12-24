@@ -92,6 +92,21 @@ class Lacking(unittest.TestCase):
             [f"get_ready {FAST}", f"get_instead {FAST}", f"get_ready {PLAIN}"], [{"model": "plain"}], None,
         ])
 
+    def test_inside_comfyuis_note_goes_only_while_a_part_there_says_what_it_lacks(self):
+        self.assertEqual(self.played("""
+            await import('./page.js')
+            document.head.appendChild = one => globalThis.quiet = one
+            await import('./trouble.js')
+            const { opened } = await import('./table.js'), { answers } = await import('./hub.js'), seen = []
+            answers.what_is_missing = { files: [] }
+            for (const lacks of [true, false]) {
+              document.querySelector = asked => lacks && asked.startsWith(':root[data-underlight-sheet][data-ul-inside] .lg-node[data-error]') ? {} : null
+              await opened[0]([], 'level')
+              seen.push(quiet.textContent)
+            }
+            console.log(JSON.stringify(seen))
+        """), [":root[data-underlight-sheet][data-ul-inside] [data-testid=error-overlay] { display: none; }", ""])
+
     def played(self, code):
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, "trouble.js").write_text((HERE / "trouble.js").read_text(encoding="utf-8").replace("/scripts/app.js", "./page.js"), encoding="utf-8")

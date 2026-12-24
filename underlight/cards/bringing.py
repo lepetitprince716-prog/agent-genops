@@ -73,7 +73,8 @@ def between(card: Card, choice: Choice, given: Mapping[str, Any], now: Mapping[s
 
 def past_the_ends(call: Call, card: Card, choice: Choice, settings: Mapping[str, Any]) -> dict[str, str]:
     """Numbers that a picture was drawn with once and that stay, though the ruler ends before them."""
-    reach = {one.id: one for one in (*choice.dials, *card.own_controls(choice)) if one.id not in dials.SIZE and one.high > one.low}
+    rulers = (*(dial for dial in choice.dials if dial.is_number), *(control for control in card.own_controls(choice) if control.kind == "number"))
+    reach = {one.id: one for one in rulers if one.id not in dials.SIZE and one.high > one.low}
     return {name: call.say("cards.past_the_end", low=one.low, high=one.high) for name, one in reach.items() if is_number(settings.get(name)) and not one.low <= float(settings[name]) <= one.high}
 
 

@@ -34,7 +34,7 @@ openDrawers({
 
 ## Add a kind of base model
 
-`python -m underlight.drawers.families learn <id> <name> <file>` reads the sizes from one file. Put the ids of its files in `models.json` under `files`, so that a style can be judged before the model is downloaded.
+In the pack's folder, `python drawers learn <id> <name> <model file>` reads the sizes from one of its files into `families.json`. List there, under `files`, the ids its files have in `models/models.json`, to judge a style before the model is downloaded.
 
 ## What bites
 
@@ -45,7 +45,7 @@ openDrawers({
 - `_put_away` lies beside the model folder, on the same drive. A move is written down before it begins, so one that was cut short can still be brought back.
 - The words of a picture made elsewhere are not told to an AI until the person allows it.
 - `sharing.py` writes the pixels anew. When you add something to the lines in `told`, add it to the test that looks at the bytes.
-- The first opening of a file takes about 7 ms on Windows while it is being checked, later ones less than 1 ms. So files are read several at once, and a second run says nothing about the first.
+- Windows checks a file at its first opening: about 7 ms, later under 1 ms. So files are read several at once, and a second run says nothing about the first.
 - Editing `texts` needs a restart of ComfyUI.
 
 This part alone looks through styles, models and pictures, and draws New picture with them.

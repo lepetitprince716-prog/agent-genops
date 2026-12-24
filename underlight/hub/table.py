@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -35,6 +36,13 @@ def tells(function: Callable[[Call, sheets.Version], dict[str, Any]]) -> Callabl
     return function
 
 
+def _how_long(call: Call, task: tasks.Task) -> str:
+    """What lasts longer than somebody stays patient without a word is told in minutes."""
+    share, passed = task.done / task.total if task.total else 0, (datetime.now(timezone.utc) - datetime.fromisoformat(task.made_at)).total_seconds()
+    left = passed / share * (1 - share) / 60 if share and passed > 20 else 0
+    return call.say("hub.next.minutes_left", minutes=round(left)) if left >= 1.5 else call.say("hub.next.still_going")
+
+
 @operation(offline=True)
 def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: what you began last."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
@@ -48,7 +56,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
             raise Trouble.again(task.trouble)
         told = {"task": task.id, "kind": task.kind, "state": task.state, "share_done": round(task.done / task.total, 2) if task.total else 0, **task.result}
         if task.state == "running":
-            return Answer(told, Next("wait", {"id": id}, call.say("hub.next.still_going")))
+            return Answer(told, Next("wait", {"id": id}, _how_long(call, task)))
         following = told.pop("next", None)
         return Answer(told, following and Next(following["do"], following["with"], following["say"]))
     if id.startswith("r-"):
@@ -63,8 +71,10 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     was = turned.state(paper)
     known = turned.told_before(call.who, paper.id, was)
     job = jobs.wait(paper.id, call.patience)
-    if job is None and turned.state(sheets.read(call, paper.id)) == was and (nothing := orders.unfinished(call, id, sheets.read(call, paper.id))):
+    same = turned.state(sheets.read(call, paper.id)) == was
+    if job is None and same and (nothing := orders.unfinished(call, id, sheets.read(call, paper.id))):
         return nothing
+    known = known and same  # what a drawing came to is news
     if job is None and (known or sheets.turned_on(paper)):
         turned.wait_for_hand(paper.id, turned.count(paper.id) if known else -1, call.patience, unless=lambda: bool(jobs.on(paper.id)))
         job = jobs.of(paper.id)

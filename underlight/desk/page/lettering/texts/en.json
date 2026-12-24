@@ -6,7 +6,7 @@
  "lettering.by": "Who",
  "lettering.first": "Write the title. Three posters come up and follow what you write.",
  "lettering.fonts": "Downloading the fonts for these words, {size}. They are free and stay on this computer.",
- "lettering.too_long": "This title is too long to be large on this picture. A few words less and it fits.",
+ "lettering.too_long": "This title is too long to be large on this picture. Drop a few words and it fits.",
  "lettering.take": "Take poster {number}",
  "lettering.more": "Three others",
  "lettering.back": "Another layout",
@@ -28,7 +28,7 @@
  "lettering.back_to_ours": "Back to our size",
  "lettering.change": "Change the words",
  "lettering.no_fonts": "This computer has no font that can write these words.",
- "lettering.more_fonts": "Get more fonts, {size}",
+ "lettering.more_fonts": "Download fonts, {size}",
  "lettering.pick": "Touch the one you like. You can still change everything on it.",
  "lettering.first_one": "Take the first one"
 }

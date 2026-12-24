@@ -8,6 +8,7 @@
  "editor.everywhere.why": "Off: only sheets from the desk look like this, and your own theme stays as you left it.",
  "editor.blank": "Your picture appears here",
  "editor.blank.moves": "Your clip appears here",
+ "editor.blank.solid": "Your model appears here",
  "editor.write_here": "Write what you want to see. One sentence is enough.",
  "editor.idea": "What you want to see",
  "editor.prompt": "The prompt, as the model reads it",
@@ -23,9 +24,9 @@
  "editor.seconds_left": "{n} s to go",
  "editor.minutes_left": "{n} min to go",
  "editor.the_one_before": "The one before",
- "editor.seed_here": "This one's seed {value}",
+ "editor.seed_here": "This one’s seed {value}",
  "editor.lacks.here": "The model seems to be on this computer already. Files: {count}.",
- "editor.lacks.put": "It is checked and put into {folder}. Only a file that turns out to be another one is downloaded.",
+ "editor.lacks.put": "It is checked and put into {folder}. Only a file that turns out to be the wrong one is downloaded.",
  "editor.lacks.take": "Put it there",
  "editor.paste": "Paste its answer"
 }

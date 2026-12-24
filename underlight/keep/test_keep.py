@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import affine_transform, gaussian_filter
 
-from underlight.keep import align, carry_light, drift, keep_lines, moved, settle
+from underlight.keep import align, carry_light, centreline, drift, keep_lines, moved, settle
 
 INK = (0.14, 0.1, 0.16)
 SKIN, HAIR, COAT, WALL = (0.98, 0.86, 0.78), (0.9, 0.55, 0.3), (0.25, 0.3, 0.42), (0.75, 0.85, 0.9)
@@ -107,6 +107,15 @@ class AlignTest(unittest.TestCase):
         self.assertLess(max(abs(fit.dx), abs(fit.dy)), 0.15)
         self.assertEqual(settle(inked(*scene(640)), fit, (800, 800)).shape, picture.shape)
 
+    def test_finds_the_shift_of_a_long_narrow_strip(self) -> None:
+        strip = gaussian_filter(np.random.default_rng(2).random((1600, 64, 3)), (3, 3, 0)).astype(np.float32)
+        strip = (strip - strip.min()) / np.ptp(strip)
+        for picture in (strip, strip.transpose(1, 0, 2)):
+            fit = align(picture, shifted(picture, 1.7, -2.3, 1.002))
+            self.assertAlmostEqual(fit.dx, 1.7, delta=0.15)
+            self.assertAlmostEqual(fit.dy, -2.3, delta=0.15)
+            self.assertTrue(fit.trusted)
+
     def test_does_not_trust_strangers_or_blanks(self) -> None:
         picture = inked(*scene())
         noise = gaussian_filter(np.random.default_rng(1).random((640, 640, 3)), (4, 4, 0)).astype(np.float32)
@@ -204,6 +213,17 @@ class KeepLinesTest(unittest.TestCase):
     def test_empty_lines_change_nothing(self) -> None:
         _, _, coloured, ink = self.two_colours()
         self.assertTrue(np.array_equal(keep_lines(rgba(ink * 0), coloured).merged, coloured))
+
+
+class CentrelineTest(unittest.TestCase):
+    def test_a_bar_becomes_a_line_whichever_way_its_mask_lies_in_memory(self) -> None:
+        bar = np.zeros((40, 60), bool)
+        bar[10:21, 5:55] = True
+        for mask in (bar, bar.T, np.asfortranarray(bar), bar[::-1, ::-1]):
+            middle = centreline(mask)
+            self.assertFalse((middle & ~mask).any())
+            self.assertGreater(middle.sum(), 35)
+            self.assertEqual(min(middle.sum(0).max(), middle.sum(1).max()), 1)
 
 
 class DriftTest(unittest.TestCase):

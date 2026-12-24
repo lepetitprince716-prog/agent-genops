@@ -22,9 +22,9 @@ let last = null
 export function solidOn(version) {
   const piece = solidOf(version), which = { sheet: desk.sheet.id, version: version.id }, name = nameOf(which.sheet, which.version)
   const before = last?.name === name ? { ...last.table.left(), pose: last.pose() } : null
-  const table = turntable({ file: piece.file, cover: pictureAt(name, version.picture, 1280), about: say('solid.about', { name: desk.sheet.title }), shown: piece.facts.shown, from: before, ready: () => lay() })
+  const table = turntable({ file: piece.file, cover: pictureAt(name, version.picture, 1280), about: say('solid.about', { name: desk.sheet.title }), shown: piece.facts.shown, from: before, ready: () => lay(), failed: () => { flat = true; lay() } })
   const bones = desk.cards.find(card => Object.values(card.takes).includes('solid'))
-  let given = null, pose = before?.pose ?? '', saving = false, saved = '', blender = '', wrong = 0
+  let given = null, flat = false, pose = before?.pose ?? '', saving = false, saved = '', blender = '', wrong = 0
   last = { name, table, pose: () => pose }
 
   const from = async size => {
@@ -85,11 +85,11 @@ export function solidOn(version) {
   table.element.append(flaw)
   function lay() {
     saver.setAttribute('aria-expanded', String(saving))
-    flaw.textContent = FLAWS[pose] ? say(`solid.flaw.${FLAWS[pose]}`) : ''
+    flaw.textContent = flat ? say('solid.flat') : FLAWS[pose] ? say(`solid.flaw.${FLAWS[pose]}`) : ''
     over.replaceChildren(...saving ? [ways()] : [])
     below.replaceChildren(...[
       given?.in_blender === 'changed' && changedThere(), given && Object.keys(given.poses).length > 0 && poses(), centimetres().length === 3 && measure(),
-      wrong ? h('span', { class: 'limits', role: 'status' }, say('solid.range', { low: given.longest[0], high: given.longest[1] })) : hands()
+      wrong ? h('span', { class: 'limits', role: 'status' }, say('solid.range', { low: given.longest[0], high: given.longest[1] })) : !flat && hands()
     ].filter(Boolean))
     drawPens()
   }

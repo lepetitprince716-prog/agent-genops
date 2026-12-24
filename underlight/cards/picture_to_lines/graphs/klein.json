@@ -182,7 +182,8 @@
      0
     ],
     "names": {
-     "drawing": "drawing"
+     "drawing": "drawing",
+     "strokes": "dial.strokes"
     },
     "picture": true
    }
