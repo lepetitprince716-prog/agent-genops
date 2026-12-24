@@ -14,7 +14,7 @@ from underlight.hub.places import ForNow
 from underlight.hub.troubles import Trouble
 from underlight.training import bringing_back, card, checking, choosing, comparing, keeping, layers, on_the_page, recipes, running, state, taking_out, tuning, values
 from underlight.training.test_training import Home, drawing, header_of
-from underlight.training.trainers import about, old_settings
+from underlight.training.trainers import about, fetching, old_settings
 
 HERE = Path(__file__).parent
 
@@ -237,7 +237,7 @@ class Out(Home):
             (shop / role).write_text(role)
             files[recipes.bases()["anima"]["files"][role]] = {"name": f"{role}.safetensors", "bytes": len(role), "sha256": hashlib.sha256(role.encode()).hexdigest(), "sources": [{"host": "x", "url": "file:///nowhere"}, {"host": "x", "url": f"file://{shutil.copy(shop / role, self.base / f'{number}')}".replace("我的 base", "%E6%88%91%E7%9A%84%20base")}]}
         told = about.everyone()["sd-scripts"]
-        told = replace(told, installs=["-r requirements.txt"], fetch={"version": "1", "source": {"url": f"file://{shop / 't.zip'}".replace("我的 base", "%E6%88%91%E7%9A%84%20base"), "bytes": 1}, "files": []})
+        told = replace(told, installs=["-r requirements.txt"], fetch={"version": "1", "source": {"url": f"file://{shop / 't.zip'}".replace("我的 base", "%E6%88%91%E7%9A%84%20base"), "bytes": 1, "digest": fetching._digest(shop / "t.zip")}, "files": []})
         object.__setattr__(told, "place", about.everyone()["sd-scripts"].place)
         job = self.job()
         with mock.patch.object(taking_out, "catalogue", lambda: {"files": files}), mock.patch.object(taking_out, "_trainer", lambda *_: told):
@@ -245,6 +245,11 @@ class Out(Home):
         run = lambda *words, **more: subprocess.run(["bash", str(out / "start.sh"), *words], capture_output=True, text=True, timeout=120, **more)
         no = run(input="n\n")
         self.assertEqual((no.returncode, (out / "trainer").exists()), (1, False), no.stdout + no.stderr)
+        begun = (out / "start.sh").read_text(encoding="utf-8")
+        (out / "start.sh").write_text(begun.replace(told.fetch["source"]["digest"], "0" * 64), encoding="utf-8")
+        other = run("yes")
+        self.assertEqual((other.returncode, (out / "trainer").exists(), (out / "trainer.half").exists()), (1, False, False), "another archive than the one we know is not run")
+        (out / "start.sh").write_text(begun, encoding="utf-8")
         yes = run("yes")
         self.assertEqual(yes.returncode, 0, yes.stdout + yes.stderr)
         self.assertIn("trained trainer", yes.stdout)
@@ -389,6 +394,25 @@ class Before(Home):
         job = state.save(state.folder(self.call, job.id), replace(job, recipe=recipes.recipes()["illustrious-style"].told(), pictures=tuple(replace(p, repeats=10) for p in job.pictures)))
         told, like, _ = self.old('{"network_dim": 8, "epoch": 10, "save_every_n_epochs": 2, "max_train_steps": 0, "train_batch_size": 4, "gradient_accumulation_steps": 2}', job, name="kohya.json")
         self.assertEqual((told["steps"], like["steps_then"]), (250, 250))
+
+    def test_a_file_names_no_other_computer_and_does_not_grow_without_end(self):
+        opened, real = [], Path.is_file
+        with mock.patch.object(Path, "is_file", lambda path: opened.append(str(path)) or real(path)):
+            self.old('network_dim = 8\nmax_train_epochs = 9\ndataset_config = "//nas/x/gone.toml"\n')
+        self.assertTrue(any("gone.toml" in path for path in opened))
+        self.assertFalse([path for path in opened if "nas" in path])
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("needs yaml")
+        grown = "a0: &a0 [x, x]\n" + "".join(f"a{n}: &a{n} [*a{n - 1}, *a{n - 1}]\n" for n in range(1, 40))
+        file = self.base / "grown.yaml"
+        for text in (grown, "a: &a [*a]\n"):
+            file.write_text(text, encoding="utf-8")
+            with self.assertRaises(Trouble):
+                old_settings._parsed(file)
+        file.write_text("a: &a {rank: 8}\nb: {<<: *a, c: 1}\n", encoding="utf-8")
+        self.assertEqual(old_settings._parsed(file)["b"], {"rank": 8, "c": 1})
 
     def test_more_looks_than_can_be_set_and_a_list_that_is_gone_are_said(self):
         _, like, now = self.old('network_dim = 8\nmax_train_epochs = 900\ndataset_config = "D:/x/gone.toml"\n')

@@ -9,13 +9,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ...hub import Repair, Trouble
+from ...hub import Repair, Trouble, paths
 from .. import values
 from ..recipes import shortened
 from .about import About
 
 _HOLE = re.compile(r"\{(\w+)\}")
 _LARGEST = 5_000_000
+_MOST = 100_000
 _IN_STEPS = {"looks": "{steps}", "save_after_looks": "{save_every}"}
 
 
@@ -66,6 +67,7 @@ def _parsed(file: Path) -> dict[str, Any]:
         elif kind in (".yaml", ".yml"):
             import yaml
 
+            _weigh(yaml.compose(text, yaml.SafeLoader), {})
             told = yaml.safe_load(text)
         else:
             told = json.loads(text)
@@ -78,6 +80,17 @@ def _parsed(file: Path) -> dict[str, Any]:
         if type(error).__module__.split(".")[0] != "yaml":
             raise
         raise Trouble("training_settings_unreadable", file=file.name, detail=str(error)[:200]) from error
+
+
+def _weigh(node: Any, known: dict[int, int]) -> int:
+    """How much there is once every mark in a YAML file has been replaced by what it stands for. A few lines can stand for billions, or for themselves."""
+    if id(node) not in known:
+        known[id(node)] = _MOST + 1
+        inside = getattr(node, "value", ())
+        known[id(node)] = 1 + sum(_weigh(each, known) for part in inside for each in (part if isinstance(part, tuple) else (part,))) if isinstance(inside, list) else 1
+    if known[id(node)] > _MOST:
+        raise ValueError("too large")
+    return known[id(node)]
 
 
 def _toml(text: str) -> dict[str, Any]:
@@ -154,7 +167,7 @@ def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: 
 
 
 def _with_the_list(about: About, written: dict[str, Any], flat: dict[str, Any], folder: Path) -> tuple[dict[str, Any], list[str], set[str]]:
-    """Settings name the file with the pictures. Where it still lies, its values count as well; where it is gone, some of our words stay unknown."""
+    """Settings name the file with the pictures. Where it still lies, its values count as well, but not from another computer, which only a file names. Where it is gone, some of our words stay unknown."""
     gone, unknown = [], set()
     for target, value in written.items():
         other = re.fullmatch(r"\{here\}/([\w.-]+)", value) if isinstance(value, str) else None
@@ -162,7 +175,7 @@ def _with_the_list(about: About, written: dict[str, Any], flat: dict[str, Any], 
         if not isinstance(name, str) or not name:
             continue
         plain = Path(name.replace("\\", "/")).name
-        if second := next((path for path in (Path(name), folder / plain) if path.is_file()), None):
+        if second := next((path for path in ([] if paths.elsewhere(name) else [Path(name)]) + [folder / plain] if path.is_file()), None):
             flat = {**_flat(_parsed(second)), **flat}
             continue
         gone.append(plain)

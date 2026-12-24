@@ -143,7 +143,7 @@ def _start(call: Call, told: about.About, plan: Plan, seen: Any, runs: list[list
         "insides": " ".join(f'"$TRAINER/{roof}"' for roof in dict.fromkeys(roofs)),
         "pythons": " ".join(dict.fromkeys(pythons)),
         "files": "\n".join(" ".join((name, str(size), proof, *places)) for name, size, proof, places in wanted),
-        "source": shlex.quote(fetch["url"]) if fetch else "-",
+        "source": shlex.quote(fetch["url"]) if fetch else "-", "digest": fetch["digest"] if fetch else "-",
         "installs": "\n".join(f"    pip {shlex.join(shlex.split(line))}" for line in told.installs) or "    :",
         "environment": "\n".join(f"  export {name}={_word(seen(handing.filled(plan, value)))}" for name, value in plan.environment.items()) or "  :",
         "runs": "\n".join('  "$PYTHON" ' + " ".join(map(_word, run[1:])) for run in runs),

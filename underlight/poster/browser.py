@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from ..hub import silent
+
 Asset = bytes | str | os.PathLike
 
 ORIGIN = "https://page.invalid"
@@ -35,34 +37,8 @@ _ELSEWHERE = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
 )
 
-# The proxy address has nothing listening behind it, so traffic that request
-# interception cannot see (WebSocket, telemetry, popups) dies there as well.
 # Started by an administrator, the browser would start itself again without those rights, out of reach of our pipe.
-_FLAGS = (
-    "--headless=new",
-    "--disable-gpu",
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--disable-extensions",
-    "--disable-sync",
-    "--disable-background-networking",
-    "--disable-component-update",
-    "--disable-default-apps",
-    "--disable-breakpad",
-    "--disable-crash-reporter",
-    "--metrics-recording-only",
-    "--mute-audio",
-    "--hide-scrollbars",
-    "--force-color-profile=srgb",
-    "--disable-lcd-text",
-    "--font-render-hinting=none",
-    "--proxy-server=http://127.0.0.1:9",
-    "--proxy-bypass-list=<-loopback>",
-    "--host-resolver-rules=MAP * ~NOTFOUND",
-    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-    "--remote-debugging-pipe",
-    "--do-not-de-elevate",
-)
+_FLAGS = (*silent.quiet(), "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--remote-debugging-pipe", "--do-not-de-elevate")
 
 SYSTEM_FLAGS = () if os.name == "nt" else ("--no-sandbox", "--password-store=basic", "--disable-dev-shm-usage")
 """For every start of the browser. Many systems and every container refuse it its sandbox; the pages are our own."""

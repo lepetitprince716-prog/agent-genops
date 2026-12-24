@@ -51,6 +51,11 @@ class Reading(Shelf):
         self.assertEqual({thing.facts.readable for thing in self.look("style")}, {False})
         self.assertEqual(len(self.look("style")), 8)
 
+    def test_notes_with_words_where_numbers_belong_spoil_one_file_and_not_the_drawer(self):
+        self.style("fine")
+        self.style("odd", notes={"ss_dataset_dirs": '{"a": {"img_count": "many"}}', "ss_tag_frequency": '{"a": {"b": 3}}'})
+        self.assertEqual({thing.title: thing.facts.readable for thing in self.look("style")}, {"fine": True, "odd": False})
+
     def test_a_file_that_could_run_code_is_listed_and_never_opened(self):
         (self.loras / "old.ckpt").write_bytes(b"cos\nsystem\n")
         with mock.patch.object(Path, "open", side_effect=AssertionError("opened")):

@@ -85,6 +85,12 @@ class Files(unittest.TestCase):
         self.assertEqual([(bone.name, bone.before) for bone in back.bones], [("low", -1), ("high", 0)])
         self.assertLess(np.abs(back.skins["colour"].astype(int) - bent.skins["colour"]).mean(), 4)
 
+    def test_a_file_whose_parts_hang_on_each_other_in_a_circle_is_refused(self) -> None:
+        document, data = glb._parts(glb.told(self.jug, "thing"))
+        document["nodes"][0]["children"] = [0]
+        with self.assertRaises(glb.NotRead):
+            glb.read(glb._whole(document, data))
+
     def test_another_name_changes_nothing_else(self) -> None:
         raw = (self.folder / "jug.glb").read_bytes()
         other = glb.named(raw, "水壶")

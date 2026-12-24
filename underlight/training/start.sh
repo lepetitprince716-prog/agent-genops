@@ -41,9 +41,26 @@ fetch() {
   exit 1
 }
 
+# The host may pack the same files anew, so their contents are compared and not the archive.
+same_inside() {
+  python3 - "$@" <<'PY'
+import hashlib, sys, zipfile
+archive, total = zipfile.ZipFile(sys.argv[1]), hashlib.sha256()
+names = {name.split("/", 1)[1]: name for name in archive.namelist() if "/" in name and not name.endswith("/")}
+for name in sorted(names):
+    each = hashlib.sha256()
+    with archive.open(names[name]) as file:
+        for piece in iter(lambda: file.read(1 << 20), b""):
+            each.update(piece)
+    total.update(name.encode() + b"\0" + each.digest())
+sys.exit(total.hexdigest() != sys.argv[2])
+PY
+}
+
 put_together() {
   rm -rf trainer.new trainer.half
   fetch trainer.zip 0 - @source@
+  same_inside trainer.zip @digest@ || { rm -f trainer.zip; echo @failed@" trainer.zip" >&2; exit 1; }
   python3 -m zipfile -e trainer.zip trainer.new
   mv trainer.new/*/ trainer.half
   python3 -m venv trainer.half/venv

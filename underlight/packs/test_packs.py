@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import places, requests, texts
+from underlight.hub import places, requests, texts, unpacking
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.packs import archive, at_start, changes, checking, drawing, fitting, operations, packages, page, room, sets, settling, standing, storing, theirs, trying
@@ -89,6 +89,27 @@ class Archives(unittest.TestCase):
         for name in ("../evil.py", "/evil.py", "C:/evil.py", "a/../../evil.py", "a/con.py", "a/b. /c.py", "..\\evil.py"):
             with self.assertRaises(archive.Unsafe, msg=name):
                 archive.read_archive(zipped({name: "", "b/c.py": ""}))
+
+    def test_what_comes_out_is_counted_and_not_what_the_archive_says(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as out:
+            for name in "abc":
+                out.writestr(f"p/{name}", bytes(3 << 20))
+        self.assertLess(len(packed.getvalue()), 20_000)
+        most = []
+        def read(self, size=-1, real=zipfile.ZipExtFile.read):
+            most.append(size)
+            return real(self, size)
+        with mock.patch.object(zipfile.ZipExtFile, "read", read), self.assertRaises(unpacking.TooLarge):
+            unpacking.files_in(packed.getvalue(), 5 << 20)
+        self.assertTrue(all(0 < size <= 1 << 20 for size in most))
+        self.assertEqual(len(unpacking.files_in(packed.getvalue(), 9 << 20)), 3)
+
+    def test_the_browser_that_looks_at_a_pack_speaks_to_this_computer_only(self):
+        with mock.patch.object(page.subprocess, "Popen", side_effect=OSError) as opened, self.assertRaises(OSError):
+            page.look("browser", "http://127.0.0.1:1", [])
+        words = opened.call_args.args[0]
+        self.assertLessEqual({"--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>;127.0.0.1", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--disable-component-update", "--disable-breakpad"}, set(words))
 
     def test_the_hash_is_that_of_the_files_and_not_of_the_packing(self):
         one = archive.contents_of(archive.read_archive(zipped({"pack-1/a.py": "1", "pack-1/b.py": "2"})))

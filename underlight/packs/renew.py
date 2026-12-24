@@ -11,8 +11,8 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from archive import contents_of, read_archive  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1]))
+from underlight.packs.archive import contents_of, read_archive  # noqa: E402
 
 PYTHONS = ("3.10", "3.11", "3.12", "3.13")
 # Two distributions that write the same module. ComfyUI must end up with one of them.

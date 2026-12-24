@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from ..hub import places
+from ..hub import places, silent
 
 READY = "!!(window.app?.graph && window.app.extensionManager && window.LiteGraph?.registered_node_types?.KSampler)"
 _NOT_LOADED = re.compile(r"^Failed extension: (/extensions/.+)$", re.M)
@@ -58,8 +58,7 @@ def look(program: str, url: str, nodes: Iterable[str]) -> Seen:
 
     with places.ForNow(prefix="underlight-") as profile:
         process = subprocess.Popen(
-            [program, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-gpu",
-             "--disable-extensions", "--disable-sync", "--disable-background-networking", "--window-size=1440,900", "about:blank"],
+            [program, *silent.quiet("127.0.0.1"), "--remote-debugging-port=0", f"--user-data-dir={profile}", "--window-size=1440,900", "about:blank"],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
             return asyncio.run(_look(_door(Path(profile, "DevToolsActivePort"), process), url, sorted(nodes)))

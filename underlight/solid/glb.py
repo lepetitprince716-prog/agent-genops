@@ -172,8 +172,12 @@ class _Reading:
         nodes = self.document.get("nodes", [])
         stands = [np.eye(4)] * len(nodes)
         parts, skin, order = [], None, [(number, np.eye(4)) for number in self._roots()]
+        seen: set[int] = set()
         while order:
             number, above = order.pop()
+            if number in seen:
+                raise NotRead("a part of it hangs on itself")
+            seen.add(number)
             node = nodes[number]
             stands[number] = above @ _matrix(node)
             if "mesh" in node:

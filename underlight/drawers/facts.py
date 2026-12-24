@@ -55,14 +55,14 @@ def read(file: File) -> tuple[Facts, Blocks]:
     found = header.read(file.path)
     if found is None:
         return Facts(**{**known, "readable": False}), {}
-    for name, value in _from_header(found.notes).items():
-        known.setdefault(name, value)
     try:
+        for name, value in _from_header(found.notes).items():
+            known.setdefault(name, value)
         if file.kind == "base":
             return Facts(**known), blocks.of_base(found.sizes)
         sizes, reader = blocks.of_style(found.sizes)
         return Facts(**known, changes_reader=reader), sizes
-    except (TypeError, ValueError, IndexError, OverflowError):
+    except (AttributeError, TypeError, ValueError, IndexError, OverflowError):
         return Facts(**{**known, "readable": False}), {}
 
 

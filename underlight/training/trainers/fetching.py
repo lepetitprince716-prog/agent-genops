@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import hashlib
-import tarfile
-import zipfile
 from pathlib import Path
 from typing import Any
 
-from ...hub import Call, Repair, Trouble, nearest, tasks
+from ...hub import Call, Repair, Trouble, nearest, tasks, unpacking
 
 
 class Fetching:
@@ -52,15 +50,14 @@ def places(pin: dict[str, Any]) -> list[str]:
 
 
 def _files(packed: Path) -> dict[str, bytes]:
-    if not zipfile.is_zipfile(packed):
-        with tarfile.open(packed) as opened:
-            return {entry.name.split("/", 1)[1]: opened.extractfile(entry).read() for entry in opened if entry.isfile() and "/" in entry.name}
-    with zipfile.ZipFile(packed) as opened:
-        return {entry.filename.split("/", 1)[1]: opened.read(entry) for entry in opened.infolist() if not entry.is_dir()}
+    return {name.split("/", 1)[1]: body for name, body in unpacking.files_in(packed).items() if "/" in name}
 
 
 def _digest(packed: Path) -> str:
-    files = _files(packed)
+    try:
+        files = _files(packed)
+    except unpacking.TooLarge:
+        return ""
     total = hashlib.sha256()
     for name in sorted(files):
         total.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())

@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 import hashlib
-import io
 import re
-import zipfile
 from pathlib import PurePosixPath
 
-LARGEST = 1 << 30
+from ..hub import unpacking
+
 _WINDOWS_NAME = re.compile(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.I)
 
 
@@ -17,13 +16,13 @@ class Unsafe(Exception):
 
 def read_archive(raw: bytes, whole: bool = False) -> dict[str, bytes]:
     """The files by their path. Unless `whole`, one folder around everything, as GitHub adds it, is taken off."""
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        inside = [info for info in archive.infolist() if not info.is_dir()]
-        if sum(info.file_size for info in inside) > LARGEST:
-            raise Unsafe("too large")
-        names = [_safe(info.filename) for info in inside]
-        top = names[0].parts[0] if names and not whole and len({name.parts[0] for name in names}) == 1 and all(len(name.parts) > 1 for name in names) else None
-        return {str(name.relative_to(top) if top else name): archive.read(info) for name, info in zip(names, inside)}
+    try:
+        inside = unpacking.files_in(raw)
+    except unpacking.TooLarge:
+        raise Unsafe("too large") from None
+    names = [_safe(name) for name in inside]
+    top = names[0].parts[0] if names and not whole and len({name.parts[0] for name in names}) == 1 and all(len(name.parts) > 1 for name in names) else None
+    return {str(name.relative_to(top) if top else name): body for name, body in zip(names, inside.values())}
 
 
 def contents_of(files: dict[str, bytes]) -> str:
