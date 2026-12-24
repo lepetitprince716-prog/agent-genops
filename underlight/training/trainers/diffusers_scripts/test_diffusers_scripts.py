@@ -1,6 +1,8 @@
+import json
+import struct
 import unittest
 
-from underlight.training import bringing_back, layers
+from underlight.training import bringing_back, layers, state
 from underlight.training.test_outside import lora, pairs
 from underlight.training.test_training import Home
 from underlight.training.trainers import about, copies
@@ -46,6 +48,22 @@ class Finished(Place):
 
 
 class Back(Home):
+    def test_a_krea_2_acts_as_strongly_as_it_was_trained(self):
+        """`--rank` and `--lora_alpha` are two words there, and the second one ends in the notes alone, where ComfyUI does not look."""
+        layer = pairs("transformer.transformer_blocks.0.attn.to_gate", 6144, "lora_A.weight", "lora_B.weight", False)
+        for fill, (said, needed) in enumerate((({"lora_alpha": 32}, True), ({"lora_alpha": 8}, False), ({"lora_alpha": 32, "use_rslora": True}, False), ({"lora_alpha": "32"}, False), ({}, False)), 1):
+            with self.subTest(said=said):
+                notes = {f"transformer.{name}": value for name, value in {"r": 8, **said}.items()}
+                file = lora(self.base / str(fill) / "pytorch_lora_weights.safetensors", layer, {"lora_adapter_metadata": json.dumps(notes)}, fill)
+                training = bringing_back.train_bring_back(self.call, [str(file)], trigger="@dots7").result["training"]
+                version, = state.read(self.call, training).run.versions
+                taken = state.folder(self.call, training) / version.file
+                self.assertEqual([name for name in layers.header(taken)[0] if name.endswith(".alpha")], ["diffusion_model.transformer_blocks.0.attn.to_gate.alpha"] if needed else [])
+                if needed:
+                    self.assertEqual(struct.unpack("<f", taken.read_bytes()[-4:]), (32,))
+                again = bringing_back.train_bring_back(self.call, [str(file), str(taken)], training).result
+                self.assertEqual(again["same_as_another"], [taken.name, file.name])
+
     def test_a_kept_state_that_was_named_too_is_not_said_to_be_left_lying(self):
         layer = pairs("unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k", 2048, "lora.down.weight", "lora.up.weight", False)
         last, five, ten = (lora(self.base / "out" / file, layer, fill=fill) for fill, file in enumerate(("pytorch_lora_weights.safetensors", "checkpoint-5/pytorch_lora_weights.safetensors", "checkpoint-10/pytorch_lora_weights.safetensors"), 1))

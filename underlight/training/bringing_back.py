@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import struct
 from dataclasses import replace
 from itertools import islice
 from pathlib import Path
@@ -136,13 +137,13 @@ def _taken(place: Path, job: state.Training, good: list[tuple[Path, layers.Layer
     before = job.run.versions if job.run else ()
     seen, same, fresh = {_weights(place / version.file) for version in before}, [], []
     for path, found in sorted(good, key=lambda one: (*_turn(one[1]), one[0].name)):
-        if (proof := _weights(path)) in seen:
+        if (proof := _weights(path, *found.alphas.values())) in seen:
             same.append(path.name)
             continue
         seen.add(proof)
         file = f"run/brought/{len(before) + len(fresh) + 1}.safetensors"
         (place / file).parent.mkdir(parents=True, exist_ok=True)
-        write_clean(path, place / file, {}, found.names)
+        write_clean(path, place / file, {}, found.names, found.alphas)
         fresh.append(state.Version("", found.step, file, f"{path.parent.name}/{path.name}" if path.stem in _NAMELESS else path.name, found.epoch))
     ordered = sorted((*before, *fresh), key=_turn)
     versions = tuple(replace(version, id=f"v{number}") for number, version in enumerate(ordered, 1))
@@ -157,11 +158,12 @@ def _turn(one: layers.Layers | state.Version) -> tuple[int, int]:
     return one.step or 1 << 60, one.epoch or 1 << 60
 
 
-def _weights(path: Path) -> str:
+def _weights(path: Path, *alphas: float) -> str:
     told, _ = layers.header(path)
     proof = hashlib.sha256()
     with open(path, "rb") as file:
         file.seek(-max(layer["data_offsets"][1] for layer in told.values()), 2)
         while piece := file.read(1 << 22):
             proof.update(piece)
+    proof.update(b"".join(struct.pack("<f", alpha) for alpha in alphas))
     return proof.hexdigest()

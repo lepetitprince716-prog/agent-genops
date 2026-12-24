@@ -29,7 +29,7 @@ class Unfit(ValueError):
 
 @dataclass(frozen=True)
 class Layers:
-    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `step` and `epoch`, a look at all pictures: 0 when nothing tells. `trainer`: only when the file says so. `names`: what a layer is called in the file, and as ComfyUI finds it."""
+    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `step` and `epoch`, a look at all pictures: 0 when nothing tells. `trainer`: only when the file says so. `names`: what a layer is called in the file, and as ComfyUI finds it. `alphas`: how strongly a layer acts, under the name ComfyUI looks for, where only the notes of the file tell it."""
 
     base: str
     base_name: str
@@ -41,6 +41,7 @@ class Layers:
     epoch: int
     trainer: str
     names: dict[str, str]
+    alphas: dict[str, float]
 
 
 @lru_cache(maxsize=None)
@@ -84,7 +85,7 @@ def read(path: Path) -> Layers:
     base = _base(set(plain.values()), inwards)
     ranks = Counter(shape[0] for shape in inwards.values() if shape)
     names = {name: _loaded(name, base["as"]) if name in drawing else name for name in told} if base else {}
-    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), *_when(path, notes), _trainer(notes), names)
+    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), *_when(path, notes), _trainer(notes), names, _alphas(told, notes, split, names))
 
 
 def pairs(path: Path) -> tuple[int, int]:
@@ -120,6 +121,18 @@ def _loaded(name: str, root: str) -> str:
     layer, part = name[:_PART.search(name).start()], _PART.search(name)[0]
     layer = _ROOTS.sub("", layer)
     return f"{root}{layer.replace('.', '_') if root.endswith('_') else layer}{part}"
+
+
+def _alphas(told: dict[str, Any], notes: dict[str, str], split: dict[str, tuple[str, str]], names: dict[str, str]) -> dict[str, float]:
+    """diffusers writes it into the notes alone, where ComfyUI does not look."""
+    said, found = _told(notes.get("lora_adapter_metadata")), {}
+    for name, (layer, part) in split.items():
+        of = layer.partition(".")[0]
+        alpha = said.get(f"{of}.lora_alpha")
+        plain = type(alpha) in (int, float) and 0 < alpha < 1 << 20 and not said.get(f"{of}.use_rslora") and not said.get(f"{of}.alpha_pattern")
+        if plain and _INWARDS.match(part) and told[name]["shape"][:1] != [alpha] and f"{layer}.alpha" not in told:
+            found[names.get(name, name).removesuffix(part) + "alpha"] = alpha
+    return found
 
 
 def _when(path: Path, notes: dict[str, str]) -> tuple[int, int]:
