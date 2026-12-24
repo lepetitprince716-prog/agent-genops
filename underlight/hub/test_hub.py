@@ -178,6 +178,13 @@ class Operations(Bench):
             self.assertEqual(operations.run("fetch", given, self.call)["trouble"]["code"], code, given)
         self.assertIn("fetch", operations.run("fetsh", {}, self.call)["trouble"]["say"])
 
+    def test_a_sentence_holds_no_more_than_the_beginning_of_what_was_given(self):
+        long = "a fox " * 50_000
+        for name, given in ((long, {}), ("fetch", {long: 1}), ("fetch", {"size": 1, "how": long})):
+            said = operations.run(name, given, self.call)["trouble"]["say"]
+            self.assertIn("a fox a fox", said)
+            self.assertLess(len(said), 500)
+
     def test_what_lies_inside_an_argument_is_checked_with_it(self):
         @operations.operation()
         def lay(call, files: list[str] = [], boxes: list[list[float]] = [], sizes: list[int] = [], lamps: list[dict] = [], share: float = 0, more: dict = {}) -> Answer:

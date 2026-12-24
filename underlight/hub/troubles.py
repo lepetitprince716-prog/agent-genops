@@ -7,6 +7,9 @@ from typing import Any
 
 from . import texts
 
+_LONGEST = 300
+"""Signs of what somebody gave that a sentence still holds."""
+
 
 @dataclass(frozen=True)
 class Repair:
@@ -18,6 +21,8 @@ class Trouble(Exception):
     """Something the person or their AI can act on. `code` names it, `facts` fill its text, `repairs` are operations that fix it."""
 
     def __init__(self, code: str, *repairs: Repair, **facts: Any) -> None:
+        if isinstance(given := facts.get("given"), str) and len(given) > _LONGEST:
+            facts["given"] = f"{given[:_LONGEST]}…"
         super().__init__(code, facts)
         self.code, self.repairs, self.facts, self.said = code, repairs, facts, ""
         self.beside: tuple[str, ...] = ()
