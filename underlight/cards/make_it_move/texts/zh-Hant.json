@@ -4,7 +4,7 @@
  "card.make_it_move.example": "山坡上起風了，衣角飄起來",
  "card.make_it_move.doing": "正在生成影片",
  "card.make_it_move.model.small": "Wan 2.2 5B（小模型）",
- "card.make_it_move.good.small": "小一些的模型",
+ "card.make_it_move.good.small": "小模型，省顯存",
  "card.make_it_move.card.picture": "輸入圖片",
  "card.make_it_move.card.alone": "取樣",
  "card.make_it_move.part.picture": "載入圖片",
@@ -55,9 +55,9 @@
  "card.make_it_move.part.develop": "VAE 解碼（影片）",
  "card.make_it_move.part.save": "儲存影片",
  "card.make_it_move.model.draft": "Wan 2.2（草圖，4 步）",
- "card.make_it_move.good.draft": "先看草稿",
+ "card.make_it_move.good.draft": "草稿預覽",
  "card.make_it_move.model.lively": "Wan 2.2（高噪細化）",
- "card.make_it_move.good.lively": "開頭細畫",
+ "card.make_it_move.good.lively": "首段精細",
  "card.make_it_move.model.careful": "Wan 2.2（20 步）",
- "card.make_it_move.good.careful": "細細畫"
+ "card.make_it_move.good.careful": "全程精細"
 }

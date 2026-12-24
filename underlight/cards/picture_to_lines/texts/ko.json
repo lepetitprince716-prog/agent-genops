@@ -38,7 +38,7 @@
  "card.picture_to_lines.undeveloped": "Latent",
  "card.picture_to_lines.developer": "픽셀과 모델 사이",
  "card.picture_to_lines.model.klein": "FLUX.2 klein 4B",
- "card.picture_to_lines.good.klein": "사진은 다시 그림, 덜 끊김",
+ "card.picture_to_lines.good.klein": "컬러 그림 다시 그림, 선 끊김 적음",
  "card.picture_to_lines.card.read": "텍스트와 이미지 인코딩",
  "card.picture_to_lines.card.paint": "샘플링",
  "card.picture_to_lines.card.over": "원본에 겹치기",

@@ -38,7 +38,7 @@
  "card.picture_to_lines.undeveloped": "Latent",
  "card.picture_to_lines.developer": "像素和模型之间",
  "card.picture_to_lines.model.klein": "FLUX.2 klein 4B",
- "card.picture_to_lines.good.klein": "彩图重画，断口少",
+ "card.picture_to_lines.good.klein": "重绘彩图，断线少",
  "card.picture_to_lines.card.read": "文本和图像编码",
  "card.picture_to_lines.card.paint": "采样",
  "card.picture_to_lines.card.over": "叠回原图",

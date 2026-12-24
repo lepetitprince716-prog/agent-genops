@@ -4,7 +4,7 @@
  "card.make_it_move.example": "丘に風が吹いて、コートがはためく",
  "card.make_it_move.doing": "動画を作っています",
  "card.make_it_move.model.small": "Wan 2.2 5B（小さいモデル）",
- "card.make_it_move.good.small": "小さめのモデル",
+ "card.make_it_move.good.small": "軽量モデル、省VRAM",
  "card.make_it_move.card.picture": "入力画像",
  "card.make_it_move.card.alone": "サンプリング",
  "card.make_it_move.part.picture": "画像を読み込む",
@@ -55,9 +55,9 @@
  "card.make_it_move.part.develop": "VAEデコード（動画）",
  "card.make_it_move.part.save": "動画を保存",
  "card.make_it_move.model.draft": "Wan 2.2（ラフ、4 ステップ）",
- "card.make_it_move.good.draft": "まず下見",
+ "card.make_it_move.good.draft": "下書きプレビュー",
  "card.make_it_move.model.lively": "Wan 2.2（高ノイズを細かく）",
- "card.make_it_move.good.lively": "出だしを丁寧に",
+ "card.make_it_move.good.lively": "前半を高精細",
  "card.make_it_move.model.careful": "Wan 2.2（20 ステップ）",
- "card.make_it_move.good.careful": "じっくり"
+ "card.make_it_move.good.careful": "全工程を高品質"
 }

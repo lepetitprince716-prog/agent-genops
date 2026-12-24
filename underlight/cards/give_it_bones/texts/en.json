@@ -5,7 +5,7 @@
  "card.give_it_bones.doing": "is rigging",
  "card.give_it_bones.how": "No words are needed. It gives a 3D model on the sheet a skeleton with Mixamo's names, so that Blender, Unity or Unreal can move it, and it can be posed here. It works for figures that stand upright with arms and legs clear of the body and of each other. Say its limits before you start: fingers are often wrong, and tails, capes, long hair and skirts follow the nearest leg. When the picture shows arms lying against the body, draw the figure anew with arms held away and legs apart, make that one solid, and then give it bones. Afterwards look with read_more(what=\"see_solid\", with={{\"pose\": \"walk\"}}); it names the poses it can take. To draw a new picture of it in a pose, give set_stage the same \"pose\" beside its \"of\". If the skeleton is bad, try again with a new seed.",
  "card.give_it_bones.model.figure": "A figure with arms and legs",
- "card.give_it_bones.good.figure": "A figure with arms and legs",
+ "card.give_it_bones.good.figure": "Humanoid characters",
  "card.give_it_bones.seed": "Seed",
  "card.give_it_bones.solid": "3D model",
  "card.give_it_bones.model": "Model",
