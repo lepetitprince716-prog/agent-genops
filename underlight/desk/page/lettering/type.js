@@ -90,6 +90,8 @@ const THIN = 0.17
 
 /** The white between Han or kana and a Latin letter or a digit, from ink to ink, and the least one between a day and its hour, in shares of the size. */
 const BESIDE = 0.11, HOUR = 0.28
+/** The least white between a letter and the comma after it. */
+const CLEAR = 0.07
 /** The foot of 月 reaches out to the left, below what one sees as its edge. */
 const FOOT = 0.04
 const LATIN = /[\p{Script=Latin}\d](?:[\p{Script=Latin}\d.:,/'’–-]*[\p{Script=Latin}\d])?/gu
@@ -136,6 +138,10 @@ function parts(text, stack, loud) {
   found.forEach((part, n) => {
     if (part.open) part.gap = -part.open
     const before = found[n - 1]
+    if (before && !before.latin && /^[、。，．]/.test(part.text) && touches.test([...before.text].at(-1))) {
+      const free = edge([...before.text].at(-1), before.scale, false, stack).white + edge(part.text[0], part.scale, true, stack).white + part.gap
+      part.gap += Math.max(0, CLEAR - free)
+    }
     if (before && Boolean(before.latin) !== Boolean(part.latin) && touches.test(part.latin ? [...before.text].at(-1) : [...part.text][0])) part.gap = stack.at(-1).scripts.includes('ko') ? 0 : apart(before, part, stack)
     else if (before && part.latin && /[日号號] $/.test(before.text)) part.gap = Math.max(0, HOUR * part.scale - spaceOf(stack))
   })

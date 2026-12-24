@@ -541,7 +541,7 @@ function corner(page, papers) {
     if (!facts.fits || facts.high + m > scene.tall - m) continue
     papers.forEach((paper, place) => {
       const ground = groundOf(page, { paper, canvas: [wide, top + scene.tall], at: [side, top] })
-      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u) + (sheet ? 2 * (top - needed) / top + (page.script === 'latin' ? 0 : 2 * (1 - title.wide / (wide - 2 * m))) : page.script === 'latin' ? 0 : 8 * Math.max(0, 0.97 - title.wide / (wide - 2 * m)) + long(page, (top + scene.tall) / wide)), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
+      found.push({ ground, form: 'corner', cost: 1.7 + place * 0.12 + set.lonely + shrunk(size, 15 * u) + (page.script === 'latin' ? 0 : torn(page, facts)) + (sheet ? 2 * (top - needed) / top + (page.script === 'latin' ? 0 : 2 * (1 - title.wide / (wide - 2 * m))) : page.script === 'latin' ? 0 : 8 * Math.max(0, 0.97 - title.wide / (wide - 2 * m)) + long(page, (top + scene.tall) / wide)), blocks: [moved(title, m, m), ...facts.at(m, top + scene.tall - m - facts.high)] })
     })
   }
   return found
