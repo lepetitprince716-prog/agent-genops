@@ -160,6 +160,12 @@ def _exif(body: bytes) -> dict[str, str]:
         key, _, rest = value.partition(":")
         texts.update({key: rest} if key in ("prompt", "workflow", "underlight") else {name: value})
     if isinstance(comment, bytes):
-        kind, words = comment[:8], comment[8:]
-        texts["parameters"] = words.decode("utf-16-be" if kind.startswith(b"UNICODE") and words[:1] == b"\0" else "utf-16-le" if kind.startswith(b"UNICODE") else "utf-8", "replace").strip("\0 ")
+        texts["parameters"] = _comment(comment[:8], comment[8:]).strip("\ufeff\0 ")
     return texts
+
+
+def _comment(kind: bytes, words: bytes) -> str:
+    if not kind.startswith(b"UNICODE"):
+        return words.decode("utf-8", "replace")
+    # Programs write either byte first and do not say which. The settings behind the words are plain letters, and one of their two bytes is 0.
+    return words.decode("utf-16-be" if words[::2].count(0) >= words[1::2].count(0) else "utf-16-le", "replace")
