@@ -80,7 +80,7 @@
  "training.next.go_on": "等本人想繼續時再繼續。",
  "training.next.training": "正在學。告訴本人還要多久，問起時再來看，不用一直守著。",
  "training.next.look": "看看進行到哪裡。",
- "training.next.choose": "問本人圖放在哪個資料夾。",
+ "training.next.choose": "問本人圖放在哪個資料夾。他如果提到自己的訓練器，也問清楚它在哪個資料夾。",
  "training.stage.check": "把圖看過一遍。",
  "training.stage.describe": "幫圖寫描述。",
  "training.stage.train": "開始訓練。",

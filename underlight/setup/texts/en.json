@@ -91,6 +91,7 @@
  "trouble.no_free_port": "Every port from {port} on is taken. Restart the computer, then try again.",
  "trouble.not_started_by_us": "You started this ComfyUI yourself. Close its window, then it can be started from here.",
  "trouble.not_started_by_us.open_desk": "I closed it, start it",
+ "setup.ask_to_close": "Ask the person to close the window of ComfyUI. Only once they say it is closed: open_desk().",
  "trouble.restart_first": "The ComfyUI in {folder} has been open since before Underlight came. Close it once.",
  "trouble.restart_first.open_desk": "I closed it, start it",
  "setup.renew": "Update it",

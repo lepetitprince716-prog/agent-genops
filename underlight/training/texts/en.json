@@ -80,7 +80,7 @@
  "training.next.go_on": "Go on when the person wants to.",
  "training.next.training": "It is learning. Tell the person how long it takes, and look again when they ask. No need to keep watching.",
  "training.next.look": "See where it stands.",
- "training.next.choose": "Ask the person for a folder with their pictures.",
+ "training.next.choose": "Ask the person for a folder with their pictures. If they speak of a trainer of their own, ask where it lies too.",
  "training.stage.check": "Look the pictures over.",
  "training.stage.describe": "Describe the pictures.",
  "training.stage.train": "Train.",

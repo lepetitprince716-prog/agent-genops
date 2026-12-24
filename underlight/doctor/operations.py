@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, spelled, texts
@@ -18,6 +19,9 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
     began = time.monotonic()
     around = Around(call)
     looked = look_over(call, around)
+    if not around.running and call.door != "page" and not any(one.weight == "shut" or one.id == "start_goes_on" for one in looked.wrong):
+        # Nothing keeps it from starting. That it is closed is still why nothing moves.
+        looked = replace(looked, wrong=(Wrong(Trouble("comfy_not_running", Repair("open_desk")), "shut"), *looked.wrong), fine=tuple(id for id in looked.fine if id != "start"))
     told = {
         "computer": reports.computer(around),
         "wrong": [_for_page(call, one) if call.door == "page" else _in_words(call, one) for one in looked.wrong],
@@ -63,7 +67,9 @@ def repair(
     if not later:
         after = look_over(call, around.again())
         if _among(after, id):
-            raise Trouble("repair_did_not_hold", Repair("repair", {"id": id, "undo": True}), what=wrong.trouble.told(call.language)["say"])
+            still = _among(after, id).trouble.told(call.language)
+            back = [Repair("repair", {"id": id, "undo": True})] if aside.can_go_back(call, id) else []
+            raise Trouble("repair_did_not_hold", *back, what=" ".join(filter(None, [still["say"], still.get("details")])))
         if looked.by[id] in after.unknown:
             later = "unseen"
     told = {"id": id, "state": _STATES[later], "did": call.say(f"doctor.did.{done.did}", **done.facts), **done.result}

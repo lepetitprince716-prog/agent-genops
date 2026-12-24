@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import beside, card, formats, state
+from . import beside, card, formats, state, ways
 from .files import read_json, write_json
 from .recipes import Recipe, choose, recipes
 
@@ -36,6 +36,7 @@ def train_pictures(
     may_see: Annotated[bool, "true: you look at the pictures and describe them. If you run in the cloud they are sent to you, and the person is asked about that. false: a small describer on this computer does it and you never see them."] = True,
     training: Annotated[str, "Add the pictures to this training instead of starting a new one."] = "",
     trigger: Annotated[str, "The word that calls the style, if descriptions that lie beside the pictures begin with one already. It is taken off them and put before every one again."] = "",
+    trainer_folder: Annotated[str, "The full path of a trainer the person has already. When they speak of their own, ask where it lies and name it here. Empty: the best one for this computer."] = "",
 ) -> Answer:
     """First of six steps to a style of the person's own (a LoRA): copy their pictures into a new training. Descriptions that lie beside them (.txt, .caption, metadata.jsonl) and folders like 10_name with their repeats are taken over. Their own files stay as they are. The person confirms that the pictures are theirs or that they may use them."""
     sources = list(_pictures_in(_folder(folder)))
@@ -43,6 +44,7 @@ def train_pictures(
         raise Trouble("training_no_pictures", folder=folder)
     if len(sources) > _AT_MOST:
         raise Trouble("training_too_many", count=len(sources), most=_AT_MOST)
+    theirs = ways.name_folder(call, trainer_folder)[0] if trainer_folder else None
     if training:
         job = state.read(call, training)
     else:
@@ -53,17 +55,17 @@ def train_pictures(
     fresh = [source for source in sources if str(source) not in known]
     if job.run and fresh:
         raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
-    state.change(place, lambda now: replace(now, may_be_seen=may_see if call.agreed else now.may_be_seen, looked_over=now.looked_over and not fresh))
+    state.change(place, lambda now: replace(now, may_be_seen=may_see if call.agreed else now.may_be_seen, looked_over=now.looked_over and not fresh, **({"hands": {"trainer": theirs.about.name, "folder": str(theirs.folder), "by": "ai"}} if theirs else {})))
     task = tasks.start(call, "training_pictures", lambda progress: _gather(place, fresh, progress), total=len(fresh), unit="steps", training=job.id, name=job.name)
-    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id, **state.page(call, job.id)}
+    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id, **({"who_trains": theirs.name} if theirs else {}), **state.page(call, job.id)}
     if tasks.wait(task.id, 0 if call.door == "page" else _PATIENCE).state == "running":
         return Answer(told, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
     if (ended := tasks.read(task.id)).trouble:
         raise Trouble.again(ended.trouble)
     after = state.load(place)
     told |= beside.uneven(after)
-    if theirs := [picture.words for picture in after.pictures if picture.written_by == "person"]:
-        told |= {"descriptions_taken_over": len(theirs), **({"all_begin_with": start, "ask": call.say("training.beside.trigger", word=start)} if (start := beside.common_start(theirs)) and not trigger else {})}
+    if written := [picture.words for picture in after.pictures if picture.written_by == "person"]:
+        told |= {"descriptions_taken_over": len(written), **({"all_begin_with": start, "ask": call.say("training.beside.trigger", word=start)} if (start := beside.common_start(written)) and not trigger else {})}
     return Answer({**told, "pictures": len(after.pictures), "not_taken": refusals(call, after)}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
 
 

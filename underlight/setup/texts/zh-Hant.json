@@ -91,6 +91,7 @@
  "trouble.no_free_port": "從 {port} 開始的連接埠都被佔用了。請重新開機，再試一次。",
  "trouble.not_started_by_us": "這個 ComfyUI 是你自己開的。請先關閉它的視窗，就能從這裡啟動。",
  "trouble.not_started_by_us.open_desk": "我關好了，啟動吧",
+ "setup.ask_to_close": "請本人關閉 ComfyUI 的視窗。等他說關好了，再呼叫 open_desk()。",
  "trouble.restart_first": "{folder} 裡的 ComfyUI 在放進 Underlight 之前就開著了。請先關閉一次。",
  "trouble.restart_first.open_desk": "我關好了，啟動吧",
  "setup.renew": "更新",

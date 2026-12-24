@@ -14,23 +14,29 @@ from .troubles import Repair, Trouble
 _PATIENCE = 40
 
 
-@operation(offline=True)
+@operation(writes=True, offline=True)
 def open_desk(
     call: Call,
-    sheet: Annotated[str, "Empty: your last one."] = "",
-    beside: Annotated[bool, "True when you can open an address in a browser pane beside this chat: open the one you get. Else their browser opens."] = False,
+    sheet: Annotated[str, 'Empty: your last one. "k7dq/v3" lays an older version on top.'] = "",
+    beside: Annotated[bool, "True when you can open the address you get in a pane beside this chat. Else their browser opens."] = False,
 ) -> Answer:
-    """Show the person a sheet, its picture and parameters. Starts ComfyUI first if it is closed."""
+    """Show the person a sheet. Starts ComfyUI first if it is closed."""
     comfy = call.comfy or _start(call)
     if comfy is None:
         given = {**({"sheet": sheet} if sheet else {}), **({"beside": True} if beside else {})}
         return Answer({"starting": True}, Next("open_desk", given, call.say("hub.next.still_starting")))
+    sheet, _, version = sheet.partition("/")
+    if version:
+        # ComfyUI keeps the sheets while it runs, and an open page hears of it there.
+        laid = comfy.post("/underlight/do/put_on_top", {"sheet": sheet, "version": version}, headers={"X-Underlight-Door": "page"})
+        if not laid["ok"]:
+            raise Trouble.again(laid["trouble"])
     address = f"{comfy.url}/underlight/" + (f"#{sheet}" if sheet else "")
     if not beside:
         webbrowser.open(address)
     last = sheet or next((paper.id for paper in sheets.recent(call, 1)), "")
     nodes = _has_nodes(call, last)
-    told = {"open_in_your_pane" if beside else "address": address, **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
+    told = {"open_in_your_pane" if beside else "address": address, **({"started": call.say("hub.was_closed")} if call.comfy is None else {}), **({"on_top": version} if version else {}), **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
     if not nodes:
         return Answer(told, Next("list_cards", {}, call.say("hub.next.only_brought")))
     return Answer(told, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))

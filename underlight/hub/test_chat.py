@@ -322,6 +322,13 @@ class Chat(unittest.TestCase):
         self.assertNotIn("attached", content[0]["text"])
         self.assertIn("could not be fetched", content[1]["text"])
 
+    def test_an_answer_that_only_counts_its_pictures_tells_the_number(self):
+        with mock.patch.object(self.desk, "do", lambda *_: {"ok": True, "result": {"training": "abcd", "pictures": 40}, "next": None}):
+            self.say("tools/call", 1, params={"name": "do_more", "arguments": {"what": "train_recipe"}})
+            told = self.answer(lambda line: line.get("id") == 1)
+        self.assertEqual([piece["type"] for piece in told["result"]["content"]], ["text"], told)
+        self.assertIn("pictures: 40", told["result"]["content"][0]["text"])
+
     def test_no_operation_lets_an_ai_say_yes(self):
         for op in operations.offered("chat") + operations.offered("shell"):
             self.assertFalse({"yes", "agreed", "confirm", "confirmed", "force", "approved", "allow"} & set(op.schema["properties"]), op.name)

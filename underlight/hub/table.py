@@ -34,8 +34,10 @@ def tells(function: Callable[[Call, sheets.Version], dict[str, Any]]) -> Callabl
 
 
 @operation(offline=True)
-def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: your last sheet."] = "") -> Answer:
+def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: what you began last."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
+    if not id and (asked := requests.open_of(call)) and not any(jobs.on(paper.id) for paper in sheets.recent(call, 1)):
+        id = asked.id
     if not requests.is_known(id):  # a question may wait in this very program
         call.running()
     if id.startswith("t-"):
@@ -115,7 +117,7 @@ def look(
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
-    return Answer(told, following or Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
+    return Answer(told, following or (Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")) if first.id == paper.now else Next("open_desk", {"sheet": f"{paper.id}/{first.id}"}, call.say("hub.next.bring_back"))))
 
 
 @operation(offline=True)
@@ -253,7 +255,7 @@ def _answered(call: Call, request: requests.Request) -> Answer:
     if request.state == "no":
         return Answer({"person_said": "no", "say": call.say("hub.said_no")})
     if request.state != "yes" or request.answer is None:
-        return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, operations.person_decides(call, request.do)))
+        return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, operations.person_decides(call, request.do) if request.choices is None else call.say("hub.next.person_chooses")))
     if not request.answer["ok"]:
         raise Trouble.again(request.answer["trouble"])
     following = request.answer["next"]

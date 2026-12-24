@@ -58,6 +58,10 @@ def changing(call: Call, id: str) -> Iterator[Hand]:
         _write(call, [*_read(call), hand.change])
 
 
+def can_go_back(call: Call, id: str) -> bool:
+    return any(change.id == id for change in _read(call))
+
+
 def put_back(call: Call, id: str) -> list[str]:
     """Undo the last repair with this id. Returns what is back in its place."""
     known = _read(call)

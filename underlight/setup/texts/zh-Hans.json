@@ -91,6 +91,7 @@
  "trouble.no_free_port": "从 {port} 开始的端口都被占用了。重启电脑，再来试一次。",
  "trouble.not_started_by_us": "这个 ComfyUI 是你自己打开的。先关掉它的窗口，就能从这里启动了。",
  "trouble.not_started_by_us.open_desk": "我关好了，启动吧",
+ "setup.ask_to_close": "请本人关掉 ComfyUI 的窗口。等他说关好了，再调用 open_desk()。",
  "trouble.restart_first": "{folder} 里的 ComfyUI 在放进 Underlight 之前就开着了。请先关掉一次。",
  "trouble.restart_first.open_desk": "我关好了，启动吧",
  "setup.renew": "更新",

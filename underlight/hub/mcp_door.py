@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import operations, toolbox
-from .client import LONGEST, Desk, plain
+from .client import LONGEST, Desk, attached, plain
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 """Protocol versions that begin with a handshake."""
@@ -219,14 +219,14 @@ class McpDoor:
 
     def _told(self, tool: str, did: str, answer: Message, more: str = "") -> Message:
         shown: list[Message] = []
-        for picture in (answer.get("result") or {}).get("pictures", []):
+        for picture in attached(answer.get("result")):
             try:
                 body, kind = self._desk.picture(picture["path"])
                 shown.append({"type": "image", "data": base64.b64encode(body).decode(), "mimeType": kind})
             except Exception as error:
                 shown.append({"type": "text", "text": f"The picture could not be fetched ({type(error).__name__}). Do not describe it; open it by its file or ask the person."})
-        attached = sum(piece["type"] == "image" for piece in shown)
-        said = [plain(answer, "chat"), attached and _ATTACHED.format(what="A picture is" if attached == 1 else f"{attached} pictures are"), more, toolbox.after(tool, did, answer)]
+        came = sum(piece["type"] == "image" for piece in shown)
+        said = [plain(answer, "chat"), came and _ATTACHED.format(what="A picture is" if came == 1 else f"{came} pictures are"), more, toolbox.after(tool, did, answer)]
         return {"content": [{"type": "text", "text": "\n".join(filter(None, said))}, *shown], "isError": not answer["ok"]}
 
     def _send(self, message: Any) -> None:

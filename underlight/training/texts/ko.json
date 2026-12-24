@@ -80,7 +80,7 @@
  "training.next.go_on": "본인이 원할 때 이어서 합니다.",
  "training.next.training": "학습 중입니다. 남은 시간을 알려 주고, 물어볼 때 다시 보면 됩니다.",
  "training.next.look": "어디까지 왔는지 봅니다.",
- "training.next.choose": "그림이 든 폴더를 본인에게 물어봅니다.",
+ "training.next.choose": "그림이 든 폴더를 본인에게 물어봅니다. 쓰던 학습 프로그램 이야기를 하면 그것이 어디 있는지도 물어봅니다.",
  "training.stage.check": "그림을 살펴봅니다.",
  "training.stage.describe": "그림 설명을 씁니다.",
  "training.stage.train": "학습을 시작합니다.",

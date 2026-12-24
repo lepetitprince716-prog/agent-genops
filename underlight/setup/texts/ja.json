@@ -91,6 +91,7 @@
  "trouble.no_free_port": "{port} 番から先のポートがすべて使われています。パソコンを再起動して、もう一度試してください。",
  "trouble.not_started_by_us": "この ComfyUI はご自分で起動したものです。そのウィンドウを閉じると、ここから起動できます。",
  "trouble.not_started_by_us.open_desk": "閉じたので、起動する",
+ "setup.ask_to_close": "ComfyUI のウィンドウを閉じるよう本人に頼みます。閉じたと聞いてから open_desk() を呼びます。",
  "trouble.restart_first": "{folder} の ComfyUI は、Underlight を入れる前から開いています。一度閉じてください。",
  "trouble.restart_first.open_desk": "閉じたので、起動する",
  "setup.renew": "更新する",

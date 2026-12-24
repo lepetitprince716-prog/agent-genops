@@ -57,6 +57,7 @@ class Looking(Stage):
         self.assertEqual(told["next"]["with"], {"id": "pack_stops_start:weather-nodes"})
 
     def test_an_ai_reads_the_same_as_the_person(self):
+        self.open()
         with broken("model_cut_short", self.bench):
             page = self.do("check_computer")["result"]["wrong"]
             chat = operations.run("check_computer", {}, replace(self.call, door="chat"))["result"]["wrong"]
@@ -69,6 +70,20 @@ class Looking(Stage):
             (wrong,) = [one for one in self.do("check_computer")["result"]["wrong"] if one["code"] == "model_cut_short"]
         self.assertNotIn(".safetensors", wrong["say"])
         self.assertRegex(wrong["say"], r"arrived whole|did not arrive whole: \S+ (GB|MB|KB) of \S+ (GB|MB|KB)\.$")
+
+    def test_an_ai_hears_first_that_comfyui_is_closed(self):
+        with broken("model_cut_short", self.bench):
+            told = operations.run("check_computer", {}, replace(self.call, door="chat"))
+            self.assertTrue(told["result"]["wrong"][0].startswith("ComfyUI is closed."), told["result"]["wrong"])
+            self.assertEqual(told["next"]["do"], "open_desk")
+            self.assertNotIn("the last start", told["result"]["fine"])
+            self.open()
+            self.assertNotIn("closed", operations.run("check_computer", {}, replace(self.call, door="chat"))["result"]["wrong"][0])
+
+    def test_without_the_card_the_file_to_start_with_is_named(self):
+        (self.root.parent / "run_nvidia_gpu.bat").touch()
+        self.addCleanup((self.root.parent / "run_nvidia_gpu.bat").unlink)
+        self.assertEqual(computer._with_card(Around(self.call))["file"], "run_nvidia_gpu.bat")
 
     def test_a_broken_check_is_never_called_fine(self):
         def fails(around):
@@ -122,6 +137,7 @@ class Repairing(Stage):
             answer = self.do("repair", id="settings_damaged")
         self.assertEqual(answer["trouble"]["code"], "repair_did_not_hold")
         self.assertIn("settings file is damaged", answer["trouble"]["say"])
+        self.assertEqual(answer["trouble"]["repairs"], [], "nothing was moved, so nothing can be put back")
 
     def test_from_the_chat_the_person_is_asked_first(self):
         with broken("pack_twice", self.bench):

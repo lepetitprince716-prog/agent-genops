@@ -131,7 +131,7 @@ def _by_itself(call: Call, job: state.Training, place: Path) -> Answer:
         raise Trouble.again(ended.trouble)
     if ended.state != "done":
         return Answer({"training": job.id, "described": ended.done, "of": ended.total}, Next("train_status", {"training": job.id}, call.say("training.next.describing")))
-    return Answer({"training": job.id, "described": ended.done}, Next("train_words", {"training": job.id, "show": [p.number for p in job.kept_pictures[:_A_HANDFUL]]}, call.say("training.next.read_some")))
+    return Answer({"training": job.id, "described": ended.done}, Next("train_words", {"training": job.id, "show": [p.number for p in state.read(call, job.id).kept_pictures if p.written_by == "describer"][:_A_HANDFUL]}, call.say("training.next.read_some")))
 
 
 def describing(training: str) -> tasks.Task | None:

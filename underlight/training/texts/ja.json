@@ -80,7 +80,7 @@
  "training.next.go_on": "本人が続けたいときに続けます。",
  "training.next.training": "学習中です。残り時間を本人に伝え、聞かれたらまた見に来れば十分です。",
  "training.next.look": "どこまで進んだか見ます。",
- "training.next.choose": "絵の入ったフォルダーを本人に聞きます。",
+ "training.next.choose": "絵の入ったフォルダーを本人に聞きます。自分の学習プログラムの話が出たら、その場所も聞きます。",
  "training.stage.check": "絵を見直します。",
  "training.stage.describe": "絵の説明を書きます。",
  "training.stage.train": "学習を始めます。",

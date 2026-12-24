@@ -25,7 +25,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, comparing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
+from underlight.training import card, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -364,7 +364,42 @@ class Compared(unittest.TestCase):
             self.assertEqual({n for n, node in dressed.items() if ["style", 0] in node["inputs"].values()}, users, name)
 
 
+class Theirs(Home):
+    """A trainer the person has already is asked for before anything is copied, and is the one that trains."""
+
+    def setUp(self):
+        super().setUp()
+        self.call = replace(self.call, agreed=True)
+        self.pictures = self.base / "mine"
+        self.pictures.mkdir()
+        drawing(1).save(self.pictures / "1.png")
+        for patch in (mock.patch.object(card, "memory", lambda: card.Memory(16000, 15000)),):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_it_is_taken_from_the_folder_that_was_named(self):
+        house = self.base / "kohya"
+        for mark in about.everyone()["sd-scripts"].houses[0].marks:
+            (house / mark).parent.mkdir(parents=True, exist_ok=True)
+            (house / mark).touch()
+        told = choosing.train_pictures(self.call, str(self.pictures), "Ink", trainer_folder=str(house)).result
+        self.assertEqual(state.read(self.call, told["training"]).hands, {"trainer": "sd-scripts", "folder": str(house), "by": "ai"})
+
+    def test_a_folder_without_one_is_said_before_a_training_is_begun(self):
+        with self.assertRaises(Trouble) as raised:
+            choosing.train_pictures(self.call, str(self.pictures), "Ink", trainer_folder=str(self.pictures))
+        self.assertEqual((raised.exception.code, state.recent(self.call)), ("training_no_trainer_there", []))
+
+
 class Standing(Home):
+    def test_what_the_describer_wrote_is_what_is_read_to_the_person(self):
+        job = self.job(pictures=5)
+        place = state.folder(self.call, job.id)
+        state.change(place, lambda now: replace(now, pictures=tuple(p if p.number < 4 else replace(p, words="") for p in now.pictures)))
+        with mock.patch.object(card, "practising", lambda: True):
+            answer = describing.train_words(self.call, job.id, describer=True)
+        self.assertEqual(answer.next.given["show"], [4, 5])
+
     def test_without_a_number_it_still_knows_that_the_describer_is_at_work(self):
         job = self.job()
         state.save(state.folder(self.call, job.id), replace(job, pictures=tuple(replace(p, words="") for p in job.pictures)))

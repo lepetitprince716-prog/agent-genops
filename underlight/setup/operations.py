@@ -111,7 +111,10 @@ def close_comfyui(call: Call) -> Answer:
 
 def _only_ours(call: Call) -> None:
     if starting.ours() is None:
-        raise Trouble("not_started_by_us", Repair("open_desk"))
+        # On the page the person presses "I closed it". An AI would press it for them, while the window is still open.
+        trouble = Trouble("not_started_by_us", *([Repair("open_desk")] if call.door == "page" else []))
+        trouble.beside = () if call.door == "page" else (call.say("setup.ask_to_close"),)
+        raise trouble
 
 
 def _leave() -> None:

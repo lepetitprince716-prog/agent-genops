@@ -104,6 +104,12 @@ class Desk:
         return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask, missed=self._missed if door == "chat" else Missed())
 
 
+def attached(result: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The pictures that come with an answer. Some answers only count theirs under the same name, and that is a fact like any other."""
+    found = (result or {}).get("pictures")
+    return found if isinstance(found, list) else []
+
+
 def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
@@ -111,9 +117,9 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
         lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")]), *trouble.get("beside", ())]
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
-    lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]
+    lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name != "for_person" and not (name == "pictures" and isinstance(value, list))]
     # the chat gets the pictures themselves, a terminal the files to open
-    if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in answer["result"].get("pictures") or [] if picture.get("file")]):
+    if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in attached(answer["result"]) if picture.get("file")]):
         lines.append(f"look_at: {_short(files)}")
     if following := answer["next"]:
         lines.append(_step("NEXT", door, following))

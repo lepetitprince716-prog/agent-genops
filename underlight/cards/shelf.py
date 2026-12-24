@@ -473,7 +473,10 @@ def for_another(card: Card, choice: Choice, given: dict[str, Any]) -> dict[str, 
 def _named_by_nobody(call: Call, version: Version) -> dict[str, Any]:
     """On a card without words, such as one that grades, what stands on the slip was put together from its values."""
     card = cards().get(version.card)
-    return {} if card is None or card.is_own or any(choice.writing for choice in card.choices) else {"words_by": "its settings"}
+    if card is None or card.is_own:
+        return {}
+    drew = next((choice for choice in card.choices if choice.id == version.choice), None)
+    return {} if (drew.writing if drew else any(choice.writing for choice in card.choices)) else {"words_by": "its settings"}
 
 
 def is_wall(version: Version) -> bool:
@@ -505,12 +508,17 @@ def told(call: Call, card: Card | Entry) -> dict[str, Any]:
     def model(choice: Choice) -> dict[str, Any]:
         return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice, *[{}] * in_one_go(card, choice)), **_turned(call, card, choice), "writing": choice.advice}
 
+    models = [model(choice) for choice in card.choices]
+    if call.door != "page":
+        told_at: dict[str, str] = {}
+        for one in models:
+            one["writing"] = f"the same as {first}" if (first := told_at.setdefault(one["writing"], one["id"])) != one["id"] and one["writing"] else one["writing"]
     return {
         "id": card.id, **({"own": True} if card.is_own else {}), "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
         **({"example": say("example")} if written("example") else {}),
         **({"how": _as_called(call, how)} if (how := card.how() or (say("how") if written("how") else "")) else {}),
         "settings": [setting(control) for control in card.controls],
-        "models": [model(choice) for choice in card.choices],
+        "models": models,
     }
 
 

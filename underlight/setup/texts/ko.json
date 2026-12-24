@@ -91,6 +91,7 @@
  "trouble.no_free_port": "{port}번부터 모든 포트를 다른 프로그램이 쓰고 있습니다. 컴퓨터를 다시 시작한 뒤 다시 해 보세요.",
  "trouble.not_started_by_us": "이 ComfyUI는 직접 켜신 것입니다. 그 창을 닫으면 여기에서 켤 수 있습니다.",
  "trouble.not_started_by_us.open_desk": "닫았으니 켜 주세요",
+ "setup.ask_to_close": "본인에게 ComfyUI 창을 닫아 달라고 합니다. 닫았다고 하면 그때 open_desk()를 부릅니다.",
  "trouble.restart_first": "{folder}의 ComfyUI는 Underlight를 넣기 전부터 열려 있었습니다. 한 번 닫아 주세요.",
  "trouble.restart_first.open_desk": "닫았으니 켜 주세요",
  "setup.renew": "업데이트",

@@ -75,6 +75,11 @@ def waiting() -> list[Request]:
     return [request for request in _asked.values() if request.state == "asked"]
 
 
+def open_of(call: Call) -> Request | None:
+    """The question this AI put to the person last, while nobody has answered it."""
+    return next((request for request in reversed(waiting()) if request.choices is not None and request.who == call.ai), None) if call.door == "chat" else None
+
+
 def answer(request: str, yes: bool, act: Callable[[Request], dict[str, Any]], here: places.Places | None = None) -> Request:
     """Settle a question once, whichever of its windows is answered first. A yes acts, and what came of it is kept.
     `here` keeps it on disk too: a yes may close the ComfyUI that everybody asks."""
