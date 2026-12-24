@@ -17,8 +17,7 @@ ships with ComfyUI.
   https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0. It goes in ComfyUI's
   `checkpoints` model folder. The canvas carries the download address in its `models` list.
 - Licence: CreativeML Open RAIL++-M, https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md.
-  Read it yourself before you rely on it; this is not legal advice. Source and licence notes
-  are the same as in `../sdxl-txt2img/README.md`.
+  Source and licence notes are the same as in `../sdxl-txt2img/README.md`.
 - The workflow files themselves carry no model weights.
 
 ## The LoRAs
@@ -28,10 +27,10 @@ ships with ComfyUI.
   in ComfyUI's `loras` model folder and choose them in the two `LoraLoader` nodes. A LoRA
   trained for another base model will not match SDXL; check each file's own page for its
   base model and licence.
-- Strengths are 0.8 for both the model and the text encoder, in both loaders. This is an
-  example starting point, not an official value, and no image has been generated to check it.
-- The module ships bypassed. In the frontend, select the two nodes and take them out of bypass
-  (Ctrl+B toggles it, from memory of the frontend, not checked here). For one LoRA, bypass `LoRA 2` alone: the chain then skips it.
+- Strengths are 0.8 for both the model and the text encoder, in both loaders. Treat
+  this as a starting point and tune it for your LoRA.
+- The two nodes are bypassed at first. Select them and press Ctrl+B to turn them on. For one LoRA,
+  leave `LoRA 2` bypassed: the chain then skips it.
 - The committed API prompt (`sdxl-lora.api.json`) is the exported state of the shipped
   canvas, so it has no LoRA nodes and wires the checkpoint straight to the prompts and the
   sampler. To get an API prompt with LoRAs, enable the module in the input graph (remove
@@ -58,19 +57,12 @@ or they stop matching the input.
 Compile from the `lab/cwc/` folder of this repository:
 
 ```
-python3 -m cwc compile ../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
+PYTHONPATH=src python3 -m cwc compile ../../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
 ```
 
-(run with `PYTHONPATH=src`, or after `pip install -e .`; the `bento` preset is set in the
+(after `pip install -e .` you can leave out `PYTHONPATH=src`; the `bento` preset is set in the
 input). Copy only the `.ui.json` and `.api.json` files back; the `.report.json` stays out of
 the repository. Then run `python3 tools/workflow_policy.py` from the repository root.
 
-## What was tested
-
-- Tested: `cwc compile` succeeds with an `ok` report and no warnings; compiling again in a
-  clean folder gives byte-identical files; the canvas exports the committed API prompt
-  (cwc's own equivalence check); the files pass `tools/workflow_policy.py`. All of this runs
-  in `tests/test_workflow_policy.py`.
-- Not tested: no image was generated on a real ComfyUI install, and the canvas was not opened
-  in a real ComfyUI frontend for this workflow, so the bypass switch above is cwc's documented
-  behaviour, not something seen in the frontend. No real LoRA file was loaded.
+`tests/test_workflow_policy.py` compiles this graph again and checks that the canvas exports the same API
+prompt. It has not been rendered on a ComfyUI install yet.

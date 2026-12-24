@@ -38,7 +38,7 @@ Read when: writing PowerShell or cmd for a Windows box, starting or restarting a
 
 ## Output decoding
 
-- Console output is GBK (code page 936). Decode bytes as GBK, or UTF-8 with `errors="replace"`.
+- Console output uses the code page of the system language, not UTF-8. `chcp` shows which one; decode with it, or as UTF-8 with `errors="replace"`.
 - Parse `sc query` by numeric state (`: 4` = RUNNING), not by the English word.
 - Some services signal READY on stderr. Watch both streams.
 - Some services log 127.0.0.1 even when bound to all interfaces. Trust the listening-socket query.
@@ -54,7 +54,7 @@ Read when: writing PowerShell or cmd for a Windows box, starting or restarting a
 | Wait for a build | `-PassThru`, then `WaitForExit()` on the main process | `Start-Process -Wait` (waits for resident helper processes) |
 | Edit config, stop, start | Three small scripts | One combined script (hangs) |
 
-Box with CIM-hang history (Box B): plain cmd or one `Win32_Process.Create` call only. Do not lengthen timeouts.
+On a box where loading CIM modules has hung: plain cmd or one `Win32_Process.Create` call only. Do not lengthen timeouts.
 
 ## Scheduled tasks
 
@@ -66,15 +66,15 @@ Box with CIM-hang history (Box B): plain cmd or one `Win32_Process.Create` call 
 ## VRAM, RAM cache and GPU
 
 - `--reserve-vram 2.5` on boxes with desktop apps; 1.0 caused silent driver crashes.
-- On `ComfyUI 0.46.0`, pass explicit bounds `--cache-ram 4.0 8.0` alongside `--reserve-vram 2.5` when hosting multiple model families on one port; bare `--cache-ram` defaults inactive headroom to `100%` of system RAM (`47.2 GiB` on Box A) and evicts resident models on every workflow switch (`14.13 s` reload vs `0.15-0.61 s`).
-- In GPU venvs on Windows, never install CPU `onnxruntime` alongside `onnxruntime-gpu`: the CPU wheel overwrites `onnxruntime/capi` and hides `CUDAExecutionProvider`. Cap `isnet-anime.onnx` CUDA BFC arena at `1536 MiB` (`512 MiB` OOMs at `Conv_83`), and keep 1-shot CLI calls on CPU (`0.314 s` on Ryzen 9800X3D vs `6.27 s` cold cuDNN init).
-- Judge free VRAM as vendor tool total minus the server's own use; foreground apps on Box A hold about 2.4 GB.
+- On `ComfyUI 0.46.0`, pass explicit bounds `--cache-ram 4.0 8.0` alongside `--reserve-vram 2.5` when hosting multiple model families on one port; bare `--cache-ram` defaults inactive headroom to `100%` of system RAM (`47.2 GiB` on a 48 GB box) and evicts resident models on every workflow switch (`14.13 s` reload vs `0.15-0.61 s`).
+- In GPU venvs on Windows, never install CPU `onnxruntime` alongside `onnxruntime-gpu`: the CPU wheel overwrites `onnxruntime/capi` and hides `CUDAExecutionProvider`. Cap `isnet-anime.onnx` CUDA BFC arena at `1536 MiB` (`512 MiB` OOMs at `Conv_83`), and keep 1-shot CLI calls on CPU (`0.314 s` vs `6.27 s` cold cuDNN init).
+- Judge free VRAM as vendor tool total minus the server's own use; foreground apps held about 2.4 GB on one box.
 - Orphan Python processes from crashed runs hold VRAM and commit memory (WinError 1455). Confirm the command line is not the live server before killing.
 - Do not start GPU work when a neighbour is rendering or the owner said not to.
 
 ## Deletion
 
-- Never use the recycle bin remotely: in a non-interactive SSH session it deletes permanently (measured 2026-10-13).
+- Never use the recycle bin remotely: in a non-interactive SSH session it deletes permanently (measured).
 - Move to `<drive>:\_trash_YYYYMMDD\<original relative path>` on the same drive and write `RESTORE_MAP.tsv`. The owner deletes the folder.
 - Only clear output, input and temp subfolders of ComfyUI. Never datasets, training checkpoints, converted LoRAs, models.
 - List targets and sizes before moving anything.

@@ -76,14 +76,14 @@ When adding a stable script: docstring, one index line, one registry entry.
 |---|---|
 | Model or detector exists on one box only | that box |
 | Both eligible, Box A idle | Box A |
-| Both eligible, Box A busy (low free VRAM, queue not empty, unreachable, owner gaming) | Box B |
+| Both eligible, Box A busy (low free VRAM, queue not empty, unreachable, a person using it) | Box B |
 | Test render, smoke, A/B arm, dataset | Box B, no per-batch ask (if your owner has authorised it) |
 | Sidecar line | run a script on the sidecar's host that calls its loopback |
 | Anything on a Controller that is not also a render box | refuse |
 
 - Busy thresholds assume resident models. Do not use empty-GPU numbers.
 - Do not free VRAM after each render. Let the lease and idle reaper release it.
-- Do not run 4x model upscale on a box the owner may be gaming on.
+- Do not run 4x model upscale on a box a person may be using.
 
 ## Reachability
 

@@ -27,7 +27,7 @@ Read when: proposing or testing a speed-up (quantization, attention backend, lau
 ## Procedure
 
 1. Copy `templates/ab-test.md`. Fill question, variable, fixed settings, arms, seeds.
-2. Probe the box: empty queue, enough VRAM, owner not gaming.
+2. Probe the box: empty queue, enough VRAM, nobody else using it.
 3. Warm each arm once; discard.
 4. Run A-B-A (or ABBA) with `lab/perf/comfy_ab_harness.py --strict-cache` (`--a2-seed-offset 100000` in `aba` mode so `A_2` cannot hit ComfyUI's `0.07 s` sampler cache and asymmetric encoder caching fails closed). Record sampling time and wall time separately.
 5. Compute median, spread, ratio. Compare against measured seed variance.
@@ -44,7 +44,7 @@ Read when: proposing or testing a speed-up (quantization, attention backend, lau
 | Attention | 14.0% | 21.6% |
 | Fusable rest | about 14% | about 10% |
 
-Implications: precision reduction is the GEMM lever; attention backends matter more on DiT; hand-written fusion of the non-GEMM parts caps at about 5% end to end; do not quote "attention 40 to 70%" (video/FLUX class only). GEMM kernel choice is a separate question: on Box B under the power cap, a Triton FP16-accumulate matmul beat cuBLAS 1.11 to 1.20x in isolation (2026-10-29, not in a render).
+Implications: precision reduction is the GEMM lever; attention backends matter more on DiT; hand-written fusion of the non-GEMM parts caps at about 5% end to end; do not quote "attention 40 to 70%" (video/FLUX class only). GEMM kernel choice is a separate question: on Box B under the power cap, a Triton FP16-accumulate matmul beat cuBLAS 1.11 to 1.20x in isolation (not in a render).
 
 ## Bounding a speed-up that cannot be run
 
@@ -60,7 +60,7 @@ Implications: precision reduction is the GEMM lever; attention backends matter m
 | mxfp8 weights (Anima 3.8B, Box A, 0.33.1 libs) | 1.63x, quality intact | Adopted |
 | mxfp8 + INT8 attention | 2.11x total (attention part 1.30x), intact | Adopted |
 | nvfp4 W4A4, uncalibrated | 1.65x, quality collapsed | Never again on this line |
-| mxfp8 in production server, pre-distilled 2.9B | 22 to 24% faster | Adopted 2026-10-01 |
+| mxfp8 in production server, pre-distilled 2.9B | 22 to 24% faster | Adopted |
 | int8 convrot instead of GGUF Q8_0 (Qwen-Image 2.1) | 0.657 to 0.210 s/step | Adopted |
 | INT8 attention on Qwen-Image | 5 to 7% on GGUF, 14 to 21% on convrot | Adopted |
 | `--fast fp16_accumulation` (Box B, 0.42.1, 2026-10-29) | WAI 1.21x, Anima 1.25x to 1.27x (0.27.1: 1.19x, 1.05x) | Default on |
@@ -71,14 +71,14 @@ Implications: precision reduction is the GEMM lever; attention backends matter m
 | GeForce FP32-accumulate unlock (Box B, needs Linux) | Ceiling 1.00x to 1.14x on lines in use; 1.26x to 1.52x for a BF16-computed DiT | Not pursued (bounded, not run) |
 | Triton FP16-accumulate GEMM instead of cuBLAS (Box B) | 1.11x to 1.20x per GEMM in isolation | Open: not tried in a render |
 | One layer routed by a custom loader to a slower library GEMM, moved back to cuBLAS (Box B) | 1.10x per image | Open: quality not accepted |
-| Video few-step distill LoRA, 8 steps | 1.5x, motion stalls | Rejected 2026-10-21 (single seed) |
+| Video few-step distill LoRA, 8 steps | 1.5x, motion stalls | Rejected (single seed) |
 | Qwen-Image few-step distill / self-baked mxfp8 | Not built | Rejected on payback |
 | Box B LoRA training: GC off, batch 2, compile, full AdamW | Slower or neutral | Rejected |
 | Unified single-port hot-swap `--cache-ram 4.0 8.0 --reserve-vram 2.5` (Box A, `0.46.0`, 2026-11-25) | 4 model families (`8-13 GiB` each) stay in pinned DDR5 (`53.54 GiB/s` vs `4.39 GiB/s` pageable, `21.9 GiB` free); switch overhead `0.15-0.61 s` vs `14.13 s` bare `--cache-ram` / `23.2-29.5 s` multi-port `/free` | Adopted |
 | Stock `LoraLoaderModelOnly` vs Python BF16 bypass on `MOSS-Image` INT8 (Box A, `0.46.0`, 2026-11-25) | Stock GPU requant switches in `+0.50-0.67 s` (`1.52 s` warm 8-step `1024x1024`, zero leak) vs `2.84 s` (`+165 ms/step`) for BF16 bypass (`1.003-1.117x` sharper) | Stock for speed; bypass for zero-requant fidelity only |
 | Calibrated static `nvfp4` (`CentriQ + ConvRot256 + SVD-64`) & step-split `nvfp4 -> INT8` (2026-11-25) | `0.117` single-layer `relL2` vs `0.0125` INT8; early `E2M1` ODE drift persists into late INT8 steps | Rejected; use 12-step OPD LoRA + 7-step refine (`10.22 -> 6.10 s`) |
 | `FLUX 3 Klein` `16px` ROI crop (`<45%` area, `<=70%` width guard, Box A, `0.46.0`, 2026-11-25) | `6.49 -> 1.77-2.61 s` (`2.48-3.66x`), `0.00` MAE outside ROI, `1.08x` sharpness; beats `refresh_stride=2` KV reuse (`6.56 -> 5.81 s`, `1.13x`) and unrefreshed KV (`0.924` sharpness) | Adopted opt-in (localized edits) |
-| `isnet-anime.onnx` (`1024x1024`, Box A, 2026-11-25) | Ryzen 9800X3D CPU `0.314 s` vs warm CUDA `0.052 s` (`1536 MiB` arena cap; `512 MiB` OOMs at `Conv_83`), `6.27 s` cold cuDNN init | CPU for 1-shot CLI; CUDA for resident daemons |
+| `isnet-anime.onnx` (`1024x1024`, Box A, 2026-11-25) | Desktop CPU `0.314 s` vs warm CUDA `0.052 s` (`1536 MiB` arena cap; `512 MiB` OOMs at `Conv_83`), `6.27 s` cold cuDNN init | CPU for 1-shot CLI; CUDA for resident daemons |
 | `UMA Box` (`GB10 SM 12.1`, `221-237 GB/s` BW, `0.46.0`, 2026-11-25) | `FP8 e4m3fn` (`185 TFLOPS`, `42`-block `relL2 = 0.0128`) over `NVFP4` (`250 TFLOPS`, `1.35x` compute for `9x` noise); `0` native `sm_121` SASS cubins in `comfy-kitchen 0.2.41` (`1,615` `sm_120f` PTX JIT, persist `~/.nv/ComputeCache`); load via `MAP_SHARED \| PROT_READ` (`lab/perf/safetensors_prot_read.py`) | Adopted |
 
 Box B numbers were measured on 0.27.1 and not re-measured on 0.42.1, except fp16 accumulation and the 2026-10-29 rows. Box A 2026-09 numbers were measured on 0.33.1; 2026-11-25 Box A and `UMA Box` re-measurements ran on `ComfyUI 0.46.0` (`torch 2.10.0+cu130`, `comfy-kitchen 0.2.41`, `comfy-aimdo 0.6.0`).
@@ -102,7 +102,7 @@ Box B numbers were measured on 0.27.1 and not re-measured on 0.42.1, except fp16
 ## Stop and report
 
 - Difference inside measured variance after 3 seeds: report "not resolved", do not add seeds silently beyond the agreed budget.
-- Test would occupy Box A while the owner may be gaming.
+- Test would occupy Box A while a person may be using it.
 - Lever changes launch arguments of a shared production server: back up first, GPU idle window, owner's go-ahead.
 
 ## Report

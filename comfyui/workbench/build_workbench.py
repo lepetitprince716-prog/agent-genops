@@ -17,7 +17,7 @@ root canvas ultra-light (~48 visible items, >85% DOM reduction) through:
    14 niche DiTs) immune to VAE channel, CLIP type, clip-skip, and CFG mismatches.
 4. Zero ``Use Everywhere`` (UE) wildcard broadcast nodes (eliminating O(N^2) canvas lag).
 5. Single centralized ``Image Comparer (rgthree)`` gallery tower + toggleable VRAM auto-flush
-   gate (``easy cleanGpuUsed``) between base generation and heavy detailer/upscale stages.
+   gate (``easy cleanGpuUsed``) after the detailer and upscaler, before film effects and video.
 
 Standard library only; deterministic UUIDv5 IDs so repeated builds produce byte-identical JSON.
 """
@@ -3821,7 +3821,7 @@ CUSTOM_NODE_MANIFEST: list[dict[str, Any]] = [
         "pack": "ComfyUI-Easy-Use",
         "repo": "https://github.com/yolain/ComfyUI-Easy-Use",
         "role": "easy cleanGpuUsed VRAM Flush Gate, easy anythingIndexSwitch (lazy), wildcards, promptConcat",
-        "anti_lag_role": "Forces GPU weight eviction between heavy DiT engines and Detailer/Upscaler/Video",
+        "anti_lag_role": "Clears GPU memory after the detailer and upscaler, before film effects and video",
     },
     {
         "pack": "ComfyUI-KJNodes",

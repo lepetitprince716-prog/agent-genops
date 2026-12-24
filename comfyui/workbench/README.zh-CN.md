@@ -1,23 +1,29 @@
-# OmniStudio 育碧罐头超级工作台（`v1.0` · 全模型一图流防卡顿架构）
+# ComfyUI 工作台（`v1.0`）
 
-一套面向业余美术工作者与社区分享的 **ComfyUI `0.4` 全家桶超级工作台**。全图内置 **300+ 真实功能节点**、覆盖市面 **18 大热门与冷门模型引擎舱**（含 14 种冷门 DiT 一键下拉切换）+ **6 座育碧式前后处理工坊**，同时把主画布收敛到 **~47 个清爽战术面板（主画布 DOM 减少 >85%）**，兼顾“视觉压迫感拉满”与“拖动丝滑、一键切模型绝不报红”。
+一张 ComfyUI 画布装下 18 个模型家族，修脸、放大、调色、转视频这几步按需打开。每次只选一个家族，其余 17 个静音，所以只要下载你在用的那个家族的模型。
 
 ![主画布总览](dist/omni_ubisoft_workbench_root.svg)
 
-## 四层防卡顿工程架构
+## 怎么用
 
-1. **治画布掉帧（Classic & Vue Nodes 2.0）**：所有重模块全部封装进 **严格单层扁平原生 Subgraph（`depth = 1`）**，杜绝 2~3 层嵌套子图引发的冷启动重复解析卡顿；**彻底禁用 `Use Everywhere` 无线广播**（根除 $O(N^2)$ 后台扫描）；主画布**仅保留 1 个集中对比预览塔**（`Image Comparer (rgthree)`）；关键旋钮通过 `proxyWidgets` 外置，开箱兼容 ComfyUI 原生 **App Mode**。
-2. **治没下全模型就报红 & 运行卡死**：最左侧驾驶舱挂载根级 `Fast Groups Muter (rgthree)` 单选电台模式（`toggleRestriction: "max one"`）。点选任意 1 个模型引擎，其余 17 个引擎自动静音（`mode: 2`），在 `graphToPrompt()` 阶段即被剥离，没装那套权重也绝不报红。
-3. **治跨架构切模型黑图/炸参数**：每个底模家族独占一个封闭引擎舱（自带对应加载器、CLIP 类型、Clip Skip / V-Pred / FluxGuidance / AuraFlow Shift / DMD8 / Split-Sigma、专属 LoRA 栈与局部 VAE 解码），统一吐出 **标准像素图 `IMAGE` + 匹配 `BASIC_PIPE`** 经 4 组懒加载 `Any Switch (rgthree)` 汇入后处理厂，切模型绝不串台。
-4. **治 8–16G 消费级显卡爆显存假死**：引擎桥出口内置可一键开关的 `🛠 S07 · Low-VRAM Auto-Flush Gate`（`easy cleanGpuUsed`），生完底图先清重权重再进修脸、4 倍放大或视频工坊。
+1. 装好 [`dist/custom_nodes_manifest.json`](dist/custom_nodes_manifest.json) 里的 15 个节点包（可以用 ComfyUI-Manager），重启 ComfyUI。
+2. 把 [`dist/omni_ubisoft_workbench.ui.json`](dist/omni_ubisoft_workbench.ui.json) 拖进 ComfyUI 页面。
+3. 在最左边的 `⚡ ENGINE RADIO SWITCH` 里打开一个模型。一开始打开的是 `E01`（SDXL 和 Illustrious）。
+4. 在那个模块上选好自己的模型文件；文本编码器、VAE 等其他文件，双击模块进去选。写好提示词，按 Queue。
+5. 要修脸、放大、胶片调色或视频，就在 `🛠 UBISOFT STATION MATRIX` 里打开对应的工位。`S01` 到 `S06` 一开始都是关着的。
 
-## 3 步上手（业余画师指南）
+## 为什么不卡
 
-1. 将 `dist/omni_ubisoft_workbench.ui.json` 拖入 ComfyUI（建议使用 ComfyUI-Manager 安装 `dist/custom_nodes_manifest.json` 里的 15 个常用节点包）。
-2. 在最左 **00 · COMMAND COCKPIT** 的 `⚡ ENGINE RADIO SWITCH` 中单点任意 1 个模型引擎（默认启用 `E01 SDXL / Illustrious`），写好正负提示词即可直接出图。
-3. 按需在 `🛠 UBISOFT STATION MATRIX` 勾选开启 **Prompt/VLM 反推扩写、ControlNet/IPAdapter、脸/眼/手/脚 SEGS 精修、4x 放大、35mm 胶片调色与抠图、Wan 2.2 / LTX-V 2 图生视频**。
+- **主画布上的块少。** 342 个节点里有 294 个装在 24 个只有一层的子图里，ComfyUI 只画 48 个块。没有 `Use Everywhere` 节点，图像对比器也只有一个。
+- **静音的模型不占资源。** ComfyUI 检查工作流之前会去掉静音的节点，没下载的模型不会报错。
+- **每个模型用自己的设置。** 每个引擎都有自己的加载器、文本编码器、采样器和 VAE，交出来的是成图，切模型不会串。
+- **做效果之前清显存。** `🛠 S07 · Low-VRAM Auto-Flush Gate` 在修脸和放大之后、胶片效果和视频之前清显存。修脸和放大还要用出图的模型，8 GB 显卡可以先不开它们。
+
+各引擎和工位用到的节点，见[英文版的表格](README.md#model-engines)。
 
 ## 本地重建与校验
+
+在仓库根目录运行：
 
 ```bash
 python3 comfyui/workbench/build_workbench.py
@@ -26,4 +32,4 @@ python3 comfyui/workbench/render_preview.py
 python3 -B -m unittest discover -s comfyui/workbench/tests
 ```
 
-搭配 [`../canvas-turbo/`](../canvas-turbo/) 轻量前端防卡顿插件使用，可进一步在浏览器端开启远景 LOD 简化渲染、离屏 DOM 冻结与实时 FPS 遥测 HUD。
+配合 [`../canvas-turbo/`](../canvas-turbo/) 使用，大图在浏览器里会更顺。

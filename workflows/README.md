@@ -2,7 +2,7 @@
 
 Each folder holds one workflow: the input graph written by hand, the canvas (`*.ui.json`) and
 the API prompt (`*.api.json`) that `cwc compile` produces from it, and a README with the
-model source, licence, settings and what was tested.
+model source, licence and settings.
 
 | Folder | What it does |
 |---|---|
