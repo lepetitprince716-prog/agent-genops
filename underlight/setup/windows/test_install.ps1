@@ -82,12 +82,14 @@ try {
     $door.Start()
     $here = "http://127.0.0.1:$($door.LocalEndpoint.Port)"
     $asked = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList))
+    $over = New-Object Threading.ManualResetEvent $false; $callers = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList))
     $servers = foreach ($n in 1..8) {
         $server = [PowerShell]::Create()
         [void]$server.AddScript({
-            param($door, $bytes, $asked)
+            param($door, $bytes, $asked, $over, $callers)
             while ($true) {
-                $client = $door.AcceptTcpClient(); $stream = $client.GetStream(); $reader = New-Object IO.StreamReader $stream
+                try { $client = $door.AcceptTcpClient() } catch { return }
+                [void]$callers.Add($client); $stream = $client.GetStream(); $reader = New-Object IO.StreamReader $stream
                 try {
                     $from = 0; $way = ''; $lines = ''
                     while ($line = $reader.ReadLine()) { $lines += "$line|"; if ($line -match '^GET /(\w+)') { $way = $Matches[1] }; if ($line -match 'Range: bytes=(\d+)-') { $from = [int]$Matches[1] } }
@@ -102,8 +104,8 @@ try {
                     if ($way -eq 'page') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('<script>location.reload()</script>'); $from = 0 }
                     if ($way -eq 'quota') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('{"error": "come back tomorrow"}'); $from = 0 }
                     $raw = [Text.Encoding]::ASCII.GetBytes($head); $stream.Write($raw, 0, $raw.Length)
-                    if ($way -eq 'silent') { [Threading.Thread]::Sleep(20000) }
-                    elseif ($way -eq 'hushes') { $stream.Write($body, $from, 1000); [Threading.Thread]::Sleep(20000) }
+                    if ($way -eq 'silent') { [void]$over.WaitOne(20000) }
+                    elseif ($way -eq 'hushes') { $stream.Write($body, $from, 1000); [void]$over.WaitOne(20000) }
                     elseif ($way -eq 'crawls') { for ($at = $from; $at -lt $body.Length; $at += 2000) { $stream.Write($body, $at, [math]::Min(2000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
                     elseif ($way -eq 'thirds') { $stream.Write($body, $from, [math]::Min(1000000, $body.Length - $from)) }
                     elseif ($way -eq 'restarts') { $stream.Write($body, 0, 2900000) }
@@ -113,7 +115,7 @@ try {
                     $stream.Flush()
                 } catch { } finally { $client.Close() }
             }
-        }).AddArgument($door).AddArgument($bytes).AddArgument($asked)
+        }).AddArgument($door).AddArgument($bytes).AddArgument($asked).AddArgument($over).AddArgument($callers)
         [void]$server.BeginInvoke(); $server
     }
     function Get-From([string[]]$Ways, $Wanted = $wanted) {
@@ -221,5 +223,9 @@ try {
     Assert-Equal 'none' (Get-TroubleOf { Expand-Archive7z "$Home1\x.7z" $Home1 "$Home1\draft" $Engine }) 'an unpacker the person laid beside Install'
     Assert-Equal "$Beside\got [1] (1).bin" $ran[-1] 'is used'
 
-} finally { if ($door) { $door.Stop() }; [IO.Directory]::Delete($Home1, $true) }
+} finally {
+    # PowerShell does not end before its servers do, and one that writes to a caller who no longer listens never does.
+    if ($door) { $door.Stop(); [void]$over.Set(); foreach ($client in @($callers)) { $client.Close() } }
+    [IO.Directory]::Delete($Home1, $true)
+}
 exit $Failed

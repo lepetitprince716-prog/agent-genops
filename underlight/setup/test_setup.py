@@ -490,7 +490,10 @@ class Scripts(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "win32", "needs Windows PowerShell")
     def test_powershell(self):
-        done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WINDOWS / "test_install.ps1")], capture_output=True, timeout=180)
+        try:
+            done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WINDOWS / "test_install.ps1")], capture_output=True, timeout=180)
+        except subprocess.TimeoutExpired as late:
+            self.fail(f"still not done after {late.timeout} s. Until then:\n" + b"".join(filter(None, (late.stdout, late.stderr))).decode("utf-8", "replace"))
         self.assertEqual(0, done.returncode, done.stdout.decode("utf-8", "replace") + done.stderr.decode("utf-8", "replace"))
 
 
