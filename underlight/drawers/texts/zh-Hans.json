@@ -1,5 +1,4 @@
 {
- "drawers.a_picture": "一张图",
  "drawers.another_model": "别的模型",
  "drawers.this_model": "这个模型",
  "drawers.private_style": "一个私人画风",
@@ -8,6 +7,7 @@
  "drawers.next.read_sheet": "它已经在桌上了。接着做之前先读这张纸。",
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "把 {name} 收起来吗？它会移到旁边的文件夹里，随时可以拿回来。",
+ "drawers.ask.put_away_picture": "把这张图收起来吗？它会移到旁边的文件夹里，随时可以拿回来。",
  "drawers.ask.words": "你的 AI 可以读这张图里写着的词吗？它不是在这张桌上画的。",
  "trouble.style_gone": "画风 {style} 已经不在这台电脑上了。最接近的：{nearest}。",
  "trouble.style_gone.make": "不用它，照样画",

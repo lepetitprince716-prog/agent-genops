@@ -50,7 +50,7 @@
 
 /* what an AI asks */
 .note.sheet { display: block; padding: 16px var(--space-sheet) }
-.who { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px }
 .who b { font: var(--type-name); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .who .act { color: var(--quiet) }
 .ask { white-space: pre-line; text-wrap: pretty; margin: 6px 0 10px }

@@ -15,7 +15,7 @@ from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.cards.pretend import with_cards
 from underlight.desk import letter, noted, opening, waiting
-from underlight.hub import Trouble, jobs, operations, places, settings, sheets
+from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks
 from underlight.hub.call import Call
 from underlight.machine import Computer
 from underlight.models import choosing, files, told_size
@@ -192,6 +192,8 @@ class Opening(Desk):
             with mock.patch.object(places, "IS_PIECE", True):
                 self.assertFalse(self.do("open_page")["first_start"], "who took one part alone asked for no model")
             self.assertTrue(self.do("open_page")["first_start"])
+            with mock.patch.object(opening.tasks, "recent", return_value=[tasks.Task("t-1", "download", {}, "running", 1, 2)]):
+                self.assertFalse(self.do("open_page")["first_start"], "a model is on its way already")
             self.do("choose", begun=True)
             self.assertFalse(self.do("open_page")["first_start"])
 

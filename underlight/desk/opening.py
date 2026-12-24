@@ -28,7 +28,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
     return Answer({
         "language": call.language,
         "depth": chosen.get("depth", "first"),
-        "first_start": not places.IS_PIECE and not known and not chosen.get("begun") and not _ready(call),
+        "first_start": not places.IS_PIECE and not known and not chosen.get("begun") and not _ready(call) and not any(task.kind == "download" and task.state == "running" for task in tasks.recent()),
         "envelopes": [envelope for envelope in shelf.ENVELOPES if any(card["envelope"] == envelope for card in cards)],
         "cards": cards,
         "circle": next((card.id for card in shelf.cards().values() if "mark" in card.takes.values()), ""),

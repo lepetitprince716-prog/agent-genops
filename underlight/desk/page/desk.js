@@ -95,7 +95,7 @@ hear('close', () => { desk.closed = true; show() })
 hear('addons', () => open())
 hear('cast', people)
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
-hear('request', askQuestions)
+hear('request', ({ request }) => { desk.answered = request.state; askQuestions() })
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)

@@ -1,5 +1,4 @@
 {
- "drawers.a_picture": "一枚の絵",
  "drawers.another_model": "別のモデル",
  "drawers.this_model": "このモデル",
  "drawers.private_style": "非公開の画風",
@@ -8,6 +7,7 @@
  "drawers.next.read_sheet": "机の上に置きました。続ける前にこの紙を読んでください。",
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "{name} を片づけますか。隣のフォルダーに移すだけで、いつでも元に戻せます。",
+ "drawers.ask.put_away_picture": "この絵を片づけますか。隣のフォルダーに移すだけで、いつでも元に戻せます。",
  "drawers.ask.words": "この絵に書き込まれた言葉を AI が読んでもよいですか。この机で描いた絵ではありません。",
  "trouble.style_gone": "画風 {style} はもうこのパソコンにありません。近いもの：{nearest}。",
  "trouble.style_gone.make": "これなしで描く",

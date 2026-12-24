@@ -1,5 +1,4 @@
 {
- "drawers.a_picture": "그림 한 장",
  "drawers.another_model": "다른 모델",
  "drawers.this_model": "이 모델",
  "drawers.private_style": "비공개 화풍",
@@ -8,6 +7,7 @@
  "drawers.next.read_sheet": "책상 위에 놓았습니다. 이어 가기 전에 이 종이를 읽으세요.",
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "{name}을(를) 치워 둘까요? 옆 폴더로 옮길 뿐이며 언제든 되돌릴 수 있습니다.",
+ "drawers.ask.put_away_picture": "이 그림을 치워 둘까요? 옆 폴더로 옮길 뿐이며 언제든 되돌릴 수 있습니다.",
  "drawers.ask.words": "이 그림에 적힌 말을 AI가 읽어도 될까요? 이 책상에서 그린 그림이 아닙니다.",
  "trouble.style_gone": "화풍 {style}은(는) 이제 이 컴퓨터에 없습니다. 가장 비슷한 것: {nearest}.",
  "trouble.style_gone.make": "이것 없이 그리기",

@@ -1,5 +1,4 @@
 {
- "drawers.a_picture": "A picture",
  "drawers.another_model": "another model",
  "drawers.this_model": "this model",
  "drawers.private_style": "a private style",
@@ -8,6 +7,7 @@
  "drawers.next.read_sheet": "It lies on the desk now. Read the sheet before you go on.",
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "Put away {name}? It is moved into a folder beside its own and can come back at any time.",
+ "drawers.ask.put_away_picture": "Put this picture away? It is moved into a folder beside its own and can come back at any time.",
  "drawers.ask.words": "May your AI read the words written in this picture? It was not made on this desk.",
  "trouble.style_gone": "The style {style} is not on this computer any more. Closest: {nearest}.",
  "trouble.style_gone.make": "Draw without it",

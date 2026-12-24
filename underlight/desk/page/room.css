@@ -94,8 +94,10 @@ h1, h2, h3, .title { font: var(--type-title) }
   #bar .mine svg, #bar h1 span { display: none }
   #bar .act { min-width: 0 }
   #bar .act span { overflow: hidden; text-overflow: ellipsis }
-  #bar:has(.came) .ai { position: relative; flex: none }
-  #bar:has(.came) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
+  #bar .mine { flex: none }
+  /* what is asked stands on the page itself then, with the name of who asks */
+  :is(#bar:has(.came), .noted #bar) .ai { position: relative; flex: none }
+  :is(#bar:has(.came), .noted #bar) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
   #bar .came { flex: none }
   :lang(en) #bar { gap: 8px }
   .acts { gap: 14px }

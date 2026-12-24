@@ -23,7 +23,7 @@ def _asks(call: Call, id: str, do: Deed, **_: Any) -> dict[str, Any] | None:
     thing = the(call, id)
     # The person reads this in the language of the page, whichever one the asking AI speaks.
     if do == "put_away":
-        return {"what": {"text": "drawers.ask.put_away", "name": {"text": "drawers.a_picture"} if isinstance(thing, Picture) else thing.title}}
+        return {"what": {"text": "drawers.ask.put_away_picture"} if isinstance(thing, Picture) else {"text": "drawers.ask.put_away", "name": thing.title}}
     if isinstance(thing, Picture) and do in ("again", "carry_on") and not may_tell(call, thing):
         return {"what": {"text": "drawers.ask.words"}}
     return None

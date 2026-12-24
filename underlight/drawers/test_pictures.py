@@ -251,7 +251,7 @@ class OnSheets(Pictures):
 
     def test_a_question_is_read_in_the_language_of_the_page(self):
         picture = self.picture("old.png", {"prompt": json.dumps(GRAPH)})
-        for do, said in (("again", "この絵に書き込まれた言葉を AI が読んでもよいですか"), ("put_away", "絵 を片づけますか")):
+        for do, said in (("again", "この絵に書き込まれた言葉を AI が読んでもよいですか"), ("put_away", "絵を片づけますか")):
             answer = operations.run("use_thing", {"id": picture.id, "do": do}, self.chat)
             self.assertIn("asked", answer["result"], answer)
             self.assertIn(said, requests.read(answer["result"]["asked"]).told(replace(self.page, language="ja"))["question"])

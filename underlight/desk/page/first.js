@@ -52,6 +52,16 @@ async function leave() {
   $('words')?.focus()
 }
 
+/** What an AI asks comes first: over its question nobody could say yes. After a no the first page is there again. */
+let aside = false
+view(() => {
+  if (desk.firstStart && desk.questions.length) Object.assign(desk, { firstStart: false }), aside = true, show()
+  else if (aside && !desk.questions.length && ['yes', 'no'].includes(desk.answered)) {
+    aside = false
+    if (desk.answered === 'no') desk.firstStart = true, show()
+  }
+})
+
 view(() => {
   place.hidden = !desk.firstStart
   document.body.classList.toggle('first', desk.firstStart)
