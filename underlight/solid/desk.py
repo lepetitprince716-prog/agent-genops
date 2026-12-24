@@ -171,7 +171,7 @@ def open_solid_in_blender(
     file = _blend(call, paper.id)
     if not blending.is_open(file):
         if blending.changed_there(file):
-            _came_back(call, paper.id, wanted.id, file)
+            _brought(call, paper.id, wanted.id, file)
         file.parent.mkdir(parents=True, exist_ok=True)
         blending.make_way(file)
         given = file.with_suffix(".glb")
@@ -179,7 +179,7 @@ def open_solid_in_blender(
         into_blender(given, file)
         given.unlink(missing_ok=True)
         blending.made_here(file)
-        blending.show(file, lambda saved: _came_back(call, paper.id, wanted.id, saved))
+        blending.show(file, lambda saved: _brought(call, paper.id, wanted.id, saved), lambda trouble: blending.did_not_come(call, paper.id, trouble))
     return Answer({"sheet": paper.id, "version": wanted.id, "file": str(file)})
 
 
@@ -190,7 +190,7 @@ def bring_solid_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Emp
     file = _blend(call, paper.id)
     if not file.is_file():
         raise Trouble("no_blender_file", Repair("open_solid_in_blender", {"sheet": paper.id}), sheet=paper.title)
-    version = _came_back(call, paper.id, wanted.id, file)
+    version = _brought(call, paper.id, wanted.id, file)
     return Answer({"sheet": paper.id, "version": version.id}, Next("see_solid", {"sheet": paper.id}, call.say("solid.next.see")))
 
 
@@ -227,6 +227,12 @@ def _in_it(piece: sheets.Piece, file: str) -> dict[str, Any]:
     return {**(piece.facts or facts(kept(piece.file))), **({} if file == piece.file else {"centimetres": centimetres(kept(file))})}
 
 
+def _brought(call: Call, sheet: str, source: str, saved: Path) -> sheets.Version:
+    from ..stage import blending
+
+    return blending.brought(call, sheet, "bring_solid_from_blender", lambda: _came_back(call, sheet, source, saved))
+
+
 def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Version:
     from PIL import Image
 
@@ -244,6 +250,7 @@ def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Versi
     write(replace(with_looks(read(given)), shown=before.shown), target, _name(paper))
     given.unlink(missing_ok=True)
     blending.seen_there(saved, stood)
+    blending.has_come(call, sheet)
     file = _below(call, target)
     solid, cover = kept(file), target.with_suffix(".png")
     picture = Image.fromarray(shown(file))

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight.hub import Trouble
 from underlight.stage import aiming, blender, blending, scene, setting
 from underlight.stage.test_stage import COUNTER
 
@@ -70,8 +71,15 @@ class BlenderTest(unittest.TestCase):
                 self.push()
             return not came and time.monotonic() < until
 
-        blending.watch(self.file, lambda saved: came.append(blender.read(saved)), going_on, every=0.1)
+        blending.watch(self.file, lambda saved: came.append(blender.read(saved)), going_on, self.fail, every=0.1)
         self.assertEqual([stage.camera.lens for stage in came], [50])
+
+    def test_a_file_that_is_no_blender_file_says_so_and_names_no_folder(self) -> None:
+        self.file.write_bytes(b"no blend")
+        with self.assertRaises(Trouble) as raised:
+            blender.read(self.file)
+        self.assertIn(self.file.name, raised.exception.facts["detail"])
+        self.assertNotIn(self.file.parent.name, raised.exception.facts["detail"])
 
 
 if __name__ == "__main__":

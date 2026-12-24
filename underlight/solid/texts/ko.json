@@ -14,5 +14,6 @@
  "trouble.solid_too_large.make": "한 단계 낮춰 다시 만들기",
  "trouble.solid_size": "가장 긴 변은 {low}~{high} cm로 정할 수 있어요.",
  "trouble.no_blender_file.open_solid_in_blender": "Blender에서 열기",
+ "trouble.not_from_blender.bring_solid_from_blender": "다시 읽기",
  "trouble.cannot_save.save_solid": "ComfyUI 폴더에 저장"
 }

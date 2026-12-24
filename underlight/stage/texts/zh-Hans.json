@@ -15,6 +15,8 @@
  "trouble.no_blender_file": "{sheet} 还没有在 Blender 里打开过。",
  "trouble.no_blender_file.open_in_blender": "在 Blender 里打开",
  "trouble.blender_failed": "Blender 没做完就停了：{detail}",
+ "trouble.not_from_blender": "在 Blender 里存的没有拿过来。{why}",
+ "trouble.not_from_blender.bring_from_blender": "再读一次",
  "trouble.stage_held": "这是你亲手摆的：{names}。要改吗？",
  "trouble.stage_held.set_stage": "改"
 }

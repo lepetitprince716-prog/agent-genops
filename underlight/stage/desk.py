@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..cards import Taken, holding, kind, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, sheets
 from ..models import offered, suits
 from . import blending, posing, scene, ways
 from .scene import Stage
@@ -71,7 +71,7 @@ def set_stage(
     made = scene.read(_named_by_sheet(call, stage), before)
     if before and call.door == "chat":
         _ask_first(before, made, stage, asked_for, paper.id)
-    paper = paper or sheets.new(call, idea or "Stage")
+    paper = paper or sheets.new(call, idea or settings.to_person(call).say(f"card.{CARD}.card.stage"))
     version = put_down(call, paper, made, idea)
     return _shown(call, paper.id, version.id, made)
 
@@ -190,13 +190,13 @@ def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the l
     file = _blend(call, paper.id)
     if not blending.is_open(file):
         if blending.changed_there(file):
-            _came_back(call, paper.id, file)
+            _brought(call, paper.id, file)
             stage = stage_of(sheets.read(call, paper.id))
         file.parent.mkdir(parents=True, exist_ok=True)
         blending.make_way(file)
         blender.write(stage, file)
         blending.made_here(file)
-        blending.show(file, lambda saved: _came_back(call, paper.id, saved))
+        blending.show(file, lambda saved: _brought(call, paper.id, saved), lambda trouble: blending.did_not_come(call, paper.id, trouble))
     return Answer({"sheet": paper.id, "file": str(file)})
 
 
@@ -207,7 +207,7 @@ def bring_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: th
     file = _blend(call, paper.id)
     if not file.is_file():
         raise Trouble("no_blender_file", Repair("open_in_blender", {"sheet": paper.id}), sheet=paper.title)
-    version = _came_back(call, paper.id, file) or paper.version()
+    version = _brought(call, paper.id, file) or sheets.read(call, paper.id).version()
     return _shown(call, paper.id, version.id, stage_of(sheets.read(call, paper.id)))
 
 
@@ -241,12 +241,17 @@ def _blend(call: Call, sheet: str) -> Path:
     return call.places.data / "blender" / f"{sheet}.blend"
 
 
+def _brought(call: Call, sheet: str, saved: Path) -> sheets.Version | None:
+    return blending.brought(call, sheet, "bring_from_blender", lambda: _came_back(call, sheet, saved))
+
+
 def _came_back(call: Call, sheet: str, saved: Path) -> sheets.Version | None:
     from . import blender
 
     stood = saved.stat().st_mtime_ns
     changed = blender.read(saved)
     blending.seen_there(saved, stood)
+    blending.has_come(call, sheet)
     paper = sheets.read(call, sheet)
     now = stage_of(paper)
     return None if now and now.told() == changed.told() else put_down(call, paper, changed, "", ("stage", "blender"))

@@ -14,5 +14,6 @@
  "trouble.solid_too_large.make": "降一級再做",
  "trouble.solid_size": "最長邊可以是 {low} 到 {high} 公分。",
  "trouble.no_blender_file.open_solid_in_blender": "在那裡開啟",
+ "trouble.not_from_blender.bring_solid_from_blender": "再讀一次",
  "trouble.cannot_save.save_solid": "存到 ComfyUI 的資料夾"
 }

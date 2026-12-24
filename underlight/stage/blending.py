@@ -2,7 +2,9 @@
 and comes back; nothing listens on any port, and nothing written in the file is run."""
 from __future__ import annotations
 
+import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,10 +14,12 @@ from collections.abc import Callable
 from itertools import count
 from pathlib import Path
 
-from ..hub import Trouble
+from ..hub import Call, Repair, Trouble, settings, sheets
 
+log = logging.getLogger(__name__)
 _PATIENCE = 90
 _LONGEST = 24 * 3600
+_A_MOMENT = 2.5
 _open: dict[str, subprocess.Popen] = {}
 
 
@@ -36,11 +40,11 @@ def _version(path: Path) -> list[int]:
     return [int(part) for part in path.parent.name.split()[-1].split(".") if part.isdigit()]
 
 
-def show(source: Path, changed: Callable[[Path], None]) -> None:
-    """Opens Blender on the person's screen. Whenever they save there, `changed` is called with the file."""
+def show(source: Path, changed: Callable[[Path], object], wrong: Callable[[Exception], None]) -> None:
+    """Opens Blender on the person's screen. Whenever they save there, `changed` is called with the file, and `wrong` with what it raised."""
     apart = {"creationflags": subprocess.DETACHED_PROCESS} if sys.platform == "win32" else {"start_new_session": True}
     _open[str(source)] = running = subprocess.Popen([str(_blender()), "--disable-autoexec", str(source)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **apart)
-    threading.Thread(target=watch, args=(source, changed, lambda: running.poll() is None), name="underlight blender", daemon=True).start()
+    threading.Thread(target=watch, args=(source, changed, lambda: running.poll() is None, wrong), name="underlight blender", daemon=True).start()
 
 
 def is_open(source: Path) -> bool:
@@ -79,7 +83,34 @@ def _noted(file: Path, note: str) -> str:
         return ""
 
 
-def watch(source: Path,changed: Callable[[Path], None], going_on: Callable[[], bool], every: float = 0.7) -> None:
+def brought(call: Call, sheet: str, again: str, bring: Callable[[], sheets.Version | None]) -> sheets.Version | None:
+    """What `bring` reads out of the Blender file. `again` is the operation that reads it once more."""
+    try:
+        return bring()
+    except Exception as error:
+        why = error if isinstance(error, Trouble) else Trouble("our_fault", operation=again, detail=f"{type(error).__name__}: {error}"[:200])
+        if why is not error:
+            log.exception("%s failed", again)
+        raise Trouble("not_from_blender", Repair(again, {"sheet": sheet}), why={"text": f"trouble.{why.code}", **why.facts}) from error
+
+
+def did_not_come(call: Call, sheet: str, trouble: Trouble) -> None:
+    """Nobody waits for an answer when somebody saves in Blender, so what went wrong lies on the sheet, once, until a save arrives."""
+    try:
+        has_come(call, sheet)
+        paper = sheets.read(call, sheet)
+    except Trouble:
+        return
+    sheets.add(call, sheet, card="", choice="", idea=paper.version().idea, touched=("blender",), source=paper.now, state="failed", trouble=trouble.told(settings.language(call)))
+
+
+def has_come(call: Call, sheet: str) -> None:
+    last = sheets.read(call, sheet).versions[-1]
+    if last.state == "failed" and "blender" in last.touched:
+        sheets.take_out(call, sheet, last.id, {})
+
+
+def watch(source: Path, changed: Callable[[Path], object], going_on: Callable[[], bool], wrong: Callable[[Exception], None], every: float = 0.7, moment: float = _A_MOMENT) -> None:
     seen, until = _stamp(source), time.monotonic() + _LONGEST
     while time.monotonic() < until:
         still = going_on()
@@ -88,11 +119,17 @@ def watch(source: Path,changed: Callable[[Path], None], going_on: Callable[[], b
             time.sleep(every / 2)
             if _stamp(source) != now:
                 continue
-            seen = now
             try:
                 changed(source)
-            except (Trouble, OSError, ValueError):
-                pass
+            except Exception:
+                time.sleep(moment)
+                if _stamp(source) != now:  # Blender was still writing it
+                    continue
+                try:
+                    changed(source)
+                except Exception as error:
+                    wrong(error)
+            seen = now
         if not still:
             return
         time.sleep(every)
@@ -120,4 +157,10 @@ def run(words: list[str]) -> None:
     except (OSError, subprocess.TimeoutExpired) as error:
         raise Trouble("blender_failed", detail=str(error)[:200]) from None
     if done.returncode:
-        raise Trouble("blender_failed", detail=next((line for line in reversed((done.stderr + done.stdout).splitlines()) if "Error" in line), f"exit code {done.returncode}")[:200])
+        raise Trouble("blender_failed", detail=_why(done.stderr + done.stdout) or f"exit code {done.returncode}")
+
+
+def _why(said: str) -> str:
+    """The line that tells it, without Blender's clock in front and the folders of this computer."""
+    lines = [line for line in said.splitlines() if "error" in line.lower() and "script failed" not in line]
+    return re.sub(r"(?:[A-Za-z]:)?[\\/][^\"']*[\\/]", "", re.sub(r"^.*\|\s*ERROR\s+", "", lines[-1]))[:200] if lines else ""

@@ -14,5 +14,6 @@
  "trouble.solid_too_large.make": "一段下げて作り直す",
  "trouble.solid_size": "一番長い辺は {low}〜{high} cm にできます。",
  "trouble.no_blender_file.open_solid_in_blender": "Blender で開く",
+ "trouble.not_from_blender.bring_solid_from_blender": "もう一度読み込む",
  "trouble.cannot_save.save_solid": "ComfyUI のフォルダーに保存"
 }

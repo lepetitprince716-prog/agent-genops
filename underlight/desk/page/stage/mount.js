@@ -32,6 +32,7 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
   writer = given.written_by
   written = JSON.stringify(given.stage)
   newest = given.newest ?? ''
+  lost = lostNow()?.id
   // everything else on the stage is written down as it is moved
   let saving = Promise.resolve(), own = !from && !seen
   let mine = null
@@ -142,6 +143,17 @@ function putAway() {
   show()
 }
 
+/** A save in Blender that did not arrive. The stage lies over the sheet where that is written, so it is said beside it, and is gone with the next save that arrives. */
+const lostNow = () => { const last = desk.sheet?.versions.at(-1); return last?.state === 'failed' && last.touched.includes('blender') ? last : undefined }
+let lost
+function sayLost() {
+  const now = lostNow()
+  if (now?.id === lost) return
+  lost = now?.id
+  if (now || desk.trouble?.code === 'not_from_blender') desk.trouble = now?.trouble ?? null
+  show()
+}
+
 /** What the person's AI set meanwhile comes onto the stage at once, and a picture that begins takes its place. */
 let asked = ''
 view(async () => {
@@ -150,6 +162,7 @@ view(async () => {
   element?.pressed()
   if (!element || desk.sheet?.id !== sheet) return
   if (['waiting', 'drawing'].includes(top()?.state)) return putAway()
+  sayLost()
   const last = desk.sheet.versions.findLast(stageOf), now = last && JSON.stringify(last.settings.stage)
   if (!now || now === written || now === asked || last.id === newest || last.touched.includes('stage') && !last.touched.includes('blender')) return
   asked = now

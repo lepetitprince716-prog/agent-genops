@@ -333,6 +333,20 @@ class Posed(unittest.TestCase):
             self.assertEqual(told["code"], code)
             self.assertIn(known, json.dumps(told))
 
+    def test_a_save_that_cannot_be_read_lies_on_the_sheet_until_it_can(self) -> None:
+        file = desk._blend(self.call, self.jug)
+        file.parent.mkdir(parents=True)
+        file.write_bytes(b"saved")
+        with mock.patch.object(desk, "out_of_blender", side_effect=Trouble("blender_failed", detail="no Blender file")):
+            with self.assertRaises(Trouble) as raised:
+                desk.bring_solid_from_blender(self.call, self.jug)
+        blending.did_not_come(self.call, self.jug, raised.exception)
+        lies = sheets.read(self.call, self.jug).version()
+        self.assertEqual((lies.state, [one["say"] for one in lies.trouble["repairs"]]), ("failed", ["Read it again"]))
+        with mock.patch.object(desk, "out_of_blender", lambda saved, given: given.write_bytes((self.folder / "jug.glb").read_bytes())):
+            came = desk.bring_solid_from_blender(self.call, self.jug).result["version"]
+        self.assertEqual([(one.id, one.state) for one in sheets.read(self.call, self.jug).versions], [("v1", "done"), (came, "done")])
+
     def test_the_size_told_is_that_of_the_pose(self) -> None:
         seen = desk.see_solid(self.call, self.diver, pose="crouch").result["size"]
         self.assertEqual(seen, desk.save_solid(self.call, self.diver, folder=str(self.folder / "saved"), pose="crouch").result["size"])

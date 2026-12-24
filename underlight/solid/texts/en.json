@@ -14,5 +14,6 @@
  "trouble.solid_too_large.make": "Make it one step coarser",
  "trouble.solid_size": "The longest side can be {low} to {high} cm.",
  "trouble.no_blender_file.open_solid_in_blender": "Open it there",
+ "trouble.not_from_blender.bring_solid_from_blender": "Read it again",
  "trouble.cannot_save.save_solid": "Save it in ComfyUI’s folder"
 }

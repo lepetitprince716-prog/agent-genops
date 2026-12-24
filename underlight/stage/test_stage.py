@@ -269,6 +269,67 @@ class DeskTest(unittest.TestCase):
         paper = sheets.read(self.chat, made["sheet"])
         self.assertEqual((paper.now, desk.stage_of(paper).camera.lens), ("v2", 50))
 
+    def saved_in_blender(self, sheet: str, writes) -> None:
+        """Opens the sheet in a Blender that is none, and lets `writes` save there."""
+        shown = {}
+        with mock.patch.object(blender, "write", lambda stage, file: file.write_bytes(b"ours")), mock.patch.object(blending, "show", lambda *given: shown.update(zip(("file", "changed", "wrong"), given))):
+            desk.open_in_blender(self.chat, sheet)
+        steps = iter(writes)
+
+        def going_on() -> bool:
+            if (step := next(steps, None)) is None:
+                return False
+            shown["file"].write_bytes(step)
+            return True
+
+        blending.watch(shown["file"], shown["changed"], going_on, shown["wrong"], every=0.02, moment=0.05)
+
+    def test_a_save_that_cannot_be_read_lies_on_the_sheet_until_it_can(self) -> None:
+        sheet = desk.set_stage(self.chat, COUNTER).result["sheet"]
+        reads = mock.Mock(side_effect=Trouble("blender_failed", detail="no Blender file"))
+        with mock.patch.object(blender, "read", reads):
+            self.saved_in_blender(sheet, [b"broken", b"broken again"])
+            paper = sheets.read(self.chat, sheet)
+            self.assertEqual([one.state for one in paper.versions], ["done", "failed"], "two saves, one trouble")
+            sheets.update(self.chat, sheet, lambda paper: sheets.on_top(paper, "v1"))
+            told = Trouble.again(paper.version().trouble).told("en")
+            self.assertIn("no Blender file", told["say"])
+            self.assertEqual([(one["do"], one["with"], one["say"]) for one in told["repairs"]], [("bring_from_blender", {"sheet": sheet}, "Read it again")])
+            self.assertEqual(operations.run("bring_from_blender", {"sheet": sheet}, self.chat)["trouble"]["code"], "not_from_blender")
+            reads.side_effect = KeyError("things")
+            self.assertIn("KeyError", operations.run("bring_from_blender", {"sheet": sheet}, self.chat)["trouble"]["say"])
+            reads.side_effect, reads.return_value = None, scene.read(COUNTER)
+            self.assertEqual(desk.bring_from_blender(self.chat, sheet).result["version"], "v1", "nothing was changed there")
+            self.assertEqual([one.state for one in sheets.read(self.chat, sheet).versions], ["done"])
+
+    def test_nobody_is_told_of_a_sheet_that_was_put_away_meanwhile(self) -> None:
+        sheet = desk.set_stage(self.chat, COUNTER).result["sheet"]
+        kept = next(self.folder.rglob(f"{sheet}.json"))
+
+        def put_away(file: Path) -> scene.Stage:
+            kept.unlink(missing_ok=True)
+            return scene.read(COUNTER)
+
+        with mock.patch.object(blender, "read", put_away):
+            self.saved_in_blender(sheet, [b"saved"])
+        self.assertFalse(kept.exists())
+
+    def test_a_file_that_blender_is_still_writing_is_no_trouble(self) -> None:
+        sheet = desk.set_stage(self.chat, COUNTER).result["sheet"]
+        theirs = scene.read({**COUNTER, "camera": {**COUNTER["camera"], "lens": 50}})
+
+        def read(file: Path) -> scene.Stage:
+            if file.read_bytes() != b"the whole file":
+                file.write_bytes(b"the whole file")
+                raise Trouble("blender_failed", detail="half a file")
+            return theirs
+
+        with mock.patch.object(blender, "read", read), mock.patch.object(blending, "did_not_come") as wrong:
+            self.saved_in_blender(sheet, [b"half"])
+        wrong.assert_not_called()
+        paper = sheets.read(self.chat, sheet)
+        self.assertEqual(([one.state for one in paper.versions], desk.stage_of(paper).camera.lens), (["done", "done"], 50))
+
     def test_what_the_person_moved_stays_where_it_is(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
         moved = {**made["stage"], "held": ["guest", "camera.lens"]}
