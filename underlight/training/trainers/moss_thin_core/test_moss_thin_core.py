@@ -79,3 +79,7 @@ class MossThinCore(Place):
 
     def test_a_folder_without_pictures_is_called_that(self):
         self.assertEqual(hearing.wrong("usage: run_moss.py [-h] --src SRC\nrun_moss.py: error: Expected images with unique stems\n")[:2], ("training_no_pictures_found", "Expected images with unique stems"))
+
+    def test_a_file_that_could_not_be_written_is_not_a_model_that_cannot_be_read(self):
+        for line, kind in (("SafetensorError: Error while serializing: I/O error: No space left on device (os error 28)", "training_failed"), ("SafetensorError: Error while deserializing header: incomplete metadata, file not fully covered", "training_base_unreadable")):
+            self.assertEqual(hearing.wrong(f"Traceback (most recent call last):\nsafetensors._safetensors_rust.{line}")[0], kind)
