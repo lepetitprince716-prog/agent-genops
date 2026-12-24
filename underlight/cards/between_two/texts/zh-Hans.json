@@ -5,7 +5,7 @@
  "card.between_two.doing": "正在把几张画连起来",
  "card.between_two.row": "排好顺序的画",
  "card.between_two.part.begin": "从一张到下一张",
- "card.between_two.how": "settings.poses: two to eight pictures in their order, each with the seconds until the next: [{{\"version\": \"v1\", \"seconds\": 2}}, {{\"version\": \"v3\"}}]. A picture of another sheet has \"sheet\" too. Look at them first: the same person in the same place, seen from the same side, joins best; far apart they melt into each other. If a pose is missing, make it from the first picture with change_by_words. The prompt says how one gets from the first to the last, in order. loop true returns to the first.",
+ "card.between_two.how": "settings.poses: two to eight pictures in order, each with the seconds until the next: [{{\"version\": \"v1\", \"seconds\": 2}}, {{\"version\": \"v3\"}}]. A picture from another sheet has \"sheet\" too. Look at them first: the same person in the same place, seen from the same side, joins best; far apart they melt into each other. If a pose is missing, make it from the first picture with change_by_words. The prompt says how one gets from the first to the last, in order. loop true returns to the first.",
  "card.between_two.words": "会发生什么",
  "card.between_two.picture": "你的画",
  "card.between_two.avoid": "不要的",

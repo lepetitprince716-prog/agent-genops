@@ -1,7 +1,7 @@
 {
  "card.words_to_lines.name": "Draw in lines",
  "card.words_to_lines.line": "One sentence becomes a clean drawing in black lines.",
- "card.words_to_lines.example": "The giant's mitten on the washing line",
+ "card.words_to_lines.example": "The giant’s mitten on the washing line",
  "card.words_to_lines.doing": "is drawing the lines",
  "card.words_to_lines.how": "A line drawing from words alone, black on nothing, for whoever wants to colour it by hand, with flat_colours or cut it with a plotter. The person says what is to be seen; you imagine the moment, the place to look from and the empty paper, as the writing card says. settings.hand is how it is drawn: pencil, pen (fine), brush (thick and thin), even (one width, closed outlines, the one for colouring), one (a single line). Choose it by what they want it for. Its words are put in front by themselves, so write none about pens, ink, lines or paper. settings.weight 0 to 1 makes the lines thinner or thicker afterwards, 0.5 as drawn; with nothing else changed the drawing stays the same. save_as gives the same lines with place \"clear\" (see-through PNG) and \"strokes\" (SVG). A picture that is there already becomes lines with picture_to_lines.",
  "card.words_to_lines.kind": "Drawn by",
@@ -37,7 +37,7 @@
  "card.words_to_lines.part.developer": "Turns the result into pixels",
  "card.words_to_lines.part.words": "The words",
  "card.words_to_lines.part.nothing": "Nothing to avoid",
- "card.words_to_lines.part.paper": "Blank sheet",
+ "card.words_to_lines.part.paper": "Blank paper",
  "card.words_to_lines.part.draw": "Draw",
  "card.words_to_lines.part.develop": "Develop",
  "card.words_to_lines.part.shift": "More time for the composition",

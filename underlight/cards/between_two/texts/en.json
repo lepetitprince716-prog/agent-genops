@@ -1,11 +1,11 @@
 {
  "card.between_two.name": "Join two",
- "card.between_two.line": "First picture, last picture: it draws what happens between.",
+ "card.between_two.line": "First picture, last picture: it draws what happens in between.",
  "card.between_two.example": "The hole closes, stitch by stitch",
  "card.between_two.doing": "is joining pictures",
  "card.between_two.row": "Pictures in a row",
  "card.between_two.part.begin": "From one picture to the next",
- "card.between_two.how": "settings.poses: two to eight pictures in their order, each with the seconds until the next: [{{\"version\": \"v1\", \"seconds\": 2}}, {{\"version\": \"v3\"}}]. A picture of another sheet has \"sheet\" too. Look at them first: the same person in the same place, seen from the same side, joins best; far apart they melt into each other. If a pose is missing, make it from the first picture with change_by_words. The prompt says how one gets from the first to the last, in order. loop true returns to the first.",
+ "card.between_two.how": "settings.poses: two to eight pictures in order, each with the seconds until the next: [{{\"version\": \"v1\", \"seconds\": 2}}, {{\"version\": \"v3\"}}]. A picture from another sheet has \"sheet\" too. Look at them first: the same person in the same place, seen from the same side, joins best; far apart they melt into each other. If a pose is missing, make it from the first picture with change_by_words. The prompt says how one gets from the first to the last, in order. loop true returns to the first.",
  "card.between_two.words": "What happens",
  "card.between_two.picture": "Your picture",
  "card.between_two.avoid": "not wanted",
@@ -49,7 +49,7 @@
  "card.between_two.part.fill": "Fill in detail",
  "card.between_two.part.develop": "Develop the film",
  "card.between_two.part.save": "Save the clip",
- "card.between_two.model.draft": "A look first (Wan 2.2, 4 steps)",
+ "card.between_two.model.draft": "A first look (Wan 2.2, 4 steps)",
  "card.between_two.model.lively": "A careful start (Wan 2.2)",
  "card.between_two.model.careful": "Carefully (Wan 2.2, 20 steps)"
 }
