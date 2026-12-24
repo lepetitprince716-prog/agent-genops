@@ -74,6 +74,10 @@ def here(do: str, given: dict[str, Any]) -> bool:
     return not _loaded or do in _known and (not cards or not given.get("card") or cards.there(given["card"]))
 
 
+def is_card(name: str) -> bool:
+    return name not in _known and bool(cards) and cards.there(name)
+
+
 def withdraw(module: str) -> list[str]:
     """Offer the operations of a module no longer, nor those of the modules inside it. Returns their names."""
     names = [name for name, op in _known.items() if f"{op.function.__module__}.".startswith(f"{module}.")]
@@ -197,6 +201,8 @@ def _field(hint: Any, default: Any) -> dict[str, Any]:
 def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
     fields = op.schema["properties"]
     given = dict(_as_named(fields, name, value) for name, value in given.items())
+    if given.get("version") and "version" not in fields and "sheet" in fields:
+        given["sheet"] = f"{str(given.get('sheet') or '').partition('/')[0]}/{given.pop('version')}"
     for name in given:
         if name not in fields:
             raise Trouble("unknown_argument", operation=op.name, given=name, nearest=", ".join(near(name, fields)))

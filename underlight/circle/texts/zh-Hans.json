@@ -1,7 +1,7 @@
 {
  "circle.you_see": "染上颜色的地方会改。klein 会把这样东西整个改完，到它自己的边为止；anima 只动颜色里面。其余地方一个像素都不动。要去掉的东西，必须整个都染上颜色。",
  "circle.nearly_everything": "这几乎是整张图了。直接重新画一张，会比改它更好。",
- "circle.next.make": "地方对了，就说说那里该是什么样，然后开始画；不对就重新圈。",
+ "circle.next.make": "本人看不到这层颜色，不要拿它去问。地方对了就画，再给本人看结果；不对就重新圈。",
  "trouble.nothing_marked": "还没有圈出地方，没有可改的。",
  "trouble.nothing_marked.mark_place": "圈出要改的地方",
  "trouble.mark_missing": "先圈出要改的地方，图的其余部分不动。",

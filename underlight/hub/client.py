@@ -40,7 +40,7 @@ class Desk:
             answer = {"ok": False, "trouble": (Trouble(trouble.code, Repair("wait", given)) if name == "wait" else trouble).told(self.language)}
         sheet = answer["result"].get("sheet") if answer["ok"] else given.get("sheet") if answer["trouble"]["code"] != "unknown_sheet" else None
         if self.door == "chat" and sheet and isinstance(sheet, str):
-            self._talk = Talk(sheet, time.monotonic())
+            self._talk = Talk(sheet.partition("/")[0] or self._talk.sheet, time.monotonic())
         return answer
 
     def _done(self, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:

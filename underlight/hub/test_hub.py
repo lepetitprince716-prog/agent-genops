@@ -381,6 +381,18 @@ class Sheets(Bench):
         [t.join() for t in threads]
         self.assertEqual({v.id for v in sheets.read(self.call, paper.id).versions}, {f"v{n}" for n in range(1, 13)})
 
+    def test_an_older_version_lies_on_top_for_the_call_that_names_it_and_for_nobody_else(self):
+        paper = sheets.new(self.call, "one")
+        for _ in range(3):
+            sheets.add(self.call, paper.id, card="c", choice="m")
+        self.assertEqual([sheets.read(self.call, name).now for name in (f"{paper.id}/v1", "/v2", paper.id)], ["v1", "v2", "v3"])
+        with self.assertRaises(Trouble) as caught:
+            sheets.read(self.call, f"{paper.id}/v7")
+        self.assertEqual(caught.exception.code, "unknown_version")
+        answer = operations.run("read_sheet", {"sheet": paper.id, "version": "v2"}, self.call)
+        self.assertEqual(answer["result"]["on_top"]["id"], "v2")
+        self.assertEqual(sheets.read(self.call, paper.id).now, "v3")
+
     def test_an_empty_id_means_the_sheet_last_worked_on(self):
         first, second = sheets.new(self.call, "one"), sheets.new(self.call, "two")
         time.sleep(0.02)

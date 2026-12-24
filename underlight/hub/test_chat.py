@@ -243,6 +243,18 @@ class Chat(unittest.TestCase):
             answer, _ = toolbox.read(word, {}, lambda name, given: {"ok": True, "result": (name, given)})
             self.assertEqual(answer["result"], ("explain", {"word": word.lower()}))
 
+    @unittest.skipUnless((PACK / "cards").is_dir(), "not in this piece: cards")
+    def test_a_question_in_words_and_the_name_of_a_card_find_their_answer(self):
+        def asked(tool, what):
+            name, given = toolbox.meant(tool, {"what": what})
+            return toolbox.read(name, given, lambda name, given: (name, given))[0] if tool == "read_more" else (name, given)
+
+        for what in ("licence", "license", "terms", "can I sell these", "commercial use", "may I print it", "可以卖吗", "商用"):
+            self.assertEqual(asked("read_more", what), ("may_sell", {}), what)
+        for tool in ("read_more", "do_more"):
+            self.assertEqual(asked(tool, "text_to_picture"), ("list_cards", {"card": "text_to_picture"}))
+        self.assertFalse({job for job in toolbox.JOBS if operations.is_card(job)})
+
     def test_the_list_of_tools_stays_small(self):
         self.say("tools/list", 1)
         tools = self.reply(1)["result"]["tools"]

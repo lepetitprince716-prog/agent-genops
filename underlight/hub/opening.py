@@ -26,6 +26,8 @@ def open_desk(
         given = {**({"sheet": sheet} if sheet else {}), **({"beside": True} if beside else {})}
         return Answer({"starting": True}, Next("open_desk", given, call.say("hub.next.still_starting")))
     sheet, _, version = sheet.partition("/")
+    if version and not sheet:
+        sheet = sheets.read(call).id
     if version:
         # ComfyUI keeps the sheets while it runs, and an open page hears of it there.
         laid = comfy.post("/underlight/do/put_on_top", {"sheet": sheet, "version": version}, headers={"X-Underlight-Door": "page"})

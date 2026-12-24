@@ -266,7 +266,10 @@ def free_name(call: Call, wanted: str = "") -> str:
 
 
 def read(call: Call, sheet: str = "") -> Sheet:
-    """The sheet with this id, or the one last worked on."""
+    """The sheet with this id, or the one last worked on. `k7dq/v3` is that sheet with v3 on top, for this call alone."""
+    sheet, _, version = sheet.partition("/")
+    if version:
+        return on_top(read(call, sheet), version)
     if not sheet:
         return _last(call)
     path = _folder(call) / f"{sheet}.json"

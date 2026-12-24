@@ -12,7 +12,7 @@ from PIL.PngImagePlugin import PngInfo
 from underlight import canvas
 from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing, turning
 from underlight.cards.pretend import with_cards
-from underlight.hub import jobs, places, settings, sheets, texts
+from underlight.hub import jobs, operations, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.machine import Computer, Unknown
@@ -571,6 +571,18 @@ class Times(Desk):
         self.assertEqual(told["seconds"], 22.6)
         self.assertIn("loading", told["time"])
         self.assertNotIn("loading", self.drawn_in(3)["time"])
+
+    def test_a_picture_goes_on_from_an_older_version_named_in_either_way(self):
+        call = self.call("chat")
+        paper = drawing.make(call, "a cat", prompt="a cat", model="moss", settings={"cfg": 2}).result["sheet"]
+        drawing.make(call, prompt="a dog", idea="a dog", sheet=paper, settings={"cfg": 3})
+        for given in ({"sheet": f"{paper}/v1"}, {"sheet": paper, "version": "v1"}, {"version": "v1"}):
+            with self.subTest(given=given):
+                answer = operations.run("make", given, call)
+                self.assertTrue(answer["ok"], answer)
+                made = sheets.read(call, paper).version()
+                self.assertEqual((made.prompt, made.settings["cfg"]), ("a cat", 2))
+                sheets.update(call, f"{paper}/v2", lambda its: its)
 
     def test_an_ai_hears_before_the_picture_that_nobody_tried_so_small_a_card(self):
         choice = replace(CARD.choice("moss-turbo"), smallest_card=16)

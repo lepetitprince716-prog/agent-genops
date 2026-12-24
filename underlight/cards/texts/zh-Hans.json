@@ -86,5 +86,8 @@
  "trouble.model_elsewhere.make": "先用已有的那个画",
  "trouble.model_incomplete": "{model} 在这台电脑上不完整：{whole} 个文件里缺 {count} 个（{files}）。{how}",
  "trouble.model_incomplete.get_ready": "补齐缺的文件",
- "trouble.model_incomplete.make": "先用已有的那个画"
+ "trouble.model_incomplete.make": "先用已有的那个画",
+ "cards.sell.brought": "起点是带进来的一个文件：做它的人允许什么，也要算上。",
+ "cards.sell.unknown": "{name} 不是 Underlight 带来的，这里不知道它的条款，要到下载它的页面看。",
+ "cards.sell.ask_the_maker": "这是作者写的条款，不是法律意见。把页面地址给本人。"
 }

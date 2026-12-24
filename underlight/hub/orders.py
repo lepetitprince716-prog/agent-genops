@@ -37,7 +37,7 @@ def _note(call: Call, order: Order) -> None:
 
 def _top(call: Call, sheet: str) -> tuple[str, str]:
     try:
-        paper = sheets.read(call, sheet)
+        paper = sheets.read(call, sheet.partition("/")[0])
     except Trouble:
         return "", ""
     return paper.id, paper.now

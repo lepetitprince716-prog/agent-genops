@@ -27,7 +27,7 @@ def mark_place(
     sheet: Annotated[str, _SHEET] = "",
     version: Annotated[str, _VERSION] = "",
 ) -> Answer:
-    """Mark the place of a picture that should change, and see it tinted before anything is drawn. Look at the picture first, with part to be exact."""
+    """Mark the place of a picture that should change. You alone see it tinted. Look at the picture first, with part to be exact."""
     paper, found, picture = _picture(call, sheet, version)
     from . import marks
 

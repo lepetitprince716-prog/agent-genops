@@ -6,6 +6,7 @@ to the chat and is not named in `_ALONE` is a step of `do_more`, or of `read_mor
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -25,6 +26,10 @@ _ASKED_FIRST = {
     "own_cards": "when a workflow they found, or what they just did, should become a card (own_cards)",
 }
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
+_ASKS = {
+    "may_sell": r"licen[cs]e|\bterms\b|copyright|commercial|\bs(?:ell|old|elling)\b|\bprint|版[权權]|商用|[授許]权|授權|許可|[条條]款|卖|賣|販売|판매|라이선스|상업",
+}
+"""What people ask about in words that name no step, and the reading step that answers it."""
 _WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")
 
 Answer = dict[str, Any]
@@ -40,6 +45,8 @@ def meant(tool: str, given: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """The operation behind a call. What belongs into `with` may also stand beside it: some models leave the wrapping out."""
     if tool not in ("read_more", "do_more"):
         return tool, given
+    if operations.is_card(what := str(given.get("what") or "")):
+        return "list_cards", {"card": what}
     inside = given.get("with") or {}
     if isinstance(inside, str):
         try:
@@ -63,6 +70,8 @@ def spelled(door: Door, do: str, given: dict[str, Any]) -> str:
 def read(what: str, given: dict[str, Any], do: Do) -> tuple[Answer, str]:
     """What `read_more` answers: how a job stands and its steps, how one step is called, or what a reading step finds."""
     known = _known()
+    what = _named(what)
+
     if what.lower() in WORDS:
         return do("explain", {"word": what.lower()}), ""
     if what in JOBS:
@@ -71,6 +80,13 @@ def read(what: str, given: dict[str, Any], do: Do) -> tuple[Answer, str]:
     if what in known and known[what].writes:
         return {"ok": True, "result": {}, "next": None}, how(what)
     return do(what, given), ""
+
+
+def _named(what: str) -> str:
+    """The step that answers a question put in words, when nothing is called so."""
+    if what in _known() or what in JOBS or what.lower() in WORDS:
+        return what
+    return next((step for step, words in _ASKS.items() if step in _known() and re.search(words, what, re.I)), what)
 
 
 def after(tool: str, did: str, answer: Answer) -> str:
@@ -137,7 +153,7 @@ def _read_more() -> Operation:
     about = "How a longer job stands and what its steps are." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
     jobs = [job for job in ("training", "node_packs", "own_cards", "people") if job in JOBS]
     return _tool("read_more", about, {
-        "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it, or CFG, sampler, LoRA."},
+        "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it; {'licences: what may be sold; ' if 'may_sell' in _known() else ''}CFG, sampler, LoRA."},
         "with": {"type": "object", "description": "What it takes, by name." + (' For node_packs: {"find": "what the person wants to do, in English"}.' if "node_packs" in JOBS else "")},
     }, writes=False)
 

@@ -1,7 +1,7 @@
 {
  "circle.you_see": "有顏色的地方會改。klein 會把這樣東西整個改完，到它自己的邊為止；anima 只動顏色裡面。其他地方一個像素都不會動。要去掉的東西，必須整個都有顏色。",
  "circle.nearly_everything": "這幾乎是整張圖了，直接重畫一張會比修改來得好。",
- "circle.next.make": "位置對了，就說說那裡要變成什麼樣子，然後開始畫；不對就再圈一次。",
+ "circle.next.make": "本人看不到這層顏色，不要拿它去問。位置對了就畫，再給本人看結果；不對就再圈一次。",
  "trouble.nothing_marked": "還沒有圈出位置，沒有東西可以改。",
  "trouble.nothing_marked.mark_place": "圈出要改的地方",
  "trouble.mark_missing": "請先圈出要改的地方，圖的其他部分不會動。",

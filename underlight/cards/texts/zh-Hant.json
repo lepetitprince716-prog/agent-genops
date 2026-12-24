@@ -86,5 +86,8 @@
  "trouble.model_elsewhere.make": "先用已有的那個畫",
  "trouble.model_incomplete": "{model} 在這台電腦上不完整：{whole} 個檔案裡缺 {count} 個（{files}）。{how}",
  "trouble.model_incomplete.get_ready": "補齊缺少的檔案",
- "trouble.model_incomplete.make": "先用已有的那個畫"
+ "trouble.model_incomplete.make": "先用已有的那個畫",
+ "cards.sell.brought": "起點是帶進來的一個檔案：做它的人允許什麼，也要算進去。",
+ "cards.sell.unknown": "{name} 不是 Underlight 帶來的，這裡不知道它的條款，要到下載它的頁面看。",
+ "cards.sell.ask_the_maker": "這是作者寫的條款，不是法律意見。把頁面網址給本人。"
 }

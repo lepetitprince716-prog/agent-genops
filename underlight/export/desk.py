@@ -43,7 +43,7 @@ def save_as(
     cut_is_right: bool = False,
 ) -> Answer:
     """Save one file where the person finds it, prepared for its place."""
-    from ..cards import on_top
+    from ..cards import on_top, selling
 
     paper = sheets.read(call, sheet)
     wanted = paper.version(version) if version else on_top(paper)
@@ -74,6 +74,9 @@ def save_as(
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
     following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
+    if call.door == "page":
+        return Answer({"file": str(saved), **told})
+    told |= {"may_it_be_sold": selling.of(call, paper, wanted)}
     if call.door != "chat":
         return Answer({"file": str(saved), **told})
     return Answer({"saved": saved.name, "file": str(saved), **told, "tell_the_person": call.say("export.tell", name=saved.name, folder=_called(call, target))}, following)

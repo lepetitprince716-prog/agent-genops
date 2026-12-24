@@ -9,10 +9,12 @@ from urllib.parse import urlencode
 
 from . import jobs, opening, operations, orders, pictures, requests, saving, sheets, tasks, texts, turned
 from .call import Answer, Call, Next
+from .handed import Handed
 from .operations import operation
 from .troubles import Repair, Trouble
 
 __all__ = ["opening", "saving"]
+selling = Handed("cards")
 _LAST = "Empty: your last one."
 _goes_on: list[Callable[[Call, sheets.Sheet, sheets.Version, int], Next | None]] = []
 
@@ -99,11 +101,12 @@ def look(
     part: Annotated[str, "Only one part, enlarged: left,top,right,bottom as shares of the whole, for example 0.4,0.1,0.7,0.5."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
-    """See a finished picture yourself; the person does not see it by this. Look before you speak of a picture, or say which of two is better, and compare it with what they asked for. If you cannot see the attached picture, say so, describe nothing and let the person look. Never promise that hands or small details are right."""
+    """See a finished picture yourself; the person does not see it by this. Look before you speak of a picture or say which of two is better. If you cannot see it, say so, describe nothing and let the person look. Never promise that hands or small details are right."""
     if sheet == "test":
         return _test(call, version)
     paper = sheets.read(call, sheet)
     first = paper.version(version)
+    paper = sheets.read(call, paper.id)
     wanted = [first, *([paper.version(beside)] if beside else [])]
     files = [str(pictures.path_of(call, paper.id, v.id, number if v is first else 0)) for v in wanted]
     given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
@@ -113,7 +116,7 @@ def look(
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
         "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), "words_by": first.written_by or "the person", **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": sheets.since_then(paper, first).get("changed"), "idea": first.idea, "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
-        **orders.still_refused(call, paper),
+        **orders.still_refused(call, paper), "may_it_be_sold": selling.of(call, paper, first) if selling and not part else [],
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
@@ -182,7 +185,7 @@ def ask_person(
     for choice in offered:
         if choice["sheet"]:
             paper = sheets.read(call, choice["sheet"])
-            choice["version"] = paper.version(choice["version"]).id
+            choice |= {"sheet": paper.id, "version": paper.version(choice["version"]).id}
     request = requests.file(call, "ask_person", {"question": question, "choices": offered}, {"question": question}, offered)
     return Answer({"asked": request.id}, Next("wait", {"id": request.id}, call.say("hub.next.person_chooses")))
 

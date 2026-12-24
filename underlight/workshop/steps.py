@@ -136,7 +136,7 @@ def draw(card: OwnCard, call: Call, given: dict[str, Any], held: Iterable[str] |
         paper = sheets.read(call, given["sheet"]) if given["sheet"] or takes.needs_sheet(card.takes) else None
         words = {} if given["idea"] or given["prompt"] or not paper else {name: first[name] for name in _WORDS if name in first}
         said = [*given["asked_for"], *(given["settings"] if call.door == "page" else ())]
-        asked = {**given, **words, "card": first["card"], "model": first["model"], "sheet": paper.id if paper else "", "asked_for": [], "settings": {**first["settings"], **mine.get(0, {})}}
+        asked = {**given, **words, "card": first["card"], "model": first["model"], "sheet": (given["sheet"] or paper.id) if paper else "", "asked_for": [], "settings": {**first["settings"], **mine.get(0, {})}}
         answer = drawing.draw(call, asked, [name for name in dict.fromkeys([*(held or ()), *said]) if name in mine.get(0, {}) or name in first["settings"]])
         if "sheet" not in answer.result:  # an AI has not written yet, so it gets the card to write by
             again = {name: value for name, value in answer.next.given.items() if name not in ("model", "settings")}

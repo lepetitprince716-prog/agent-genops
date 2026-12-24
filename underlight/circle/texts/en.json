@@ -1,7 +1,7 @@
 {
  "circle.you_see": "The tinted place is what should change. klein changes the whole thing that lies there, to its own edge. anima changes nothing outside the tint. Everything else keeps its pixels. What shall be taken away has to be tinted as a whole.",
  "circle.nearly_everything": "This is nearly the whole picture. Drawing it again from words gives a better result than changing it.",
- "circle.next.make": "If the tinted place is right, say what it should show and draw it. If not, mark it again.",
+ "circle.next.make": "The person does not see this tint, so do not ask them about it. If the place is right, draw it and show them the result. If not, mark it again.",
  "trouble.nothing_marked": "Nothing is circled, so there is nothing to change.",
  "trouble.nothing_marked.mark_place": "Circle the spot",
  "trouble.mark_missing": "Circle the spot first. The rest of the picture stays as it is.",

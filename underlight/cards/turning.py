@@ -33,6 +33,9 @@ def turn_values(
     words = {name: given.pop(name) for name in turned.WORDS if given.get(name)}
     model = str(given.pop("model", ""))
 
+    if "/" in sheet:  # what a hand turns has to lie on top
+        sheet = sheets.update(call, sheet, lambda paper: paper).id
+
     def lay() -> tuple[sheets.Sheet, shelf.Card, shelf.Choice, holding.Before, dict[str, Any]]:
         paper, card, before = _ground(call, sheet)
         choice = card.choice(model or before.model or before.choice.id)

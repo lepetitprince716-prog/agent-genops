@@ -33,7 +33,7 @@ def make(
     card: Annotated[str, "Which card, from list_cards. Empty: that of the sheet, or text_to_picture."] = "",
     model: Annotated[str, "Which of its models, by what the person wants to see. Empty: that of the sheet, or what suits this computer."] = "",
     settings: Annotated[dict[str, Any], "Settings and dials by name, from list_cards, and what else it takes, such as a mark. Only what should differ."] = {},
-    sheet: Annotated[str, "Go on with this sheet: a new version on it, with nothing else given another try with a new seed. Empty starts a new one, or for a card that changes a picture takes the last one."] = "",
+    sheet: Annotated[str, "Go on with this sheet, or from an older version of it: k7dq/v3. With nothing else it is another try with a new seed. Empty: a new one, or the last one for a card that changes a picture."] = "",
     asked_for: Annotated[list[str], "Names of settings the person asked for. They hold those from now on: change one only when they ask."] = [],
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
@@ -48,7 +48,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     as_drawn = given.pop("as_drawn", False)
     going_on = given["sheet"] or not (given.get("idea") or given["prompt"])  # nothing to draw from but what lies there
     paper = sheets.read(call, given["sheet"]) if going_on else None
-    given |= {"sheet": paper.id if paper else "", "idea": given.get("idea", "")}
+    older = given["sheet"].partition("/")[2]
+    given |= {"sheet": f"{paper.id}/{older}" if older else paper.id if paper else "", "idea": given.get("idea", "")}
     chosen = shelf.card(given["card"] or shelf.meant_by(call, given["idea"] or given["prompt"]) or holding.card_of(paper, bool(given["idea"] or given["prompt"])))
     if (answer := chosen.draw(call, given, held)) is not None:
         return answer

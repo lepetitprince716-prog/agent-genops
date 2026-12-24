@@ -86,5 +86,8 @@
  "trouble.model_elsewhere.make": "Draw with the one that is here",
  "trouble.model_incomplete": "{model} is not complete on this computer. Missing: {count} of {whole} files ({files}). {how}",
  "trouble.model_incomplete.get_ready": "Download what is missing",
- "trouble.model_incomplete.make": "Draw with the one that is here"
+ "trouble.model_incomplete.make": "Draw with the one that is here",
+ "cards.sell.brought": "It began from a file that was brought in: what its maker allows counts as well.",
+ "cards.sell.unknown": "{name} did not come with Underlight, so its terms are not known here. They stand where it was downloaded.",
+ "cards.sell.ask_the_maker": "This is what the makers write, not legal advice. Give the person the page."
 }

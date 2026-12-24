@@ -86,5 +86,8 @@
  "trouble.model_elsewhere.make": "今あるモデルで描く",
  "trouble.model_incomplete": "このパソコンの {model} はそろっていません。{whole} 個のファイルのうち {count} 個が足りません（{files}）。{how}",
  "trouble.model_incomplete.get_ready": "足りないファイルをそろえる",
- "trouble.model_incomplete.make": "今あるモデルで描く"
+ "trouble.model_incomplete.make": "今あるモデルで描く",
+ "cards.sell.brought": "もとは持ち込んだファイルです。その作者が許していることも守ります。",
+ "cards.sell.unknown": "{name} は Underlight が入れたものではないので、条件はここではわかりません。ダウンロードしたページにあります。",
+ "cards.sell.ask_the_maker": "これは作者が書いた条件で、法律の助言ではありません。ページのアドレスを本人に渡してください。"
 }
