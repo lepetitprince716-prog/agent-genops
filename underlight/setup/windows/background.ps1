@@ -44,9 +44,15 @@ function New-Front {
 
 function Show-Question([string]$Text) { Show-Told $Text 'YesNo' 'Question' }
 
+# Windows writes the buttons in its own language, which the person may not read.
+function Format-Asked([string]$Text, [string]$Buttons, [string]$Windows = [Globalization.CultureInfo]::CurrentUICulture.Name) {
+    $same = $Windows -match "^$(($script:Language -split '-')[0])\b" -and (Get-NearestLanguage $Windows) -eq $script:Language
+    if ($same -or $Buttons -eq 'OK') { $Text } else { "$Text`n`n$(Say "setup.buttons.$Buttons")" }
+}
+
 function Show-Told([string]$Text, [string]$Buttons, [string]$Sign) {
     $front = New-Front
-    try { [Windows.Forms.MessageBox]::Show($front, $Text, 'Underlight Sketchiii', $Buttons, $Sign) -in 'Yes', 'Retry', 'OK' } finally { $front.Dispose() }
+    try { [Windows.Forms.MessageBox]::Show($front, (Format-Asked $Text $Buttons),'Underlight Sketchiii', $Buttons, $Sign) -in 'Yes', 'Retry', 'OK' } finally { $front.Dispose() }
 }
 
 # Through the shell of Windows: only so it inherits nothing. A caller that reads our output waits until everybody has closed it.
