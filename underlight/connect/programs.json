@@ -10,5 +10,12 @@
  "trae": {"format": "json", "section": "mcpServers"},
  "trae_cn": {"format": "json", "section": "mcpServers"},
  "codebuddy": {"format": "json", "section": "mcpServers"},
- "workbuddy": {"format": "json", "section": "mcpServers"}
+ "workbuddy": {"format": "json", "section": "mcpServers"},
+ "opencode": {"format": "json", "section": "mcp", "entry": {"type": "local"}, "one_list": true, "command": "opencode"},
+ "qwen_code": {"format": "json", "section": "mcpServers", "command": "qwen"},
+ "kimi_code": {"format": "json", "section": "mcpServers"},
+ "cline": {"format": "json", "section": "mcpServers", "command": "cline"},
+ "kilo_code": {"format": "json", "section": "mcp", "entry": {"type": "local"}, "one_list": true, "command": "kilo"},
+ "qoder_cli": {"format": "json", "section": "mcpServers", "command": "qodercli"},
+ "zed": {"format": "json", "section": "context_servers"}
 }

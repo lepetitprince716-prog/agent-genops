@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "local-server": {
+      "command": "node",
+      "args": ["/path/to/server.js"],
+      "env": {
+        "API_KEY": "your_api_key"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

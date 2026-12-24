@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, operation, places, texts
 from ..machine import Host
 from . import keeping, settings_file, skills, toml
-from .programs import NAME, AiProgram, all_programs, one, server
+from .programs import NAME, AiProgram, all_programs, leads_to, one, server
 
 DOORS = ("page", "shell")
 
@@ -20,6 +20,7 @@ def list_ai(call: Call) -> Answer:
     known = [(program, settings_file.connected(program)) for program in all_programs()]
     return Answer({
         "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
+        "lines_note": call.say("connect.lines"),
         "lines": json.dumps({"mcpServers": {NAME: server()}}, indent=2, ensure_ascii=False),
         "command": subprocess.list2cmdline([server()["command"], *server()["args"]]),
     })
@@ -60,7 +61,7 @@ def disconnect_every(host: Host | None = None) -> None:
     """Only entries that lead to this folder. Another Underlight on the same computer keeps its own."""
     for program in all_programs(host):
         entry = settings_file.entry_in(program)
-        if entry and str(places.PACK / "cli.py") in entry.get("args", []):
+        if entry and leads_to(entry, places.PACK / "cli.py"):
             _leave(program, host)
 
 

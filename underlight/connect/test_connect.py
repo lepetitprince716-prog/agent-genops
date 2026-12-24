@@ -53,12 +53,13 @@ class Bench(unittest.TestCase):
 
 
 class SettingsElsewhere(unittest.TestCase):
-    """Claude Code and Codex go where these variables point. An entry anywhere else is never read, and changes settings that are not meant."""
+    """These programs go where their variables point. An entry anywhere else is never read, and changes settings that are not meant."""
 
     def test_settings_are_looked_for_where_the_person_moved_them(self):
         with tempfile.TemporaryDirectory() as folder:
-            home, claude, codex = (Path(folder, name) for name in ("home", "claude", "codex"))
-            moved = {"USERPROFILE": str(home), "HOME": str(home), "CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex)}
+            home, claude, codex, config, qwen, kimi, cline, qoder = (Path(folder, name) for name in ("home", "claude", "codex", "config", "qwen", "kimi", "cline", "qoder"))
+            moved = {"USERPROFILE": str(home), "HOME": str(home), "CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex), "XDG_CONFIG_HOME": str(config),
+                     "QWEN_HOME": str(qwen), "KIMI_CODE_HOME": str(kimi), "CLINE_DIR": str(cline), "CLINE_DATA_DIR": "", "QODER_CONFIG_DIR": str(qoder)}
             with mock.patch.dict(os.environ, moved):
                 host = this_host()
             found = {client.id: client for client in ai_clients(host, [])}
@@ -66,6 +67,15 @@ class SettingsElsewhere(unittest.TestCase):
             self.assertEqual(Path(found["claude_code"].skills_folder.path), claude / "skills")
             self.assertEqual(Path(found["codex"].mcp_config.path), codex / "config.toml")
             self.assertEqual(Path(found["cursor"].mcp_config.path), home / ".cursor/mcp.json")
+            for name, file, skills_folder in (
+                ("opencode", config / "opencode/opencode.jsonc", config / "opencode/skills"),
+                ("kilo_code", config / "kilo/kilo.jsonc", home / ".kilo/skills"),
+                ("qwen_code", qwen / "settings.json", qwen / "skills"),
+                ("kimi_code", kimi / "mcp.json", kimi / "skills"),
+                ("cline", cline / "data/settings/cline_mcp_settings.json", cline / "skills"),
+                ("qoder_cli", qoder / "settings.json", qoder / "skills"),
+            ):
+                self.assertEqual((Path(found[name].mcp_config.path), Path(found[name].skills_folder.path)), (file, skills_folder))
 
 
 class EveryProgram(Bench):
@@ -85,12 +95,15 @@ class EveryProgram(Bench):
 
     def test_taking_underlight_out_leaves_the_entry_of_another_one(self):
         mine, raw = self.placed("cursor")
+        listed, listed_raw = self.placed("opencode")
         other, _ = self.placed("codex")
         settings_file.connect(other)
         with mock.patch.object(programs, "server", lambda: {"command": "python", "args": ["-s", str(places.PACK / "cli.py"), "mcp"]}):
             settings_file.connect(self.program("cursor"))
+            settings_file.connect(self.program("opencode"))
         disconnect_every(self.host)
         self.assertEqual(mine.file.read_bytes(), raw)
+        self.assertEqual(listed.file.read_bytes(), listed_raw)
         self.assertTrue(settings_file.connected(other))
 
     def test_undoing_after_the_program_changed_its_file_keeps_that_change(self):
@@ -138,6 +151,32 @@ class EveryProgram(Bench):
         for line in before.decode("utf-8-sig").replace(",", "").splitlines():
             if line.strip(" \t{}[]"):
                 self.assertTrue(any(line.rstrip("}") in other for other in left), line)
+
+
+class OneList(Bench):
+    """opencode and Kilo Code refuse a whole settings file over an entry of the usual form."""
+
+    def test_the_command_and_its_arguments_are_one_list(self):
+        for name in ("opencode", "kilo_code"):
+            with self.subTest(name):
+                program, raw = self.placed(name)
+                settings_file.connect(program)
+                held = jsonc.read(program.file.read_text(encoding="utf-8"))["mcp"]
+                self.assertEqual(held.pop("underlight"), {"type": "local", "command": [SERVER["command"], *SERVER["args"]]})
+                self.assertEqual(held, jsonc.read(raw.decode())["mcp"])
+
+    def test_the_older_file_is_used_where_it_is_the_one_that_is_there(self):
+        file = self.host.folders.home / ".config/opencode/opencode.json"
+        file.parent.mkdir(parents=True)
+        file.write_text("{}", encoding="utf-8")
+        self.assertEqual(self.program("opencode").file, file)
+
+    def test_whoever_reads_the_lines_is_told_the_names_that_differ(self):
+        with mock.patch.object(operations, "all_programs", lambda: []):
+            told = operations.list_ai(Call("en", "shell", places.guessed(), mock.Mock())).result
+        self.assertEqual(list(json.loads(told["lines"])), ["mcpServers"])
+        sections = {known["section"] for known in programs._KNOWN.values() if known["format"] == "json"}
+        self.assertEqual({name for name in sections if name not in told["lines_note"]}, set())
 
 
 class Refusals(Bench):

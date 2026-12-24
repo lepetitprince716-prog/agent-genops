@@ -37,9 +37,21 @@ def all_programs(host: Host | None = None) -> list[AiProgram]:
             found.append(AiProgram(
                 client.id, client.name, _here(client.found, known.get("command")), Path(client.mcp_config.path),
                 Path(client.skills_folder.path) if client.skills_folder else None,
-                known["format"], known["section"], {**server(), **known.get("entry", {})}, tuple(known.get("saves_over", ())),
+                known["format"], known["section"], _entry(known), tuple(known.get("saves_over", ())),
             ))
     return found
+
+
+def _entry(known: dict[str, Any]) -> dict[str, Any]:
+    start = server()
+    if known.get("one_list"):
+        start = {"command": [start["command"], *start["args"]]}
+    return {**start, **known.get("entry", {})}
+
+
+def leads_to(entry: dict[str, Any], file: Path) -> bool:
+    command, args = entry.get("command"), entry.get("args")
+    return str(file) in [*(command if isinstance(command, list) else []), *(args if isinstance(args, list) else [])]
 
 
 def _here(found: str, command: str | None) -> bool:

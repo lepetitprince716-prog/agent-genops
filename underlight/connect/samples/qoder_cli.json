@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "node",
+      "args": ["./mcp-server.js"],
+      "env": { "API_KEY": "..." },
+      "cwd": "/path/to/dir"
+    }
+  }
+}

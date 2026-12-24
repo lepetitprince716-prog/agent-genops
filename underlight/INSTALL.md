@@ -105,7 +105,7 @@ CLI list_ai
 CLI connect_ai --program claude_code
 ```
 
-`list_ai` names the programs it found, with the word that goes after `--program`. For a program it does not know, it gives the lines to paste.
+`list_ai` names the programs it found, with the word that goes after `--program`. For a program it does not know, it gives the lines to paste and says which names differ between programs.
 
 The person says yes on the desk, because this adds one entry to your program's settings. A dated copy of the settings file is kept beside it. Then the person restarts your program once, and you have the tools `list_cards`, `make`, `look` and the rest. Until then the commands do the same.
 
