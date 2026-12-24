@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,17 @@ class FromSomebodyElse(unittest.TestCase):
             self.assertEqual(parsing.parsed_file(path), ["a" * 100])
             with self.assertRaises(ValueError):
                 parsing.parsed_file(path, 50)
+
+    def test_a_text_is_read_from_its_beginning_or_its_end_and_nothing_else_is_opened(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "a.txt")
+            path.write_bytes(b"\xef\xbb\xbffirst\r\n\xff\r\nlast\n")
+            self.assertEqual(parsing.text_in(path), "first\n\ufffd\nlast\n")
+            self.assertEqual((parsing.text_in(path, 8), parsing.text_in(path, 5, end=True)), ("first", "last\n"))
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(Path(folder, "pipe"))
+            for name in ("", "pipe", "nothing", "a.txt/b", "x" * 5000, "a\0b"):
+                self.assertEqual(parsing.text_in(Path(folder, name)), "", name[:9])
 
     def test_the_chat_goes_on_after_a_line_that_is_nested_without_end(self):
         said = []

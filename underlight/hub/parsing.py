@@ -1,8 +1,9 @@
-"""JSON that somebody else wrote. Whatever is wrong with it ends as a `ValueError`."""
+"""What somebody else wrote. Whatever is wrong with their JSON ends as a `ValueError`."""
 from __future__ import annotations
 
 import json
 import math
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,19 @@ def sound(value: Any) -> Any:
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     return None if isinstance(value, int) and abs(value) >= 10**_LONGEST_NUMBER else value
+
+
+def text_in(path: Path, most: int = 2_000_000, end: bool = False) -> str:
+    """The beginning of a text file, or its end. Empty where none can be read; what is no file, such as a pipe, is not opened."""
+    try:
+        about = path.stat()
+        if not stat.S_ISREG(about.st_mode):
+            return ""
+        with path.open("rb") as file:
+            file.seek(max(about.st_size - most, 0) if end else 0)
+            return file.read(most).decode("utf-8-sig", "replace").replace("\r\n", "\n")
+    except (OSError, ValueError):
+        return ""
 
 
 def whole(text: str) -> str:

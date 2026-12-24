@@ -8,7 +8,7 @@ from .paths import entries, is_dir, is_file, read_text
 
 # A version is one short word that begins with a digit. Whatever else stands in its place is none.
 _VERSION = r"[0-9][0-9A-Za-z.+!_-]{0,59}"
-_NAMED = re.compile(rf"""^(?:__version__|version)[ \t]*(?::[ \t]*\w+[ \t]*)?=[ \t]*['"]({_VERSION})['"]""", re.M)
+_NAMED = re.compile(rf"""^(?:__version__|version)[ \t]*(?::[ \t]*\w+[ \t]*)?=[ \t]*['"]v?({_VERSION})['"]""", re.M)
 
 
 def has_python(root: Path) -> bool:
@@ -56,5 +56,9 @@ def comfyui_version(code: Path) -> str | Unknown:
 
 def version_in(file: Path) -> str:
     """The version that a program names in a file of its own. Empty where the file names none."""
-    match = _NAMED.search(read_text(file) or "")
+    return version_said(read_text(file) or "")
+
+
+def version_said(text: str) -> str:
+    match = _NAMED.search(text)
     return match[1] if match else ""

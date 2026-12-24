@@ -530,6 +530,40 @@ class Theirs(InAFolder):
         self.assertEqual(set(found), {"comfyui-easy-use", "comfyui-gguf"})
         self.assertEqual(theirs.offer_for(found["comfyui-gguf"]).id, "gguf")
 
+    def test_what_a_pack_says_of_itself_is_a_name_a_version_and_a_commit_or_nothing(self):
+        folder, number = self.root / "some-pack-main", "0123456789abcdef0123456789abcdef01234567"
+        (folder / ".git" / "refs" / "heads").mkdir(parents=True)
+        (folder / ".git" / "refs" / "heads" / "main").write_text(number)
+        (folder / "words").write_text("some words\n")
+        (folder / ".git" / "packed-refs").write_text(f"# pack-refs with: peeled\n{number[::-1]} refs/heads/v1.0-old\n")
+        for project, head, known in (
+            ('name = "Lens Pack"\nversion = "v1.2"\n', "ref: refs/heads/main\n", ("lens-pack", "1.2", number[:7])),
+            ("name = 'two\nlines'\nversion = '1.0\n2.0'\n", f"{number}\n", ("some-pack", "", number[:7])),
+            (f'name = "{"long" * 50}"\nversion = "{"9" * 5000}"\n', "ref: refs/heads/v1.0-old\n", ("some-pack", "", number[::-1][:7])),
+            ("version = 5", "some words\n", ("some-pack", "", "")), ("", "ref: ../words\n", ("some-pack", "", "")), ("", f"ref: {folder / 'words'}\n", ("some-pack", "", "")), ("", "ref: refs/heads\n", ("some-pack", "", "")),
+        ):
+            (folder / "pyproject.toml").write_text(project)
+            (folder / ".git" / "HEAD").write_text(head)
+            pack = theirs.known(folder)
+            self.assertEqual((pack.id, pack.version, pack.commit), known, (project[:40], head))
+        (folder / "pyproject.toml").unlink()
+        (folder / "pyproject.toml").mkdir()
+        self.assertEqual(theirs.known(folder).id, "some-pack")
+
+    def test_a_folder_that_cannot_be_read_does_not_hide_the_packs_in_another(self):
+        for name in ("closed", "open/lens"):
+            (self.root / name).mkdir(parents=True)
+        (self.root / "open" / "lens" / "__init__.py").touch()
+        listed = Path.iterdir
+
+        def iterdir(folder):
+            if folder.name == "closed":
+                raise PermissionError
+            return listed(folder)
+
+        with mock.patch.object(theirs, "_folders", return_value=[self.root / "closed", self.root / "open"]), mock.patch.object(Path, "iterdir", iterdir):
+            self.assertEqual([pack.id for pack in theirs.installed(self.call)], ["lens"])
+
     def test_the_doctor_hears_of_a_pack_with_a_hole(self):
         for name, version in (("easy", "1.3.4"), ("fine", "9.9")):
             (self.root / name).mkdir()

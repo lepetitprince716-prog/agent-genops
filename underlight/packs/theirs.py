@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from ..hub import Call, places
+from ..hub import Call, parsing, paths, places
+from ..machine import version_said
 from . import at_start
 from .offers import HERE, Offer, offers
 from .packages import fits
@@ -40,7 +41,7 @@ class Hole:
 
 def installed(call: Call) -> list[Theirs]:
     home = at_start.home(call.places.user)
-    return [known(path) for folder in _folders(call) if not folder.is_relative_to(home) and folder.is_dir() for path in sorted(folder.iterdir()) if _is_pack(path)]
+    return [known(path) for folder in _folders(call) if not folder.is_relative_to(home) for path in _in(folder) if _is_pack(path)]
 
 
 def offer_for(pack: Theirs) -> Offer | None:
@@ -74,32 +75,42 @@ def _folders(call: Call) -> Iterable[Path]:
     return [Path(folder) for folder in folder_paths.get_folder_paths("custom_nodes")] if folder_paths else [places.PACK.parent]
 
 
+def _in(folder: Path) -> list[Path]:
+    try:
+        return sorted(folder.iterdir())
+    except OSError:
+        return []
+
+
 def _is_pack(path: Path) -> bool:
     if path.name.startswith((".", "__")) or path.name.endswith(".disabled"):
         return False
-    return path.is_dir() and (path / "__init__.py").is_file() and path.resolve() != places.PACK.resolve()
+    try:
+        return path.is_dir() and (path / "__init__.py").is_file() and path.resolve() != places.PACK.resolve()
+    except OSError:
+        return False
 
 
 def known(folder: Path) -> Theirs:
-    text = _read(folder / "pyproject.toml").split("[tool", 1)[0]
-    name, version = re.search(r'^name\s*=\s*"([^"]+)"', text, re.M), re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
-    return Theirs(folder, plain(name[1] if name else re.sub(r"(-(main|master))?(@.*)?$", "", folder.name)), version[1] if version else "", _commit(folder))
+    text = parsing.text_in(folder / "pyproject.toml").split("[tool", 1)[0]
+    name = named(text)
+    return Theirs(folder, plain(name or re.sub(r"(-(main|master))?(@.*)?$", "", folder.name)), version_said(text), _commit(folder))
+
+
+def named(project: str) -> str:
+    """What a pack calls itself in its `pyproject.toml`: a few words in one line, or nothing."""
+    name = re.search(r'''^name[ \t]*=[ \t]*["']([\w .-]{1,80})["']''', project, re.M)
+    return name[1] if name else ""
 
 
 def _commit(folder: Path) -> str:
-    head = _read(folder / ".git" / "HEAD").strip()
-    if head.startswith("ref: "):
-        name = head[5:]
-        packed = re.search(rf"^([0-9a-f]{{40}}) {re.escape(name)}$", _read(folder / ".git" / "packed-refs"), re.M)
-        head = _read(folder / ".git" / name).strip() or (packed[1] if packed else "")
-    return head[:7]
-
-
-def _read(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
+    """The first signs of the commit that a cloned pack stands at."""
+    git = folder / ".git"
+    head = parsing.text_in(git / "HEAD").strip()
+    if (branch := re.fullmatch(r"ref: (refs/[^\s:\\]{1,200})", head)) and not paths.whole(branch[1]):
+        packed = re.search(rf"^(\w+) {re.escape(branch[1])}$", parsing.text_in(git / "packed-refs"), re.M)
+        head = parsing.text_in(git / branch[1]).strip() or (packed[1] if packed else "")
+    return head[:7] if re.fullmatch(r"[0-9a-f]{40,64}", head) else ""
 
 
 def _readable(version: str) -> bool:
