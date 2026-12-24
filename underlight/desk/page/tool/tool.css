@@ -24,6 +24,7 @@
 .slip > .ul-read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
 .slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; resize: none; padding: 0; margin: 0; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
 .slip textarea:focus-visible { outline: none }
+.slip:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }
 
 .opt { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 72px; height: 60px; padding: 9px 10px 4px; color: var(--quiet); white-space: nowrap; cursor: pointer }

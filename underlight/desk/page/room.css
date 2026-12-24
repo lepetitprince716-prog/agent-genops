@@ -68,8 +68,9 @@ h1, h2, h3, .title { font: var(--type-title) }
 
 #bar { flex: none; height: var(--high); display: flex; align-items: center; gap: 24px; position: relative; z-index: 6 }
 /* the name is drawn: three i, in pencil, in line and in full. Its foot stands on the line of the words at the right */
-#bar h1 .home { display: block; width: 100%; height: 100%; font-size: 0; color: inherit; background: currentColor; cursor: pointer; border-radius: 0 }
-#bar h1 { flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px; background: currentColor; mask: var(--drawn-name); font-size: 0 }
+#bar h1 { flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px }
+#bar h1 .home { position: relative; display: block; width: 100%; height: 100%; font-size: 0; color: inherit }
+#bar h1 .home::before { content: ''; position: absolute; inset: 0; background: currentColor; mask: var(--drawn-name) }
 #bar .act { color: var(--bar) }
 #bar .ai { color: var(--text) }
 #bar .ai svg { color: var(--blue) }
