@@ -72,8 +72,10 @@ function Format-Progress($Now) {
         if ($Now.amount) { $said += $Now.amount }
         # A connection starts slowly: the first minute would promise half an hour for ten minutes.
         $known = $step -ne 'fetch' -or ($Now.left -ge 0 -and [DateTimeOffset]::Now.ToUnixTimeSeconds() - $Now.began -ge 60)
-        $left = $Later[$step] + [math]::Max(0, $Now.left)
-        if ($known) { $said += Format-Left $left; $said += Say 'setup.clock' @{ now = (Get-Clock); then = (Get-Clock $left) } } else { $said += Say 'setup.time' }
+        $left = [math]::Max(0, $Now.left)
+        # A disk that unpacks fast also starts ComfyUI fast.
+        if ($step -eq 'unpack' -and $Now.share) { $left += [math]::Min($Later[$step], 2 * ([DateTimeOffset]::Now.ToUnixTimeSeconds() - $Now.began) / $Now.share) } else { $left += $Later[$step] }
+        if ($known) { $said += Say 'setup.clock' @{ now = (Get-Clock); then = (Get-Clock ($left + 30)) } } else { $said += Say 'setup.time' }
         if ($known -and $step -eq 'fetch' -and $Now.share -lt 1) {
             $speed = $Engine.archive.bytes * (1 - $Now.share) / [math]::Max(1, $Now.left)
             $said += "`nThe model comes after that. At this speed: $(@(foreach ($kind in 'drawn', 'photo') { "$($Kinds[$kind]) about $([math]::Ceiling($Engine.first_models.$kind.bytes / $speed / 60)) minutes" }) -join ', ')."

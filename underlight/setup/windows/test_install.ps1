@@ -100,7 +100,11 @@ try {
     $held = [IO.File]::Open("$going\_setup\lock", 'OpenOrCreate', 'Write', 'None')
     [IO.File]::WriteAllText($file, "{`"step`":`"fetch`",`"began`":$([DateTimeOffset]::Now.ToUnixTimeSeconds() - 100),`"share`":0.25,`"amount`":`"Got 0.5 GB of 2.1 GB.`",`"left`":300}")
     [IO.File]::SetLastWriteTime($file, [DateTime]::Now.AddHours(-1))
-    Assert-Equal 'True' ((Get-Told { Write-Progress-Of $going 0 }) -match '^Downloading ComfyUI: 25%\. Got 0\.5 GB of 2\.1 GB\. About 9 minutes left It is \d\d:\d\d now, and the desk opens at about \d\d:\d\d\.') 'one that runs says the step, how much, the time until the desk opens, and what time it is'
+    $told = Get-Told { Write-Progress-Of $going 0 }; $fits = $told -match '^Downloading ComfyUI: 25%\. Got 0\.5 GB of 2\.1 GB\. It is (\d\d:\d\d) now, and the desk opens at about (\d\d:\d\d)\.'
+    Assert-Equal 'True True' "$fits $((([DateTime]$Matches[2] - [DateTime]$Matches[1]).TotalMinutes + 1440) % 1440 -in 9, 10)" 'one that runs says the step, how much, what time it is and when the desk opens'
+    $quick = [pscustomobject]@{ step = 'unpack'; began = [DateTimeOffset]::Now.ToUnixTimeSeconds() - 14; share = 0.9; amount = ''; left = 2 }
+    $fits = (Format-Progress $quick) -match 'It is (\d\d:\d\d) now, and the desk opens at about (\d\d:\d\d)\.'
+    Assert-Equal 'True True' "$fits $((([DateTime]$Matches[2] - [DateTime]$Matches[1]).TotalMinutes + 1440) % 1440 -le 2)" 'a quick computer is not given minutes that a slow one needs'
     Assert-Equal 'True' ((Get-Told { Write-Progress-Of $going 0 }).Contains('drawings about 19 minutes, photographs about 61 minutes')) 'and how long the model takes at this speed'
     $young = [pscustomobject]@{ step = 'fetch'; began = [DateTimeOffset]::Now.ToUnixTimeSeconds() - 30; share = 0.01; amount = 'Got 35 MB of 2.1 GB.'; left = 2000 }
     Assert-Equal "Downloading ComfyUI: 1%. Got 35 MB of 2.1 GB. $(Say 'setup.time')" (Format-Progress $young) 'and the first slow seconds promise nothing'
