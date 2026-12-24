@@ -47,8 +47,10 @@
 .ul-before .knob-pair .knob-pair-back { font-family: var(--values); }
 .ul-before .knob-pair .knob-pair-hold { flex: none; }
 .ul-before .knob-pair .knob-pair-back { min-width: 0; }
-/* What the first picture was made with, where later ones have the picture before. */
-.ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-family: var(--values); font-variant-numeric: tabular-nums; }
+/* The seed of the first picture, where later ones have the picture before. */
+.ul-made { position: absolute; z-index: 1; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-family: var(--values); font-variant-numeric: tabular-nums; }
+.ul-made:disabled { cursor: default; }
+.ul-made:enabled:hover { text-decoration: underline 1.5px; text-underline-offset: 5px; }
 
 .ul-foot .ul-writes { display: flex; flex-wrap: wrap; align-items: end; gap: 0 12px; }
 .ul-foot .ul-writes > span { flex: none; padding: 4px 0; color: var(--ul-quiet); white-space: nowrap; }

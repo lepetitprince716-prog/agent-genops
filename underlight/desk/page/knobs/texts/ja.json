@@ -16,6 +16,7 @@
  "knobs.five_seeds": "シードを変えて5枚描く",
  "knobs.compare": "さっきと比べる",
  "knobs.other_words": "別の文",
+ "knobs.seed_before": "さっきのシード {value}",
  "knobs.back": "この絵に戻す",
  "knobs.put_away": "しまう",
  "knobs.now": "今",

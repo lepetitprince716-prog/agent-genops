@@ -16,7 +16,8 @@ export function different(door) {
     else if (knob.style) {
       const its = was.styles?.find(style => style.name === knob.style), drawn = now.styles?.was?.find(style => style.name === knob.style)
       if ('styles' in was && its?.strength !== drawn?.strength) said.push(`${knob.name} ${its ? worded(knob, its.strength) : say('knobs.off')}`)
-    } else if (knob.id in was) said.push(`${knob.name} ${knob.kind === 'switch' ? say(was[knob.id] ? 'knobs.on' : 'knobs.off') : knob.kind === 'number' ? worded(knob, was[knob.id]) : knob.words?.[was[knob.id]] ?? plain(was[knob.id])}`)
+    } else if (knob.id === 'seed' && 'seed' in was) said.push(say('knobs.seed_before', { value: worded(knob, was.seed) }))
+    else if (knob.id in was) said.push(`${knob.name} ${knob.kind === 'switch' ? say(was[knob.id] ? 'knobs.on' : 'knobs.off') : knob.kind === 'number' ? worded(knob, was[knob.id]) : knob.words?.[was[knob.id]] ?? plain(was[knob.id])}`)
   }
   if ('styles' in was && !knobs.some(knob => knob.style)) said.push(`LoRA ${(was.styles ?? []).map(style => worded({ step: .05 }, style.strength)).join(', ')}`)
   if ('idea' in was) said.push(say('knobs.other_words'))

@@ -16,6 +16,7 @@
  "knobs.five_seeds": "Draw five with other seeds",
  "knobs.compare": "Compare with before",
  "knobs.other_words": "other words",
+ "knobs.seed_before": "Earlier seed {value}",
  "knobs.back": "Go back to this picture",
  "knobs.put_away": "Close",
  "knobs.now": "now",

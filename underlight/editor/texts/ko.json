@@ -23,6 +23,7 @@
  "editor.seconds_left": "{n}초 남음",
  "editor.minutes_left": "{n}분 남음",
  "editor.the_one_before": "이전 그림",
+ "editor.seed_here": "이 그림의 시드 {value}",
  "editor.lacks.here": "이 컴퓨터에 이미 이 모델이 있는 것 같아요 (파일 {count}개)",
  "editor.lacks.put": "확인한 뒤 {folder}에 넣어요. 내용이 다른 파일만 내려받아요",
  "editor.lacks.take": "넣기",

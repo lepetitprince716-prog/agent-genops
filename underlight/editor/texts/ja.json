@@ -23,6 +23,7 @@
  "editor.seconds_left": "あと {n} 秒",
  "editor.minutes_left": "あと {n} 分",
  "editor.the_one_before": "ひとつ前の絵",
+ "editor.seed_here": "この絵のシード {value}",
  "editor.lacks.here": "モデルはこのパソコンにもうあるようです（{count} ファイル）",
  "editor.lacks.put": "確認してから {folder} に置きます。中身が違うファイルだけダウンロードします",
  "editor.lacks.take": "置く",

@@ -23,6 +23,7 @@
  "editor.seconds_left": "還要 {n} 秒",
  "editor.minutes_left": "還要 {n} 分鐘",
  "editor.the_one_before": "前一張",
+ "editor.seed_here": "這張的種子 {value}",
  "editor.lacks.here": "看來這台電腦上已經有這個模型了，共 {count} 個檔案",
  "editor.lacks.put": "核對後放進 {folder}，內容對不上的才下載",
  "editor.lacks.take": "放進去",

@@ -16,6 +16,7 @@
  "knobs.five_seeds": "換種子畫五張",
  "knobs.compare": "和剛才比",
  "knobs.other_words": "另一段提示詞",
+ "knobs.seed_before": "剛才的種子 {value}",
  "knobs.back": "換回這張",
  "knobs.put_away": "收起",
  "knobs.now": "現在",

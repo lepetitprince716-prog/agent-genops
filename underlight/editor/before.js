@@ -8,7 +8,7 @@ import { h } from './signs.js'
 import { elementOf, isInner, sheets, standing } from './table.js'
 
 const page = document.documentElement, TITLE = 30, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
-const print = pair(door), made = h('span', { className: 'ul-made' }), strip = h('div', { className: 'ul-hand ul-before' }, made)
+const print = pair(door), made = h('button', { type: 'button', className: 'ul-made', onclick: takeSeed }), strip = h('div', { className: 'ul-hand ul-before' }, made)
 let takeAway = null, at = null, shape = 0
 
 /** The picture before lies whole under the rulers or under the new one where there is room for it, else as a strip under the new one. The strip keeps its place also
@@ -40,11 +40,16 @@ function hold(node) {
   takeAway = own(node, 'before', strip)
   at = node
 }
-/** What the picture was made with, as long as nothing else is in its strip. */
+/** The seed of the picture that lies there, as long as nothing else is in its strip. Where the sheet has another one by now, a press puts this one back. */
 function caption() {
   const { state, settings } = topOf() ?? {}, isFree = !door.before() || print.parentElement !== strip
-  const text = isFree && state === 'done' && settings?.seed !== undefined ? `${say('cards.dial.seed')} ${settings.seed}` : ''
+  const text = isFree && state === 'done' && settings?.seed !== undefined ? say('editor.seed_here', { value: settings.seed }) : ''
   if (made.textContent !== text) made.textContent = text
+  made.disabled = !text || door.values().seed?.value === settings.seed
+}
+function takeSeed() {
+  door.turn({ seed: topOf().settings.seed }, { still: false })
+  door.letGo()
 }
 /** ComfyUI adds 232 px for a moment to a sheet that a control of ours came onto. Counted as room, they would call the whole print, which takes the control away again. */
 const highOf = ({ node, element }) => Math.min(element.offsetHeight, node.size[1] + TITLE)

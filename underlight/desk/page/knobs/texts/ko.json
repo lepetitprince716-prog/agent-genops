@@ -16,6 +16,7 @@
  "knobs.five_seeds": "시드를 바꿔 다섯 장 그리기",
  "knobs.compare": "방금 것과 비교",
  "knobs.other_words": "다른 문장",
+ "knobs.seed_before": "방금 것의 시드 {value}",
  "knobs.back": "이 그림으로 돌아가기",
  "knobs.put_away": "접기",
  "knobs.now": "지금",

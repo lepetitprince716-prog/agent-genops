@@ -23,6 +23,7 @@
  "editor.seconds_left": "还要 {n} 秒",
  "editor.minutes_left": "还要 {n} 分钟",
  "editor.the_one_before": "前一张",
+ "editor.seed_here": "这张的种子 {value}",
  "editor.lacks.here": "看来这台电脑上已经有这个模型了，共 {count} 个文件",
  "editor.lacks.put": "核对后放进 {folder}，内容对不上的才下载",
  "editor.lacks.take": "放进去",
