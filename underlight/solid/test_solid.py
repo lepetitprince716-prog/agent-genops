@@ -63,6 +63,19 @@ def person() -> glb.Solid:
     return glb.Solid(places, np.array([[0, 1, 2], [2, 3, 4]]), np.tile((0, 0, 1.0), (len(order), 1)), bones=skeleton, held_by=held_by, held=held, rests=rests)
 
 
+def under_a_scale(raw: bytes, times: float) -> bytes:
+    """The same thing as other programs write it: its bones hang on a node with a scale and are told in the measure below it."""
+    document, data = glb._parts(raw)
+    first = [bone for bone in document["skins"][0]["joints"] if bone in document["scenes"][0]["nodes"]]
+    for bone in document["skins"][0]["joints"]:
+        document["nodes"][bone]["translation"] = [value / times for value in document["nodes"][bone]["translation"]]
+    document["nodes"].append({"name": "Armature", "scale": [times] * 3, "children": first})
+    document["scenes"][0]["nodes"] = [*(node for node in document["scenes"][0]["nodes"] if node not in first), len(document["nodes"]) - 1]
+    lies = document["bufferViews"][document["accessors"][document["skins"][0]["inverseBindMatrices"]]["bufferView"]]
+    rests = np.frombuffer(data, "<f4", lies["byteLength"] // 4, lies["byteOffset"]).reshape(-1, 4, 4) * np.float32([1 / times] * 3 + [1])
+    return glb._whole(document, data[: lies["byteOffset"]] + rests.astype("<f4").tobytes() + data[lies["byteOffset"] + lies["byteLength"] :])
+
+
 class Files(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -84,6 +97,18 @@ class Files(unittest.TestCase):
         np.testing.assert_allclose(back.rests, bent.rests, atol=1e-6)
         self.assertEqual([(bone.name, bone.before) for bone in back.bones], [("low", -1), ("high", 0)])
         self.assertLess(np.abs(back.skins["colour"].astype(int) - bent.skins["colour"]).mean(), 4)
+
+    def test_bones_under_a_scale_are_as_long_as_they_look(self) -> None:
+        """Figures of Mixamo hang on a hundredth in Blender, and whoever makes one larger there gives its bones a scale."""
+        her = person()
+        turns = bones.turns(bones.poses(her)["wave"])
+        for times in (0.01, 2.0):
+            with self.subTest(times=times):
+                came = glb.read(under_a_scale(glb.told(her, "her"), times))
+                again = glb.read(glb.told(came, "her"))
+                np.testing.assert_allclose(again.points, her.points, atol=1e-5)
+                np.testing.assert_allclose([bone.place for bone in came.bones], [bone.place for bone in her.bones], atol=1e-5)
+                np.testing.assert_allclose(form.posed(came, turns).points, form.posed(her, turns).points, atol=1e-5)
 
     def test_a_file_whose_parts_hang_on_each_other_in_a_circle_is_refused(self) -> None:
         document, data = glb._parts(glb.told(self.jug, "thing"))

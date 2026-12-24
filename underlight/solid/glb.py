@@ -219,20 +219,22 @@ class _Reading:
         )
 
     def _with_bones(self, solid: Solid, skin: dict[str, Any], stands: list[np.ndarray]) -> Solid:
-        """Bones hang on bones here. What a program put between two of them is worked into the lower one, and the way they stand in the file is how they rest."""
+        """Bones hang on bones here and none has a scale. What a program put between two of them is worked into the lower one, and the way they stand in the file is how they rest."""
         joints, nodes = skin["joints"], self.document["nodes"]
         above = {child: number for number, node in enumerate(nodes) for child in node.get("children", [])}
         rests = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64) if "inverseBindMatrices" in skin else np.linalg.inv([stands[joint] for joint in joints])
-        bones = []
-        for joint in joints:
-            before = above.get(joint, -1)
-            while before not in joints and before >= 0:
-                before = above.get(before, -1)
-            own = np.linalg.inv(stands[before]) @ stands[joint] if before >= 0 else stands[joint]
-            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), turn_of(own[:3, :3])))
         stood = np.array([stands[joint] for joint in joints])
         if np.abs(stood @ rests - np.eye(4)).max() > 1e-5:
             solid = blended(solid, stood @ rests)
+        for stand in stood:
+            stand[:3, :3] = turned(turn_of(stand[:3, :3]))
+        bones = []
+        for number, joint in enumerate(joints):
+            before = above.get(joint, -1)
+            while before not in joints and before >= 0:
+                before = above.get(before, -1)
+            own = np.linalg.inv(stood[joints.index(before)]) @ stood[number] if before >= 0 else stood[number]
+            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), turn_of(own[:3, :3])))
         return replace(solid, bones=tuple(bones), rests=np.linalg.inv(stood))
 
     def _pictures(self, number: int) -> dict[str, np.ndarray]:
