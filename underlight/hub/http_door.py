@@ -22,6 +22,8 @@ from .watcher import watch
 PAGE = places.PACK / "desk" / "page"
 FONTS = places.PACK / "fonts"
 _DOORS: dict[str | None, Door] = {"chat": "chat", "shell": "shell"}
+# Windows keeps the names of all kinds in its registry, where any program may change them.
+_KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css"}
 # Threads of our own: waiting for a picture would otherwise use up the few that ComfyUI's own web server shares.
 _hands = ThreadPoolExecutor(48, "underlight")
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
@@ -161,5 +163,5 @@ def _is_this_computer(name: str) -> bool:
 
 
 def _file(path: Any) -> web.FileResponse:
-    kind = "text/javascript" if path.suffix in (".js", ".mjs") else mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    kind = _KINDS.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     return web.FileResponse(path, headers={"Content-Type": kind, "Cache-Control": "no-cache"})

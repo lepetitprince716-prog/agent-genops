@@ -81,6 +81,17 @@ class AnotherDevice(Fetching):
             self.assertEqual((http_door.door_of(request, True), http_door.door_of(request, False)), ("page", door))
 
 
+class ItsOwnPage(unittest.TestCase):
+    def test_a_browser_takes_scripts_and_styles_whatever_windows_calls_them(self):
+        """Any program may have written its own name for a kind of file into the registry. A browser refuses a script or a style sheet that comes as something else."""
+        try:
+            from underlight.hub import http_door
+        except ImportError:
+            self.skipTest("needs aiohttp")
+        with mock.patch("mimetypes.guess_type", return_value=("text/plain", None)):
+            self.assertEqual([http_door._file(http_door.PAGE / name).headers["Content-Type"] for name in ("desk.js", "table.css")], ["text/javascript", "text/css"])
+
+
 class NamedByAnAi(Fetching):
     def test_a_path_to_another_computer_is_never_opened(self):
         ran = mock.Mock()
