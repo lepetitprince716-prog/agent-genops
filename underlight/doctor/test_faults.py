@@ -138,11 +138,16 @@ class Starting(Stage):
         self.assertEqual([path.name for path in diary.NOTE.parent.iterdir()], [diary.NOTE.name])
 
     def test_a_note_that_a_scanner_holds_for_a_moment_is_still_written(self):
-        held = diary.NOTE.open(encoding="utf-8")
-        letting_go = threading.Timer(0.3, held.close)
-        letting_go.start()
-        diary.write(diary.Start(state="ended", loading="weather-nodes"))
-        letting_go.join()
+        held, naps = diary.NOTE.open(encoding="utf-8"), []
+        self.addCleanup(held.close)
+
+        def asleep(seconds):
+            naps.append(seconds)
+            if sum(naps) >= 0.3:
+                held.close()
+
+        with mock.patch.object(diary, "time", mock.Mock(sleep=asleep)):
+            diary.write(diary.Start(state="ended", loading="weather-nodes"))
         self.assertEqual((diary.read().state, diary.read().loading), ("ended", "weather-nodes"))
 
     def test_a_pack_that_ends_the_start_at_once_is_named_and_not_the_one_before_it(self):

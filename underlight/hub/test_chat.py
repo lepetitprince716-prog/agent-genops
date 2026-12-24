@@ -36,7 +36,7 @@ class Desk:
     def do(self, name, given, patience=45):
         self.asked.append((name, given))
         if name == "slow":
-            self.go.wait(5)
+            self.go.wait(20)
         if name == "wait" and given == {"id": "r-1"}:
             if not self.settled:
                 time.sleep(0.02)
@@ -125,6 +125,7 @@ class Chat(unittest.TestCase):
         self.assertEqual(self.reply(3)["error"]["code"], -32602)
 
     def test_a_slow_call_does_not_hold_up_the_others(self):
+        self.addCleanup(self.desk.go.set)
         self.begin(CLAUDE_CODE)
         self.call(1, "slow")
         self.call(2, "stop")

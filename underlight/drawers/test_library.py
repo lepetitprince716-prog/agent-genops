@@ -1,6 +1,7 @@
 import json
 import os
 import struct
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -142,17 +143,21 @@ class Listing(Shelf):
     def test_names_are_there_before_the_files_are_read(self):
         for number in range(40):
             self.style(f"s{number}")
-        slow = header.read
+        slow, go_on = header.read, threading.Event()
+        self.addCleanup(go_on.set)
 
         def slowly(path):
-            time.sleep(0.02)
+            go_on.wait(20)
+            go_on.set()
             return slow(path)
 
+        drawer = library.library(self.page)
         with mock.patch.object(header, "read", slowly):
-            things, unread = library.library(self.page).look(self.page, "style", patience=0.02)
-            self.assertEqual(len(things), 40)
-            self.assertGreater(unread, 0)
-            _, unread = library.library(self.page).look(self.page, "style", patience=20)
+            with mock.patch.object(drawer._changed, "wait_for", side_effect=drawer._changed.wait_for) as waited:
+                things, unread = drawer.look(self.page, "style", patience=0.02)
+            self.assertEqual((len(things), unread, waited.call_args.args[1]), (40, 40, 0.02))
+            go_on.set()
+            _, unread = drawer.look(self.page, "style", patience=20)
         self.assertEqual(unread, 0)
 
 
