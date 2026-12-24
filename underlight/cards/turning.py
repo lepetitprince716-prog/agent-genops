@@ -254,11 +254,12 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
     its = shelf.card(card)
     with _one_by_one.setdefault(sheet, threading.Lock()):
         try:
-            if not _give_up(call, sheet):
+            # Several turns may have waited for one picture. The first of them drew what all of them turned.
+            if not _turned_on(sheets.read(call, sheet), its) or not _give_up(call, sheet):
                 return
             paper = sheets.read(call, sheet)
-            before = holding.before(paper, its)
-            if turned.rests(sheet, 0) or before is None or not {*before.turned} - {*turned.WORDS} or not _is_quick(call, paper, its, before):
+            before = _turned_on(paper, its)
+            if turned.rests(sheet, 0) or before is None or not _is_quick(call, paper, its, before):
                 return
             if lay_drawn(call, sheet, its, before):
                 return
@@ -268,6 +269,12 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
             jobs.log.info("nothing was drawn on letting go: %s", trouble.code)
             return
     threading.Thread(target=_clear_away, args=(call, sheet, _begun[sheet]), name="underlight at once", daemon=True).start()
+
+
+def _turned_on(paper: sheets.Sheet, card: shelf.Card) -> holding.Before | None:
+    """What a value was turned on that is not drawn yet."""
+    before = holding.before(paper, card)
+    return before if before and {*before.turned} - {*turned.WORDS} else None
 
 
 def _instead(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, Any]:

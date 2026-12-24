@@ -599,6 +599,21 @@ class AtOnce(TwoHands):
         self.settles()
         self.assertEqual((self.names(), self.pending(self.sheet)), (["v1"], {"cfg": (3, 4, "person")}))
 
+    def test_what_was_turned_several_times_while_another_picture_was_drawn_is_begun_once(self):
+        def waits(sheet, seconds):
+            while self.running:
+                time.sleep(0.01)
+
+        self.addCleanup(self.running.clear)
+        self.make(sheet=self.sheet, prompt="another")
+        begun, self.waits.side_effect = self.started.call_count, waits
+        for value in (4, 5, 6):
+            self.by_hand(self.sheet, cfg=value)
+            time.sleep(0.1)
+        self.finish()
+        self.assertEqual((self.started.call_count - begun, self.stops.call_count), (1, 0))
+        self.assertEqual((self.names(), self.top(self.sheet).settings["cfg"]), (["v1", "v2", "v3"], 6))
+
     def turned_while_it_loads(self, seconds):
         """ComfyUI cannot be stopped while it loads a model. Until then `jobs.stop` says that it is still busy."""
         self.by_hand(self.sheet, cfg=4)
