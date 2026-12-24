@@ -14,6 +14,12 @@ from .. import Plan, Seen, hearing, knowing
 
 _KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
 _COUNTS_WITH = {"shift": ("shift", "sigma", "truncated_logit_normal"), "timestep_scale": ("sigmoid", "shift", "flux_shift")}
+# The window of kohya_ss shows these for one family of models only. What it shows for the other families begins with their name.
+_FAMILIES = {
+    "flux1": ("timestep_sampling", "discrete_flow_shift", "model_prediction_type", "guidance_scale", "model_type", "t5xxl_max_token_length", "train_blocks", "train_double_block_indices", "train_single_block_indices", "ggpo_beta", "ggpo_sigma"),
+    "sd3": ("weighting_scheme", "logit_mean", "logit_std", "mode_scale", "t5xxl_dtype"),
+    "anima": (), "lumina": (), "hunyuan": (), "sdxl": (),
+}
 # Where the newer window of kohya_ss stands before anything is moved. The first of a pair counts no more once the second is told.
 _AT_REST = {"network_dim": 8, "network_alpha": 1, "unet_lr": 1e-4, "optimizer_type": "AdamW8bit", "lr_scheduler": "cosine", "mixed_precision": "fp16", "gradient_accumulation_steps": 1, "train_batch_size": 1, "resolution": "512,512", "max_train_steps": 1600, "save_every_n_epochs": 1}
 _NOISE_AT_REST = {"timestep_sampling": "sigma", "discrete_flow_shift": 3.0, "sigmoid_scale": 1.0, "weighting_scheme": "logit_normal"}
@@ -65,6 +71,9 @@ def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     arguments = told.get(where.get("network_args", ""), [])
     arguments = arguments.split() if isinstance(arguments, str) else list(arguments)
     if window := told.pop("LoRA_type", None):
+        told = _of_one_family(told)
+        if told.pop("noise_offset_type", "Original") != "Original" and told.get("noise_offset"):
+            idle["noise_offset"] = told.pop("noise_offset")
         kind = _KINDS.get(window.split("/")[-1].removeprefix("Kohya ").lower())
         filters = {name: told.pop(name) for name in ("conv_dim", "conv_alpha") if name in told}
         if window in ("Standard", "Anima") or not kind:
@@ -96,6 +105,14 @@ def _filled(told: dict[str, Any]) -> dict[str, Any]:
     rest = _AT_REST if told["architecture"] in ("sd15", "sd2", "sdxl") else {**_AT_REST, **_NOISE_AT_REST}
     own = ("architecture", "LoRA_type", "conv_dim", "conv_alpha")
     return {**{name: value for name, value in rest.items() if not told.get(_INSTEAD.get(name, ""))}, **{name: value for name, value in told.items() if name not in own}}
+
+
+def _of_one_family(told: dict[str, Any]) -> dict[str, Any]:
+    """The window saves the fields of every family of models and sends those of the ticked one."""
+    ticked = next((name for name in _FAMILIES if any(told.get(f"{name}{end}") is True for end in ("", "_checkbox", "_image_checkbox"))), "")
+    others = {name for family, names in _FAMILIES.items() if family != ticked for name in names} | ({"blocks_to_swap"} if ticked in ("", "sdxl") else set())
+    own = {name.removeprefix(f"{ticked}_"): value for name, value in told.items() if ticked and name.startswith(f"{ticked}_") and not name.endswith("_checkbox")}
+    return {name: value for name, value in told.items() if name.split("_")[0] not in _FAMILIES and name not in others} | own
 
 
 def _run(place: Path, part: int) -> Path:

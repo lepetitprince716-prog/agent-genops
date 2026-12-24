@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from underlight.hub.troubles import Trouble
@@ -8,10 +9,37 @@ from underlight.training.trainers.test_trainers import Place
 class WindowOfKohya(Place):
     """What kohya_ss saves is read as its training would have been."""
 
+    FAMILIES = ("flux1_checkbox", "sd3_checkbox", "hunyuan_image_checkbox", "anima_checkbox", "lumina_checkbox", "sdxl")
+    EVERYTHING = {
+        "LoRA_type": "Standard", "network_dim": 32, "network_alpha": 16, "learning_rate": 1e-4, "unet_lr": 1e-4, "max_resolution": "1024,1024", "epoch": 10, "max_train_epochs": 0, "max_train_steps": 0, "noise_offset_type": "Original", "noise_offset": 0.05, "blocks_to_swap": 9,
+        "timestep_sampling": "sigma", "discrete_flow_shift": 3.1, "guidance_scale": 3.5, "weighting_scheme": "logit_normal", "mode_scale": 1.29, "anima_timestep_sampling": "shift", "anima_discrete_flow_shift": 5.0, "anima_sigmoid_scale": 1.3, "lumina_discrete_flow_shift": 6.0,
+    }
+
     def read(self, name: str, text: str) -> old_settings.Read:
         read = old_settings.read(self.text(name, text), about.everyone(), 40)
         self.assertEqual((read.trainer, read.refused), ("sd-scripts", {}))
         return read
+
+    def window(self, ticked: str, **more) -> old_settings.Read:
+        return self.read("ink.json", json.dumps({**self.EVERYTHING, **{name: name == ticked for name in self.FAMILIES}, **more}))
+
+    def test_of_all_the_fields_it_saves_only_those_of_the_ticked_family_count(self):
+        for ticked, noise in (
+            ("sdxl", {}),
+            ("", {}),
+            ("anima_checkbox", {"timesteps": "shift", "shift": 5.0, "timestep_scale": 1.3, "blocks_out": 9}),
+            ("lumina_checkbox", {"shift": 6.0, "blocks_out": 9}),
+            ("flux1_checkbox", {"timesteps": "sigma", "shift": 3.1, "blocks_out": 9}),
+            ("sd3_checkbox", {"weighting": "logit_normal", "blocks_out": 9}),
+        ):
+            read = self.window(ticked)
+            self.assertEqual({name: value for name, value in read.taken.items() if name in ("timesteps", "shift", "timestep_scale", "weighting", "blocks_out")}, noise, ticked)
+            self.assertEqual((read.taken["rank"], read.taken["noise_offset"], read.taken["looks"]), (32, 0.05, 10), ticked)
+        self.assertFalse({"timestep_sampling", "discrete_flow_shift", "guidance_scale", "mode_scale", "lumina_discrete_flow_shift", "anima_checkbox", "sdxl"} & self.window("sdxl").strange.keys())
+
+    def test_an_offset_left_standing_beside_the_other_kind_of_noise_did_not_count(self):
+        read = self.window("sdxl", noise_offset_type="Multires")
+        self.assertEqual((read.taken.get("noise_offset", 0), read.idle["noise_offset"]), (0, 0.05))
 
     def test_the_newer_window_saves_only_what_was_moved_and_the_rest_stood_where_it_stands_at_first(self):
         read = self.read("ink.toml", 'LoRA_type = "Kohya LoCon"\narchitecture = "sdxl"\nconv_dim = 16\nlr_warmup_steps = 0.0\nnetwork_args = [ "conv_dim=16", "conv_alpha=1",]\nnetwork_module = "networks.lora"\nresolution = "1024,1024"\n')
