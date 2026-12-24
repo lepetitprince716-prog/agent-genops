@@ -83,6 +83,11 @@ save_model_as = "safetensors"\nsave_precision = "fp16"\nseed = 42\ntrain_batch_s
         self.assertEqual((read.steps, read.taken["looks"]), (800, 20))
         self.assertNotIn("save_after_looks", read.taken)
 
+    def test_how_often_a_version_was_kept_says_nothing_of_the_length(self):
+        read = self.read("ink.toml", "network_module = 'networks.lora'\nnetwork_dim = 8\ncache_latents = true\nsave_every_n_epochs = 2\n")
+        self.assertEqual((read.steps, read.taken["save_after_looks"]), (0, 2))
+        self.assertNotIn("looks", read.taken)
+
     def test_a_switch_that_was_off_is_told_only_where_ours_is_on(self):
         read = self.read("ink.toml", "network_dim = 8\nnetwork_module = 'networks.lora'\ncache_latents = true\nsave_model_as = 'safetensors'\nenable_bucket = false\nno_half_vae = false\ncolor_aug = false\nv_pred_like_loss = 0.0\nkeep_tokens = 0\nclip_skip = 2\nrandom_crop = true\n")
         self.assertEqual(read.strange, {"enable_bucket": False, "no_half_vae": False, "clip_skip": 2, "random_crop": True})

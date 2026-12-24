@@ -163,7 +163,7 @@ def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: 
     for word in _IN_STEPS:
         if number := _number(raw.get(word), 0):
             looks = number / each if word in steps else number * turns
-            length, raw[word] = length or looks * each, shortened(looks, each)
+            length, raw[word] = looks * each if word == "looks" else length, shortened(looks, each)
     sizes = _get(original, "resolution")[1] or _get(original, "resolutions")[1]
     taken, refused, changed = _ours(raw, sizes)
     return Read(about.name, taken, refused, strange, changed, idle, not_there, unknown - raw.keys(), 0 if not_there and "looks" not in steps else round(length))
