@@ -1,7 +1,8 @@
 import os
 from unittest import mock
 
-from underlight.training import ways
+from underlight.training import layers, ways
+from underlight.training.test_outside import anima, lora
 from underlight.training.trainers import about, copies, finding
 from underlight.training.trainers.test_trainers import Place
 
@@ -26,3 +27,8 @@ class ZenTrainer(Place):
         self.assertEqual(copy.name, "ZenTrainer 0.5.0")
         for base in ("anima", "illustrious", "krea2", "moss"):
             self.assertEqual((copy.can(base), ways._cannot(mock.Mock(recipe={"base": base}, id="x"), copy.about, copy, copy.name).code), (True, "training_trainer_holds_queue"), base)
+
+    def test_a_finished_file_tells_its_step_itself_and_a_number_in_its_name_is_no_step(self):
+        for name, step in (("ink_20261213-104905-a1b2c3", 1200), ("ink_20261213-104905-482913", 1200), ("ink-step2_20261213-104905-a1b2c3", 1200), ("ink_s2_20261213-104905-a1b2c3_step000800", 800)):
+            found = layers.read(lora(self.base / f"{name}.safetensors", anima("diffusion_model.", True), {"zentrainer.step": str(step)}))
+            self.assertEqual((found.base, found.step), ("anima", step), name)

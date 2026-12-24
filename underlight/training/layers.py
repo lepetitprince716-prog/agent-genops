@@ -123,14 +123,18 @@ def _loaded(name: str, root: str) -> str:
 
 
 def _when(path: Path, notes: dict[str, str]) -> tuple[int, int]:
-    """The step and the look at all pictures it was kept after, from the names, else from the notes."""
+    """The step and the look at all pictures it was kept after. A note that is called step says it best: a name may hold a number of its own. Then the names, then the other notes."""
     folder, info = path.parent.name, _told(notes.get("training_info"))
-    step = _first(_STEP_FOLDER.match(folder), _STEP.search(path.stem)) or _whole(notes.get("ss_steps")) or _whole(next((value for name, value in notes.items() if name.endswith("_step")), "")) or _whole(info.get("step"))
+    step = _noted(notes, ".step") or _first(_STEP_FOLDER.match(folder), _STEP.search(path.stem)) or _whole(notes.get("ss_steps")) or _noted(notes, "_step") or _whole(info.get("step"))
     return step, _first(_EPOCH.fullmatch(folder), _EPOCH.search(path.stem)) or _whole(notes.get("ss_epoch"))
 
 
 def _first(*found: re.Match[str] | None) -> int:
     return next((int(number) for one in found if one for number in one.groups() if number), 0)
+
+
+def _noted(notes: dict[str, str], end: str) -> int:
+    return _whole(next((value for name, value in notes.items() if name.endswith(end)), ""))
 
 
 def _whole(told: Any) -> int:
