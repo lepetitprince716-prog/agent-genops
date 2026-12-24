@@ -164,6 +164,15 @@ class Waiting(Desk):
     def test_an_answer_waits_with_its_words(self):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
 
+    def test_after_a_restart_an_answer_is_drawn_also_when_a_telephone_opens_the_page_first(self):
+        """Another device may not send one, and this one was sent at the computer."""
+        settings.change(self.call, "desk", waiting={"do": "take_answer", "given": {"idea": "a dog on a beach", "card": CARD, "answer": "PROMPT: a wet dog, low sun"}})
+        operations.run("open_page", {}, replace(self.call, far=True))
+        until = time.monotonic() + 5
+        while waiting.kept(self.call) and time.monotonic() < until:
+            time.sleep(0.02)
+        self.assertEqual([paper.version().prompt for paper in sheets.recent(self.call)], ["a wet dog, low sun"])
+
     def waits(self, do, **more):
         with mock.patch.object(waiting, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file", "bytes": 1}]) as missing:
             self.do("draw_when_ready", do=do, given={"idea": "a dog on a beach", "card": CARD, "model": "", "settings": {}, "sheet": "", **more})
