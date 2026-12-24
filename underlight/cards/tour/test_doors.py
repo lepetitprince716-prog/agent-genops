@@ -233,6 +233,7 @@ class Doors(unittest.TestCase):
                 (Path(folder) / Path(part).name).mkdir()
                 for file in files:
                     shutil.copy(places.PACK / part / file, Path(folder) / Path(part).name)
+            shutil.copy(places.PACK / "desk" / "pretended_clock.js", Path(folder, "pretended_clock.mjs"))
             asked = [{"level": levels(visit.laid["document"]), "laid": visit.laid, "sheet": visit.sheet, "turns": turns.get(visit.name, {}), "by": by} for visit in cls.visits]
             done = subprocess.run(["node", str(Path(__file__).with_suffix(".mjs")), folder], input=json.dumps(asked), capture_output=True, text=True, encoding="utf-8", timeout=120)
         if done.returncode or done.stderr:

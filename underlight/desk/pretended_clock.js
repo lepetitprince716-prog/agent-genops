@@ -7,6 +7,7 @@ globalThis.setTimeout = (act, ms, ...given) => set(act, ms, given, false)
 globalThis.setInterval = (act, ms, ...given) => set(act, ms, given, true)
 globalThis.clearTimeout = globalThis.clearInterval = id => { timers.delete(id) }
 Date.now = () => began + now
+performance.now = () => now
 
 const through = () => new Promise(done => turn(done))
 

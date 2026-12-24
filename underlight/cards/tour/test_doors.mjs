@@ -11,6 +11,7 @@ Object.assign(globalThis, {
   ...silent, window: globalThis,
   document: { ...silent, hidden: false, activeElement: null, hasFocus: () => true, documentElement: element(), querySelector: () => null, querySelectorAll: () => [] },
 })
+const { rest } = await import(pathToFileURL(join(from, 'pretended_clock.mjs')))
 const beats = [], beat = globalThis.setInterval
 globalThis.setInterval = (...given) => { const its = beat(...given); beats.push(its); return its }
 
@@ -52,7 +53,7 @@ async function visited({ level, laid, sheet, turns, by }, number) {
   }
   const its = name => import(pathToFileURL(join(folder, name)))
   const [{ app }, { door }, { yellow }, { tell }, desk, live] = await Promise.all(['app.js', 'hub.js', 'yellow.js', 'table.js', 'sheet.js', 'live.js'].map(its))
-  const told = [], rest = () => new Promise(done => setTimeout(done, RESTS))
+  const told = []
   let turned = {}, count = sheet.turns
   door.answers = async (name, given) => {
     if (name === 'lay_sheet') return laid
@@ -68,22 +69,25 @@ async function visited({ level, laid, sheet, turns, by }, number) {
   desk.keep(laid)
   await desk.dress()
   await tell('open')
-  await rest()
+  await rest(RESTS)
   await live.follow(sheet)
-  await rest()
+  await rest(RESTS)
   const opened = { stands: stands(graph), told: [...told], yellow: [...yellow] }
   if (by !== 'person') {
     const said = Object.fromEntries(Object.entries(turns).map(([name, to]) => [name, { to, was: null, by, why: '', held: false }]))
     await live.follow({ ...sheet, turns: ++count, versions: sheet.versions.map(version => version.id === sheet.now ? { ...version, turned: said } : version) })
-    await rest()
+    await rest(RESTS)
     return { opened, stands: stands(graph), told }
   }
   for (const [name, value] of Object.entries(turns)) for (const field of desk.fields(name)) field.value = value
-  if (Object.keys(turns).length) await rest()
+  if (Object.keys(turns).length) await rest(RESTS)
   desk.beforeRun()
   return { opened, stands: stands(graph), told }
 }
 
-const found = await Promise.all(JSON.parse(readFileSync(0, 'utf8')).map(visited))
-beats.forEach(clearInterval)
+const found = []
+for (const [number, one] of JSON.parse(readFileSync(0, 'utf8')).entries()) {
+  found.push(await visited(one, number))
+  beats.splice(0).forEach(clearInterval)
+}
 process.stdout.write(JSON.stringify(found), () => process.exit())
