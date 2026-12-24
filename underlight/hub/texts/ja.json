@@ -33,7 +33,7 @@
  "trouble.comfy_went_away": "応答の途中で ComfyUI が閉じました。",
  "trouble.comfy_went_away.open_desk": "起動して机を開く",
  "trouble.desk_is_empty": "机の上にはまだ紙がありません。",
- "trouble.drawing_failed": "{node} で描画が止まりました：{detail}",
+ "trouble.drawing_failed": "描画が途中で止まりました。ComfyUI の {node} からのメッセージ：{detail}",
  "trouble.drawing_failed.check_computer": "パソコンを確認",
  "trouble.drawing_lost": "「{sheet}」を描いている途中で ComfyUI が閉じました。",
  "trouble.drawing_lost.draw_again": "もう一度描く",

@@ -960,6 +960,19 @@ class Page(unittest.TestCase):
                 elif ground and re.search(r"button|label|input|\.turn", where) and ground[1] != "none" and not where.strip().startswith("button:"):
                     self.assertIn("ink", ink[1] if ink else "", f"{name}: {where.strip()}")
 
+    def test_the_slip_of_an_example_has_room_for_six_letters_in_a_line(self):
+        """Three lines at most. Chinese and Japanese examples are 16 letters long, and a line of 75 pixels held four."""
+        css = (self.PAGE / "envelopes.css").read_text(encoding="utf-8")
+        whole = int(re.search(r"var\(--row, (\d+)px\)", css)[1])
+        slip, arrow, picture = map(float, re.search(r":is\(:lang\(zh\), :lang\(ja\)\) \{ grid-template-columns: ([\d.]+)fr (\d+)px ([\d.]+)fr", css).groups())
+        self.assertGreaterEqual((whole - arrow) * slip / (slip + picture), 6 * 16)
+
+    def test_what_goes_on_past_an_edge_fades_there(self):
+        for file, places, name in (("stage/stage.css", 2, "under-edge"), ("turntable/turntable.css", 1, "more-beside")):
+            css = (self.PAGE / file).read_text(encoding="utf-8")
+            self.assertEqual(len(re.findall(rf"animation: {name} linear; animation-timeline: scroll\(self", css)), places, file)
+            self.assertRegex(css, rf"@keyframes {name} {{ [\d%, ]+ {{ mask-image")
+
     def test_what_one_script_calls_of_another_is_imported(self):
         """A name that is called and stands nowhere else in a script was neither imported nor made there."""
         scripts = {path: re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S) for path in self.PAGE.rglob("*.js")}

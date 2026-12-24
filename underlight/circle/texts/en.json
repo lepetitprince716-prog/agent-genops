@@ -17,6 +17,6 @@
  "circle.reach.beyond": "The change went beyond the circle to where the thing ends: by {percent}% of what was circled.",
  "circle.reach.everything": "The model drew the whole view again, so only the circled spot was taken from it.",
  "circle.which_model": "klein: a colour, clothes, an expression, glasses, hair, words on a sign, something added, something taken away. anima: another thing in the place of the one there, such as a mug for a glass. The hour or the weather outside a window changes the light in the room too, so take the card change_by_words for it. Repairing a hand mostly fails with both; say so. If the better one still has to be downloaded, tell the person its size and offer the other.",
- "circle.way.unknown": "The first one shows how long it takes",
+ "circle.way.unknown": "time not known yet",
  "circle.reach.goes_on": "It reaches past what the model could see, so only part of it changed. Circle a bit more of it."
 }

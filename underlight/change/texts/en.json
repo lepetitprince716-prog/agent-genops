@@ -15,7 +15,7 @@
  "change.shade": "{where}: another colour. Every line stayed.",
  "change.shade_of_all": "Every line stayed. Light and colour are different.",
  "change.here": "This changed: {where}. The rest stayed.",
- "change.here_and_shade": "This was drawn again: {where}. Elsewhere the lines stayed, in another light.",
+ "change.here_and_shade": "This was drawn again: {where}. Everywhere else the lines stayed, only light and colour changed.",
  "change.where.two": "{one} and {other}",
  "change.where.much": "a large part",
  "change.where.top_left": "upper left",

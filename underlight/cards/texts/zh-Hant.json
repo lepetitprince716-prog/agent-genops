@@ -59,7 +59,7 @@
  "trouble.choices_not_here.make": "用 {tested} 畫",
  "cards.brought": "{setting}：{why}",
  "cards.past_the_end": "這個模型在 {low} 到 {high} 之間畫得好。",
- "cards.not_here": "這裡的 ComfyUI 沒有 {given}，換一個吧。",
+ "cards.not_here": "這裡的 ComfyUI 沒有「{given}」，換一個吧。",
  "cards.brought.lacks": "{given} 換成了 {now}，這裡的 ComfyUI 沒有 {given}。",
  "cards.brought.least": "{given} 換成了 {now}，再小這個模型就畫不好。",
  "cards.brought.most": "{given} 換成了 {now}，再大這個模型就畫不好。",

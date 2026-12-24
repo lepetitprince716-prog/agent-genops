@@ -33,7 +33,7 @@
  "trouble.comfy_went_away": "ComfyUI 回应到一半就关掉了。",
  "trouble.comfy_went_away.open_desk": "开起来，打开画桌",
  "trouble.desk_is_empty": "桌上还没有画。",
- "trouble.drawing_failed": "画到 {node} 停下了：{detail}",
+ "trouble.drawing_failed": "画到一半停下了。ComfyUI 在 {node} 说：{detail}",
  "trouble.drawing_failed.check_computer": "检查电脑",
  "trouble.drawing_lost": "“{sheet}”还没画完，ComfyUI 就关掉了。",
  "trouble.drawing_lost.draw_again": "再画一次",

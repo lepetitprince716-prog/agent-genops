@@ -116,7 +116,7 @@
 
 .ul-short span, .ul-short small { display: block; }
 .ul-short :is(span, small)[hidden] { display: none; }
-.ul-short { overflow-wrap: anywhere; }
+.ul-short { overflow-wrap: anywhere; word-break: auto-phrase; text-wrap: pretty; }
 .ul-short span { color: oklch(from var(--ul-wrong) min(l, calc(1 - .5 * var(--ul-on, 0))) c h); }
 .ul-short.ul-calm span { color: inherit; }
 .ul-short a { color: inherit; text-underline-offset: 3px; }

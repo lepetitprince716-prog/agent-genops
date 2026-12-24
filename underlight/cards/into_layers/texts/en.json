@@ -1,6 +1,6 @@
 {
  "card.into_layers.name": "Into layers",
- "card.into_layers.line": "Each thing on a sheet of its own, and the wall goes on behind it.",
+ "card.into_layers.line": "Each thing on a sheet of its own, and the scene goes on behind it.",
  "card.into_layers.example": "Put the sock and each person on separate layers",
  "card.into_layers.doing": "is taking the picture apart",
  "card.into_layers.model.anima": "Paints what was hidden (Anima Inpainting)",

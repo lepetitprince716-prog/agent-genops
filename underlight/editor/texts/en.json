@@ -8,6 +8,7 @@
  "editor.everywhere.why": "Off: only sheets from the desk look like this, and your own theme stays as you left it.",
  "editor.blank": "Your picture appears here",
  "editor.blank.moves": "Your clip appears here",
+ "editor.blank.solid": "Your model appears here",
  "editor.write_here": "Write what you want to see. One sentence is enough.",
  "editor.idea": "What you want to see",
  "editor.prompt": "The prompt, as the model reads it",

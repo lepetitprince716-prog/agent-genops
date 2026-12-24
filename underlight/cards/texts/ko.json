@@ -59,7 +59,7 @@
  "trouble.choices_not_here.make": "{tested} 값으로 그리기",
  "cards.brought": "{setting}: {why}",
  "cards.past_the_end": "이 모델은 {low}에서 {high} 사이에서 잘 그립니다.",
- "cards.not_here": "이 ComfyUI에는 {given}이(가) 없습니다. 다른 것을 고르세요.",
+ "cards.not_here": "이 ComfyUI에는 ‘{given}’ 항목이 없습니다. 다른 것을 고르세요.",
  "cards.brought.lacks": "{given} 대신 {now}. {given} 값은 여기 ComfyUI에 없습니다.",
  "cards.brought.least": "{given} 대신 {now}. 이 모델이 잘 그리는 가장 작은 값입니다.",
  "cards.brought.most": "{given} 대신 {now}. 이 모델이 잘 그리는 가장 큰 값입니다.",

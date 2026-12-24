@@ -33,7 +33,7 @@
  "trouble.comfy_went_away": "ComfyUI closed while it was answering.",
  "trouble.comfy_went_away.open_desk": "Start it and open the desk",
  "trouble.desk_is_empty": "There is no sheet on the desk yet.",
- "trouble.drawing_failed": "Drawing stopped at {node}: {detail}",
+ "trouble.drawing_failed": "The drawing stopped. ComfyUI says at {node}: {detail}",
  "trouble.drawing_failed.check_computer": "Check the computer",
  "trouble.drawing_lost": "ComfyUI closed before “{sheet}” was finished.",
  "trouble.drawing_lost.draw_again": "Draw it again",

@@ -63,6 +63,9 @@ function fit(fresh) {
   its.slip.classList.toggle('ul-more', tall() > slipField.clientHeight + 2)
 }
 
+/** A card that draws from nothing but words asks for a picture in a whole sentence, every other one for what it needs. */
+export const asked = label => label && label !== say('card.text_to_picture.words') ? label : say('editor.write_here')
+
 function fill(field, text) {
   if (field.value !== text) field.value = text
 }
@@ -83,7 +86,7 @@ function show(now) {
   const open = !older && now.prompt.trim() !== '' && (Boolean(by) || (mark.shown && now.prompt !== idea.trim()) || Boolean(now.wrote))
   const fresh = !open && !older && !mark.shown
   fill(slipField, idea)
-  slipField.placeholder = sheets().some(({ role }) => role === 'given') && widget('prompt')?.widget.label || say('editor.write_here')
+  slipField.placeholder = asked((widget('prompt') ?? widget('words'))?.widget.label)
   slipField.ariaLabel = say('editor.idea')
   read.show()
   its.slip.classList.toggle('ul-fresh', fresh)

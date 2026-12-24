@@ -17,6 +17,6 @@
  "circle.reach.beyond": "改动超出了圈，一直到这样东西的边缘：多出圈内面积的 {percent}%。",
  "circle.reach.everything": "模型把整个画面都重画了，所以只取了圈里的地方。",
  "circle.which_model": "klein：颜色、衣服、表情、眼镜、发型、招牌上的字，添一样东西，去掉一样东西。anima：原地换成别的东西，比如玻璃杯换成马克杯。窗外的时间和天气会连屋里的光一起变，用 change_by_words 这张卡。修手两个多半都不行，要照实说。如果更合适的那个还没下载，把大小告诉对方，同时提供另一个。",
- "circle.way.unknown": "要多久，改完第一次就知道",
+ "circle.way.unknown": "用时还不知道",
  "circle.reach.goes_on": "这样东西比模型看到的范围还大，所以只改了一部分。把它多圈一些。"
 }

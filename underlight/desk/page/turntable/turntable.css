@@ -19,7 +19,9 @@
 .below .opt { flex: none; height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
 .below .hands { display: flex; gap: 2px; margin-inline-start: auto }
 .below .limits { margin-inline-start: auto }
-.below .poses { flex: 1 0 100%; display: flex; gap: 2px; margin-inline: -12px; overflow-x: auto; scrollbar-width: none }
+.below .poses { flex: 1 0 100%; display: flex; gap: 2px; margin-inline: -12px; overflow-x: auto; scrollbar-width: none; animation: more-beside linear; animation-timeline: scroll(self inline) }
+/* fades at the right only while more poses lie there */
+@keyframes more-beside { 0%, 96% { mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) } }
 .below .there { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .below:has(.poses, .there) { flex-wrap: wrap; column-gap: 8px; align-content: center; row-gap: 2px }
 .solid .saver { flex: none; background: var(--leaf); color: var(--here) }

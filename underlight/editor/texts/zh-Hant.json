@@ -8,6 +8,7 @@
  "editor.everywhere.why": "關掉時，只有畫桌上的畫是這個樣子，你自己的主題原樣不動。",
  "editor.blank": "畫會出現在這裡",
  "editor.blank.moves": "畫會在這裡動起來",
+ "editor.blank.solid": "模型會出現在這裡",
  "editor.write_here": "寫下你想看見的畫面，一句就夠",
  "editor.idea": "你想看見的畫面",
  "editor.prompt": "提示詞，模型讀到的就是它",

@@ -1,6 +1,6 @@
 {
  "card.into_layers.name": "拆成图层",
- "card.into_layers.line": "每样东西各占一张，背后的墙也补全。",
+ "card.into_layers.line": "每样东西各占一张，背后的景也补全。",
  "card.into_layers.example": "把袜子和每个人拆成单独的图层",
  "card.into_layers.doing": "正在拆图层",
  "card.into_layers.model.anima": "补画被挡住的地方（Anima Inpainting）",
