@@ -104,7 +104,7 @@ The models belong to their makers, and each has its own terms. You may sell pict
 
 ## Uninstall
 
-Open `Install.bat` again and press "Remove it", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove those too, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
+Open `Install.bat` again and press "Remove it", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. If those should go too, tell your AI: “Remove all of Underlight.” A small window asks you first. It copies your pictures into your Pictures folder and puts the rest into the recycle bin. Without an AI, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street."></p>
 
