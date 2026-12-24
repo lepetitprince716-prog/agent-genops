@@ -115,5 +115,9 @@
  "stops": {"touch": "{run}/stop"},
  "folder": "one",
  "also": {"looks": ["epochs"], "save_after_looks": ["save_every"]},
- "goes_on": {"counts_from": "by_itself"}
+ "goes_on": {"counts_from": "by_itself"},
+ "tried": [
+  {"version": "7f2e1825", "house": "OneTrainer", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 25, "seconds": 1.37, "mib": 6010, "whole": false, "date": "2026-12-24"},
+  {"version": "7f2e1825", "house": "OneTrainer", "base": "illustrious", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 30, "seconds": 1.8, "mib": 10206, "whole": false, "date": "2026-12-24"}
+ ]
 }

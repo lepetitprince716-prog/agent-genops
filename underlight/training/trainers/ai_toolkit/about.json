@@ -195,18 +195,8 @@
   "files": []
  },
  "tried": [
-  {
-   "version": "0.14.6",
-   "house": "ai-toolkit",
-   "base": "moss",
-   "card": "RTX 5080",
-   "gb": 16,
-   "resolution": 1024,
-   "steps": 30,
-   "seconds": 4.0,
-   "mib": 11329,
-   "whole": false,
-   "date": "2026-12-23"
-  }
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "moss", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 30, "seconds": 5.55, "mib": 9546, "whole": false, "date": "2026-12-24"},
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 25, "seconds": 2.34, "mib": 6856, "whole": false, "date": "2026-12-24"},
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "illustrious", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 25, "seconds": 3.04, "mib": 9388, "whole": false, "date": "2026-12-24"}
  ]
 }

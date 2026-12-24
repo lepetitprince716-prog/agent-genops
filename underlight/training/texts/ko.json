@@ -370,7 +370,7 @@
  "training.from.anima-style": "바로 이 값으로 그림 40장을 24번씩, 960단계 학습해 쓸 만한 화풍을 얻었습니다. 한 번뿐이라 증명이라고 할 수는 없습니다.",
  "training.from.anima-character": "1,344에서 1,580단계로 캐릭터를 학습해 쓸 만한 결과를 얻은 값입니다.",
  "training.from.illustrious-style": "그림 47장, 994단계로 한 번 학습한 값으로, 강도 0.85에서 쓸 만했습니다.",
- "training.from.krea2-style": "musubi-tuner 제작자가 Krea 2에 권하는 값에, 메모리를 아끼는 두 가지 방법을 더했습니다. 저희는 몇 단계만 돌려 봤고 끝까지 학습한 적은 아직 없어서 시험 단계입니다.",
+ "training.from.krea2-style": "musubi-tuner 제작자가 Krea 2에 권하는 값에, 메모리를 아끼는 두 가지 방법을 더했습니다. 저희는 640단계를 한 번 끝까지 학습해 봤고, 아직은 시험 단계입니다.",
  "training.from.moss-style": "그림 69장을 20번씩, 1,400단계 학습해 쓸 만한 화풍을 얻은 값입니다. 이 설정은 24번까지 가서 비교할 버전이 하나 더 생깁니다.",
  "training.page.recipe.give_back": "{name}: 추천 값으로 되돌리기",
  "training.page.before.rehearsal": "리허설에서는 대역이 대신 돕니다. 그래픽카드를 쓰지 않고 {name}도 실행하지 않습니다.",

@@ -4,7 +4,7 @@
  "aim": "style",
  "base": "krea2",
  "state": "trial",
- "source": "The settings kohya-ss gives for Krea 2 in the documentation of musubi-tuner, with its two ways to need less memory: the base squeezed to fp8 and 16 of 28 blocks in main memory. On a 16 GB card only 30 steps were run with them, at 768 pixels; nobody has judged a style yet.",
+ "source": "The settings kohya-ss gives for Krea 2 in the documentation of musubi-tuner, with its two ways to need less memory: the base squeezed to fp8 and 16 of 28 blocks in main memory. On a 16 GB card one whole training was run with them, 40 pictures and 640 steps at 768 pixels; no person has judged the style yet.",
  "words": {
   "guide": "prose-style",
   "form": "prose",

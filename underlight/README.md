@@ -90,7 +90,8 @@ How far each one was run:
 | Trainer | Tried |
 |---|---|
 | sd-scripts | one whole training: 40 drawings, 960 steps, an Anima style |
-| kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig | 30 to 80 steps |
+| musubi-tuner | one whole training: 40 drawings, 640 steps, a Krea 2 style |
+| kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig | 30 to 80 steps |
 | SimpleTuner, diffusion-pipe | connected, not run |
 | ZenTrainer | not started from here; a style made with it can be brought in |
 

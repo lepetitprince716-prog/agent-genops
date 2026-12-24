@@ -139,6 +139,6 @@
   "files": []
  },
  "tried": [
-  {"version": "0.3.6", "house": "musubi-tuner", "base": "krea2", "card": "RTX 5080", "gb": 16, "resolution": 768, "steps": 30, "seconds": 4.2, "mib": 13945, "whole": false, "date": "2026-12-23"}
+  {"version": "0.3.6", "house": "musubi-tuner", "base": "krea2", "card": "RTX 5080", "gb": 16, "resolution": 768, "steps": 640, "seconds": 5.07, "mib": 13803, "whole": true, "date": "2026-12-24"}
  ]
 }

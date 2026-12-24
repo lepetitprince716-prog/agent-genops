@@ -370,7 +370,7 @@
  "training.from.anima-style": "就用這些數字，40 張畫學出了能用的畫風：每張看 24 遍，960 步。只成過這一次，還算不上證明。",
  "training.from.anima-character": "這些數字來自幾次角色訓練，1344 到 1580 步，得到能用的角色。",
  "training.from.illustrious-style": "這些數字來自一次訓練：47 張畫，994 步，強度 0.85 時能用。",
- "training.from.krea2-style": "這些數字是 musubi-tuner 的作者給 Krea 2 的建議，再加上他們節省顯示記憶體的兩個方法。我們只試跑過幾步，還沒有完整訓練過，所以算是試驗。",
+ "training.from.krea2-style": "這些數字是 musubi-tuner 的作者給 Krea 2 的建議，再加上他們節省顯示記憶體的兩個方法。我們用它們完整訓練過一次（640 步），目前仍算是試驗。",
  "training.from.moss-style": "這些數字來自一次訓練：69 張圖，每張看 20 遍，1400 步，得到能用的畫風。配方多學到 24 遍，好多一版來比。",
  "training.page.recipe.give_back": "{name}：改回建議的值",
  "training.page.before.rehearsal": "排練由替身來跑：不用顯示卡，{name} 也不會啟動。",

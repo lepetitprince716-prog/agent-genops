@@ -370,7 +370,7 @@
  "training.from.anima-style": "With exactly these values 40 drawings became a usable style: 24 looks at each, 960 steps. That was one run, which is no proof.",
  "training.from.anima-character": "The values come from character runs of 1,344 to 1,580 steps that gave a usable character.",
  "training.from.illustrious-style": "The values come from one run with 47 drawings and 994 steps that gave a usable style at strength 0.85.",
- "training.from.krea2-style": "The values are the ones the makers of musubi-tuner give for Krea 2, with their two ways to need less memory. We ran a few steps with them and no whole training yet: this is a trial.",
+ "training.from.krea2-style": "The values are the ones the makers of musubi-tuner give for Krea 2, with their two ways to need less memory. We ran one whole training with them, 640 steps; this is still a trial.",
  "training.from.moss-style": "The values come from one run with 69 pictures that gave a usable style after 1,400 steps, 20 looks at each. These settings go on to 24, so that there is a later version to compare.",
  "training.page.recipe.give_back": "{name}: back to the suggested value",
  "training.page.before.rehearsal": "In the rehearsal a stand-in plays the trainer. The graphics card stays free, and {name} is not started.",

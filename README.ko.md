@@ -130,7 +130,7 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘새 그림’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 125KB이고, 다시 켤 필요도 없어요.
 
-**학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner와 diffusion-pipe는 연결만 해 두었고 아직 돌려 보지 않았어요. ZenTrainer는 여기서 시작하지 않아요. 그걸로 완성한 화풍은 가져와서 쓸 수 있어요.
+**학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. musubi-tuner로는 그림 40장으로 Krea 2도 끝까지 학습해 봤어요. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner와 diffusion-pipe는 연결만 해 두었고 아직 돌려 보지 않았어요. ZenTrainer는 여기서 시작하지 않아요. 그걸로 완성한 화풍은 가져와서 쓸 수 있어요.
 
 각 부분이 어떻게 맞물리는지는 [ARCHITECTURE](underlight/ARCHITECTURE.md)(영어)에 있어요.
 
