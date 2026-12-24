@@ -49,6 +49,15 @@ class Files(unittest.TestCase):
         np.testing.assert_array_equal(after, wanted)
 
     @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
+    def test_sixteen_bits_of_every_kind_come_back_as_they_were(self):
+        for channels in (1, 2, 3, 4):
+            values = np.random.default_rng(channels).integers(0, 65536, (31, 53, channels), dtype=np.uint16)
+            pixels.write(self.folder / "own.png", pixels.Pixels(values))
+            read = pixels.read(self.folder / "own.png").values
+            self.assertEqual((read.dtype, read.shape), (np.uint16, values.shape))
+            np.testing.assert_array_equal(read, values)
+
+    @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
     def test_a_photograph_held_upright_lies_the_same_way_in_sixteen_bits_as_in_eight(self):
         values = np.random.default_rng(3).integers(0, 256, (6, 9, 3), dtype=np.uint8)
         for way in range(1, 9):

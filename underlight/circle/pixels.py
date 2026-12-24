@@ -145,10 +145,13 @@ def _deep(path: Path) -> np.ndarray | None:
             frame = next(container.decode(video=0))
             if "16" not in frame.format.name and "48" not in frame.format.name and "64" not in frame.format.name:
                 return None
-            values = frame.to_ndarray()
+            if frame.format.name.startswith("ya16"):  # PyAV makes no array of grey with transparency
+                values = np.frombuffer(frame.planes[0], ">u2" if frame.format.is_big_endian else "<u2").reshape(frame.height, -1)[:, : frame.width * 2]
+            else:
+                values = frame.to_ndarray()
     except (av.error.FFmpegError, StopIteration, ValueError):
         return None
-    return values.reshape(*values.shape[:2], -1).astype(np.uint16)
+    return values.reshape(frame.height, frame.width, -1).astype(np.uint16)
 
 
 def _upright(values: np.ndarray, held: int | None) -> np.ndarray:
