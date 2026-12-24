@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import tarfile
 import tempfile
 import types
 import unittest
@@ -91,20 +92,53 @@ class Archives(unittest.TestCase):
             with self.assertRaises(archive.Unsafe, msg=name):
                 archive.read_archive(zipped({name: "", "b/c.py": ""}))
 
-    def test_what_comes_out_is_counted_and_not_what_the_archive_says(self):
+    def test_an_archive_that_is_too_large_by_its_own_word_is_refused_unread(self):
         packed = io.BytesIO()
         with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as out:
             for name in "abc":
                 out.writestr(f"p/{name}", bytes(3 << 20))
         self.assertLess(len(packed.getvalue()), 20_000)
-        most = []
+        pieces = []
         def read(self, size=-1, real=zipfile.ZipExtFile.read):
-            most.append(size)
+            pieces.append(size)
             return real(self, size)
-        with mock.patch.object(zipfile.ZipExtFile, "read", read), self.assertRaises(unpacking.TooLarge):
-            unpacking.files_in(packed.getvalue(), 5 << 20)
-        self.assertTrue(all(0 < size <= 1 << 20 for size in most))
-        self.assertEqual(len(unpacking.files_in(packed.getvalue(), 9 << 20)), 3)
+        with mock.patch.object(zipfile.ZipExtFile, "read", read):
+            with self.assertRaises(unpacking.TooLarge):
+                unpacking.files_in(packed.getvalue(), 5 << 20)
+            self.assertEqual(pieces, [])
+            self.assertEqual(len(unpacking.files_in(packed.getvalue(), 9 << 20)), 3)
+        self.assertTrue(pieces and all(0 < size <= 1 << 20 for size in pieces))
+
+    def test_an_archive_that_says_less_than_it_holds_is_counted(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as out:
+            out.writestr("p/a", bytes(9 << 20))
+        lying = packed.getvalue().replace((9 << 20).to_bytes(4, "little"), (1 << 20).to_bytes(4, "little"))
+        self.assertNotEqual(lying, packed.getvalue())
+        got = []
+        def read(self, size=-1, real=zipfile.ZipExtFile.read):
+            got.append(len(piece := real(self, size)))
+            return piece
+        with mock.patch.object(zipfile.ZipExtFile, "read", read), self.assertRaises((unpacking.TooLarge, zipfile.BadZipFile)):
+            unpacking.files_in(lying, 5 << 20)
+        self.assertLessEqual(sum(got), 1 << 20)
+
+    def test_a_tar_is_refused_at_the_first_file_that_is_too_much(self):
+        with places.ForNow() as folder:
+            packed = Path(folder) / "p.tar.gz"
+            with tarfile.open(packed, "w:gz") as out:
+                for name in "abc":
+                    entry = tarfile.TarInfo(f"p/{name}")
+                    entry.size = 3 << 20
+                    out.addfile(entry, io.BytesIO(bytes(3 << 20)))
+            opened = []
+            def extract(self, entry, real=tarfile.TarFile.extractfile):
+                opened.append(entry.name)
+                return real(self, entry)
+            with mock.patch.object(tarfile.TarFile, "extractfile", extract), self.assertRaises(unpacking.TooLarge):
+                unpacking.files_in(packed, 5 << 20)
+            self.assertEqual(opened, ["p/a"])
+            self.assertEqual(len(unpacking.files_in(packed, 9 << 20)), 3)
 
     def test_the_browser_that_looks_at_a_pack_speaks_to_this_computer_only(self):
         with mock.patch.object(page.subprocess, "Popen", side_effect=OSError) as opened, self.assertRaises(OSError):

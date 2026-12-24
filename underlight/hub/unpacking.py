@@ -21,14 +21,18 @@ def files_in(packed: Path | bytes, most: int = LARGEST) -> dict[str, bytes]:
     found: dict[str, bytes] = {}
     if isinstance(packed, bytes) or zipfile.is_zipfile(packed):
         with zipfile.ZipFile(source) as archive:
-            for entry in archive.infolist():
-                if not entry.is_dir():
-                    with archive.open(entry) as file:
-                        found[entry.filename] = _read(file, most)
-                    most -= len(found[entry.filename])
+            entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+            if sum(entry.file_size for entry in entries) > most:
+                raise TooLarge
+            for entry in entries:
+                with archive.open(entry) as file:
+                    found[entry.filename] = _read(file, most)
+                most -= len(found[entry.filename])
         return found
     with tarfile.open(packed) as archive:
         for entry in archive:
+            if entry.isfile() and entry.size > most:
+                raise TooLarge
             if entry.isfile() and (file := archive.extractfile(entry)):
                 found[entry.name] = _read(file, most)
                 most -= len(found[entry.name])
