@@ -21,6 +21,15 @@
    "environment": {"HF_HUB_CACHE": "{run}/hub"}
   },
   {
+   "name": "wwy-lora-trainer (musubi-tuner)",
+   "marks": ["version.json", "app/envsetup.py", "engines/musubi-tuner/src/musubi_tuner/training/parser_common.py"],
+   "inside": "engines/musubi-tuner",
+   "pythons": ["env"],
+   "version": ["version.json:version"],
+   "environment": {"HF_HUB_CACHE": "{run}/hub"},
+   "called": ["wwy-lora-trainer"]
+  },
+  {
    "name": "musubi-tuner",
    "marks": ["src/musubi_tuner/training/parser_common.py"],
    "pythons": [".venv", "venv", "env", "../env", "../.venv", "../venv"],

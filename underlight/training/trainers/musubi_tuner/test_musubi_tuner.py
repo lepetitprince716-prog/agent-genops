@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -131,6 +132,21 @@ class MusubiTuner(Place):
         self.text("gui/pyproject.toml", '[project]\nversion = "0.5.0"\n')
         found, = copies.at(about.everyone(), self.base / "gui")
         self.assertEqual((found.name, found.source, found.can("krea2")), ("musubi-tuner-gui 0.5.0", self.base / "gui" / "musubi-tuner", True))
+
+    def test_it_is_found_in_a_pack_of_several_trainers_with_the_python_of_that_pack(self):
+        there = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+        for pack, inside, python, files, name in (
+            ("wwy-lora-trainer", "engines/musubi-tuner", "env", {"app/envsetup.py": "", "version.json": '{"version": "0.1.11"}'}, "wwy-lora-trainer (musubi-tuner) 0.1.11"),
+        ):
+            source = self.base / pack / inside
+            source.parent.mkdir(parents=True)
+            self.copy().rename(source)
+            python = self.text(f"{pack}/{python}/{there}", "")
+            for file, text in files.items():
+                self.text(f"{pack}/{file}", text)
+            for folder in (self.base / pack, source):
+                found, = copies.at(about.everyone(), folder)
+                self.assertEqual((found.name, found.source, found.python, found.can("krea2")), (name, source, python, True))
 
     def test_the_raw_base_trains_and_the_quick_one_draws(self):
         recipe = recipes.recipes()["krea2-style"]

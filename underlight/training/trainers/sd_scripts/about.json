@@ -119,6 +119,13 @@
    "called": ["Anima-LoRA-Factory", "SDXL-LoRA-Factory"]
   },
   {
+   "name": "wwy-lora-trainer",
+   "marks": ["version.json", "app/envsetup.py", "engines/sd-scripts/train_network.py"],
+   "inside": "engines/sd-scripts",
+   "pythons": ["env"],
+   "version": ["version.json:version"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],
