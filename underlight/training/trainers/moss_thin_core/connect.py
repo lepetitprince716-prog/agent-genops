@@ -4,10 +4,13 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 from pathlib import Path
+from statistics import fmean
 from typing import Any
 
 from ...files import read_json, write
 from .. import Plan, Seen, hearing
+
+_LOST = 10
 
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
@@ -28,7 +31,12 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
     has_state = (out / "state_latest.pt").is_file()
     stopped = (place / "run" / "stop.saved").exists()
     ended = "finished" if note.get("status") == "complete" else "stopped" if stopped else ""
-    return replace(hearing.hear(plan, place, part), phase="training", step=rows[-1]["step"], seconds_per_step=max(0, pace), resume="auto" if has_state else "", resume_step=note.get("step", 0) if has_state else 0, ended=ended)
+    # A step without a number is thrown away in silence and the next one tried, up to an end that looks well. So many in a row do not come back.
+    lost = len(rows) >= _LOST and all(row["grad_norm"] is None for row in rows[-_LOST:])
+    return replace(
+        hearing.hear(plan, place, part), phase="training", step=rows[-1]["step"], seconds_per_step=max(0, pace), loss=fmean([row["loss"] for row in rows if row["loss"] is not None] or [0]),
+        resume="auto" if has_state else "", resume_step=note.get("step", 0) if has_state else 0, ended=ended, error="not a number" if lost else "",
+    )
 
 
 def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:
