@@ -16,7 +16,7 @@ from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.cards.pretend import with_cards
 from underlight.desk import letter, noted, opening, waiting
-from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks
+from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks, texts
 from underlight.hub.call import Call
 from underlight.machine import Computer
 from underlight.models import choosing, files, told_size
@@ -897,6 +897,14 @@ class Page(unittest.TestCase):
         for script in self.PAGE.glob("*.js"):
             for key in re.findall(r"'(desk\.[a-z_.]+)'", script.read_text(encoding="utf-8")):
                 self.assertIn(key, known, script.name)
+
+    @unittest.skipIf(places.IS_PIECE, "the words of a part stay with it")
+    def test_every_text_a_tool_of_the_page_says_is_there(self):
+        """Without its words the name itself is shown, or read out in the place of a picture."""
+        known = texts.load("en")
+        for script in self.PAGE.rglob("*.js"):
+            for said in re.findall(r"\bsay\(([^()]*)", script.read_text(encoding="utf-8")):
+                self.assertEqual({*re.findall(r"'([a-z_]+\.[\w.]+)'", said)} - known.keys(), set(), script.name)
 
     def test_nothing_is_loaded_from_elsewhere(self):
         for path in [*self.PAGE.glob("*.js"), *self.PAGE.glob("*.css"), self.PAGE / "index.html"]:
