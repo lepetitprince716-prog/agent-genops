@@ -9,7 +9,7 @@ import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, putDown, take, takes, waitsForModel, writes } from './taking.js'
+import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, nameOfTool, putDown, take, takes, waitsForModel, writes } from './taking.js'
 import { toolOn } from './hand.js'
 import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
@@ -319,7 +319,7 @@ function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
   if (kind === 'hand') return [...heading(card.name, away, say, given(kind, card, tool)).children]
-  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, given(kind, card, tool)).children] : []
+  if (kind === 'tool') return liesBeside(tool) ? [...heading(nameOfTool(tool), leave, say, given(kind, card, tool)).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),

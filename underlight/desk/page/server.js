@@ -20,6 +20,9 @@ const worded = fact => fact.text ? say(fact.text, fact) : fact
 
 export const sentences = (...said) => said.filter(Boolean).join(/^(zh|ja)/.test(language) ? '' : ' ')
 
+/** A file on a stick that is gone or in a cloud that is not there. Sending it would fail as if ComfyUI were closed. */
+export const canBeRead = file => file.slice(0, 1).arrayBuffer().then(() => true, () => false)
+
 export const known = key => key in texts
 
 /** Rounds as `told_size` in `models/ready.py` does, so that page and chat say the same. */

@@ -699,6 +699,57 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code, {"ground.js": (self.PAGE / "lettering" / "ground.js").read_text("utf-8")}), ["#f5f0e6", "#f5f0e6"])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_tool_is_seen_once_its_sheets_are_there_or_have_failed(self):
+        code = """
+            globalThis.document = { addEventListener() {}, body: { insertAdjacentHTML() {} } }
+            globalThis.ResizeObserver = class { observe() {} }
+            const { dressed } = await import('./pens.js')
+            const link = sheet => Object.assign(new EventTarget(), { sheet }), links = [link(null), link({}), link(null)], host = { style: {} }, seen = []
+            dressed({ host, querySelectorAll: () => links })
+            seen.push(host.style.opacity)
+            links[0].dispatchEvent(new Event('load')); seen.push(host.style.opacity)
+            links[2].dispatchEvent(new Event('error')); seen.push(host.style.opacity)
+            console.log(JSON.stringify(seen))
+        """
+        self.assertEqual(self.played(code), [0, 0, ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_tool_whose_card_is_not_here_yet_has_an_empty_name_and_stops_nothing(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { nameOfTool } = await import('./taking.js')
+            console.log(JSON.stringify(['movesOn', 'lampOn', 'lettersOn'].map(nameOfTool)))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["", "", ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_nothing_that_scrolls_shows_through_the_button_that_stays_below_it(self):
+        lies = re.search(r"\.circling \.before \.key \{([^}]*)\}.*?\.circling \.before \.key:disabled \{([^}]*)\}", (self.PAGE / "table.css").read_text("utf-8"), re.DOTALL)
+        self.assertRegex(lies[1], r"position: sticky; z-index: 1")
+        self.assertRegex(lies[2], r"opacity: 1")
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_file_that_cannot_be_read_is_not_taken_for_a_closed_comfyui(self):
+        code = """
+            const { canBeRead } = await import('./server.js')
+            console.log(JSON.stringify([await canBeRead(new Blob(['x'])), await canBeRead({ slice: () => ({ arrayBuffer: async () => { throw new Error('gone') } }) })]))
+        """
+        self.assertEqual(self.played(code), [True, False])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_the_name_of_the_program_leads_to_a_new_sheet_and_back(self):
+        code = self.ROOM + """
+            desk.opened = true
+            actions.home(); const none = desk.under
+            actions.lay(paper('a')); actions.home()
+            console.log(JSON.stringify([none ?? '', desk.sheet, desk.under]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), ["", None, "a"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

@@ -103,6 +103,11 @@ export function newSheet(card = desk.card, words = '', shape = '') {
   lay(null)
 }
 
+/** The name leads to a new sheet, as people expect of it, and what lay there is one step back. */
+export function home() {
+  if (desk.opened && !desk.firstStart && desk.sheet) newSheet(desk.cards.find(onlyWords))
+}
+
 /** What the words on an empty desk ask for. A name of somebody who is known here calls for them. */
 export function wanted() {
   const given = { idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' }

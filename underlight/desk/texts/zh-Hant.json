@@ -34,6 +34,7 @@
  "desk.stopped": "沒畫完就停下了。",
  "desk.picture_gone": "這張圖已經不在輸出資料夾裡了。",
  "desk.closed": "ComfyUI 關掉了。按兩下桌面上的 Underlight，或照平常的方式開啟 ComfyUI，這一頁會自己接下去。",
+ "desk.file_not_read": "{file} 讀不出來。它如果在雲端硬碟或隨身碟裡，先複製到這台電腦再放進來。",
  "desk.of": "{done} / {total}",
  "desk.comma": "，",
  "desk.like.drawing": "動漫插畫",

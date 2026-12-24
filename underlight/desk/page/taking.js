@@ -47,6 +47,9 @@ export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', '
 /** The card a tool belongs to: the one that was taken, where several open the same tool. */
 export const cardOf = tool => desk.cards.find(card => card.id === desk.entry && tool === toolOf(card)) ?? desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
 
+/** What stands over a tool. The cards may come after it, where a page was loaded anew. */
+export const nameOfTool = tool => cardOf(tool)?.name ?? ''
+
 export const held = () => desk.cards.find(card => card.id === desk.hand) ?? null
 
 /** A tool that lay on a picture when the page was loaded anew lies there again, with what was begun. */

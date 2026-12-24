@@ -35,7 +35,7 @@ import { rowOver } from './clip/row.js'
 import { keepOver } from './clip/keep.js'
 import { isUnread } from './english.js'
 import { begun } from './begun.js'
-import { cardOf, hold, liesBeside, save, take, takes } from './taking.js'
+import { cardOf, hold, liesBeside, nameOfTool, save, take, takes } from './taking.js'
 import { inHand, toolOn } from './hand.js'
 
 const WIDE = 1216 / 832
@@ -195,7 +195,7 @@ function besides({ picture, beside }, away) {
 function lampOver(version, name) {
   let unlit = version.id
   return lamp({
-    begun: begun('lampOn', name), shape: version.width / version.height, name: cardOf('lampOn').name, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
+    begun: begun('lampOn', name), shape: version.width / version.height, name: nameOfTool('lampOn'), say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
     async take(wait) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null

@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
-import { came, choose, isComing, lookAt } from './actions.js'
+import { came, choose, isComing, lookAt, home } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { openEnvelope } from './envelopes.js'
 import { icon } from './icons.js'
@@ -35,7 +35,7 @@ const menu = () => h('div', { class: 'menu', id: 'menu' },
 view(() => {
   document.body.dataset.depth = desk.depth
   fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
-    h('h1', {}, 'Underlight', h('span', {}, ' Sketchiii')),
+    h('h1', {}, h('button', { type: 'button', class: 'home', onclick: home }, 'Underlight', h('span', {}, ' Sketchiii'))),
     desk.opened && !desk.firstStart && [
       act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),
       waiting() ? act('plug', asks(waiting()), { class: 'came', onclick: () => lookAtQuestion(waiting()) }) : act('plug', guest(), { class: isHere() ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } }),

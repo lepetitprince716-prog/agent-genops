@@ -1,7 +1,7 @@
 import { say } from '../server.js'
 import { desk, nameOf, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
-import { cardOf, hold } from '../taking.js'
+import { hold, nameOfTool } from '../taking.js'
 import { begun, made } from '../begun.js'
 import { colours } from './colours.js'
 
@@ -40,7 +40,7 @@ function otherPicture(version, sheet) {
 export function coloursOver(version) {
   const sheet = desk.sheet.id, name = nameOf(sheet, version.id) + version.picture
   return colours({
-    begun: begun('coloursOn', name), shape: version.width / version.height, name: cardOf('coloursOn').name, say,
+    begun: begun('coloursOn', name), shape: version.width / version.height, name: nameOfTool('coloursOn'), say,
     away: () => hold('coloursOn', ''), like: desk.entry === 'colours_from' ? otherPicture(version, sheet) : null,
     idea: version.card === FLATS && version.choice === 'words' ? version.idea : '', strength: desk.depth === 'first' ? null : version.settings.strength ?? 1,
     open: () => act('open_colours', { sheet, version: version.id }),

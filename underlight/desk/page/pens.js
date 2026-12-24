@@ -64,7 +64,18 @@ const ROUGH = `<svg width="0" height="0" style="position:absolute" aria-hidden="
 document.body.insertAdjacentHTML('afterbegin', ROUGH)
 
 /** What is chosen inside a root of its own gets its ring there too, whenever it is laid. */
+/** A tool is seen only once its sheets are there: before that its signs are huge and its fields bare. It can be written in all the while. */
+export function dressed(root) {
+  const sheets = [...root.querySelectorAll('link[rel=stylesheet]')].filter(link => !link.sheet), host = root.host ?? root
+  if (!sheets.length) return
+  host.style.opacity = 0
+  let left = sheets.length
+  const one = () => { if (!--left) host.style.opacity = '' }
+  for (const link of sheets) for (const kind of ['load', 'error']) link.addEventListener(kind, one, { once: true })
+}
+
 export function penned(root) {
+  dressed(root)
   root.append(document.createRange().createContextualFragment(ROUGH))
   new MutationObserver(() => drawPens(root)).observe(root, { childList: true, subtree: true })
   drawPens(root)

@@ -1,5 +1,5 @@
 import { h } from '../dom.js'
-import { say, spoken } from '../server.js'
+import { canBeRead, say, spoken } from '../server.js'
 import { desk, followTop, nameOf, pictureAt, show } from '../state.js'
 import { act, lay } from '../actions.js'
 import { widest } from '../table.js'
@@ -22,6 +22,7 @@ async function bring(file) {
   Object.assign(desk, { bringing: { address, title }, open: '', turning: false, connecting: false, menu: false, trouble: null })
   show()
   try {
+    if (!await canBeRead(file)) return void (desk.trouble = { code: 'file_not_read', facts: {}, say: say('desk.file_not_read', { file: file.name }), repairs: [] })
     const form = new FormData()
     form.append('image', file, file.name || 'drawing.png')
     form.append('subfolder', 'underlight')
