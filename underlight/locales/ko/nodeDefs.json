@@ -106,24 +106,58 @@
   }
  },
  "UnderlightDrafts": {
+  "display_name": "작은 그림 여러 장 그리기",
+  "description": "한 번 실행하면 글 한 줄마다 작은 그림을 한 장씩 그리고 모두 저장합니다. 글을 전부 읽은 다음 그리기 시작하므로 텍스트 인코더와 그림 모델은 한 번만 바뀝니다.",
   "inputs": {
-   "begins": {
-    "name": "이 그림에서 시작"
+   "model": {
+    "name": "모델"
    },
-   "cfg": {
-    "name": "CFG"
+   "clip": {
+    "name": "CLIP"
    },
-   "count": {
-    "name": "장수"
+   "vae": {
+    "name": "VAE"
    },
-   "denoise": {
-    "name": "다시 그리는 정도"
+   "sampler": {
+    "name": "샘플러"
    },
-   "seed": {
-    "name": "시드"
+   "sigmas": {
+    "name": "시그마",
+    "tooltip": "그림 한 장의 스텝입니다. 스케줄러 노드에서 연결합니다."
+   },
+   "paper": {
+    "name": "빈 종이",
+    "tooltip": "그림 한 장의 크기입니다."
    },
    "words": {
-    "name": "글"
+    "name": "글",
+    "tooltip": "한 줄에 그림 한 장입니다."
+   },
+   "count": {
+    "name": "장수",
+    "tooltip": "줄이 모자라면 시드를 바꿔 다시 그립니다. 남는 줄은 그리지 않습니다."
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "글을 얼마나 그대로 따를지 정합니다. 1보다 크면 스텝마다 시간이 두 배로 걸립니다."
+   },
+   "seed": {
+    "name": "시드",
+    "tooltip": "첫 장의 시드입니다. 다음 장부터 1씩 늘어납니다."
+   },
+   "begins": {
+    "name": "이 그림에서 시작",
+    "tooltip": "출력 폴더에 있는 그림을 한 줄에 하나씩 적으면 거기서부터 그립니다. 비워 두면 빈 종이에서 시작합니다."
+   },
+   "denoise": {
+    "name": "다시 그리는 정도",
+    "tooltip": "그 그림에서 얼마나 달라질지 정합니다."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "작은 그림",
+    "tooltip": "모든 그림을 그린 순서대로 묶은 한 배치입니다."
    }
   }
  },
@@ -559,6 +593,24 @@
    }
   }
  },
+ "UnderlightShape": {
+  "display_name": "화면 모양",
+  "description": "하나만 고르면 너비와 높이가 정해집니다. 가로, 정사각형, 세로 모두 약 100만 화소입니다.",
+  "inputs": {
+   "shape": {
+    "name": "화면 모양",
+    "tooltip": "wide(가로): 1216 x 832, square(정사각형): 1024 x 1024, tall(세로): 832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "너비"
+   },
+   "1": {
+    "name": "높이"
+   }
+  }
+ },
  "UnderlightSkinBack": {
   "inputs": {
    "words": {
@@ -601,6 +653,20 @@
   "inputs": {
    "scale": {
     "name": "확대 배율"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "글",
+  "description": "선으로 들어온 글을 앞뒤 빈칸만 떼고 넘겨줍니다. 입력 칸이 없어서 서브그래프 바깥에 빈 칸이 생기지 않습니다.",
+  "inputs": {
+   "words": {
+    "name": "글"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "글"
    }
   }
  }

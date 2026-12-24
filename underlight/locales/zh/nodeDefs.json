@@ -106,24 +106,58 @@
   }
  },
  "UnderlightDrafts": {
+  "display_name": "一次画许多小图",
+  "description": "运行一次就画出许多张小图，每行文字一张，每张都会保存。先读完所有文字再开始画，文本编码器和绘图模型只需要换一次。",
   "inputs": {
-   "begins": {
-    "name": "从这些图开始"
+   "model": {
+    "name": "模型"
    },
-   "cfg": {
-    "name": "CFG"
+   "clip": {
+    "name": "CLIP"
    },
-   "count": {
-    "name": "几张"
+   "vae": {
+    "name": "VAE"
    },
-   "denoise": {
-    "name": "重绘幅度"
+   "sampler": {
+    "name": "采样器"
    },
-   "seed": {
-    "name": "种子"
+   "sigmas": {
+    "name": "Sigmas",
+    "tooltip": "每张小图的步子，从调度器节点接过来。"
+   },
+   "paper": {
+    "name": "白纸",
+    "tooltip": "一张小图的尺寸。"
    },
    "words": {
-    "name": "文字"
+    "name": "文字",
+    "tooltip": "一行画一张。"
+   },
+   "count": {
+    "name": "几张",
+    "tooltip": "行数不够时，换种子再画一轮。多出来的行不画。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "小图有多贴近文字。大于 1 时，每一步要花两倍的时间。"
+   },
+   "seed": {
+    "name": "种子",
+    "tooltip": "第一张用这个种子，后面每张加 1。"
+   },
+   "begins": {
+    "name": "从这些图开始",
+    "tooltip": "输出文件夹里的图，一行一张，小图从它们画起。留空就从白纸画起。"
+   },
+   "denoise": {
+    "name": "重绘幅度",
+    "tooltip": "可以和那些图差多远。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小图",
+    "tooltip": "所有小图合成一批，按画的先后排列。"
    }
   }
  },
@@ -559,6 +593,24 @@
    }
   }
  },
+ "UnderlightShape": {
+  "display_name": "画幅",
+  "description": "选一次就给出宽和高：横的、方的或竖的，都在一百万像素左右。",
+  "inputs": {
+   "shape": {
+    "name": "画幅",
+    "tooltip": "wide 横的：1216 x 832，square 方的：1024 x 1024，tall 竖的：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "宽"
+   },
+   "1": {
+    "name": "高"
+   }
+  }
+ },
  "UnderlightSkinBack": {
   "inputs": {
    "words": {
@@ -601,6 +653,20 @@
   "inputs": {
    "scale": {
     "name": "放大几倍"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "文字",
+  "description": "把从连线进来的文字送出去，只去掉首尾的空白。它自己没有输入框，所以子图外面不会多出一个空框。",
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字"
    }
   }
  }

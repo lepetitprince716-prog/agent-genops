@@ -106,24 +106,58 @@
   }
  },
  "UnderlightDrafts": {
+  "display_name": "小さな絵をたくさん描く",
+  "description": "一度の実行で、言葉一行につき一枚ずつ小さな絵を描き、すべて保存します。先に全部の行を読んでから描き始めるので、テキストエンコーダーと絵のモデルの入れ替えは一度で済みます。",
   "inputs": {
-   "begins": {
-    "name": "この絵から始める"
+   "model": {
+    "name": "モデル"
    },
-   "cfg": {
-    "name": "CFG"
+   "clip": {
+    "name": "CLIP"
    },
-   "count": {
-    "name": "枚数"
+   "vae": {
+    "name": "VAE"
    },
-   "denoise": {
-    "name": "描き直しの強さ"
+   "sampler": {
+    "name": "サンプラー"
    },
-   "seed": {
-    "name": "シード"
+   "sigmas": {
+    "name": "シグマ",
+    "tooltip": "一枚ごとのステップです。スケジューラーのノードからつなぎます。"
+   },
+   "paper": {
+    "name": "白い紙",
+    "tooltip": "一枚の大きさです。"
    },
    "words": {
-    "name": "言葉"
+    "name": "言葉",
+    "tooltip": "一行に一枚ずつ描きます。"
+   },
+   "count": {
+    "name": "枚数",
+    "tooltip": "行が足りないときは、シードを変えてもう一度描きます。余った行は描きません。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "どれだけ言葉どおりに描くか。1 より大きいと、1 ステップに倍の時間がかかります。"
+   },
+   "seed": {
+    "name": "シード",
+    "tooltip": "一枚目のシードです。二枚目からは 1 ずつ増えます。"
+   },
+   "begins": {
+    "name": "この絵から始める",
+    "tooltip": "出力フォルダーにある絵を一行に一枚ずつ書くと、そこから描き始めます。空なら白い紙から描きます。"
+   },
+   "denoise": {
+    "name": "描き直しの強さ",
+    "tooltip": "もとの絵からどれだけ離れるか。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小さな絵",
+    "tooltip": "全部を描いた順に並べた一つのバッチです。"
    }
   }
  },
@@ -559,6 +593,24 @@
    }
   }
  },
+ "UnderlightShape": {
+  "display_name": "画面の形",
+  "description": "一つ選ぶだけで幅と高さが決まります。横長、正方形、縦長、どれも約 100 万画素です。",
+  "inputs": {
+   "shape": {
+    "name": "画面の形",
+    "tooltip": "wide（横長）：1216 x 832、square（正方形）：1024 x 1024、tall（縦長）：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "幅"
+   },
+   "1": {
+    "name": "高さ"
+   }
+  }
+ },
  "UnderlightSkinBack": {
   "inputs": {
    "words": {
@@ -601,6 +653,20 @@
   "inputs": {
    "scale": {
     "name": "拡大率"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "言葉",
+  "description": "線でつないだ言葉を、前後の空白だけ取って次へ渡します。入力欄がないので、サブグラフの外に空の欄が出ません。",
+  "inputs": {
+   "words": {
+    "name": "言葉"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "言葉"
    }
   }
  }

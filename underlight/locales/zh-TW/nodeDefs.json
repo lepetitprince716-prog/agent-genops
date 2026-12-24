@@ -106,24 +106,58 @@
   }
  },
  "UnderlightDrafts": {
+  "display_name": "一次畫許多小圖",
+  "description": "執行一次就畫出許多張小圖，每行文字一張，每張都會存檔。先讀完所有文字才開始畫，文字編碼器和繪圖模型只需要換一次。",
   "inputs": {
-   "begins": {
-    "name": "從這些圖開始"
+   "model": {
+    "name": "模型"
    },
-   "cfg": {
-    "name": "CFG"
+   "clip": {
+    "name": "CLIP"
    },
-   "count": {
-    "name": "幾張"
+   "vae": {
+    "name": "VAE"
    },
-   "denoise": {
-    "name": "重繪幅度"
+   "sampler": {
+    "name": "取樣器"
    },
-   "seed": {
-    "name": "種子"
+   "sigmas": {
+    "name": "Sigma 值",
+    "tooltip": "每張小圖的步數安排，從排程器節點接過來。"
+   },
+   "paper": {
+    "name": "白紙",
+    "tooltip": "一張小圖的尺寸。"
    },
    "words": {
-    "name": "文字"
+    "name": "文字",
+    "tooltip": "一行畫一張。"
+   },
+   "count": {
+    "name": "幾張",
+    "tooltip": "行數不夠時，換種子再畫一輪。多出來的行不畫。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "小圖有多貼近文字。大於 1 時，每一步要花兩倍的時間。"
+   },
+   "seed": {
+    "name": "種子",
+    "tooltip": "第一張用這個種子，之後每張加 1。"
+   },
+   "begins": {
+    "name": "從這些圖開始",
+    "tooltip": "輸出資料夾裡的圖，一行一張，小圖從它們畫起。留空就從白紙畫起。"
+   },
+   "denoise": {
+    "name": "重繪幅度",
+    "tooltip": "可以和那些圖差多遠。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小圖",
+    "tooltip": "所有小圖合成一批，依畫的先後排列。"
    }
   }
  },
@@ -559,6 +593,24 @@
    }
   }
  },
+ "UnderlightShape": {
+  "display_name": "畫幅",
+  "description": "選一次就給出寬和高：橫式、方形或直式，都在一百萬像素上下。",
+  "inputs": {
+   "shape": {
+    "name": "畫幅",
+    "tooltip": "wide 橫式：1216 x 832，square 方形：1024 x 1024，tall 直式：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "寬"
+   },
+   "1": {
+    "name": "高"
+   }
+  }
+ },
  "UnderlightSkinBack": {
   "inputs": {
    "words": {
@@ -601,6 +653,20 @@
   "inputs": {
    "scale": {
     "name": "放大幾倍"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "文字",
+  "description": "把從連線進來的文字送出去，只去掉頭尾的空白。它自己沒有輸入欄位，所以子圖外面不會多出一個空欄位。",
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字"
    }
   }
  }
