@@ -10,7 +10,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
-from underlight.connect import disconnect_every, jsonc, keeping, operations, programs, settings_file, skills, toml
+from underlight.connect import disconnect_every, jsonc, keeping, offering, operations, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
 from underlight.hub import Trouble, places
 from underlight.hub.call import Call
@@ -179,6 +179,45 @@ class OneList(Bench):
         self.assertEqual(list(json.loads(told["lines"])), ["mcpServers"])
         sections = {known["section"] for known in programs._KNOWN.values() if known["format"] == "json"}
         self.assertEqual({name for name in sections if name not in told["lines_note"]}, set())
+
+
+class Offering(Bench):
+    def setUp(self):
+        super().setUp()
+        self.call = Call("en", "shell", places.guessed(), mock.Mock())
+        self.program("opencode").file.parent.mkdir(parents=True)
+        self.papers = [mock.Mock(versions=[mock.Mock(picture=True)])]
+        for module in (operations, offering):
+            self.during(mock.patch.object(module, "all_programs", lambda: programs.all_programs(self.host)))
+        self.during(mock.patch.object(offering.sheets, "recent", lambda call, most: self.papers))
+        self.during(mock.patch.object(programs.shutil, "which", lambda command: None))
+        self.during(mock.patch.object(offering.watching, "in_front", lambda: self.page))
+        self.page = "open"
+
+    def during(self, patch):
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def offered(self, **changed):
+        return offering.offer(replace(self.call, **changed), None, None, 0)
+
+    def test_the_first_pictures_at_a_terminal_lead_to_the_question_and_the_question_to_the_line(self):
+        self.assertEqual("list_ai", self.offered().do)
+        self.program("opencode").file.write_text("{}", encoding="utf-8")
+        following = operations.list_ai(self.call).next
+        self.assertEqual(("connect_ai", {"program": "opencode"}), (following.do, following.given))
+
+    def test_nobody_is_asked_who_has_the_tools_or_no_page_or_drew_on_without_them(self):
+        self.assertIsNone(self.offered(door="chat"))
+        self.page = None
+        self.assertIsNone(self.offered())
+        self.page = "open"
+        self.papers = self.papers * 4
+        self.assertIsNone(self.offered())
+        self.papers = self.papers[:1]
+        settings_file.connect(self.program("opencode"))
+        self.assertIsNone(self.offered())
+        self.assertIsNone(operations.list_ai(self.call).next)
 
 
 class Refusals(Bench):

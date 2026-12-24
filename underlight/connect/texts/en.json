@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "Tell {name} about the desk? This is added to {file}, and a dated copy of the file stays beside it:\n{entry}",
  "ask.disconnect_ai": "Take the desk out of {name} again? Only our own entry leaves {file}.",
+ "connect.next.offer": "The picture is on their page. Ask them now whether you shall have these tools in every conversation, so that they only tell you what to draw. After a yes run this.",
+ "connect.next.which": "Do you run in {name}? If not, put in the id of your own program from the list.",
  "connect.half": "Half connected: {name} has the tools of the desk, but not the skill that tells it when to use them.",
  "connect.half.no_folder": "Half connected: {name} has the tools of the desk, but no folder for skills, which would tell it when to use them. Say the word Underlight when you ask for something.",
  "connect.lines": "The outer name differs between programs: most say mcpServers, VS Code servers, Zed context_servers, and opencode and Kilo Code mcp, with \"type\": \"local\" and the command and its args in one list under command.",

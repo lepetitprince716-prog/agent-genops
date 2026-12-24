@@ -1,5 +1,5 @@
 # What the work says while it goes on: lines for a terminal, one small file for the window.
-$script:State = @{ step = ''; share = 0; amount = ''; left = -1; note = ''; trouble = $null; done = $null }
+$script:State = @{ step = ''; began = 0; share = 0; amount = ''; left = -1; note = ''; trouble = $null; done = $null }
 $script:LastTold = [DateTime]::MinValue
 
 function Write-State {
@@ -15,7 +15,7 @@ function Write-Log([string]$Line) {
 }
 
 function Start-Step([string]$Name) {
-    $script:State.step = $Name; $script:State.share = 0; $script:State.amount = ''; $script:State.left = -1; $script:State.note = ''
+    $script:State.step = $Name; $script:State.began = [DateTimeOffset]::Now.ToUnixTimeSeconds(); $script:State.share = 0; $script:State.amount = ''; $script:State.left = -1; $script:State.note = ''
     $script:Lately = @()
     Write-Log "step $Name"
     if (-not $script:Report) { Write-Host (Say "setup.step.$Name") }

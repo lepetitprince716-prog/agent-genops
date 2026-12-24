@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Trouble, operation, places, texts
+from ..hub import Answer, Call, Next, Trouble, operation, places, texts
 from ..machine import Host
 from . import keeping, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, leads_to, one, server
@@ -18,12 +18,13 @@ DOORS = ("page", "shell")
 def list_ai(call: Call) -> Answer:
     """The AI programs on this computer, whether each one knows the desk, and what connecting would write where. `lines` is for any program that is not listed."""
     known = [(program, settings_file.connected(program)) for program in all_programs()]
+    first = None if any(connected for _, connected in known) else next((program for program, _ in known if program.here), None)
     return Answer({
         "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
         "lines_note": call.say("connect.lines"),
         "lines": _lines(),
         "command": subprocess.list2cmdline([server()["command"], *server()["args"]]),
-    })
+    }, first and Next("connect_ai", {"program": first.id}, call.say("connect.next.which", name=first.name)))
 
 
 def _lines() -> str:

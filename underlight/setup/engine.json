@@ -31,5 +31,9 @@
  "first_models": {
   "drawn": {"id": "anima-turbo", "bytes": 5628171998},
   "photo": {"id": "krea2-turbo", "bytes": 18605051982}
+ },
+ "came": {
+  "portable": ["ComfyUI", "README_VERY_IMPORTANT.txt", "advanced", "python_embeded", "run_nvidia_gpu.bat", "update"],
+  "ComfyUI": [".ci", ".coderabbit.yaml", ".comfy_environment", ".git", ".gitattributes", ".github", ".gitignore", ".spectral.yaml", "AGENTS.md", "CODEOWNERS", "CONTRIBUTING.md", "LICENSE", "QUANTIZATION.md", "README.md", "SECURITY.md", "agent_requirements.txt", "alembic.ini", "alembic_db", "api_server", "app", "blueprints", "comfy", "comfy_api", "comfy_api_nodes", "comfy_config", "comfy_execution", "comfy_extras", "comfyui_version.py", "cuda_malloc.py", "custom_nodes", "default_workflow.json", "docs", "execution.py", "extra_model_paths.yaml.example", "folder_paths.py", "hook_breaker_ac10a0.py", "input", "latent_preview.py", "main.py", "manager_requirements.txt", "middleware", "models", "node_helpers.py", "nodes.py", "openapi.yaml", "output", "protocol.py", "pyproject.toml", "pytest.ini", "requirements.txt", "script_examples", "server.py", "tests", "tests-unit", "utils"]
  }
 }

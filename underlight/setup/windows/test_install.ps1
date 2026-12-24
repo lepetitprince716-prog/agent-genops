@@ -1,6 +1,6 @@
 # Checks of the installer that need no download: the computer, the folder, and a small file from a server that breaks off.
 $ErrorActionPreference = 'Stop'
-foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
+foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background', 'away') { . (Join-Path $PSScriptRoot "$part.ps1") }
 Set-Language 'en'
 $Engine = Read-Json (Join-Path $PSScriptRoot '..\engine.json')
 $Beside = 'the folder of Install'
@@ -77,13 +77,15 @@ try {
     }
 
     function Get-Told([scriptblock]$Act) { (& $Act 6>&1 | ForEach-Object { "$_" }) -join "`n" }
+    Assert-Equal 'zh-Hant zh-Hans ja en' "$(Get-NearestLanguage 'zh-TW') $(Get-NearestLanguage 'zh_CN') $(Get-NearestLanguage 'ja-JP') $(Get-NearestLanguage 'fr')" 'a language is known under its other names'
     $HandedOn = ''; $going = Join-Path $Home1 'going on'; $file = Get-ProgressFile $going
-    $found = @{ folder = $going; fetch = '2.1 GB'; disk = '4.6 GB'; free = '50 GB'; trouble = $null; old = @('X:\old'); comfyui = @([pscustomobject]@{ folder = 'E:\theirs'; has_underlight = $false }) }
+    $found = @{ folder = $going; fetch = '2.1 GB'; disk = '4.6 GB'; free = '50 GB'; trouble = $null; old = @('X:\old'); comfyui = @(foreach ($n in 'theirs', 'more') { [pscustomobject]@{ folder = "E:\$n"; has_underlight = $false } }) }
     $told = Get-Told { Write-Found $found }
-    foreach ($part in 'ASK THE PERSON', '2.1 GB', '50 GB', (Say 'setup.time'), (Say 'setup.whose'), '5.6 GB', '18.6 GB', 'X:\old', "A. $(Get-NewLine $going)", "B. $(Get-Line '-Into "E:\theirs"')") { Assert-Equal 'True' ($told.Contains($part)) "whoever looks is told to ask, with $part" }
+    foreach ($part in 'ASK THE PERSON', '2.1 GB', '50 GB', (Say 'setup.time'), (Say 'setup.whose'), '5.6 GB', '18.6 GB', '10.2 GB', '1 more ComfyUI', "A. $(Get-NewLine $going)", "   $(Get-Line '-Into "E:\theirs"')") { Assert-Equal 'True' ($told.Contains($part)) "whoever looks is told to ask, with $part" }
+    Assert-Equal 'True False' "$($told.IndexOf('E:\theirs') -gt $told.IndexOf('ONLY AFTER')) $($told.Contains('X:\old'))" 'and no path of a ComfyUI is read out to somebody who has not chosen it'
     Assert-Equal 'True' ($told.IndexOf((Say 'setup.kind').Substring(0, 20)) -lt $told.IndexOf('-New')) 'and the lines come after the questions'
     $computer = $found.trouble; $found.trouble = @{ say = 'No card.'; link = '' }
-    Assert-Equal 'True False' "$($told = Get-Told { Write-Found $found }; $told.Contains('A. powershell')) $($told.Contains('-New'))" 'where no new one runs, only the one that is there is offered'
+    Assert-Equal 'True False' "$($told = Get-Told { Write-Found $found }; $told.Contains('A. Only now ask which')) $($told.Contains('-New'))" 'where no new one runs, only the one that is there is offered'
     $found.trouble = $computer
 
     [void][IO.Directory]::CreateDirectory("$Home1\asked\_setup"); $script:Shown = @()
@@ -96,9 +98,12 @@ try {
     Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains('Nothing was begun')) $Ending" 'an installation nobody began'
     [void][IO.Directory]::CreateDirectory("$going\_setup"); [IO.File]::WriteAllText("$going\_setup\install.log", ''); $Ending = 0
     $held = [IO.File]::Open("$going\_setup\lock", 'OpenOrCreate', 'Write', 'None')
-    [IO.File]::WriteAllText($file, '{"step":"fetch","share":0.25,"amount":"Got 0.5 GB of 2.1 GB.","left":300}')
+    [IO.File]::WriteAllText($file, "{`"step`":`"fetch`",`"began`":$([DateTimeOffset]::Now.ToUnixTimeSeconds() - 100),`"share`":0.25,`"amount`":`"Got 0.5 GB of 2.1 GB.`",`"left`":300}")
     [IO.File]::SetLastWriteTime($file, [DateTime]::Now.AddHours(-1))
-    Assert-Equal 'Downloading ComfyUI: 25%. Got 0.5 GB of 2.1 GB. About 9 minutes left' (Get-Told { Write-Progress-Of $going 0 }).Split("`n")[0] 'one that runs says the step, how much, and the time until the desk opens'
+    Assert-Equal 'True' ((Get-Told { Write-Progress-Of $going 0 }) -match '^Downloading ComfyUI: 25%\. Got 0\.5 GB of 2\.1 GB\. About 9 minutes left It is \d\d:\d\d now, and the desk opens at about \d\d:\d\d\.') 'one that runs says the step, how much, the time until the desk opens, and what time it is'
+    Assert-Equal 'True' ((Get-Told { Write-Progress-Of $going 0 }).Contains('drawings about 19 minutes, photographs about 61 minutes')) 'and how long the model takes at this speed'
+    $young = [pscustomobject]@{ step = 'fetch'; began = [DateTimeOffset]::Now.ToUnixTimeSeconds() - 30; share = 0.01; amount = 'Got 35 MB of 2.1 GB.'; left = 2000 }
+    Assert-Equal "Downloading ComfyUI: 1%. Got 35 MB of 2.1 GB. $(Say 'setup.time')" (Format-Progress $young) 'and the first slow seconds promise nothing'
     $held.Dispose()
     Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains((Get-NewLine $going))) $Ending" 'one that was ended from outside gives the line that goes on'
     [IO.File]::WriteAllText($file, '{"step":"end","trouble":{"say":"The drive is full.","link":""}}'); $Ending = 0
@@ -106,6 +111,18 @@ try {
     [IO.File]::WriteAllText($file, '{"step":"end","trouble":null,"done":{"then":"Ready.","python":"D:\\it\\python.exe","pack":"D:\\it\\pack","address":"http://here","opened":"No browser."}}'); $Ending = 0
     $told = Get-Told { Write-Progress-Of $going 0 }
     Assert-Equal 'True True True 0' "$($told.Contains('http://here')) $($told.Contains('No browser.')) $($told.Contains('D:\it\python.exe -s D:\it\pack\cli.py get_ready --model anima-turbo')) $Ending" 'one that is done gives the address, whether it opened, and the next line'
+
+    $ours = Join-Path $Home1 'ours to go'; [void][IO.Directory]::CreateDirectory("$ours\_setup"); [IO.File]::WriteAllText("$ours\a.txt", '')
+    $begun = ''; function Start-Apart([string]$Words) { $script:begun = $Words }
+    Assert-Equal 'not_made_by_us ' "$(Get-TroubleOf { Start-Away $ours }) $begun" 'a folder this installer did not make is not taken away'
+    [IO.File]::WriteAllText("$ours\_setup\install.log", '')
+    $told = Get-Told { Start-Away "$ours\$($Engine.folder)" }
+    Assert-Equal "True $(Say 'setup.away.asked')" "$($begun.Contains("-RemoveAll $(Get-Quoted $ours) -Background")) $told" 'one that it made is asked about in a window, whichever of its two folders was named'
+    $held = [IO.File]::OpenRead("$ours\a.txt")
+    Assert-Equal 'False' (Test-Free $ours 1) 'what a program holds open is noticed before anything goes'
+    $held.Dispose()
+    Assert-Equal 'True True' "$(Test-Free $ours 5) $(Test-Path "$ours\a.txt")" 'and the look itself changes nothing'
+    . (Join-Path $PSScriptRoot 'background.ps1')
 
     $hold = Join-Path $Home1 'hold'; [IO.File]::WriteAllText($hold, '')
     $caller = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -Command `". '$PSScriptRoot\background.ps1'; Start-Apart '-NoProfile -Command while (Test-Path ''$hold'') { Start-Sleep 1 }'`""

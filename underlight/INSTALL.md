@@ -23,11 +23,13 @@ Every command ends with 0 when it worked. Otherwise the last lines say what is w
 
 ## 2. Look, and ask
 
+`-Language` is what the person speaks with you: `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. The desk speaks it too, whatever Windows is set to.
+
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Check -Language en
 ```
 
-This changes nothing. The answer holds what to ask the person, in their language, and the line to run for each answer. Ask it all and wait. Leave a ComfyUI that is found there alone until the person has decided: it may belong to somebody else.
+This changes nothing. The answer holds what to ask the person and the line to run for each answer. Ask it all and wait. Leave a ComfyUI that is found there alone until the person has decided: it may belong to somebody else.
 
 In ComfyUI 0.46 itself the nodes in the editor have no rulers.
 
@@ -61,7 +63,7 @@ Only one piece, for somebody who wants no more than titles on pictures (`poster`
 python cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
 
-`-Language` takes `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. `-NoShortcut` leaves the desktop alone.
+`-NoShortcut` leaves the desktop alone.
 
 ## 4. See that it worked
 
@@ -114,13 +116,21 @@ The person says yes on the desk, because this adds one entry to your program's s
 
 ## Take it out again
 
-`CLI how_to_remove` says what lies where and how large it is; with `--show pictures` that folder opens for the person, marked. Ask them first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
+All of it, where this installer made the ComfyUI:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "D:\Underlight\ComfyUI_windows_portable" -Language en
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -RemoveAll "D:\Underlight" -Language en
 ```
 
-A ComfyUI that this installer made can go as a whole after that: copy the pictures out of `ComfyUI\output`, then the person closes ComfyUI and puts `D:\Underlight` into the recycle bin, models and sheets with it.
+A small window asks the person. After their yes it saves the pictures, closes ComfyUI and puts the folder into the recycle bin. Never delete it with a command, not even after they said yes to you: that would be gone for good.
+
+Only Underlight, out of a ComfyUI that stays. Ask first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "E:\ComfyUI_windows_portable" -Language en
+```
+
+`CLI how_to_remove` says what lies where and how large it is.
 
 ## When it will not go
 

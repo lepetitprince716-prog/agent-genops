@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "让 {name} 认识这张画桌吗？会在 {file} 里加上下面这一段，原来的文件留一份带日期的副本在旁边：\n{entry}",
  "ask.disconnect_ai": "把画桌从 {name} 里撤出来吗？{file} 里只去掉我们加的那一段。",
+ "connect.next.offer": "图已经在本人的页面上了。现在就问一句：要不要让你在每次对话里都带着这些工具，以后只要说想画什么。答应了就运行这一行。",
+ "connect.next.which": "你是在 {name} 里运行的吗？不是的话，换成上面列表里你自己那个程序的 id。",
  "connect.half": "只连上了一半：{name} 有了画桌的工具，还缺告诉它什么时候该用的技能。",
  "connect.half.no_folder": "只连上了一半：{name} 有了画桌的工具，但它没有放技能的文件夹，不知道什么时候该用。提要求时请说出 Underlight 这个词。",
  "connect.lines": "最外层的名字因程序而异：多数是 mcpServers，VS Code 是 servers，Zed 是 context_servers；opencode 和 Kilo Code 是 mcp，还要写 \"type\": \"local\"，并把 command 和 args 合成 command 里的一个列表。",

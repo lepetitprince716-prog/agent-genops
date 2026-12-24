@@ -5,8 +5,12 @@ function Get-PersonsLanguage {
     $listed = (Get-ItemProperty 'HKCU:\Control Panel\International\User Profile' -ErrorAction SilentlyContinue).Languages
     $tag = "$(@($listed)[0])"
     if (-not $tag) { $tag = [Globalization.CultureInfo]::CurrentUICulture.Name }
+    Get-NearestLanguage $tag
+}
+
+function Get-NearestLanguage([string]$Tag) {
     if ($tag -match '^zh') { if ($tag -match 'Hant|TW|HK|MO') { return 'zh-Hant' } else { return 'zh-Hans' } }
-    $short = ($tag -split '-')[0].ToLower()
+    $short = ($tag -split '[-_]')[0].ToLower()
     if ($Languages -contains $short) { $short } else { 'en' }
 }
 

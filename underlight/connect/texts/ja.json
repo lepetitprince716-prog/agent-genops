@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "{name} にこの机を教えますか？{file} に次の部分を書き足します。元のファイルは、日付を付けた控えを隣に残します。\n{entry}",
  "ask.disconnect_ai": "{name} からこの机を外しますか？{file} から消えるのは、こちらで書き足した部分だけです。",
+ "connect.next.offer": "絵はもう本人のページにあります。ここで聞いてください：どの会話でもこの道具を使えるようにして、これからは描いてほしいものを言うだけにしますか。はい、と言われたらこれを実行します。",
+ "connect.next.which": "あなたが動いているのは {name} ですか。違うときは、上の一覧にある自分のプログラムの id に替えてください。",
  "connect.half": "接続は半分だけです。{name} には机の道具がありますが、いつ使うかを教えるスキルがまだありません。",
  "connect.half.no_folder": "接続は半分だけです。{name} には机の道具がありますが、いつ使うかを教えるスキルを入れるフォルダーがありません。頼むときに「Underlight」と言ってください。",
  "connect.lines": "いちばん外側の名前はアプリで違います。多くは mcpServers、VS Code は servers、Zed は context_servers、opencode と Kilo Code は mcp で、\"type\": \"local\" を書き、command と args を command の一つのリストにまとめます。",

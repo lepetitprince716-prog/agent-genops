@@ -15,7 +15,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import Trouble, comfy, places
+from underlight.hub import Call, Trouble, comfy, places
 from underlight.hub.client import Desk
 from underlight.machine import ComfyInstall, ModelTotals, Unknown
 from underlight.setup import operations, placing, start_file, starting
@@ -170,6 +170,18 @@ class Placing(InAFolder):
     def test_setting_aside_twice_a_day(self):
         names = {placing.aside(pack(self.home / placing.FOLDER)).name for _ in range(3)}
         self.assertEqual(3, len(names))
+
+
+class Speaking(InAFolder):
+    def test_the_desk_begins_in_the_language_the_installer_was_given_and_keeps_the_one_chosen_there(self):
+        code, ours = comfyui(self.home), pack(self.home / "zip" / "underlight")
+        chosen = code / "user" / "underlight" / "settings.json"
+        call = Call("en", "page", places.guessed(), None)
+        with mock.patch.object(places, "PACK", ours):
+            operations.add_to_comfyui(call, str(self.home), speaks="en-GB")
+            self.assertEqual("en", json.loads(chosen.read_text(encoding="utf-8"))["desk"]["language"])
+            operations.add_to_comfyui(call, str(self.home), speaks="ko")
+        self.assertEqual("en", json.loads(chosen.read_text(encoding="utf-8"))["desk"]["language"])
 
 
 class StartFile(InAFolder):

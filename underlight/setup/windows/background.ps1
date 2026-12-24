@@ -34,12 +34,19 @@ function Confirm-Person([string]$Root, [string]$Key, [string]$More) {
     if ($Key -eq 'setup.ask') { [IO.File]::WriteAllText($agreed, '') }
 }
 
-function Show-Question([string]$Text) {
+function New-Front {
     Add-Type -AssemblyName System.Windows.Forms
-    # Windows hides the first window of a program that was started hidden. This one takes that place, and keeps the question in front.
+    # Windows hides the first window of a program that was started hidden. This one takes that place, and keeps what follows in front.
     $front = New-Object Windows.Forms.Form -Property @{ TopMost = $true; Opacity = 0; ShowInTaskbar = $false; StartPosition = 'CenterScreen' }
     $front.Show(); $front.Hide(); $front.Show(); $front.Activate()
-    try { [Windows.Forms.MessageBox]::Show($front, $Text, 'Underlight Sketchiii', 'YesNo', 'Question') -eq 'Yes' } finally { $front.Dispose() }
+    $front
+}
+
+function Show-Question([string]$Text) { Show-Told $Text 'YesNo' 'Question' }
+
+function Show-Told([string]$Text, [string]$Buttons, [string]$Sign) {
+    $front = New-Front
+    try { [Windows.Forms.MessageBox]::Show($front, $Text, 'Underlight Sketchiii', $Buttons, $Sign) -in 'Yes', 'Retry', 'OK' } finally { $front.Dispose() }
 }
 
 # Through the shell of Windows: only so it inherits nothing. A caller that reads our output waits until everybody has closed it.
@@ -51,6 +58,8 @@ function Start-Apart([string]$Words) {
 
 function Read-Progress([string]$Root) { try { Read-Json (Get-ProgressFile $Root) } catch { } }
 
+function Get-Clock([double]$InSeconds = 0) { [DateTime]::Now.AddSeconds($InSeconds).ToString('HH:mm') }
+
 # What is still to come after a step, in seconds.
 $Later = @{ fetch = 240; check = 240; unpack = 120 }
 
@@ -61,7 +70,14 @@ function Format-Progress($Now) {
     if ($Later[$step]) {
         if ($Now.share) { $said += "$([math]::Floor(100 * $Now.share))%." }
         if ($Now.amount) { $said += $Now.amount }
-        if ($step -ne 'fetch' -or $Now.left -ge 0) { $said += Format-Left ($Later[$step] + [math]::Max(0, $Now.left)) }
+        # A connection starts slowly: the first minute would promise half an hour for ten minutes.
+        $known = $step -ne 'fetch' -or ($Now.left -ge 0 -and [DateTimeOffset]::Now.ToUnixTimeSeconds() - $Now.began -ge 60)
+        $left = $Later[$step] + [math]::Max(0, $Now.left)
+        if ($known) { $said += Format-Left $left; $said += Say 'setup.clock' @{ now = (Get-Clock); then = (Get-Clock $left) } } else { $said += Say 'setup.time' }
+        if ($known -and $step -eq 'fetch' -and $Now.share -lt 1) {
+            $speed = $Engine.archive.bytes * (1 - $Now.share) / [math]::Max(1, $Now.left)
+            $said += "`nThe model comes after that. At this speed: $(@(foreach ($kind in 'drawn', 'photo') { "$($Kinds[$kind]) about $([math]::Ceiling($Engine.first_models.$kind.bytes / $speed / 60)) minutes" }) -join ', ')."
+        }
     } elseif ($step -ne 'look') { $said += Say 'setup.start.first' }
     $said -join ' '
 }

@@ -7,22 +7,23 @@ Puts Underlight on this computer.
   underlight.ps1 -Progress <folder> how far the one with -Background is
   underlight.ps1 -Into <folder>     one folder in a ComfyUI that is here already
   underlight.ps1 -Remove <folder>   takes that one folder out again
+  underlight.ps1 -RemoveAll <folder> asks the person in a small window, then puts all that -New made into the recycle bin
 
   -Start          open the desk when it is done
   -Background     with -New: comes back at once, and the work goes on by itself
-  -Language       en, zh-Hans, zh-Hant, ja, ko
+  -Language       en, zh-Hans, zh-Hant, ja, ko: what the person speaks. The desk speaks it too
   -From           another address of the ComfyUI archive, or the file itself; it still has to be the right one
   -NoShortcut     no shortcut on the desktop
   -KeepDownload   keep the archive
 #>
 param(
-    [string]$New, [string]$Into, [string]$Remove, [string]$Progress, [switch]$Check, [switch]$Start, [switch]$Background, [string]$Language, [string]$From,
+    [string]$New, [string]$Into, [string]$Remove, [string]$RemoveAll, [string]$Progress, [switch]$Check, [switch]$Start, [switch]$Background, [string]$Language, [string]$From,
     [switch]$NoShortcut, [switch]$KeepDownload, [string]$ShortcutIn, [string]$Smi, [string]$Report
 )
 $ErrorActionPreference = 'Stop'
-foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
+foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background', 'away') { . (Join-Path $PSScriptRoot "$part.ps1") }
 if (-not $Language) { $Language = Get-PersonsLanguage }
-Set-Language $Language
+Set-Language (Get-NearestLanguage $Language)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 $Engine = Read-Json (Join-Path $PSScriptRoot '..\engine.json')
@@ -89,7 +90,7 @@ function Install-New([string]$Folder) {
         $python = Join-Path $comfy 'python_embeded\python.exe'
         $links = ''
         if (-not $NoShortcut) { $links = $ShortcutIn; if (-not $links) { $links = [Environment]::GetFolderPath('Desktop') } }
-        $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $comfy; start_file_too = $true; shortcut_in = $links }
+        $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $comfy; start_file_too = $true; shortcut_in = $links; speaks = $Language }
         $script:State.done = @{ python = $python; pack = $added.result.folder; then = $added.result.then; address = ''; opened = ''; can_start = $true }
         if ($Start) { Open-Desk $python $added.result.folder }
         Clear-Begun
@@ -104,7 +105,7 @@ function Install-Into([string]$Folder) {
     # The window has asked already.
     if (-not $Report) { Confirm-Person $Folder 'setup.ask.into' "$(Say 'setup.into.what')`n$(Say 'setup.whose')" }
     Start-Step 'settle'
-    $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $Folder }
+    $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $Folder; speaks = $Language }
     $script:State.done = @{ python = $python; pack = $added.result.folder; then = $added.result.then; address = ''; opened = ''; can_start = $false }
     if ($Start) {
         if ($added.result.close_first) { Stop-With 'close_first' }
@@ -138,6 +139,8 @@ try {
     $begun = ''; if ($Check -and -not $Report) { $begun = Get-Begun }
     if ($Progress) { Write-Progress-Of $Progress 30; exit $Ending }
     elseif ($begun -and (Test-Path -LiteralPath (Get-ProgressFile $begun)) -and (Test-Running $begun)) { Write-Progress-Of $begun 0; exit $Ending }
+    elseif ($RemoveAll -and $Background) { Remove-Everything $RemoveAll; exit 0 }
+    elseif ($RemoveAll) { Start-Away $RemoveAll; exit 0 }
     elseif ($Check) { Get-Found }
     elseif ($New -and $Background -and -not $Report) { Start-Background $New; exit $Ending }
     elseif ($New) { Install-New $New }

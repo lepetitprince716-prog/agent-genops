@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..connect import disconnect_every
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, places
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, places, settings, texts
 from ..machine import comfy_installs
 from . import placing, start_file, starting
 
@@ -35,14 +35,18 @@ def add_to_comfyui(
     folder: Annotated[str, "The ComfyUI folder, as list_comfyui names it."],
     start_file_too: Annotated[bool, "Only for a portable ComfyUI that was unpacked for Underlight: also write Underlight.bat beside it."] = False,
     shortcut_in: Annotated[str, "With start_file_too: put a shortcut into this folder, usually the desktop."] = "",
+    speaks: Annotated[str, "The person's language. The desk begins in it, unless they chose one there."] = "",
 ) -> Answer:
     """Put Underlight into a ComfyUI that is on this computer. Adds one folder under custom_nodes and changes nothing else. An older Underlight there is moved aside."""
     comfyui = placing.comfyui_in(folder)
     before = placing.put_in(comfyui)
+    theirs = replace(call, places=_places(comfyui))
+    if speaks and not settings.read(theirs).get("desk", {}).get("language"):
+        settings.change(theirs, "desk", language=texts.nearest(speaks))
     made = []
     if start_file_too:
         made = start_file.write(comfyui, call.say("setup.shortcut.about"), Path(shortcut_in) if shortcut_in else None)
-        start_file.note(replace(call, places=_places(comfyui)), made)
+        start_file.note(theirs, made)
     return Answer({
         "folder": str(comfyui.pack), "older_one": str(before or ""), "close_first": _began_before(comfyui), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else call.say("setup.then.restart", address=f"{_address(comfyui)}/underlight/"),
     })

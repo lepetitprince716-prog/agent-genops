@@ -1,9 +1,10 @@
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import operations, saving, texts
+from underlight.hub import Trouble, operations, saving, texts
 from underlight.hub.test_hub import Bench
 from underlight.setup import removing
 
@@ -57,6 +58,68 @@ class Removing(Bench):
     def test_a_folder_that_takes_long_says_that_there_is_more(self):
         with mock.patch.object(removing, "_SECONDS", -1):
             self.assertTrue(any("> 0" in line for line in removing.how_to_remove(self.call).result["what_lies_where"]))
+
+
+class Whole(Bench):
+    def setUp(self):
+        super().setUp()
+        whole = self.call.places.comfy / "Grüße, all of it"
+        self.code = whole / "ComfyUI_windows_portable" / "ComfyUI"
+        for name in ("comfy", "custom_nodes/underlight-sketchiii", "custom_nodes/example", "models/loras", "user/underlight", "input/underlight", "output/video"):
+            (self.code / name).mkdir(parents=True)
+        for name in ("main.py", "nodes.py", "execution.py", "folder_paths.py", "output/video/a.mp4", "output/_output_images_will_be_put_here", "models/loras/put_loras_here", "input/example.png"):
+            (self.code / name).write_text("")
+        (self.code.parent / "run_nvidia_gpu.bat").write_text("")
+        (whole / "_setup").mkdir()
+        (whole / "_setup" / "install.log").write_text("")
+        self.whole, self.call = whole, replace(self.call, places=replace(self.call.places, comfy=self.code, output=self.code / "output", user=self.code / "user"))
+        self.during(mock.patch.object(removing.sys, "platform", "win32"))
+        self.during(mock.patch.object(removing.settings, "language", return_value="en"))
+        (self.code / "custom_nodes" / "example").rename(self.code / "custom_nodes" / "underlight-sketchiii.2026-01-02.disabled")
+
+    def goes(self):
+        return removing.what_goes(self.call, str(self.whole)).result
+
+    def test_a_folder_the_installer_made_goes_as_one_and_the_line_for_it_stands_last(self):
+        answer = removing.how_to_remove(self.call)
+        self.assertIn(str(self.whole), answer.result["all_of_it"])
+        self.assertEqual(("how_to_remove", {"show": "everything"}), (answer.next.do, answer.next.given))
+        self.assertIn("gone for good", answer.next.say)
+        with mock.patch.object(removing.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=b"Tell them.\r\n")) as run:
+            self.assertEqual({"asked": True, "tell_the_person": "Tell them."}, removing.how_to_remove(self.call, "everything").result)
+        words = run.call_args.args[0]
+        self.assertEqual(str(self.whole), words[words.index("-RemoveAll") + 1])
+        self.assertTrue(Path(words[words.index("-File") + 1]).is_file())
+        told = self.goes()
+        self.assertEqual(([str(self.whole)], [], 1), (told["goes"], told["stays"], told["pictures"]))
+
+    def test_what_somebody_else_laid_into_it_stays_and_is_named(self):
+        theirs = [self.whole / "my taxes.txt", self.code / "models" / "loras" / "mine.safetensors", self.code / "custom_nodes" / "another", self.code / "input" / "cat.png", self.code / "user" / "default" / "workflows" / "w.json"]
+        for path in theirs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("")
+        told = self.goes()
+        self.assertEqual({str(path.relative_to(self.whole)) for path in theirs}, set(told["stays"]))
+        gone = [Path(path) for path in told["goes"]]
+        self.assertFalse([(path, one) for path in theirs for one in gone if path.is_relative_to(one) or one.is_relative_to(path)])
+        self.assertIn(self.code / "main.py", gone)
+        self.assertIn(self.code / "output", gone)
+
+    def test_the_pictures_are_copied_and_no_folder_of_the_person_is_mixed_with_them(self):
+        home = self.call.places.input / "Pictures"
+        (home / "Underlight").mkdir(parents=True)
+        with mock.patch.object(saving, "pictures_folder", return_value=home):
+            to = Path(removing.save_the_pictures(self.call, str(self.whole)).result["to"])
+            self.assertEqual((home / "Underlight 2", ["a.mp4"]), (to, [path.name for path in to.rglob("*") if path.is_file()]))
+            with mock.patch.object(removing.shutil, "disk_usage", return_value=mock.Mock(free=0)), self.assertRaises(Trouble):
+                removing.save_the_pictures(self.call, str(self.whole))
+
+    def test_a_comfyui_that_was_there_before_is_not_for_an_ai_to_decide(self):
+        (self.whole / "_setup" / "install.log").unlink()
+        answer = removing.how_to_remove(self.call)
+        self.assertIsNone(answer.next)
+        self.assertNotIn("all_of_it", answer.result)
+        self.assertIn("not for you to decide", answer.result["tell_the_person"])
 
 
 class Closing(unittest.TestCase):
