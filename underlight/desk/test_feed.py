@@ -17,7 +17,7 @@ TALL, WIDE = 832 / 1216, 1216 / 832
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js")]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js")]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -102,9 +102,21 @@ class Feed(unittest.TestCase):
         self.assertEqual(said["touched"], {"width": 832, "height": 1216, "quality": "hd"})
 
 
+    def test_the_slip_holds_fast_near_an_edge_and_never_leaves_the_window(self):
+        code = """
+            const { laidIn, settled } = await import('./placing/where.js'), window = { wide: 1440, high: 900, top: 60, bottom: 818 }, at = (left, top) => settled({ left, top, wide: 820, high: 108 }, window)
+            const free = at(40, 300), low = at(-300, 860), small = { wide: 900, high: 600, top: 60, bottom: 518 }
+            console.log(JSON.stringify({ top: at(330, 100), bottom: at(290, 700), aside: at(40, 100), free, low, moved: laidIn(free, 820, small), lowered: laidIn({ at: 'free', x: 1300, above: 850 }, 820, small) }))
+        """
+        said = self.played(code)
+        self.assertEqual((said["top"], said["bottom"], said["aside"]["at"]), ({"at": "top"}, {"at": "bottom"}, "free"))
+        self.assertEqual((said["free"], said["low"]), ({"at": "free", "x": 450, "above": 300}, {"at": "free", "x": 422, "below": 12}))
+        self.assertEqual((said["moved"]["left"], said["lowered"]["left"], said["lowered"]["above"]), (40, 68, 520))
+
+
 class Texts(unittest.TestCase):
     def test_the_same_words_are_there_in_every_language(self):
-        for part in ("feed", "menus", "asking"):
+        for part in ("feed", "menus", "asking", "placing"):
             texts = {language: json.loads((PAGE / part / "texts" / f"{language}.json").read_text(encoding="utf-8")) for language in LANGUAGES}
             for language, words in texts.items():
                 self.assertEqual(set(words), set(texts["en"]), language)

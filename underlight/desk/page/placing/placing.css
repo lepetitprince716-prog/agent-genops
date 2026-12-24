@@ -1,0 +1,21 @@
+/* the slip can be taken by any free part of it */
+@media (min-width: 701px) { .dock { cursor: grab; & :is(button, a) { cursor: pointer } & :is(textarea, .slip) { cursor: text } } }
+.slip-moves, .slip-moves * { cursor: grabbing !important; user-select: none }
+.slip-moves #work { z-index: 12; & .dock { box-shadow: 0 2px 4px rgb(0 8 12 / .4), 0 26px 60px rgb(0 8 12 / .6) } }
+.slip-holds #work { transition: translate .12s ease-out }
+
+.slip-low.feeding #work, .slip-free.feeding #work { position: fixed; margin: 0; width: min(820px, 100vw - 2 * var(--side-gap)); z-index: 6 }
+.slip-low.feeding #work { left: 0; right: 0; bottom: 96px; margin-inline: auto; display: flex; flex-direction: column-reverse }
+.slip-low.feeding #table { --foot: 206px }
+.slip-low.feeding::after { height: 118px }
+.slip-free .dock { box-shadow: 0 2px 4px rgb(0 8 12 / .4), 0 22px 52px rgb(0 8 12 / .56) }
+.slip-low.feeding #work > :is(#notes, #tasks):not(:empty), .slip-low.feeding #work > :is(.beyond, .before, .say):not([hidden], :empty) { border-radius: 3px 3px 0 0 }
+.feeding #work:has([aria-expanded=true]) { z-index: 9 }
+
+/* away from the upper edge it is one line high, until somebody comes or writes */
+:is(.slip-low, .slip-free) .dock > .foot { overflow: clip; overflow-clip-margin: 6px; max-height: 60px; transition: max-height .16s, margin .16s, min-height .16s }
+:is(.slip-low, .slip-free):not(.slip-moves) .dock:not(.has-words, :hover, :focus-within, :has([aria-expanded=true])) > .foot { max-height: 0; min-height: 0; margin: 0; visibility: hidden; transition-delay: .4s; overflow-clip-margin: 0px }
+@media (max-width: 700px) { :is(.slip-low, .slip-free) .dock > .foot { max-height: 100px } .slip-low.feeding #work { bottom: 88px } }
+@media (prefers-reduced-motion: reduce) { :is(.slip-low, .slip-free) .dock > .foot, .slip-holds #work { transition: none } }
+/* where the hand goes to take it */
+@media (min-width: 701px) { .feeding:not(.blank-room) .dock { padding-left: 28px; &::before { content: ''; position: absolute; left: 10px; top: 21px; width: 10px; height: 16px; background: radial-gradient(circle, currentColor 1.1px, transparent 1.6px) 0 0 / 5px 5.4px; opacity: .5 } &:hover::before { opacity: .85 } } }

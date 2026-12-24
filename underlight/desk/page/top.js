@@ -9,6 +9,7 @@ import { act } from './sign.js'
 import { asks, guest, isHere, lookAtQuestion, waiting } from './guest.js'
 import { drawers } from './wearing.js'
 import { lookKey, looks } from './themes/chooser.js'
+import { place, placeChoice } from './placing/placing.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
 
@@ -35,6 +36,7 @@ const opens = (name, label, ...inside) => h('button', { type: 'button', class: `
 
 const menu = () => h('div', { class: 'menu', id: 'menu' },
   h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.language') }, ...Object.entries(LANGUAGES).map(([language, name]) => opt('language', language, name, language === desk.language, () => choose({ language })))),
+  placeChoice(opt),
   looks())
 
 const shelves = name => h('div', { class: 'menu', id: name },
@@ -42,7 +44,7 @@ const shelves = name => h('div', { class: 'menu', id: name },
 
 view(() => {
   document.body.dataset.depth = desk.depth
-  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, desk.menu === 'look' && lookKey(), guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
+  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, desk.menu === 'look' && [lookKey(), place()], guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
     h('h1', {}, h('button', { type: 'button', class: 'home', onclick: home }, 'Underlight', h('span', {}, ' Sketchiii'))),
     desk.opened && !desk.firstStart && [
       act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),

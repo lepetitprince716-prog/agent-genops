@@ -10,7 +10,7 @@ import { asPress, isOnItsWay } from './asked.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
 
-const PORTION = 16, GLANCES = [4, 8, 16], KEPT = 'underlight-glance', ROUND = 8, FOOT = 92
+const PORTION = 16, GLANCES = [4, 8, 16], KEPT = 'underlight-glance', ROUND = 8
 let glance = GLANCES.find(count => String(count) === remembered(KEPT)) ?? GLANCES[0]
 
 /** By name, and in the order of time: the same words sort them here and on the server. */
@@ -109,7 +109,7 @@ function linesOf(its) {
 }
 
 function arrange() {
-  const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - FOOT
+  const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingBottom) + ROUND
   if (wide < 1 || high < 1 || !order.length) return
   const now = { glance, wide, high, ratio: ratioOf(order[0].its) }
   if (lines && JSON.stringify(now) === JSON.stringify(lines)) return
