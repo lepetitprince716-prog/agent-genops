@@ -4,9 +4,9 @@
 |---|---|
 | `lines.py` | which words, seed and starting picture each draft gets |
 | `views.json` | the other views half of the drafts get when no AI wrote the lines |
-| `rating.py` | what the person thinks of a wall: the one operation that writes it, and the sentences an AI reads |
+| `rating.py` | what the person thinks of a wall, and the sentences an AI reads |
 | `node.py` | `Many small drafts`: reads all words first, then draws one after the other and hands each to its place on the sheet |
-| `wall.py` | what the card asks an AI for, a new wall between drafts somebody liked, and `large` |
+| `wall.py` | what the card asks an AI for, `rate_wall`, a new wall between drafts somebody liked, and `large` |
 | `request.md`, `request_between.md` | what an AI is asked to write |
 
 The words of a wall are one version's prompt with one picture on each line. An AI writes the lines, each with five short words in front: moment, subject, view, light, manner. They are taken off before the model reads the line (`lines.py` also knows the other ways AIs write them, and what a chat says around its lines) and stand on the page in the person's language. Without an AI the person's sentence is drawn with as many seeds, and every second draft gets another view from `views.json`.
