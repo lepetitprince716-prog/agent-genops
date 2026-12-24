@@ -75,10 +75,10 @@ console.log(JSON.stringify([during, after, table.news().turned.cfg.to]))""")
         sent, own = self.played("""
 let lost = true; const real = answer
 answer = message => lost ? null : real(message)
-table.turn({ cfg: 4 }); await rest(50); table.turn({ cfg: 5, steps: 9 }); await rest(50)
+table.turn({ cfg: 4, seed: 7 }); await rest(50); table.turn({ cfg: 5, steps: 9 }); await rest(50)
 lost = false; await rest(1800)
 console.log(JSON.stringify([sent.at(-1).settings, table.names()]))""")
-        self.assertEqual((sent, own), ({"cfg": 5, "steps": 9}, []))
+        self.assertEqual((sent, own), ({"cfg": 5, "seed": 7, "steps": 9}, []))
 
     def test_what_the_desk_refuses_goes_back_to_what_it_knows(self):
         self.assertEqual(self.played("""
