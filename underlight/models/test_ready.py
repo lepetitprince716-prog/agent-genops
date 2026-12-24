@@ -225,6 +225,21 @@ class Downloads(Bench):
         self.assertEqual(self.server.log, [])
         self.assertIn("3 MB", answer["trouble"]["say"])
 
+    def test_the_room_a_running_download_still_needs_is_not_promised_to_another(self):
+        file = self.listing("good")
+        self.use([file, {**file, "id": "second", "name": "second.safetensors"}], [self.bundle("small", "file"), self.bundle("same", "file"), self.bundle("larger", "second")])
+        self.server.gate.clear()
+        nearest.NUMBERS["silence"] = 10
+        with mock.patch.object(ready, "free", lambda folder: 5_000_000):
+            going = [self.do("get_ready", model=name)["result"]["task"] for name in ("small", "same")]
+            answer = self.do("get_ready", model="larger")
+        self.server.gate.set()
+        self.assertEqual({tasks.wait(task, 20).state for task in going}, {"done"})
+        self.assertFalse(answer["ok"], answer)
+        self.assertEqual(answer["trouble"]["facts"], {"name": "larger", "needed": "3 MB", "free": "5 MB", "coming": "3 MB", "folder": ready.shown(self.target.parent)})
+        with mock.patch.object(ready, "free", lambda folder: 5_000_000):
+            self.assertEqual(self.get("larger").state, "done")
+
     def test_after_making_room_it_goes_on_with_the_model_that_was_asked_for(self):
         file = self.listing("good")
         self.use([file, {**file, "id": "second", "name": "second.safetensors"}], [self.bundle("small", "file"), self.bundle("larger", "file", "second")])

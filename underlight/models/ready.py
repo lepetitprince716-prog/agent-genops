@@ -245,7 +245,7 @@ def begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tasks.
             return None
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
-        _room(wanted, called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
+        _room(call, wanted, called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
         task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(settings.to_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         settings.change(call, "models", begun=wanted)
@@ -299,15 +299,19 @@ def _allow(call: Call, name: str, planned: Plan) -> None:
         )
 
 
-def _room(wanted: list[str], name: str | dict[str, str], planned: Plan) -> None:
+def _room(call: Call, wanted: list[str], name: str | dict[str, str], planned: Plan) -> None:
+    others = {item.target: item for models in _going if _running(models) for item in plan(call, [*models]).items}
+    for item in planned.items:
+        others.pop(item.target, None)
     by_volume: dict[int, list[Item]] = {}
     for item in planned.items:
         by_volume.setdefault(volume(item.target.parent), []).append(item)
-    for items in by_volume.values():
+    for drive, items in by_volume.items():
         needed = sum(item.to_write for item in items)
+        coming = sum(item.to_write for item in others.values() if volume(item.target.parent) == drive)
         folder = items[0].target.parent
-        if needed and free(folder) < needed + SPARE:
-            raise _full(_owner(wanted, items[0].file), name, needed + SPARE, folder)
+        if needed and free(folder) < needed + coming + SPARE:
+            raise _full(_owner(wanted, items[0].file), name, needed + SPARE, folder, coming)
 
 
 def _owner(wanted: list[str], file: dict[str, Any]) -> str:
@@ -315,8 +319,9 @@ def _owner(wanted: list[str], file: dict[str, Any]) -> str:
     return next(name for name in wanted if file["id"] in bundle(name)["files"])
 
 
-def _full(owner: str, name: str | dict[str, str], needed: int, folder: Path) -> Trouble:
-    return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
+def _full(owner: str, name: str | dict[str, str], needed: int, folder: Path, coming: int = 0) -> Trouble:
+    code, more = ("model_needs_more_room", {"coming": told_size(coming)}) if coming else ("model_needs_room", {})
+    return Trouble(code, Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder), **more)
 
 
 def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress, left_out: Sequence[str] = ()) -> dict[str, Any]:
