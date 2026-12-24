@@ -257,6 +257,16 @@ class Figures(Cast):
             with Image.open(figure.path_of(self.root / "user", key)) as shown:
                 self.assertEqual((cut, shown.size), (True, (box[2] - box[0], box[3] - box[1])))
 
+    def test_sixteen_bits_of_grey_look_like_eight(self):
+        grey = np.asarray(somebody().convert("L"))
+        kept = []
+        for name, values in (("eight.png", grey), ("sixteen.png", grey.astype(np.uint16) * 257), ("sixteen.tif", grey.astype(np.uint16) * 257)):
+            Image.fromarray(values).save(self.root / "input" / name)
+            key, cut = figure.standing(self.root / "user", self.root / "input" / name)
+            self.assertTrue(cut, name)
+            kept.append(figure.path_of(self.root / "user", key).read_bytes())
+        self.assertEqual(kept, kept[:1] * 3)
+
     def test_a_key_that_is_none_writes_nowhere(self):
         """A workflow from elsewhere may hold any. A picture beside the figure would be written over, and all but the newest cleared away."""
         theirs = self.root / "holiday.webp"
