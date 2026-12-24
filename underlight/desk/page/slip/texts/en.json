@@ -1,17 +1,17 @@
 {
- "slip.pencil": "Circle",
- "slip.eraser": "Rub out",
+ "slip.pencil": "Lasso",
+ "slip.eraser": "Eraser",
  "slip.undo": "Undo",
- "slip.done": "Change this spot",
- "slip.gone": "Take it away",
- "slip.whole": "once all of it is circled",
- "slip.first": "Circle what should change",
- "slip.stage": "The picture. Draw on it. With the keyboard: Enter lays a box, arrows move it, Shift and arrows change its size.",
+ "slip.done": "Inpaint here",
+ "slip.gone": "Remove object",
+ "slip.whole": "once it is fully circled",
+ "slip.first": "Circle the area to change",
+ "slip.stage": "The picture. Paint a mask on it. With the keyboard: Enter adds a box, arrows move it, Shift and arrows resize it.",
  "slip.words": "What should be here?",
- "slip.hand": "A hand that is drawn wrong can seldom be fixed here. The picture you have now is kept.",
+ "slip.hand": "Broken hands can seldom be fixed here. Your current picture is kept.",
  "slip.denoise": "Denoising strength",
- "slip.keeps": "keeps the old",
+ "slip.keeps": "keeps original",
  "slip.new": "all new",
  "slip.back": "Leave it to the AI",
- "slip.ways": "Which model changes it"
+ "slip.ways": "Model for the edit"
 }
