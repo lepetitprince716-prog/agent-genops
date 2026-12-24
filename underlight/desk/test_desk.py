@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -186,6 +187,16 @@ class Opening(Desk):
         self.assertEqual((page["language"], page["depth"], page["sheet"]["id"], page["first_start"]), ("ja", "more", sheet, False))
         self.assertEqual(self.do("open_page", language="ko")["language"], "ko")
         self.assertIn(CARD, [card["id"] for card in page["cards"]])
+
+    def test_a_sheet_that_lies_far_below_the_newest_is_on_the_table_when_the_address_names_it(self):
+        sheet = self.by_ai()
+        os.utime(self.call.places.data / "sheets" / f"{sheet}.json", (1e9, 1e9))
+        for number in range(50):
+            sheets.new(self.call, str(number))
+        page = self.do("open_page", sheet=sheet)
+        self.assertNotIn(sheet, [paper["id"] for paper in page["sheets"]])
+        self.assertEqual((page["sheet"] or {}).get("id"), sheet)
+        self.assertIsNone(self.do("open_page", sheet="gone")["sheet"])
 
     def test_the_first_start_is_for_those_without_a_model(self):
         with mock.patch.object(opening, "missing", return_value=[{"name": "a file", "bytes": 1}]), mock.patch.object(places, "IS_PIECE", False):
