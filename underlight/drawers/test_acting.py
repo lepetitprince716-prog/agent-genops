@@ -19,6 +19,7 @@ from underlight.models import catalogue
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 
+PENCIL = catalogue()["styles"]["anima-pencil"]["words"]
 NODES = json.loads((Path(shelf.__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 LORA = {"input": {"required": {"model": ["MODEL"], "lora_name": [["x"]], "strength_model": ["FLOAT", {}]}}, "output": ["MODEL"], "output_name": ["MODEL"], "output_is_list": [False], "name": "LoraLoaderModelOnly", "display_name": "Load LoRA", "input_order": {"required": ["model", "lora_name", "strength_model"]}, "python_module": "nodes", "category": "loaders", "output_node": False}
 
@@ -157,7 +158,7 @@ class Wearing(Shelf):
         said, both = "A tram in the rain. Its lamp is lit.", {"styles": [{"name": "anima-pencil"}, self.id("rain")]}
         told = self.make(prompt=said, settings=both).result
         words = lambda: sheets.read(self.page, told["sheet"]).version().prompt
-        self.assertEqual(words(), f"{said} sketch, graphite (medium), monochrome, rnwndw")
+        self.assertEqual(words(), f"{said} {PENCIL}, rnwndw")
         self.make(sheet=told["sheet"], prompt=words(), settings={"styles": [self.id("rain")]})
         self.assertEqual(words(), f"{said} rnwndw")
         self.make(sheet=told["sheet"], prompt=words(), settings=both)
@@ -177,8 +178,8 @@ class Wearing(Shelf):
         plain, untouched = self.start.call_args.args[1], sheets.read(self.page, first["sheet"]).version()
         told = self.make(sheet=first["sheet"], settings={"styles": [{"name": "anima-pencil", "strength": 1}, self.id("rain")]}).result
         version = sheets.read(self.page, told["sheet"]).version()
-        self.assertEqual(version.prompt, "a tram, sketch, graphite (medium), monochrome, rnwndw")
-        self.assertEqual(version.settings["styles"][0], {"name": "anima-pencil", "trigger": "sketch, graphite (medium), monochrome"})
+        self.assertEqual(version.prompt, f"a tram, {PENCIL}, rnwndw")
+        self.assertEqual(version.settings["styles"][0], {"name": "anima-pencil", "trigger": PENCIL})
         self.assertEqual([node["inputs"]["lora_name"] for node in self.start.call_args.args[1].values() if node["class_type"] == "LoraLoaderModelOnly"], [str(Path("ink/rain.safetensors"))])
         self.make(sheet=told["sheet"], prompt=version.prompt, settings={"strength": 0.4})
         self.assertEqual([style.get("strength") for style in sheets.read(self.page, told["sheet"]).version().settings["styles"]], [None, 0.4])
@@ -191,7 +192,7 @@ class Wearing(Shelf):
         wear = {"styles": ["anima-pencil"]}
         told = self.make(prompt="monochrome, a tram", settings=wear).result
         read = lambda: sheets.read(self.page, told["sheet"]).version().prompt
-        self.assertEqual(read(), "monochrome, a tram, sketch, graphite (medium), monochrome")
+        self.assertEqual(read(), f"monochrome, a tram, {PENCIL}")
         self.make(sheet=told["sheet"], prompt="monochrome, a tram, sketch, charcoal", settings=wear)
         self.assertEqual(read(), "monochrome, a tram, sketch, charcoal")
         self.make(sheet=told["sheet"], prompt=read(), settings={"styles": []})
