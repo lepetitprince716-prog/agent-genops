@@ -101,6 +101,12 @@ class MusubiTuner(Place):
             plan = self.plan(source=str(self.copy()))
             self.assertEqual(handing.hand(replace(plan, values={**plan.values, "scheduler": scheduler})).left_out, left_out, scheduler)
 
+    def test_the_style_says_the_resolution_it_was_trained_at(self):
+        plan = self.plan(source=str(self.copy(common=f"{COMMON} metadata_reso")))
+        for resolution in (768, 512):
+            _, told = self.settings(replace(plan, values={**plan.values, "resolution": resolution}))
+            self.assertEqual(told["metadata_reso"], f"{resolution},{resolution}")
+
     def test_the_word_list_of_comfyui_is_laid_where_the_trainer_looks(self):
         for name in connect._FROM_COMFY:
             self.text(f"comfy_here/comfy/text_encoders/qwen25_tokenizer/{name}", name)
