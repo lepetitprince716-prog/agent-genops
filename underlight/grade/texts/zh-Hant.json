@@ -15,7 +15,7 @@
  "trouble.not_a_cube": "{given} 裡沒有完整的顏色表。請在原本的軟體裡重新匯出成 3D LUT 的 .cube。",
  "trouble.cube_too_fine": "{given} 的顏色表太細，這裡用不了。請在原本的軟體裡重新匯出成 65 點的 3D LUT。",
  "trouble.no_such_file.list_cards": "看看這裡能放什麼",
- "trouble.nothing_graded": "現在就是圖原來的顏色，還沒有東西可以存成 .cube。",
- "trouble.nothing_graded.make": "先理一理明暗",
+ "trouble.nothing_graded": "現在就是圖原來的顏色，還沒有可匯出的 .cube。",
+ "trouble.nothing_graded.make": "先自動調色",
  "trouble.cannot_save.save_cube": "存到 ComfyUI 的資料夾"
 }

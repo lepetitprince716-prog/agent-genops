@@ -88,7 +88,7 @@
  "trouble.no_editor_open": "没有编辑器回应。要让带着工作流的编辑器在浏览器里开着、看得见；或者直接给文件。",
  "trouble.no_editor_open.read_workflow": "给一个文件",
  "trouble.own_card_lacks_only": "“{card}”要用的模型 {file} 不在这台电脑上。找到后放进 {folder}。",
- "trouble.no_card_put_away": "没有收起来的卡。",
+ "trouble.no_card_put_away": "没有已归档的卡片。",
  "workshop.next.take_out": "随时可以放回来。",
  "workshop.model.controlnet": "ControlNet",
  "workshop.knob.upscale_method": "放大方法",

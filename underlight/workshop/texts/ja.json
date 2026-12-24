@@ -88,7 +88,7 @@
  "trouble.no_editor_open": "ワークフローを開いたエディターから返事がありません。ブラウザーで開いて表示しておくか、ファイルを指定してください。",
  "trouble.no_editor_open.read_workflow": "ファイルを指定する",
  "trouble.own_card_lacks_only": "「{card}」に必要なモデル {file} がこのパソコンにありません。見つけたら {folder} に入れてください。",
- "trouble.no_card_put_away": "しまってあるカードはありません。",
+ "trouble.no_card_put_away": "アーカイブしたカードはありません。",
  "workshop.next.take_out": "いつでも戻せます。",
  "workshop.model.controlnet": "ControlNet",
  "workshop.knob.upscale_method": "拡大方法",

@@ -88,7 +88,7 @@
  "trouble.no_editor_open": "No editor with a workflow answered. It has to be open and in view in the browser. Or name a file.",
  "trouble.no_editor_open.read_workflow": "Name a file",
  "trouble.own_card_lacks_only": "“{card}” needs the model {file}, which is not on this computer. Put it into {folder} when you find it.",
- "trouble.no_card_put_away": "No card has been put away.",
+ "trouble.no_card_put_away": "No card is archived.",
  "workshop.next.take_out": "It can come back at any time.",
  "workshop.model.controlnet": "ControlNet",
  "workshop.knob.upscale_method": "Upscale method",

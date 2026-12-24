@@ -15,7 +15,7 @@
  "trouble.not_a_cube": "{given} holds no whole table of colours. Export it once more as a 3D LUT.",
  "trouble.cube_too_fine": "{given} holds more colours than can be used here. Export it once more as a 3D LUT with 65 points.",
  "trouble.no_such_file.list_cards": "Read what goes here",
- "trouble.nothing_graded": "These are the picture’s own colours. There is nothing to save as a .cube yet.",
- "trouble.nothing_graded.make": "Give it an even light",
+ "trouble.nothing_graded": "These are the picture’s own colours. There is nothing to export as a .cube yet.",
+ "trouble.nothing_graded.make": "Apply auto grade",
  "trouble.cannot_save.save_cube": "Save it in ComfyUI’s folder"
 }

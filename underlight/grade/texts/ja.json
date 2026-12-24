@@ -15,7 +15,7 @@
  "trouble.not_a_cube": "{given} に、欠けのない色の表が見つかりません。元のソフトで 3D LUT の .cube として書き出し直してください。",
  "trouble.cube_too_fine": "{given} の色の表は細かすぎて、ここでは使えません。元のソフトで 65 ポイントの 3D LUT として書き出し直してください。",
  "trouble.no_such_file.list_cards": "ここに入れられるものを読む",
- "trouble.nothing_graded": "まだ元の色のままなので、.cube に保存するものがありません。",
- "trouble.nothing_graded.make": "明るさを整える",
+ "trouble.nothing_graded": "まだ元の色のままなので、.cube に書き出すものがありません。",
+ "trouble.nothing_graded.make": "自動補正をかける",
  "trouble.cannot_save.save_cube": "ComfyUI のフォルダーに保存する"
 }
