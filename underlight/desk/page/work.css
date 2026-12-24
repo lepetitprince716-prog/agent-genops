@@ -214,14 +214,16 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
 .hold .act b { white-space: nowrap }
 /* what draws now stands beside the values: its name, and yellow under it where the person chose it */
-.draws, .hold .draws { min-width: 0; max-width: 100%; flex-wrap: nowrap; white-space: nowrap; gap: 3px }
-.draws span { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.draws, .hold .draws { min-width: 0; max-width: 100%; flex-wrap: nowrap; white-space: normal; text-align: start; gap: 3px }
+.draws span { min-width: 0; overflow-wrap: anywhere }
 .draws .mine { background: var(--yours); color: var(--you-ink); padding: 0 7px; border-radius: 2px }
 .draws .quiet { flex: none; margin-right: 7px }
 .hold:has(> .with) { flex-wrap: wrap; gap: 0 16px }
 .top .hold:has(> .with), .say .hold:has(> .with) { align-items: flex-start }
 .with { display: flex; flex-wrap: wrap; gap: 0 16px; flex: 1 1 165px; min-width: 0 }
-.top.wraps .hold:has(> .with) { flex: 1 1 100% }
+.tall .top.wraps .hold:has(> .with) { flex: 1 1 100% }
+.top.wraps .hold:has(> .with) { flex: 0 1 auto }
+@media (max-width: 560px) { body:not(.tall) .top.wraps:has(.with) { flex-wrap: wrap; & .hold { flex: 1 1 250px; margin: 0 } } }
 .say .hold:has(> .with) { flex: 1 1 240px; min-width: 0 }
 .top.wraps .with .act svg { display: block }
 /* a card that asks for much: what one chooses scrolls, its button stays */
