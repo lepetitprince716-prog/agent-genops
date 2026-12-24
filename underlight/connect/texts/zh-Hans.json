@@ -4,6 +4,7 @@
  "connect.half": "只连上了一半：{name} 有了画桌的工具，还缺告诉它什么时候该用的技能。",
  "connect.half.no_folder": "只连上了一半：{name} 有了画桌的工具，但它没有放技能的文件夹，不知道什么时候该用。提要求时请说出 Underlight 这个词。",
  "connect.lines": "最外层的名字因程序而异：多数是 mcpServers，VS Code 是 servers，Zed 是 context_servers；opencode 和 Kilo Code 是 mcp，还要写 \"type\": \"local\"，并把 command 和 args 合成 command 里的一个列表。",
+ "connect.by_hand": "这个程序不在名单里？先问本人能不能把这几行加进它的设置。同意以后，在旁边留一份原文件，再加进去，然后请本人重开那个程序。",
  "connect.then.claude_desktop": "把 Claude 完全退出：右键点时钟旁边的 Claude 图标，选“退出”，再重新打开。在“设置”的“开发者”里能看到 underlight 正在运行。",
  "connect.then.claude_code": "新开一个 Claude Code 会话，输入 /mcp，能看到 underlight。",
  "connect.then.codex": "关掉 Codex 再打开，输入 /mcp，能看到 underlight。",

@@ -14,6 +14,8 @@ from underlight.connect import disconnect_every, jsonc, keeping, operations, pro
 from underlight.connect.programs import AiProgram
 from underlight.hub import Trouble, places
 from underlight.hub.call import Call
+from underlight.hub.client import plain
+from underlight.hub.operations import run
 from underlight.machine.clients import ai_clients
 from underlight.machine.host import Folders, Host, this_host
 
@@ -217,6 +219,13 @@ class Refusals(Bench):
         with self.assertRaises(Trouble) as caught:
             self.program("cursr")
         self.assertIn("cursor", caught.exception.facts["nearest"])
+
+    def test_a_program_nobody_knows_gets_the_lines_and_what_comes_first(self):
+        call = Call("en", "shell", places.guessed(), mock.Mock())
+        with mock.patch.object(operations, "one", self.program):
+            said = plain(run("connect_ai", {"program": "somebodys_own"}, call))
+        self.assertIn('"mcpServers"', said)
+        self.assertIn("Ask the person first", said.splitlines()[-1])
 
 
 class Places(Bench):

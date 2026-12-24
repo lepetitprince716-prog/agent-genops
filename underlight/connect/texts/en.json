@@ -4,6 +4,7 @@
  "connect.half": "Half connected: {name} has the tools of the desk, but not the skill that tells it when to use them.",
  "connect.half.no_folder": "Half connected: {name} has the tools of the desk, but no folder for skills, which would tell it when to use them. Say the word Underlight when you ask for something.",
  "connect.lines": "The outer name differs between programs: most say mcpServers, VS Code servers, Zed context_servers, and opencode and Kilo Code mcp, with \"type\": \"local\" and the command and its args in one list under command.",
+ "connect.by_hand": "Is it a program that is not on this list? Ask the person first whether you may add these lines to its settings. After a yes, keep a copy of the file beside it, add them, and have the person start the program again.",
  "connect.then.claude_desktop": "Close Claude completely: right-click its icon beside the clock and choose Quit. Open it again. Settings, Developer now lists underlight as running.",
  "connect.then.claude_code": "Start a new Claude Code session. The command /mcp lists underlight.",
  "connect.then.codex": "Close Codex and open it again. The command /mcp lists underlight.",

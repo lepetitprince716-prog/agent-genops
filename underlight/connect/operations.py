@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, operation, places, texts
+from ..hub import Answer, Call, Trouble, operation, places, texts
 from ..machine import Host
 from . import keeping, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, leads_to, one, server
@@ -21,13 +21,21 @@ def list_ai(call: Call) -> Answer:
     return Answer({
         "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
         "lines_note": call.say("connect.lines"),
-        "lines": json.dumps({"mcpServers": {NAME: server()}}, indent=2, ensure_ascii=False),
+        "lines": _lines(),
         "command": subprocess.list2cmdline([server()["command"], *server()["args"]]),
     })
 
 
+def _lines() -> str:
+    return json.dumps({"mcpServers": {NAME: server()}}, indent=2, ensure_ascii=False)
+
+
 def _what_connecting_writes(call: Call, program: str) -> dict[str, Any]:
-    found = one(program)
+    try:
+        found = one(program)
+    except Trouble as trouble:
+        trouble.beside = (_lines(), call.say("connect.lines"), call.say("connect.by_hand"))
+        raise
     return {"name": found.name, "file": str(found.file), "entry": _entry(found)}
 
 

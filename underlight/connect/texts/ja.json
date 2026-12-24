@@ -4,6 +4,7 @@
  "connect.half": "接続は半分だけです。{name} には机の道具がありますが、いつ使うかを教えるスキルがまだありません。",
  "connect.half.no_folder": "接続は半分だけです。{name} には机の道具がありますが、いつ使うかを教えるスキルを入れるフォルダーがありません。頼むときに「Underlight」と言ってください。",
  "connect.lines": "いちばん外側の名前はアプリで違います。多くは mcpServers、VS Code は servers、Zed は context_servers、opencode と Kilo Code は mcp で、\"type\": \"local\" を書き、command と args を command の一つのリストにまとめます。",
+ "connect.by_hand": "一覧にないプログラムなら、設定にこの行を加えてよいか、先に本人に聞きます。承諾を得たら、元のファイルの写しを横に残してから書き加え、そのプログラムを開き直してもらいます。",
  "connect.then.claude_desktop": "Claude を完全に終了します。時計の横にある Claude のアイコンを右クリックして「終了」を選び、もう一度開いてください。「設定」の「開発者」に、underlight が実行中と表示されます。",
  "connect.then.claude_code": "Claude Code で新しいセッションを始めて /mcp と入力すると、underlight が表示されます。",
  "connect.then.codex": "Codex を閉じて開き直し、/mcp と入力すると、underlight が表示されます。",
