@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.cards import shelf
 from underlight.circle.pixels import Pixels
 from underlight.flats.colour import oklab
-from underlight.grade import cube, numbers, pretend, rule, work
+from underlight.grade import cube, numbers, pretend, rule
 from underlight.grade.work import Grade
 from underlight.hub.places import ForNow
 from underlight.poster import SYSTEM_FLAGS, BrowserNotFound, find_browser
@@ -124,20 +124,14 @@ class WorkTest(unittest.TestCase):
         self.assertGreater(len(np.unique(made[..., 0])), 40000)
 
     def test_a_large_picture_takes_seconds(self) -> None:
-        import time
-
+        """What makes it slow is counted, for no two computers reckon equally fast. 24 megapixels took 7 s on twelve cores."""
         picture = np.random.default_rng(1).random((1000, 1500, 3), np.float32)
-        def least(act) -> float:
-            """Seconds of the processor, the fewest of three."""
-            began = [time.process_time()]
-            for _ in range(3):
-                act()
-                began.append(time.process_time())
-            return min(after - before for before, after in zip(began, began[1:]))
-
-        with mock.patch.object(work, "_HANDS", 1):
-            all_of_it = least(lambda: Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33)).on(picture))
-        self.assertLess(all_of_it / 2 * 16, 30, "seconds for 24 megapixels on two free cores")
+        colours, table = picture.size // 3, cube.of(lambda colours: colours, 33)
+        with mock.patch.object(rule, "graded", wraps=rule.graded) as graded, mock.patch.object(rule, "_filled", wraps=rule._filled) as searched, mock.patch.object(cube.Cube, "on", autospec=True, side_effect=cube.Cube.on) as looked_up:
+            Grade(TOGETHER["all at once"], table).on(picture)
+        self.assertEqual(sum(call.args[0].size // 3 for call in graded.call_args_list), colours)
+        self.assertEqual(sum(call.args[1].size // 3 for call in looked_up.call_args_list), colours)
+        self.assertLess(sum(call.args[0].shape[1] for call in searched.call_args_list) * rule._HALVINGS / colours, 18, "steps of the long search for a colour")
 
 
 class CubeTest(unittest.TestCase):
