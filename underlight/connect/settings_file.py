@@ -43,13 +43,11 @@ def disconnect(program: AiProgram) -> Path | None:
     """Takes our entry out. If nothing else was changed since, the file is byte for byte what it was before."""
     again = Repair("disconnect_ai", {"program": program.id})
     raw = _patiently(program, again, lambda: _read(program.file))
-    before = _before_ours(program)
+    before = _before_ours(program, raw)
     if before is not None:
         return _swap(program, again, raw, before)
     if raw and raw.decode("utf-8-sig", "replace") == _FORMATS[program.format].put("", program.section, NAME, program.entry):
-        kept = _dated(program.file)
-        _patiently(program, again, lambda: os.replace(program.file, kept))
-        return kept
+        return _swap(program, again, raw, None)
     return _change(program, again, lambda text: _FORMATS[program.format].take_out(text, program.section, NAME), None)
 
 
@@ -59,9 +57,10 @@ def _change(program: AiProgram, again: Repair, edit: Any, entry: dict[str, Any] 
         text = _text(raw)
         changed = edit(text)
         _only_ours_differs(program, text, changed, entry)
+        wanted = (codecs.BOM_UTF8 if raw.startswith(codecs.BOM_UTF8) else b"") + changed.encode("utf-8")
     except (ValueError, AttributeError, TypeError) as error:
         raise Trouble("ai_settings_unreadable", name=program.name, file=str(program.file), detail=str(error)[:160]) from None
-    return _swap(program, again, raw, (codecs.BOM_UTF8 if raw.startswith(codecs.BOM_UTF8) else b"") + changed.encode("utf-8"))
+    return _swap(program, again, raw, wanted)
 
 
 def _only_ours_differs(program: AiProgram, text: str, changed: str, entry: dict[str, Any] | None) -> None:
@@ -76,21 +75,23 @@ def _only_ours_differs(program: AiProgram, text: str, changed: str, entry: dict[
         raise ValueError("another entry would have changed")
 
 
-def _before_ours(program: AiProgram) -> bytes | None:
-    """The newest dated copy, if the file is still exactly that copy with our entry added."""
-    now = _read(program.file).decode("utf-8-sig", "replace")
+def _before_ours(program: AiProgram, raw: bytes) -> bytes | None:
+    """The newest dated copy without us, if the file is still exactly that copy with our entry added."""
+    now, form = raw.decode("utf-8-sig", "replace"), _FORMATS[program.format]
     for copy in sorted(program.file.parent.glob(f"{program.file.name}.*.before-{NAME}"), reverse=True):
-        raw = _read(copy)
         try:
-            again = _FORMATS[program.format].put(_text(raw), program.section, NAME, program.entry)
-        except ValueError:
+            before = _read(copy)
+            text = _text(before)
+            again = form.put(text, program.section, NAME, program.entry)
+            if again == now and again != text and form.take_out(text, program.section, NAME) == text:
+                return before
+        except (OSError, ValueError):
             continue
-        if again != _text(raw) and again == now:
-            return raw
     return None
 
 
-def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes) -> Path | None:
+def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes | None) -> Path | None:
+    """`wanted` is None where no file was before ours."""
     if wanted == raw:
         return None
     # A settings file may be a link into a folder the person keeps elsewhere; the link stays.
@@ -98,25 +99,44 @@ def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes) -> Path 
     draft = file.with_name(f"{file.name}.{os.getpid()}.new")
     kept = _dated(program.file) if raw or file.exists() else None
 
+    def prepare() -> None:
+        program.file.parent.mkdir(parents=True, exist_ok=True)
+        if kept:
+            if not os.access(file, os.W_OK):
+                raise OSError(errno.EROFS, "it is write-protected")
+            _lay(kept, raw, file)
+        if wanted is not None:
+            _lay(draft, wanted, file if kept else None)
+
     def write() -> None:
         if _read(file) != raw:
             raise Trouble("ai_settings_busy", again, name=program.name, file=str(file))
-        if kept:
-            shutil.copymode(file, draft)
-        os.replace(draft, file)
+        file.unlink() if wanted is None else os.replace(draft, file)
 
-    def prepare() -> None:
-        file.parent.mkdir(parents=True, exist_ok=True)
-        if kept:
-            shutil.copy2(file, kept)
-        draft.write_bytes(wanted)
-
-    _patiently(program, again, prepare)
     try:
+        _patiently(program, again, prepare)
         _patiently(program, again, write)
+    except Trouble:
+        if kept:
+            kept.unlink(missing_ok=True)
+        raise
     finally:
         draft.unlink(missing_ok=True)
     return kept
+
+
+def _lay(target: Path, content: bytes, like: Path | None) -> None:
+    """A new file with the owner and the rights of the old one. Keys may stand in it, so nobody else can read it before."""
+    target.unlink(missing_ok=True)
+    with open(target, "xb", opener=lambda path, flags: os.open(path, flags, 0o600 if like else 0o666)) as file:
+        file.write(content)
+        file.flush()
+        os.fsync(file.fileno())
+    if like:
+        old, new = like.stat(), target.stat()
+        if (old.st_uid, old.st_gid) != (new.st_uid, new.st_gid):
+            os.chown(target, old.st_uid, old.st_gid)
+        shutil.copymode(like, target)
 
 
 def _patiently(program: AiProgram, again: Repair, act: Callable[[], Any]) -> Any:
