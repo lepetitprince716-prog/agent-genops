@@ -72,11 +72,13 @@ def _below(abouts: dict[str, About], names: list[str], root: Path) -> Iterator[C
     yield from _named(abouts, names, root)
     for folder in _folders(root):
         yield from _named(abouts, names, folder)
+        yield from _carried(abouts, folder)
         if _SOUNDS_LIKE.search(folder.name):
             yield from _houses(abouts, folder)
             for inner in _folders(folder):
                 yield from _houses(abouts, inner)
                 yield from _named(abouts, names, inner)
+                yield from _carried(abouts, inner)
 
 
 def _named(abouts: dict[str, About], names: list[str], folder: Path) -> Iterator[Copy]:
@@ -110,10 +112,20 @@ def _of_managers(abouts: dict[str, About]) -> Iterator[Copy]:
     homes = [_told(file, "home") for file in (home / ".pinokio" / "config.json", settings / "Pinokio" / "config.json")]
     homes += [os.environ.get("PINOKIO_HOME"), *(root / "pinokio" for root in roots())]
     for place in _apart([*(Path(one) / "Packages" for one in libraries if one), *(Path(one) / "api" for one in homes if one)]):
-        for app in _folders(place):
-            yield from _houses(abouts, app)
-            for inner in _folders(app):
-                yield from _houses(abouts, inner)
+        yield from _apps(abouts, place)
+
+
+def _carried(abouts: dict[str, About], folder: Path) -> Iterator[Copy]:
+    """Stability Matrix keeps all it installs beside itself, as its first window proposes, and writes that down nowhere else. A mark in there tells it from any other folder called Data."""
+    if (folder / "Data" / ".sm-portable").is_file():
+        yield from _apps(abouts, folder / "Data" / "Packages")
+
+
+def _apps(abouts: dict[str, About], place: Path) -> Iterator[Copy]:
+    for app in _folders(place):
+        yield from _houses(abouts, app)
+        for inner in _folders(app):
+            yield from _houses(abouts, inner)
 
 
 def _told(file: Path, name: str) -> str:

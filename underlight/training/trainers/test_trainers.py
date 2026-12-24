@@ -290,6 +290,14 @@ class Found(Place):
         self.house("../p/api/k.pinokio/app", "kohya_ss-master")
         self.assertEqual({copy.name for copy in self.found().values()}, {"kohya_ss 28.2.0", "fluxgym 0.9.1", "SD-Trainer 2.0.0-dev", "kohya_ss 25.2.1"})
 
+    def test_a_manager_that_keeps_its_folder_beside_itself_is_found_where_it_was_unpacked(self):
+        for place in ("StabilityMatrix-win-x64", "AI/Matrix 新"):
+            self.house(f"{place}/Data/Packages/my kohya", "kohya_ss", "venv")
+        self.assertEqual(self.found(), {})
+        for place in ("StabilityMatrix-win-x64", "AI/Matrix 新"):
+            self.text(f"disk/{place}/Data/.sm-portable", "")
+        self.assertEqual({folder.relative_to(self.disk).as_posix(): copy.name for folder, copy in self.found().items()}, dict.fromkeys(("StabilityMatrix-win-x64/Data/Packages/my kohya", "AI/Matrix 新/Data/Packages/my kohya"), "kohya_ss 28.2.0"))
+
     def test_a_start_file_tells_where_the_python_is(self):
         folder, venv = self.house("AI Training/kohya_ss", "kohya_ss", None), self.python("disk/AI Training/venvs/my kohya")
         self.assertIsNone(self.found()[folder].python)
