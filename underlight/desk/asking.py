@@ -141,13 +141,14 @@ def _imagine(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer
     card = shelf.card(errand.card or "text_to_picture")
     choice = card.choice(errand.model or (top.choice if top and any(one.id == top.choice for one in card.choices) else "") or suits(call, card.choices).id)
     others, own = reading.other_pictures(call, card, errand.settings, top), errand.settings
-    known = _has_read(call.chat, choice.advice)
+    on_words = reading.parts_of(choice.advice)[0]
+    known = _has_read(call.chat, on_words)
     told |= {
         "their_words": _QUOTED.format(idea=errand.idea), "card": card.id, "model": choice.id,
         "set_by_hand": ", ".join(f"{name} {json.dumps(value, ensure_ascii=False)}" for name, value in own.items()), "they_hold": ", ".join(sheets.held_by(top)) if top else "",
         "words_now": (top.turned.get("prompt", {}).get("to") or top.prompt) if top else "", **({"wanted": "other words than words_now, for the same idea"} if top and top.idea == errand.idea and top.written_by else {}),
         "views": (_VIEWS.format(others=others) if known else batch.advice()) if others else "",
-        "writing": _advice(call, choice.advice), "for_this_card": card.how(paper if top else None),
+        "writing": _advice(call, on_words), "for_this_card": card.how(paper if top else None),
     }
     again = [*own, *(["model"] if errand.model else []), *(name for name in turned.WORDS if top and name in top.turned)]
     given = {
@@ -160,7 +161,7 @@ def _imagine(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer
 def _tune(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer:
     values, top = reading.values_on(call, errand.sheet), sheets.read(call, errand.sheet).version()
     see = {"sheet": errand.sheet, **({"number": errand.number} if errand.number else {})}
-    told |= {"their_words": _QUOTED.format(idea=top.idea), "words_now": top.prompt, "values": values.lines(), "they_hold": values.held, "first": spelled(call.door, "look", see)}
+    told |= {"their_words": _QUOTED.format(idea=top.idea), "words_now": top.prompt, "values": values.lines(), "about_values": _advice(call, reading.parts_of(values.card.choice(values.model).advice)[1]), "they_hold": values.held, "first": spelled(call.door, "look", see)}
     one = values.free[0]["id"] if values.free else "cfg"
     return Answer(told, Next("turn_values", {"settings": {one: "..."}, "why": "...", "sheet": errand.sheet}, "Leave what they hold. Write why in the language of their words, one short line about the picture."))
 
@@ -174,7 +175,7 @@ def _mend(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer:
 
 
 def _advice(call: Call, advice: str) -> str:
-    """How to write for the model, once a chat."""
+    """What the writing card of the model says, once a chat."""
     if advice and _has_read(call.chat, advice):
         return _WRITTEN
     _reads(call.chat, advice)
@@ -215,7 +216,8 @@ def _hears(call: Call, name: str, given: dict[str, Any], said: dict[str, Any]) -
     guests.works_on(call.chat, sheet or "")
     reaching.remember(call, sheet or "")
     for text in [result.get("writing"), *(model.get("writing") for model in result.get("models") or () if isinstance(model, dict))]:
-        _reads(call.chat, text if isinstance(text, str) else "")
+        for part in reading.parts_of(text.removesuffix(batch.advice())) if isinstance(text, str) else ():
+            _reads(call.chat, part)
     if name in ("make", "turn_values") and sheet and result.get("drawn", True):
         top = sheets.read(call, sheet).version()
         errands.came(call, sheet, top.id, str(given.get("why" if name == "turn_values" else "added") or ""), str(given.get("written_by") or call.ai))

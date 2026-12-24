@@ -124,6 +124,26 @@ class Asking(Table):
         self.assertTrue(self.by(self.other, "list_cards", card=CARD)["ok"])
         self.assertEqual(self.by(self.other, "listen")["result"]["writing"], again, "it read the card")
 
+    def test_who_writes_hears_of_words_and_who_turns_hears_of_values(self):
+        advice = shelf.card(CARD).choice("anima").advice
+        self.assertIn("What to turn", advice)
+        sheet = self.do("draw", idea="a fox", model="anima")["sheet"]
+        self.ask(idea="a hare", model="anima")
+        words = self.by(self.claude, "listen")["result"]["writing"]
+        self.assertNotIn("What to turn", words)
+        self.assertIn("What cost us pictures", words)
+        self.ask("tune", sheet=sheet)
+        about = self.by(self.claude, "listen")["result"]["about_values"]
+        self.assertTrue(about.startswith("What to turn"))
+        self.assertNotIn("What cost us pictures", about)
+        self.assertIn(about, self.do("write_letter", kind="tune", sheet=sheet)["letter"])
+        self.assertNotIn("What to turn", self.do("write_letter", idea="a fox", model="anima")["letter"])
+        self.ask("tune", sheet=sheet)
+        self.assertLess(len(self.by(self.claude, "listen")["result"]["about_values"]), 100, "once a chat")
+        self.ask("tune", sheet=sheet)
+        self.by(self.other, "make", idea="a crow", card=CARD, model="anima")
+        self.assertLess(len(self.by(self.other, "listen")["result"]["about_values"]), 100, "it came with the card")
+
     def test_what_the_person_set_by_hand_goes_along_and_stays_theirs(self):
         ask = self.ask(idea="a fox", settings={"steps": 12})
         given = self.by(self.claude, "listen")["next"]["with"]

@@ -11,6 +11,7 @@ from ..hub import Call, Trouble, sheets, turned
 
 _LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+(?: ?[2-9])?)[\s*_]*[:：][\s*_]*(.*)$")
 _VIEW = re.compile(r"view ?([2-4])")
+_ON_TURNING = re.compile(r"^What to turn[^\n]*:\n(?:[-*] [^\n]*(?:\n|$))+", re.M)
 _NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -40,6 +41,11 @@ def values_on(call: Call, sheet: str) -> Values:
     known = [side for one in told for side in ([{"id": name, "kind": "number", **one[name]} for name in SIZE if name in one] if one["kind"] == "size" else [one])]
     free = [one for one in known if one["kind"] in ("number", "choice") and one["id"] not in (*held, "model") and "of" not in one and not (one["id"] == "strength" and (len(styles) != 1 or "styles" in held))]
     return Values(card, before.model or before.choice.id, tuple(free), holding.told(call, card, {**before.settings, "model": before.model or before.choice.id}, before.held), now)
+
+
+def parts_of(advice: str) -> tuple[str, str]:
+    """What a writing card says about the words, and what it says about the values."""
+    return re.sub(r"\n{3,}", "\n\n", _ON_TURNING.sub("", advice)).strip(), "".join(_ON_TURNING.findall(advice)).strip()
 
 
 def other_pictures(call: Call, card: shelf.Card, own: dict[str, Any], top: sheets.Version | None) -> int:

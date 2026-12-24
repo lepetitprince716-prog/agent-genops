@@ -52,7 +52,7 @@ def _about_words(call: Call, idea: str, card: str, model: str, sheet: str, setti
     paper = paper if paper and paper.now else None
     others = reading.other_pictures(call, chosen, settings, paper.version() if paper else None)
     return _file("letter").format(
-        idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(paper), choice.advice.strip()))),
+        idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(paper), reading.parts_of(choice.advice)[0]))),
         views="".join(_VIEWS.format(number=number, what=what) for number, what in enumerate(_READINGS[:others], 2)),
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
@@ -63,7 +63,7 @@ def _about_values(call: Call, sheet: str) -> str:
     english = shelf.told(replace(call, language="en"), values.card)
     return _file("tune").format(
         idea=top.idea, card=english["name"], model=next((one["name"] for one in english["models"] if one["id"] == values.model), values.model), prompt=top.prompt or top.idea,
-        held=f"\nI set these myself, leave them as they are: {values.held}\n" if values.held else "", values="\n".join(values.lines()), language=_LANGUAGES[call.language],
+        held=f"\nI set these myself, leave them as they are: {values.held}\n" if values.held else "", values="\n".join(filter(None, (*values.lines(), "\n" + about if (about := reading.parts_of(values.card.choice(values.model).advice)[1]) else ""))), language=_LANGUAGES[call.language],
     )
 
 
