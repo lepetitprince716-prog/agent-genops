@@ -11,6 +11,8 @@ from . import beginning, bringing, foreign, holding, laying, shelf, takes, timin
 from .foreign import here_first, reads, surely_reads, takes_it
 from .shelf import for_another
 
+_WORDS = ("prompt", "added", "written_by", "wrote")
+
 
 @operation()
 def list_cards(call: Call, card: Annotated[str, "One card's id, to read all about it, also how each of its models wants to be written to."] = "") -> Answer:
@@ -89,7 +91,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         _runs(call, words, chosen, choice, given)
         raise not_here(call, choice, absent, *_with_less_to_load(call, chosen, choice, given))
     chosen.ready(call, choice)
-    set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
+    set_to |= wearing.fitted(call, choice, set_to, {**_once_more(call, given), "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
     words = given["prompt"] or _own_words(chosen, choice) or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
@@ -120,6 +122,12 @@ def _own_words(card: shelf.Card, choice: shelf.Choice) -> str:
         node, _, port = place.rpartition(".")
         return card.graph(choice, {})[node]["inputs"][port]
     return ""
+
+
+def _once_more(call: Call, given: dict[str, Any]) -> dict[str, Any]:
+    """The same call for a repair. Words that came from the sheet, which only they have a `wrote` for, are taken from there again. The page always says the idea."""
+    from_the_sheet = (*_WORDS, *(() if call.door == "page" else ("idea",))) if "wrote" in given else ()
+    return {name: value for name, value in given.items() if name not in from_the_sheet}
 
 
 def _place_of(before: holding.Before | None, card: shelf.Card, idea: str) -> dict[str, Any]:
@@ -184,17 +192,21 @@ def _settings(
     own = {name: value for name, value in given["settings"].items() if name not in card.takes}
     own = own if card.own_dial("strength") else with_strength(own, kept)
     known = card.known(call, choice)
+    said = card.spelled_out(own, choice)
+    lying = {name: value for name, value in {**kept, **said}.items() if name not in said or before and value in (before.settings.get(name), before.drew.get(name))}
+    here, _, swapped = bringing.usable(card, choice, lying, known)
+    unread = {name: here[name] for name in swapped if bringing.is_number(here[name])}
+    if lacking := [name for name in lying if name in swapped and name not in unread]:
+        raise _with_the_tested_ones(call, card, choice, given, {name: (lying[name], here[name]) for name in lacking})
     try:
         drawn = [before.settings, before.drew] if before and before.choice.id == choice.id else []
-        set_to = card.settings({**kept, **card.spelled_out(own, choice)}, choice, known, drawn)
+        set_to = card.settings({**kept, **said, **unread}, choice, known, drawn)
         asked = holding.said(card, choice, given["asked_for"])
     except Trouble as trouble:
-        if trouble.code == "not_a_choice" and before and trouble.facts["given"] in (was.get(trouble.facts["argument"]) for was in (before.settings, before.drew)):
-            raise _with_the_tested_one(call, card, choice, given, trouble) from None
         raise with_another_model(call, card, given, trouble) if trouble.code == "dial_not_here" else trouble from None
     if held is None:
         _ask_first(call, card, choice, given, before, set_to, [*(set(set_to) - {*wearing.NAMES}), "model"])
-        on_page = [*(name for name in card.spelled_out(own, choice) if name != beginning.NAME), *(["model"] if given["model"] else [])] if call.door == "page" else []
+        on_page = [*(name for name in said if name != beginning.NAME), *(["model"] if given["model"] else [])] if call.door == "page" else []
         staying = [name for name in (before.held if before else ()) if name in kept or name == "seed" or name == "model" and before.choice.id == choice.id]
         hold = holding.names(card, choice, [*staying, *asked, *on_page])
     else:
@@ -203,8 +215,8 @@ def _settings(
         set_to["seed"] = before.settings.get("seed")
     same = before is not None and before.choice.id == choice.id
     goes_on = {name: value for name, value in kept.items() if same or name in hold}  # another model has values of its own for what nobody holds
-    wanted = {**goes_on, **{name: value for name, value in card.spelled_out(own, choice).items() if value is not None}}
-    return set_to, tuple(name for name in hold if name in set_to or name == "model"), bringing.between(card, choice, wanted, set_to)
+    wanted = {**goes_on, **{name: value for name, value in said.items() if value is not None}}
+    return set_to, tuple(name for name in hold if name in set_to or name == "model"), bringing.between(card, choice, wanted, set_to, unread)
 
 
 def with_strength(own: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
@@ -230,7 +242,7 @@ def _ask_first(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[s
         taken.append("model")
     if taken:
         names = sheets.plainly_named(taken)
-        again = {name: value for name, value in given.items() if value} | {"asked_for": [*dict.fromkeys([*given["asked_for"], *names])]}
+        again = {name: value for name, value in _once_more(call, given).items() if value} | {"asked_for": [*dict.fromkeys([*given["asked_for"], *names])]}
         raise Trouble("person_holds", Repair("make", again), Repair("give_back", {"settings": names, "sheet": given["sheet"]}), held=holding.told(call, card, {**before.settings, "model": before.choice.id}, taken), names=", ".join(names))
 
 
@@ -249,13 +261,16 @@ def with_another_model(call: Call, card: shelf.Card, given: dict[str, Any], trou
     return Trouble("dial_not_here", *repairs, model=call.say(f"card.{card.id}.model.{facts['model']}"), setting=holding.name_of(call, card, facts["setting"]), other=call.say(f"card.{card.id}.model.{other.id}"))
 
 
-def _with_the_tested_one(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], trouble: Trouble) -> Trouble:
-    """The sheet comes from a ComfyUI with more to choose from, or a node pack went since."""
-    name = trouble.facts["argument"]
-    tested = bringing.usable(card, choice, {name: trouble.facts["given"]}, card.known(call, choice))[0][name]
-    from_the_sheet = ("prompt", "added", "written_by", "wrote") if call.door == "page" else ()  # the page's own door takes them from there
-    again = {key: value for key, value in given.items() if value and key not in from_the_sheet} | {"settings": {**given["settings"], name: tested}}
-    return Trouble("choice_not_here", Repair("make", again), setting=holding.name_of(call, card, name), given=trouble.facts["given"], tested=tested)
+def _with_the_tested_ones(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], lacking: dict[str, tuple[Any, Any]]) -> Trouble:
+    """The sheet comes from a ComfyUI with more to choose from, or a node pack went since. `lacking` has what stands there and what is tested, by name."""
+    from_the_sheet = _WORDS if call.door == "page" else ()  # the page's own door takes them from there
+    again = {name: value for name, value in _once_more(call, given).items() if value and name not in from_the_sheet} | {"settings": {**given["settings"], **{name: tested for name, (_, tested) in lacking.items()}}}
+    standing, between = {name: bringing.short(was) for name, (was, _) in lacking.items()}, call.say("words.between")
+    tested = between.join(str(tested) for _, tested in lacking.values())
+    if len(lacking) > 1:
+        return Trouble("choices_not_here", Repair("make", again), given=holding.told(call, card, standing, standing), tested=tested)
+    (name, was), = standing.items()
+    return Trouble("choice_not_here", Repair("make", again), setting=holding.name_of(call, card, name), given=was, tested=tested)
 
 
 def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:
@@ -292,7 +307,7 @@ def _standing_in(call: Call, card: shelf.Card, choice: shelf.Choice) -> shelf.Ch
 def _with_less_to_load(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> tuple[Repair, ...]:
     """The same wish with the model that does the same work, when that one or more of it is on this computer."""
     other = next((one for one in card.choices if one.model and one.model == bundle(choice.model).get("instead") and len(missing(call, one.model)) < len(missing(call, choice.model))), None)
-    return (Repair("make", {name: value for name, value in for_another(card, other, given).items() if value}),) if other else ()
+    return (Repair("make", {name: value for name, value in for_another(card, other, _once_more(call, given)).items() if value}),) if other else ()
 
 
 def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:

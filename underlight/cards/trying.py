@@ -23,6 +23,7 @@ class Ground:
     card: shelf.Card
     before: holding.Before
     thing: takes.Taken
+    brought: tuple[bringing.Brought, ...] = ()
 
     def laid(self, call: Call, facts: dict[str, Any]) -> laying.Laid:
         choice = self.before.choice
@@ -60,7 +61,7 @@ def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], st
     seconds = timing.expected(call, card, choice, *(with_facts(before.settings, fact) for fact in facts))
     more = [] if values or not (dial := choice.dial(setting)) else [value for value in dial.tried if value not in {fact.get(setting) for fact in facts}]
     jobs.start(call, graph, ground.paper.id, version.id, seconds, shown.of(ground.paper.id, version), facts, saves)
-    told = {"sheet": ground.paper.id, "version": version.id, "values": {str(number): plainly(fact) for number, fact in enumerate(facts, 1)}, **({"not_shown": more} if more else {}), **({"expected_seconds": seconds} if seconds else {})}
+    told = {"sheet": ground.paper.id, "version": version.id, "values": {str(number): plainly(fact) for number, fact in enumerate(facts, 1)}, **({"not_shown": more} if more else {}), **({"expected_seconds": seconds} if seconds else {}), **bringing.told(call, card, _brought(ground, setting, values))}
     return Answer(told, Next("wait", {"id": ground.paper.id}, call.say("cards.next.wait")))
 
 
@@ -162,9 +163,17 @@ def ground(call: Call, sheet: str) -> Ground:
     if shelf.is_wall(before.version):
         raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
     # five are drawn from values that can be drawn here, and each piece says the one it was drawn with
-    settings, _ = bringing.settled(card, before.choice, before.settings, card.known(call, before.choice), [before.settings])
+    settings, brought = bringing.settled(card, before.choice, before.settings, card.known(call, before.choice), [before.settings])
     before = replace(before, settings={**before.settings, **{name: value for name, value in settings.items() if name in before.settings}})
-    return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew))
+    return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew), tuple(brought))
+
+
+def _brought(ground: Ground, setting: str, values: Any) -> list[bringing.Brought]:
+    """What is the same in all of them and did not stand on the sheet like this, and each number that was asked for and lies outside."""
+    card, choice = ground.card, ground.before.choice
+    dial, asked = choice.dial(setting) or card.own_dial(setting), values if isinstance(values, list) else [values]
+    own = [one for value in asked for one in bringing.between(card, choice, {setting: value}, {setting: dial.fitted(value)})] if dial and dial.is_number else []
+    return [*(one for one in ground.brought if one.name != setting), *own]
 
 
 def _held(before: holding.Before) -> tuple[str, ...]:

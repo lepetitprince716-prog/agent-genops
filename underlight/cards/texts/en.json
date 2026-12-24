@@ -50,6 +50,8 @@
  "trouble.dial_not_here.make": "Draw it with that one",
  "trouble.choice_not_here": "{setting} is {given} on this sheet, and the ComfyUI here does not have that one.",
  "trouble.choice_not_here.make": "Draw with {tested}",
+ "trouble.choices_not_here": "{given} are on this sheet, and the ComfyUI here has none of them.",
+ "trouble.choices_not_here.make": "Draw with {tested}",
  "cards.brought": "{setting}: {why}",
  "cards.brought.lacks": "{now} instead of {given}, which the ComfyUI here does not have.",
  "cards.brought.least": "{now} instead of {given}, the least this model draws well with.",

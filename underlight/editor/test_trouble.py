@@ -14,7 +14,7 @@ STAND_INS = {
     "place.js": "export const layAgain = () => {}\n",
     "signs.js": "export { make as h } from './page.js'\n",
     "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\nexport const wordless = () => null\n",
-    "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const broughtHere = () => mark.brought ?? []\nexport const current = () => mark\nexport const facts = () => ({{ kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
+    "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const broughtHere = () => mark.brought ?? []\nexport const byHand = () => mark.held ?? {{}}\nexport const opened = [], open = async (...given) => opened.push(given)\nexport const current = () => mark\nexport const values = () => ({{ words: mark.words }})\nexport const facts = () => ({{ gone: mark.gone, touched: [], kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
     "table.js": "export const opened = []\nexport const standing = act => opened.push(act)\n",
 }
 
@@ -40,6 +40,23 @@ class Lacking(unittest.TestCase):
             seen.push(said())
             console.log(JSON.stringify(seen))
         """), [[True, []], [False, ["Sampler: euler instead of res_6s."]], True, [False, ["editor.lacks", "editor.lacks.where", "Sampler: euler instead of res_6s."]]])
+
+    def test_a_style_that_is_gone_is_said_at_once_and_left_out_without_letting_go_of_anything(self):
+        self.assertEqual(self.played("""
+            const { line } = await import('./trouble.js'), { mark, opened: laid } = await import('./sheet.js'), { opened } = await import('./table.js'), { answers, asked } = await import('./hub.js')
+            const press = async () => { line.rows.find(({ className }) => className === 'ul-ways').rows[0].onclick(); await new Promise(done => setTimeout(done, 5)) }
+            const gone = sheet => ({ code: 'style_gone', say: 'ink is gone', facts: { style: 'ink.safetensors' }, repairs: [{ do: 'make', with: { sheet, idea: '', card: 'c', model: 'fast', settings: { styles: [] } }, say: 'without' }] })
+            answers.what_is_missing = { files: [] }
+            answers.draw = { sheet: 'a', version: 'v2' }
+            Object.assign(mark, { held: { steps: 9 }, words: 'a boat', gone: gone('a') })
+            await opened[0]([], 'open')
+            const said = line.rows[0].rows.join('')
+            await press()
+            Object.assign(mark, { sheet: 'elsewhere', gone: { ...gone(''), repairs: [{ do: 'make', with: { sheet: '', card: 'c', model: 'fast', settings: { steps: 4, cfg: 2, styles: [] } }, say: 'without' }] } })
+            await opened[0]([], 'open')
+            await press()
+            console.log(JSON.stringify([said, asked.filter(([name]) => name === 'draw').map(([, { idea, model, settings }]) => [idea, model, settings]), laid]))
+        """), ["ink is gone", [["", "", {"steps": 9, "styles": []}], ["a boat", "fast", {"steps": 9, "cfg": 2, "styles": []}]], [["a", "v2"]]])
 
     def test_a_source_that_cannot_be_reached_offers_the_other_one_and_the_sheet_goes_on_with_it(self):
         self.assertEqual(self.played(f"""

@@ -50,6 +50,8 @@
  "trouble.dial_not_here.make": "换它来画",
  "trouble.choice_not_here": "这张图的{setting}是 {given}，这里的 ComfyUI 没有这一个。",
  "trouble.choice_not_here.make": "用 {tested} 画",
+ "trouble.choices_not_here": "这张图用的是{given}，这里的 ComfyUI 都没有。",
+ "trouble.choices_not_here.make": "用 {tested} 画",
  "cards.brought": "{setting}：{why}",
  "cards.brought.lacks": "{given} 换成了 {now}，这里的 ComfyUI 没有 {given}。",
  "cards.brought.least": "{given} 换成了 {now}，再小这个模型就画不好。",

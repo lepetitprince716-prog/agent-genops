@@ -95,7 +95,7 @@ globalThis.answer = (name, { sheet, version, model = 'anima', settings = {}, wor
   const free = { ...VALUES[model], ...top.given_back }, now = { ...free, ...settings }
   const underlight = { sheet, version, choice: model, settings: now, recipe: { bind: Object.fromEntries(['prompt', ...Object.keys(now)].map(each => [each, [`draw.${each}`]])) } }
   const touched = [...top.touched, ...Object.keys(settings).filter(each => settings[each] !== free[each])]
-  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', on_top: true, drew_with: 'anima', turned: {}, turns: 1, outside: null, dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
+  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', on_top: true, drew_with: 'anima', turned: {}, turns: 1, outside: null, dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], brought: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
 }
 globalThis.shown = () => app.graph
 const live = await import('./live.js'), opens = async (...given) => { await sheet.open(...given); await sheet.dress(); globalThis.stand([], 'open') }
@@ -153,7 +153,20 @@ sheet.put({ steps: 11 })
 await sheet.dress().catch(() => {})
 sheet.refresh()
 console.log(JSON.stringify([asked.at(-1)[1], sheet.facts().dials, yellow]))""")
-        self.assertEqual(said, [{"sheet": "wxyz", "empty_for": "c", "model": "anima"}, ["steps"], []])
+        self.assertEqual(said, [{"sheet": "wxyz", "empty_for": "c", "model": "anima", "standing": {"steps": 11, "seed": 5}}, ["steps"], []])
+
+    def test_a_file_from_another_desk_stands_with_the_values_this_comfyui_takes(self):
+        said = self.played("""
+await sheet.open('abcd', 'v1')
+const mine = globalThis.answer
+globalThis.answer = (name, given) => { if (given.version) throw new Error('unknown'); return { ...mine(name, given), brought: [{ was: { steps: 0 }, now: { steps: 6 }, say: 'Steps: 6 instead of 0.', line: '6 instead of 0.' }] } }
+Object.assign(app.graph.extra.underlight, { sheet: 'wxyz', card: 'c', settings: { steps: 0, seed: 5 } })
+sheet.put({ steps: 0 })
+await sheet.dress()
+const { settings, brought } = app.graph.extra.underlight, line = sheet.broughtHere().map(({ line }) => line)
+sheet.put({ steps: 9 })
+console.log(JSON.stringify([settings, brought, line, yellow, sheet.broughtHere(), sheet.byHand()]))""")
+        self.assertEqual(said, [{"steps": 6, "seed": 5}, {"steps": 6}, ["6 instead of 0."], ["steps"], [], {"steps": 9}])
 
     def test_after_a_lost_connection_the_sheet_is_read_again(self):
         said = self.played("""

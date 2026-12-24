@@ -4,7 +4,7 @@ import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { h } from './signs.js'
 import { heed, look, said, wordless } from './said.js'
-import { askAi, broughtHere, current, facts, lay } from './sheet.js'
+import { askAi, broughtHere, byHand, current, facts, lay, open, values } from './sheet.js'
 import { standing } from './table.js'
 
 const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/', SEE = 'see'
@@ -34,6 +34,8 @@ const toTheList = () => document.querySelector('[data-testid=error-overlay-see-e
 const named = () => [...new Set((store('missingModel')?.missingModelCandidates ?? []).filter(({ isMissing }) => isMissing !== false).map(({ name }) => String(name).split(/[\\/]/).pop()))]
 const stranger = () => Boolean(current() && !current().card)
 
+/** A style on this sheet that is not on this computer. What came of the last try goes before it. */
+const gone = () => broken ? null : facts()?.gone
 const needs = () => facts()?.kinds.find(({ id }) => id === current()?.choice)?.model ?? ''
 
 async function find() {
@@ -109,7 +111,7 @@ async function whyBroken() {
 
 /** ComfyUI did not take the job at all, so the desk has never heard of it. */
 function whyRefused() {
-  if (broken || missing?.files.length || moment().phase !== 'broken') return
+  if (broken || gone() || missing?.files.length || moment().phase !== 'broken') return
   const wrong = Object.values(app.lastNodeErrors ?? {}).flatMap(({ class_type: node, errors }) => errors.map(({ message, details }) => `${node}: ${message} ${details ?? ''}`.trim()))
   const detail = wrong.join('; ') || store('executionError')?.lastPromptError?.message
   if (!detail) return
@@ -132,7 +134,8 @@ async function repair({ do: name, with: given }) {
       const { result, next } = await answer(name, given)
       answered = result.did ?? ''
       if (broken) broken = { ...broken, repairs: next?.do === 'restart_comfyui' ? [next] : [] }
-    } else if (['make', 'draw_again'].includes(name)) await ask(name === 'make' ? 'draw' : name, given)
+    } else if (name === 'make') await drawAgain(given)
+    else if (name === 'draw_again') await ask(name, given)
     else if (name === 'get_ready') {
       model = given.model
       await get()
@@ -147,6 +150,17 @@ async function repair({ do: name, with: given }) {
   }
 }
 
+/** What the person holds stays theirs. A file from elsewhere has no sheet on this desk, so its picture comes on a new one. */
+async function drawAgain(given) {
+  const { choice } = current(), known = Boolean(given.sheet), holdsModel = known && facts().touched?.includes('model')
+  const { sheet, version } = await ask('draw', {
+    ...given, ...!known && { idea: values().words },
+    model: holdsModel ? given.model ?? choice : known && given.model === choice ? '' : given.model ?? '',
+    settings: known ? { ...byHand(), ...given.settings } : { ...given.settings, ...byHand() },
+  })
+  if (sheet !== current()?.sheet) await open(sheet, version)
+}
+
 const quiet = document.head.appendChild(document.createElement('style'))
 const ROOT = ':root[data-underlight-sheet]:not([data-ul-inside])'
 
@@ -156,7 +170,7 @@ function hush() {
   const calm = where => `${ROOT} .lg-node${where} [data-testid=node-state-outline-overlay] { display: none !important; } ${ROOT} .lg-node${where} [data-part=node-frame] { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; outline: 0 !important; } ${ROOT} .lg-node${where} :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]), ${ROOT} .lg-node${where}:has(.ul-head [data-ul-name=enter]) div[data-part=node-footer] { display: none !important; } `
   let rules = ''
   if (now && line.isConnected && store('missingModel')) {
-    const told = ({ name }) => Boolean(missing?.files.includes(String(name).split(/[\\/]/).pop()))
+    const plain = name => String(name).split(/[\\/]/).pop(), known = [...missing?.files ?? [], ...Object.values(gone()?.facts ?? {}).map(plain)], told = ({ name }) => known.includes(plain(name))
     const hosts = new Set(candidates.map(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0]))
     for (const host of hosts) if (candidates.filter(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0] === host).every(told)) rules += calm(`[data-node-id="${CSS.escape(host)}"][data-error=missing]`)
     if (broken) rules += calm('[data-error=error]')
@@ -191,6 +205,7 @@ function words() {
   }
   if (refused) return { first: refused.say, repairs: refused.repairs }
   if (broken) return { first: broken.say, then: answered, repairs: broken.repairs }
+  if (gone()) return { first: gone().say, repairs: gone().repairs }
   return answered ? { quiet: true, first: answered } : null
 }
 

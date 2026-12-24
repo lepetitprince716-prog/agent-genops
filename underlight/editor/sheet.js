@@ -85,7 +85,7 @@ export const valueOf = name => {
 /** What one may write beside the prompt and did not, such as what should not be there. No version speaks of it as long as it is empty. */
 export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in settled()) && !facts()?.stands_for?.includes(name) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
 
-function values() {
+export function values() {
   const settings = { ...settled() }
   for (const name of onSheet()) settings[name] = valueOf(name)
   for (const name of Object.keys(unwritten())) if (fields(name)[0].value) settings[name] = fields(name)[0].value
@@ -103,15 +103,19 @@ export async function open(sheet, version = '', changes = {}) {
   const laid = await ask('lay_sheet', { sheet, version, ...changes })
   keep(laid)
   await app.loadGraphData(laid.document, true, true, tabOf(laid.sheet) ?? `${laid.title.replace(/[\\/:*?"<>|.]/g, ' ').trim().slice(0, 40)} ${laid.sheet}`)
-  putRight(laid)
   return laid
 }
 
-/** A sheet the person rebuilt comes as it was drawn, so a value ComfyUI does not take still stands in its fields. */
-function putRight({ brought = [], document }) {
-  if (current()?.version !== document.extra.underlight.version) return
-  const wrong = brought.flatMap(({ was, now }) => Object.keys(now).map(name => [name, was[name], now[name]])).filter(([name, was, now]) => was !== now && fields(name).length && valueOf(name) === was)
-  if (wrong.length) notByHand(() => quietly(() => put(Object.fromEntries(wrong.map(([name, , now]) => [name, now])))))
+/** A sheet the person rebuilt comes as it was drawn, and one from somebody else as it was saved, so a value ComfyUI does not take still stands in its fields. */
+function putRight(mark) {
+  const wrong = (facts()?.brought ?? []).flatMap(({ was, now }) => Object.keys(now).map(name => [name, was[name], now[name]])).filter(([name, was, now]) => was !== now && fields(name).length && valueOf(name) === was)
+  if (!wrong.length) return
+  const now = Object.fromEntries(wrong.map(([name, , now]) => [name, now]))
+  notByHand(() => quietly(() => {
+    mark.settings = { ...mark.settings, ...now }
+    mark.brought = { ...mark.brought, ...now }
+    put(now)
+  }))
 }
 
 /** What did not stand on the sheet like this, in the words of the page, as long as nobody turned it since: `{ say, line }`, the line as the ruler has it. */
@@ -124,9 +128,10 @@ const free = () => facts()?.free ?? current()?.free ?? current()?.settings ?? {}
 
 /** A file somebody was given, or one whose sheet is gone from this desk. What its card and its model can do is known all the same. */
 async function fromElsewhere(mark) {
-  const laid = await ask('lay_sheet', { sheet: mark.sheet, empty_for: mark.card, model: mark.choice })
-  laid.document.extra.underlight = { ...laid.document.extra.underlight, settings: mark.settings, shown: mark.shown, idea: mark.idea }
-  return { ...laid, words: widget('prompt')?.widget.value ?? '', free: mark.settings, touched: [], as_drawn: Boolean(mark.shown) }
+  const laid = await ask('lay_sheet', { sheet: mark.sheet, empty_for: mark.card, model: mark.choice, standing: mark.settings })
+  const settings = Object.assign({}, mark.settings, ...laid.brought.map(({ now }) => now))
+  laid.document.extra.underlight = { ...laid.document.extra.underlight, settings, shown: mark.shown, idea: mark.idea }
+  return { ...laid, words: widget('prompt')?.widget.value ?? '', free: settings, touched: [], as_drawn: Boolean(mark.shown) }
 }
 
 /** Called whenever a document of ours has been put on the canvas. */
@@ -135,6 +140,7 @@ export async function dress() {
   if (mark.card && !facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
   if (current() !== mark) return
   addChoices(mark)
+  putRight(mark)
   showPicture(mark.shown)
   refresh()
 }
@@ -203,12 +209,17 @@ async function letGo(wanted) {
   put(Object.fromEntries(onSheet().filter(name => name !== 'seed' && wanted(name)).map(name => [name, now.free[name]])))
 }
 
+/** What the person holds on this sheet, with its values. */
+export function byHand() {
+  const { settings } = values(), was = free()
+  return Object.fromEntries(onSheet().filter(name => facts()?.touched.includes(name) || was[name] !== settings[name]).map(name => [name, settings[name]]))
+}
+
 /** Another model starts from its own values. Only what the person holds goes along. */
 export async function lay({ model, settings = {} }) {
-  const now = values(), mark = current(), was = free()
-  const mine = onSheet().filter(name => facts()?.touched.includes(name) || was[name] !== now.settings[name])
+  const now = values(), mark = current()
   if (mark.version) return turn({ model: model ?? now.model })
-  await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...Object.fromEntries(mine.map(name => [name, now.settings[name]])), ...settings } })
+  await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...byHand(), ...settings } })
 }
 
 /** Yellow stands on what the person changed, and the slip for an answer goes with the words it was asked for. */

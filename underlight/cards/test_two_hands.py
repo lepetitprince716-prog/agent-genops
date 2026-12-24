@@ -11,7 +11,7 @@ from PIL.PngImagePlugin import PngInfo
 from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, shelf, trying, turning
 from underlight.cards.test_dials import GoingOn
 from underlight.desk import drawing as page
-from underlight.hub import events, jobs, settings, sheets, table, texts, turned
+from underlight.hub import events, jobs, operations, settings, sheets, table, texts, turned
 
 
 class TwoHands(GoingOn):
@@ -191,6 +191,42 @@ class Turning(TwoHands):
         asked = self.make(sheet=sheet, settings={"steps": 900})
         self.assertRegex(asked["brought_because"], r"^Steps: \d+ instead of 900, the most")
         self.assertRegex(self.by_ai(sheet, settings={"steps": 900}, asked_for=["steps"])["brought_because"], r"^Steps: \d+ instead of 900, the most")
+
+    def test_several_that_are_not_here_are_one_question(self):
+        sheet, drew = self.faulty(sampler="res_6s", scheduler="beta57", cfg="much")
+        for language in texts.LANGUAGES:
+            told = self.refused(lambda: page.draw(replace(self.page, language=language), drew.idea, sheet=sheet)).told(language)
+            self.assertEqual(told["code"], "choices_not_here")
+            for value in ("res_6s", "beta57"):
+                self.assertIn(value, told["say"])
+            self.assertIn(drew.settings["scheduler"], told["repairs"][0]["say"])
+        answer = page.draw(self.page, **told["repairs"][0]["with"]).result
+        self.assertEqual({name: self.top(sheet).settings[name] for name in ("sampler", "scheduler", "cfg")}, {name: drew.settings[name] for name in ("sampler", "scheduler", "cfg")})
+        self.assertEqual((answer["brought_to"], "much" in answer["brought_because"]), ({"cfg": drew.settings["cfg"]}, True))
+
+    def test_what_an_ai_is_offered_goes_through_and_a_held_value_is_asked_about_once(self):
+        sheet, drew = self.faulty(sampler="res_6s", scheduler="beta57")
+        sheets.change(self.page, sheet, drew.id, touched=("sampler", "scheduler"), idea="雾里的灯塔", written_by="Claude", wrote="a boat")
+        given, codes = {"sheet": sheet}, []
+        while not (told := operations.run("make", given, self.chat))["ok"] and len(codes) < 5:
+            codes.append(told["trouble"]["code"])
+            given = told["trouble"]["repairs"][0]["with"]
+        self.assertEqual(codes, ["choices_not_here", "person_holds"])
+        now = self.top(sheet)
+        self.assertEqual((now.choice, now.settings["sampler"], now.idea, now.prompt, now.written_by, now.wrote), (drew.choice, drew.settings["sampler"], "雾里的灯塔", drew.prompt, "Claude", "a boat"))
+
+    def test_a_file_of_somebody_else_is_told_what_this_comfyui_takes(self):
+        theirs = {"sampler": "res_6s" * 40, "steps": 3, "cfg": 999, "nobody_knows": 1, "styles": []}
+        laid = on_the_canvas.lay_sheet(self.page, "zzzz", empty_for="text_to_picture", model="anima", standing=theirs).result
+        self.assertEqual({name: value for one in laid["brought"] for name, value in one["now"].items()}, {"sampler": "euler", "cfg": shelf.card("text_to_picture").choice("anima").dial("cfg").high})
+        self.assertLess(max(len(one["say"]) for one in laid["brought"]), 140)
+
+    def test_five_tell_an_ai_which_numbers_lay_outside(self):
+        sheet, _ = self.faulty(cfg=999)
+        told = trying.try_values(self.chat, "steps", [0, 8, 99], sheet=sheet).result
+        dial = shelf.card("text_to_picture").choice("anima").dial("steps")
+        self.assertEqual(told["brought_to"], {"cfg": 2, "steps": [dial.low, dial.high]})
+        self.assertIn("instead of 99", told["brought_because"])
 
     def test_five_say_the_value_they_were_drawn_with(self):
         sheet, _ = self.faulty(sampler="res_6s", steps=0)

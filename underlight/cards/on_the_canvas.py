@@ -8,7 +8,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
 from ..models import listed_now, suits
-from . import bringing, drawing, holding, laying, shelf, takes
+from . import bringing, drawing, holding, laying, shelf, takes, wearing
 
 _REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_calls"}
 """Parts of the cards that turned a word into numbers before the numbers themselves could be turned."""
@@ -25,6 +25,7 @@ def lay_sheet(
     settings: Annotated[dict[str, Any], "Settings that differ from the version's."] = {},
     words: Annotated[str, "Words that differ from the version's."] = "",
     empty_for: Annotated[str, "Which card a new sheet is for."] = holding.STARTING_CARD,
+    standing: Annotated[dict[str, Any], "The settings a file of somebody else stands with in the editor. Nothing is laid with them; `brought` says which of them this ComfyUI does not take."] = {},
 ) -> Answer:
     """One version of a sheet as a document for ComfyUI's editor, with its finished picture on it."""
     lies = paper = _paper(call, sheet, version, empty_for)
@@ -43,6 +44,9 @@ def lay_sheet(
     free, _ = bringing.settled(card, choice, {**kept, **seed}, known, own)
     settings_here, brought = bringing.settled(card, choice, {**kept, **seed, **asked}, known, own)
     brought = brought if own else []  # another model has other values, and nothing was wrong with these
+    theirs = {name: value for name, value in standing.items() if name not in card.takes and card.has(name, choice)}
+    if theirs:
+        _, brought = bringing.settled(card, choice, theirs, known, [theirs])
     wanted = replace(drawn, choice=choice.id, settings=settings_here, prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
     under = sheets.under(paper, drawn) if drawn.state in ("failed", "stopped") else None
@@ -64,11 +68,21 @@ def lay_sheet(
         "lead": choice.lead, "on_top": drawn.id == paper.now, "drew_with": drawn.choice, "turned": drawn.turned, "turns": paper.turns, "outside": paper.outside,
         "dials": [dial.id for dial in choice.dials],
         "brought": [{"was": one.was, "now": one.now, "say": one.sentence(call, card), "line": one.line(call)} for one in brought],
+        "gone": _gone(call, card, choice, {"idea": drawn.idea, "settings": wearing.worn(settings_here), "sheet": paper.id} if own and not standing else {"idea": "", "settings": theirs or settings_here, "sheet": ""}),
         "stands_for": thing.stands_for,
         "own": {control.id: {option: values[control.id] for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind in ("choice", "number", "switch")},
         "called": _called(call, card, choice),
         "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
     })
+
+
+def _gone(call: Call, card: shelf.Card, choice: shelf.Choice, again: dict[str, Any]) -> dict[str, Any] | None:
+    """A style on the sheet whose file is not on this computer, with the way to draw without it. ComfyUI would only name the file."""
+    try:
+        wearing.fitted(call, choice, again["settings"], {**again, "card": card.id, "model": choice.id})
+    except Trouble as trouble:
+        return trouble.told(call.language) if trouble.code in ("style_gone", "base_gone") else None
+    return None
 
 
 def _called(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str, dict[str, str]]:

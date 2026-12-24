@@ -22,7 +22,7 @@ class Brought:
     why: str
 
     def line(self, call: Call) -> str:
-        was, now = (" × ".join(map(str, values.values())) for values in (self.was, self.now))
+        was, now = (" × ".join(map(short, values.values())) for values in (self.was, self.now))
         return call.say(f"cards.brought.{self.why}", given=was, now=now)
 
     def sentence(self, call: Call, card: Card) -> str:
@@ -46,7 +46,7 @@ def usable(card: Card, choice: Choice, given: Mapping[str, Any], known: Known) -
     controls = {control.id: control for control in card.own_controls(choice)}
     swapped |= {name for name, control in controls.items() if control.kind == "choice" and given.get(name) is not None and given[name] not in control.options}
     numbers = [dial.id for dial in choice.dials if dial.is_number] + [name for name, control in controls.items() if control.kind in ("number", "seed")]
-    swapped |= {name for name in numbers if given.get(name) is not None and not _is_number(given[name])}
+    swapped |= {name for name in numbers if given.get(name) is not None and not is_number(given[name])}
     defaults = {**{name: control.default for name, control in controls.items()}, **tested}
     return {**given, **{name: defaults[name] for name in swapped}}, here, swapped
 
@@ -61,7 +61,7 @@ def settled(card: Card, choice: Choice, given: Mapping[str, Any], known: Known, 
 def between(card: Card, choice: Choice, given: Mapping[str, Any], now: Mapping[str, Any], swapped: Iterable[str] = ()) -> list[Brought]:
     """What came out differently. Width and height are one thing."""
     swapped, found = {*swapped}, []
-    moved = [name for name, value in given.items() if value is not None and name in now and (name in swapped or _is_number(value) and _is_number(now[name]) and not dials.same_number(value, now[name]))]
+    moved = [name for name, value in given.items() if value is not None and name in now and (name in swapped or is_number(value) and is_number(now[name]) and not dials.same_number(value, now[name]))]
     if {*dials.SIZE} & {*moved}:
         sides = {**card.tested(choice), **given}
         found.append(Brought("size", {side: sides[side] for side in dials.SIZE}, {side: now[side] for side in dials.SIZE}, "nearest"))
@@ -72,8 +72,18 @@ def between(card: Card, choice: Choice, given: Mapping[str, Any], now: Mapping[s
 
 
 def told(call: Call, card: Card, brought: list[Brought]) -> dict[str, Any]:
-    """One fact and one sentence for whoever asked for the drawing."""
-    return {"brought_to": together(brought), "brought_because": " ".join(one.sentence(call, card) for one in brought)} if brought else {}
+    """One fact and one sentence for whoever asked for the drawing. Where several were asked for, all that came out differently."""
+    now: dict[str, list[Any]] = {}
+    for one in brought:
+        for name, value in one.now.items():
+            now.setdefault(name, []).append(value)
+    return {"brought_to": {name: values[0] if len(values) == 1 else values for name, values in now.items()}, "brought_because": " ".join(one.sentence(call, card) for one in brought)} if brought else {}
+
+
+def short(value: Any) -> str:
+    """What stands on a sheet may come out of anybody's file."""
+    text = " ".join(str(value).split())
+    return text if len(text) <= 40 else text[:39] + "…"
 
 
 def together(brought: list[Brought]) -> dict[str, Any]:
@@ -82,9 +92,9 @@ def together(brought: list[Brought]) -> dict[str, Any]:
 
 def _why(card: Card, choice: Choice, name: str, was: Any, now: Any) -> str:
     dial = choice.dial(name)
-    if not _is_number(now):
+    if not is_number(now):
         return "lacks"
-    if not _is_number(was):
+    if not is_number(was):
         return "unread"
     if dial and dial.low <= float(was) <= dial.high:
         return "nearest"
@@ -98,7 +108,7 @@ def _knows(dial: dials.Dial, value: Any, listed: list[Any]) -> bool:
         return False
 
 
-def _is_number(value: Any) -> bool:
+def is_number(value: Any) -> bool:
     try:
         dials.as_number("", value)
     except Trouble:
