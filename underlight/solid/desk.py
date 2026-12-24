@@ -101,7 +101,7 @@ def see_solid(
     seen = "front and its right side above, behind and its left side below" if not turn else f"from {turn} degrees"
     return Answer({
         "sheet": paper.id, "version": wanted.id, "you_see": seen, **_measured(_in_it(piece, file)), **({"poses": can} if can else {}),
-        "pictures": [{"path": f"/view?filename={path.name}&subfolder=underlight/seen&type=output&at={time.time_ns():x}"}],
+        "pictures": [{"path": f"/api/view?filename={path.name}&subfolder=underlight/seen&type=output&at={time.time_ns():x}"}],
     }, Next("open_desk", {"sheet": paper.id}, call.say("solid.next.show")))
 
 

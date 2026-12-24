@@ -105,7 +105,7 @@ const upload = () => {
     const form = new FormData()
     form.append('image', file.files[0])
     form.append('subfolder', 'underlight')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) return
     const its = await answer.json()
     stepIn(`${its.subfolder}/${its.name}`)

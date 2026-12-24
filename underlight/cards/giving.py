@@ -55,7 +55,7 @@ def written(call: Call, name: str, file: dict[str, Any]) -> Path:
 
 
 def shown(path: Path) -> str:
-    return f"/view?{urlencode({'filename': path.name, 'subfolder': 'underlight/cards', 'type': 'output'})}"
+    return f"/api/view?{urlencode({'filename': path.name, 'subfolder': 'underlight/cards', 'type': 'output'})}"
 
 
 def one_of_ours(call: Call, card: shelf.Card, choice: shelf.Choice, name: str) -> dict[str, Any]:

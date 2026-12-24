@@ -24,14 +24,14 @@ class Comfy:
         self.url = url.rstrip("/")
 
     def get(self, path: str, timeout: float = 10) -> Any:
-        return self._ask(urllib.request.Request(self.url + path), timeout)
+        return self._ask(urllib.request.Request(self._address(path)), timeout)
 
     def post(self, path: str, body: Any, timeout: float = 30, headers: dict[str, str] | None = None) -> Any:
         known = {"Content-Type": "application/json", "X-Underlight": "1", **(headers or {})}
-        return self._ask(urllib.request.Request(self.url + path, json.dumps(body).encode(), known), timeout)
+        return self._ask(urllib.request.Request(self._address(path), json.dumps(body).encode(), known), timeout)
 
     def bytes(self, path: str, timeout: float = 30) -> bytes:
-        with _direct.open(self.url + path, timeout=timeout) as answer:
+        with _direct.open(self._address(path), timeout=timeout) as answer:
             return answer.read()
 
     def state(self, patience: float) -> Literal["open", "busy", "closed", "other"]:
@@ -58,6 +58,10 @@ class Comfy:
             return True
         except (OSError, ValueError, Refused):
             return False
+
+    def _address(self, path: str) -> str:
+        """ComfyUI has everything of its own below `/api` and is going to take it away elsewhere."""
+        return self.url + (path if path.startswith(("/underlight", "/api/")) else f"/api{path}")
 
     def _ask(self, request: urllib.request.Request, timeout: float) -> Any:
         try:

@@ -75,7 +75,7 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
       form.append('image', file, file.name)
       form.append('subfolder', 'underlight')
       form.append('type', 'input')
-      const answer = await fetch('/upload/image', { method: 'POST', body: form })
+      const answer = await fetch('/api/upload/image', { method: 'POST', body: form })
       if (!answer.ok) return null
       const { subfolder, name } = await answer.json()
       return posed(`${subfolder}/${name}`)

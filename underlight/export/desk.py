@@ -570,7 +570,7 @@ def _for_an_ai(call: Call, picture: Any, layout: Any) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     name = f"underlight-saved-{hashlib.sha256(body).hexdigest()[:12]}.jpg"
     (folder / name).write_bytes(body)
-    return f"/view?filename={name}&type=temp"
+    return f"/api/view?filename={name}&type=temp"
 
 
 def _as_printed(picture: Any, profile: Path) -> Any:

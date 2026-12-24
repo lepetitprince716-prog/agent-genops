@@ -41,7 +41,7 @@ class ComfyUI:
             self._running = subprocess.Popen(words, cwd=self.engine, env=known, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
         while self._running.poll() is None:
             try:
-                self.get("/system_stats")
+                self.get("/api/system_stats")
                 time.sleep(3)
                 return True
             except OSError:
@@ -80,4 +80,4 @@ class ComfyUI:
 
     def pack_nodes(self) -> dict[str, str]:
         """Every node that came with a pack, and the folder it came from."""
-        return {name: node["python_module"].removeprefix("custom_nodes.") for name, node in self.get("/object_info").items() if node["python_module"].startswith("custom_nodes.")}
+        return {name: node["python_module"].removeprefix("custom_nodes.") for name, node in self.get("/api/object_info").items() if node["python_module"].startswith("custom_nodes.")}

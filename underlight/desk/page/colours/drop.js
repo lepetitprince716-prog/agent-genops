@@ -27,7 +27,7 @@ async function bring(file) {
     form.append('image', file, file.name || 'drawing.png')
     form.append('subfolder', 'underlight')
     form.append('type', 'input')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form })
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form })
     const { subfolder, name } = answer.ok ? await answer.json() : {}
     const brought = await act(way(), { file: name ? `${subfolder}/${name}` : file.name, title })
     if (brought) await layDown(brought)
