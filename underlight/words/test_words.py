@@ -54,6 +54,18 @@ class Reading(unittest.TestCase):
     def test_traditional_chinese_finds_the_same_words(self):
         self.assertEqual(known_words("雜貨店前的龍貓跳廣場舞"), [("雜貨店前", "in front of the small grocery shop"), ("龍貓", "Totoro"), ("跳廣場舞", "dancing together in a public square")])
 
+    def test_the_signs_that_are_used_in_taiwan_find_the_same_words(self):
+        for words, known in {
+            "老闆": "shop owner", "手錶": "wristwatch", "颱風": "typhoon", "殭屍": "zombie", "遊樂園": "amusement park", "盪鞦韆": "on a swing", "髒兮兮": "dirty", "姊姊": "older sister", "抽菸": "smoking a cigarette", "刺蝟": "hedgehog",
+            "鬱金香": "tulips", "餵貓": "feeding a cat", "摺紙": "origami", "檯燈": "desk lamp", "蕃茄": "tomato", "許願": "making a wish", "大嬸": "middle-aged woman",
+        }.items():
+            self.assertEqual(known_words(words), [(words, known)], words)
+
+    def test_every_sign_of_the_chinese_list_is_there_in_both_forms(self):
+        _, simple = (HERE / "traditional.txt").read_text(encoding="utf-8").split()
+        signs = {sign for word in json.loads((HERE / "known" / "zh.json").read_text(encoding="utf-8")) for sign in word if "\u3400" <= sign <= "\u9fff"}
+        self.assertEqual([sign for sign in sorted(signs - {*simple}) if not sign.encode("big5", "ignore")], [], "no computer in Taiwan writes these")
+
     def test_where_a_thing_is_belongs_to_the_thing(self):
         for words, place in {
             "雪の上で眠る狐": ("雪の上", "on the snow"), "箱の中を見る": ("箱の中", "in the box"), "我在桌子下面": ("桌子下面", "under the table"), "一只蹲在水坑边的猫": ("水坑边", "beside the puddle"),
