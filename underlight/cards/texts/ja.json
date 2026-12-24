@@ -31,6 +31,8 @@
  "trouble.clothes_not_named": "このモデルは、書かれていない服を描かないことがあります。子どものいる絵では、全員の服装を自分の AI に書いてもらうか、別のモデルにこの文のまま描かせてください。",
  "trouble.clothes_not_named.make": "そちらで描く",
  "trouble.clothes_not_named.write_letter": "AI 用にコピー",
+ "trouble.change_would_go": "「{change}」で変えた部分は絵の上に重なっているだけで、説明の文には入っていません。この値で描き直すと、その部分は消えます。",
+ "trouble.change_would_go.make": "その部分なしで描き直す",
  "trouble.words_need_ai": "ここを描くモデルは英語しか読めません。自分の AI に書いてもらいましょう。",
  "trouble.words_need_ai.write_letter": "AI 用にコピー",
  "cards.next.go_on": "ここから続けます。変えるところだけ書いてください。",

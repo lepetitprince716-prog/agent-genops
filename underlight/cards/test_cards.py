@@ -298,6 +298,23 @@ class Making(Desk):
         number = shelf.Control("seed", "number", low=0, high=16777215, step=1)
         self.assertEqual([repr(shelf._fitting(number, given)) for given in (4343871, "4343871", 4343871.0, 99999999, 0.5)], ["4343871", "4343871", "4343871", "16777215", "0.5"])
 
+    @with_cards("circle_it")
+    def test_a_changed_place_is_not_lost_without_a_word(self):
+        page, chat = self.call("page"), self.call("chat")
+        for written in ({}, {"prompt": "1girl, a cat, red coat", "written_by": "Claude"}):
+            paper = drawing.make(page, "a cat", model="anima", **written).result["sheet"]
+            sheets.change(page, paper, "v1", state="done", picture="a.png", width=64, height=64)
+            sheets.add(page, paper, card="circle_it", choice="klein", idea="a yellow umbrella", prompt="a yellow umbrella", settings={"steps": 4}, source="v1", state="done", picture="b.png", width=64, height=64)
+            begun = self.started.call_count
+            for call, do in ((page, "draw"), (chat, "make")):
+                given = {"card": "text_to_picture", "sheet": paper, "settings": {"cfg": 2}, **({"idea": "a cat"} if do == "draw" else {})}
+                answer = operations.run(do, given, call)
+                self.assertEqual((answer.get("trouble", {}).get("code"), self.started.call_count), ("change_would_go", begun))
+            again = answer["trouble"]["repairs"][0]
+            made = drawing.make(chat, **again["with"]).result
+            self.assertEqual((again["do"], sheets.read(page, paper).version(made["version"]).settings["cfg"]), ("make", 2))
+            sheets.change(page, paper, made["version"], state="done", picture="c.png", width=64, height=64)
+
     def test_a_bare_idea_is_led_in_and_the_words_of_an_ai_are_not(self):
         for prompt, sent in {"": "safe, a cat, no humans", "1girl, a cat": "1girl, a cat"}.items():
             made = drawing.make(self.call("page"), "a cat", prompt=prompt, model="anima").result

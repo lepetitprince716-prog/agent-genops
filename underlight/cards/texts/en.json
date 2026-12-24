@@ -31,6 +31,8 @@
  "trouble.clothes_not_named": "This model leaves clothes out when nobody names them, so for a picture with children your AI has to write what everybody wears. Another model can draw it from your sentence.",
  "trouble.clothes_not_named.make": "Draw it with that one",
  "trouble.clothes_not_named.write_letter": "Copy it for my AI",
+ "trouble.change_would_go": "What “{change}” made lies over the picture and is not in its words. Drawn anew with these values, the picture loses it.",
+ "trouble.change_would_go.make": "Draw it anew without that",
  "trouble.words_need_ai": "This is done by a model that reads only English, so your AI has to write it.",
  "trouble.words_need_ai.write_letter": "Copy it for my AI",
  "cards.next.go_on": "Go on from here: only what should differ.",

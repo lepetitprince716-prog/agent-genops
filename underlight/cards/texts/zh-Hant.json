@@ -31,6 +31,8 @@
  "trouble.clothes_not_named": "沒寫明穿著時，這個模型會漏畫衣服。畫裡有孩子時，要請你的 AI 寫清每個人穿什麼，或者換一個模型照你的這句話來畫。",
  "trouble.clothes_not_named.make": "換它來畫",
  "trouble.clothes_not_named.write_letter": "複製給我的 AI",
+ "trouble.change_would_go": "「{change}」改出來的部分蓋在圖上，不在描述裡。用這些數值重畫，這部分就沒了。",
+ "trouble.change_would_go.make": "不要這部分，重畫",
  "trouble.words_need_ai": "做這一步的模型只讀得懂英文，要請你的 AI 來寫。",
  "trouble.words_need_ai.write_letter": "複製給我的 AI",
  "cards.next.go_on": "從這裡接著畫，只寫要變的。",

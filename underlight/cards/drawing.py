@@ -135,6 +135,7 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     its = batch.resolved(call, wish, lies) if as_usual else batch.Batch(**{"variety": 0, **{name: value for name, value in wish.items() if name != "vary"}})
     kept_batch = its.told() if as_usual and not (only_one and lies and lies.batch) else dict(lies.batch) if lies else {}
     its = replace(its, count=1) if only_one else its
+    _what_would_go(call, chosen, given, before, paper)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
     if call.door != "page":
         given = _heeding(before, given)
@@ -247,6 +248,17 @@ def _can_grow(call: Call, choice: shelf.Choice, given: dict[str, Any]) -> None:
         again = {name: value for name, value in _once_more(call, given).items() if value}
         raise not_here(call, its, absent, Repair("make", {**again, "settings": {**given["settings"], "quality": "standard"}}))
     larger.ready(call, its)
+
+
+def _what_would_go(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, paper: sheets.Sheet | None) -> None:
+    """A changed place, a lamp or other colours lie over the picture and are in nobody's words. The same words drawn anew lose them, so it is said first.
+    The way on is the same order from the picture under the change."""
+    if not before or before.on_top or shelf.is_wall(before.version) or takes.needs_sheet(card.takes) or given["idea"] not in ("", before.idea) or given["prompt"] not in ("", before.prompt):
+        return
+    top = paper.version()
+    if top.card in shelf.cards() and shelf.card(top.card).envelope in ("change", "colour"):
+        again = {name: value for name, value in given.items() if value and not (call.door == "page" and name in _WORDS)}
+        raise Trouble("change_would_go", Repair("make", {**again, "card": card.id, "sheet": f"{paper.id}/{before.version.id}"}), change=call.say(f"card.{top.card}.name"))
 
 
 def _once_more(call: Call, given: dict[str, Any]) -> dict[str, Any]:
