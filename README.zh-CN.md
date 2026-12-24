@@ -1,24 +1,24 @@
 <p align="right"><sub><a href="README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<img src="assets/underlight/front-zh-Hans.jpg" width="100%" alt="夜里的水边，狐耳女孩坐在大石头一样的红毛线团上吃面。头顶挂着一张透亮的图纸，从下面能看见上面的画和参数：一家人在补一只像山那么大的袜子。一张黄纸条朝她飘下来，写着：还有另一只。">
+<p><img src="assets/underlight/front-zh-Hans.jpg" width="100%" alt="夜里的水边，狐耳女孩坐在大石头一样的红毛线团上吃面，抬头看着挂在上方的一张发亮的图纸。图纸上有一条黄纸条，写着：一家人在补一只像山那么大的袜子；下面是参数，旁边是照这句话画出来的画。另一张黄纸条朝她飘下来，写着：还有另一只。"></p>
 
 # Underlight Sketchiii
 
 **ComfyUI，就放在你常用的 AI 旁边。**
 
-你说一句话。剩下的由你的 AI 来想，写成画图模型看得懂的英文。画，是你自己的显卡画的。差一点的时候你就伸手：拧一下尺子，挪一挪灯，把不对的那一处圈出来。
+你写一句话，比如“一家人在补一只像山那么大的袜子”。你的 AI 补上细节，用英文写给画图模型。ComfyUI 是一个免费软件，用你自己的显卡把画画出来。哪里还不对，可以告诉 AI，也可以自己动手：拖一下滑杆，挪一挪灯，或者把那个地方圈出来。
 
-这里面没有 AI 助手。你平时用哪个，就带哪个来。你们聊，画就摆在旁边。
+Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗口旁边。它自己不带 AI，要连上你平时用的那个，比如 Claude、Codex 或 Trae。
+
+<p><img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边的网页上是聊出来的那张画、AI 写给模型的英文，下面是七类能做的事。"></p>
 
 <!-- FILM: put the address here -->
-<a href="assets/underlight/film-zh-Hans.webp"><img src="assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一张画，从第一句话到印好的海报，三四分钟。"></a>
+<p><a href="assets/underlight/film-zh-Hans.webp"><img src="assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一张画，从第一句话到印好的海报，三四分钟。"></a></p>
 
-<img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边的网页上是聊出来的那张画、AI 写给模型的英文，还有可以拧的参数。">
-
-## 桌上有什么
+## 能做什么
 
 <p>
-  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="820" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
+  <img src="assets/underlight/envelope-draw-zh-Hans.webp" width="824" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。">
   <img src="assets/underlight/envelope-lines-zh-Hans.webp" width="410" alt="线稿。画好的袜子，和同一张画的黑白线稿。">
   <img src="assets/underlight/envelope-colour-zh-Hans.webp" width="410" alt="上色。线稿，和每一块都铺了一种颜色的同一张。">
   <img src="assets/underlight/envelope-change-zh-Hans.webp" width="410" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
@@ -29,40 +29,44 @@
 
 - **出图**：写一句，画一张。也可以先看 32 张小样，挑一张。
 - **线稿**：照片、草稿、画好的图，都能变成黑白线稿。
-- **上色**：每一块先铺平一种颜色，点哪块换哪块。
-- **改图**：圈一处，说想变成什么，画的其余部分照旧。试过 51 个要求，一次就做对 36 个。手和窗外的景它改不好。
+- **上色**：给线稿的每一块铺平一种颜色，点哪块换哪块。
+- **改图**：圈一处，说想变成什么，画的其余部分照旧。我们试了 51 种不同的改法，每种一次，改对 36 个：衣服、颜色和脸几乎都对，加东西或换东西对了一半，手和窗外的景一个也没对。
 - **动起来**：雨、风、头发、灯光，动上几秒。
-- **3D**：把画里的东西变成能转着看、能拿去打印的模型。背面是猜的。
-- **拿去用**：加标题，放大，或者导出印刷要的文件。标题用的是真字体。
+- **3D**：把画里的东西变成能转着看、能拿去打印的模型。背面在画里看不到，是猜的。
+- **拿去用**：加标题，放大，或者导出印刷要的文件。
+
+海报上的字不是画图模型画的，是用真字体排的，时间和地点也一起排好：
+
+<p><img src="assets/underlight/posters-zh-Hans.webp" width="100%" alt="并排三张海报。《退潮》：女孩和小狗走在水上的木板路上。《深夜面包店》：红头发的女人在向日葵里大笑。《灯塔守夜人》：穿红大衣的女人在雨里等电车。"></p>
 
 ## 开始
 
-1. [下载压缩包](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip)，全部解压。
-2. 打开 `underlight\setup\windows`，双击 `Install.bat`。Windows 不认识这个文件，可能会先问你一句。
-3. 选一个新文件夹，或者选你已经有的 ComfyUI（0.46 或更新；0.46 里的节点没有尺子）。
+1. [下载压缩包](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip)（30 MB，文件名里的 agent-genops 是这个仓库的名字），全部解压。
+2. 打开 `underlight\setup\windows`，双击 `Install.bat`。Windows 没见过这个文件，会先问一句，点“运行”。如果弹出的是蓝色窗口，点“更多信息”，再点“仍要运行”。
+3. 选一个新文件夹，或者选你已经有的 ComfyUI（0.46 或更新），点“就装这儿”。
 
-选了新文件夹，装好后浏览器里会打开画桌，也就是 Underlight 的网页。装进已有的 ComfyUI，就重启 ComfyUI，再打开 `http://127.0.0.1:8188/underlight/`。画桌会先看看你的显卡，推荐一个带得动的模型，写明多大，然后等你点头。
+不需要管理员权限，也不动你的显卡驱动。选了新文件夹，装好后浏览器里会打开画桌。装进已有的 ComfyUI，就重启 ComfyUI，再打开 `http://127.0.0.1:8188/underlight/`。画桌会先看看你的显卡，推荐一个带得动的模型，写明多大，然后等你点头。
 
-也可以把这句话交给能在你电脑上动手的 AI：
+也可以交给能在你电脑上动手的 AI。把这句话给它，动手安装之前会弹出一个小窗口问你：
 
 > 在这台电脑上装好 Underlight Sketchiii，照这份说明做：https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
 **要等多久。** 时间大多花在下载上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大约一刻钟，每秒 2 MB 大约一小时，其余的事五分钟左右。安装窗口中途可以关，下次打开从断的地方接着下。
 
-**能接哪些 AI。** Claude、Codex、Cursor、Gemini CLI、Trae 等，点“连上我的 AI”就能接。别的程序只要支持 MCP，画桌会写好几行，你粘进去。网页上的 AI 也能用：把想法复制给它，再把回答贴回来。不用 AI，自己写给模型也行。
+**能接哪些 AI。** 点“连上我的 AI”，Claude、Codex、Cursor、Trae、CodeBuddy、Qwen Code、Kimi Code、opencode 等都能替你接好。别的程序如果有 MCP 设置，把画桌给出的几行复制进去。只在网页上聊天的 AI 也能用：在这台电脑的浏览器里打开它，点画桌上的“复制给我的 AI”，贴进聊天，再把回答贴回来。不用 AI，自己写给模型也行。
 
 界面有简体中文、繁體中文、English、日本語、한국어。
 
 ## 需要什么
 
 - Windows 11，64 位。
-- NVIDIA 显卡，RTX 20 系列或更新，显存 8 GB 起。3D 只在 16 GB 的卡上试过。
-- 内存 16 GB，大一些的模型要 24 或 32 GB。
-- 装 ComfyUI 时硬盘要空出 15 GB，装完占 4.6 GB。模型另算：Anima Turbo 5.6 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 38 GB 起。
+- NVIDIA 显卡，RTX 20 系列或更新，显存 8 GB 起。型号和显存在任务管理器的“性能”里看。3D 只在 16 GB 的卡上试过。
+- 电脑内存 16 GB，大一些的模型要 24 或 32 GB。
+- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 38 GB 起。
 
 在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。圈一处改约 4 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
 
-这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“新的一张”和“圈一处改”也跑得完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
+这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“新的一张”和“圈一处改”也能跑完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
 
 <p>
   <img src="assets/underlight/lion.webp" width="270" alt="狮子坐在理发椅上，鬃毛正被吹干。">
@@ -70,25 +74,25 @@
   <img src="assets/underlight/snowman.webp" width="270" alt="雪人用手替蜡烛挡雨，自己正在融化。">
 </p>
 
-## 用起来会发现的五件事
+三张都是在 RTX 5080 上画的，用的是 MOSS-Image 和画桌里能选的画风。
 
-**黄色的是你的。** 你拧过的数会变成黄色。你的 AI 看得见，想改得先问你。点“CFG 交给 AI”，它才能再动。
+## 用起来是这样
 
-**一个数，三个地方。** CFG 可以在网页上拧，可以在聊天里说，也可以在 ComfyUI 的节点里填。改了哪边，另外两边都跟着变。
+**网页、聊天和 ComfyUI 里是同一个数。** 比如 CFG，它管的是画面跟你的话跟得多紧。可以在网页上拧，可以在聊天里说，也可以在 ComfyUI 的节点里填，改了一处，另外两处跟着变。
 
-**网页背后就是画这张画的工作流。** 点“看节点”，它就在 ComfyUI 里打开。从那里画，送进去的活一样。
+<p><img src="assets/underlight/number-zh-Hans.webp" width="100%" alt="同一个 CFG 2.3 出现三次：网页上是黄色的，聊天里 AI 说的是它，ComfyUI 的节点里填的也是它。"></p>
 
-<img src="assets/underlight/number-zh-Hans.webp" width="100%" alt="同一个 CFG 2.3 出现三次：网页上是黄色的，聊天里 AI 说的是它，ComfyUI 的节点里填的也是它。">
+**你自己拧过的数会变成黄色。** 你的 AI 看得见，想改得先问你。点“CFG 交给 AI”，它才能再动。
 
-**画不下去的时候，有一句话和一个按钮。** 比如：“载入模型时显存满了。关掉其他占用显卡的程序会有帮助。”下面的按钮是“腾空显存再画一次”。
+**ComfyUI 的工作流也在。** 点“看节点”就打开。从那里画，提交的是同一个任务。
 
-<img src="assets/underlight/stopped-zh-Hans.webp" width="820" alt="网页上提示载入模型时显存满了，下面的按钮写着：腾空显存再画一次。">
+**画不下去，它会说原因。** 比如：“画的时候显存满了。把图画小一点，或者关掉其他占用显卡的程序，会有帮助。”下面的按钮是“再画一次，1088 × 720”。
 
 **下载模型之前先问你。** 多大，先写给你看。这台电脑上别的 ComfyUI 已经有的，不再下载；在另一块硬盘上的，会复制一份过来。
 
 ## 什么会离开你的电脑
 
-画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它看了你的画，那张画也会过去。画桌自己只在两件事上联网：下载你点过头的东西，查节点包。
+画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它看过的每张画也会过去。画桌自己只在两件事上联网：下载你同意的东西，查 ComfyUI 的扩展有没有问题。[它会去的每个地址](PRIVACY.md#underlight-sketchiii-会向网上要什么)都列出来了。
 
 NovelAI 是附加的，平时关着。你打开以后，你写的话会发到那里，由它来画，由它收费。Midjourney 附加件什么都不发，话由你自己复制过去。
 
@@ -96,23 +100,23 @@ NovelAI 是附加的，平时关着。你打开以后，你写的话会发到那
 
 画桌和 ComfyUI 免费，自己的显卡画多少张都不收钱。你的 AI 原来多少钱，现在还是多少钱。
 
-模型是各家做的，条款各不相同。多数允许你卖画出来的图，有的只允许收入在一定数目以下的人卖，少数只能试用，个别在一些国家不能用。下载前可以在画桌的“模型”里看。
+模型是各家做的，条款各不相同。用 Anima 画的图可以卖；Krea 2 要年收入不到一百万美元才可以卖；少数模型只能试用；MiniMax H3 在美国、欧盟、英国和韩国不能用。每个模型的条款，画桌的“模型”里都有一句话写明。
 
-## 不想要了
+## 卸载
 
-再打开一次 `Install.bat`，点“撤出来”，或者叫你的 AI 来做。画桌只有一个文件夹，会被挪到一边；各个 AI 程序里加过的设置也会去掉。画和模型都留着。跟画桌一起装的 ComfyUI 也留着，就在你当初选的文件夹里，不要了自己删。
+再打开一次 `Install.bat`，点“撤出来”，或者叫你的 AI 来做。画桌只有一个文件夹，会被挪到一边；各个 AI 程序里加过的设置也会去掉。画、模型和跟画桌一起装的 ComfyUI 都留着。这些也不想要，就关掉 ComfyUI，存好想留的画，再把当初选的那个文件夹删掉。
 
-## 只拿一样
+<p><img src="assets/underlight/rain.webp" width="100%" alt="狐耳女孩把 R、A、I、N 四个字母晾在横过街道的绳子上。"></p>
 
-<img src="assets/underlight/rain.webp" width="100%" alt="狐耳女孩把 R、A、I、N 四个字母晾在横过街道的绳子上。">
+## 已经在用 ComfyUI 的话
 
-你已经有自己的 ComfyUI，只想要这里的某一样？解压以后，在 `underlight` 文件夹里打开终端，把那一样复制过去。比如加标题：
+可以不装整张画桌，只拿其中一样。解压以后，在 `underlight` 文件夹里打开终端，用你那个 ComfyUI 的 Python 运行这一行，拿到的是加标题：
 
 ```
-python cli.py take poster --into "E:\ComfyUI_windows_portable"
+E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
 
-`python` 要用跑 ComfyUI 的那一个，便携版里是 `python_embeded\python.exe`。最后的文件夹换成你自己的。想拿别的，就换掉 `poster`：
+两处路径都换成你自己的。想拿别的，就换掉 `poster`：
 
 | 写什么 | 拿到什么 |
 |---|---|
@@ -124,13 +128,11 @@ python cli.py take poster --into "E:\ComfyUI_windows_portable"
 | `cards` | “新的一张”和“先看 32 张”，也能存成工作流文件给别人 |
 | `skills` | 只要给 AI 读的那几页：怎么给画图模型写提示词 |
 
-重启 ComfyUI，打开 `http://127.0.0.1:8188/underlight/`。每样约 16 MB，网页和“新的一张”会一起带上。`skills` 只有 120 KB 文字，不用重启。
+重启 ComfyUI，打开 `http://127.0.0.1:8188/underlight/`。每样约 16 MB，网页和“新的一张”会一起带上。`skills` 只有 125 KB 文字，不用重启。
 
 **训练用你已经有的训练器。** 用 sd-scripts，四十张画在 RTX 5080 上 23 分钟学成一个 Anima 画风 LoRA。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只试了 30 到 80 步。SimpleTuner、diffusion-pipe 和 ZenTrainer 接上了，还没跑过。
 
 各部分怎么搭在一起，看 [ARCHITECTURE](underlight/ARCHITECTURE.md)。
-
-<img src="assets/underlight/noodles.webp" width="100%" alt="夜里的谷仓，狐耳女孩坐在木桶上吃面，黄纸条像雨一样落在她身上。">
 
 ## 给用 agent 管图像模型的人
 

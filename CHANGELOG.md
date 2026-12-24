@@ -2,7 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
-- 2026-12-23: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
+- 2026-12-24: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
   - workbench is gone. Each kind of work is a card of the desk and opens as a graph of its own. `cwc` still lays out any other graph and now lies in `underlight/canvas/cwc/`.
   - canvas-turbo is gone. At normal zoom, moving a graph of 200 nodes took 21 ms a frame with it and 18 without.
   - image-prompt is now prompt-check and only checks finished words. picture-prompt, one of the desk's skills, words an idea.

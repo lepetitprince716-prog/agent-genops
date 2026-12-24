@@ -234,7 +234,7 @@ the same shape next time.
 
 | 什么时候 | 要什么 | 向哪里要 |
 | --- | --- | --- |
-| 在安装窗口里点“就放这儿” | ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
+| 在安装窗口里点“就装这儿” | ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
 | 同意下载模型或画风 | 模型文件 | modelscope.cn、huggingface.co、hf-mirror.com、civitai.com；有一个小文件来自 github.com、gh-proxy.org、gh-proxy.com |
 | 同意添加节点包 | 节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
 | | 它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |

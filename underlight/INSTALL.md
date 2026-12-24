@@ -8,7 +8,7 @@ The commands are for PowerShell and cmd. In Git Bash put paths with a backslash 
 
 ## 1. Fetch it
 
-Skip this when the files are here already. Otherwise go to a folder of the person's where it may stay, such as Downloads, and run these two lines (about 20 MB). They work in every shell:
+Skip this when the files are here already. Otherwise go to a folder of the person's where it may stay, such as Downloads, and run these two lines (about 30 MB). They work in every shell:
 
 ```
 curl.exe -L -o underlight.zip https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip

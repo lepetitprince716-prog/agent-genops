@@ -1,24 +1,24 @@
 <p align="right"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b></sub></p>
 
-<img src="assets/underlight/front-ko.jpg" width="100%" alt="여우 귀를 단 소녀가 어두운 물가에서 바위만 한 붉은 털실 뭉치에 앉아 국수를 먹고 있어요. 머리 위에는 빛나는 천이 걸려 있고, 온 가족이 산만큼 커다란 양말을 깁는 그림과 그 그림을 그린 설정이 비쳐 보여요. 노란 쪽지 한 장이 소녀 쪽으로 떨어져요. 나머지 한 짝도.">
+<p><img src="assets/underlight/front-ko.jpg" width="100%" alt="여우 귀를 단 소녀가 어두운 물가에서 바위만 한 붉은 털실 뭉치에 앉아 국수를 먹으며, 머리 위에 걸린 빛나는 큰 종이를 올려다봐요. 종이에는 온 가족이 산만큼 커다란 양말을 깁고 있다는 노란 한 줄과 설정, 그 한 줄로 그린 그림이 있어요. 노란 쪽지 한 장이 소녀 쪽으로 떨어져요. 나머지 한 짝도."></p>
 
 # Underlight Sketchiii
 
 **늘 쓰는 AI 바로 옆에, ComfyUI.**
 
-한 줄만 말하세요. 나머지는 AI가 상상해서 이미지 모델이 잘 알아듣는 영어 프롬프트로 써 줘요. 그림은 내 그래픽카드가 그려요. 거의 다 됐는데 조금 아쉬울 때는 직접 손을 대요. 눈금을 밀고, 램프를 옮기고, 마음에 안 드는 곳에 동그라미를 치면 돼요.
+‘산만큼 큰 양말을 깁는 가족’처럼 한 줄을 써요. 늘 쓰던 AI가 세부를 채워서 이미지 모델이 읽을 영어로 써 줘요. 그러면 무료 프로그램인 ComfyUI가 내 그래픽카드로 그림을 그려요. 마음에 안 드는 곳은 AI에게 말하거나 직접 고쳐요. 슬라이더를 밀고, 램프를 옮기고, 그곳에 동그라미를 치면 돼요.
 
-AI는 들어 있지 않아요. 지금 쓰는 AI를 그대로 데려오세요. 대화하는 동안 그림이 바로 옆에 놓여 있어요.
+Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화면에서는 ‘책상’이라고 불러요. AI는 들어 있지 않아서 Claude, Codex, Gemini CLI처럼 지금 쓰는 AI를 연결해요.
+
+<p><img src="assets/underlight/beside-ko.webp" width="100%" alt="왼쪽은 AI와 나눈 대화예요. 오른쪽은 그 대화로 그린 그림과 AI가 모델에게 쓴 프롬프트가 있는 페이지이고, 아래에 할 수 있는 일 일곱 가지가 있어요."></p>
 
 <!-- FILM: put the address here -->
-<a href="assets/underlight/film-ko.webp"><img src="assets/underlight/film-ko.webp" width="100%" alt="영상 보기: 첫 한마디에서 인쇄한 포스터까지, 그림 한 장이 완성되는 3~4분."></a>
-
-<img src="assets/underlight/beside-ko.webp" width="100%" alt="왼쪽은 AI와 나눈 대화예요. 오른쪽은 그 대화로 그린 그림, AI가 모델에게 쓴 프롬프트, 설정이 있는 페이지예요.">
+<p><a href="assets/underlight/film-ko.webp"><img src="assets/underlight/film-ko.webp" width="100%" alt="영상 보기: 첫 한마디에서 인쇄한 포스터까지, 그림 한 장이 완성되는 3~4분."></a><br><sub>영상 속 글은 영어예요.</sub></p>
 
 ## 할 수 있는 것
 
 <p>
-  <img src="assets/underlight/envelope-draw-ko.webp" width="820" alt="그리기. 온 가족이 산만큼 커다란 양말을 깁고 있다는 노란 한 줄과, 그 한 줄로 그린 그림.">
+  <img src="assets/underlight/envelope-draw-ko.webp" width="824" alt="그리기. ‘산만큼 큰 양말을 깁는 가족’이라는 노란 한 줄과, 그 한 줄로 그린 그림.">
   <img src="assets/underlight/envelope-lines-ko.webp" width="410" alt="선화. 채색된 양말 그림과, 같은 그림을 검은 선으로 바꾼 것.">
   <img src="assets/underlight/envelope-colour-ko.webp" width="410" alt="채색. 선화와, 칸마다 밑색을 깐 같은 그림.">
   <img src="assets/underlight/envelope-change-ko.webp" width="410" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
@@ -29,40 +29,44 @@ AI는 들어 있지 않아요. 지금 쓰는 AI를 그대로 데려오세요. �
 
 - **그리기:** 한 줄 쓰면 그림이 나와요. 작은 그림 32장을 먼저 보고 한 장을 골라도 돼요.
 - **선화:** 사진, 스케치, 채색한 그림을 흑백 선화로 바꿔요.
-- **채색:** 선화의 칸마다 밑색을 깔아요. 칸을 누르면 그 색만 바꿀 수 있어요.
-- **고치기:** 한 곳에 동그라미를 치고 어떻게 바꿀지 말하세요. 나머지는 그대로예요. 서로 다른 요청 51개 중 36개가 한 번에 됐어요. 손과 창밖 풍경은 잘 못 고쳐요.
-- **움직임:** 비, 바람, 머리카락, 빛. 그림이 몇 초 동안 움직여요.
-- **3D:** 그림 속 물건을 돌려 보고 3D 프린터로 출력할 수 있는 모델로 만들어요. 안 보이는 뒷면은 짐작해서 채워요.
-- **활용:** 진짜 폰트로 제목을 넣고, 크게 키우고, 인쇄용 파일로 저장해요.
+- **채색:** 선으로 나뉜 부분마다 밑색을 깔아요. 한 부분을 누르면 그 색만 바꿀 수 있어요.
+- **고치기:** 한 곳에 동그라미를 치고 어떻게 바꿀지 말하세요. 나머지는 그대로예요. 서로 다른 수정 51가지를 한 번씩 해 봤더니 36가지가 제대로 됐어요. 옷, 색, 얼굴은 거의 다 됐고, 무언가를 넣거나 바꾸는 일은 절반, 손과 창밖 풍경은 하나도 안 됐어요.
+- **움직임:** 비, 바람, 머리카락, 빛이 몇 초 동안 움직여요.
+- **3D:** 그림 속 물건을 돌려 보고 3D 프린터로 출력할 수 있는 모델로 만들어요. 그림에 안 보이는 뒷면은 짐작해서 채워요.
+- **활용:** 제목을 넣고, 크게 키우고, 인쇄용 파일로 저장해요.
+
+제목 글자는 이미지 모델이 그린 것이 아니에요. 진짜 폰트로 시간, 장소와 함께 넣어요.
+
+<p><img src="assets/underlight/posters-ko.webp" width="100%" alt="나란히 놓인 포스터 세 장. ‘썰물’은 물 위 나무 길을 걷는 소녀와 강아지, ‘한밤의 빵집’은 해바라기 속에서 웃는 빨간 머리 여자, ‘등대지기의 밤’은 빗속에서 전차를 기다리는 빨간 코트의 여자."></p>
 
 ## 시작하기
 
-1. [ZIP 파일을 내려받아](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) 압축을 모두 풀어요.
-2. `underlight\setup\windows` 폴더에서 `Install.bat`을 두 번 눌러요. Windows가 모르는 파일이라며 실행할지 물을 수 있어요.
-3. 새 폴더를 고르거나, 이미 쓰는 ComfyUI를 골라요. ComfyUI는 0.46 이상이어야 하고, 0.46에서는 노드에 조절 눈금이 나오지 않아요.
+1. [ZIP 파일을 내려받아](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) 압축을 모두 풀어요(30 MB, 파일 이름의 agent-genops는 이 저장소 이름이에요).
+2. `underlight\setup\windows` 폴더에서 `Install.bat`을 두 번 눌러요. 처음 보는 파일이라 Windows가 먼저 물어봐요. ‘실행’을 누르세요. 파란 창이 나오면 ‘추가 정보’를 누른 뒤 ‘실행’을 누르세요.
+3. 새 폴더나 이미 쓰는 ComfyUI(0.46 이상)를 고르고 ‘여기에 설치’를 눌러요.
 
-새 폴더에 설치했다면 브라우저에 Underlight 페이지, 곧 ‘책상’이 열려요. 쓰던 ComfyUI에 넣었다면 ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`로 들어가세요. 책상은 먼저 그래픽카드를 확인하고, 거기서 돌아가는 모델 하나를 용량과 함께 권한 다음 기다려요.
+관리자 권한은 필요 없고, 그래픽 드라이버도 건드리지 않아요. 새 폴더에 설치하면 끝날 때 브라우저에 책상이 열려요. 쓰던 ComfyUI에 넣었다면 ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`로 들어가세요. 책상은 그래픽카드를 확인하고, 거기서 돌아가는 모델 하나를 용량과 함께 추천한 다음 허락을 기다려요.
 
-내 컴퓨터에서 명령을 실행할 수 있는 AI가 있다면 이 말만 건네도 돼요.
+내 컴퓨터에서 명령을 실행할 수 있는 AI에게 맡겨도 돼요. 아래 말을 건네면, 설치하기 전에 작은 창이 떠서 먼저 물어봐요.
 
 > 이 컴퓨터에 Underlight Sketchiii를 설치해 줘. 이 안내대로 하면 돼: https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
 **걸리는 시간:** 거의 다 내려받는 시간이에요. ComfyUI가 2.1GB, 가장 작은 모델이 5.6GB라서 초당 10MB면 15분쯤, 2MB면 한 시간쯤 걸려요. 나머지는 5분 정도예요. 설치 창은 중간에 닫아도 되고, 다시 열면 이어서 받아요.
 
-**쓸 수 있는 AI:** Claude, Codex, Cursor, Gemini CLI, Trae 등은 ‘내 AI 연결’을 누르면 연결돼요. MCP를 지원하는 다른 프로그램에는 책상이 써 주는 몇 줄을 붙여 넣으세요. 웹사이트에서 쓰는 AI라면 내 생각을 복사해서 건네고, 받은 답을 책상에 붙여 넣으면 돼요. AI 없이 프롬프트를 직접 써도 그려져요.
+**쓸 수 있는 AI:** ‘내 AI 연결’에서 Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code의 Copilot 등을 연결할 수 있어요. 다른 프로그램에 MCP 설정이 있다면 책상이 보여 주는 몇 줄을 거기에 복사하세요. 채팅만 하는 AI도 쓸 수 있어요. 이 컴퓨터의 브라우저에서 그 AI를 열고, 책상에서 ‘내 AI용으로 복사’를 눌러 채팅에 붙여 넣은 다음, 답을 책상에 다시 붙여 넣으면 돼요. AI 없이 이미지 모델에게 직접 써도 그려져요.
 
 화면은 한국어, English, 日本語, 简体中文, 繁體中文으로 볼 수 있어요.
 
 ## 필요한 것
 
 - 64비트 Windows 11
-- RTX 20 시리즈 이상의 NVIDIA 그래픽카드, VRAM 8GB 이상. 3D는 16GB에서만 해 봤어요.
-- 메모리 16GB. 큰 모델은 24GB나 32GB가 필요해요.
-- ComfyUI를 설치하는 동안 디스크 여유 공간 15GB. 설치가 끝나면 4.6GB를 쓰고, 가장 작은 모델이 5.6GB를 더 써요.
+- RTX 20 시리즈 이상의 NVIDIA 그래픽카드, 그래픽 메모리(VRAM) 8GB 이상. 둘 다 작업 관리자의 ‘성능’에서 볼 수 있어요. 3D는 16GB에서만 해 봤어요.
+- 컴퓨터 메모리(RAM) 16GB. 큰 모델은 24GB나 32GB가 필요해요.
+- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 38GB부터예요.
 
 RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 한 곳 고치기는 약 4초예요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
 
-모두 Windows 11과 RTX 5080 한 장으로 잰 결과예요. ‘새 그림’과 ‘한 곳 고치기’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
+모두 Windows 11과 이 카드 한 장으로 해 본 결과예요. ‘새 그림’과 ‘한 곳 고치기’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
 
 <p>
   <img src="assets/underlight/lion.webp" width="270" alt="사자가 이발소 의자에 앉아 갈기를 드라이어로 말리고 있어요.">
@@ -70,25 +74,25 @@ RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MO
   <img src="assets/underlight/snowman.webp" width="270" alt="눈사람이 두 손으로 촛불을 비에서 가려 주며 녹고 있어요.">
 </p>
 
-## 써 보면 알게 되는 다섯 가지
+세 장 모두 RTX 5080에서 MOSS-Image와 책상에서 고를 수 있는 화풍으로 그렸어요.
 
-**노란색은 내 것이에요.** 내가 바꾼 값은 노란색이 돼요. AI는 그 값을 바꾸기 전에 나에게 물어봐야 해요. ‘CFG: AI에게 맡기기’를 누르면 다시 AI가 정할 수 있어요.
+## 써 보면 이래요
 
-**값은 하나, 보이는 곳은 셋.** CFG를 페이지에서 바꿔도, 대화로 부탁해도, ComfyUI 노드에 직접 입력해도 세 곳에 같은 숫자가 보여요.
+**페이지, 채팅, ComfyUI에 같은 숫자가 보여요.** 예를 들어 CFG는 그림이 내 말을 얼마나 엄격하게 따르는지를 정해요. 페이지에서 바꿔도, 채팅으로 부탁해도, ComfyUI 노드에 직접 입력해도 나머지 두 곳이 함께 바뀌어요.
 
-**페이지 뒤에는 실제로 그림을 그리는 워크플로가 있어요.** ‘노드 보기’를 누르면 ComfyUI에서 열려요. 거기서 실행해도 똑같은 작업이 들어가요.
+<p><img src="assets/underlight/number-ko.webp" width="100%" alt="세 곳에 보이는 같은 CFG 2.3. 페이지에서는 노란색으로, 채팅에서는 AI의 답 속에, ComfyUI에서는 노드 안에 있어요."></p>
 
-<img src="assets/underlight/number-ko.webp" width="100%" alt="세 곳에 보이는 같은 CFG 2.3. 페이지에서는 노란색으로, 채팅에서는 AI의 답 속에, ComfyUI에서는 노드 안에 있어요.">
+**내가 바꾼 숫자는 노란색이 돼요.** AI도 그걸 보고, 바꾸기 전에 나에게 물어봐야 해요. ‘CFG: AI에게 맡기기’를 누르면 다시 AI가 정할 수 있어요.
 
-**멈추면 이유 한마디와 버튼이 나와요.** “모델을 불러오는 중에 그래픽 메모리가 가득 찼습니다. 그래픽카드를 쓰는 다른 프로그램을 닫으면 도움이 됩니다.” 그 아래에 ‘그래픽 메모리를 비우고 다시 그리기’ 버튼이 있어요.
+**ComfyUI 워크플로도 그대로 있어요.** ‘노드 보기’를 누르면 열려요. 거기서 실행해도 똑같은 작업이 들어가요.
 
-<img src="assets/underlight/stopped-ko.webp" width="820" alt="그래픽 메모리가 가득 찼다는 안내와, 그 아래의 ‘그래픽 메모리를 비우고 다시 그리기’ 버튼.">
+**그리지 못하면 이유를 알려 줘요.** 예를 들면 “그리는 중에 그래픽 메모리가 가득 찼습니다. 더 작게 그리거나 그래픽카드를 쓰는 다른 프로그램을 닫으면 도움이 됩니다.” 그 아래에 ‘1088 × 720 크기로 다시 그리기’ 버튼이 있어요.
 
 **모델은 물어보고 받아요.** 용량을 먼저 보여 줘요. 이 컴퓨터의 다른 ComfyUI에 이미 있는 모델은 다시 내려받지 않아요. 다른 드라이브에 있으면 복사하기 때문에 그만큼 공간을 써요.
 
 ## 내 컴퓨터 밖으로 나가는 것
 
-그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 들여다본 그림도 함께 가요. 책상은 내가 허락한 파일을 받을 때와 노드 팩을 찾아볼 때 인터넷을 써요.
+그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 들여다본 그림도 함께 가요. 책상은 내가 허락한 파일을 받을 때와 ComfyUI 확장 기능에 문제가 없는지 찾아볼 때 인터넷을 써요. [접속하는 주소 목록(영어)](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
 
 NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트가 NovelAI로 가고, 그림도 요금도 그쪽에서 처리해요. Midjourney 추가 기능은 아무것도 보내지 않아요. 프롬프트를 직접 복사해서 옮기면 돼요.
 
@@ -96,23 +100,23 @@ NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트�
 
 책상과 ComfyUI는 무료이고, 내 그래픽카드로 그리는 그림에도 돈이 들지 않아요. AI 요금은 지금 내는 그대로예요.
 
-모델 라이선스는 만든 곳마다 달라요. 그린 그림을 팔아도 되는 모델이 많지만, 수입이 일정 금액보다 적어야 하는 모델도 있고 연구·시험용으로만 쓸 수 있는 모델도 있어요. MiniMax H3는 한국에서 쓸 수 없고, 이 모델로 만든 영상도 한국에서 쓸 수 없어요. 조건은 책상의 ‘모델’에 모델마다 한 문장으로 적혀 있어요.
+모델 라이선스는 만든 곳마다 달라요. Anima로 그린 그림은 팔아도 돼요. Krea 2는 연 수입이 100만 달러 미만일 때만 팔 수 있고, 시험용으로만 쓸 수 있는 모델도 조금 있어요. MiniMax H3는 한국에서 쓸 수 없고, 이 모델로 만든 영상도 한국에서 쓸 수 없어요. 조건은 책상의 ‘모델’에 모델마다 한 문장으로 적혀 있어요.
 
-## 지우기
+## 제거하기
 
-`Install.bat`을 다시 열어 ‘빼기’를 누르거나 AI에게 빼 달라고 하세요. Underlight 폴더를 옆으로 옮기고, AI 프로그램 설정에 넣었던 항목을 빼요. 그림과 모델은 남아요. 함께 설치한 ComfyUI도 처음에 고른 폴더에 그대로 있어요. 그 폴더까지 지우려면 남길 그림과 모델을 먼저 옮겨 두세요.
+`Install.bat`을 다시 열어 ‘빼기’를 누르거나 AI에게 빼 달라고 하세요. Underlight 폴더를 옆으로 옮기고, AI 프로그램 설정에 넣었던 항목을 빼요. 그림과 모델, 함께 설치한 ComfyUI는 남아요. 그것까지 지우려면 ComfyUI를 닫고, 남길 그림을 다른 곳에 옮긴 다음, 처음에 고른 폴더를 지우세요.
 
-## 하나만 가져가기
+<p><img src="assets/underlight/rain.webp" width="100%" alt="여우 귀 소녀가 골목을 가로지른 빨랫줄에 R, A, I, N 글자를 널어 말리고 있어요."></p>
 
-<img src="assets/underlight/rain.webp" width="100%" alt="여우 귀 소녀가 골목을 가로지른 빨랫줄에 R, A, I, N 글자를 널어 말리고 있어요.">
+## 이미 ComfyUI를 쓰고 있다면
 
-이미 쓰는 ComfyUI에 기능 하나만 넣고 싶다면, ZIP 압축을 풀고 `underlight` 폴더에서 터미널을 여세요. 제목 넣기는 이렇게 가져가요.
+전부 설치하지 않고 기능 하나만 가져갈 수 있어요. ZIP 압축을 풀고 `underlight` 폴더에서 터미널을 연 다음, 쓰던 ComfyUI의 Python으로 이 한 줄을 실행하세요. 제목 넣기가 들어가요.
 
 ```
-python cli.py take poster --into "E:\ComfyUI_windows_portable"
+E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
 
-`python`은 ComfyUI를 실행하는 Python이고, 끝의 경로는 내 ComfyUI 폴더예요. 다른 기능은 `poster` 자리에 아래 이름을 넣으세요.
+두 경로를 모두 내 ComfyUI 폴더로 바꾸세요. 다른 기능은 `poster` 자리에 아래 이름을 넣으세요.
 
 | 이름 | 가져가는 것 |
 |---|---|
@@ -124,11 +128,11 @@ python cli.py take poster --into "E:\ComfyUI_windows_portable"
 | `cards` | ‘새 그림’과 ‘먼저 32장’. 워크플로 파일로 저장해 나눌 수도 있어요 |
 | `skills` | AI가 이미지 프롬프트를 쓰기 전에 읽는 글만 |
 
-ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘새 그림’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 120KB이고, 다시 켤 필요도 없어요.
+ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘새 그림’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 125KB이고, 다시 켤 필요도 없어요.
 
 **학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner, diffusion-pipe, ZenTrainer는 연결만 해 두었고 아직 돌려 보지 않았어요.
 
-<img src="assets/underlight/noodles.webp" width="100%" alt="밤의 헛간, 여우 귀 소녀가 나무통에 앉아 국수를 먹고 노란 쪽지가 비처럼 쏟아져요.">
+각 부분이 어떻게 맞물리는지는 [ARCHITECTURE](underlight/ARCHITECTURE.md)(영어)에 있어요.
 
 ## 에이전트로 이미지 모델을 운영한다면
 

@@ -1,68 +1,72 @@
 <p align="right"><sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<img src="assets/underlight/front-en.jpg" width="100%" alt="A fox-eared girl sits by dark water on a ball of red wool as big as a boulder and eats noodles. Above her hangs a lit sheet, seen from below: a picture of a family darning a sock as big as a hill, and the settings that drew it. A yellow slip falls towards her: Now the other one.">
+<p><img src="assets/underlight/front-en.jpg" width="100%" alt="A fox-eared girl sits by dark water on a ball of red wool as big as a boulder and eats noodles. She looks up at a lit sheet that hangs over her. On it are a yellow line, A family is darning a sock as big as a hill, the settings, and the picture drawn from it. A yellow slip falls towards her: Now the other one."></p>
 
 # Underlight Sketchiii
 
 **ComfyUI beside the AI you already use.**
 
-You say one line. Your AI imagines the rest and writes it down in the English that image models read. Your graphics card draws it. When the picture is nearly right, you reach in yourself: turn a ruler, move a lamp, draw a circle around the one thing that is wrong.
+You write one line, such as "A family is darning a sock as big as a hill". Your AI works out the details and puts them into English for the image model. ComfyUI, a free program, draws the picture on your own graphics card. If something is not right yet, tell the AI, or change it yourself: move a slider, move a lamp, or draw a circle around the spot.
 
-It has no assistant of its own. You bring the one you like, and the picture lies beside you while you talk.
+Underlight is a page in your browser, called the desk, that stays open next to the chat. It has no AI of its own. You connect the one you have, for example Claude, Codex or Gemini CLI.
+
+<p><img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right, the page with the picture it asked for, the words it wrote for the model, and the seven kinds of work below."></p>
 
 <!-- FILM: put the address here -->
-<a href="assets/underlight/film-en.webp"><img src="assets/underlight/film-en.webp" width="100%" alt="Play the film: one picture from the first sentence to the printed poster, in three to four minutes."></a>
+<p><a href="assets/underlight/film-en.webp"><img src="assets/underlight/film-en.webp" width="100%" alt="Play the film: one picture from the first sentence to the printed poster, in three to four minutes."></a></p>
 
-<img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right, the page with the picture it asked for, the words it wrote for the model, and the controls.">
-
-## What is on the table
+## What you can do with it
 
 <p>
-  <img src="assets/underlight/envelope-draw-en.webp" width="820" alt="Draw. One yellow line, A family darning a sock as big as a hill, and the picture drawn from it.">
+  <img src="assets/underlight/envelope-draw-en.webp" width="824" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it.">
   <img src="assets/underlight/envelope-lines-en.webp" width="410" alt="Lines. The painted sock, and the same picture as a black line drawing.">
   <img src="assets/underlight/envelope-colour-en.webp" width="410" alt="Colour. The line drawing, and the same drawing with an even colour in each part.">
-  <img src="assets/underlight/envelope-change-en.webp" width="410" alt="Change. A yellow ring round one place in the picture, and the picture with only that thing changed.">
+  <img src="assets/underlight/envelope-change-en.webp" width="410" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
   <img src="assets/underlight/envelope-motion-en.webp" width="410" alt="Motion. The still picture, and the same picture with wind in it.">
   <img src="assets/underlight/envelope-3d-en.webp" width="410" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
   <img src="assets/underlight/envelope-use-en.webp" width="410" alt="Use it. The picture, and the poster made from it with a title and a date.">
 </p>
 
-- **Draw.** Write a line, get the picture. Or see 32 small ones first and keep one.
+- **Draw.** Write a line, get a picture. Or look at 32 small ones first and keep one.
 - **Lines.** A photo, a sketch or a painting becomes a black line drawing.
-- **Colour.** One even colour for each part. Touch a part to change it.
-- **Change.** Circle a spot and say what should be there; the rest of the picture stays as it was. Of 51 different wishes, 36 came out right at the first try. Hands, and the view through a window, are what it cannot do.
-- **Motion.** Rain, wind, hair, light: the picture lives for a few seconds.
-- **3D.** A thing from the picture becomes a model you can turn or print. Its back is a guess.
-- **Use it.** Add a title in real type, enlarge the picture, or get the right file for a print shop.
+- **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
+- **Change.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 36 came out right: nearly all for clothes, colours and faces, half when something was added or replaced, none for hands or the view through a window.
+- **Motion.** Rain, wind, hair or light moves for a few seconds.
+- **3D.** A thing from the picture becomes a model you can turn or print. Its back, which the picture does not show, is a guess.
+- **Use it.** Add a title, enlarge the picture, or get the right file for a print shop.
+
+The titles are not drawn by the image model. They are set in real typefaces, with the time and the place:
+
+<p><img src="assets/underlight/posters-en.webp" width="100%" alt="Three posters side by side. Undertow: a girl and a dog on a boardwalk over dark water. Night Bakery: a woman with red hair laughs among sunflowers. The Lighthouse Keeper: a woman in a red coat waits for the tram in the rain."></p>
 
 ## Start
 
-1. [Download the zip](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) and extract all of it.
-2. Open `underlight\setup\windows` and double-click `Install.bat`. Windows may ask first, because it does not know the file.
-3. Choose a new folder, or the ComfyUI you have (0.46 or newer; in 0.46 itself the nodes have no rulers).
+1. [Download the zip](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) (30 MB, named after this repository, agent-genops) and extract all of it.
+2. Open `underlight\setup\windows` and double-click `Install.bat`. Windows asks first, because this file is new to it: press "Run". If the window is blue, press "More info", then "Run anyway".
+3. Choose a new folder, or the ComfyUI you have (0.46 or newer), and press "Install it there".
 
-With a new folder, the desk, which is Underlight's page, then opens in your browser. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for you.
+It needs no administrator rights and leaves your graphics driver alone. With a new folder, the desk opens in your browser at the end. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for your yes.
 
-Or give this to an AI that can run commands on your computer:
+You can also leave this to an AI that can run commands on your computer. Give it this line, and a small window asks you before anything is installed:
 
 > Set up Underlight Sketchiii on this computer. Follow https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
 **How long it takes.** Nearly all of it is downloading: 2.1 GB for ComfyUI and 5.6 GB for the smallest model. That is about a quarter of an hour at 10 MB/s and about an hour at 2 MB/s, and some five minutes for everything else. You can close the installer and go on later from where it was.
 
-**Which AI.** Press "Connect my AI" for Claude, Codex, Cursor, Gemini CLI, Trae and others. For any other program that takes MCP servers, the desk writes the lines to paste. With an AI on a website, copy your idea to it and paste its answer back. You can also do without an AI and write to the image model yourself.
+**Which AI.** "Connect my AI" sets up Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code with Copilot and others. For another program with MCP settings, the desk shows the lines to copy into them. An AI you only chat with works too: open it in a browser on this computer, press "Copy for my AI" on the desk, paste that into the chat, and paste the answer back. You can also do without an AI and write to the image model yourself.
 
 The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 
 ## What you need
 
 - Windows 11, 64-bit.
-- An NVIDIA card of the RTX 20 series or newer, with 8 GB of its own memory or more. 3D has only been tried with 16.
-- 16 GB of main memory. Some models want 24 or 32.
-- 15 GB free while ComfyUI is being set up. It keeps 4.6 GB. Models come on top: Anima Turbo 5.6 GB, MOSS-Image Turbo 13, Krea 2 Turbo 18.6, and Wan 2.2 for clips 38 or more.
+- An NVIDIA graphics card, RTX 20 series or newer, with 8 GB of graphics memory (VRAM) or more. Task Manager shows both under "Performance". 3D has only been tried with 16 GB.
+- 16 GB of RAM. Some models want 24 or 32.
+- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 38 GB or more.
 
 On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
 
-All of this was tried on Windows 11 with that one card. New picture and Change a spot also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
+All of this was tried on Windows 11 with that one card. "New picture" and "Change a spot" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
 <p>
   <img src="assets/underlight/lion.webp" width="270" alt="A lion in a barber's chair has its mane blown dry.">
@@ -70,27 +74,25 @@ All of this was tried on Windows 11 with that one card. New picture and Change a
   <img src="assets/underlight/snowman.webp" width="270" alt="A snowman shelters a candle from the rain with its hands and is melting.">
 </p>
 
-All three were drawn on the RTX 5080, with MOSS-Image and styles the desk offers.
+Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
-## Five things you will notice
+## Working with it
 
-**Yellow is yours.** Turn a number and it becomes yellow. Your AI sees that and has to ask before it changes it. "Give CFG back to the AI" lets go again.
+**The page, the chat and ComfyUI show the same numbers.** CFG, for example, is how strictly the picture follows your words. Change it on the page, in the chat or in the node in ComfyUI, and the other two follow.
 
-**One number, three places.** Turn CFG on the page, ask for it in the chat, or type it into the node in ComfyUI. All three show the same number.
+<p><img src="assets/underlight/number-en.webp" width="100%" alt="CFG 2.3 three times: in yellow on the page, in the AI's answer in the chat, and in the node in ComfyUI."></p>
 
-**Behind the page lies the workflow that draws.** "See the nodes" opens it in ComfyUI. Draw from there, and the same job is sent.
+**What you set yourself turns yellow.** Your AI sees that and has to ask before it changes it. "Leave CFG to the AI" gives it back.
 
-<img src="assets/underlight/number-en.webp" width="100%" alt="CFG 2.3 three times: in yellow on the page, in the AI's answer in the chat, and in the node in ComfyUI.">
+**The ComfyUI workflow is there too.** "See the nodes" opens it. Draw from there, and the same job is sent.
 
-**When it stops, there is a sentence and a button.** "The graphics card’s memory was full while the model was loading. It helps to close other programs that use the graphics card." Below it: "Free the graphics memory and draw again".
+**When it cannot draw, it says why.** "The graphics card’s memory was full while drawing. It helps to draw smaller, and to close other programs that use the graphics card." The button below says "Draw again at 1088 × 720".
 
-<img src="assets/underlight/stopped-en.webp" width="820" alt="A message on the page says that the graphics card's memory was full. Below it is a button: Free the graphics memory and draw again.">
-
-**It asks before it loads a model.** You see the size first. A model that another ComfyUI on this computer already has is not downloaded again; from another drive it is copied.
+**It asks before it downloads a model.** You see the size first. A model that another ComfyUI on this computer already has is not downloaded again; from another drive it is copied.
 
 ## What leaves your computer
 
-Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does every picture it looks at. The desk itself goes online to download what you agreed to and to look up node packs.
+Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does every picture it looks at. The desk itself goes online to download what you agreed to and to look up extensions for ComfyUI. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
 
 NovelAI is an extra, and off until you switch it on. Then your words go to NovelAI, which draws the picture and charges you for it. The Midjourney extra sends nothing: you copy the words over yourself.
 
@@ -98,23 +100,23 @@ NovelAI is an extra, and off until you switch it on. Then your words go to Novel
 
 The desk and ComfyUI are free, and so is every picture your card draws. Your AI costs what it costs you now.
 
-The models belong to their makers, and each has its own terms. With most you may sell the pictures, with some only below a certain income, and a few are for trying out only. The desk says which, in one sentence, under "Models".
+The models belong to their makers, and each has its own terms. You may sell pictures drawn with Anima. Krea 2 allows that below an income of one million US dollars a year, a few models are for trying out only, and MiniMax H3 may not be used in the United States, the European Union, the United Kingdom or South Korea. The desk says it for each one, in one sentence, under "Models".
 
-## Getting rid of it
+## Uninstall
 
-Open `Install.bat` again and press "Take it out", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures and models stay. If ComfyUI came with the desk, it stays too, in the folder you chose, until you delete that.
+Open `Install.bat` again and press "Take it out", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. To remove those too, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
 
-## Take one piece
+<p><img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street."></p>
 
-<img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street.">
+## If you already use ComfyUI
 
-You have a ComfyUI of your own and want only one thing from here? Unpack the zip, open a terminal in its `underlight` folder, and copy that one thing over. This brings the titles:
+You can take a single piece instead of the whole desk. Unpack the zip, open a terminal in its `underlight` folder, and run this with the Python of your ComfyUI. It brings the titles:
 
 ```
-python cli.py take poster --into "E:\ComfyUI_windows_portable"
+E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
 
-`python` is the one that runs your ComfyUI, and the folder at the end is yours. For another piece, change `poster`:
+Put your own folder in both places. For another piece, change `poster`:
 
 | Piece | What you get |
 |---|---|
@@ -123,16 +125,14 @@ python cli.py take poster --into "E:\ComfyUI_windows_portable"
 | `light` | A lamp to hold over a picture |
 | `doctor` | What is wrong with your ComfyUI, and a repair where there is one |
 | `training` | A style learnt from your own pictures |
-| `cards` | New picture and See 32 first, which you can pass on as workflow files |
+| `cards` | "New picture" and "See 32 first", which you can pass on as workflow files |
 | `skills` | Only the pages an AI reads before it writes for an image model |
 
-Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and New picture in it; `skills` is 120 KB of text and needs no restart.
+Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "New picture" in it; `skills` is 125 KB of text and needs no restart.
 
 **Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080. kohya_ss, musubi-tuner, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner, diffusion-pipe and ZenTrainer are connected and have not been run.
 
 How the pieces fit together: [ARCHITECTURE](underlight/ARCHITECTURE.md).
-
-<img src="assets/underlight/noodles.webp" width="100%" alt="The fox-eared girl sits on a barrel in a barn at night and eats noodles while yellow slips rain down on her.">
 
 ## For people who run image models with agents
 
