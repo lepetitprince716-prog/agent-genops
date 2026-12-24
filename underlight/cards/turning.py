@@ -200,7 +200,7 @@ def _start(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, An
 
 
 def _ask_first(call: Call, card: shelf.Card, before: holding.Before, new: dict[str, Any], asked: set[str], again: dict[str, Any]) -> None:
-    now = {**before.settings, "model": before.model or before.choice.id, "idea": before.idea, "prompt": before.prompt}
+    now = {**before.settings, **{name: its["to"] for name, its in batch.turned_on(before).items()}, "model": before.model or before.choice.id, "idea": before.idea, "prompt": before.prompt}
     held = {*before.held, *(name for name in turned.WORDS if before.turned.get(name, {}).get("held"))}
     taken = [name for name, value in new.items() if name in held and name not in asked and drawing.differs(now.get(name), value)]
     if "prompt" in taken or ("prompt" in new and "idea" in held and "prompt" not in asked):

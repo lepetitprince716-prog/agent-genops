@@ -164,7 +164,7 @@ def _imagine(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer
 def _tune(call: Call, errand: errands.Errand, told: dict[str, Any]) -> Answer:
     values, top = reading.values_on(call, errand.sheet), sheets.read(call, errand.sheet).version()
     see = {"sheet": errand.sheet, **({"number": errand.number} if errand.number else {})}
-    told |= {"their_words": _QUOTED.format(idea=top.idea), "words_now": top.prompt, "values": values.lines(), "about_values": _advice(call, reading.parts_of(values.card.choice(values.model).advice)[1]), "they_hold": values.held, "first": spelled(call.door, "look", see)}
+    told |= {"their_words": _QUOTED.format(idea=top.idea), "words_now": top.prompt, "values": values.lines(), "about_values": "\n".join(dict.fromkeys(_advice(call, part) for part in values.about())), "they_hold": values.held, "first": spelled(call.door, "look", see)}
     one = values.free[0]["id"] if values.free else "cfg"
     return Answer(told, Next("turn_values", {"settings": {one: "..."}, "why": "...", "sheet": errand.sheet}, "Leave what they hold. Write why in the language of their words, one short line about the picture."))
 

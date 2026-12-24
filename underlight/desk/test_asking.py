@@ -147,12 +147,43 @@ class Asking(Table):
         self.assertTrue(about.startswith("What to turn"))
         self.assertNotIn("What cost us pictures", about)
         self.assertIn(about, self.do("write_letter", kind="tune", sheet=sheet)["letter"])
+        read = self.do("read_answer", kind="tune", sheet=sheet, answer="VARIETY: 75\nQUALITY: draft\nWHY: wider\nBY: Kimi")
+        self.assertEqual(read["settings"], {"variety": 75, "quality": "draft"})
         self.assertNotIn("What to turn", self.do("write_letter", idea="a fox", model="anima")["letter"])
         self.ask("tune", sheet=sheet)
         self.assertLess(len(self.by(self.claude, "listen")["result"]["about_values"]), 100, "once a chat")
         self.ask("tune", sheet=sheet)
         self.by(self.other, "make", idea="a crow", card=CARD, model="anima")
-        self.assertLess(len(self.by(self.other, "listen")["result"]["about_values"]), 100, "it came with the card")
+        about = self.by(self.other, "listen")["result"]["about_values"]
+        self.assertTrue(about.startswith(asking._WRITTEN), "it came with the card")
+        self.assertNotIn("What to turn", about)
+
+    def test_who_turns_hears_of_the_dial_and_of_how_much_is_done_for_each(self):
+        sheet = self.do("draw", idea="a fox", model="moss-turbo")["sheet"]
+        self.do("turn_by_hand", sheet=sheet, settings={"steps": 8})
+        self.ask("tune", sheet=sheet)
+        told = self.by(self.claude, "listen")["result"]
+        self.assertIn("VARIETY: now 40, from 0 to 100", told["values"])
+        self.assertTrue([line for line in told["values"] if line.startswith("QUALITY: now standard, one of draft, standard")], told["values"])
+        self.assertIn("10, 30 and 60", told["about_values"])
+        self.assertIn("hd only for a picture they have chosen", told["about_values"])
+        self.assertNotIn("tested", " ".join(told["values"]))
+        self.assertTrue([line for line in told["values"] if line.startswith("CFG: now 1") and line.endswith("usual 1")], told["values"])
+        self.assertTrue(self.by(self.claude, "turn_values", sheet=sheet, settings={"variety": 70, "quality": "draft"}, why="wider")["ok"])
+        self.assertEqual({name: self.top(sheet).turned[name]["to"] for name in ("variety", "quality")}, {"variety": 70, "quality": "draft"})
+        self.ask("tune", sheet=sheet)
+        self.assertIn("VARIETY: now 70, from 0 to 100", self.by(self.claude, "listen")["result"]["values"])
+
+    def test_the_dial_a_person_turned_is_left_to_them(self):
+        sheet = self.do("draw", idea="a fox", model="moss-turbo")["sheet"]
+        self.do("turn_by_hand", sheet=sheet, settings={"variety": 20})
+        self.ask("tune", sheet=sheet)
+        told = self.by(self.claude, "listen")["result"]
+        self.assertNotIn("VARIETY", " ".join(told["values"]))
+        self.assertNotIn("`variety`", told["about_values"])
+        self.assertIn("Variety 20", told["they_hold"])
+        refused = self.by(self.claude, "turn_values", sheet=sheet, settings={"variety": 70}, why="wider")["trouble"]
+        self.assertEqual((refused["code"], refused["facts"]["held"]), ("person_holds", "Variety 20"))
 
     def test_what_the_person_set_by_hand_goes_along_and_stays_theirs(self):
         ask = self.ask(idea="a fox", settings={"steps": 12})

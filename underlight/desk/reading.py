@@ -28,6 +28,10 @@ class Values:
     def lines(self) -> list[str]:
         return [f"{one['id'].upper()}: now {self.now.get(one['id'], one.get('tested'))}, {_reach(one)}" for one in self.free]
 
+    def about(self) -> list[str]:
+        """What the writing card of the model says about its values, and what is to be said about those of the batch."""
+        return [*filter(None, (parts_of(self.card.choice(self.model).advice)[1], batch.on_turning(one["id"] for one in self.free)))]
+
 
 def values_on(call: Call, sheet: str) -> Values:
     paper = sheets.read(call, sheet)
@@ -35,12 +39,25 @@ def values_on(call: Call, sheet: str) -> Values:
     before = holding.before(paper, card)
     if before is None:
         raise Trouble("nothing_to_vary", sheet=paper.title)
-    told = knobs.knobs_of(replace(call, door="page", language="en"), paper.id, card.id).result["knobs"]
+    result = knobs.knobs_of(replace(call, door="page", language="en"), paper.id, card.id).result
+    told, many = result["knobs"], _of_the_batch(result.get("batch"), {*turned.held(before.turned)})
     styles = [one for one in told if one["id"] == "strength" and "style" in one]
     held, now = {*before.held}, {**before.settings, **({"strength": before.settings["styles"][0].get("strength")} if len(styles) == 1 else {})}
     known = [side for one in told for side in ([{"id": name, "kind": "number", **one[name]} for name in SIZE if name in one] if one["kind"] == "size" else [one])]
     free = [one for one in known if one["kind"] in ("number", "choice") and one["id"] not in (*held, "model") and "of" not in one and not (one["id"] == "strength" and (len(styles) != 1 or "styles" in held))]
-    return Values(card, before.model or before.choice.id, tuple(free), holding.told(call, card, {**before.settings, "model": before.model or before.choice.id}, before.held), now)
+    now |= {name: told_of["now"] for name, told_of in result.get("batch", {}).items() if "now" in told_of}
+    return Values(card, before.model or before.choice.id, (*free, *many), holding.told(call, card, {**before.settings, **now, "model": before.model or before.choice.id}, before.held), now)
+
+
+def _of_the_batch(told: dict[str, Any] | None, held: set[str]) -> list[dict[str, Any]]:
+    if not told:
+        return []
+    variety, quality = told["variety"], told["quality"]
+    known = [
+        {"id": "variety", "kind": "number", "now": variety["now"], "low": variety["low"], "high": variety["high"]},
+        {"id": "quality", "kind": "choice", "now": quality["now"], "all": [one["id"] for one in quality["tried"]]},
+    ]
+    return [one for one in known if one["id"] not in held]
 
 
 def parts_of(advice: str) -> tuple[str, str]:
@@ -98,8 +115,8 @@ def _value(one: dict[str, Any], words: str) -> Any:
 
 
 def _reach(one: dict[str, Any]) -> str:
-    tested = f", tested {one['tested']}" if "tested" in one else ""
+    usual = f", usual {one['tested']}" if "tested" in one else ""
     if one["kind"] == "number":
         ends = f" ({one['ends'][0]} to {one['ends'][1]})" if one.get("ends") else ""
-        return f"from {one['low']:g} to {one['high']:g}{ends}{tested}"
-    return f"one of {', '.join(map(str, one.get('tried') or one.get('all', ())))}{tested}"
+        return f"from {one['low']:g} to {one['high']:g}{ends}{usual}"
+    return f"one of {', '.join(map(str, one.get('tried') or one.get('all', ())))}{usual}"

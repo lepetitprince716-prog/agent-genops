@@ -63,7 +63,7 @@ def _about_values(call: Call, sheet: str) -> str:
     english = shelf.told(replace(call, language="en"), values.card)
     return _file("tune").format(
         idea=top.idea, card=english["name"], model=next((one["name"] for one in english["models"] if one["id"] == values.model), values.model), prompt=top.prompt or top.idea,
-        held=f"\nI set these myself, leave them as they are: {values.held}\n" if values.held else "", values="\n".join(filter(None, (*values.lines(), "\n" + about if (about := reading.parts_of(values.card.choice(values.model).advice)[1]) else ""))), language=_LANGUAGES[call.language],
+        held=f"\nI set these myself, leave them as they are: {values.held}\n" if values.held else "", values="\n".join(filter(None, (*values.lines(), "\n" + about if (about := "\n".join(values.about())) else ""))), language=_LANGUAGES[call.language],
     )
 
 

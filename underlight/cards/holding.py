@@ -7,7 +7,7 @@ from typing import Any
 
 from ..hub import Call, sheets, turned
 from ..models import files
-from . import beginning, shelf, wearing
+from . import batch, beginning, shelf, wearing
 from .dials import SIZE
 from .shelf import Card, Choice, dial_name
 
@@ -136,6 +136,8 @@ def told(call: Call, card: Card, settings: dict[str, Any], held: Iterable[str]) 
 def name_of(call: Call, card: Card, name: str) -> str:
     if name == "styles":
         return call.say("cards.dial.strength")
+    if name in batch.USUAL and batch.is_for(card):
+        return call.say(f"cards.batch.{name}")
     if any(dial.id == name for choice in card.choices for dial in choice.dials) or name in ("size", "seed", *SIZE):
         return call.say("cards.dial.size") if name in ("size", *SIZE) else dial_name(call, card, name)
     return call.say("cards.dial.model" if name == "model" else "cards.dial.base" if name == "base" else f"card.{card.id}.{name}")

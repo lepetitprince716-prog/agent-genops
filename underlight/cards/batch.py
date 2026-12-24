@@ -142,6 +142,16 @@ def described(call: Call) -> list[dict[str, Any]]:
     ]
 
 
+def on_turning(names: Iterable[str]) -> str:
+    """When to turn the values of the batch, for an AI that sets them."""
+    *first, last = map(str, _recipes()["views_from"])
+    lines = {
+        "variety": f"how far pictures 2 to 4 lie from the first. Low when they want to compare small things in one composition, high while they look for the picture. The written views count from {', '.join(first)} and {last}.",
+        "quality": "draft for twenty small ones while the idea is open, hd only for a picture they have chosen.",
+    }
+    return "\n".join(f"- `{name}`: {lines[name]}" for name in names if name in lines)
+
+
 def recipe(choice: Choice) -> dict[str, Any]:
     return _recipes().get(choice.id, {})
 
