@@ -64,15 +64,32 @@ class OneTrainer(Place):
         source = self.copy(values={"ModelType": "STABLE_DIFFUSION_XL_10_BASE"}, folder="other")
         self.assertEqual(self.handed(self.plan(source=source))[0].lacks, ("config.json:model_type",), "it would train another model without a word")
 
-    def test_its_python_is_where_its_installer_put_it_last(self):
-        """It went from conda to a venv and from there to pixi, and an update leaves the older folder where it is."""
-        folder, name = Path(self.copy()), "python.exe" if os.name == "nt" else "bin/python"
+    def whole(self) -> Path:
+        """The copy with all that tells whose it is."""
         for mark in ("scripts/train.py", "modules/trainer/GenericTrainer.py"):
             self.text(f"one/{mark}", "")
+        return Path(self.copy())
+
+    def test_its_python_is_where_its_installer_put_it_last(self):
+        """It went from conda to a venv and from there to pixi, and an update leaves the older folder where it is."""
+        folder, name = self.whole(), "python.exe" if os.name == "nt" else "bin/python"
         for place in ("conda_env", "venv", ".pixi/envs/cuda12", ".pixi/envs/cuda13"):
             python = self.text(f"one/{place}/{name}", "")
             found, = copies.at(about.everyone(), folder)
             self.assertEqual(found.python, python, place)
+
+    def test_its_version_is_the_commit_it_stands_at(self):
+        """It has no releases. Git packs its branches away now and then, and forgets old steps."""
+        folder, first, second, third = self.whole(), "a" * 40, "b" * 40, "c" * 40
+        self.text("one/pyproject.toml", '[project]\nname = "OneTrainer"\nversion = "0.1.0"\n')
+        self.text("one/.git/HEAD", "ref: refs/heads/master\n")
+        for file, text, version in (
+            ("packed-refs", f"# pack-refs with: peeled fully-peeled sorted\n{first} refs/heads/master\n{second} refs/remotes/origin/master\n", "aaaaaaaa"), ("refs/heads/master", f"{second}\n", "bbbbbbbb"),
+            ("logs/HEAD", "", "bbbbbbbb"), ("logs/HEAD", f"{'0' * 40} {second} x <x> 1 +0000\tclone\n{second} {third} x <x> 2 +0000\tcheckout: moving from master to {first}\n", "cccccccc"),
+        ):
+            self.text(f"one/.git/{file}", text)
+            found, = copies.at(about.everyone(), folder)
+            self.assertEqual(found.name, f"OneTrainer {version}", file)
 
     def test_a_slow_start_is_counted_in_batches(self):
         plan = self.plan("illustrious-style")
