@@ -347,6 +347,16 @@ class Files(unittest.TestCase):
             files.keep(target, files.drawing(path))
             self.assertEqual([pixels.read(one).values.dtype for one in (target, files.clear_beside(target))], [np.uint16] * 2)
 
+    def test_a_file_that_does_not_tell_its_dots_per_inch_gets_its_layers_too(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            for name, said in (("a.tif", {}), ("b.png", {"dpi": (0, 0)}), ("c.jpg", {"dpi": (1, 1)}), ("d.tif", {"dpi": (600, 600)})):
+                with self.subTest(name):
+                    path, target = Path(folder) / name, Path(folder) / "out.png"
+                    house(100).save(path, **said)
+                    drawn = files.drawing(path)
+                    Laid(drawn, find_areas(drawn.marks)).save(target)
+                    self.assertEqual(round(read_psd(target.with_suffix(".psd")).dpi), 600 if name == "d.tif" else 300)
+
     def test_areas_grow_smoothly(self) -> None:
         down, across = np.mgrid[0:60, 0:60]
         large = enlarged((across > down).astype(np.int32) + 1, (600, 600))
