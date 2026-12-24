@@ -105,6 +105,9 @@ class SheetTest(unittest.TestCase):
         cards["in"]["fold"] = True
         self.assertNotEqual(self.check(small(cards=cards))["nodes"][0]["type"], "LoadImage")
 
+    def test_a_graph_of_one_node_is_a_sheet_too(self):
+        self.assertEqual([node["type"] for node in self.check({"photo": small()["photo"]})["nodes"]], ["LoadImage"])
+
     def test_one_control_drives_every_input_it_names(self):
         cards = {
             "in": {"parts": ["photo"]}, "out": {"parts": ["save"]},
