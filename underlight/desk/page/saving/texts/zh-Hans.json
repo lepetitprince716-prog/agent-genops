@@ -22,6 +22,7 @@
  "saving.clear": "只有线，后面什么都没有。",
  "saving.strokes": "线条变成笔画，可以在 Illustrator 和 Inkscape 里改。",
  "saving.layers_colours": "颜色和线各在一层，可以用 Photoshop、Clip Studio 和 Krita 打开。",
+ "saving.layers_apart": "拆出来的每一样各在一层，后面补出来的也在一层，Photoshop、Clip Studio 和 Krita 都能打开。",
  "saving.hold": "想印成什么？",
  "saving.size": "尺寸",
  "saving.wide": "宽",

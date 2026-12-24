@@ -333,6 +333,13 @@ class Leaving(Table):
         self.assertEqual(self.saved(sheet, "web")[0].name, "Words 0.jpg")
         self.assertEqual(self.saved(sheet, "layers")[0].name, "Words 0.psd")
 
+    def test_a_print_says_what_is_on_it_also_when_the_poster_was_made_larger(self):
+        sheet, version = self.lettered(poster())
+        lies = sheets.read(self.call, sheet).version("")
+        sheets.add(self.call, sheet, card="enlarge", choice="", source=lies.id, state="done", picture=lies.picture, pieces=lies.pieces, width=lies.width, height=lies.height)
+        self.assertEqual(self.saved(sheet, "a4")[0].name, "Words 0 A4.pdf")
+        self.assertEqual(self.saved(self.drawn(drawing()), "a4")[0].name, "Picture A4.pdf")
+
     def test_the_picture_shown_before_is_what_is_saved(self):
         sheet = self.drawn(drawing())
         told = self.seen(sheet, "square")

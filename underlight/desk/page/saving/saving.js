@@ -109,7 +109,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
 
   function sentences() {
     const { kind, size, unit, soft, set_anew: anew, printed, lettered } = now
-    if (!size) return [say(kind === 'layers' && now.colours ? 'saving.layers_colours' : `saving.${kind}`)]
+    if (!size) return [say(kind === 'layers' && now.colours ? 'saving.layers_colours' : kind === 'layers' && now.apart ? 'saving.layers_apart' : `saving.${kind}`)]
     const sides = size.map(number).join(' × ')
     return [
       prints ? say(`saving.gets.${now.way}`, { size: prints.measured(now)[0], inches: prints.measured(now)[1] }) : `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,

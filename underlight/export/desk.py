@@ -106,7 +106,7 @@ def show_save(
     if goes.id in DRAWN and not _own(call, wanted, goes.id):
         goes = places()["mine"]
     told: dict[str, Any] = {
-        "colours": wanted.card == "flat_colours", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
+        "colours": wanted.card == "flat_colours", "apart": wanted.card == "into_layers", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
         "enlarge": ENLARGE if _can_enlarge() else "", "things": things(), "way": goes.way, "round": bool(goes.target and goes.target.shape == "circle"),
     }
     if place and goes.id in DRAWN:
@@ -173,7 +173,11 @@ def _can_enlarge() -> bool:
 
 def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> str:
     """A poster is called after its title, and a picture after its idea. Others are not told the idea, only what the file is for."""
-    composition = _composition(version, number)
+    composition, before = _composition(version, number), version
+    while goes.clean and not composition and before.source:
+        # A poster that was made larger is still called after its title.
+        before = paper.version(before.source)
+        composition = _composition(before, 1)
     title = next((block["words"] for block in composition["blocks"] if block["role"] == "title"), "") if composition else ""
     if not goes.clean:
         return saving.name_from(title or version.idea or paper.title)
@@ -181,7 +185,7 @@ def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         return saving.name_from(title or call.say("export.layer.picture"))
     # The place is named in the language of the title, because an AI's own door may speak another one.
     language = _LANGUAGES.get(composition["script"], call.language) if composition else call.language
-    return saving.name_from(f"{title} {texts.say(language, f'export.place.{goes.id}') if goes.id in SHOWN else goes.target.en}")
+    return saving.name_from(f"{title or call.say('export.layer.picture')} {texts.say(language, f'export.place.{goes.id}') if goes.id in SHOWN else goes.target.en}")
 
 
 def _composition(version: sheets.Version, number: int) -> dict[str, Any] | None:

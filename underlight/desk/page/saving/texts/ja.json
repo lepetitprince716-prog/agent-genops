@@ -22,6 +22,7 @@
  "saving.clear": "線だけで、後ろには何もありません。",
  "saving.strokes": "線を Illustrator や Inkscape で直せるストロークにします。",
  "saving.layers_colours": "色と線が別々のレイヤーになります。Photoshop、Clip Studio、Krita で開けます。",
+ "saving.layers_apart": "分けたものがそれぞれ一枚のレイヤーに、うしろの絵も一枚に入ります。Photoshop、Clip Studio、Krita で開けます。",
  "saving.hold": "何を印刷しますか",
  "saving.size": "大きさ",
  "saving.wide": "幅",

@@ -427,7 +427,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     ;({ scene, picture, cutout, faces } = answer)
     voices = { ...answer.voices, ...HERE_VOICES }
     learn(faces.filter(face => face.ready))
-    const { poster } = answer, wroteOn = FIELDS.some(role => fields[role].value !== (had?.words[role] ?? ''))
+    const { poster, wrote } = answer, wroteOn = FIELDS.some(role => fields[role].value !== (had?.words[role] ?? ''))
     if (had && !wroteOn) {
       const chosen = had.one ?? had.before
       if (!chosen || !await speaks(words, [...new Set(chosen.blocks.map(block => block.voice))], 'every')) return arrange()
@@ -436,8 +436,8 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
       found = [before]
       return had.one ? pick(before) : arrange()
     }
-    if (poster && !wroteOn) {
-      words = read(poster.words)
+    if ((poster || wrote) && !wroteOn) {
+      words = read(poster?.words ?? wrote)
       fill()
     }
     if (wroteOn || !poster?.shown.length) {

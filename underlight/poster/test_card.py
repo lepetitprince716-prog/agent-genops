@@ -20,7 +20,7 @@ from underlight.hub import jobs, operations, places, sheets, tasks
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import DownloadStopped
-from underlight.poster import Face, compositions, faces, getting, script_of, setting
+from underlight.poster import Face, compositions, desk, faces, getting, script_of, setting
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 WORDS = "title: Night Concert\nwhen: Friday, 8 pm"
@@ -102,6 +102,13 @@ class Card(unittest.TestCase):
         for more in ({"anew": True}, {"look": "open"}):
             with self.subTest(more):
                 self.assertEqual(len(self.make(words=later, **more).settings["poster"]["shown"]), 3)
+
+    def test_a_picture_that_changed_since_gets_the_words_it_wore(self):
+        self.finish(self.make(words=WORDS))
+        lies = sheets.read(self.call).version("v1")
+        later = sheets.add(self.call, self.sheet, card="draw_beyond", choice="", source="v1", state="done", picture=lies.picture, pieces=lies.pieces, width=301, height=200)
+        told = desk.take_letters(replace(self.call, door="page"), self.sheet, later.id).result
+        self.assertEqual((told["poster"], told["wrote"]), (None, WORDS))
 
     def test_the_voice_a_poster_tells_can_be_named(self):
         self.make(words=WORDS, voice="here")

@@ -22,6 +22,7 @@
  "saving.clear": "Only the lines, with nothing behind them.",
  "saving.strokes": "The lines as strokes that Illustrator and Inkscape can edit.",
  "saving.layers_colours": "Colours and lines lie on layers of their own, for Photoshop, Clip Studio and Krita.",
+ "saving.layers_apart": "Every part that was split off lies on a layer of its own, and so does what is behind it, for Photoshop, Clip Studio and Krita.",
  "saving.hold": "What do you want to print?",
  "saving.size": "Size",
  "saving.wide": "Width",

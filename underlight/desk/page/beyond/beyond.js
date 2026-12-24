@@ -7,6 +7,7 @@ import { drawPens } from '../pens.js'
 import { begun } from '../begun.js'
 import { choice, written as asWritten } from '../tool/tool.js'
 import { button, takes } from '../finish/beside.js'
+import { withoutWords } from '../finish/parts.js'
 import { isAny, moved, none, pulled, ratios, shaped, shapeOf, SIDES, sizeWith } from './papers.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('beyond.css', import.meta.url).href }))
@@ -27,7 +28,8 @@ const lies = (paper, size) => {
 }
 
 /** The picture on the table with a grip on every edge and corner. What is pulled is blank paper. */
-export function beyondOver(version, name, width, card, away) {
+export function beyondOver(lies_here, its_name, width, card, away) {
+  const version = withoutWords(lies_here), name = nameOf(desk.sheet.id, version.id)
   const size = [version.width, version.height], work = begun('paperOn', name), keep = () => work.keep(touched || words ? { paper, touched, words } : null)
   let known = null, paper = none(), touched = false, shape = '', scale = 0, pulling = false, words = ''
 

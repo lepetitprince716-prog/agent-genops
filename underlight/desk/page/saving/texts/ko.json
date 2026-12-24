@@ -22,6 +22,7 @@
  "saving.clear": "선만 있고 뒤에는 아무것도 없어요.",
  "saving.strokes": "선을 Illustrator와 Inkscape에서 고칠 수 있는 획으로 저장해요.",
  "saving.layers_colours": "색과 선이 각각 다른 레이어에 있어요. Photoshop, Clip Studio, Krita에서 열 수 있어요.",
+ "saving.layers_apart": "나눈 것마다 레이어가 하나씩, 뒤에 그려 넣은 부분도 레이어 하나입니다. Photoshop, Clip Studio, Krita에서 열 수 있습니다.",
  "saving.hold": "무엇으로 인쇄할까요?",
  "saving.size": "크기",
  "saving.wide": "가로",

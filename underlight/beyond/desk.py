@@ -8,6 +8,7 @@ from urllib.parse import quote
 from ..cards import Taken, kind, loadable, on_top, timing
 from ..finish import desk as finishing
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
+from ..poster import before_letters
 from . import papers
 
 CARD = "draw_beyond"
@@ -28,7 +29,7 @@ def lay_paper(
 ) -> Answer:
     """Lay larger paper under a picture and see it before anything is drawn: how large it gets, and where the picture lies in it."""
     pile = sheets.read(call, sheet)
-    found = pile.version(version) if version else on_top(pile)
+    found = before_letters(pile, pile.version(version) if version else on_top(pile))
     size = (found.width, found.height)
     laid = _read(call, pile, paper or STEP_BACK, size)
     given = {**laid.told(), "of": found.id}
@@ -74,7 +75,8 @@ def _paper(call: Call, pile: sheets.Sheet, name: str, given: Any) -> Taken:
     """The new paper, and the version it lies under. The same paper with other words begins with that version again."""
     given = given or STEP_BACK
     of = given.get("of") if isinstance(given, dict) else None
-    version = pile.version(str(of)) if of else on_top(pile)
+    # A title goes around no corner: the picture under it grows, and the words are set anew in its new shape.
+    version = before_letters(pile, pile.version(str(of)) if of else on_top(pile))
     size = (version.width, version.height)
     laid = _read(call, pile, given, size)
     _allowed(call, pile, laid, size)

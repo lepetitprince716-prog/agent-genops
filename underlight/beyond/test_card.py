@@ -73,6 +73,13 @@ class Beyond(unittest.TestCase):
         version = self.make({"right": 0.5}, "往外画", gone=True)
         self.assertEqual((version.idea, version.prompt), ("往外画", CARD.choice("anima").gone))
 
+    def test_a_picture_with_a_title_grows_without_it(self):
+        lies = sheets.read(self.call, self.sheet).version("")
+        lettered = sheets.add(self.call, self.sheet, card="lettering", choice="", source=lies.id, state="done", picture=lies.picture, pieces=lies.pieces, width=lies.width, height=lies.height)
+        self.assertEqual(self.make({"right": 200}).source, lies.id)
+        told = operations.run("lay_paper", {"sheet": self.sheet, "version": lettered.id, "paper": {"right": 200}}, self.at("chat"))
+        self.assertEqual(told["result"]["paper"]["of"], lies.id)
+
     def test_the_same_paper_starts_from_the_same_picture_and_new_paper_from_the_top(self):
         first = self.finish(self.make({"right": 300}))
         again = self.finish(self.make(first.settings["paper"], "a forest"))
