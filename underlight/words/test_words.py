@@ -164,6 +164,17 @@ class English(unittest.TestCase):
         for words, bad, good in (("3 只猫", "Cats", "Three cats"), ("Mia 在画画", "A girl drawing a picture", "Mia is drawing a picture"), ("12 个苹果", "Apples", "12 apples")):
             self.assertEqual(self.said(words, f" {bad}\n", f" {good}\n")[0], good)
 
+    def test_a_number_may_stand_there_as_a_month_a_decade_an_age_or_a_word(self):
+        for words, good in {
+            "80年代的街道": "A street in the 1980s", "90년대 거리": "A street in the nineties", "1980年代の街": "A city in the eighties", "12月的街道": "A street in December", "5月的花园": "A garden in May", "15歳の少女": "A fifteen-year-old girl",
+            "25岁的女人": "A twenty-five-year-old woman", "100只猫": "A hundred cats", "1000只猫": "1,000 cats", "3階の窓": "A third floor window",
+        }.items():
+            said, asked = self.said(words, f" {good}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
+        for words, bad in {"80年代的街道": "A street in the 1970s", "25岁的女人": "A twenty-year-old woman"}.items():
+            with self.assertRaises(NotUnderstood, msg=words):
+                self.said(words, f" {bad}\n")
+
     def test_what_is_empty_endless_repeated_foreign_or_copied_is_never_used(self):
         endless = " a house" + " and a house by a hill near the sea with a tree" * 20
         round_and_round = " A cat on a roof, a cat on a roof, a cat on a roof\n"

@@ -22,7 +22,12 @@ _SENTENCE = re.compile(r"(?<=[。！？!?\n؟।۔])\s*|(?<=[다요죠까]\.)\s+
 _CLAUSE = re.compile(r"[，、；;,\n]\s*|(?<=[。！？!?])\s*")
 _AND_THEN = re.compile(r"(?<=[\uac00-\ud7af]고) (?!있|싶|나서|는 )")
 _ENDS = "。．.,，、；;：: \n"
-_COUNTED = {"1": ("one", "a", "an"), "2": ("two", "pair", "couple"), "3": ("three",), "4": ("four",), "5": ("five",), "6": ("six",), "7": ("seven",), "8": ("eight",), "9": ("nine",), "10": ("ten",), "11": ("eleven",), "12": ("twelve", "dozen")}
+_COUNTED = {
+    "1": ("one", "a", "an", "first", "january", "alone"), "2": ("two", "pair", "couple", "both", "second", "february"), "3": ("three", "third", "march"), "4": ("four", "fourth", "april"), "5": ("five", "fifth", "may"),
+    "6": ("six", "sixth", "june"), "7": ("seven", "seventh", "july"), "8": ("eight", "eighth", "august"), "9": ("nine", "ninth", "september"), "10": ("ten", "tenth", "october", "teenage", "teens"), "11": ("eleven", "november"), "12": ("twelve", "dozen", "december"),
+    "13": ("thirteen",), "14": ("fourteen",), "15": ("fifteen",), "16": ("sixteen",), "17": ("seventeen",), "18": ("eighteen",), "19": ("nineteen",), "20": ("twenty", "twenties"), "30": ("thirty", "thirties"), "40": ("forty", "forties"),
+    "50": ("fifty", "fifties"), "60": ("sixty", "sixties"), "70": ("seventy", "seventies"), "80": ("eighty", "eighties"), "90": ("ninety", "nineties"), "100": ("hundred",), "1000": ("thousand",),
+}
 _QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']")
 
 
@@ -242,10 +247,23 @@ def _goes_round(plain: str) -> bool:
 
 
 def _counts(words: str, plain: str) -> bool:
-    said = {*re.findall(r"[a-z]+|\d+", plain.lower())}
-    return all(number in said or said & {str(int(number)), *_COUNTED.get(str(int(number)), ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
+    words, plain = (_BETWEEN_THOUSANDS.sub("", one) for one in (LETTERING.sub(" ", words), plain.lower()))
+    said = {*re.findall(r"[a-z]+|\d+", plain)}
+    return all(number in said or _is_said(int(number), said) for number in re.findall(r"\d+", words))
 
 
+def _is_said(number: int, said: set[str]) -> bool:
+    """80 is also the eighties and the 1980s, and 25 twenty-five."""
+    if said & {str(number), *_COUNTED.get(str(number), ())}:
+        return True
+    if 20 < number < 100 and number % 10:
+        return all(said & {*_COUNTED[str(part)]} for part in (number - number % 10, number % 10))
+    if number >= 1900 and number % 10 == 0:
+        return bool(number % 100) and _is_said(number % 100, said)
+    return 10 < number < 100 and number % 10 == 0 and str(1900 + number) in said
+
+
+_BETWEEN_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3})")
 _SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside", "next", "them", "background", "foreground"}
 _ALIKE = {word: group[0] for group in map(str.split, (
     "small little tiny mini", "large big huge giant enormous gigantic massive", "fat chubby plump overweight", "old elderly ancient aged antique", "stairs staircase steps stairway", "dusk evening sunset twilight sunsets",
