@@ -1,4 +1,4 @@
-import { desk, nameOf, pictureAt, show, top } from '../state.js'
+import { desk, isGoing, nameOf, pictureAt, show, top } from '../state.js'
 import { say } from '../server.js'
 import { rate, ratingOf } from './rating.js'
 import { broughtBack } from './rounds.js'
@@ -16,7 +16,7 @@ function keep(changed) {
 }
 
 export const word = (key, facts) => say(`card.draft_wall.${key}`, facts)
-export const isGoing = version => ['waiting', 'drawing'].includes(version.state)
+export { isGoing }
 export const draftAt = (version, number, width) => `${pictureAt(nameOfWall(version), version.pieces[number - 1].file, width)}&number=${number}`
 
 export function modeOf(version) {

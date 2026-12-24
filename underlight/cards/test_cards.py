@@ -559,6 +559,18 @@ class Times(Desk):
         self.assertNotIn("0 GB", said(smallest_card=16))
         self.assertNotIn("memory", timing.told(self.call("page"), CARD, replace(CARD.choice("moss"), model="", seconds={}, smallest_card=0))["time"])
 
+    def test_a_card_is_said_to_fit_only_where_it_does_on_this_computer(self):
+        self.comfy, claims = pretend.comfy("cpu"), texts.load("en")["cards.time.unknown"].split("{size}")[0]
+        for card, memory, model, missing in ((8, 64, "moss-turbo", ""), (0, 64, "anima", "This computer has none"), (6, 64, "moss-turbo", "This one has 6"), (8, 16, "krea2", "This computer has 16"), (None, 64, "anima", "could not be read")):
+            with self.subTest(card=card, memory=memory), mock.patch.object(choosing, "computer", lambda card=card, memory=memory: Computer("a card", card, memory)), mock.patch.object(timing, "computer", lambda card=card, memory=memory: Computer("a card", card, memory)):
+                said = self.model(model)["time"]
+                self.assertIn(missing, said)
+                self.assertEqual(claims in said, not missing or card is None)
+        with mock.patch.object(timing, "computer", lambda: Computer("a card", 8, 64)), mock.patch.object(choosing, "computer", lambda: Computer("a card", 8, 64)):
+            said = timing.told(self.call("page"), CARD, replace(CARD.choice("moss"), seconds={}, smallest_card=12))["time"]
+        self.assertNotIn(claims, said)
+        self.assertIn("12 GB", said)
+
     def test_no_card_claims_more_than_its_runs(self):
         for card in shelf.cards().values():
             for choice in card.choices:

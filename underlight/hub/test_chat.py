@@ -16,7 +16,7 @@ from typing import Annotated
 from unittest import mock
 
 import underlight.hub.table  # noqa: F401
-from underlight.hub import mcp_door, operations, sheets, texts, toolbox
+from underlight.hub import client, mcp_door, operations, sheets, texts, toolbox
 from underlight.hub.call import Answer, Call, Missed, Next, Talk
 from underlight.hub.client import Desk as Client, plain
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
@@ -642,6 +642,48 @@ class AfterAnOrder(Bench):
             for given in ({}, {"sheet": first}, {"sheet": "gone"}):
                 desk.do("make", given)
         self.assertEqual(desk._talk.sheet, first)
+
+
+class TheLastThingBegun(unittest.TestCase):
+    """`wait` without an id, after something that is no drawing."""
+
+    ASKED = WAIT_FOR_PERSON
+    GOING = {"ok": True, "result": {"task": "t-1", "share_done": 0.4}, "next": {"do": "wait", "with": {"id": "t-1"}, "say": "about 9 minutes more"}}
+    DRAWN = {"ok": True, "result": {"sheet": "bbbb", "version": "v1"}, "next": {"do": "wait", "with": {"id": "bbbb"}, "say": ""}}
+    NOBODY = {"ok": False, "trouble": {"code": "desk_is_empty", "say": "", "repairs": []}}
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.answers = {"get_ready": self.ASKED, "make": self.DRAWN, "r-1": self.ASKED, "t-1": self.GOING, "": self.NOBODY, "look": {"ok": True, "result": {}, "next": None}}
+        for patch in (mock.patch.object(client, "_BEGUN", Path(folder.name, "begun")), mock.patch.object(Client, "_done", lambda _, name, given, patience: self.answers[given.get("id", "") if name == "wait" else name])):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_the_two_lines_of_the_guide_work_as_they_stand(self):
+        desk = lambda: Client("shell")  # each line in a terminal is a program of its own
+        desk().do("get_ready", {"model": "anima-turbo"})
+        self.assertEqual(desk().do("wait", {}), self.ASKED)
+        self.answers["r-1"] = {"ok": True, "result": {"person_said": "yes", "size": "5.6 GB"}, "next": {"do": "wait", "with": {"id": "t-1"}, "say": ""}}
+        for _ in range(2):
+            told = desk().do("wait", {})
+            self.assertIn("9 minutes", told["next"]["say"])
+        self.assertEqual(told["result"]["task"], "t-1")
+
+    def test_a_chat_hears_of_its_newest_job_and_after_a_drawing_of_the_drawing(self):
+        desk, other = Client("chat"), Client("chat")
+        desk.do("get_ready", {"model": "anima-turbo"})
+        desk.do("look", {})
+        self.assertEqual(desk.do("wait", {}), self.ASKED)
+        self.assertEqual(other.do("wait", {}), self.NOBODY)
+        desk.do("make", {"idea": "a hen"})
+        self.assertEqual(desk.do("wait", {}), self.NOBODY, "the desk itself knows the sheet")
+
+    def test_a_job_that_went_with_comfyui_is_not_asked_for_again(self):
+        desk = Client("chat")
+        desk.do("get_ready", {"model": "anima-turbo"})
+        self.answers |= {"r-1": {"ok": False, "trouble": {"code": "unknown_request", "say": "", "repairs": []}}, "": self.DRAWN}
+        self.assertEqual(desk.do("wait", {}), self.DRAWN)
 
 
 class Program(unittest.TestCase):

@@ -778,6 +778,13 @@ class Trained(Home):
             self.tried()
         self.assertEqual((raised.exception.code, [repair.do for repair in raised.exception.repairs]), ("training_silent_again", ["train_ways", "train_try"]))
 
+    def test_a_whole_training_is_told_with_the_card_it_ran_on(self):
+        ways, job = running.ways, state.load(self.place)
+        with mock.patch.object(ways.card, "practising", lambda: False):
+            way = ways.Way(about.everyone()["sd-scripts"], None, tested="whole", ran_on=ways._ran_on([{"whole": False, "gb": 8}, {"whole": True, "gb": 24}, {"whole": True, "gb": 16}]))
+            for language in texts.LANGUAGES:
+                self.assertIn("16 GB", ways.told(replace(self.call, language=language), job, way)["tested_says"])
+
     def test_a_rehearsal_starts_nobodys_own_program(self):
         from underlight.training import on_the_page
 

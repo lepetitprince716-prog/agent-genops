@@ -65,6 +65,10 @@ async function get(name = 'get_ready', wanted = instead || model) {
     const begun = await ask(name, { model: wanted })
     if (name === 'get_instead') instead = begun.model
     if (begun.ready) return arrived()
+    if (begun.asked) {
+      refused = { say: begun.question, repairs: [{ do: 'answer_request', with: { id: begun.asked, yes: true }, say: say('desk.yes') }] }
+      return changed()
+    }
     task ??= { id: begun.task, done: 0, total: 0, facts: {} }
   } catch (error) {
     refused = error.trouble ?? { say: error.message }
@@ -139,6 +143,11 @@ async function repair({ do: name, with: given }) {
     else if (name === 'get_ready') {
       model = given.model
       await get()
+    } else if (name === 'answer_request') {
+      const { answer: came } = (await ask(name, given)).request
+      refused = came.ok ? null : came.trouble
+      if (came.ok) task ??= { id: came.result.task, done: 0, total: 0, facts: {} }
+      changed()
     } else if (name === 'get_instead') await get(name, given.model)
     else if (name === 'write_letter') await askAi()
     else window.open(`${PAGE}#${current().sheet}`, 'underlight')

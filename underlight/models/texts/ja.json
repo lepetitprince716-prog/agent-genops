@@ -124,6 +124,7 @@
  "models.ask.download": "ダウンロードは {download} です。",
  "models.ask.some_here": "ダウンロードは {download} です。残りの {here} はすでにこのパソコンにあります。",
  "models.ask.all_here": "ダウンロードは不要です。{here} はすでにこのパソコンにあります。",
+ "models.hardly": "このパソコンでは動かない可能性が高いです。{why}{then}",
  "trouble.unknown_bundle": "{given} というモデルや画風はありません。近いもの：{nearest}。",
  "trouble.style_of_another_model": "画風 {style} は {name} では使えません。使えるもの：{nearest}。",
  "trouble.login_needed": "{name} はログインしないとダウンロードできません。{page} を開いてログインし、{file} をダウンロードしてください。ファイルは「ダウンロード」フォルダーに置いたままでも、{folder} に入れてもかまいません。",

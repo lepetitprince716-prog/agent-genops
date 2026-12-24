@@ -437,7 +437,7 @@
  "training.way.here": "이 컴퓨터에 있음",
  "training.way.fetch": "{size} 내려받기",
  "training.way.tested.here": "이 컴퓨터에서 재 봄",
- "training.way.tested.whole": "끝까지 학습해 봄",
+ "training.way.tested.whole": "{gb} GB 그래픽카드에서 끝까지 학습해 봄",
  "training.way.tested.short": "몇 단계만 돌려 봄",
  "training.way.tested.read": "아직 그래픽카드에서 돌려 보지 않음",
  "training.way.failed": "방금 여기서 실패했습니다",

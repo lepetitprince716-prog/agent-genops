@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, filmOf, isBroken, isLettered, isWall, leftToSay, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isBroken, isGoing, isLettered, isWall, leftToSay, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
 import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, putOnTop, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { exactly, openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
@@ -45,7 +45,7 @@ const measured = {}
 const gone = new Set()
 const isGone = (version, name) => gone.has(name + version?.picture)
 addEventListener('resize', show)
-const drawing = version => ['waiting', 'drawing'].includes(version?.state)
+const drawing = isGoing
 
 /** On a narrow page the button that drew this lies far below it. What has just come is looked at from its top. */
 let lookedAt = ''
@@ -93,7 +93,7 @@ view(() => {
   body.toggle('upright', low && isUpright)
   const old = stage.querySelector('.view'), of = coming ? '' : desk.sheet?.id
   // a tool in another language would be a new one, without what is drawn on it
-  const laid = fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  const laid = fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, drawing(version), isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const next = laid && old && stage.querySelector('.view')
   if (next && (!lay.of || lay.of === of) && Math.abs(ratio / lay.ratio - 1) < .1) staysOver(old, next)
   lay = { of, ratio }

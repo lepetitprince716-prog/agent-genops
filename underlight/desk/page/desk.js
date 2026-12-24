@@ -2,7 +2,7 @@ import { put } from '/underlight/fonts/speaks.js'
 import { $, putWordsWith } from './dom.js'
 import { ask, broken, hear, listen, offered, speak, spoken, unread } from './server.js'
 import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
-import { flip, lay, lift, received, tellOf } from './actions.js'
+import { flip, lay, lift, received, settled, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
 import './grain.js'
@@ -106,7 +106,7 @@ hear('close', () => { desk.closed = true; show() })
 hear('addons', () => open())
 hear('cast', people)
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
-hear('request', ({ request }) => { desk.answered = request.state; askQuestions() })
+hear('request', ({ request }) => { desk.answered = request.state; settled(request); askQuestions() })
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)
@@ -123,6 +123,7 @@ hear('sheet', ({ sheet }) => {
 })
 for (const kind of ['progress', 'preview']) hear(kind, told => {
   const name = nameOf(told.sheet, told.version)
+  desk.closed = false
   desk.progress[name] = goesOn(desk.progress[name], told)
   show()
 })

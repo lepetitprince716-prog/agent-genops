@@ -14,7 +14,7 @@ from ..hub import Answer, Call, Next, Repair, Trouble, events, nearest, operatio
 from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files, link, terms
-from .choosing import RUNS, fit, fit_said, fit_told
+from .choosing import RUNS, advised, fit, fit_said, fit_told, hardly
 from .fetch import fetch, itself, take_over
 from .folders import elsewhere, free, home, index, is_unlike, look_up, missing, to_fetch, volume
 
@@ -120,18 +120,18 @@ def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
     if not model or _running((model,)):
         return None
     planned = plan(call, [model])
-    if not planned.items:
-        return None
+    if not planned.items or call.door == "page" and (not hardly(call, model) or any(item.arrived for item in planned.items)):
+        return None  # on the page the button names the size, and what broke off was agreed to before
     _allow(call, model, planned)
     download, here = told_size(planned.download), told_size(planned.here)
     how = "all_here" if not planned.download else "some_here" if planned.here else "download"
     return {
-        "name": called(model), "how": {"text": f"models.ask.{how}", "download": download, "here": here}, "folder": shown(planned.folder),
+        "name": called(model), "how": advised(call, model, {"text": f"models.ask.{how}", "download": download, "here": here}), "folder": shown(planned.folder),
         "free": told_size(free(planned.folder)), "terms": terms(model),
     }
 
 
-@operation(writes=True, asks=_facts)
+@operation(writes=True, asks=_facts, asks_page=True)
 def get_ready(call: Call, model: Annotated[str, "Which model or style, by its id. Leave empty to see what there is, what fits this computer and what may be done with the pictures."] = "") -> Answer:
     """Bring a model or a style onto this computer. The person is asked first and sees the size. A download that broke off goes on where it stopped."""
     if not model:
@@ -145,7 +145,7 @@ def _facts_instead(call: Call, model: str) -> dict[str, Any] | None:
     return _facts(call, _instead(model))
 
 
-@operation(writes=True, asks=_facts_instead)
+@operation(writes=True, asks=_facts_instead, asks_page=True)
 def get_instead(call: Call, model: Annotated[str, "The model that could not be fetched."]) -> Answer:
     """Bring the model that does the same work as one that cannot be fetched from here, from another source. It stands in for it until that one arrives."""
     other = _instead(model)
@@ -280,6 +280,10 @@ def _running(key: tuple[str, ...]) -> tasks.Task | None:
     """The task that already brings all of these, alone or with others."""
     going = (tasks.read(task) for models, task in _going.items() if set(key) <= set(models))
     return next((task for task in going if task.state == "running"), None)
+
+
+def arriving(model: str) -> bool:
+    return _running((model,)) is not None
 
 
 def joined(call: Call, names: Iterable[str]) -> str:

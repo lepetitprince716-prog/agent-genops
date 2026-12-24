@@ -49,6 +49,8 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     if not id and (asked := requests.open_of(call)) and not any(jobs.on(paper.id) for paper in sheets.recent(call, 1)):
         id = asked.id
     if not requests.is_known(id):  # a question may wait in this very program
+        if call.comfy is None and jobs.ended and (known := jobs.ended.why_lost(call, id)):
+            raise known
         call.running()
     if id.startswith("t-"):
         task = tasks.wait(id, call.patience)
@@ -79,6 +81,9 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         turned.wait_for_hand(paper.id, turned.count(paper.id) if known else -1, call.patience, unless=lambda: bool(jobs.on(paper.id)))
         job = jobs.of(paper.id)
     paper = sheets.read(call, paper.id)
+    if jobs.ended and paper.now and (paper.version().trouble or {}).get("code") == "drawing_lost":
+        jobs.ended.settled(call.patience)
+        paper = sheets.read(call, paper.id)
     version = paper.version()
     told = {"sheet": paper.id, "version": version.id, "state": version.state, **({"note": paper.note} if paper.note else {})}
     if job is not None:

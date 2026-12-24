@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Comfy, Next, Repair, Trouble, places, settings, sheets
+from ..hub import Call, Comfy, Next, Repair, Trouble, jobs, places, settings, sheets
 from ..setup import process_began, starting as window
 from . import diary
 from .around import Around
@@ -23,6 +23,7 @@ from .packs import out_of_use
 
 # What taskkill, the task manager, Ctrl+C, a closed window and our own buttons leave behind.
 _BY_HAND = {0, 1, 15, 130, 137, 143, 0xC000013A, 0xFFFFFFFF, -1, -2, -9, -15}
+_telling: list[threading.Thread] = []
 _CRY = re.compile(r"(?:Fatal Python error|Windows fatal exception): .*")
 
 
@@ -156,7 +157,23 @@ def tell_the_sheets() -> None:
     here = places.inside()
     lost = _being_drawn(here)
     if lost:
-        threading.Thread(target=_tell, args=(here, lost), name="underlight after a broken run", daemon=True).start()
+        _telling.append(threading.Thread(target=_tell, args=(here, lost), name="underlight after a broken run", daemon=True))
+        _telling[0].start()
+
+
+def settled(seconds: float) -> None:
+    """Wait until the sheets have their reason. ComfyUI answers a moment before that."""
+    for thread in _telling:
+        thread.join(min(seconds, 5))
+
+
+def why_lost(call: Call, sheet: str = "") -> Trouble | None:
+    """The same while ComfyUI is closed, for a full card. Without a sheet: whatever was being drawn."""
+    if not any(sheet in ("", lost) for lost, _ in _being_drawn(call.places)):
+        return None
+    around = Around(call)
+    end = ended(around)
+    return end.trouble(around) if end and end.card else None
 
 
 def _being_drawn(here: places.Places) -> list[tuple[str, str]]:
@@ -183,7 +200,15 @@ def _tell(here: places.Places, lost: list[tuple[str, str]], patience: float = 12
         for sheet, version in [*lost]:
             told = sheets.read(call, sheet).version(version).trouble
             if told and told["code"] == "drawing_lost":
-                trouble = full_card(around, card_step(end.node), graph_of(around, sheet, version), sheet, version) if end.card else end.trouble(around)
+                trouble = _with_less(around, end, sheet, version) if end.card else end.trouble(around)
                 sheets.change(call, sheet, version, trouble=trouble.told(settings.language(call)))
                 lost.remove((sheet, version))
         time.sleep(0.5)
+
+
+def _with_less(around: Around, end: End, sheet: str, version: str) -> Trouble:
+    """The card is empty after the start, so freeing it and loading the same model again would lead to the same end."""
+    step = card_step(end.node)
+    if step == "loading" and jobs.less and (lighter := jobs.less.lighter(around.call, sheet, version, step)):
+        return lighter
+    return full_card(around, step, graph_of(around, sheet, sheets.read(around.call, sheet).version(version)), sheet, version)

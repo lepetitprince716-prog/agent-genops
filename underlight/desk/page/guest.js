@@ -24,7 +24,7 @@ export const isHere = () => Boolean(desk.guest.doing || desk.guest.came) || othe
 /** One line for the bar. */
 export function guest() {
   const who = desk.guest.who || others().find(program => program.connected)?.name || say('desk.my_ai')
-  if (desk.guest.doing) return say('desk.does', { who, doing: desk.guest.doing })
+  if (desk.guest.doing && !desk.closed) return say('desk.does', { who, doing: desk.guest.doing })
   return isHere() ? say('desk.connected', { who }) : say('desk.connect')
 }
 

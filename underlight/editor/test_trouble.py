@@ -92,6 +92,20 @@ class Lacking(unittest.TestCase):
             [f"get_ready {FAST}", f"get_instead {FAST}", f"get_ready {PLAIN}"], [{"model": "plain"}], None,
         ])
 
+    def test_a_model_that_hardly_runs_here_is_asked_about_before_it_comes(self):
+        self.assertEqual(self.played("""
+            const { line, lack } = await import('./trouble.js'), { answers, asked } = await import('./hub.js'), { opened } = await import('./table.js')
+            answers.what_is_missing = { files: ['big'], bytes: 9, size: '9 GB' }
+            answers.get_ready = { asked: 'r-1', question: 'It hardly runs here.' }
+            answers.answer_request = { request: { state: 'yes', answer: { ok: true, result: { task: 't1' } } } }
+            await opened[0]([], 'open')
+            await lack().get()
+            const seen = [Boolean(lack().going), line.rows[0].rows.join('')]
+            line.rows.find(({ className }) => className === 'ul-ways').rows[0].onclick()
+            await new Promise(done => setTimeout(done, 5))
+            console.log(JSON.stringify([...seen, asked.at(-1), Boolean(lack().going)]))
+        """), [False, "It hardly runs here.", ["answer_request", {"id": "r-1", "yes": True}], True])
+
     def test_inside_comfyuis_note_goes_only_while_a_part_there_says_what_it_lacks(self):
         self.assertEqual(self.played("""
             await import('./page.js')

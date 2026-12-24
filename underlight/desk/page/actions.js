@@ -252,7 +252,20 @@ export async function fetchFirst(model, given, name = 'draw') {
   show()
   const begun = await act('get_ready', { model })
   desk.sending = false
-  if (begun && given?.idea) await keepForLater(name, given)
+  if (begun && given?.idea) await onceFetched(begun, name, given)
+  show()
+}
+
+/** What should be drawn once the person has said yes to a model that hardly runs here. */
+let agreeing = null
+const onceFetched = (begun, name, given) => begun.asked ? void (agreeing = { id: begun.asked, name, given }) : keepForLater(name, given)
+export async function settled({ id, state, answer }) {
+  if (agreeing?.id !== id || !['yes', 'no'].includes(state)) return
+  const { name, given } = agreeing
+  agreeing = null
+  if (state === 'no') return
+  if (answer.ok) return keepForLater(name, given)
+  desk.trouble = answer.trouble
   show()
 }
 
@@ -320,7 +333,7 @@ export async function repair(trouble, repair, openDrawer) {
   }
   const done = await act(repair.do, repair.with)
   if (!done) return
-  if (notHere(trouble) && ['draw', 'take_answer'].includes(trouble.tried)) await keepForLater(trouble.tried, trouble.given)
+  if (notHere(trouble) && ['draw', 'take_answer'].includes(trouble.tried)) await onceFetched(done, trouble.tried, trouble.given)
 }
 
 /** `answer`: `yes`, or `choice` from 1, or `words`. */

@@ -437,7 +437,7 @@
  "training.way.here": "已在電腦上",
  "training.way.fetch": "要下載 {size}",
  "training.way.tested.here": "在這台電腦上測過",
- "training.way.tested.whole": "用它完整訓練過",
+ "training.way.tested.whole": "在 {gb} GB 的顯示卡上用它完整訓練過",
  "training.way.tested.short": "用它試過幾步",
  "training.way.tested.read": "還沒在顯示卡上試過",
  "training.way.failed": "剛才在這裡沒成功",

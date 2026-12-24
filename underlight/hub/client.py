@@ -4,6 +4,7 @@ import http.client
 import json
 import time
 import uuid
+from contextlib import suppress
 from typing import Any
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
@@ -17,6 +18,8 @@ from .troubles import Repair, Trouble
 LONGEST = 45
 _SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
+_BEGUN = places.PACK / ".state" / "begun"
+"""What a terminal began last. Each of its lines is a program of its own."""
 _FOR_THE_PERSON = ("for_the_person", "tell_the_person")
 _NOT_SEEN = "YOU HAVE NOT SEEN IT: this is only its file. Open it if you can see pictures, and tell what is in it, not what was asked for. If you cannot, say so and describe nothing."
 
@@ -29,11 +32,12 @@ class Desk:
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language, self.who = door, texts.nearest(language), uuid.uuid4().hex if door == "chat" else ""
         self.ai, self.can_ask = "", False
-        self._talk, self._missed = Talk(), Missed()
+        self._talk, self._missed, self._begun = Talk(), Missed(), ""
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
         try:
-            answer = self._done(name, given, patience)
+            answer = self._wait_for_last(given, patience) if name == "wait" and not given.get("id") else self._done(name, given, patience)
+            self._note(name, given, answer)
         except Trouble as trouble:
             # Only a busy ComfyUI comes here. What was waited for is asked for again under its own number.
             if operations.draws(name):
@@ -44,6 +48,43 @@ class Desk:
         if self.door == "chat" and sheet and isinstance(sheet, str):
             self._talk = Talk(sheet.partition("/")[0] or self._talk.sheet, time.monotonic())
         return answer
+
+    def _wait_for_last(self, given: dict[str, Any], patience: float) -> dict[str, Any]:
+        """Without an id: a download, a repair or a question that was begun after the last drawing. The desk itself only knows of drawings."""
+        until, id = time.monotonic() + patience, self._last_begun()
+        answer = self._done("wait", {"id": id}, patience) if id else None
+        if answer is None or not answer["ok"] and answer["trouble"]["code"] in ("unknown_task", "unknown_request"):
+            self._keep("")
+            return self._done("wait", given, patience)
+        following = _waits_for(answer)
+        if not following.startswith("t-") or following == id:
+            return answer
+        # the person said yes, and what they allowed goes on
+        later = self._done("wait", {"id": following}, max(until - time.monotonic(), 0))
+        return {**later, "result": {**answer["result"], **later["result"]}} if later["ok"] else later
+
+    def _note(self, name: str, given: dict[str, Any], answer: dict[str, Any]) -> None:
+        following = _waits_for(answer)
+        if name == "ask_person" or following and following == given.get("id"):
+            return
+        if following or operations.draws(name):
+            self._keep(following if following.startswith(("t-", "r-")) else "")
+
+    def _last_begun(self) -> str:
+        if self.door != "shell":
+            return self._begun
+        try:
+            return _BEGUN.read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            return ""
+
+    def _keep(self, id: str) -> None:
+        if id == self._last_begun():
+            return
+        self._begun = id
+        if self.door == "shell":
+            with suppress(OSError):
+                places.write(_BEGUN, id)
 
     def _done(self, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:
         if name == "wait" and str(given.get("id") or "").startswith("r-"):
@@ -104,6 +145,11 @@ class Desk:
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
         return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask, missed=self._missed if door == "chat" else Missed())
+
+
+def _waits_for(answer: dict[str, Any]) -> str:
+    following = answer.get("next") or {}
+    return str(following["with"].get("id") or "") if answer["ok"] and following.get("do") == "wait" else ""
 
 
 def attached(result: dict[str, Any] | None) -> list[dict[str, Any]]:

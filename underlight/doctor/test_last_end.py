@@ -12,8 +12,9 @@ from underlight.doctor import at_work, diary, last_end
 from underlight.doctor.around import Around
 from underlight.doctor.faults import _card, _pack
 from underlight.doctor.stage import Stage
-from underlight.hub import places, sheets
+from underlight.hub import jobs, operations, places, sheets
 from underlight.hub.comfy import Refused
+from underlight.hub.troubles import Trouble
 from underlight.setup import starting
 
 CAPTURED = Path(__file__).with_name("samples").joinpath("card_full_then_aborted.log").read_text(encoding="utf-8")
@@ -284,6 +285,56 @@ class FullCard(Ending):
         with mock.patch.object(last_end, "Comfy", lambda _: self.open()):
             last_end._tell(self.places, lost, patience=5)
         self.assertEqual(sheets.read(self.call, paper.id).version(drawing.id).trouble["code"], "answer_ended_comfy")
+
+
+class LostToAFullCard(Ending):
+    """The chat and the sheet name the card, and what is offered first is smaller."""
+
+    def lost(self, node: str = "KSampler", side: int = 1536) -> str:
+        self.was_up((node, ""))
+        paper = sheets.new(self.call, "a boat")
+        drawing = sheets.add(self.call, paper.id, card="text_to_picture", choice="krea2", idea="a boat", prompt="a boat", settings={"width": side, "height": side}, state="drawing")
+        graph = _card("anima")
+        graph["paper"]["inputs"].update(width=side, height=side)
+        for name, kept in (("drawing.json", [[paper.id, drawing.id]]), (f"graphs/{paper.id}/{drawing.id}.json", {"graph": graph})):
+            (self.places.data / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.places.data / name).write_text(json.dumps(kept), encoding="utf-8")
+        return paper.id
+
+    def started_again(self, sheet: str) -> dict:
+        self.window(CAPTURED, left=3, before=True)
+        note = diary.read()
+        diary.write(diary.Start(pid=os.getpid(), began=time.time(), state="up", folders=note.folders, before=diary.run(note)))
+        sheets.change(self.call, sheet, "v1", state="failed", trouble={"code": "drawing_lost", "say": "", "facts": {}, "repairs": []})
+        with mock.patch.object(last_end, "Comfy", lambda _: self.open()):
+            last_end._tell(self.places, [(sheet, "v1")], patience=5)
+        return sheets.read(self.call, sheet).version().trouble
+
+    def test_while_comfyui_is_closed_waiting_names_the_card(self):
+        sheet = self.lost()
+        self.window(CAPTURED, left=3)
+        told = operations.run("wait", {"id": sheet}, replace(self.call, door="chat"))["trouble"]
+        self.assertEqual((told["code"], told["repairs"][0]["do"]), ("card_full_ended", "open_desk"))
+        self.window("got prompt\n", left=1)
+        self.assertEqual(operations.run("wait", {"id": sheet}, replace(self.call, door="chat"))["trouble"]["code"], "comfy_not_running")
+
+    def test_a_drawing_of_another_day_is_not_blamed_on_the_card(self):
+        sheet = self.lost()
+        self.window(CAPTURED, left=3)
+        (self.places.data / "drawing.json").write_text("[]", encoding="utf-8")
+        self.assertEqual(operations.run("wait", {"id": sheet}, replace(self.call, door="chat"))["trouble"]["code"], "comfy_not_running")
+
+    def test_once_it_runs_again_the_sheet_offers_a_smaller_picture(self):
+        told = self.started_again(self.lost())
+        self.assertEqual((told["code"], told["repairs"][0]["do"]), ("card_full_drawing", "repair"))
+        self.assertEqual(told["repairs"][0]["with"], {"id": "card_full_drawing"})
+
+    def test_a_model_that_did_not_fit_is_not_offered_once_more_as_it_was(self):
+        less = mock.Mock()
+        less.lighter.return_value = Trouble("card_full_least")
+        with mock.patch.object(jobs, "less", less):
+            self.assertEqual(self.started_again(self.lost("UNETLoader"))["code"], "card_full_least")
+        self.assertEqual(less.lighter.call_args.args[-1], "loading")
 
 
 class MissingModule(Ending):

@@ -437,7 +437,7 @@
  "training.way.here": "このパソコンにあります",
  "training.way.fetch": "{size} のダウンロード",
  "training.way.tested.here": "このパソコンで計測済み",
- "training.way.tested.whole": "最後まで学習して確かめました",
+ "training.way.tested.whole": "{gb} GB のグラフィックボードで最後まで学習して確かめました",
  "training.way.tested.short": "数ステップだけ試しました",
  "training.way.tested.read": "まだ実際には試していません",
  "training.way.failed": "さきほどここで失敗しました",

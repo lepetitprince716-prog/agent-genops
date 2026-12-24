@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from underlight.hub import nearest, operations, requests, tasks, texts
+from underlight.hub import nearest, operations, requests, table, tasks, texts  # noqa: F401
 from underlight.hub.call import Call
 from underlight.hub.places import ForNow, Places
 from underlight.machine import Computer
@@ -365,6 +365,25 @@ class Asking(Bench):
         with mock.patch.object(ready.settings, "language", lambda call: "zh-Hans"):
             asked = self.do("get_ready", door="chat", model="moss-gouache")["result"]
         self.assertNotIn("Gouache", asked["for_person"])
+
+    def test_what_this_computer_cannot_run_is_never_begun_without_a_word(self):
+        for computer, said in ((Computer("", 0, 32), "This computer has none"), (Computer("a card", 6, 32), "This one has 6"), (Computer("a card", 16, 8), "This computer has 8")):
+            for door in ("page", "chat"):
+                with self.subTest(said, door=door):
+                    self.listing("good")
+                    self.computer = computer
+                    asked = self.do("get_ready", door=door, model="small")["result"]
+                    self.assertIn(said, asked.get("question", ""), asked)
+                    self.assertIn("3 MB", asked["question"])
+                    self.assertEqual(self.server.log, [])
+        settled = self.do("answer_request", id=asked["asked"], yes=True)["result"]["request"]
+        self.assertEqual(tasks.wait(settled["answer"]["result"]["task"], 30).state, "done")
+        self.assertHere()
+
+    def test_what_runs_begins_with_the_press_on_the_page_and_the_question_says_nothing_of_the_computer(self):
+        self.listing("good")
+        self.assertNotIn("Meant for", self.do("get_ready", door="chat", model="small")["result"]["question"])
+        self.assertEqual(self.get().state, "done")
 
     def test_a_login_is_named_before_the_question(self):
         self.listing("good", login="https://example.org/model")

@@ -60,7 +60,7 @@ view(() => {
 export const exactly = ({ details }) => details && h('details', { class: 'files' }, h('summary', {}, say('desk.details')), h('span', {}, details))
 
 async function doing(name, given) {
-  await act(name, given)
+  if ((await act(name, given))?.asked) return drawer.close()  // the question lies on the desk
   if (opened) await look()
 }
 
@@ -81,6 +81,7 @@ async function mend(wrong, offered) {
     return drawer.querySelector('.lines')?.scrollIntoView({ block: 'end' })
   }
   const answer = await act(offered.do, offered.with)
+  if (answer?.asked) return drawer.close()
   done = answer?.did ?? ''
   if (opened) await look()
 }

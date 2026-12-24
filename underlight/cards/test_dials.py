@@ -6,9 +6,9 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
+from underlight.cards import dials, drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
-from underlight.hub import jobs, operations, sheets, texts
+from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.troubles import Trouble
 
 EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.json").read_text(encoding="utf-8"))
@@ -142,6 +142,15 @@ class Dials(unittest.TestCase):
                 self.assertTrue(fewest * 0.9 <= width * height <= most * 1.05, f"{asked} {width}x{height}")
                 self.assertAlmostEqual(width / height, asked[0] / asked[1], delta=0.06)
                 self.assertEqual((width % 16, height % 16), (0, 0))
+
+    def test_the_doctor_finds_no_size_too_large_that_a_card_brought_there(self):
+        families = json.loads((places.PACK / "doctor" / "families.json").read_text(encoding="utf-8"))
+        largest = {"anima": "anima", "moss": "moss", "moss-turbo": "moss", "krea2": "krea2"}
+        for card in ("text_to_picture", "words_to_lines"):
+            for choice in shelf.card(card).choices:
+                for high in range(512, 1537, 8):
+                    size = dials.fitted_size(1536, high, {name: choice.dial(name) for name in dials.SIZE}, choice.pixels)
+                    self.assertLessEqual(size["width"] * size["height"] / 1e6, families[largest[choice.id]]["largest"], (card, choice.id, size))
 
     def test_what_is_no_number_and_no_name_is_said(self):
         card = shelf.card("text_to_picture")

@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
-from ..models import RUNS, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
+from ..models import RUNS, arriving, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
 from ..words import BY, unwritten
 from . import beginning, bringing, foreign, holding, laying, shelf, takes, timing, wearing
 from .foreign import here_first, reads, surely_reads, takes_it
@@ -333,8 +333,8 @@ def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
 
 
 def _runs(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:
-    """Nobody is asked to download a model that this computer cannot run."""
-    if fit(call, choice.model) in RUNS:
+    """Nobody is offered a model that this computer cannot run. One that the person wants all the same is waited for."""
+    if fit(call, choice.model) in RUNS or arriving(choice.model):
         return
     other = here_first(call, [c for c in card.choices if c.model and reads(c, words) and fit(call, c.model) in RUNS])
     again = (Repair("make", {name: value for name, value in for_another(card, other, given).items() if name not in ("prompt", "added", "written_by")}),) if other else ()  # words written for one model do not suit another

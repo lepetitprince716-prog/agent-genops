@@ -169,6 +169,10 @@ class Waiting(Desk):
     def test_an_answer_waits_with_its_words(self):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
 
+    def test_an_idea_waits_also_for_a_model_that_the_person_wants_against_advice(self):
+        with mock.patch("underlight.cards.drawing.fit", return_value="card"), mock.patch("underlight.cards.drawing.arriving", return_value=True):
+            self.assertIn("a dog on a beach", self.waits("draw").prompt)
+
     def test_after_a_restart_an_answer_is_drawn_also_when_a_telephone_opens_the_page_first(self):
         """Another device may not send one, and this one was sent at the computer."""
         settings.change(self.call, "desk", waiting={"do": "take_answer", "given": {"idea": "a dog on a beach", "card": CARD, "answer": "PROMPT: a wet dog, low sun"}})
@@ -963,6 +967,50 @@ class Page(unittest.TestCase):
             process.exit(0)
         """
         self.assertEqual(self.played(code), ["", None, "a"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_nothing_is_kept_for_a_model_until_the_question_about_it_is_answered(self):
+        code = self.ROOM + """
+            answers.get_ready = () => ({ ok: true, result: { asked: 'r-1' } })
+            const kept = () => asked.filter(([name]) => name === 'draw_when_ready').length
+            await actions.fetchFirst('big', { idea: 'a hen' })
+            const seen = [kept()]
+            await actions.settled({ id: 'r-2', state: 'yes', answer: { ok: true } }); seen.push(kept())
+            await actions.settled({ id: 'r-1', state: 'yes', answer: { ok: true } }); seen.push(kept())
+            await actions.fetchFirst('big', { idea: 'a hen' })
+            await actions.settled({ id: 'r-1', state: 'no' }); seen.push(kept())
+            await actions.fetchFirst('big', { idea: 'a hen' })
+            await actions.settled({ id: 'r-1', state: 'yes', answer: { ok: false, trouble: { code: 'model_needs_room' } } }); seen.push(kept(), desk.trouble.code)
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [0, 0, 1, 1, 1, "model_needs_room"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_once_comfyui_is_gone_nothing_is_being_drawn(self):
+        """No bar, no stop and no time left on the picture, on a wall and on a strip, and no AI that draws. Nobody asks the version itself any more."""
+        code = self.ROOM + """
+            const { isGoing } = await import('./state.js'), { guest } = await import('./guest.js'), seen = []
+            desk.guest = { who: 'Claude', doing: { text: 'hub.doing.make' } }
+            for (const closed of [false, true]) {
+                desk.closed = closed
+                seen.push(['waiting', 'drawing', 'done'].map(state => isGoing({ state })), guest())
+            }
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [[True, True, False], "desk.does", [False, False, False], "desk.connected"])
+        for script in ("table.js", "work.js", "rulers.js", "wall/place.js"):
+            self.assertNotIn("['waiting', 'drawing']", (self.PAGE / script).read_text(encoding="utf-8"), script)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_after_a_full_card_the_same_picture_is_not_offered_beside_the_smaller_one(self):
+        code = self.ROOM + """
+            const { mayRepeat } = await import('./state.js'), smaller = [{ do: 'make' }]
+            console.log(JSON.stringify([['card_full_smaller', smaller], ['card_full_least', []], ['drawing_lost', smaller]].map(([code, repairs]) => mayRepeat({ card: 'c', state: 'failed', trouble: { code, repairs } }))))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [False, True, True])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):

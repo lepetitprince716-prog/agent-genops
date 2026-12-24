@@ -33,6 +33,8 @@ class Way:
     seconds: float = 0
     mib: int = 0
     tested: Tested = "read"
+    ran_on: int = 0
+    """Gigabytes of the smallest graphics card a whole training ran on."""
     left_out: tuple[str, ...] = ()
     cannot: Trouble | None = None
 
@@ -93,7 +95,7 @@ def told(call: Call, job: state.Training, way: Way, failed: bool = False) -> dic
         "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
         "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=told_size(way.bytes)),
         "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds and not card.practising() else None, "gb": round(way.mib / 1024, 1) or None,
-        "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else "training.way.rehearsal" if card.practising() else f"training.way.tested.{way.tested}"), "failed": failed,
+        "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else "training.way.rehearsal" if card.practising() else f"training.way.tested.{way.tested}", gb=way.ran_on), "failed": failed,
         "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out}, "goes_without": goes_without(call, job, way),
     }
 
@@ -184,7 +186,11 @@ def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy |
     handed = handing.hand(plan(call, job, asked, state.Run(1, 1, size), strict=False), look_only=True)
     cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1]) if handed.lacks else None
     size_of_it = 0 if copy else trainers.download_bytes(call, trainers.wanted(told.name))
-    return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, handed.left_out, cannot)
+    return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, _ran_on(ran), handed.left_out, cannot)
+
+
+def _ran_on(ran: list[dict[str, Any]]) -> int:
+    return min((one["gb"] for one in ran if one["whole"]), default=0)
 
 
 def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, name: str) -> Trouble | None:

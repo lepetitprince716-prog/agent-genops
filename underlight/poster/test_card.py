@@ -78,6 +78,17 @@ class Card(unittest.TestCase):
         self.assertEqual((letters["words"], json.loads(letters["poster"])["shown"][0]["voice"]), (WORDS, "tin"))
         self.assertEqual(next(node["inputs"]["image"] for node in graph.values() if node["class_type"] == "LoadImage"), f"underlight/brought-{self.sheet}.png [output]")
 
+    def test_one_of_three_is_picked_like_any_other_of_several_pictures(self):
+        three = self.finish(self.make(words=WORDS))
+        told = operations.run("pick_one", {"number": 2}, self.call)
+        self.assertTrue(told["ok"], told)
+        kept = self.finish(sheets.read(self.call, self.sheet).version())
+        self.assertEqual([one["look"] for one in kept.settings["poster"]["shown"]], ["tower"])
+        for number in (0, 4):
+            self.assertFalse(operations.run("pick_one", {"number": number, "version": three.id}, self.call)["ok"])
+        self.assertTrue(operations.run("pick_one", {"number": 3}, self.call)["ok"], "the three still lie below the one")
+        self.assertEqual(self.proposed.call_count, 1)
+
     def test_other_words_on_the_poster_that_was_kept_change_nothing_else(self):
         later = WORDS.replace("Friday", "Saturday")
         said = {**poster("tower", "tin"), "paper": "#4350a6"}

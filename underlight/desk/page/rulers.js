@@ -1,6 +1,6 @@
 import { ask, say, spoken } from './server.js'
 import { $, h } from './dom.js'
-import { desk, drewWith, isBroken, isWall, model, nameOf, pictureAt, pictureUnder, show, top, turnedSince, view } from './state.js'
+import { desk, drewWith, isBroken, isGoing, isWall, model, nameOf, pictureAt, pictureUnder, show, top, turnedSince, view } from './state.js'
 import { act, choose, draw, putOnTop, sendOrKeep, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
 import { canTry, giveBack, nameOfDial, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
@@ -126,7 +126,7 @@ const drawFor = ({ card, idea, settings }, given) => {
   return sendOrKeep('draw', { card, idea, sheet: desk.sheet.id, settings: { ...Object.fromEntries(Object.entries(settings).filter(([name]) => name in takes)), ...given } })
 }
 
-const isBlank = () => !own(), isUnderWay = version => ['waiting', 'drawing'].includes(version?.state), LONGEST = 120
+const isBlank = () => !own(), isUnderWay = isGoing, LONGEST = 120
 export const door = {
   say, knobs, values, layOut,
   heed: act => view(() => { if (desk.card) act() }),

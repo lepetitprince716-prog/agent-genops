@@ -46,10 +46,15 @@ export function pictureUnder(version) {
   return [version.before, version.source].map(id => versions.find(other => other.id === id && other !== version && other.picture)).find(Boolean) ?? versions.slice(0, versions.indexOf(version)).reverse().find(other => other.picture && other.state === 'done')
 }
 
+/** Whether a version is on its way. With ComfyUI gone nothing is, whatever the sheet said last. */
+export const isGoing = version => !desk.closed && ['waiting', 'drawing'].includes(version?.state)
 /** Whether this version was to become a picture and did not. */
 export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 /** The one button already draws a broken picture again, so the message on it does not offer the same a second time. */
 export const leftToSay = (version, trouble) => desk.cards.some(({ id }) => id === version.card) ? { ...trouble, repairs: trouble.repairs.filter(repair => repair.do !== 'draw_again') } : trouble
+
+/** The same once more would fill the graphics card once more, so where something smaller is offered that goes first. */
+export const mayRepeat = version => isBroken(version) && desk.cards.some(({ id }) => id === version.card) && !(version.trouble?.code.startsWith('card_full_') && version.trouble.repairs.length)
 
 /** A grey picture is a stage. */
 export const isBare = version => Boolean(version?.settings?.stage) && !version.card

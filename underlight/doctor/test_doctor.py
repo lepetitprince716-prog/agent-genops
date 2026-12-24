@@ -20,6 +20,7 @@ from underlight.doctor.graphs import drawings
 from underlight.doctor.last_run import Run
 from underlight.doctor.stage import Stage, computer as a_computer, getting
 from underlight.hub import Call, Desk, Repair, Trouble, jobs, operations, places, requests, sheets, shell_door, texts
+from underlight.models import choosing
 
 HERE = Path(__file__).parent
 SAMPLES = json.loads((HERE / "samples" / "comfyui_0_49.json").read_text(encoding="utf-8"))
@@ -353,6 +354,11 @@ class Explaining(Stage):
             absent = next(self.models["files"][id]["name"] for id in self.models["bundles"]["anima-turbo"]["files"] if self.models["files"][id]["name"] not in here)
             trouble = self.explain("refused", f"VAELoader: Value not in list vae_name: '{absent}' not in []", "")
         self.assertEqual((trouble.code, trouble.repairs[0].given), ("model_missing", {"model": "anima-turbo"}), name)
+
+    def test_a_download_is_not_offered_without_a_word_where_the_model_cannot_run(self):
+        for memory, there in ((2, True), (64, False)):
+            with self.subTest(memory=memory), broken("model_missing", self.bench), mock.patch.object(choosing, "computer", lambda memory=memory: machine.Computer("a card", 16, memory)):
+                self.assertEqual("This computer has 2." in self.codes()["model_missing"]["say"], there)
 
     def test_what_nobody_knows_stays_as_it_was(self):
         self.assertIsNone(self.explain("ZeroDivisionError", "division by zero"))

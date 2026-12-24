@@ -70,6 +70,16 @@ def fit_told(call: Call, model: str) -> dict[str, Any]:
     return {"text": f"models.fits.{said}", "needed": needed, **({"least": tried[0], "most": tried[-1]} if tried else {}), "card": here.card_gb, "memory": here.memory_gb, "version": str(comfyui_version(call.places.comfy))}
 
 
+def hardly(call: Call, model: str) -> bool:
+    """Whether this computer has no graphics card for it, or less memory than it needs. A style needs what its model needs."""
+    return "needs" in bundle(model) and fit(call, model) not in RUNS
+
+
+def advised(call: Call, model: str, then: dict[str, Any]) -> dict[str, Any]:
+    """What is said of a download, after what speaks against it."""
+    return {"text": "models.hardly", "why": fit_told(call, model), "then": then} if hardly(call, model) else then
+
+
 def offered(call: Call, choices: Sequence[C], known: Index | None = None) -> list[C]:
     """Of two models that do the same work only the one with fewer files left to load. Somebody who has one is not made to load the other."""
     models = {choice.model for choice in choices}

@@ -77,12 +77,14 @@ def pick_one(
 ) -> Answer:
     """Go on with one of several pictures. A small draft of a wall is drawn large, as the next version. One of several values lies on top as it is, and the person holds its value."""
     paper = sheets.read(call, sheet)
-    many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one)), None)
+    many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one) or _is_posters(one)), None)
     if many is None:
         raise Trouble("nothing_to_pick", Repair("try_values", {"sheet": paper.id, "setting": "seed"}), sheet=paper.title)
     pictures = [one for one in many.pieces if one.kind == "picture"]
     if number < 1:
         raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(pictures))
+    if _is_posters(many):
+        return drawing.make(call, many.idea, card=many.card, sheet=paper.id, settings={"poster": {"pick": number, "version": many.id, **({"words": prompt} if prompt else {})}})
     path_of(call, paper.id, many.id, number)
     if many.card == draft_wall.CARD:
         return draft_wall.large(call, paper, many, number, prompt, denoise, written_by)
@@ -108,6 +110,12 @@ def pick_one(
     if prompt:
         return drawing.draw(call, {"idea": many.idea, "prompt": prompt, "sheet": paper.id, "card": card.id, "written_by": written_by})
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
+
+
+def _is_posters(version: sheets.Version) -> bool:
+    """The same words set in several ways."""
+    poster = version.settings.get("poster")
+    return isinstance(poster, dict) and len(poster.get("shown") or ()) > 1
 
 
 def _fitted(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], drawn: dict[str, Any]) -> dict[str, Any]:

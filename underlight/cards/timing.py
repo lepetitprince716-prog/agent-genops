@@ -9,6 +9,8 @@ from statistics import median_low
 from typing import TYPE_CHECKING, Any
 
 from ..hub import Call, Comfy, sheets
+from ..machine import computer
+from ..models import RUNS, fit, fit_said
 from .dials import with_facts
 
 if TYPE_CHECKING:
@@ -125,13 +127,26 @@ def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[
     seconds = expected(call, card, choice, *(one or ({} if here else choice.measured_with) for one in each or ({},)))
     if here or seconds and card.timed(call, *each) is not None:
         return {"seconds": seconds, "time": call.say(f"cards.time.{known or 'own'}", seconds=_plain(seconds))}
+    if lacks := _lacks(call, choice):
+        return {"time": lacks}
     if seconds:
         return {"seconds": seconds, "time": call.say("cards.time.like", seconds=_plain(seconds), card=measured(call, choice.seconds)[0])}
-    return {"time": _tried(call, choice)}
+    unsure = [fit_said(call, choice.model)] if choice.model and choice.smallest_card and fit(call, choice.model) == "unknown" else []
+    return {"time": ("" if call.language in ("zh-Hans", "zh-Hant", "ja") else " ").join([_tried(call, choice), *unsure])}
 
 
 SMALL = 12
 """Whoever has a card of this memory or less asks whether it fits. What was only run on a larger one says so."""
+
+
+def _lacks(call: Call, choice: Choice) -> str:
+    """What this computer has too little of. A computer that has drawn with it is not asked."""
+    if not choice.model:
+        return ""
+    if fit(call, choice.model) not in RUNS:
+        return fit_said(call, choice.model)
+    has = computer().card_gb
+    return call.say("models.fits.smaller", least=choice.smallest_card, card=has) if has and has < choice.smallest_card <= SMALL else ""
 
 
 def _tried(call: Call, choice: Choice) -> str:

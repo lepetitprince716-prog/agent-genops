@@ -437,7 +437,7 @@
  "training.way.here": "here",
  "training.way.fetch": "{size} to download",
  "training.way.tested.here": "measured on this computer",
- "training.way.tested.whole": "a whole training was run with it",
+ "training.way.tested.whole": "a whole training was run with it on a {gb} GB card",
  "training.way.tested.short": "a few steps were run with it",
  "training.way.tested.read": "not tried on a graphics card yet",
  "training.way.failed": "it has just failed here",

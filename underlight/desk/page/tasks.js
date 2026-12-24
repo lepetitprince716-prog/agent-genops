@@ -24,7 +24,7 @@ function secondsLeft(task) {
 
 view(() => {
   const place = $('tasks')
-  const shown = Object.values(desk.tasks).filter(task => task.state === 'running' || (task.state === 'failed' && !task.seen))
+  const shown = Object.values(desk.tasks).filter(task => task.state === 'running' && !desk.closed || (task.state === 'failed' && !task.seen))
   place.hidden = !shown.length
   fill(place, [spoken(), shown.map(task => [task.id, task.state])], () => shown.map(task => {
     if (task.state === 'failed') {

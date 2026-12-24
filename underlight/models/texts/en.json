@@ -124,6 +124,7 @@
  "models.ask.download": "The download is {download}.",
  "models.ask.some_here": "The download is {download}; another {here} is already on this computer.",
  "models.ask.all_here": "Nothing to download: its {here} are already on this computer.",
+ "models.hardly": "It probably will not run on this computer. {why} {then}",
  "trouble.unknown_bundle": "There is no model or style called {given}. Closest: {nearest}.",
  "trouble.style_of_another_model": "The style {style} does not work on {name}. These do: {nearest}.",
  "trouble.login_needed": "{name} can only be downloaded after a login. Open {page}, sign in, download {file}, and leave it in your Downloads folder or put it into {folder}.",

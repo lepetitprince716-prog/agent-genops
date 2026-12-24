@@ -21,6 +21,8 @@ log = logging.getLogger("underlight")
 CLIENT = "underlight"
 less = Handed("cards")
 """Knows how the same picture is drawn with less of the graphics card's memory."""
+ended = Handed("doctor")
+"""Knows why ComfyUI ended while it was drawing."""
 _changed = threading.Condition()
 _running: dict[str, Job] = {}
 _previews: dict[str, tuple[int, bytes, str]] = {}

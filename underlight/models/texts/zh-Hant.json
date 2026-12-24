@@ -124,6 +124,7 @@
  "models.ask.download": "要下載 {download}。",
  "models.ask.some_here": "要下載 {download}，另外 {here} 這台電腦上已經有了。",
  "models.ask.all_here": "不用下載，{here} 這台電腦上已經有了。",
+ "models.hardly": "這台電腦大概跑不動。{why}{then}",
  "trouble.unknown_bundle": "沒有叫 {given} 的模型或畫風。最接近的：{nearest}。",
  "trouble.style_of_another_model": "畫風 {style} 不能用在 {name} 上。可以用的有：{nearest}。",
  "trouble.login_needed": "{name} 要登入後才能下載。打開 {page}，登入後下載 {file}，留在「下載」資料夾就行，也可以直接放進 {folder}。",
