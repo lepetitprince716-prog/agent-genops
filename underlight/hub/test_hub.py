@@ -284,6 +284,18 @@ class Asking(Bench):
             operations.run("draw_again", {}, call)
         self.assertEqual(requests.read(asked).state, "no")
 
+    def test_a_question_belongs_to_the_chat_that_asked_it_and_not_to_every_chat_of_its_program(self):
+        one, other = (replace(self.call, ai="Claude", who=who) for who in ("one", "other"))
+        asked = operations.run("ask_person", {"question": "Which sky?"}, one)["result"]["asked"]
+        paper = sheets.new(self.call, "one")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        with mock.patch.object(jobs, "again"):
+            operations.run("draw_again", {}, other)
+            self.assertEqual(requests.read(asked).state, "asked", "somebody else goes on without the answer")
+            self.assertIsNone(requests.open_of(other))
+            operations.run("draw_again", {}, one)
+        self.assertEqual(requests.read(asked).state, "no")
+
     def ask(self, **given):
         answer = operations.run("ask_person", {"question": "Which {one}?", **given}, replace(self.call, ai="Claude"))
         self.assertTrue(answer["ok"], answer)
