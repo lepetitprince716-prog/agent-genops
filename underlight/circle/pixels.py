@@ -1,6 +1,7 @@
 """A picture file with its own numbers: 8 or 16 bits, with or without transparency. ComfyUI's own loader and saver keep neither."""
 from __future__ import annotations
 
+import io
 import os
 import struct
 import time
@@ -10,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageCms, ImageOps
 
 _KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
 _ROWS = 256
@@ -65,12 +66,12 @@ def read(path: Path) -> Pixels:
         image = ImageOps.exif_transpose(opened)
         if image.mode.startswith("I;16"):
             return Pixels(np.asarray(image).astype(np.uint16)[..., None], profile, dots)
+        if image.mode == "CMYK":
+            image, profile = _on_screen(image, profile) or image, b""
         clear = image.has_transparency_data
         wanted = ("LA" if clear else "L") if image.mode in ("L", "LA", "1") else "RGBA" if clear else "RGB"
         if image.mode != wanted:
             image = image.convert(wanted)
-        if opened.mode == "CMYK":
-            profile = b""
         values = np.asarray(image)
     return Pixels(values.reshape(*values.shape[:2], -1), profile, dots)
 
@@ -138,6 +139,15 @@ def _bits(path: Path, opened: Image.Image) -> int:
         return 8
     with path.open("rb") as file:
         return file.read(25)[24]
+
+
+def _on_screen(image: Image.Image, profile: bytes) -> Image.Image | None:
+    """What a picture with this profile looks like in sRGB, or None when the profile is damaged or made for another kind of picture."""
+    try:
+        own = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+        return ImageCms.profileToProfile(image, own, ImageCms.createProfile("sRGB"), ImageCms.Intent.RELATIVE_COLORIMETRIC, "RGB", flags=ImageCms.Flags.BLACKPOINTCOMPENSATION)
+    except (OSError, ImageCms.PyCMSError):
+        return None
 
 
 def _upright(values: np.ndarray, way: int | None) -> np.ndarray:

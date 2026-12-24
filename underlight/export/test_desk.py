@@ -72,6 +72,13 @@ class Leaving(Table):
         self.drawn(image or drawing(), sheet=sheet, idea="my secret idea", source="v1", settings={"poster": {"words": "Words", "shown": [composition]}})
         return sheet, sheets.change(self.call, sheet, "v2", card="lettering")
 
+    def of_file(self, name, image, **more):
+        """A sheet whose picture is this file."""
+        sheet = self.drawn(drawing())
+        image.save(self.call.places.output / name, **more)
+        sheets.change(self.call, sheet, "v1", pieces=[sheets.Piece(name, "picture", {})], picture=name)
+        return sheet
+
     def seen(self, sheet, place, **more):
         answer = operations.run("show_save", {"sheet": sheet, "place": place, **more}, self.call.__class__(self.call.language, "page", self.call.places, self.call.comfy))
         self.assertTrue(answer["ok"], answer)
@@ -117,6 +124,11 @@ class Leaving(Table):
         np.testing.assert_array_equal(now[~holes][:, :3], before[~holes][:, :3])
         self.assertLessEqual(np.abs(now - before)[..., 3].max(), 1)
         self.assertEqual(self.saved(sheet, "square")[0].suffix, ".jpg")
+
+    def test_a_picture_in_printing_inks_looks_as_its_own_profile_says(self):
+        sheet = self.of_file("inks.tif", Image.new("CMYK", (9, 9), (255, 0, 0, 0)), icc_profile=cmyk_profile())
+        with Image.open(self.saved(sheet, "web")[0]) as saved:
+            np.testing.assert_allclose(saved.getpixel((4, 4)), (108, 255, 255), atol=6)
 
     def test_the_person_puts_the_frame_elsewhere_and_a_chat_saves_it_there(self):
         sheet = self.drawn(drawing())
