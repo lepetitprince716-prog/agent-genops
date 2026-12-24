@@ -1,13 +1,40 @@
-"""ComfyUI is going to take away every address of its own that is asked for without `/api`. Nothing of ours asks for one of those."""
+"""ComfyUI is going to take away every address of its table that is asked for without `/api`. The desk stays where it is, and nothing of ours asks for one of those."""
 import http.server
+import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
 import unittest
+from importlib.util import find_spec
+from pathlib import Path
 
 from underlight.hub import Comfy
 from underlight.hub.places import PACK
 
 _BARE = re.compile(r"""(?<!apiURL\()(?<!fetchApi\()['"`]/(?:view\?|upload/|prompt['"`]|history['"`/?]|queue['"`])""")
+_A_PART = """
+def open_door(server):
+    server.routes.get("/underlight/something")(print)
+"""
+_START = """
+import asyncio, sys, types
+from pathlib import Path
+from aiohttp import web
+
+base = Path(sys.argv[1])
+server = types.SimpleNamespace(app=web.Application(), routes=web.RouteTableDef(), loop=asyncio.new_event_loop())
+sys.modules["server"] = types.SimpleNamespace(PromptServer=types.SimpleNamespace(instance=server))
+sys.modules["comfy.cli_args"] = types.SimpleNamespace(args=types.SimpleNamespace(listen="127.0.0.1", port=8188))
+sys.modules["comfy"] = types.SimpleNamespace(cli_args=sys.modules["comfy.cli_args"])
+here = lambda name: lambda *_: str(base / name)
+sys.modules["folder_paths"] = types.SimpleNamespace(__file__=str(base / "folder_paths.py"), folder_names_and_paths={}, get_user_directory=here("user"), get_input_directory=here("input"), get_output_directory=here("output"))
+sys.path.insert(0, sys.argv[1])
+import underlight
+print(len(server.routes), *sorted(place.canonical for place in server.app.router.resources() if place.canonical.endswith(("underlight/", "something"))), underlight._opened_already(), sep="|")
+"""
 
 
 class Addresses(unittest.TestCase):
@@ -44,6 +71,17 @@ class Addresses(unittest.TestCase):
             for found in _BARE.finditer(path.read_text(encoding="utf-8"))
         ]
         self.assertEqual(bare, [])
+
+    @unittest.skipUnless(find_spec("aiohttp"), "needs aiohttp")
+    def test_the_desk_stands_beside_comfyuis_table_and_is_found_there(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pack = Path(folder, "underlight")
+            shutil.copytree(PACK / "hub", pack / "hub", ignore=shutil.ignore_patterns("__pycache__", "test_*"))
+            shutil.copy(PACK / "__init__.py", pack)
+            (pack / "desk").mkdir()
+            (pack / "desk" / "__init__.py").write_text(_A_PART)
+            done = subprocess.run([sys.executable, "-B", "-c", _START, folder], capture_output=True, timeout=60, env={**os.environ, "PYTHONUTF8": "1"})
+        self.assertEqual(done.stdout.decode().strip().split("|"), ["0", "/api/underlight/", "/api/underlight/something", "/underlight/", "/underlight/something", "another Underlight has opened the desk already"], done.stderr.decode()[-2000:])
 
 
 if __name__ == "__main__":

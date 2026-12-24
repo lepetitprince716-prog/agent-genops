@@ -27,6 +27,19 @@ _hands = ThreadPoolExecutor(48, "underlight")
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 
 
+class Doors:
+    """ComfyUI's server as a part sees it that opens a door, with a table of our own. What stands in ComfyUI's table is called outdated without `/api` before it and is going to be taken away there, and the desk has to keep its address."""
+
+    def __init__(self, server: Any) -> None:
+        self._server, self.routes = server, web.RouteTableDef()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._server, name)
+
+    def open(self) -> None:
+        self._server.app.add_routes(web.route(route.method, before + route.path, route.handler, **route.kwargs) for before in ("", "/api") for route in self.routes)
+
+
 def open_door(server: Any) -> None:
     from comfy.cli_args import args
 
