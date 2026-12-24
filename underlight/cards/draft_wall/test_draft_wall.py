@@ -143,7 +143,7 @@ class Wall(Desk):
         self.assertEqual((self.top(made["sheet"]).prompt.splitlines(), self.top(made["sheet"]).written_by), (["safe, a gull", "safe, a boat", "safe, a pier"], "Somebody"))
 
     def test_one_draft_is_drawn_large_from_its_own_picture(self):
-        for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss-turbo", "SamplerCustomAdvanced"), ("moss", "SamplerCustomAdvanced")):
+        for model, sampled in (("anima", "KSamplerAdvanced"), ("krea2", "KSamplerAdvanced"), ("moss-turbo", "SamplerCustomAdvanced"), ("moss", "SamplerCustomAdvanced")):
             sheet = self.wall(model=model)
             trying.pick_one(self.page, 3, sheet)
             top = self.top(sheet)
@@ -153,7 +153,11 @@ class Wall(Desk):
             (sampler,) = self.ran(sampled)
             start = self.started.call_args.args[1][sampler["latent_image"][0]]
             self.assertEqual(start["class_type"], "VAEEncode")
-            self.assertEqual(sampler["denoise"] if sampled == "KSampler" else self.ran("SplitSigmasDenoise")[0]["denoise"], 0.5 if model == "anima" else 0.6)
+            share = 0.5 if model == "anima" else 0.6
+            if sampled == "KSamplerAdvanced":  # the last of the usual steps, not all of them in what is left
+                self.assertEqual(sampler["steps"] - sampler["start_at_step"], round(sampler["steps"] * share))
+            else:
+                self.assertEqual(self.ran("SplitSigmasDenoise")[0]["denoise"], share)
 
     def test_what_a_wall_begins_with_is_one_of_the_shapes_the_page_shows(self):
         card = shelf.card(CARD)

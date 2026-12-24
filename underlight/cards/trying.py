@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 import secrets
-from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, path_of, sheets
 from ..models import missing
-from . import bringing, draft_wall, drawing, holding, laying, shelf, takes, timing, wearing
+from . import bringing, draft_wall, drawing, holding, laying, picking, shelf, takes, timing, wearing
 from .dials import with_facts
+from .laying import side_by_side
 
 MOST = 5
 _SHEET = "Empty means the sheet last worked on."
@@ -80,35 +80,17 @@ def pick_one(
     many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one) or _is_posters(one)), None)
     if many is None:
         raise Trouble("nothing_to_pick", Repair("try_values", {"sheet": paper.id, "setting": "seed"}), sheet=paper.title)
-    pictures = [one for one in many.pieces if one.kind == "picture"]
+    pictures = picking.pictures(many)
     if number < 1:
         raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(pictures))
     if _is_posters(many):
         return drawing.make(call, many.idea, card=many.card, sheet=paper.id, settings={"poster": {"pick": number, "version": many.id, **({"words": prompt} if prompt else {})}})
-    path_of(call, paper.id, many.id, number)
     if many.card == draft_wall.CARD:
+        path_of(call, paper.id, many.id, number)
         return draft_wall.large(call, paper, many, number, prompt, denoise, written_by)
-    piece = pictures[number - 1]
-    facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}
-    card = shelf.card(many.card)
-    choice = card.choice(many.choice)
-    settings = with_facts({**card.tested(choice), **card.spelled_out(many.settings, choice)}, facts)
-    chosen = holding.names(card, choice, [name for name in facts if name not in ("style", "prompt")])
-    now = holding.before(paper, card, as_drawn=True)
-    held = holding.names(card, choice, [*(now.held if now else many.touched), *(name for name in chosen if name != "seed")])
-    words = str(facts.get("prompt", many.prompt))
-    taken = takes.take(call, card.takes, paper, settings)
-    laid = laying.lay(call, card, choice, words, _fitted(call, card, choice, settings, settings), taken)
-    idea = card.titled(call, many.idea, settings)
-    picked = sheets.add(
-        call, paper.id, card=card.id, choice=choice.id, idea=idea, prompt=idea if words == many.idea else words, written_by=many.written_by, added=many.added, settings=settings,
-        touched=tuple(name for name in held if name in settings or name == "model"), source=many.id, given_back=_set_since(call, card, choice, settings, now, chosen),
-        state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
-        begun_with={name: its for name, its in many.turned.items() if name in facts},
-    )
-    jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked))
+    picked = picking.lay(call, paper, many, number)
     if prompt:
-        return drawing.draw(call, {"idea": many.idea, "prompt": prompt, "sheet": paper.id, "card": card.id, "written_by": written_by})
+        return drawing.draw(call, {"idea": many.idea, "prompt": prompt, "sheet": paper.id, "card": many.card, "written_by": written_by})
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
 
 
@@ -116,45 +98,6 @@ def _is_posters(version: sheets.Version) -> bool:
     """The same words set in several ways."""
     poster = version.settings.get("poster")
     return isinstance(poster, dict) and len(poster.get("shown") or ()) > 1
-
-
-def _fitted(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], drawn: dict[str, Any]) -> dict[str, Any]:
-    return card.settings({name: value for name, value in settings.items() if name not in card.takes}, choice, card.known(call, choice), [drawn])
-
-
-def _set_since(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], now: holding.Before | None, chosen: Iterable[str]) -> dict[str, Any]:
-    """What the person set while the pictures lay there. The picked one was drawn without it, the next one has it."""
-    if now is None:
-        return {}
-    kept = holding.carried(now, card, choice, True)
-    since = {name: value for name, value in kept.items() if name not in chosen and name in now.held}
-    then = _fitted(call, card, choice, {**settings, **since}, now.settings)
-    return {name: then.get(name) for name in since if then.get(name) != settings.get(name)}
-
-
-def side_by_side(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], tuple[str, ...]]:
-    """One graph that does the work of several. What is the same in all of them is there once, and so is what it hangs on; the rest is there for each.
-    Also the node that saves, one for each graph."""
-    first = graphs[0]
-    alike: dict[str, bool] = {}
-
-    def is_alike(name: str) -> bool:
-        if name not in alike:
-            alike[name] = all(graph.get(name, {}).get("inputs") == first[name]["inputs"] for graph in graphs) and all(is_alike(source) for source in _sources(first[name], first))
-        return alike[name]
-
-    fed = {source for node in first.values() for source in _sources(node, first)}
-    shared = {name for name in first if name in fed and is_alike(name)}
-    whole = {name: first[name] for name in first if name in shared}
-    for number, graph in enumerate(graphs, 1):
-        for name, node in graph.items():
-            if name not in shared:
-                inputs = {port: [f"{value[0]}_{number}", value[1]] if _is_link(value, graph) and value[0] not in shared else value for port, value in node["inputs"].items()}
-                whole[f"{name}_{number}"] = {**node, "inputs": inputs}
-    ends = [name for name in first if name not in fed]
-    # A graph of somebody else may also show pictures on the way, and go on behind the part that saves.
-    saving = next((name for name in [*ends, *first] if "filename_prefix" in first[name]["inputs"]), ends[0])
-    return whole, tuple(f"{saving}_{number}" for number in range(1, len(graphs) + 1))
 
 
 def plainly(facts: dict[str, Any]) -> Any:
@@ -234,21 +177,3 @@ def _elsewhere(call: Call, ground: Ground, setting: str) -> Trouble:
             its = ground.before.version
             return drawing.with_another_model(call, card, {"idea": its.idea, "card": card.id, "sheet": ground.paper.id}, trouble)
     return Trouble("unknown_setting", card=card.id, given=setting, nearest=", ".join(names))
-
-
-def _measured(call: Call, file: str) -> dict[str, int]:
-    from PIL import Image
-
-    try:
-        with Image.open(call.places.output / file) as image:
-            return {"width": image.width, "height": image.height}
-    except OSError:
-        return {}
-
-
-def _sources(node: dict[str, Any], graph: dict[str, Any]) -> Iterable[str]:
-    return [value[0] for value in node["inputs"].values() if _is_link(value, graph)]
-
-
-def _is_link(value: Any, graph: dict[str, Any]) -> bool:
-    return isinstance(value, list) and len(value) == 2 and isinstance(value[0], str) and value[0] in graph

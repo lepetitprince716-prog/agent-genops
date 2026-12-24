@@ -33,6 +33,7 @@ class Desk(unittest.TestCase):
         self.here = mock.patch("underlight.cards.drawing.missing", return_value=[])
         self.here.start()
         self.addCleanup(self.here.stop)
+        pretend.one_at_a_time(self.call)
 
     def do(self, name, **given):
         answer = operations.run(name, given, self.call)

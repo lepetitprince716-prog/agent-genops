@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import secrets
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
 from ..models import RUNS, arriving, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, terms, told_download, told_part, told_size
 from ..words import BY, unwritten
-from . import beginning, bringing, foreign, holding, laying, shelf, takes, timing, wearing
+from . import batch, beginning, bringing, foreign, high_definition, holding, laying, picking, shelf, takes, timing, varying, wearing
+from .dials import SIZE, as_number
 from .foreign import here_first, reads, surely_reads, takes_it
 from .shelf import for_another
 
@@ -21,7 +23,10 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
         wanted = shelf.entries().get(card) or shelf.card(card)
         if isinstance(wanted, shelf.Entry):
             return Answer(shelf.told(call, wanted), Next(wanted.first["do"], wanted.first["with"], call.say(f"card.{card}.next")))
-        return Answer(shelf.told(call, wanted), Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
+        told = shelf.told(call, wanted)
+        if batch.is_for(wanted):
+            told["settings"] = [*told["settings"], *batch.described(call)]
+        return Answer(told, Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
     found = [{key: told[key] for key in ("id", "own", "envelope", "name", "line") if key in told} for told in (shelf.told(call, c) for c in shelf.lying())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
@@ -29,39 +34,111 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
 @operation(writes=True, draws=True, anew=("idea", "prompt"))
 def make(
     call: Call,
-    idea: Annotated[str, "What the person wants, short, in their language: they read it as the title. Leave out for a small change."] = "",
-    prompt: Annotated[str, "The finished words for the model. You write them, the way the model's writing card says. With an idea alone you get that writing card back, and nothing is drawn."] = "",
-    added: Annotated[str, "One line for the person, in their language: what you imagined into the picture, nothing about settings."] = "",
-    card: Annotated[str, "Which card, from list_cards. Empty: that of the sheet, or text_to_picture."] = "",
-    model: Annotated[str, "Which of its models, by what the person wants to see. Empty: that of the sheet, or what suits this computer."] = "",
-    settings: Annotated[dict[str, Any], "Settings and dials by name, from list_cards, and what else it takes, such as a mark. Only what should differ."] = {},
-    sheet: Annotated[str, "Go on with this sheet, or from an older version of it: k7dq/v3. With nothing else it is another try with a new seed. Empty: a new one, or the last one for a card that changes a picture."] = "",
-    asked_for: Annotated[list[str], "Names of settings the person asked for. They hold those from now on: change one only when they ask."] = [],
+    idea: Annotated[str, "What the person wants, short, in their language, as the title. Not for a small change."] = "",
+    prompt: Annotated[str, "The finished words for the model, by you, as its writing card says. An idea alone brings that card and draws nothing."] = "",
+    added: Annotated[str, "One line for the person, in their language: what you imagined into it, nothing about settings."] = "",
+    card: Annotated[str, "From list_cards. Empty: that of the sheet, or text_to_picture."] = "",
+    model: Annotated[str, "Which of its models. Empty: that of the sheet, or what suits this computer."] = "",
+    settings: Annotated[dict[str, Any], "Settings and dials from list_cards, and what else it takes, such as a mark. Only what differs."] = {},
+    sheet: Annotated[str, "Go on with this sheet, or an older version of it: k7dq/v3. Alone: the same again with new seeds. Empty: a new one, or the last for a card that changes a picture."] = "",
+    asked_for: Annotated[list[str], "Settings the person asked for. They hold those: change one only when they ask."] = [],
     written_by: Annotated[str, "Your name."] = "",
+    views: Annotated[list[str], "Prompts for pictures 2 to 4."] = [],
+    number: Annotated[int, "Which picture, from 1."] = 0,
 ) -> Answer:
-    """Draw a picture with the person's own ComfyUI. Returns at once; the picture arrives with wait."""
-    return draw(call, {"idea": idea, "prompt": prompt, "added": added, "card": card, "model": model, "settings": settings, "sheet": sheet, "asked_for": asked_for, "written_by": written_by})
+    """Draw pictures with the person's ComfyUI. Returns at once; they arrive with wait."""
+    given = {"idea": idea, "prompt": prompt, "added": added, "card": card, "model": model, "settings": settings, "sheet": sheet, "asked_for": asked_for, "written_by": written_by, "views": views}
+    return draw(call, from_one(call, given, number) if number else given, as_usual=True)
 
 
-def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -> Answer:
+def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None, as_usual: bool = False) -> Answer:
     """What `make` does. A door that knows everything the person holds says so with `held`; anybody else may only turn what they asked for.
-    With `as_drawn` what was turned since the version on top does not count and stays turned."""
+    With `as_drawn` what was turned since the version on top does not count and stays turned. `as_usual`: as many pictures as the person likes, one without it. `only_one`: one this time."""
     given = {"prompt": "", "added": "", "model": "", "settings": {}, "sheet": "", "asked_for": [], "written_by": "", **given}
-    as_drawn = given.pop("as_drawn", False)
+    views = [*map(str, given.pop("views", ()))][: batch.MOST - 1]
+    paper, chosen = _begun(call, given)
+    if not batch.is_for(chosen):
+        return _draw(call, given, held, paper, chosen, {}, [], False)
+    said, rest = batch.split(given)
+    since = {} if given.get("as_drawn") else batch.turned_on(holding.before(paper, chosen))
+    wish = {**{name: its["to"] for name, its in since.items()}, **said}
+    if wish.get("quality") == "draft":
+        return draw(call, _as_drafts(call, paper, chosen, given, rest), held)
+    try:
+        answer = _draw(call, rest, held, paper, chosen, wish, views, as_usual)
+    except Trouble as trouble:
+        raise batch.said_again(trouble, said, views) from None
+    batch.remember(call, said, given["asked_for"], since)
+    return answer
+
+
+def _begun(call: Call, given: dict[str, Any]) -> tuple[sheets.Sheet | None, shelf.Card]:
+    """The sheet it goes on with, if any, and the card that draws."""
     going_on = given["sheet"] or not (given.get("idea") or given["prompt"])  # nothing to draw from but what lies there
     paper = sheets.read(call, given["sheet"]) if going_on else None
     older = given["sheet"].partition("/")[2]
     given |= {"sheet": f"{paper.id}/{older}" if older else paper.id if paper else "", "idea": given.get("idea", "")}
-    chosen = shelf.card(given["card"] or shelf.meant_by(call, given["idea"] or given["prompt"]) or holding.card_of(paper, bool(given["idea"] or given["prompt"]), given["model"]))
+    return paper, shelf.card(given["card"] or shelf.meant_by(call, given["idea"] or given["prompt"]) or holding.card_of(paper, bool(given["idea"] or given["prompt"]), given["model"]))
+
+
+def from_one(call: Call, given: dict[str, Any], number: int) -> dict[str, Any]:
+    """The same call for one of several pictures: on top of the sheet when something goes on with it, or as the beginning of new ones."""
+    paper = sheets.read(call, given["sheet"])
+    many = paper.version()
+    if shelf.is_wall(many):
+        raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": number}), sheet=paper.title)
+    if how := given["settings"].get("vary"):
+        return _beginning_from(call, given, paper, many, number, batch.fitted("vary", how))
+    alone = not any(given.get(name) for name in ("card", "idea", "prompt", "model")) and not {*given["settings"]} - {"count"}
+    if len(picking.pictures(many)) > 1:
+        picking.lay(call, paper, many, number)
+        given = {**given, "sheet": paper.id}
+    else:
+        picking.piece_of(call, paper, many, number)
+        given = {**given, "sheet": given["sheet"] or paper.id}
+    grows = given["settings"].get("quality") == "hd" and not given.get("prompt") and given.get("idea", "") in ("", many.idea)
+    return {**given, "only_one": grows or alone and "count" not in given["settings"], "anew": alone}
+
+
+def _beginning_from(call: Call, given: dict[str, Any], paper: sheets.Sheet, many: sheets.Version, number: int, how: str) -> dict[str, Any]:
+    card = shelf.card(batch.CARD)
+    before = holding.before(paper, card)
+    if before is None:
+        raise Trouble("nothing_to_vary", sheet=paper.title)
+    facts = picking.piece_of(call, paper, many, number).facts
+    choice = card.choice(given["model"] or before.model or before.choice.id)
+    begins = beginning.of(call, paper, many, [number], batch.recipe(choice)["vary"][how])
+    own = {"prompt": facts["prompt"], "written_by": many.written_by, "idea": many.idea} if facts.get("prompt") and not given.get("prompt") and given["idea"] in ("", many.idea) else {}
+    return {**given, **own, "card": card.id, "sheet": given["sheet"] or paper.id, "settings": {**given["settings"], beginning.NAME: begins}}
+
+
+def _as_drafts(call: Call, paper: sheets.Sheet | None, card: shelf.Card, given: dict[str, Any], rest: dict[str, Any]) -> dict[str, Any]:
+    """The same wish for a wall of small ones, in the shape that was asked for."""
+    wall, before = shelf.card(batch.WALL), holding.before(paper, card)
+    choice = chosen_for(call, wall, given, holding.before(paper, wall) or before)
+    its = next((one for one in card.choices if one.id == choice.id), card.choices[0])
+    small = batch.small(card, its, {**{name: value for name, value in (before.settings if before else {}).items() if name in SIZE}, **card.spelled_out(rest["settings"], its)})
+    count = as_number("count", given["settings"].get("count") or 0)
+    own = {name: value for name, value in for_another(wall, choice, rest)["settings"].items() if wall.has(name, choice) and name not in ("shape", *SIZE)}
+    return {**rest, "card": wall.id, "settings": {**small, **own, "count": int(count) if count > batch.MOST else batch.DRAFTS}}
+
+
+def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: sheets.Sheet | None, chosen: shelf.Card, wish: dict[str, Any], views: list[str], as_usual: bool) -> Answer:
+    as_drawn, only_one = given.pop("as_drawn", False), given.pop("only_one", False)
+    anew = given.pop("anew", False) or as_drawn
     if (answer := chosen.draw(call, given, held)) is not None:
         return answer
     paper = paper or (sheets.read(call) if chosen.needs_sheet(call, given) else None)
     given = chosen.asked(call, paper, given)
     before = holding.before(paper, chosen, as_drawn=as_drawn)
+    lies = before.version if before else None
+    its = batch.resolved(call, wish, lies) if as_usual else batch.Batch(**{"variety": 0, **{name: value for name, value in wish.items() if name != "vary"}})
+    kept_batch = its.told() if as_usual and not (only_one and lies and lies.batch) else dict(lies.batch) if lies else {}
+    its = replace(its, count=1) if only_one else its
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
     if call.door != "page":
         given = _heeding(before, given)
-    if paper and paper.now and takes.needs_sheet(chosen.takes) and shelf.is_wall(paper.version()):
+    if paper and paper.now and takes.needs_sheet(chosen.takes) and (shelf.is_wall(paper.version()) or batch.is_several(paper.version()) and not given["settings"].get("picture")):
         raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
     asked_choice = chosen_for(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
@@ -82,7 +159,9 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
-        return Answer({"drawn": False, "writing": choice.advice, **now}, Next("make", {**asked, "model": choice.id, "prompt": "..."}, call.say("cards.next.write")))
+        more = {"views": ["..."] * (its.count - 1)} if its.wants_views and "vary" not in wish else {}
+        advice = "\n\n".join([choice.advice, *([batch.advice()] if more else [])])
+        return Answer({"drawn": False, "writing": advice, **now}, Next("make", batch.with_batch({**asked, "model": choice.id, "prompt": "...", **more}, wish, []), call.say("cards.next.write")))
     by_an_ai = bool(given["prompt"]) and (call.door == "chat" or given["written_by"] not in ("", BY))
     sentence = "" if (reads if by_an_ai or chosen.page else surely_reads)(choice, words) else words.removeprefix(choice.lead)
     if sentence and (call.door == "chat" or chosen.page):  # an AI writes better English itself, and what is drawn elsewhere brings no text encoder
@@ -90,17 +169,26 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if choice.model and (absent := choice.loads(missing(call, choice.model))):
         _runs(call, words, chosen, choice, given)
         raise not_here(call, choice, absent, *_with_less_to_load(call, chosen, choice, given))
+    if its.quality == "hd":
+        _can_grow(call, choice, given)
     chosen.ready(call, choice)
     set_to |= wearing.fitted(call, choice, set_to, {**_once_more(call, given), "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
     words = given["prompt"] or chosen.own_words(choice) or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
     words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, set_to)))
-    if set_to.get("seed", 0) is None:
-        set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
+    if "vary" in wish:
+        set_to["seed"] = secrets.randbelow(2**48)
+    elif set_to.get("seed", 0) is None:
+        set_to["seed"] = before.drew["seed"] if not anew and batch.is_turned(wish, lies) and isinstance(before.drew.get("seed"), int) else _seed(before, choice, words, {**thing.kept, **set_to})
+    if before and set_to.get("seed") != before.drew.get("seed"):
+        set_to.pop(varying.NAME, None)
+    others = [] if "vary" in wish else [wearing.said(call, chosen.plain(view), set_to, given["sheet"]) for view in views] or batch.views_of(lies, words)
+    kept_batch = {**{name: value for name, value in kept_batch.items() if name != "views"}, **({"views": others} if others else {})}
+    pictures = batch.pictures(choice, its, set_to["seed"], others, "vary" not in wish) if its.count > 1 or its.quality == "hd" else []
     wanted = {
         "card": chosen.id, "choice": choice.id, "idea": given["idea"], "prompt": words, "written_by": given["written_by"] if given["prompt"] else "", "added": given["added"],
-        "settings": {**thing.kept, **set_to}, "touched": hold, "source": thing.source, "wrote": given.get("wrote", "") if given["prompt"] else "", "begun_with": before.turned if before else None,
+        "settings": {**thing.kept, **set_to}, "touched": hold, "source": thing.source, "wrote": given.get("wrote", "") if given["prompt"] else "", "begun_with": before.turned if before else None, **({"batch": kept_batch} if kept_batch else {}),
     }
     if (answer := chosen.lay_out(call, paper, choice, wanted)) is not None:
         return answer
@@ -108,11 +196,53 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     paper = paper or sheets.new(call, given["idea"] or settings.to_person(call).say(f"card.{chosen.id}.name"))
     version = sheets.add(call, paper.id, **wanted)
     several = chosen.several(words, set_to, given["prompt"], paper)
-    seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
-    graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
-    jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
+    seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), its.count), size=thing.size)
+
+    def drawn_by(graph: dict[str, Any], own: str = "") -> dict[str, Any]:
+        return foreign.in_english(graph, "\n".join(chosen.each(sentence))) if sentence and not own else graph
+
+    graph, saves = drawn_by(laid.graph), [laid.node("drafts")] * len(several) if several else ()
+    early: tuple[str, ...] = ()
+    if pictures:
+        graph, saves, early = _all_of_them(call, chosen, choice, its, laid, graph, pictures, words, set_to, thing, drawn_by)
+        more = high_definition.seconds(call, chosen, choice, set_to, its.count) if its.quality == "hd" else 0
+        seconds = seconds and round(seconds + more, 1) if more or its.quality != "hd" else 0
+    jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several or pictures, saves, **({"early": early} if early else {}))
     told = {"sheet": paper.id, "version": version.id, **({"model": choice.id} if len(chosen.choices) > 1 else {}), **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **bringing.told(call, chosen, brought), **({"past_the_end": {name: f"{set_to[name]}. {why}" for name, why in past.items()}} if (past := bringing.past_the_ends(call, chosen, choice, set_to)) else {}), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
+
+
+def _all_of_them(
+    call: Call, card: shelf.Card, choice: shelf.Choice, its: batch.Batch, laid: laying.Laid, first: dict[str, Any], pictures: list[dict[str, Any]], words: str, set_to: dict[str, Any], thing: takes.Taken,
+    drawn_by: Callable[[dict[str, Any], str], dict[str, Any]],
+) -> tuple[dict[str, Any], tuple[str, ...], tuple[str, ...]]:
+    """One graph for all pictures of a press, the node that saves each of them, and for `hd` the ones that save them as they were before."""
+    plain = {name: value for name, value in set_to.items() if name != varying.NAME}
+    each = [laying.lay(call, card, choice, fact.get("prompt", words), {**plain, "seed": fact["seed"], **batch.spread_of(choice, fact)}, thing) for fact in pictures[1:]]
+    graphs = [first, *(drawn_by(one.named_like(laid), fact.get("prompt", "")) for one, fact in zip(each, pictures[1:]))]
+    if len(pictures) > 1:
+        laid.document["extra"]["underlight"]["tried"] = pictures
+    if its.quality != "hd":
+        whole, saves = laying.side_by_side(graphs)
+        return whole, saves, ()
+    grown = [high_definition.put_on(call, graph, choice, set_to) for graph in graphs]
+    _, early, late = grown[0]
+    if len(grown) == 1:
+        return grown[0][0], (late,), (early,)
+    whole, _ = laying.side_by_side([graph for graph, _, _ in grown])
+    numbers = range(1, len(grown) + 1)
+    return whole, tuple(f"{late}_{number}" for number in numbers), tuple(f"{early}_{number}" for number in numbers)
+
+
+def _can_grow(call: Call, choice: shelf.Choice, given: dict[str, Any]) -> None:
+    """Nobody is surprised by a download: what `hd` needs besides the model is asked for before anything is drawn."""
+    if not high_definition.is_here():
+        raise Trouble("not_a_choice", argument="quality", given="hd", choices="draft, standard")
+    larger, its = shelf.card(high_definition.CARD), high_definition.enlarging(choice)
+    if absent := its.loads(missing(call, its.model)):
+        again = {name: value for name, value in _once_more(call, given).items() if value}
+        raise not_here(call, its, absent, Repair("make", {**again, "settings": {**given["settings"], "quality": "standard"}}))
+    larger.ready(call, its)
 
 
 def _once_more(call: Call, given: dict[str, Any]) -> dict[str, Any]:

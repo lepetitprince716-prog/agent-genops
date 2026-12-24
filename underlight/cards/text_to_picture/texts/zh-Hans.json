@@ -52,5 +52,6 @@
  "card.text_to_picture.before": "小图",
  "card.text_to_picture.unused": "用不到",
  "card.text_to_picture.start": "底子",
- "card.text_to_picture.vae": "VAE"
+ "card.text_to_picture.vae": "VAE",
+ "card.text_to_picture.part.variety": "多样性"
 }

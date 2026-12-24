@@ -266,6 +266,27 @@ class Jobs(Bench):
         self.assertEqual(self.there(), [("underlight/a.png", 2), ("underlight/b.png", 3), ("underlight/c.png", 4)])
         self.assertEqual(sheets.settings_of(sheets.read(self.call, self.paper.id).version("v2")), "cfg 3, seed 1. Picture 1: cfg 2; 2: cfg 3; 3: cfg 4. The person holds cfg")
 
+    def test_what_is_there_before_its_last_part_lies_in_its_place_until_that_comes_and_after_a_stop(self):
+        def version():
+            return sheets.read(self.call, self.paper.id).version()
+
+        for stopped in (False, True):
+            sheets.add(self.call, self.paper.id, card="c", choice="m")
+            jobs.start(self.call, GRAPH, self.paper.id, version().id, facts=[{"seed": 1}, {"seed": 2}], saves=("late_1", "late_2"), early=("save_1", "save_2"))
+            self.prompt = jobs.of(self.paper.id).prompt
+            self.comfy.begin(self.prompt)
+            self.tell("execution_start")
+            self.tell("executed", node="save_1", output=saved("small.png")["save"])
+            self.assertEqual([(piece.file, piece.facts) for piece in version().pieces], [("underlight/small.png", {"seed": 1, "unfinished": True}), ("", {"seed": 2})])
+            if stopped:
+                self.comfy.end(self.prompt, ["execution_interrupted", {"node_type": "EmptyImage"}])
+            else:
+                self.tell("executed", node="late_1", output=saved("large.png")["save"])
+                self.assertEqual((version().pieces[0].file, version().pieces[0].facts), ("underlight/large.png", {"seed": 1}))
+                self.comfy.end(self.prompt, ["execution_success", {}], {name: saved(f"{name}.png")["save"] for name in ("save_1", "save_2", "late_1", "late_2")})
+            self.over()
+            self.assertEqual([piece.file for piece in version().pieces], ["underlight/small.png", ""] if stopped else ["underlight/late_1.png", "underlight/late_2.png"])
+
     def test_while_several_are_drawn_a_page_hears_which_one_and_how_far_it_is(self):
         version = sheets.add(self.call, self.paper.id, card="c", choice="m")
         graph = {"model": {"class_type": "Model", "inputs": {}}}

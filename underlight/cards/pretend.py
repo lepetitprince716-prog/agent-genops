@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from ..hub import Call, settings
 from . import shelf
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
@@ -22,6 +23,11 @@ def comfy(graphics_card: str = "a card nobody measured") -> mock.Mock:
     running.get.side_effect = get
     running.post.return_value = {"prompt_id": "p"}
     return running
+
+
+def one_at_a_time(call: Call) -> None:
+    """For tests of what one press does whatever it makes: the person chose one picture last."""
+    settings.change(call, "batch", count=1)
 
 
 def with_cards(*ids: str) -> Callable[[Any], Any]:

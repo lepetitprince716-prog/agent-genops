@@ -52,5 +52,6 @@
  "card.text_to_picture.before": "小さな絵",
  "card.text_to_picture.unused": "使わない",
  "card.text_to_picture.start": "下地",
- "card.text_to_picture.vae": "VAE"
+ "card.text_to_picture.vae": "VAE",
+ "card.text_to_picture.part.variety": "多様性"
 }

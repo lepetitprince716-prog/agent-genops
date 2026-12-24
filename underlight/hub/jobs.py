@@ -54,6 +54,8 @@ class Job:
     """For each node that works on only one of several pictures, the number of that picture from 1."""
     place: int = 0
     there: frozenset[int] = frozenset()
+    early: tuple[str, ...] = ()
+    """The nodes that save each picture as it was before its last and longest part, in the order of `saves`."""
 
 
 @dataclass(frozen=True)
@@ -157,24 +159,26 @@ def place_of(failure: Failure) -> tuple[str, str]:
 
 def start(
     call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = (), saves: Iterable[str] = (),
+    early: Iterable[str] = (),
 ) -> None:
     """Queue a graph. What it saves lands on the version; `facts` go to the pieces one by one, in the order they are made.
 
     `saves` names the nodes that save, one for each of the facts. Their pictures then arrive on the sheet one after the other, each in its place.
-    One node that saves them all is named as often, and calls `arrived` for each.
+    One node that saves them all is named as often, and calls `arrived` for each. What `early` names lies in the same places until the last ones come, with `unfinished` among its facts.
     """
-    facts, saves = tuple(facts), tuple(saves)
-    keep(call, graph, sheet, version, expected, canvas, facts, saves)
+    facts, saves, early = tuple(facts), tuple(saves), tuple(early)
+    keep(call, graph, sheet, version, expected, canvas, facts, saves, early)
     if saves:
         sheets.change(call, sheet, version, pieces=_places(facts))
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts, saves, works_on=_works_on(graph, saves)), canvas)
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts, saves, works_on=_works_on(graph, saves), early=early), canvas)
 
 
 def keep(
     call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = (), saves: Iterable[str] = (),
+    early: Iterable[str] = (),
 ) -> None:
     """Write down how a version is drawn, for the day it has to be drawn again."""
-    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": [*facts], "saves": [*saves]}, ensure_ascii=False))
+    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": [*facts], "saves": [*saves], "early": [*early]}, ensure_ascii=False))
 
 
 def elsewhere(call: Call, sheet: str, version: str, fetch: Callable[[], dict[str, Any]], expected: float = 0) -> None:
@@ -230,7 +234,7 @@ def again(call: Call, sheet: str, version: str) -> None:
     linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
     # ComfyUI skips a node whose inputs did not change, and would name the file that is gone. It ignores inputs it does not know.
     fresh = {name: node if name in linked else {**node, "inputs": {**node["inputs"], "underlight_again": uuid.uuid4().hex}} for name, node in graph.items()}
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves, works_on=_works_on(fresh, saves)), kept["canvas"])
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves, works_on=_works_on(fresh, saves), early=tuple(kept.get("early", ()))), kept["canvas"])
 
 
 def everywhere() -> list[Job]:
@@ -297,6 +301,8 @@ def hear(message: dict[str, Any]) -> None:
         _set(job, blocked=_failure(job, data))
     elif kind == "executed" and job.saves.count(str(data.get("node"))) == 1:
         _arrives(job, job.saves.index(str(data["node"])), _files({"": data.get("output") or {}}))
+    elif kind == "executed" and str(data.get("node")) in job.early:
+        _arrives(job, job.early.index(str(data["node"])), _files({"": data.get("output") or {}}), unfinished=True)
     elif kind == "executing" and data.get("node") is None:
         _judge(job)
 
@@ -475,13 +481,13 @@ def _judge(job: Job) -> bool:
     return True
 
 
-def _arrives(job: Job, place: int, files: list[str]) -> None:
+def _arrives(job: Job, place: int, files: list[str], unfinished: bool = False) -> None:
     """One of several pictures is there while the others are still being drawn."""
     with _changed:
         if job.prompt in _running and files:
             pieces = [*sheets.read(job.call, job.sheet).version(job.version).pieces]
-            pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), job.facts[place])
-            _set(job, there=_running[job.prompt].there | {place + 1})
+            pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), {**job.facts[place], **({"unfinished": True} if unfinished else {})})
+            _set(job, there=_running[job.prompt].there | ({place + 1} if not unfinished else set()))
             sheets.change(job.call, job.sheet, job.version, **standing(job.call, tuple(pieces)))
 
 

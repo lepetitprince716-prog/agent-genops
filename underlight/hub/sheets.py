@@ -51,6 +51,7 @@ class Version:
     `turned` is what was turned since and is not drawn yet, see `turned.py`. `rating` is what the person thinks of its pictures, in the words of its card.
     `by` is who set what it was drawn with, by the name of the setting where somebody else than who drew it had turned it, and who drew it under "".
     `before` is the finished picture that lay on top then. It is not always the `source`: a graded picture starts from the one without colours.
+    `batch` is what the next press goes on with: `count`, `variety` and `quality`, see `cards/batch.py`.
     """
 
     id: str
@@ -77,6 +78,7 @@ class Version:
     rating: dict[str, Any] = field(default_factory=dict)
     by: dict[str, str] = field(default_factory=dict)
     before: str = ""
+    batch: dict[str, Any] = field(default_factory=dict)
 
     @property
     def is_still(self) -> bool:

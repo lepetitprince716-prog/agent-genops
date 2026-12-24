@@ -1,3 +1,5 @@
+from typing import Any
+
 from comfy_api.latest import io
 
 from ..hub import texts
@@ -47,6 +49,41 @@ class Words(io.ComfyNode):
         if not words.strip():  # some models draw undressed people when nobody says anything
             raise ValueError(_nothing_written())
         return io.NodeOutput(words.strip())
+
+
+class Variety(io.ComfyNode):
+    """A turbo model lays every seed out alike. With other words in its first steps it does not."""
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightVariety",
+            display_name="Variety",
+            category="Underlight",
+            description="Makes pictures of the same words differ more. The words are disturbed while the picture is laid out, and read as they are after that. Put it right before the sampler.",
+            inputs=[
+                io.Model.Input("model"),
+                io.Conditioning.Input("words"),
+                io.Float.Input("strength", default=0.5, min=0.0, max=10.0, step=0.01, tooltip="How far the picture may go from the usual one. 0 changes nothing."),
+                io.Float.Input("until", default=0.25, min=0.0, max=1.0, step=0.01, tooltip="The part of the steps that is disturbed. 0.25 is the first quarter."),
+                io.Int.Input("seed", default=0, min=0, max=2**53 - 1, control_after_generate=True, tooltip="Another number goes another way. The same one goes farther along the same way as the strength grows."),
+            ],
+            outputs=[io.Model.Output("changed", display_name="model"), io.Conditioning.Output("said", display_name="words")],
+        )
+
+    @classmethod
+    def execute(cls, model: Any, words: list[Any], strength: float, until: float, seed: int) -> io.NodeOutput:
+        import torch
+
+        if not strength or not until:
+            return io.NodeOutput(model, words)
+        dice, first, rest = torch.Generator("cpu").manual_seed(seed), [], []
+        for read, more in words:
+            noise = torch.randn(read.shape, generator=dice, dtype=torch.float32).to(read.device)
+            spread = read.float().std(dim=-1, keepdim=True)
+            first.append([(read.float() + noise * spread * strength).to(read.dtype), {**more, "start_percent": 0.0, "end_percent": until}])
+            rest.append([read, {**more, "start_percent": until, "end_percent": 1.0}])
+        return io.NodeOutput(model, first + rest)
 
 
 def _nothing_written() -> str:

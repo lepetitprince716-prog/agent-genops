@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 NAME = "begins"
 _BETWEEN = 96
+_SOME_STEPS = "KSamplerAdvanced"
 _BLANK = ("EmptyLatentImage", "EmptySD3LatentImage", "EmptyFlux2LatentImage")
 
 
@@ -32,7 +33,17 @@ def laid_out(recipe: dict[str, Any], graph: Graph) -> dict[str, Any]:
     under = max(card["at"][1] + card["size"][1] for card in inside.values() if card["at"][0] == first["at"][0]) + _BETWEEN
     start = {"title": "card.start", "parts": ["before", paper, developer, "begun"], "at": [first["at"][0], under], "size": first["size"], "names": {"IMAGE": "before", "MASK": "unused", "begun.LATENT": "start", "VAE": "vae"}}
     steps = {**recipe["steps"], "before": "part.before", paper: "part.larger", "begun": "part.begun", "last_steps": "part.last_steps"}
-    return {**recipe, "steps": steps, "cards": {**recipe["cards"], "draw": {**draw, "parts": [*draw["parts"], *(part for part in ("before", "begun", "last_steps") if part in graph)], "inside": {"start": start, **inside}}}}
+    renamed = {f"{name}.seed": f"{name}.noise_seed" for name, node in graph.items() if node["class_type"] == _SOME_STEPS}
+    bind = {name: [renamed.get(place, place) for place in places] for name, places in recipe["bind"].items()}
+    return {**recipe, "bind": bind, "steps": steps, "cards": {**recipe["cards"], "draw": {**draw, "parts": [*draw["parts"], *(part for part in ("before", "begun", "last_steps") if part in graph)], "inside": {"start": start, **inside}}}}
+
+
+def with_its_last_steps(node: Graph, denoise: float) -> Graph:
+    """The end of the usual way. A `KSampler` with a denoise below 1 takes all its steps in what is left, and a turbo model grows harsh by that."""
+    inputs = {name: value for name, value in node["inputs"].items() if name not in ("denoise", "seed")}
+    steps = inputs["steps"]
+    rest = {"add_noise": "enable", "noise_seed": node["inputs"].get("seed", inputs.get("noise_seed")), "start_at_step": steps - max(round(steps * denoise), 1), "end_at_step": 10000, "return_with_leftover_noise": "disable"}
+    return {**node, "class_type": _SOME_STEPS, "inputs": {**inputs, **rest}}
 
 
 def put_on(graph: Graph, begins: dict[str, Any]) -> Graph:
@@ -45,12 +56,12 @@ def put_on(graph: Graph, begins: dict[str, Any]) -> Graph:
     paper = next(name for name, node in graph.items() if node["class_type"] in _BLANK)
     developer = next(name for name, node in graph.items() if node["class_type"] == "VAELoader")
     size = {side: graph[paper]["inputs"][side] for side in ("width", "height")}
-    for node in graph.values():
+    for name, node in graph.items():
         if [paper, 0] not in node["inputs"].values():
             continue
         node["inputs"] = {port: ["begun", 0] if value == [paper, 0] else value for port, value in node["inputs"].items()}
-        if "denoise" in node["inputs"]:
-            node["inputs"]["denoise"] = denoise
+        if node["class_type"] == "KSampler":
+            graph[name] = with_its_last_steps(node, denoise)
         else:
             graph["last_steps"] = {"class_type": "SplitSigmasDenoise", "inputs": {"sigmas": node["inputs"]["sigmas"], "denoise": denoise}}
             node["inputs"]["sigmas"] = ["last_steps", 1]

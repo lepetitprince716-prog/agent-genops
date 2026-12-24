@@ -52,5 +52,6 @@
  "card.text_to_picture.before": "draft",
  "card.text_to_picture.unused": "Not used",
  "card.text_to_picture.start": "start",
- "card.text_to_picture.vae": "VAE"
+ "card.text_to_picture.vae": "VAE",
+ "card.text_to_picture.part.variety": "Variety"
 }

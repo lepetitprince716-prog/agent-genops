@@ -108,5 +108,16 @@
  "trouble.model_incomplete.make": "Draw with the one that is here",
  "cards.sell.brought": "It began from a file that was brought in: what its maker allows counts as well.",
  "cards.sell.unknown": "{name} did not come with Underlight, so its terms are not known here. They are on the page it was downloaded from.",
- "cards.sell.ask_the_maker": "This is what the makers write, not legal advice. Give the person the page."
+ "cards.sell.ask_the_maker": "This is what the makers write, not legal advice. Give the person the page.",
+ "cards.batch.count": "Images",
+ "cards.batch.variety": "Variety",
+ "cards.batch.variety.low": "alike",
+ "cards.batch.variety.high": "far apart",
+ "cards.batch.quality": "Quality",
+ "cards.batch.quality.draft": "Draft",
+ "cards.batch.quality.standard": "Standard",
+ "cards.batch.quality.hd": "HD",
+ "cards.batch.vary": "Vary",
+ "cards.batch.vary.slight": "Subtle",
+ "cards.batch.vary.strong": "Strong"
 }

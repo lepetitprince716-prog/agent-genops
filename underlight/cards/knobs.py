@@ -5,7 +5,8 @@ from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, operation, sheets
-from . import bringing, drawing, holding, shelf, timing, trying, turning, wearing
+from ..models import missing, size_to_fetch
+from . import batch, bringing, drawing, high_definition, holding, shelf, timing, trying, turning, wearing
 from .dials import SIZE, Dial
 
 
@@ -24,6 +25,7 @@ def knobs_of(
     choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
     # a style that was turned on together with another model is not one of the model before
     kept = {**holding.carried(before, its, choice, True), **{name: change["to"] for name, change in before.turned.items() if name in wearing.NAMES}} if before else {}
+    wish, settings = batch.apart(its, settings)
     here = its.known(call, choice)
     known = {name: [*listed, kept[name]] if isinstance(kept.get(name), str) and kept[name] not in listed else listed for name, listed in here.items()}
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
@@ -36,7 +38,46 @@ def knobs_of(
     single = [{**knob, "brought": beside[knob["id"]]} if knob["id"] in beside else knob for knob in single]
     if taken:
         single = [{**knob, "usual": True} if knob["kind"] == "switch" else knob for knob in single]  # nothing else of the card stands beside them
-    return Answer({"knobs": [*taken, *single], **({"places": places} if places else {}), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings)})
+    return Answer({"knobs": [*taken, *single], **({"places": places} if places else {}), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings), **({"batch": _batch(call, its, choice, settings, wish, before)} if batch.is_for(its) else {})})
+
+
+def _batch(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], said: dict[str, Any], before: holding.Before | None) -> dict[str, Any]:
+    """How many, how far apart and how good, with what each costs."""
+    turned = {name: its["to"] for name, its in batch.turned_on(before).items()}
+    now = batch.resolved(call, {**turned, **said}, before.version if before else None)
+    usual = batch.USUAL
+
+    def named(of: str, ids: Iterable[str]) -> list[dict[str, Any]]:
+        return [{"id": id, "name": call.say(f"cards.batch.{of}.{id}")} for id in ids]
+
+    qualities = [{**one, **cost} for one in named("quality", batch.QUALITIES) if (cost := _costs(call, card, choice, settings, one["id"], now.count))]
+    return {
+        "count": {"name": call.say("cards.batch.count"), "now": now.count, "tested": usual["count"], "tried": [*batch.SHOWN]},
+        "variety": {"name": call.say("cards.batch.variety"), "now": now.variety, "tested": usual["variety"], "low": 0, "high": 100, "step": 5, "ends": [call.say(f"cards.batch.variety.{end}") for end in ("low", "high")]},
+        "quality": {"name": call.say("cards.batch.quality"), "now": now.quality, "tested": usual["quality"], "tried": qualities},
+        "vary": {"name": call.say("cards.batch.vary"), "tried": named("vary", batch.HOW_FAR)},
+    }
+
+
+def _costs(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], quality: str, count: int) -> dict[str, Any]:
+    """How many pictures of what size, in how many seconds, and what would have to be fetched. Nothing where this installation cannot do it."""
+    if quality == "draft":
+        wall = shelf.cards().get(batch.WALL)
+        its = next((one for one in wall.choices if one.id == choice.id), None) if wall else None
+        if its is None:
+            return {}
+        size = wall.settings(batch.small(card, choice, settings), its)
+        seconds = timing.expected(call, wall, its, *[size] * batch.DRAFTS)
+        return {"count": batch.DRAFTS, "size": {side: size[side] for side in SIZE}, **({"seconds": seconds} if seconds else {})}
+    seconds = timing.expected(call, card, choice, *[settings] * count)
+    if quality == "standard":
+        return {"count": count, "size": {side: settings[side] for side in SIZE}, **({"seconds": seconds} if seconds else {})}
+    if not high_definition.is_here():
+        return {}
+    larger = high_definition.enlarging(choice)
+    more = high_definition.seconds(call, card, choice, settings, count)
+    fetch = {"fetch": {"model": larger.model, "size": size_to_fetch(call, larger.model)}} if larger.loads(missing(call, larger.model)) else {}
+    return {"count": count, "size": high_definition.size_of(choice, settings), **({"seconds": round(seconds + more, 1)} if seconds and more else {}), **fetch}
 
 
 def _changed(call: Call, paper: sheets.Sheet | None, card: shelf.Card, before: holding.Before | None, choice: shelf.Choice, settings: dict[str, Any]) -> dict[str, Any]:

@@ -6,7 +6,7 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import dials, drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
+from underlight.cards import dials, drawing, from_editor, holding, knobs, on_the_canvas, picking, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.troubles import Trouble
@@ -448,7 +448,7 @@ class Several(GoingOn):
         self.assertEqual(len(set(saves)), len(facts))
         self.assertEqual(self.top(sheet).settings, {**CHOICE_TESTED, **old})
         sheets.change(self.page, sheet, told["version"], settings=old, state="done", pieces=tuple(sheets.Piece("c.png", facts=fact) for fact in facts))
-        with mock.patch.object(jobs, "keep"), mock.patch.object(trying, "path_of"), mock.patch.object(trying, "_measured", return_value={}):
+        with mock.patch.object(jobs, "keep"), mock.patch.object(picking, "path_of"), mock.patch.object(picking, "_measured", return_value={}):
             trying.pick_one(self.chat, 1, sheet)
         self.assertEqual(self.top(sheet).settings["steps"], facts[0]["steps"])
 

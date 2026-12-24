@@ -190,6 +190,7 @@ class Desk(unittest.TestCase):
             there = mock.patch.object(drawing, look, return_value=seen)
             there.start()
             self.addCleanup(there.stop)
+        pretend.one_at_a_time(self.call("page"))
 
     def call(self, door):
         root = self.root

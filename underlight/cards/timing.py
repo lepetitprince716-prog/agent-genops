@@ -73,9 +73,14 @@ def _took(call: Call, card: Card, choice: Choice) -> list[float]:
     took = (
         version.seconds / work(card, choice, _each(card, choice, version)) / more(version.settings, size_of_source(paper, version))
         for paper in sheets.recent(call, _SEEN) for version in reversed(paper.versions)
-        if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id)
+        if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id) and not _was_enlarged(version)
     )
     return [*islice(took, 5)]
+
+
+def _was_enlarged(version: sheets.Version) -> bool:
+    """In the same run, so that its seconds say nothing about one picture of the card."""
+    return bool(version.batch) and version.width > version.settings.get("width", version.width)
 
 
 def own(call: Call, card: Card, choice: Choice) -> tuple[float, bool]:

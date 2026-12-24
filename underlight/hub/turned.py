@@ -58,7 +58,7 @@ def let_go(turned: Turned, names: Iterable[str]) -> Turned:
 def left(turned: Turned, drawn: Version, known: Turned | None = None) -> Turned:
     """What is still not drawn after a new version. `known` is what was turned when that version was begun: all of it was taken in or changed on purpose.
     Without it only what the version shows counts as drawn."""
-    now = {**drawn.settings, "model": drawn.choice, "idea": drawn.idea, "prompt": drawn.prompt}
+    now = {**drawn.settings, **drawn.batch, "model": drawn.choice, "idea": drawn.idea, "prompt": drawn.prompt}
     later = {name: its for name, its in turned.items() if (known is None or known.get(name) != its) and not alike(its["to"], now.get(name))}
     return {name: {**its, "was": now.get(name), "over": None} for name, its in later.items()}
 

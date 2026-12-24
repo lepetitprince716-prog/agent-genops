@@ -52,5 +52,6 @@
  "card.text_to_picture.before": "작은 그림",
  "card.text_to_picture.unused": "쓰지 않음",
  "card.text_to_picture.start": "밑그림",
- "card.text_to_picture.vae": "VAE"
+ "card.text_to_picture.vae": "VAE",
+ "card.text_to_picture.part.variety": "다양성"
 }

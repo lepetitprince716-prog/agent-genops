@@ -1,17 +1,17 @@
-"""What a picture wears besides the settings of its card: styles, another base model of the same kind, and pictures it begins from. The drawers say how it wears the first two."""
+"""What a picture wears besides the settings of its card: styles, another base model of the same kind, pictures it begins from, and what disturbs its words. The drawers say how it wears the first two."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ..hub import Call
-from . import beginning
+from . import beginning, varying
 from .dials import Dial
 
 if TYPE_CHECKING:
     from .shelf import Choice
 
 _WARDROBE = ("styles", "base")
-NAMES = (*_WARDROBE, beginning.NAME)
+NAMES = (*_WARDROBE, beginning.NAME, varying.NAME)
 STRENGTH = Dial("strength", -2, 2, 0.01)
 """What ComfyUI takes. What is worth turning is `Choice.strength`."""
 Worn = dict[str, Any]
@@ -60,7 +60,8 @@ def known(call: Call, style: str) -> tuple[str, float | None]:
 def put_on(graph: Graph, settings: dict[str, Any]) -> Graph:
     has = _hung(settings)
     graph = _wardrobe.put_on(graph, has) if _wardrobe and has else graph
-    return beginning.put_on(graph, settings[beginning.NAME]) if settings.get(beginning.NAME) else graph
+    graph = beginning.put_on(graph, settings[beginning.NAME]) if settings.get(beginning.NAME) else graph
+    return varying.put_on(graph, settings[varying.NAME], settings.get("seed") or 0) if settings.get(varying.NAME) else graph
 
 
 def _hung(settings: dict[str, Any]) -> Worn:

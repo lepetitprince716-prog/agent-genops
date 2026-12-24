@@ -108,5 +108,16 @@
  "trouble.model_incomplete.make": "지금 있는 모델로 그리기",
  "cards.sell.brought": "가져온 파일에서 시작했습니다. 그 파일을 만든 사람이 허락한 것도 지켜야 합니다.",
  "cards.sell.unknown": "{name}은(는) Underlight가 가져온 것이 아니라서 조건을 여기서는 알 수 없습니다. 내려받은 페이지에 있습니다.",
- "cards.sell.ask_the_maker": "이것은 만든 사람이 쓴 조건이며 법률 조언이 아닙니다. 페이지 주소를 본인에게 주세요."
+ "cards.sell.ask_the_maker": "이것은 만든 사람이 쓴 조건이며 법률 조언이 아닙니다. 페이지 주소를 본인에게 주세요.",
+ "cards.batch.count": "장수",
+ "cards.batch.variety": "다양성",
+ "cards.batch.variety.low": "비슷하게",
+ "cards.batch.variety.high": "많이 다르게",
+ "cards.batch.quality": "품질",
+ "cards.batch.quality.draft": "초안",
+ "cards.batch.quality.standard": "표준",
+ "cards.batch.quality.hd": "고화질",
+ "cards.batch.vary": "변형",
+ "cards.batch.vary.slight": "약하게",
+ "cards.batch.vary.strong": "강하게"
 }

@@ -52,7 +52,7 @@ def take_answer(
     read = _read(answer, shelf.card(card))
     read["written_by"] = read["written_by"] or call.say("desk.my_ai")
     given = {"idea": idea, "card": card, "model": model or written_for, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
-    return drawing.draw(call, given, (*settings, *(["model"] if model else [])))
+    return drawing.draw(call, given, (*settings, *(["model"] if model else [])), as_usual=True)
 
 
 @operation(doors=("page",))

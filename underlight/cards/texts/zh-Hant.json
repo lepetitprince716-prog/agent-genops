@@ -108,5 +108,16 @@
  "trouble.model_incomplete.make": "先用已有的那個畫",
  "cards.sell.brought": "起點是帶進來的一個檔案：做它的人允許什麼，也要算進去。",
  "cards.sell.unknown": "{name} 不是 Underlight 帶來的，這裡不知道它的條款，要到下載它的頁面看。",
- "cards.sell.ask_the_maker": "這是作者寫的條款，不是法律意見。把頁面網址給本人。"
+ "cards.sell.ask_the_maker": "這是作者寫的條款，不是法律意見。把頁面網址給本人。",
+ "cards.batch.count": "張數",
+ "cards.batch.variety": "多樣性",
+ "cards.batch.variety.low": "相近",
+ "cards.batch.variety.high": "差別大",
+ "cards.batch.quality": "品質",
+ "cards.batch.quality.draft": "草圖",
+ "cards.batch.quality.standard": "標準",
+ "cards.batch.quality.hd": "高畫質",
+ "cards.batch.vary": "變化",
+ "cards.batch.vary.slight": "小幅",
+ "cards.batch.vary.strong": "大幅"
 }

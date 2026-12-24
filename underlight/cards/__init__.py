@@ -12,9 +12,9 @@ jobs.less.bring(lighter)
 
 def nodes() -> list:
     from .draft_wall.node import Drafts
-    from .small_nodes import Shape, Words
+    from .small_nodes import Shape, Variety, Words
 
-    return [Shape, Words, Drafts]
+    return [Shape, Words, Variety, Drafts]
 
 
 def ready() -> None:

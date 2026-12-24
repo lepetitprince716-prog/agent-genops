@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from math import ceil
 from typing import Any
@@ -9,7 +10,7 @@ from urllib.parse import quote
 from .. import canvas
 from ..hub import Call, Handed, Repair, Trouble, sheets
 from ..machine import Unknown, comfyui_version
-from . import beginning
+from . import beginning, varying
 from .shelf import Card, Choice
 from .takes import Taken
 
@@ -36,6 +37,12 @@ class Laid:
         """The number under which a part runs."""
         return next(id for id, name in self.document["extra"]["underlight"]["parts"].items() if name == part)
 
+    def named_like(self, other: Laid) -> dict[str, Any]:
+        """Its graph with each part under the number it has in the other one. A part that the other one lacks keeps its name."""
+        numbers = {name: id for id, name in other.document["extra"]["underlight"]["parts"].items()}
+        called = {id: numbers.get(name, name) for id, name in self.document["extra"]["underlight"]["parts"].items()}
+        return {called[id]: {**node, "inputs": {port: [called[value[0]], value[1]] if _is_link(value, self.graph) else value for port, value in node["inputs"].items()}} for id, node in self.graph.items()}
+
     def of(self, sheet: str, version: sheets.Version) -> dict[str, Any] | None:
         """The document with a note of the version it shows, so that a run from the editor finds its way back, and of who wrote its words."""
         if self.document is None:
@@ -48,7 +55,7 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
     """`outside` names the values that lie on the sheet to be turned, in this order, instead of those the card brings."""
     graph = card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt or card.own_words(choice), **settings, **taken.values}))
     size = taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))
-    graph = {"_sheet": _with_room(beginning.laid_out(_laid_out(card, choice, outside, settings), graph), prompt, size), **graph}
+    graph = {"_sheet": _with_room(varying.laid_out(beginning.laid_out(_laid_out(card, choice, outside, settings), graph), graph), prompt, size), **graph}
     definitions = card.described(graph, _definitions(call, graph))
     try:
         document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
@@ -144,3 +151,36 @@ def _parts(document: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     closed = {subgraph["id"] for subgraph in document["definitions"]["subgraphs"]}
     inside = [node for subgraph in document["definitions"]["subgraphs"] for node in subgraph["nodes"]]
     return [(node["properties"]["underlight"], node) for node in [*inside, *(node for node in document["nodes"] if node["type"] not in closed)]]
+
+
+def side_by_side(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], tuple[str, ...]]:
+    """One graph that does the work of several. What is the same in all of them is there once, and so is what it hangs on; the rest is there for each.
+    Also the node that saves, one for each graph."""
+    first = graphs[0]
+    alike: dict[str, bool] = {}
+
+    def is_alike(name: str) -> bool:
+        if name not in alike:
+            alike[name] = all(graph.get(name, {}).get("inputs") == first[name]["inputs"] for graph in graphs) and all(is_alike(source) for source in _sources(first[name], first))
+        return alike[name]
+
+    fed = {source for node in first.values() for source in _sources(node, first)}
+    shared = {name for name in first if name in fed and is_alike(name)}
+    whole = {name: first[name] for name in first if name in shared}
+    for number, graph in enumerate(graphs, 1):
+        for name, node in graph.items():
+            if name not in shared:
+                inputs = {port: [f"{value[0]}_{number}", value[1]] if _is_link(value, graph) and value[0] not in shared else value for port, value in node["inputs"].items()}
+                whole[f"{name}_{number}"] = {**node, "inputs": inputs}
+    ends = [name for name in first if name not in fed]
+    # A graph of somebody else may also show pictures on the way, and go on behind the part that saves.
+    saving = next((name for name in [*ends, *first] if "filename_prefix" in first[name]["inputs"]), ends[0])
+    return whole, tuple(f"{saving}_{number}" for number in range(1, len(graphs) + 1))
+
+
+def _sources(node: dict[str, Any], graph: dict[str, Any]) -> Iterable[str]:
+    return [value[0] for value in node["inputs"].values() if _is_link(value, graph)]
+
+
+def _is_link(value: Any, graph: dict[str, Any]) -> bool:
+    return isinstance(value, list) and len(value) == 2 and isinstance(value[0], str) and value[0] in graph

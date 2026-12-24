@@ -108,5 +108,16 @@
  "trouble.model_incomplete.make": "先用已有的那个画",
  "cards.sell.brought": "这张图是从一个带进来的文件开始做的：原作者允许怎么用，也要算上。",
  "cards.sell.unknown": "{name} 不是 Underlight 自带的，这里不知道它的条款，要到当初下载它的网页上看。",
- "cards.sell.ask_the_maker": "这是作者写的条款，不是法律意见。把页面地址给本人。"
+ "cards.sell.ask_the_maker": "这是作者写的条款，不是法律意见。把页面地址给本人。",
+ "cards.batch.count": "张数",
+ "cards.batch.variety": "多样性",
+ "cards.batch.variety.low": "相近",
+ "cards.batch.variety.high": "差别大",
+ "cards.batch.quality": "质量",
+ "cards.batch.quality.draft": "草图",
+ "cards.batch.quality.standard": "标准",
+ "cards.batch.quality.hd": "高清",
+ "cards.batch.vary": "变化",
+ "cards.batch.vary.slight": "小幅",
+ "cards.batch.vary.strong": "大幅"
 }

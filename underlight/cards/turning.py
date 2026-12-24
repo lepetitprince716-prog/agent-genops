@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Annotated, Any, TypeVar
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
-from . import bringing, drawing, holding, shelf, takes, timing, wearing
+from . import batch, bringing, drawing, holding, shelf, takes, timing, wearing
 
 AT_ONCE = 5
 """Seconds a picture may take for letting go of a ruler to be enough."""
@@ -40,14 +40,15 @@ def turn_values(
     def lay() -> tuple[sheets.Sheet, shelf.Card, shelf.Choice, holding.Before, dict[str, Any]]:
         paper, card, before = _ground(call, sheet)
         choice = card.choice(model or before.model or before.choice.id)
-        wanted = _fitted(call, paper.id, card, choice, before, given)
+        many, own = batch.apart(card, given)
+        wanted = {**_fitted(call, paper.id, card, choice, before, own), **many}
         asked = {*holding.names(card, choice, [name for name in asked_for if name not in turned.WORDS]), *(name for name in asked_for if name in turned.WORDS)}
         new = {**wanted, **words, **({"model": model} if model else {})}
         _ask_first(call, card, before, new, asked, {"settings": settings, "why": why, "rulers": rulers, "prompt": prompt, "asked_for": asked_for, "sheet": paper.id})
         outside = _outside(card, choice, rulers) if rulers else "same"
         if isinstance(outside, tuple) and (lies := _count(outside, {**before.settings, **new})) > OUTSIDE:
             raise Trouble("too_many_rulers", count=lies, most=OUTSIDE)
-        start = _start(card, before)
+        start = _start(call, card, before)
 
         def turn(now: turned.Turned) -> turned.Turned:
             if any(now.get(name) != before.turned.get(name) for name in {*new, *(["idea"] if "prompt" in new else [])} - asked):
@@ -60,7 +61,7 @@ def turn_values(
 
     paper, card, choice, before, wanted = _on_what_lies_there(lay)
     now = paper.version(before.version.id).turned
-    told = {"sheet": paper.id, "turned_and_not_drawn_yet": turned.line(now), "rulers": list(paper.outside or ()), **bringing.told(call, card, bringing.between(card, choice, card.spelled_out(given, choice), wanted))}
+    told = {"sheet": paper.id, "turned_and_not_drawn_yet": turned.line(now), "rulers": list(paper.outside or ()), **bringing.told(call, card, bringing.between(card, choice, card.spelled_out(batch.apart(card, given)[1], choice), wanted))}
     turned.tells(call.who, paper.id, turned.state(paper))
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.hand")))
 
@@ -84,14 +85,15 @@ def turn_by_hand(
     def lay() -> tuple[sheets.Sheet, shelf.Card, holding.Before, dict[str, Any]]:
         paper, its, before = _ground(call, sheet, card)
         choice = its.choice(model or before.model or before.choice.id)
-        new = {**_fitted(call, paper.id, its, choice, before, given, exactly), **words, **({"model": model} if model else {})}
-        start = _start(its, before)
+        many, own = batch.apart(its, given)
+        new = {**_fitted(call, paper.id, its, choice, before, own, exactly), **many, **words, **({"model": model} if model else {})}
+        start = _start(call, its, before)
         turned.moves(paper.id, still)
         outside = _outside(its, choice, rulers) if rulers else "same"
         return sheets.turn(call, paper.id, before.version.id, lambda now: turned.turn(now, new, start), outside, top=paper.now, still=still, hand=hand), its, before, new
 
     paper, its, before, new = _on_what_lies_there(lay)
-    if not still and new and not words:
+    if not still and {*new} - {*batch.NAMES} and not words:
         draw_soon(call, paper.id, its.id)
     return Answer({"sheet": paper.id, "version": before.version.id, "turned": paper.version(before.version.id).turned, "outside": paper.outside, "turns": paper.turns})
 
@@ -139,7 +141,7 @@ def _wanted(drew: list[tuple[shelf.Card, holding.Before]], settings: list[str]) 
         refused = []
         for number, (card, its) in enumerate(drew):
             try:
-                known[number] += holding.said(card, its.choice, [name])
+                known[number] += (name,) if batch.is_for(card) and name in batch.USUAL else holding.said(card, its.choice, [name])
             except Trouble as trouble:
                 refused.append(trouble)
         if refused and len(refused) == len(drew):
@@ -190,10 +192,11 @@ def _fitted(call: Call, sheet: str, card: shelf.Card, choice: shelf.Choice, befo
     return {name: set_to.get(name, own.get(name)) for name in set_to | own if name in names}
 
 
-def _start(card: shelf.Card, before: holding.Before) -> dict[str, Any]:
+def _start(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, Any]:
     """What the next picture begins with when nothing is turned."""
     its = before.version
-    return {**before.drew, **its.given_back, "model": its.choice, "idea": its.idea, "prompt": its.prompt}
+    many = batch.resolved(call, {}, its).told() if batch.is_for(card) else {}
+    return {**before.drew, **many, **its.given_back, "model": its.choice, "idea": its.idea, "prompt": its.prompt}
 
 
 def _ask_first(call: Call, card: shelf.Card, before: holding.Before, new: dict[str, Any], asked: set[str], again: dict[str, Any]) -> None:
@@ -234,9 +237,9 @@ def wants_at_once(call: Call) -> bool:
     return bool(settings.read(call).get("cards", {}).get("at_once", True))
 
 
-def is_quick(call: Call, card: shelf.Card, choice: shelf.Choice, wanted: dict[str, Any], size: tuple[int, int] = (0, 0)) -> bool:
+def is_quick(call: Call, card: shelf.Card, choice: shelf.Choice, wanted: dict[str, Any], size: tuple[int, int] = (0, 0), count: int = 1) -> bool:
     """Whether this very computer has drawn this card fast enough. What another one like it took is no proof."""
-    return not card.page and card.gives != "drafts" and 0 < timing.at_best(call, card, choice, wanted, size) <= AT_ONCE
+    return not card.page and card.gives != "drafts" and 0 < timing.at_best(call, card, choice, wanted, size) * count <= AT_ONCE
 
 
 def draw_soon(call: Call, sheet: str, card: str) -> None:
@@ -263,7 +266,7 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
                 return
             if lay_drawn(call, sheet, its, before):
                 return
-            answer = drawing.draw(call, {"sheet": sheet, "card": card, "settings": _instead(call, its, before)}, before.held)
+            answer = drawing.draw(call, {"sheet": sheet, "card": card, "settings": _instead(call, its, before)}, before.held, as_usual=batch.is_several(before.version))
             _begun[sheet] = answer.result["version"], before.turned
         except Trouble as trouble:
             jobs.log.info("nothing was drawn on letting go: %s", trouble.code)
@@ -274,7 +277,7 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
 def _turned_on(paper: sheets.Sheet, card: shelf.Card) -> holding.Before | None:
     """What a value was turned on that is not drawn yet."""
     before = holding.before(paper, card)
-    return before if before and {*before.turned} - {*turned.WORDS} else None
+    return before if before and {*before.turned} - {*turned.WORDS, *batch.NAMES} else None
 
 
 def _instead(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, Any]:
@@ -287,7 +290,7 @@ def _instead(call: Call, card: shelf.Card, before: holding.Before) -> dict[str, 
 def _is_quick(call: Call, paper: sheets.Sheet, card: shelf.Card, before: holding.Before) -> bool:
     choice = card.choice(before.model or before.choice.id)
     wanted, _ = bringing.settled(card, choice, holding.carried(before, card, choice, True), card.known(call, choice), [before.settings])
-    return is_quick(call, card, choice, wanted, timing.size_of_source(paper, before.version))
+    return is_quick(call, card, choice, wanted, timing.size_of_source(paper, before.version), len(before.version.pieces) if batch.is_several(before.version) else 1)
 
 
 def _give_up(call: Call, sheet: str) -> bool:

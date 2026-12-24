@@ -108,5 +108,16 @@
  "trouble.model_incomplete.make": "今あるモデルで描く",
  "cards.sell.brought": "もとは持ち込んだファイルです。その作者が許していることも守ります。",
  "cards.sell.unknown": "{name} は Underlight が入れたものではないので、条件はここではわかりません。ダウンロードしたページにあります。",
- "cards.sell.ask_the_maker": "これは作者が書いた条件で、法律の助言ではありません。ページのアドレスを本人に渡してください。"
+ "cards.sell.ask_the_maker": "これは作者が書いた条件で、法律の助言ではありません。ページのアドレスを本人に渡してください。",
+ "cards.batch.count": "枚数",
+ "cards.batch.variety": "多様性",
+ "cards.batch.variety.low": "似せる",
+ "cards.batch.variety.high": "大きく変える",
+ "cards.batch.quality": "品質",
+ "cards.batch.quality.draft": "ラフ",
+ "cards.batch.quality.standard": "標準",
+ "cards.batch.quality.hd": "高精細",
+ "cards.batch.vary": "変化",
+ "cards.batch.vary.slight": "小さく",
+ "cards.batch.vary.strong": "大きく"
 }

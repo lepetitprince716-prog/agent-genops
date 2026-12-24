@@ -78,6 +78,7 @@ class Desk:
         (root / "output").mkdir()
         self.comfy = pretend.comfy()
         self.sent = None
+        pretend.one_at_a_time(self.call("page"))
 
     def call(self, door):
         return Call("en", door, self.places, self.comfy)
