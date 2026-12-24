@@ -13,6 +13,7 @@ from ...files import read_json, write_json
 from .. import Plan, Seen, hearing
 
 _KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
+_COUNTS_WITH = {"shift": ("shift", "sigma", "truncated_logit_normal"), "timestep_scale": ("sigmoid", "shift", "flux_shift")}
 _ENDED = {"finished": "finished", "stopped": "stopped", "failed": "failed", "interrupted": "stopped", "aborted": "failed"}
 
 
@@ -31,6 +32,13 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         write_json(Path(plan.here) / "shows.json", plan.shows)
         settings |= {"sample_prompts": f"{plan.here}/shows.json".replace("\\", "/"), "sample_every_n_steps": plan.save_every, "sample_at_first": not plan.resume}
     return files
+
+
+def leaves_out(plan: Plan) -> list[str]:
+    """It takes these words beside any way to draw a step, names some of them as ignored in its log, and trains without them."""
+    way = plan.values.get("timesteps", "sigmoid")
+    idle = [word for word, ways in _COUNTS_WITH.items() if plan.values.get(word, 1) != 1 and way not in ways]
+    return idle + (["weighting"] if plan.values.get("weighting") in ("logit_normal", "mode") and way != "sigma" else [])
 
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
