@@ -7,6 +7,7 @@ import { becomes, isOwn, paperNote } from './own.js'
 import { trail, wayKey } from './way.js'
 import { compared } from './rulers.js'
 
+
 const place = $('beside'), phone = matchMedia('(max-width: 560px)')
 const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}`, ...given }, h('div', { class: 'paper' }), inside)
 

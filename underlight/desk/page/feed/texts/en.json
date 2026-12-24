@@ -1,0 +1,14 @@
+{
+ "feed.write": "Write what you want to see. One line is enough.",
+ "feed.picture": "Image",
+ "feed.settings": "Settings",
+ "feed.take_off": "Remove {name}",
+ "feed.like": "Favorite",
+ "feed.again": "Rerun",
+ "feed.again.one": "Rerun",
+ "feed.reuse": "Use prompt",
+ "feed.by": "Prompt by {who}",
+ "feed.all": "All",
+ "feed.liked": "Favorites",
+ "feed.glance": "At a glance"
+}

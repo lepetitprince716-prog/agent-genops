@@ -1,0 +1,45 @@
+import { h } from '../dom.js'
+import { say } from '../server.js'
+
+const RESTS = 400, LEAVES = 160
+let open = null
+
+function close() {
+  open?.place.remove()
+  open?.sign.setAttribute('aria-expanded', 'false')
+  open = null
+}
+
+function lay(sign, key) {
+  close()
+  const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'answer', popover: 'manual', role: 'tooltip', id: `tip-${key}` }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
+    const [value, words] = line.split('\t')
+    return words ? h('p', { class: 'at' }, h('span', {}, value), h('span', {}, words)) : h('p', {}, line)
+  }))
+  const row = sign.closest('.deal')
+  row.append(place)
+  open = { sign, place }
+  place.showPopover()
+  sign.setAttribute('aria-expanded', 'true')
+  // under its row or over it, so that what it speaks of stays free
+  const at = row.getBoundingClientRect(), high = place.offsetHeight, wide = place.offsetWidth, under = at.bottom + 4 + high < innerHeight
+  place.style.left = `${Math.max(8, Math.min(at.left - 12, innerWidth - wide - 8))}px`
+  place.style.top = `${under ? at.bottom + 4 : Math.max(8, at.top - 4 - high)}px`
+}
+
+/** A question mark for a word people may take for something else. It says nothing one has to know before pressing. */
+export function tip(key, name) {
+  let soon = 0, byTouch = false
+  const sign = h('button', { type: 'button', class: 'why', 'aria-label': say('batch.tip', { name }), 'aria-expanded': 'false', 'aria-describedby': `tip-${key}`,
+    onpointerdown: event => { byTouch = event.pointerType !== 'mouse' },
+    onpointerenter: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); soon = setTimeout(() => sign.isConnected && lay(sign, key), RESTS) } },
+    onpointerleave: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); soon = setTimeout(() => open?.sign === sign && close(), LEAVES) } },
+    onclick: () => { clearTimeout(soon); open?.sign === sign ? close() : lay(sign, key) },
+    onfocus: () => { if (!byTouch && sign.matches(':focus-visible')) lay(sign, key) }, onblur: () => { byTouch = false; if (open?.sign === sign) close() }
+  }, h('span', { 'aria-hidden': 'true' }, '?'))
+  return sign
+}
+
+addEventListener('pointerdown', event => { if (open && !open.place.contains(event.target) && !open.sign.contains(event.target)) close() }, true)
+addEventListener('keydown', event => { if (event.key === 'Escape' && open) { event.preventDefault(); event.stopImmediatePropagation(); close() } }, true)
+addEventListener('scroll', event => { if (open && !open.place.contains(event.target)) close() }, true)

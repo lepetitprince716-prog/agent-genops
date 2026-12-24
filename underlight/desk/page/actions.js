@@ -2,6 +2,7 @@ import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { made } from './begun.js'
+import { belongsToFeed, comesHome, sent, setsOut } from './at_feed.js'
 import { comesBack, staying } from './staying.js'
 import { desk, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view, wordsFor } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
@@ -64,12 +65,16 @@ const putBack = (sheet, version) => act('put_on_top', { sheet, version })
 
 /** `known` is what the websocket had last told of the sheet when it was asked for. Whatever it told since then is newer than the answer. */
 export function lay(sheet, known = desk.heard[sheet?.id], taken = false) {
+  if (!desk.sheet && sheet && desk.opened) setsOut()
   const arrives = sheet?.id !== desk.sheet?.id || sheet?.versions.length !== desk.sheet?.versions.length
   // somebody else got it drawn
   if (desk.trouble?.tried === 'draw' && sheet?.id === desk.sheet?.id && sheet?.versions.length > desk.sheet?.versions.length) desk.trouble = null
   const change = () => {
     desk.sheet = received(desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id], taken)
+    if (belongsToFeed(top())) desk.sheet = null
+    const { carried } = desk
     followTop()
+    if (!desk.sheet && !carried) comesHome()
     follow()
     history.replaceState(null, '', desk.sheet ? `#${desk.sheet.id}` : location.pathname + location.search)
     show()
@@ -122,9 +127,12 @@ async function send(name, given) {
   const tool = toolOn(), { hand } = desk, on = (tool || hand && top()) && nameOf(desk.sheet.id, top().id)
   // most cards begin from what lies on top, and that is what the person sees
   if (tool && desk.stays && given.sheet === desk.sheet.id) await putBack(desk.sheet.id, desk.stays)
-  const drawn = await act(name, given)
+  const drawn = await act(name, given), stays = !desk.sheet && !hand && !tool
   desk.sending = false
-  if (drawn) {
+  if (drawn && stays) {
+    sent(given.idea)
+    desk.looksUp?.()
+  } else if (drawn) {
     if (tool) made(tool, on)
     if (hand) made(`words ${hand}`, on || '')
     desk.unsent = desk.letterOut = desk.connecting = false
@@ -149,8 +157,8 @@ export async function draw() {
 export const changer = () => isWall(top()) || filmOf(top()) ? undefined : desk.cards.find(card => card.envelope === 'change' && Object.values(card.takes).filter(what => what !== 'example').sort().join() === 'picture,words' && card.models.some(model => model.writing))
 
 /** What is written under a picture changes it. Without a card that can, the whole picture is drawn anew from both. */
-export async function goOn() {
-  const next = desk.next.trim(), card = mover(top()) ?? changer()
+export async function goOn(together = false) {
+  const next = desk.next.trim(), card = together ? null : mover(top()) ?? changer()
   if (!next || desk.sending) return
   if (card) return sendOrKeep('draw', { idea: next, card: card.id, sheet: desk.sheet.id, settings: {} })
   // On a wall of drafts nothing is chosen yet: other words mean another direction.

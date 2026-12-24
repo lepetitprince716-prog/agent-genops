@@ -193,7 +193,7 @@
 /* a wide picture in a pane is as high as the pane is wide; what is left over lets the pictures look farther out of the envelopes */
 @media (min-width: 561px) and (max-width: 1100px) {
   .slim:not(.tall, .tooled, .dials) .picture { align-self: center }
-  body:not(.tall, .rest, .opened, .slim, .first) {
+  body:not(.tall, .rest, .opened, .slim, .first, .batch, .feeding) {
     & #table { flex: 0 1 auto }
     & .stage { flex: 0 1 auto; height: calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head) + var(--below-it, 0px)) }
     &:has(.with-words) { --below-it: max(58px, var(--told, 0px)) }

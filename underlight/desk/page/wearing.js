@@ -13,7 +13,7 @@ const worn = name => desk.touched[name] ?? turnedSince(drawnFromWords(top()))[na
 
 const titles = new Map()
 /** The name the shelf has for a file. Until it is told, the file's own. */
-function titleOf(file) {
+export function titleOf(file) {
   const key = `${spoken()} ${file}`
   if (!titles.has(key)) {
     titles.set(key, fileName(file).replaceAll('_', ' '))

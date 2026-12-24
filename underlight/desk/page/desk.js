@@ -11,6 +11,7 @@ import './first.js'
 import './table.js'
 import { goesOn } from './going.js'
 import { inUse } from './hand.js'
+import { belongsToFeed, wantsTable } from './at_feed.js'
 import { take, takeAgain } from './taking.js'
 import './envelopes.js'
 import './beside.js'
@@ -60,6 +61,9 @@ async function open() {
     if (desk.trouble?.code === 'answer_broken') desk.trouble = null
   }
   if (page.sheet) desk.heard[page.sheet.id] = page.sheet
+  // what lies on the table without being asked for is only what waits for the person; everything else lies in the feed
+  const asks = location.hash.slice(1) || desk.sheet?.id, its = page.sheet?.versions.find(({ id }) => id === page.sheet.now)
+  if (page.sheet && asks !== page.sheet.id && !wantsTable(its)) page.sheet = null
   if (!desk.opened) Object.assign(desk, { cards: page.cards }), takeAgain(page.sheet)
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
@@ -68,6 +72,7 @@ async function open() {
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   lookGiven(page.look)
+  if (belongsToFeed(top())) desk.sheet = null
   followTop()
   follow()
   await Promise.all([askQuestions(), people()])
@@ -117,7 +122,8 @@ hear('sheet', ({ sheet }) => {
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.sending && inUse()) { tellOf(nameOf(sheet.id, newest.id)); show() }
+  else if (begun && !desk.sending && !desk.sheet && !inUse() && !wantsTable(newest)) show()
+  else if (begun && !desk.sending && (inUse() || desk.sheet)) { tellOf(nameOf(sheet.id, newest.id)); show() }
   else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
   if (isNew) standsNew(sheet)

@@ -6,6 +6,14 @@ import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, 
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
 import { drawsWith, drawsWithActs } from './wearing.js'
+import { about, layRows, place as setPlace } from './batch/rows.js'
+import { strip } from './batch/one.js'
+import { change } from './batch/going_on.js'
+import { countNow, qualityNow } from './batch/values.js'
+import { laysOut } from './batch/layout.js'
+import { isBatch, openedIn, picturesOf, promptOf } from './brothers.js'
+import { atFeed } from './at_feed.js'
+import { heedPointer, isCalled, line, lineKey } from './feed/dock.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
@@ -72,8 +80,8 @@ for (const one of [form, ...form.children]) whenRoomChanges.observe(one)
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), signPlace = h('div', { class: 'contents' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-const givePlace = h('div', { class: 'giving' })
-$('notes').after(head, idea.place, givePlace, before, hands, body, signPlace, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
+const givePlace = h('div', { class: 'giving' }), stripPlace = h('div', { class: 'contents' })
+$('notes').after(stripPlace, head, idea.place, givePlace, before, hands, body, signPlace, setPlace, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
 const begin = () => { const { go, off } = press(); if (!off) go?.() }
 form.onsubmit = event => { event.preventDefault(); begin() }
 
@@ -118,6 +126,7 @@ function press() {
   const theirs = !desk.next.trim() && outside()?.press()
   if (theirs) return theirs
   if (isYours(version)) return {}
+  if (laysOut() || atFeed()) return batchPress(version)
   const lack = version ? null : lacking(called() ? kindOf(called()) : desk.card.models.find(one => one.id === model()))
   if (!version) {
     const free = !desk.words.trim() && known(`card.${desk.card.id}.anything`) ? say(`card.${desk.card.id}.anything`) : '', given = { ...wanted(), ...free && { idea: free, anything: true } }
@@ -133,6 +142,22 @@ function press() {
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
   if (mayRepeat(version) && !wall?.again) return { says: say('desk.redraw'), go: redraw }
   return (wall?.again || version.state === 'done') && 'seed' in version.settings && desk.cards.some(({ id }) => id === version.card) ? { says: wall?.says ?? say(filmOf(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
+}
+
+/** On the slip over the feed the button makes new ones with what stands in the rows. Under one picture that lies there large it changes that one, and needs words. */
+function batchPress(version) {
+  const words = desk.next.trim(), number = openedIn(version)
+  if (version) {
+    const card = changer(), kind = card && kindOf(card), lack = card && lacking(kind)
+    return { says: say('batch.change'), first: lack ? getting(lack) : '', time: about(kind?.seconds), go: () => lack ? fetchFirst(lack.model, { ...forCard(card), ...picturesOf(version).length > 1 && { number } }) : change(version, number, card, words), off: !words || !card }
+  }
+  const lack = lacking(desk.card.models.find(one => one.id === model())), quality = qualityNow(), count = countNow()
+  const free = !desk.words.trim() && known(`card.${desk.card.id}.anything`) ? say(`card.${desk.card.id}.anything`) : '', given = { ...wanted(), ...free && { idea: free, anything: true } }
+
+  return {
+    says: free || (count > 1 ? say('batch.make', { count }) : say('batch.make.one')), first: lack ? getting(lack) : quality?.fetch ? say('desk.get_first', { size: quality.fetch.size }) : '', time: about(quality ? quality.seconds : door.knobs()?.takes?.seconds),
+    go: () => lack ? fetchFirst(lack.model, given) : quality?.fetch ? fetchFirst(quality.fetch.model, given) : free ? sendOrKeep('draw', given) : draw(), off: !given.idea
+  }
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
@@ -175,10 +200,11 @@ const SEEN = 3
 view(() => {
   form.hidden = desk.firstStart
   if (form.hidden) return
-  const version = top(), begun = drawnFromWords(version), card = held(), tool = toolOn()
+  const version = top(), begun = drawnFromWords(version), card = held(), tool = toolOn(), batch = laysOut(), feeding = atFeed(), number = batch ? openedIn(version) || 1 : 0
   const better = !desk.connecting && !desk.turning && !card && !tool && !desk.bringing && !desk.open ? offered() : null
   const kind = kindNow = !desk.opened ? 'none' : desk.connecting ? 'connect' : desk.turning ? 'dials' : card ? 'hand' : tool ? 'tool' : desk.bringing ? 'coming' : question() ? 'asked' : version ? better ? 'offered' : 'made' : 'rest'
   // a piece without cards that change a picture has nothing to say under one that was brought
+  heedOnce(feeding)
   form.hidden = kind === 'made' && !better && isOwn(version) && !hears(version) && !paperNote()
   const shape = kind === 'hand' && version?.picture ? comesFirst(card) ?? card : kind === 'rest' ? desk.card : kind === 'made' && desk.next.trim() && !isDrawing() ? mover(version) ?? changer() : null
   const classes = document.body.classList
@@ -186,7 +212,7 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', leads(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = version?.picture && !isDrawing() ? .5 : 1
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !feeding && !leads(better)) form.dataset.lamp = version?.picture && !isDrawing() ? .5 : 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
@@ -196,8 +222,12 @@ view(() => {
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
   idea.place.hidden = !shows.idea
-  if (shows.idea) idea.show(desk.words, blank ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? say('desk.example', desk.card) : say('desk.blank') : say('desk.title.words'), blank ? 'slip first' : 'said')
+  if (shows.idea) idea.show(desk.words, feeding ? say('feed.write') : blank ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? say('desk.example', desk.card) : say('desk.blank') : say('desk.title.words'), blank ? 'slip first' : 'said')
   const inside = blank ? null : head
+  const strips = batch && !desk.turning && picturesOf(version).length > 1
+  fill(stripPlace, strips && [spoken(), version.id, number, version.pieces], () => strips ? strip(version, number) : [])
+  setPlace.hidden = feeding ? !isCalled() : !batch || !['made', 'offered', 'asked'].includes(kind)
+  if (!setPlace.hidden) layRows(version, number)
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
@@ -205,7 +235,7 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape)), fetches = Boolean(lack?.bytes && ['rest', 'hand'].includes(kind))
   fill(givePlace, [spoken(), kind, card, tool, desk.kind, desk.given?.card], () => [given(kind, card, tool)].filter(Boolean))
-  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card, drawsWith()], () => tops(kind, card, tool, version, begun, fetches))
+  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card, drawsWith(), batch], () => tops(kind, card, tool, version, begun, fetches))
   // an own picture that stands upright has its cards beside it: there the one that fits comes first
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
   if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
@@ -222,18 +252,19 @@ view(() => {
 
   underSlip(givePlace)
 
-  const since = turnedSince(begun === version ? begun : null), stand = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? '')
+  const own = number && isBatch(version) && promptOf(version, number) !== version.prompt ? promptOf(version, number) : ''
+  const since = turnedSince(begun === version ? begun : null), stand = own || (outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''))
   // under a cursor no word changes by itself
-  const written = begun !== version || document.activeElement === prompt && prompt.value !== wordsAs(stand).slice(rating(stand).length) ? stand : wordsAs(stand), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
+  const written = own || begun !== version || document.activeElement === prompt && prompt.value !== wordsAs(stand).slice(rating(stand).length) ? stand : wordsAs(stand), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = isWall(version) && kind === 'made' || !since.prompt && isUnread(version) || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
-  const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
+  const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing() && !own
   const added = !mine && !since.prompt && !since.idea && version?.added
-  const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall')) && desk.prompt === null
+  const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall') && !batch) && desk.prompt === null
   const lead = rating(written), rated = lead || rating(version?.prompt ?? ''), plain = written.slice(lead.length)
   prompt.dataset.lead = lead
-  fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain], () => {
+  fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain, own && number], () => {
     if (body.hidden) return []
-    const from = whose(who, mine, version), whole = on => () => { desk.reads = on; show() }
+    const from = own ? say('batch.prompt_of', { number }) : whose(who, mine, version), whole = on => () => { desk.reads = on; show() }
     all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
     return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, plain), all)
       : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
@@ -256,7 +287,7 @@ view(() => {
   fill(beyond, about && [spoken(), about.key], () => about ? about.make() : [])
   rows.hidden = kind !== 'dials'
 
-  const { says = '', first, off } = press()
+  const { says = '', first: needed, time, off } = press(), first = needed || time
   if (keySays.textContent !== says) keySays.textContent = says
   if (keyFirst.textContent !== (first || '')) keyFirst.textContent = first || ''
   key.disabled = Boolean(off || desk.sending)
@@ -264,19 +295,19 @@ view(() => {
   key.hidden = !says
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say(question().choices.length ? 'desk.tell_what' : 'desk.answer_here') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say(question().choices.length ? 'desk.tell_what' : 'desk.answer_here') : isDrawing() && !batch ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say(number ? 'batch.next' : 'desk.next'), 'slip')
   // with a card in the hand the sentence is the first thing under its name
   const onTop = kind === 'hand' && shows.next
   if (onTop !== (next.place.parentElement !== say_)) onTop ? givePlace.before(next.place) : say_.prepend(next.place)
   if (onTop) say_.hidden = true
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version), drawsWith()], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && (begun || isTraced(version)) && tune(), button()])
-  const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version), drawsWith(), batch], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && !batch && (begun || isTraced(version)) && tune(), button()])
+  const anew = kind === 'made' && !batch && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
   anewPlace.hidden = !anew
   fill(anewPlace, anew && [spoken()], () => anew ? [act('pen', say('desk.draw_new'), { onclick: drawNew })] : [])
 
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !['rest', 'hand'].includes(kind)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model, feeding && lineKey()], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : feeding ? line(button()) : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
@@ -297,6 +328,17 @@ function word(words) {
 
 /** Whether the picture is for all ages: one touch takes it off and puts it back. */
 const ages = (rated, lead, plain, yours) => h('button', { type: 'button', class: 'opt ages', 'data-pen': 'ring', 'aria-pressed': String(Boolean(lead)), disabled: !yours, onclick: () => word(lead ? plain : rated + plain) }, say('words.all_ages'))
+
+/** Over the feed the words, the line under them and the settings that unfold are one slip of paper. */
+const dock = h('div', { class: 'dock' }, h('div', { class: 'paper' }))
+heedPointer(setPlace)
+function heedOnce(feeding) {
+  dock.hidden = !feeding
+  dock.classList.toggle('has-words', Boolean(desk.words))
+  if (feeding === (foot.parentElement === dock)) return
+  if (feeding) { form.prepend(dock); dock.append(idea.place, foot, setPlace) }
+  else { anewPlace.after(foot); signPlace.after(setPlace); head.after(idea.place) }
+}
 
 const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'contents' })
 head.append(headRest)
@@ -320,14 +362,14 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 
 function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
-  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
+  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, !laysOut() && fetches && lackAct(), !laysOut() && tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
   if (kind === 'hand') return [...heading(card.name, away, say, given(kind, card, tool)).children]
   if (kind === 'tool') return liesBeside(tool) ? [...heading(nameOfTool(tool), leave, say, given(kind, card, tool)).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
-    kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
+    kind === 'made' ? [!laysOut() && (begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
       !desk.card.page && hasNodes(top()) && act('inside', say('desk.in_comfy'), { href: `/?underlight=${desk.sheet?.id ?? `new&card=${encodeURIComponent(desk.card.id)}`}`, target: 'underlight-editor' }),
       !desk.card.page && desk.given?.card === desk.card.id && giveAct(desk.card, model),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))

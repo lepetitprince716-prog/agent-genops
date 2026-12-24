@@ -11,6 +11,9 @@ const NAMES = ['draw', 'line', 'colour', 'change', 'move', 'solid', 'use']
 const bags = $('bags'), spread = $('spread')
 const narrow = matchMedia('(max-width: 560px)')
 narrow.addEventListener('change', show)
+/** Where two sheets lie over the envelopes, the pictures need the height more than what looks out of those. `batch.css` asks the same. */
+const short = matchMedia('(max-height: 940px)')
+short.addEventListener('change', show)
 const stillness = matchMedia('(prefers-reduced-motion: reduce)')
 
 const ON_FRONT = 6
@@ -61,9 +64,9 @@ view(() => {
   const lying = envelopes(), leaf = desk.cards.some(card => card.id === 'own')
   const { spare, ...measures } = measure(lying, lying.length + Number(leaf))
   for (const [name, value] of Object.entries(measures)) bags.style.setProperty(name, value)
-  document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning && !document.body.classList.contains('tooled'))
+  document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning && !document.body.matches('.tooled, .batch, .feeding'))
+  document.body.classList.toggle('slim', document.body.matches('.low, .dials, .circling, .tooled, .taken:not(.rest)') || document.body.classList.contains('batch') && short.matches)
   document.body.classList.toggle('opened', Boolean(desk.open))
-  document.body.classList.toggle('slim', document.body.matches('.low, .dials, .circling, .tooled, .taken:not(.rest)'))
   document.body.classList.toggle('held', Boolean(narrow.matches && (desk.hand && top() || document.body.classList.contains('circling')) || desk.open || desk.turning || desk.connecting || document.body.classList.contains('tooled')))
   fill(bags, [spoken(), desk.open, Boolean(desk.sheet), narrow.matches, spare, lying.map(({ cards }) => cards.map(card => [card.id, card.name, card.pictures]))], () => [
     ...lying.map((envelope, place) => h('div', { class: `bag ${envelope.id} ${desk.open === envelope.id ? 'open' : ''} ${spare.includes(place) ? 'wide' : ''}`, role: 'group', 'aria-label': envelope.name },

@@ -39,6 +39,12 @@ import { cardOf, hold, liesBeside, nameOfTool, save, take, takes } from './takin
 import { inHand, toolOn } from './hand.js'
 import { isLow, isPane } from './low.js'
 import { staysOver } from './between.js'
+import { one } from './batch/one.js'
+import { openedIn } from './brothers.js'
+import { laysOut } from './batch/layout.js'
+import { feed } from './feed/feed.js'
+import { atFeed } from './at_feed.js'
+import { toFeed } from './feed/opening.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -77,31 +83,34 @@ view(() => {
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
   fromTheTop(name)
+  const batch = laysOut(), feeding = atFeed()
   const wall = !tool && !coming && isWall(version), picking = wall && modeOf(version)
   const bare = tool === 'partsOn' ? withoutWords(version) : version
   const ratio = wall ? WIDE : bare !== version ? bare.width / bare.height : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : shapeBelow(version) || (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
-  body.toggle('rest', !version && !tool && !coming)
+  body.toggle('batch', batch)
+  body.toggle('feeding', feeding)
+  body.toggle('rest', !version && !tool && !coming && !feeding)
   body.toggle('tooled', Boolean(picking || tool && !liesBeside(tool)))
   body.toggle('picking', Boolean(picking))
   body.toggle('circling', liesBeside(tool))
-  const isShown = Boolean(version || coming) && !tool, isUpright = ratio < .98, low = (isShown || liesBeside(tool)) && !desk.open && isLow(ratio, desk.turning && !isUpright), beside = low && isPane() && !(desk.turning && isUpright)
+  const isShown = Boolean(version || coming) && !tool && !batch, isUpright = ratio < .98, low = (isShown || liesBeside(tool)) && !desk.open && isLow(ratio, desk.turning && !isUpright), beside = low && isPane() && !(desk.turning && isUpright)
   body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && isUpright || beside)
   body.toggle('low', low)
   body.toggle('flat', beside)
   body.toggle('upright', low && isUpright)
   const old = stage.querySelector('.view'), of = coming ? '' : desk.sheet?.id
   // a tool in another language would be a new one, without what is drawn on it
-  const laid = fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, drawing(version), isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  const laid = fill(stage, feeding ? ['feed'] : coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : batch ? ['one', name, spoken(), openedIn(version), version.picture, version.pieces?.[openedIn(version) - 1]?.file] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, drawing(version), isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : feeding ? feed() : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : batch ? one(version, openedIn(version) || 1) : picture(version, name))
   const next = laid && old && stage.querySelector('.view')
   if (next && (!lay.of || lay.of === of) && Math.abs(ratio / lay.ratio - 1) < .1) staysOver(old, next)
   lay = { of, ratio }
   leaveRoom()
   const sheet = stage.firstElementChild
-  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
+  if (sheet && !feeding) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
-  if (tool !== 'five' && drawing(version) && stage.querySelector('.run')) follow(version)
+  if (tool !== 'five' && !batch && drawing(version) && stage.querySelector('.run')) follow(version)
 })
 
 /** What is made of a picture lies in its shape until it is there itself. */
@@ -160,7 +169,7 @@ function picture(version, name) {
   const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start')), circle = desk.cards.find(card => card.id === desk.circle)
   const large = isLarger(version) && !isGone(version, name), further = done && isGrown(version), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version), apart = done && isApart(version)
   return h('section', { class: `sheet picture ${drawnOver || large || further || apart || isStill(version) ? 'with-words' : ''}` }, paper(),
-    h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say(stageOf(version) ? 'stage.title' : 'desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
+    h('div', { class: 'head' }, act('back', say('batch.back.one'), { class: 'to-feed', onclick: toFeed }), done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say(stageOf(version) ? 'stage.title' : 'desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), desk.offers.has('save_as') ? { onclick: save } : { href: pictureAt(name, version.picture), download: version.picture.split('/').at(-1) }),
       moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : isLettered(version) ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       large ? null : stageOf(version) ? act('solid', say('stage.open'), { onclick: () => setUp(desk.sheet.id, version.id) }) : mover && act('move', mover.name, { onclick: () => take(moves && takesPicture(version) ? version.card : mover.id) })
@@ -260,7 +269,7 @@ export function timeLeft(seconds) {
   return seconds < 90 ? say('desk.left.seconds', { count: Math.ceil(seconds / 5) * 5 }) : say('desk.left.minutes', { count: Math.round(seconds / 60) })
 }
 
-function troubled(trouble) {
+export function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
   return [h('p', {}, trouble.say), exactly(trouble), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), repairs.length > 0 && h('div', { class: 'choices' },

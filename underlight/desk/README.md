@@ -10,6 +10,9 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `themes.py`, `themes.json`, `palette.py`, `colour.py` | how the desk looks. `themes.json` holds the presets, `palette.py` the one rule that makes every colour of the page out of four |
 | `looks.py`, `wallpaper.py`, `door.py` | changing it, by hand or by an AI; the picture behind the desk; `/underlight/theme.css`, which every page waits for |
 | `letter.py`, `letter.md` | what is copied for an AI that cannot reach the desk, and how its answer is read |
+| `drawn.py` | every press on every sheet, newest first, in portions; the hearts |
+| `page/feed/`, `at_feed.js` | the page at rest, whenever no sheet lies on the table: the slip, its settings, and all presses below. `grid.js` finds how large 4, 8 or 16 pictures can lie in the window |
+| `page/batch/`, `brothers.js` | several pictures of one press: the rows of settings, one of them large with what goes on from it |
 | `page/state.js` | what the server last said, and what the person has not sent yet |
 | `page/actions.js` | everything a click does |
 | `page/table.js` | the picture, its head, and the tool that lies on it |

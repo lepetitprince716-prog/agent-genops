@@ -12,6 +12,7 @@ import { canGive, give } from './given.js'
 import { panel } from './knobs/panel.js'
 import { pair } from './knobs/pair.js'
 import { hang } from './knobs/hang.js'
+import { isBatch } from './brothers.js'
 
 /** What `knobs_of` said last, and for what. Something new is asked once the hand has rested. */
 let told = null, asked = '', soon = 0
@@ -197,7 +198,7 @@ const whileTurning = { ...door, heed: act => view(() => { if (desk.turning && de
 export const rulers = panel(whileTurning)
 export const compared = pair(whileTurning)
 /** A strip that lies there, or nothing when none of its pictures ever came. */
-export const isStrip = version => tried(version).length > 0 && !isWall(version) && (isUnderWay(version) || tried(version).some(piece => piece.file))
+export const isStrip = version => tried(version).length > 0 && !isWall(version) && !isBatch(version) && (isUnderWay(version) || tried(version).some(piece => piece.file))
 export const strip = version => hang(door, version)
 
 const ROOM = 190, body = document.body, table = $('table'), work = $('work')
