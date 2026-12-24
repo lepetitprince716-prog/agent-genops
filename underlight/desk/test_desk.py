@@ -376,6 +376,28 @@ class Page(unittest.TestCase):
         """)
         self.assertEqual(said, [False, False, True])
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_between_two_pictures_the_paper_is_never_empty(self):
+        said = self.played("""
+            const { staysOver } = await import('./between.js')
+            const one = (tagName, given) => ({ tagName, ...given, hears: {}, addEventListener(kind, does) { this.hears[kind] = does }, ...tagName === 'IMG' && { decode: () => given.broken ? Promise.reject(new Error('nothing')) : Promise.resolve() } })
+            const sheet = (...inside) => ({ on: [], querySelectorAll: () => inside, append(it) { this.on.push(it) } })
+            const old = under => ({ classList: { add() {} }, querySelector: () => null, remove() { under.on.splice(under.on.indexOf(this), 1) } })
+            const rest = () => new Promise(done => setTimeout(done, 5))
+            const lies = async (inside, ...heard) => {
+                const next = sheet(...inside), seen = []
+                staysOver(old(next), next)
+                for (const [which, kind] of [[], ...heard]) { inside[which]?.hears[kind]?.(); await rest(); seen.push(next.on.length) }
+                return seen
+            }
+            const coming = () => one('IMG', { complete: false })
+            console.log(JSON.stringify([
+                await lies([coming()], [0, 'load']), await lies([coming(), coming()], [1, 'load'], [0, 'load']), await lies([one('IMG', { complete: false, broken: true })], [0, 'error']),
+                await lies([one('VIDEO', { readyState: 0 })], [0, 'loadeddata']), await lies([one('IMG', { complete: true }), one('VIDEO', { readyState: 4 }), one('IMG', { complete: false, hidden: true })])
+            ]))
+        """)
+        self.assertEqual(said, [[1, 0], [1, 1, 0], [1, 0], [1, 0], [0]])
+
     def played(self, code, instead={}):  # noqa: B006
         """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""
         with tempfile.TemporaryDirectory() as folder:

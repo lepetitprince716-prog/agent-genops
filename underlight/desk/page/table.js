@@ -38,6 +38,7 @@ import { begun } from './begun.js'
 import { cardOf, hold, liesBeside, nameOfTool, save, take, takes } from './taking.js'
 import { inHand, toolOn } from './hand.js'
 import { isLow, isPane } from './low.js'
+import { staysOver } from './between.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -55,6 +56,9 @@ function fromTheTop(name) {
 
 const table = $('table'), stage = $('stage'), root = document.documentElement
 const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread', five: 'spread five' }
+
+/** The sheet that lies there and its shape. A person's own picture lies there before it has a sheet. */
+let lay = {}
 
 /** What is written under a picture takes as many lines as it needs, and the picture leaves it that much. */
 const written = new ResizeObserver(all => root.style.setProperty('--told', `${all.at(-1).target.offsetHeight}px`))
@@ -87,8 +91,12 @@ view(() => {
   body.toggle('low', low)
   body.toggle('flat', beside)
   body.toggle('upright', low && isUpright)
+  const old = stage.querySelector('.view'), of = coming ? '' : desk.sheet?.id
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  const laid = fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  const next = laid && old && stage.querySelector('.view')
+  if (next && (!lay.of || lay.of === of) && Math.abs(ratio / lay.ratio - 1) < .1) staysOver(old, next)
+  lay = { of, ratio }
   leaveRoom()
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
@@ -173,7 +181,7 @@ function seen(version, name) {
   const before = [...desk.sheet.versions].reverse().find(other => other.picture && (!version.source || other.id === version.source))
   const thicker = stays(version, before)
   if (thicker) return h('div', { class: 'view' }, thicker)
-  return h('div', { class: `view ${before ? 'soft' : 'none'}` }, h('img', { class: 'growing', alt: '', ...(before ? { src: pictureAt(nameOf(desk.sheet.id, before.id), before.picture, 640) } : { hidden: true }) }))
+  return h('div', { class: `view ${before ? 'soft' : 'none'}` }, h('img', { class: 'growing', alt: '', ...(before ? { src: pictureAt(nameOf(desk.sheet.id, before.id), before.picture, widest()) } : { hidden: true }) }))
 }
 
 /** The picture did not come. The one before it stays where it lay, and what happened is told below it. */

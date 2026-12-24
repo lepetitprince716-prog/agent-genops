@@ -33,6 +33,10 @@ body.opening > * { visibility: hidden }
 /* a computer that is busy takes a while to answer */
 body.opening::after { content: ''; position: fixed; inset: 0; margin: auto; width: 257px; height: 28px; background: currentColor; mask: var(--drawn-name); opacity: 0; animation: comes .6s .9s forwards }
 @keyframes comes { to { opacity: 1 } }
+/* the next state comes up over the last one: browsers by themselves add the two, and now and then a frame flashes */
+::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+::view-transition-new(root) { animation: rises .25s; mix-blend-mode: normal }
+@keyframes rises { from { opacity: 0 } }
 button, select, textarea, input { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
 button:disabled { cursor: default; opacity: .55 }

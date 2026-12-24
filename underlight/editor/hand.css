@@ -128,4 +128,6 @@
 .ul-act { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; white-space: nowrap; }
 .ul-act svg { width: 18px; height: 18px; }
 .lg-node > .ul-head.ul-tight { gap: var(--space-apart); }
+.lg-node > .ul-head.ul-below { top: 32px; right: auto; left: 24px; }
+.lg-node:has(> .ul-head) [data-part=node-title] { margin-right: calc(var(--ul-signs, 0px) + 28px); }
 .ul-head.ul-tight .ul-act:not(.ul-came) span, .ul-head:has(.ul-came:not([hidden])) .ul-act:not(.ul-came) { display: none; }

@@ -42,7 +42,7 @@
  "card.flat_colours.part.save": "レイヤーごと保存",
  "card.flat_colours.model.picture": "別の絵（FLUX.2 klein）",
  "card.flat_colours.like": "色をもらう絵",
- "card.flat_colours.card.like": "色をもらう絵",
+ "card.flat_colours.card.like": "色の見本",
  "card.flat_colours.coloured": "モデルが塗った絵",
  "card.flat_colours.part.like": "色をもらう絵",
  "card.flat_colours.part.asked": "モデルへの指示",
