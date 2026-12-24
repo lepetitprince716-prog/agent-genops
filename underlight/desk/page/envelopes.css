@@ -8,6 +8,7 @@
 .peek img, .peek i { position: absolute; border-radius: 2px; box-shadow: 0 1px 4px rgb(0 10 14 / .5) }
 .peek img { width: 88%; height: 100%; object-fit: cover; object-position: 50% 40% }
 .peek img { filter: brightness(var(--peek)) }
+.solid .peek > .face { object-position: 50% 8% }
 .peek > .back { right: 0; top: 5px; rotate: 2.2deg; filter: brightness(calc(var(--peek) * .78)) }
 .peek > .face { left: 0; top: 0; rotate: -1.2deg }
 .peek i { inset: 0 6% 0 0; background: #E3EEEB; color: #17262A; display: grid; place-items: center; padding-bottom: 14px; filter: brightness(var(--peek)) }
@@ -59,6 +60,7 @@
 .card::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .4; pointer-events: none }
 .pair { grid-row: 1 / 4; align-self: start; display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center }
 .pair img, .mini { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px }
+.pair img { box-shadow: 0 1px 4px rgb(0 20 24 / .35) }
 .out { position: relative }
 :is(.out, .by-model) .plays { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 17px; background: #F1FBF7; color: #17262A; display: grid; place-items: center }
 .plays svg { width: 16px; height: 16px; margin-left: 2px }
