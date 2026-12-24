@@ -13,19 +13,30 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from ..hub import texts
 from .model_list import LIST, link
 
+HAS = {
+    "files": ("id", "folder", "name", "bytes", "sha256", "sources"),
+    "bundles": ("id", "name", "jobs", "offer", "terms", "needs", "files"),
+    "styles": ("id", "base", "likes", "terms", "words", "strength", "files"),
+    "terms": ("id", "url"),
+}
+"""What every entry holds."""
+NEEDS = ("card_gb", "memory_gb", "easy_memory_gb")
 FOLDERS = {
     "background_removal", "checkpoints", "clip_vision", "detection", "diffusion_models", "geometry_estimation",
     "latent_upscale_models", "loras", "model_patches", "text_encoders", "upscale_models", "vae",
 }
-HOSTS = {"huggingface", "modelscope", "civitai", "github"}
+HOSTS = {"huggingface": ("repo", "path", "revision"), "modelscope": ("repo", "path", "revision"), "civitai": ("version",), "github": ("url",)}
 OFFERS = {"yes", "marked", "reserve"}
 SHA256 = re.compile(r"[0-9a-f]{64}")
 AGENT = {"User-Agent": "Mozilla/5.0 (model downloader)"}
 
 
 def errors(data: dict[str, Any]) -> list[str]:
+    if lacks := _lacks(data):
+        return lacks
     found = []
     for part in ("files", "bundles", "styles", "terms"):
         found += [f"{name} is listed twice in {part}" for name, times in Counter(e["id"] for e in data[part]).items() if times > 1]
@@ -52,7 +63,22 @@ def errors(data: dict[str, Any]) -> list[str]:
         if not style["files"] and not style["words"]:
             found.append(f"{style['id']}: neither a file nor words")
     used = {file for entry in data["bundles"] + data["styles"] for file in entry["files"]}
-    return found + [f"{file}: belongs to nothing" for file in sorted(known - used)]
+    found += [f"{file}: belongs to nothing" for file in sorted(known - used)]
+    said = [(entry["id"], f"models.for.{entry['id']}") for entry in data["bundles"] + data["styles"]]
+    said += [(name, f"models.terms.{name}") for name in sorted(terms)] + [(name, f"models.may.{name}") for name in sorted({b["terms"] for b in data["bundles"]})]
+    return found + [f"{name}: no {key} in texts/{language}.json" for name, key in said for language in texts.LANGUAGES if key not in texts.load(language)]
+
+
+def _lacks(data: dict[str, Any]) -> list[str]:
+    """What an entry leaves out. Whatever reads the list stumbles over it."""
+    found = []
+    for part, keys in HAS.items():
+        for entry in data[part]:
+            name = entry.get("id") or json.dumps(entry, ensure_ascii=False)[:60]
+            found += [f"{name}: no {key} in {part}" for key in keys if key not in entry]
+            found += [f"{name}: no {key} in needs" for key in NEEDS if key not in entry.get("needs", NEEDS)]
+            found += [f"{name}: no {key} in a source" for source in entry.get("sources", ()) for key in ("host", *HOSTS.get(source.get("host"), ())) if key not in source]
+    return found
 
 
 def _file(file: dict[str, Any]) -> list[str]:
@@ -118,6 +144,10 @@ def main() -> int:
     print("\n".join(wrong) or f"{len(data['bundles'])} models, {len(data['styles'])} styles, {len(data['files'])} files: the list is sound")
     if args.online is None or wrong:
         return bool(wrong)
+    holds = {entry["id"]: entry["files"] for entry in data["bundles"] + data["styles"]}
+    if unknown := [name for name in args.online if name not in {f["id"] for f in data["files"]}]:
+        print("\n".join(f"{name}: no file of the list" + (f", but a model with {', '.join(holds[name])}" if holds.get(name) else "") for name in unknown))
+        return 1
     asked = [(f, s) for f in data["files"] if not args.online or f["id"] in args.online for s in f["sources"]]
     with ThreadPoolExecutor(6) as pool:
         answers = list(pool.map(lambda pair: seen_online(*pair), asked))
