@@ -80,7 +80,7 @@ export function lay(sheet, known = desk.heard[sheet?.id], taken = false) {
     show()
   }
   // the movement lies over the whole page while it lasts, and takes every press from a tool in the hand
-  arrives && !inHand() ? settle(async () => { change(); await null }) : change()
+  return arrives && !inHand() ? settle(async () => { change(); await null }) : change()
 }
 
 /** What was written under a picture and not sent waits with its sheet. */
@@ -98,7 +98,7 @@ export async function lift(id, { stay = false } = {}) {
     unsaid.set(from, desk.next)
     desk.next = unsaid.get(id) ?? ''
   }
-  lay(sheet, known)
+  await lay(sheet, known)
 }
 
 /** `words` go along onto the empty sheet, and the `shape` of their picture. */

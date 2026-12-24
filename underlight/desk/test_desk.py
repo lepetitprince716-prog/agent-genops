@@ -742,6 +742,23 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [1, 1, 2])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_tool_lies_on_the_picture_that_was_picked_also_where_that_one_is_still_moving(self):
+        code = self.ROOM + """
+            const four = paper('one'), picked = paper('one', { pieces: [] })
+            picked.versions.push({ ...picked.versions[0], id: 'v2', source: 'v1' })
+            picked.now = 'v2'
+            Object.assign(answers, { read_sheet: () => ({ ok: true, result: picked }) })
+            actions.lay(four)
+            document.hidden = false
+            document.startViewTransition = change => { const updateCallbackDone = new Promise(done => setTimeout(() => done(change()), 20)); return { ready: updateCallbackDone, updateCallbackDone } }
+            await actions.lift('one', { stay: true })
+            desk.slipOn = `one/${desk.sheet.now}`
+            console.log(JSON.stringify([desk.slipOn, desk.sheet.now]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), ["one/v2", "v2"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_other_words_under_a_wall_are_another_direction_and_not_more_of_the_same(self):
         code = self.ROOM + """
             Object.assign(answers, { draw: () => ({ ok: true, result: { sheet: 'b' } }), read_sheet: () => ({ ok: true, result: paper('b') }) })
@@ -816,22 +833,25 @@ class Page(unittest.TestCase):
         self.assertEqual((said, on), (["", "", "", "print", ""], ["v4"]))
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
-    def test_a_poster_is_called_by_its_title_on_the_way_and_a_photo_is_offered_what_changes_it(self):
+    def test_on_the_way_a_poster_has_its_title_and_one_of_four_its_number_and_a_photo_is_offered_what_changes_it(self):
         code = self.ROOM + """
             globalThis.addEventListener = () => {}
             document.querySelector = () => null
             const { isLettered } = await import('./state.js'), { becomes } = await import('./own.js')
             const source = (await (await import('node:fs/promises')).readFile('way.js', 'utf8')).replace(/^import .*$/gm, '')
-            const did = new Function('desk', 'isLettered', 'filmOf', 'isWall', 'say', source.replace(/^export /gm, '') + '; return did')(desk, isLettered, () => null, () => false, key => key)
+            const { picturesOf } = await import('./brothers.js')
+            const did = new Function('desk', 'isLettered', 'filmOf', 'isWall', 'say', 'picturesOf', source.replace(/^export /gm, '') + '; return did')(desk, isLettered, () => null, () => false, (key, given) => given ? `${key} ${given.number}` : key, picturesOf)
             desk.lettering = 'lettering'
             desk.cards = ['picture_to_lines:line', 'flat_colours:colour', 'colours_from:colour', 'change_by_words:change', 'light:change', 'grade:change'].map(one => one.split(':')).map(([id, envelope]) => ({ id, envelope, name: id, takes: { picture: 'picture' }, pictures: { to: 'x' }, models: [], settings: [] }))
             const offered = file => { desk.sheet = paper('a', { card: '', pieces: [{ file, kind: 'picture' }] }); return becomes().map(({ id }) => id) }
             const poster = { id: 'v2', card: 'lettering', settings: { poster: { shown: [{ blocks: [{ role: 'where', words: 'Busan' }, { role: 'title', words: '밤바다' }] }] } } }
-            console.log(JSON.stringify([did(poster, { id: 'v1', card: 'c', settings: {} }), offered('photo.png'), offered('house.clear.png')]))
+            const four = { id: 'v1', card: 'c', settings: {}, prompt: 'a cat', picture: '1.png', pieces: ['1.png', '2.png', '3.png'].map(file => ({ file, kind: 'picture' })) }
+            const third = { id: 'v2', card: 'c', settings: {}, prompt: 'a cat from above', picture: '3.png', pieces: [{ file: '3.png', kind: 'picture' }] }
+            console.log(JSON.stringify([did(poster, { id: 'v1', card: 'c', settings: {} }), did(third, four), offered('photo.png'), offered('house.clear.png')]))
             process.exit(0)
         """
         said = self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"})
-        self.assertEqual(said, ["밤바다", ["change_by_words", "light", "grade"], ["picture_to_lines", "flat_colours", "colours_from"]])
+        self.assertEqual(said, ["밤바다", "card.draft_wall.number 3", ["change_by_words", "light", "grade"], ["picture_to_lines", "flat_colours", "colours_from"]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_an_empty_table_is_offered_no_card_that_changes_a_picture(self):

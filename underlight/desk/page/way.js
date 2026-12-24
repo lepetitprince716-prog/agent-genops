@@ -2,6 +2,7 @@ import { h } from './dom.js'
 import { known, say } from './server.js'
 import { desk, drewWith, filmOf, isLettered, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
+import { picturesOf } from './brothers.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
 import { numbersOf } from './wall/wall.js'
@@ -44,6 +45,8 @@ function did(version, before) {
   if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
   const title = isLettered(version) && version.settings.poster?.shown?.[0]?.blocks.find(({ role }) => role === 'title')?.words
   if (title) return title
+  const pictures = picturesOf(before), place = pictures.findIndex(({ file }) => file === version.picture)
+  if (pictures.length > 1 && place >= 0) return say('card.draft_wall.number', { number: place + 1 })
   if (!before || !card) return version.idea || card?.name || ''
   const like = version.settings.like && version.settings.like !== before.settings.like && desk.cards.find(({ id }) => id === 'colours_from')
   if (like) return like.name

@@ -49,8 +49,11 @@ export function fill(place, key, make) {
 
 const sameAs = element => element.id || [element.tagName, element.id, element.name, element.value, element.textContent, element.getAttribute('aria-label')].join('|')
 
+/** The change comes a frame later where it moves. Who goes on with what it brings waits for it. */
 export function settle(change) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()
+  const { ready, updateCallbackDone } = document.startViewTransition(change)
   // a quicker second change skips the first movement, which is no error
-  document.startViewTransition(change).ready.catch(() => {})
+  ready.catch(() => {})
+  return updateCallbackDone
 }
