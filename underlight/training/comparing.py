@@ -165,7 +165,7 @@ def _one(call: Call, drawn: dict[str, Any], progress: tasks.Progress, done: int)
     item = next((image for output in entry["outputs"].values() for image in output.get("images", [])), None)
     if item is None:
         raise Trouble("training_compare_stopped", Repair("train_compare"), name="")
-    with Image.open(io.BytesIO(comfy.bytes("/view?" + urlencode({"filename": item["filename"], "subfolder": item["subfolder"], "type": item["type"]})))) as opened:
+    with Image.open(io.BytesIO(comfy.bytes("/api/view?" + urlencode({"filename": item["filename"], "subfolder": item["subfolder"], "type": item["type"]})))) as opened:
         return opened.convert("RGB")
 
 

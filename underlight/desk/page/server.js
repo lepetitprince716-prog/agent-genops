@@ -45,7 +45,7 @@ export function told(trouble) {
 /** Some questions take long by themselves. A tiny one beside them tells whether ComfyUI answers at all, before three seconds are over. */
 async function feel(going) {
   while (going()) {
-    const busy = await fetch('/prompt', { signal: AbortSignal.timeout(1500) }).then(() => false, error => error.name === 'TimeoutError')
+    const busy = await fetch('/api/prompt', { signal: AbortSignal.timeout(1500) }).then(() => false, error => error.name === 'TimeoutError')
     if (going()) heard.busy?.(busy)
     await new Promise(done => setTimeout(done, 1500))
   }

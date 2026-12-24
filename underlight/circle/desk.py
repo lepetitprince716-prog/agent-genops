@@ -121,7 +121,7 @@ def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: 
     told = {
         "mark": name, "sheet": sheet, "version": version, "share_of_picture": round(share, 3), "you_see": call.say("circle.you_see"),
         "note": call.say("circle.nearly_everything") if share > _TOO_MUCH else "",
-        "pictures": [{"path": f"/view?filename={quote(seen)}&type=temp"}],
+        "pictures": [{"path": f"/api/view?filename={quote(seen)}&type=temp"}],
     }
     given = {"card": "circle_it", "sheet": sheet, "settings": {"mark": name}}
     if call.door != "page":

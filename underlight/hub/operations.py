@@ -3,7 +3,6 @@ from __future__ import annotations
 import difflib
 import inspect
 import logging
-import subprocess
 import sys
 import typing
 from collections.abc import Callable, Iterable
@@ -173,8 +172,8 @@ def typed(name: str, given: dict[str, Any]) -> str:
     said = command_line.words(_known[name].schema["properties"], given) if name in _known else None
     if said is None:
         return ""
-    program = subprocess.list2cmdline([Path(sys.executable).as_posix()])
-    return " ".join([f"& {program}" if program.startswith('"') and terminal.is_powershell() else program, "-s", subprocess.list2cmdline([(places.PACK / "cli.py").as_posix(), name]), *said])
+    program, ours = (command_line.quoted(path.as_posix()) for path in (Path(sys.executable), places.PACK / "cli.py"))
+    return " ".join([f"& {program}" if program.startswith('"') and terminal.is_powershell() else program, "-s", ours, name, *said])
 
 
 def person_decides(call: Call, name: str) -> str:

@@ -74,7 +74,7 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `when_here` | true for the better but larger one: it draws first for whoever has its files, and everybody else keeps the first choice |
 
 4. Add `model.<id>`, `part.<name>` for every node, `<control>` and `<control>.<option>` to the five files in `texts/`.
-5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`.
+5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`. Where an older ComfyUI, down to 0.46.0, says something else of it, that goes to `captured/older.json`.
 
 The first card in the envelopes that takes `"picture": "picture"` and gives a picture is the one ComfyUI's editor opens for a picture that was only brought in. A clip or a solid that was only brought in has no nodes to open: the page does not offer it, and an AI is told so.
 

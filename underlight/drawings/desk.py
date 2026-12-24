@@ -188,7 +188,7 @@ def open_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
 
     def address(what: str) -> str:
         file = kept.beside(path, what)
-        return f"/view?{urlencode({'filename': file.name, 'subfolder': folder, 'type': 'output', 'at': file.stat().st_mtime_ns})}"
+        return f"/api/view?{urlencode({'filename': file.name, 'subfolder': folder, 'type': 'output', 'at': file.stat().st_mtime_ns})}"
 
     return Answer({
         "version": under.id, "divided": divided, "areas": address(kept.AREAS), "lines": address(kept.LINES),

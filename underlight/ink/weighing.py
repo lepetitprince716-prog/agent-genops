@@ -34,7 +34,7 @@ def open_strokes(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
         share = min(1.0, SIDE / max(opened.size))
     folder = path.parent.relative_to(call.places.output.resolve()).as_posix()
     return Answer({
-        "strokes": f"/view?{urlencode({'filename': beside.name, 'subfolder': folder, 'type': 'output', 'at': beside.stat().st_mtime_ns})}",
+        "strokes": f"/api/view?{urlencode({'filename': beside.name, 'subfolder': folder, 'type': 'output', 'at': beside.stat().st_mtime_ns})}",
         "reach": REACH, "thinnest": THINNEST * share,
     })
 

@@ -117,7 +117,7 @@ def shine(
     folder.mkdir(parents=True, exist_ok=True)
     name = f"underlight-lamp-{sheet}-{version}.jpg"
     Image.fromarray((lit * 255).round().astype(np.uint8)).save(folder / name, quality=88)
-    return Answer({"picture": f"/view?filename={name}&type=temp&at={time.monotonic_ns()}"})
+    return Answer({"picture": f"/api/view?filename={name}&type=temp&at={time.monotonic_ns()}"})
 
 
 @operation(doors=("page",))

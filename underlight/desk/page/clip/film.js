@@ -6,7 +6,7 @@ import { icon } from '../icons.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('clip.css', import.meta.url).href }))
 
-export const address = file => `/view?${new URLSearchParams({ filename: file.split('/').at(-1), subfolder: file.split('/').slice(0, -1).join('/'), type: 'output' })}`
+export const address = file => `/api/view?${new URLSearchParams({ filename: file.split('/').at(-1), subfolder: file.split('/').slice(0, -1).join('/'), type: 'output' })}`
 
 let now = null
 

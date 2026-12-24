@@ -15,7 +15,7 @@ from aiohttp import web
 
 from . import jobs, operations, paths, pictures, places, requests, texts
 from .call import Call, Door, Missed, Talk
-from .comfy import Comfy
+from .comfy import Comfy, address
 from .troubles import Trouble
 from .watcher import watch
 
@@ -29,15 +29,26 @@ _hands = ThreadPoolExecutor(48, "underlight")
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 
 
+class Doors:
+    """ComfyUI's server as a part sees it that opens a door, with a table of our own. What stands in ComfyUI's table is called outdated without `/api` before it and is going to be taken away there, and the desk has to keep its address."""
+
+    def __init__(self, server: Any) -> None:
+        self._server, self.routes = server, web.RouteTableDef()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._server, name)
+
+    def open(self) -> None:
+        self._server.app.add_routes(web.route(route.method, before + route.path, route.handler, **route.kwargs) for before in ("", "/api") for route in self.routes)
+
+
 def open_door(server: Any) -> None:
     from comfy.cli_args import args
 
-    host = "127.0.0.1" if args.listen in ("127.0.0.1", "0.0.0.0", "::", "0.0.0.0,::") else args.listen.split(",")[0]
-    url = f"http://{f'[{host}]' if ':' in host else host}:{args.port}"
+    comfy = Comfy(address(args))
     here = places.inside()
-    places.remember(url, here)
+    places.remember(comfy.url, here)
     requests.bring_back(here)
-    comfy = Comfy(url)
     routes = server.routes
     server.loop.create_task(watch(Call("en", "page", here, comfy)))
 

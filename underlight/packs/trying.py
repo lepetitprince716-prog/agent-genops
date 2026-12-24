@@ -61,7 +61,7 @@ def run(room: Room, graph: dict[str, Any], longest: float, waiting: Callable[[],
     if not made:
         return Tried("nothing was made")
     first = made[0]
-    return Tried(picture=room.comfy.bytes(f"/view?filename={first['filename']}&subfolder={first['subfolder']}&type={first['type']}"), seconds=seconds)
+    return Tried(picture=room.comfy.bytes(f"/api/view?filename={first['filename']}&subfolder={first['subfolder']}&type={first['type']}"), seconds=seconds)
 
 
 def alike(one: bytes, other: bytes) -> bool:

@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Check -Language
 
 This changes nothing. The answer holds what to ask the person and the line to run for each answer. Ask it all and wait. Leave a ComfyUI that is found there alone until the person has decided: it may belong to somebody else.
 
-In ComfyUI 0.46 itself the nodes in the editor have no rulers.
+In ComfyUI 0.46 and 0.47 the nodes in the editor have no rulers.
 
 ## 3. Install it there
 

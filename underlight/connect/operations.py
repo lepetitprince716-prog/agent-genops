@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import logging
+import shlex
 import subprocess
+import sys
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -19,11 +21,12 @@ def list_ai(call: Call) -> Answer:
     """The AI programs on this computer, whether each one knows the desk, and what connecting would write where. `lines` is for any program that is not listed."""
     known = [(program, settings_file.connected(program)) for program in all_programs()]
     first = None if any(connected for _, connected in known) else next((program for program, _ in known if program.here), None)
+    start = [server()["command"], *server()["args"]]
     return Answer({
         "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
         "lines_note": call.say("connect.lines"),
         "lines": _lines(),
-        "command": subprocess.list2cmdline([server()["command"], *server()["args"]]),
+        "command": subprocess.list2cmdline(start) if sys.platform == "win32" else shlex.join(start),
     }, first and Next("connect_ai", {"program": first.id}, call.say("connect.next.which", name=first.name)))
 
 

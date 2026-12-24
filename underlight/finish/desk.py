@@ -310,4 +310,4 @@ def _shown(picture: Image.Image, seen: list[Place]) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     name = f"underlight-parts-{hashlib.sha256(small.tobytes()).hexdigest()[:12]}.jpg"
     small.save(folder / name, quality=88)
-    return f"/view?filename={name}&type=temp"
+    return f"/api/view?filename={name}&type=temp"
