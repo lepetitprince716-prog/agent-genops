@@ -3,7 +3,8 @@ normalize, instantiate and the equivalence checks.
 
 A prompt maps a node id (decimal string) to ``{"inputs", "class_type", "_meta"}``.
 Linked inputs are ``[source_id, output_index]``; widget values whose value is a list
-are wrapped as ``{"__value__": [...]}`` so the backend does not read them as links.
+are wrapped as ``{"__value__": [...]}`` so the backend does not read them as links, and a
+curve names its type beside its value: ``{"__type__": "CURVE", "__value__": {...}}``.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from ..canvas.model import id_order
 Prompt = dict[str, dict[str, Any]]
 
 VALUE_WRAPPER = "__value__"
+TYPE_WRAPPER = "__type__"
 
 
 def is_link(value: Any) -> bool:
@@ -28,14 +30,16 @@ def is_link(value: Any) -> bool:
     )
 
 
-def wrap_widget_value(value: Any) -> Any:
-    """Canvas widget value -> prompt value."""
+def wrap_widget_value(value: Any, wrapped_as: str | None = None) -> Any:
+    """Canvas widget value -> prompt value; ``wrapped_as`` is the widget's own."""
+    if wrapped_as is not None and value is not None:
+        return {TYPE_WRAPPER: wrapped_as, VALUE_WRAPPER: value}
     return {VALUE_WRAPPER: value} if isinstance(value, list) else value
 
 
 def unwrap_prompt_value(value: Any) -> Any:
     """Prompt value -> canvas widget value."""
-    if isinstance(value, dict) and set(value) == {VALUE_WRAPPER}:
+    if isinstance(value, dict) and VALUE_WRAPPER in value and set(value) <= {TYPE_WRAPPER, VALUE_WRAPPER}:
         return value[VALUE_WRAPPER]
     return value
 

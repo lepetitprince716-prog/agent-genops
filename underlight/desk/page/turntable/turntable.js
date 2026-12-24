@@ -13,9 +13,9 @@ const ONCE = 6500, BENDS = 380, SHARPEST = 2
  *
  * `file` is its GLB, `cover` the picture that stands there until it is open, or for good where a browser has no WebGL 2. `drags` is
  * what the hand moves: `turn` or `lamp`. `about` names it for somebody who does not see it. `shown` is how the picture showed it: `turn`, `up`, `ground`.
- * `from` is what `left()` said of the same thing before: it stands as it was left and does not present itself again.
+ * `failed` is called where it stays the picture. `from` is what `left()` said of the same thing before: it stands as it was left and does not present itself again.
  */
-export function turntable({ file, cover, about, shown = {}, from = null, ready = () => {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches }) {
+export function turntable({ file, cover, about, shown = {}, from = null, ready = () => {}, failed = () => {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches }) {
   const element = Object.assign(document.createElement('div'), { className: 'turntable', tabIndex: 0 })
   element.setAttribute('role', 'application')
   element.setAttribute('aria-label', about)
@@ -84,7 +84,7 @@ export function turntable({ file, cover, about, shown = {}, from = null, ready =
 
   function begin() {
     const surface = canvas.cloneNode()
-    if (!surface.getContext('webgl2')) return
+    if (!surface.getContext('webgl2')) return failed()
     setting = new Setting({ body: {}, poses: {} })
     drawn = drawer(canvas, setting)
     stood = solid.bones ? wanted : null
@@ -155,7 +155,7 @@ export function turntable({ file, cover, about, shown = {}, from = null, ready =
     if (joined) { gone.disconnect(); seen.disconnect(); cancelAnimationFrame(due); drawn?.away(); drawn = null }
   })
   gone.observe(document.body, { childList: true, subtree: true })
-  fetchSolid(file).then(found => { solid = found; begin() }, () => {})
+  fetchSolid(file).then(found => { solid = found; begin() }).catch(() => failed())
 
   const look = to => { halt(); at = { ...at, ...to }; later() }
 

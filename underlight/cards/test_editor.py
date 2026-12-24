@@ -74,7 +74,7 @@ STAGE = {
     "api.js": "export const api = new EventTarget()",
     "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key, hear = () => {}",
     "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, copyLetter = () => {}, showSlip = () => {}, note = {}",
-    "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act(), front = () => globalThis.shown?.(), standing = act => { globalThis.stand = act }", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
+    "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act(), front = () => globalThis.shown?.(), standing = act => { globalThis.stand = act }, sheets = () => globalThis.lying?.() ?? []", "underlight.js": "", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
 }
 """What `sheet.js` and `live.js` stand on in ComfyUI's page, as little of it as it takes."""
 SCENE = """
@@ -113,8 +113,9 @@ class Turned(unittest.TestCase):
             Path(folder, "package.json").write_text('{"type": "module"}')
             for name, code in STAGE.items():
                 Path(folder, name).write_text(code)
-            for name in ("sheet.js", "live.js", "lamps.js"):
+            for name in ("sheet.js", "live.js", "lamps.js", "aside.js", "said.js"):
                 Path(folder, name).write_text(CODE[name].replace("/scripts/", "./").replace("/underlight/page/", "./"), encoding="utf-8")
+            Path(folder, "table_itself.js").write_text(CODE["table.js"].replace("/scripts/", "./"), encoding="utf-8")
             for name in ("page/hands.js", "pretended_clock.js"):
                 shutil.copy(EDITOR.parent / "desk" / name, folder)
             Path(folder, "scene.js").write_text(SCENE + scene, encoding="utf-8")
@@ -167,6 +168,47 @@ const { settings, brought } = app.graph.extra.underlight, line = sheet.broughtHe
 sheet.put({ steps: 9 })
 console.log(JSON.stringify([settings, brought, line, yellow, sheet.broughtHere(), sheet.byHand()]))""")
         self.assertEqual(said, [{"steps": 6, "seed": 5}, {"steps": 6}, ["6 instead of 0."], ["steps"], [], {"steps": 9}])
+
+    def test_a_card_handed_out_as_a_file_knows_nothing_of_the_file_before_it(self):
+        said = self.played("""
+await sheet.open('abcd', 'v1')
+const mine = globalThis.answer
+globalThis.answer = (name, given) => ({ ...mine(name, given), kinds: given.empty_for === 'colours' ? ['words', 'chart'].map(id => ({ id, name: id })) : [{ id: 'type', name: 'type' }] })
+const load = async (card, choice) => {
+  globalThis.lay({ words: '', extra: { underlight: { card, choice, settings: { steps: 8, seed: 5 }, recipe: { bind: { prompt: ['draw.prompt'], steps: ['draw.steps'], seed: ['draw.seed'] } } } } })
+  await sheet.dress()
+  return app.graph.nodes[0].widgets.some(({ name }) => name === 'underlight_kind')
+}
+const before = asked.length, kinds = [await load('colours', 'words'), await load('letters', 'type'), await load('colours', 'words')]
+const given = asked.slice(before).map(([, { sheet, empty_for }]) => [sheet, empty_for])
+await sheet.giveBack()
+await sheet.lay({ model: 'moss' })
+console.log(JSON.stringify([kinds, given, asked.slice(-2).map(([, { sheet, empty_for }]) => [sheet, empty_for])]))""")
+        self.assertEqual(said, [[True, False, True], [["new", "colours"], ["new", "letters"]], [["new", "colours"]] * 2])
+
+    def test_the_words_belong_on_the_sheet_of_the_prompt_and_what_is_no_setting_waits(self):
+        said = self.played("""
+document.querySelector = () => null
+const field = (name, type = 'text') => ({ name, type }), node = (id, part, widgets, subgraph) => ({ id, type: part, properties: { underlight: part }, widgets, subgraph, graph: app.graph })
+await sheet.open('abcd', 'v1')
+const cards = { find: { show: [{ control: 'things' }] }, behind: { show: [{ control: 'prompt' }, { control: 'steps' }] }, flats: { parts: ['flats'], show: [{ control: 'shadow' }] }, save: { parts: ['save'], picture: true } }
+app.graph.extra.underlight.recipe = { cards, bind: { prompt: ['words.value'], things: ['find.things'], steps: ['draw.steps'], shadow: ['flats.shadow'], colours: ['flats.colours'] } }
+app.graph.nodes = [node(1, 'find', [field('things', 'customtext')], {}), node(2, 'behind', [field('prompt', 'customtext'), field('steps', 'number')], {}), node(3, 'flats', [field('shadow', 'toggle'), field('colours'), field('ground', 'toggle')]), node(4, 'save', [field('strokes', 'toggle'), field('filename_prefix')])]
+app.canvas.graph = app.graph
+sheet.facts().taken = ['things', 'colours']
+const { sheets } = await import('./table_itself.js'), { aside, layOutField } = await import('./aside.js')
+globalThis.lying = sheets
+const before = aside([]).map(({ widget }) => widget.name)
+layOutField(app.graph.nodes[3], app.graph.nodes[3].widgets[0])
+const { wordless } = await import('./said.js')
+globalThis.lying = () => sheets().filter(({ role }) => role !== 'writes').slice(1)
+console.log(JSON.stringify([sheets().map(({ role }) => role), before, aside([]).filter(({ isOut }) => isOut).map(({ widget }) => widget.name), wordless().node.id]))""")
+        self.assertEqual(said, [["numbers", "writes", "numbers", "gives"], ["things", "colours", "ground", "strokes"], ["strokes"], 3])
+
+    def test_a_choice_that_is_called_size_is_no_width_and_height(self):
+        """Clips have a `size` of 576p. Only the knob of that kind stands for two sides."""
+        for name, code in {"rulers.js": CODE["rulers.js"], "panel.js": (EDITOR.parent / "desk/page/knobs/panel.js").read_text(encoding="utf-8")}.items():
+            self.assertNotIn("id === 'size'", code, name)
 
     def test_after_a_lost_connection_the_sheet_is_read_again(self):
         said = self.played("""

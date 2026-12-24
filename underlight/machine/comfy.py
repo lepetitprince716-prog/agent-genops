@@ -278,7 +278,8 @@ class _Search:
                 if name == "pinokio":
                     self.pinokio_home(path)
                     continue
-                if self.consider(path, "drive search"):
+                found = self.consider(path, "drive search")
+                if found and key(found.folder) == key(path):  # others may lie beside one that is a folder further in
                     continue
                 reach = limit
                 if _VERY_PROMISING.search(name):

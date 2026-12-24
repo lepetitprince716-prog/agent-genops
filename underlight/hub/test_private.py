@@ -24,3 +24,11 @@ class Leaving(unittest.TestCase):
     def test_ordinary_words_stay(self):
         for words in ("a tram, 1/2 view, either/or, 16:9, (rain:1.2), it's 12:30:45", "skateboarding_in_the_park with keyframes", "Bearer of light", "r8_anime_style, sketch-like", "https://example.org/a/page"):
             self.assertEqual(self.cleaned(words), words)
+
+    def test_signs_with_a_slash_are_no_path(self):
+        for words in ("she hides her face (/ω\\) in the rain, night", "/o\\ a cat on a roof, morning", "output/<sheet>/<version>/a.png, then look"):
+            self.assertEqual(self.cleaned(words), words)
+
+    def test_a_path_goes_whole_also_where_it_begins_with_a_name(self):
+        for path in ("//Duval-PC/Secret Client Work/notes.txt", "/Duval-PC/Secret Client Work/notes.txt", "Duval-PC/secret/notes.txt"):
+            self.assertEqual(self.cleaned(f"a tram, {path}, green light"), "a tram, , green light", path)

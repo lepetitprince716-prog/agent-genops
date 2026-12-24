@@ -232,8 +232,9 @@ class ForTheAi(Pictures):
         with mock.patch.object(operations, "takes", return_value=True), mock.patch.object(lying, "find", return_value=(path, {})):
             answer = finding.find_things(self.chat, "picture", "ink 07")
         self.assertEqual((answer.next.do, answer.next.given), ("bring_picture", {"file": str(path)}))
-        with mock.patch.object(operations, "takes", return_value=True), mock.patch.object(lying, "find", side_effect=Trouble("lies_nowhere", given="fox", address="")):
-            self.assertIn("fox", finding.find_things(self.chat, "picture", "fox").result["nothing"])
+        with mock.patch.object(operations, "takes", return_value=True), mock.patch.object(lying, "find", side_effect=Trouble("lies_nowhere", given="fox", address="http://here")):
+            nothing = finding.find_things(self.chat, "picture", "fox").result["nothing"]
+        self.assertTrue("fox" in nothing and nothing.endswith("http://here"), "who asks for a path is told none; the page takes the photo")
 
     def test_ten_at_a_time_and_how_many_more(self):
         for number in range(13):

@@ -67,6 +67,9 @@
 .mini { display: grid; place-items: center; text-align: center; padding: 4px; background: var(--you); color: var(--you-ink); font: var(--type-line); text-wrap: balance }
 /* two words stand on a line of a small slip */
 .pair:has(> .mini):lang(en) { grid-template-columns: 1.3fr 24px 1fr }
+/* a slip has three lines at most, so six letters stand on one */
+.pair:has(> .mini):is(:lang(zh), :lang(ja)) { grid-template-columns: 1.75fr 20px 1fr }
+.pair > .mini:is(:lang(zh), :lang(ja)) { padding: 4px 0 }
 .wax { width: 20px; height: 20px; justify-self: center; overflow: visible }
 .wax path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
 .card h3 { grid-area: 1 / 2; font: var(--type-name) }

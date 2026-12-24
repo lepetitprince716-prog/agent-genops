@@ -6,7 +6,7 @@
  "apart.go": "Take apart",
  "apart.try": "Push a layer aside. The picture goes on behind it.",
  "apart.push": "{name}, push with the arrow keys",
- "apart.back": "Lay all back",
+ "apart.back": "Put all back",
  "apart.save": "Save as PSD",
  "apart.saved": "Saved. Show it",
  "apart.number": "Layer {number}"

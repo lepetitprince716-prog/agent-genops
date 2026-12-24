@@ -1,6 +1,6 @@
 {
  "card.into_layers.name": "레이어로 나누기",
- "card.into_layers.line": "물건마다 한 장씩, 뒤의 벽도 이어져요.",
+ "card.into_layers.line": "물건마다 한 장씩, 뒤의 배경도 이어져요.",
  "card.into_layers.example": "양말과 사람들을 각각 다른 레이어로",
  "card.into_layers.doing": "그림을 나누는 중이에요",
  "card.into_layers.model.anima": "가려진 곳을 그려요 (Anima Inpainting)",

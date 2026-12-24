@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -18,6 +19,7 @@ try:
     import torch
 
     from underlight.circle import cutting, pixels
+    from underlight.finish import skin
     from underlight.finish.nodes import FindParts, KeepLarger, PutAllBack, ToSize
 except ImportError as error:
     raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
@@ -107,6 +109,16 @@ class Bench(unittest.TestCase):
         keep = type("KeepLarger", (KeepLarger,), {"hidden": SimpleNamespace(prompt=None, unique_id="it", extra_pnginfo=None)})
         saved = keep.execute(torch.full((1, 40, 60, 3), 0.5), torch.zeros(1, 20, 30, 3), "large").ui.results[0]
         self.assertEqual(pixels.read(self.folder / saved["filename"]).values.shape, (40, 60, 3))
+
+    def test_an_old_photo_that_got_its_colours_keeps_the_new_skin(self):
+        light = np.clip(CHANCE.normal(0.5, 0.2, (90, 120, 1)), 0, 1)
+        toned = (light * (0.94, 0.88, 0.75)).astype(np.float32)
+        coloured = np.clip(toned + CHANCE.normal(0, 0.1, (90, 120, 3)), 0, 1).astype(np.float32)
+        for before, after, asked in ((toned, coloured, 0), (toned, toned * 0.9, 1), (coloured, coloured * 0.9, 1)):
+            with mock.patch.object(skin.finish, "people_in", return_value=[]) as people:
+                result = skin.SkinBack.execute([torch.from_numpy(after)[None]], [torch.from_numpy(before)[None]], ["Give it colour."]).args[0]
+            self.assertEqual(people.call_count, asked)
+            np.testing.assert_array_equal(result[0].numpy(), after)
 
 
 if __name__ == "__main__":

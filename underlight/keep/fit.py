@@ -89,7 +89,7 @@ def _refine(original: np.ndarray, moved: np.ndarray, start: tuple[float, float, 
     coefficients = spline_filter(gaussian_filter(moved, blur, mode="nearest"), order=3, output=np.float32, mode="nearest")
     down, across, scale = start
     margin = max(3, round(0.02 * max(rows, columns)))
-    inner = np.s_[margin:-margin, margin:-margin]
+    inner = tuple(np.s_[edge:-edge] for edge in (min(margin, side // 4) for side in (rows, columns)))
     for _ in range(steps):
         current = _standard(_sample(coefficients, (rows, columns), down, across, scale))
         slope_y, slope_x = np.gradient(current)

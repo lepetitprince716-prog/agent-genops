@@ -28,6 +28,8 @@ def ready(call: Call, card_id: str, nodes: Sequence[str], values: dict[str, Any]
             _asked.pop(kept, None)
             raise failed
         if time.monotonic() > until:
+            if _taken_out(call, prompt):
+                _asked.pop(kept, None)
             return False
         time.sleep(0.15)
     _asked.pop(kept, None)
@@ -44,6 +46,12 @@ def _ask(call: Call, card_id: str, nodes: Sequence[str], values: dict[str, Any])
     graph[nodes[-1]]["inputs"]["asked"] = prompt  # ComfyUI would answer a graph it knows from memory, and a file that was cleared away would stay away
     call.running().post("/prompt", {"prompt": {name: graph[name] for name in nodes}, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
     return prompt
+
+
+def _taken_out(call: Call, prompt: str) -> bool:
+    """Whether ComfyUI will not come to it any more: somebody cleared its queue. The next call asks for it again."""
+    queue = call.running().get("/queue")
+    return not any(entry[1] == prompt for name in ("queue_running", "queue_pending") for entry in queue[name])
 
 
 def _failed(call: Call, prompt: str, gone: Callable[[], Trouble]) -> Trouble | None:

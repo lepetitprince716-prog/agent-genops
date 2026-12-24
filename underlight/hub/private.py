@@ -13,9 +13,11 @@ _KEYS = re.compile(
     r"|\b(?=[A-Za-z0-9+]*\d)(?=[A-Za-z0-9+]*[A-Z])(?=[A-Za-z0-9+]*[a-z])[A-Za-z0-9+]{40,}={0,2}"
     r"|(?<![\w\\/])(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[A-Z])(?=[A-Za-z0-9+/]*[a-z])[A-Za-z0-9+/]{40,}={0,2}"
 )
-_START = r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?i:\bfile):/+|(?<![\w:/.])//(?=[\w.$-]+/)|(?<![\w:/.])/(?=[\w.-]+/)|(?<!\w)~[\\/]|%[A-Za-z]\w*%[\\/]|\$(?:env:)?[A-Z][A-Z_]+[\\/])"
-# A name in a path may hold spaces, commas and an apostrophe, and the words for names that were taken out already.
-_LETTER = r"(?:<(?:user|computer|organisation|account|address)>|(?<=\w)'(?=\w)|[^\"'<>|*?\r\n\\/])"
+# The words for names that were taken out already.
+_TAKEN = r"<(?:user|computer|organisation|account|address)>"
+_START = rf"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?i:\bfile):/+|(?<![\w:/.])//(?=(?:[\w.$-]|{_TAKEN})+/)|(?<![\w:/.])/(?=(?:[\w.-]|{_TAKEN})+/|{_TAKEN}\\)|(?<!\w)~[\\/]|%[A-Za-z]\w*%[\\/]|\$(?:env:)?[A-Z][A-Z_]+[\\/])"
+# A name in a path may hold spaces, commas and an apostrophe.
+_LETTER = rf"(?:{_TAKEN}|(?<=\w)'(?=\w)|[^\"'<>|*?\r\n\\/])"
 _ENDING = r"\.[A-Za-z]\w{1,11}(?=$|[\s,;:)\]])"
 _PATHS = re.compile(rf"{_START}(?:(?:(?!{_ENDING}){_LETTER})*[\\/])*(?:(?:(?![,;]){_LETTER})*?{_ENDING}|(?:(?![,;]){_LETTER})*)", re.M)
 _ADDRESSES = re.compile(
@@ -39,6 +41,7 @@ def names() -> set[str]:
 def cleaned(text: str, instead: Callable[[str, str], str] = lambda kind, found: "") -> str:
     """The text without keys, names, folders and addresses. `instead` gets the kind and what was found, and says what stands there now."""
     called = re.compile("|".join(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])" for name in sorted(names(), key=len, reverse=True)) or r"(?!)", re.I)
-    for kind, pattern in (("keys", _KEYS), ("names", called), ("folders", _PATHS), ("addresses", _ADDRESSES)):
+    # A path may begin with a name, and a name may stand before the rest of a path.
+    for kind, pattern in (("keys", _KEYS), ("folders", _PATHS), ("names", called), ("folders", _PATHS), ("addresses", _ADDRESSES)):
         text = pattern.sub(lambda found, kind=kind: instead(kind, found[0]), text)
     return text

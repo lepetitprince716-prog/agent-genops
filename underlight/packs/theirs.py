@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 from collections.abc import Iterable
@@ -49,6 +48,11 @@ def offer_for(pack: Theirs) -> Offer | None:
 
 def copies_of(call: Call, offer: Offer) -> list[Theirs]:
     return [pack for pack in installed(call) if pack.id in _names(offer)]
+
+
+def as_new_as(pack: Theirs, version: str) -> bool:
+    """Whether a copy is that version or a later one. Where one of the two is no number, only the same counts."""
+    return version in (pack.version, pack.commit) or (_readable(pack.version) and _readable(version) and fits(pack.version, f">={version}"))
 
 
 @lru_cache(maxsize=None)

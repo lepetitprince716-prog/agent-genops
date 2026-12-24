@@ -19,9 +19,9 @@
   box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); cursor: text
 }
 .slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(../paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
-.slip :is(textarea, .read) { font: var(--type-sentence); text-wrap: pretty }
-.slip > .read { max-height: min(40dvh, 5lh) }
-.slip > .read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
+.slip :is(textarea, .ul-read) { font: var(--type-sentence); text-wrap: pretty }
+.slip > .ul-read { max-height: min(40dvh, 5lh) }
+.slip > .ul-read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
 .slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; resize: none; padding: 0; margin: 0; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
 .slip textarea:focus-visible { outline: none }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }

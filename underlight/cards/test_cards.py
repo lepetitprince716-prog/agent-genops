@@ -94,6 +94,11 @@ class Names(unittest.TestCase):
 class Shelf(unittest.TestCase):
     OURS = [card for card in shelf.lying() if card.folder.parent == Path(shelf.__file__).parent]
 
+    def test_a_value_that_is_not_here_stands_in_quotation_marks(self):
+        """A value may be several words, such as "what changed", and would read as part of the sentence."""
+        for file in sorted((Path(__file__).parent / "texts").glob("*.json")):
+            self.assertRegex(json.loads(file.read_text(encoding="utf-8"))["cards.not_here"], "[“‘「]{given}[”’」]", file.name)
+
     def test_every_card_has_a_name_and_a_sentence_in_every_language(self):
         for card in self.OURS:
             for language in texts.LANGUAGES:

@@ -483,6 +483,12 @@ class Report(Stage):
             self.assertIn(kept, written)
         self.assertLess(len(written), 6000)
 
+    def test_a_folder_goes_also_when_the_path_begins_with_a_name(self):
+        for home, name in (("/root", "root"), ("/anna", "anna")):
+            with self.subTest(home), mock.patch.object(report.machine, "redactor", return_value=machine.Redactor([Path(home)], name, "anna-pc")):
+                self.assertEqual(report.without_private(f"cannot open {home}/Private Client Work/portrait of a lady.png here"), "cannot open .../portrait of a lady.png here")
+                self.assertEqual(report.without_private("cannot open //anna-pc/My Share/portrait of a lady.png here"), "cannot open .../portrait of a lady.png here")
+
     def test_versions_and_times_are_not_taken_for_addresses(self):
         text = "ComfyUI 0.49.0, driver 630.20, PyTorch 2.14.1+cu130, at 12:30:45, 1024x1024"
         self.assertEqual(report.without_private(text), text)

@@ -37,7 +37,8 @@ def _what_connecting_writes(call: Call, program: str) -> dict[str, Any]:
     except Trouble as trouble:
         trouble.beside = (_lines(), call.say("connect.lines"), call.say("connect.by_hand"))
         raise
-    return {"name": found.name, "file": str(found.file), "entry": _entry(found)}
+    guides = {"text": "connect.guides", "folder": str(found.skills)} if found.skills else ""
+    return {"name": found.name, "file": str(found.file), "guides": guides, "entry": _entry(found)}
 
 
 def _what_disconnecting_changes(call: Call, program: str) -> dict[str, Any]:

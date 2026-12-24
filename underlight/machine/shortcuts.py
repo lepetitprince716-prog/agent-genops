@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import ctypes
+import os
 import struct
 from pathlib import Path
 
 
 def _ansi(data: bytes, start: int) -> str:
     raw = data[start : data.index(b"\0", start)]
-    for encoding in ("utf-8", "gbk"):
+    own = (f"cp{ctypes.windll.kernel32.GetACP()}",) if os.name == "nt" else ()
+    for encoding in (*own, "utf-8", "gbk"):
         try:
             return raw.decode(encoding)
         except UnicodeDecodeError:
@@ -34,10 +37,13 @@ def targets(data: bytes) -> list[str]:
         if flags & 0x02:
             size, header, info = struct.unpack_from("<III", data, at)
             if info & 0x01:
-                if header >= 0x24:
-                    found.append(_wide(data, at + struct.unpack_from("<I", data, at + 28)[0]))
-                else:
-                    found.append(_ansi(data, at + struct.unpack_from("<I", data, at + 16)[0]))
+                # the path of something below a shared folder is kept in two halves
+                read, halves = (_wide, (28, 32)) if header >= 0x24 else (_ansi, (16, 24))
+                starts = [struct.unpack_from("<I", data, at + half)[0] for half in halves]
+                path, rest = (read(data, at + start) if start else "" for start in starts)
+                if rest and not path.endswith("\\"):
+                    path += "\\"
+                found.append(path + rest)
             at += size
         width = 2 if flags & 0x80 else 1
         for bit in (0x04, 0x08, 0x10):

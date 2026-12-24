@@ -152,6 +152,20 @@ class Chat(unittest.TestCase):
         self.assertEqual({t["progressToken"] for t in told}, {7})
         self.assertTrue(all(one["progress"] < other["progress"] for one, other in zip(told, told[1:])))
 
+    def test_waiting_for_the_last_one_stays_with_the_sheet_it_began_with(self):
+        """The person may take another one in hand meanwhile."""
+        def do(name, given, patience=45):
+            sheet = given.get("id") or ("cccc" if self.desk.asked else "bbbb")
+            self.desk.asked.append(sheet)
+            going = len(self.desk.asked) < 3
+            return {"ok": True, "result": {"sheet": sheet, "state": "drawing" if going else "done"}, "next": {"do": "wait", "with": {"id": sheet}, "say": ""} if going else None}
+
+        self.begin(CLAUDE_CODE)
+        self.desk.do = do
+        self.call(1, "wait")
+        self.assertIn("sheet: bbbb", self.reply(1)["result"]["content"][0]["text"])
+        self.assertEqual(self.desk.asked, ["bbbb"] * 3)
+
     def test_a_yes_that_began_a_download_is_told_at_once(self):
         self.begin(CODEX)
         self.call(1, "wait", {"id": "r-2"})

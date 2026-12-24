@@ -38,7 +38,7 @@ def _report(machine: Machine) -> list[str]:
     else:
         for disk in d:
             kind = "" if isinstance(disk.kind, Unknown) else f", {disk.kind}"
-            lines.append(f"Drive {disk.root} {_say(disk.free_gb)} GB free of {_say(disk.total_gb)}{kind}")
+            lines.append(f"Drive {disk.drive} {_say(disk.free_gb)} GB free of {_say(disk.total_gb)}{kind}")
     c = machine.comfyui
     if isinstance(c, Unknown):
         lines.append(f"ComfyUI: {_say(c)}")

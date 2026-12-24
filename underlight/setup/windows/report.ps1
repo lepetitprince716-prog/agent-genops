@@ -1,6 +1,7 @@
 # What the work says while it goes on: lines for a terminal, one small file for the window.
 $script:State = @{ step = ''; began = 0; share = 0; amount = ''; left = -1; note = ''; trouble = $null; done = $null }
 $script:LastTold = [DateTime]::MinValue
+$script:Lately = @()
 
 function Write-State {
     if (-not $script:Report) { return }

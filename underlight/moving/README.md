@@ -10,7 +10,7 @@ A picture and a sentence become a clip of two to five seconds. Several pictures 
 | `film.py` | reads a clip: one picture, a strip for an AI, GIF, WebP, a copy without words |
 | `brought.py` | lays a clip from outside on a sheet of its own; `bring_drawing` hands it over |
 | `desk.py` | what the cards take, `keep_frame`, and what failures mean |
-| `../cards/make_it_move/`, `../cards/between_two/`, `../cards/words_to_clip/` | the cards. The last one draws its first picture with MOSS-Image and lets it move in the same job. `draft-base` does so with the plain MOSS base, for whoever has that one or cannot reach Civitai; everything that moves in it is the graph of `draft` |
+| `../cards/make_it_move/`, `../cards/between_two/`, `../cards/words_to_clip/` | the cards. The last one draws its first picture with MOSS-Image and lets it move in the same job. `draft-base` does so with the plain MOSS base, for whoever has that one or can only reach ModelScope; everything that moves in it is the graph of `draft` |
 | `../cards/writing/wan.md`, `wan_words.md` | how an AI writes for it |
 | `../desk/page/clip/` | the clip and its tools on the page |
 
@@ -30,7 +30,7 @@ Everything can be had with ComfyUI's own nodes too: `WanImageToVideo` or `WanFir
 
 ## Trying it without a graphics card
 
-A Wan of two layers and one LoRA key, saved under the names of the real files, lets the whole way run on the processor in a minute: page, chat, editor, stop, keep a frame. The clip is coloured noise, everything around it is real.
+A Wan of two layers and one LoRA key, saved with the names and sizes of the real files, lets the whole way run on the processor in a minute: page, chat, editor, stop, keep a frame. The clip is coloured noise, everything around it is real.
 
 ## Time
 
@@ -41,7 +41,7 @@ On an RTX 5080 three clips with `draft`, made in one run, took 160 s with loadin
 - The first model decides what moves. By the reports of others a few-step LoRA on it makes clips stand still, and on the second one it costs little. That is the reason for `lively` beside `draft`. Three clips made with `draft` moved well, so the difference is still open.
 - The second model goes on at exactly the noise the first one stopped at, also when the two have different numbers of steps.
 - ComfyUI's film nodes shrink a picture without smoothing, which breaks thin lines. `Where the clip begins` does it itself.
-- ComfyUI looks for a stop once a step, and a step of a clip can take a minute. `guard.stops_between_blocks` looks in every layer.
+- A step of a clip can take a minute. `guard.stops_between_blocks` therefore looks for a stop in every layer.
 - ComfyUI fills free memory on purpose. `guard.watch_memory` therefore ends a job only when the memory and the page file are both used up.
 - A clip on a sheet has two pieces: the picture that stands for it, from its middle, and the film.
 

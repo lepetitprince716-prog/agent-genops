@@ -33,6 +33,8 @@ class SkinBack(io.ComfyNode):
         mistake = by_itself("\n".join(words))
         if not mistake.most or new.shape[1:3] != old.shape[:2]:
             return io.NodeOutput(new)
+        if keep.in_one_colour(old) and not keep.in_one_colour(new[0, ..., :3].float().cpu().numpy()):  # an old photo that got its colours: its grey or brown was no skin
+            return io.NodeOutput(new)
         places = finish.people_in(old)
         if not places:
             return io.NodeOutput(new)

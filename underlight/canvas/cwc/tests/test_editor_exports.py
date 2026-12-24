@@ -37,6 +37,14 @@ class ExportTest(unittest.TestCase):
         authoring, _ = normalize(doc, DEFS, portable=True)
         self.assertIn("compare_view", authoring.full["2"]["inputs"])
 
+    def test_a_curve_goes_out_with_its_type_and_is_read_back(self):
+        curve = {"points": [[0, 0.2], [1, 0.8]], "interpolation": "linear"}
+        sent = {"1": {"class_type": "CurveEditor", "inputs": {"curve": {"__type__": "CURVE", "__value__": curve}}}}
+        saved = {"nodes": [{"id": 1, "type": "CurveEditor", "mode": 0, "inputs": [], "outputs": [], "widgets_values": [curve]}], "links": []}
+        self.assertEqual(prompt_diff(sent, canvas_to_prompt(Canvas(saved), DEFS, widget_layout=widget_layout)), [])
+        authoring, findings = normalize(sent, DEFS)
+        self.assertEqual((prompt_diff(sent, authoring.full), authoring.widget_values["1"]["curve"], findings), ([], curve, []))
+
     def test_a_saved_document_gives_the_prompt_the_editor_gave(self):
         prompt = canvas_to_prompt(Canvas(copy.deepcopy(SAVED["saved"])), DEFS, widget_layout=widget_layout, expand_subgraphs=True)
         self.assertEqual(prompt_diff(SAVED["prompt"], prompt), [])
