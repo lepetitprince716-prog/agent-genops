@@ -63,6 +63,12 @@ class SdScripts(Place):
         self.assertEqual(self.left_out(optimizer="adamw_schedulefree"), set())
         self.assertEqual(self.left_out(optimizer="adamw", scheduler="cosine", warmup=100), set())
 
+    def test_a_kind_of_style_that_comfyui_passes_over_is_not_trained(self):
+        """networks.oft calls its layers oft_unet_..., and ComfyUI looks for lora_unet_...: hours of training, and a file that changes no picture."""
+        for kind, left_out, module in (("oft", ("network",), "networks.lora"), ("loha", (), "networks.loha"), ("lokr", (), "networks.lokr")):
+            handed = handing.hand(self.plan("illustrious-style", network=kind))
+            self.assertEqual((handed.left_out, handed.files["settings.toml"]["network_module"]), (left_out, module))
+
 
 if __name__ == "__main__":
     unittest.main()
