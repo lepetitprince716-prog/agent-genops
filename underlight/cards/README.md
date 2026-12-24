@@ -30,18 +30,18 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 
 | In its folder | |
 |---|---|
-| `card.json` | `envelope` is one of `draw line colour change move solid use`, `place` its order in there |
-| `texts/` | `card.<id>.name`: what one gets, two to five words, the same on the page, in the chat and in the editor, and it has to work on a button. `card.<id>.line`: one sentence that is true. `card.<id>.example`: what somebody would say to it |
+| `card.json` | `id` is its folder, `part` its part of the pack, `envelope` one of `draw line colour change move solid use`, `place` its order there. Also `takes`, `gives`, `controls`, `choices` |
+| `texts/` | `card.<id>.name`: what one gets, at most 16 characters, the same on the page, in the chat and the editor. `card.<id>.line`: one true sentence, at most 70. `card.<id>.example`: what somebody would say to it |
 | `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. `good.webp`, if there is one, shows several things the card does well once somebody holds it over a picture. `moves.webp`, 480 x 360, is `to` in motion for a card that makes clips; `to` stays the still one, for the envelope and for people who want no movement. `samples.webp`, a strip of squares 240 pixels wide, shows one sample for each option of the card's first choice, and the page offers them as pictures. On a card without such a choice there is one for each of its models, in the order of `card.json`, and the list of models shows them. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
 | `wishes.json` | 8 to 20 everyday words for each language |
 | `tour.json` | what it is given when all cards are tried, see `tour/README.md` |
 | `test_wishes.json` | ten things somebody would say, for each language, none of them in `wishes.json` |
 
-The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换成` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.
+The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.
 
 ## A card that opens another one
 
-Some wishes lead to a room that is there already, only with another beginning: a pose is a stage with one person near. Such a card has an `entry.json` in place of `card.json`, no graph and no model. In the envelope, among the wishes and in `list_cards` it is a card like any other; what comes out is a version of the card it opens.
+Some wishes lead to a room that is there already, only with another beginning: a pose is a stage with one person near. Such a card has an `entry.json` with `id`, `envelope` and `place` in place of `card.json`, no graph and no model. In the envelope, among the wishes and in `list_cards` it is a card like any other; what comes out is a version of the card it opens.
 
 | Key | Meaning |
 |---|---|
@@ -55,7 +55,7 @@ Some wishes lead to a room that is there already, only with another beginning: a
 ## Add a model to a card
 
 1. Put the graph into `<card>/graphs/`, with a `_sheet` as in `canvas/README.md`. Write out every setting of every node, defaults too: the editor sends them all, and a test compares.
-2. Add the bundle to `models/models.json` and a writing card of 15 to 30 lines: method and facts, no taste.
+2. Add the bundle to `models/models.json` and a writing card of 12 to 30 lines: method and facts, no taste.
 3. Add a choice to `card.json`:
 
 | Key | Meaning |
@@ -69,22 +69,22 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `pixels` | the least and the most width times height it draws well |
 | `without` | files of the model, by their id in `models/models.json`, that only other cards load, such as those that find hands. The card draws when they are missing |
 | `smallest_card` | gigabytes of graphics memory of the smallest card it was run on, or was held to. Left out: nobody ran it, and nothing is said of a size |
-| `took_gb` | what it needed there at most. Above 12 GB the desk says both, and that nobody has tried a smaller card |
+| `took_gb` | what it needed there at most. Of a card above 12 GB the desk says both, and that nobody tried a smaller one |
 | `measured_with` | the settings behind `seconds` where they were not the tested ones, such as `{"places": 2}` |
 | `when_here` | true for the better but larger one: it draws first for whoever has its files, and everybody else keeps the first choice |
 
-4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.
+4. Add `model.<id>`, `part.<name>` for every node, `<control>` and `<control>.<option>` to the five files in `texts/`.
 5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`.
 
 The first card in the envelopes that takes `"picture": "picture"` and gives a picture is the one ComfyUI's editor opens for a picture that was only brought in. A clip or a solid that was only brought in has no nodes to open: the page does not offer it, and an AI is told so.
 
 ## A card of the person's own
 
-`workshop/` puts cards beside these with `shelf.bring`. They lie in `user/underlight/cards/<id>/` in the same form. What such a card does in its own way are methods of `shelf.Card` that do nothing here: `ready`, `in_comfy`, `described`, `painter`, `timed` and `draw`. Its names are texts of the person and come through `texts.bring`.
+`workshop/` puts cards beside these with `shelf.bring`. They lie in `user/underlight/cards/<id>/` in the same form. What such a card does in its own way are methods of `shelf.Card`: `ready`, `in_comfy`, `described`, `painter`, `timed` and `draw`. Its names are texts of the person and come through `texts.bring`.
 
 ## Dials
 
-A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `sampler`, `scheduler`, `denoise`, under the names every ComfyUI user knows. `seed` is there where the card lists it, and `strength` belongs to a style.
+A dial is a real parameter of one graph, such as `width`, `steps`, `cfg`, `sampler` or `denoise`, under the name every ComfyUI user knows. `seed` is there where the card lists it, and `strength` belongs to a style.
 
 ```json
 "dials": [
@@ -93,18 +93,18 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 ]
 ```
 
-- In this order the page and the editor show them, so put first what changes the picture most.
+- The first ones stand outside, so put first what changes the picture most.
 - The tested value is the one that stands in the graph. It is written nowhere else. Where a value goes says `_sheet.bind`.
 - `tried` are the values somebody has looked at. Any other word ComfyUI knows for this input works too.
 - What a graph does not follow has no dial. A model made for CFG 1 has a `cfg` only where somebody saw what it does above 1. ComfyUI leaves the second reading out at 1, so it costs nothing until it is turned, and `timing.py` counts a step twice above it. A sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
 - `"inside": true` keeps a dial off the outside of a card until an AI or the person asks for it by name.
-- `"five": [0, 0.3, 0.6, 0.9, 1.2]` are the values somebody looked at side by side. Without them five at even distances are drawn. The tested value is always one of the five.
+- `five`: the values somebody looked at side by side. Without them five at even distances are drawn. The tested value is always one of the five.
 - The words at the ends of its ruler are the texts `card.<id>.ends.<model>.<dial>.low` and `.high`, because CFG does something else to each model. Where all models agree, `card.<id>.ends.<dial>` is enough. Leave them out where nobody looked.
 - A choice may say how far a style goes on it: `"strength": {"low": 0, "high": 1.2, "step": 0.05, "five": [0, 0.3, 0.6, 0.9, 1.2]}`, which is also what counts without it. The recommended strength is the one its maker names.
-- `step` is what a ruler snaps to. A number that somebody types or an AI names stays as it is within the range, and whole where the steps are whole.
+- `step` is what a ruler snaps to. A number somebody types or an AI names goes to the nearest step only where the steps are whole.
 - A number outside is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`, `brought_because`), whoever set it. A sheet with a value this ComfyUI does not know opens in the editor with the tested one, and says so there; the button of the page asks first. One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
 
-A control whose `options` hold values, such as `shape`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it; two controls of one name give two models their own values for the same word. What is kept with a version are always the values. A word that was taken away stays in the choice under `once`, so that older sheets keep what they were drawn with.
+A control whose `options` hold dials, such as `shape`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it; two controls of one name give two models their own values for the same word. What is kept with a version are always the values. A word that was taken away stays in the choice under `once`, so that older sheets keep what they were drawn with.
 
 `"above": ["cfg", 1]` shows a control only while that dial stands above that value. `negative` of MOSS-Image Turbo is one: at CFG 1 nobody reads it. An AI that sends it anyway is told so (`without_effect`).
 
@@ -122,7 +122,7 @@ A new version keeps the values of the one before it as long as the model is the 
 
 - Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, go through as they are.
 - With plain words Anima likes to undress people. `safe, ` in front helps, and turns "my cat" back into a cat.
-- `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower, and the desk says so. MOSS for changing a picture took 13.1 s with 12 or 16 GB and 19.6 s held to 8 GB.
+- `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower. MOSS for changing a picture took 13.1 s with 12 or 16 GB and 19.6 s held to 8 GB.
 - The first picture here may hold the loading of the model. So a single one is told as such, or gives way to `seconds` of the same graphics card, and from the second on this computer's own time counts.
 
 This part alone draws a new picture from words, and a wall of 32 small ones to choose from.
