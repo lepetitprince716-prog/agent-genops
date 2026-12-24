@@ -89,6 +89,29 @@ def cmyk_profile() -> bytes:
     return bytes(header) + table + body
 
 
+def screen_profile(name: str, rise: float, grey: bool = False) -> bytes:
+    """The colours of sRGB, or grey alone, with light that grows as the number to the power of `rise`."""
+
+    def place(*sides):
+        return b"XYZ " + bytes(4) + struct.pack(">3i", *(round(side * 65536) for side in sides))
+
+    curve, text = b"curv" + bytes(4) + struct.pack(">IH", 1, round(rise * 256)), name.encode("ascii") + b"\0"
+    tags = {b"desc": b"desc" + bytes(4) + struct.pack(">I", len(text)) + text + bytes(4 + 4 + 2 + 1 + 67), b"cprt": b"text" + bytes(4) + b"none\0", b"wtpt": place(0.9642, 1, 0.8249)}
+    if grey:
+        tags[b"kTRC"] = curve
+    else:
+        tags |= {b"rXYZ": place(0.4361, 0.2225, 0.0139), b"gXYZ": place(0.3851, 0.7169, 0.0971), b"bXYZ": place(0.1431, 0.0606, 0.7141), b"rTRC": curve, b"gTRC": curve, b"bTRC": curve}
+    table, body = struct.pack(">I", len(tags)), b""
+    for tag, data in tags.items():
+        table += tag + struct.pack(">II", 128 + 4 + 12 * len(tags) + len(body), len(data))
+        body += data + bytes(-len(data) % 4)
+    header = bytearray(128)
+    header[0:4], header[8:12], header[36:40] = struct.pack(">I", 128 + len(table) + len(body)), struct.pack(">I", 0x02100000), b"acsp"
+    header[12:24] = b"mntrGRAYXYZ " if grey else b"mntrRGB XYZ "
+    header[68:80] = tags[b"wtpt"][8:]
+    return bytes(header) + table + body
+
+
 def pdf_objects(data: bytes) -> dict[int, bytes]:
     xref = int(re.search(rb"startxref\n(\d+)\n%%EOF", data).group(1))
     offsets = [int(o) for o in re.findall(rb"(\d{10}) 00000 n ", data[xref:])]

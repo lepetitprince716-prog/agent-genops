@@ -248,13 +248,16 @@ def _opened(path: str, _changed: int, _size: int) -> Any:
     values = read.values
     if values.dtype != np.uint8:
         values = np.rint(values.astype(np.float32) / read.most * 255).astype(np.uint8)
-    if values.shape[2] < 3:
+    grey = values.shape[2] < 3
+    if grey:
         values = np.concatenate([np.repeat(values[..., :1], 3, axis=2), values[..., 1:]], axis=2)
     if read.profile:
         try:
             profile = ImageCms.ImageCmsProfile(io.BytesIO(read.profile))
-            if profile.profile.xcolor_space.strip() == "RGB" and "sRGB" not in ImageCms.getProfileDescription(profile):
-                colours = ImageCms.profileToProfile(Image.fromarray(values[..., :3]), profile, ImageCms.ImageCmsProfile(io.BytesIO(srgb_profile())), renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC)
+            space = profile.profile.xcolor_space.strip()
+            if (space == "RGB" or space == "GRAY" and grey) and "sRGB" not in ImageCms.getProfileDescription(profile):
+                seen = Image.fromarray(values[..., 0] if space == "GRAY" else values[..., :3])
+                colours = ImageCms.profileToProfile(seen, profile, ImageCms.ImageCmsProfile(io.BytesIO(srgb_profile())), renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="RGB")
                 values = np.concatenate([np.asarray(colours), values[..., 3:]], axis=2)
         except (OSError, ImageCms.PyCMSError):
             pass
