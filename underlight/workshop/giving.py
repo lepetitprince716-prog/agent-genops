@@ -54,6 +54,11 @@ def _with_own_steps(card: OwnCard) -> list[str]:
     return found
 
 
+def later_words(card: OwnCard) -> list[str]:
+    """What the person wrote for later steps, also inside the own cards that do them. It goes along."""
+    return [f"{step['card']}: {step['prompt']}" for id in _with_own_steps(card) for step in shelf.card(id).steps[1:] if step.get("prompt")]
+
+
 def _bare(card: shelf.Card, cleaner: Cleaner) -> dict[str, Any]:
     """A card without what belongs to the one who made it."""
     folder = Path(card.folder)
