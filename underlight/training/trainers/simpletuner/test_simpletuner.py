@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -109,3 +111,14 @@ class SimpleTuner(Place):
         self.assertIs(handing.hand(plan).files["config.json"]["checkpointing_use_tempdir"], True)
         seen = hearing.hear(plan, self.place, 1)
         self.assertEqual(([step for step, _ in seen.versions], seen.resume_step), ([40], 40))
+
+    def test_it_works_in_a_folder_of_ours_and_its_own_stays_as_it_was(self):
+        """Where it is started it empties `debug.log`, and what a person keeps in `config/config.env` goes before what we hand over."""
+        plan = self.plan()
+        theirs = self.text("debug.log", "of another training")
+        self.text("config/config.env", "CONFIG_BACKEND=env")
+        self.text("simpletuner/train.py", "import sys\nfrom pathlib import Path\nPath('debug.log').write_text(f\"{Path(sys.argv[0]).name} {Path(sys.path[0]).name} {Path('config').exists()}\")\nsys.exit(3)\n")
+        command, = trainers.commands(plan, self.place, 1)
+        done = subprocess.run([sys.executable, "-B", *command.words[1:]], cwd=command.folder)
+        self.assertEqual((done.returncode, theirs.read_text(encoding="utf-8")), (3, "of another training"))
+        self.assertEqual((Path(plan.here) / "debug.log").read_text(encoding="utf-8"), "train.py simpletuner False")

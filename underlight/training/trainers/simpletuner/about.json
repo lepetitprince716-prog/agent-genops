@@ -61,7 +61,7 @@
    "disable_benchmark": true
   }
  },
- "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
+ "runs": [{"does": "train", "words": ["{python}", "{trainer}/run_simpletuner.py", "{program}", "{here}"]}],
  "words": {
   "rank": "lora_rank",
   "alpha": "lora_alpha",
