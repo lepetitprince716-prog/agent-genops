@@ -24,7 +24,7 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
   <img src="assets/underlight/envelope-change-ko.webp" width="49%" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
   <img src="assets/underlight/envelope-motion-ko.webp" width="49%" alt="움직임. 멈춰 있는 그림과, 바람이 부는 같은 그림.">
   <img src="assets/underlight/envelope-3d-ko.webp" width="49%" alt="3D. 그림 속 양말과, 옆으로 살짝 돌린 양말 3D 모델.">
-  <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="활용. 그림과, 거기에 제목과 날짜를 넣어 만든 포스터.">
+  <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="활용. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
 </p>
 
 - **그리기:** 한 줄 쓰면 그림이 나와요. 작은 그림 32장을 먼저 보고 한 장을 골라도 돼요.
@@ -45,7 +45,7 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
 2. `underlight\setup\windows` 폴더에서 `Install.bat`을 두 번 눌러요. 처음 보는 파일이라 Windows가 먼저 물어봐요. ‘실행’을 누르세요. 파란 창이 나오면 ‘추가 정보’를 누른 뒤 ‘실행’을 누르세요.
 3. 새 폴더나 이미 쓰는 ComfyUI(0.46 이상)를 고르고 ‘여기에 설치’를 눌러요.
 
-관리자 권한은 필요 없고, 그래픽 드라이버도 건드리지 않아요. 새 폴더에 설치하면 끝날 때 브라우저에 책상이 열려요. 쓰던 ComfyUI에 넣었다면 ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`로 들어가세요. 책상은 그래픽카드를 확인하고, 거기서 돌아가는 모델 하나를 용량과 함께 추천한 다음 허락을 기다려요.
+관리자 권한은 필요 없고, 그래픽 드라이버도 건드리지 않아요. 새 폴더에 설치했다면 끝난 뒤 ‘책상 열기’를 누르세요. 쓰던 ComfyUI에 넣었다면 ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`로 들어가세요. 책상은 그래픽카드를 확인하고, 거기서 돌아가는 모델 하나를 용량과 함께 추천한 다음 허락을 기다려요.
 
 내 컴퓨터에서 명령을 실행할 수 있는 AI에게 맡겨도 돼요. 아래 말을 건네면, 설치하기 전에 작은 창이 떠서 먼저 물어봐요.
 
@@ -62,7 +62,7 @@ Underlight는 채팅 창 옆에 열어 두는 브라우저 페이지예요. 화�
 - 64비트 Windows 11
 - RTX 20 시리즈 이상의 NVIDIA 그래픽카드, 그래픽 메모리(VRAM) 8GB 이상. 둘 다 작업 관리자의 ‘성능’에서 볼 수 있어요. 3D는 16GB에서만 해 봤어요.
 - 컴퓨터 메모리(RAM) 16GB. 큰 모델은 24GB나 32GB가 필요해요.
-- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 38GB부터예요.
+- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
 
 RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 한 곳 고치기는 약 4초예요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
 
@@ -92,7 +92,7 @@ RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MO
 
 ## 내 컴퓨터 밖으로 나가는 것
 
-그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 들여다본 그림도 함께 가요. 책상은 내가 허락한 파일을 받을 때와 ComfyUI 확장 기능에 문제가 없는지 찾아볼 때 인터넷을 써요. [접속하는 주소 목록(영어)](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
+그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 책상에서 읽거나 본 것도 모두 가요. 책상은 내가 허락한 파일을 받을 때, ComfyUI 확장 기능에 문제가 없는지 찾아볼 때, 인쇄소용 색상 파일을 한 번 받을 때 인터넷을 써요. [접속하는 주소 목록(영어)](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
 
 NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트가 NovelAI로 가고, 그림도 요금도 그쪽에서 처리해요. Midjourney 추가 기능은 아무것도 보내지 않아요. 프롬프트를 직접 복사해서 옮기면 돼요.
 
@@ -142,4 +142,4 @@ ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페�
 
 기여를 환영해요. 준비 방법은 [CONTRIBUTING](.github/CONTRIBUTING.md), 보안 문제를 알리는 방법은 [SECURITY](.github/SECURITY.md), 저장소에 올리면 안 되는 것은 [PRIVACY](PRIVACY.md)에 있어요(모두 영어).
 
-[Apache-2.0](LICENSE) 라이선스예요. 예외로 [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE)는 MIT이고, [rdbg](lab/rdbg/)는 [Apache-2.0](lab/rdbg/LICENSE-APACHE)과 [MIT](lab/rdbg/LICENSE-MIT) 중에서 고를 수 있어요. cwc가 워크플로로 만든 파일은 [그 워크플로 주인의 것](underlight/canvas/cwc/LICENSE-OUTPUTS.md)이에요.
+[Apache-2.0](LICENSE) 라이선스예요. 예외로 [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE)는 MIT이고, [rdbg](lab/rdbg/)는 [Apache-2.0](lab/rdbg/LICENSE-APACHE)과 [MIT](lab/rdbg/LICENSE-MIT) 중에서 고를 수 있어요. Underlight의 폰트와 일부 코드는 [별도 라이선스](underlight/NOTICE)를 따라요. cwc가 워크플로로 만든 파일은 [그 워크플로 주인의 것](underlight/canvas/cwc/LICENSE-OUTPUTS.md)이에요.

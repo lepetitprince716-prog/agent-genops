@@ -17,11 +17,11 @@ Add it to `sizes.json` with the page where the size is written down. `save_as` t
 
 ## A shape
 
-`16:9`, `3:4` or any other up to 5 times as long as wide: cut like a place, in the picture's own pixels. A chat gets to see a cut before a file is written and answers with `cut_is_right`; a wrong try leaves nothing in the person's folder.
+`16:9`, `3:4` or any other up to 5 times as long as wide: cut like a place, in the picture's own pixels. While ComfyUI runs, a chat sees a cut before it is saved and answers with `cut_is_right`; a wrong try leaves nothing in the person's folder.
 
 ## Paper by its size
 
-A place is also any size as one writes it, with who prints it behind: `30x40cm`, `4x6in photo`, `round 5cm`, `8.5x11in sheet`. `place_of` reads it.
+A place is also any size, 2 cm to 1.5 m, with who prints it behind: `30x40cm`, `4x6in photo`, `round 5cm`, `8.5x11in sheet`. `place_of` reads it.
 
 | Behind the size | The file |
 |---|---|
@@ -38,7 +38,7 @@ A place is also any size as one writes it, with who prints it behind: `30x40cm`,
 - Words are never cut. The frame is moved so that they stay inside. If that would lose what the picture is about, they are set again: on one of several parts that may go out, or on coloured paper below or beside the picture where it is too full for them. If they fit nowhere, the poster gets more paper.
 - A poster that stands on coloured paper keeps that colour, the colours of its words and the whole picture. A picture framed by paper is never cut: the paper grows around it. A strip beside a picture stays a strip: on a sheet of another shape its words are set anew, and on one that stands the picture gives a little of its sides. A picture in the lower right corner of its paper stays there on a sheet that stands. Only where the words find no place on it do other parts and papers count. Whatever changed is told: the page says how much of the picture is left, a chat hears `paper` and `cut` and sees the picture that was saved.
 - A print often has a bare edge. It stays on all four sides or goes from all four, because on two it looks like a mistake.
-- On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail, and the answer still says `soft`. The page says from how far away it looks sharp.
+- On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail: `soft` goes by the pixels it had. The page says from how far away it looks sharp.
 - Letters go into the PDF as one-bit shapes at twice the resolution the browser drew them in. Small near-black type is printed with black ink alone and over the picture.
 - The printing profile (8.7 MB) is fetched when somebody first prints. `profiles.json` says which others exist and what their owners allow.
 - `mine` writes the bytes of a PNG as they are. Anything that changes them loses the workflow inside.

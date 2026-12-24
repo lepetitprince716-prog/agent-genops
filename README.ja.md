@@ -24,7 +24,7 @@ Underlight は、チャットの横に開いておくブラウザーのページ
   <img alt="直す。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="49%">
   <img alt="動かす。止まった絵と、風が吹きはじめた同じ絵。" src="assets/underlight/envelope-motion-ja.webp" width="49%">
   <img alt="3D。絵の中の靴下と、少し回して見た靴下の 3D モデル。" src="assets/underlight/envelope-3d-ja.webp" width="49%">
-  <img alt="使う。元の絵と、題名と日付を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
+  <img alt="使う。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
 </p>
 
 - **描く**：ひとことから一枚。先に小さな絵を 32 枚見て、気に入ったものを選ぶこともできます。
@@ -45,7 +45,7 @@ Underlight は、チャットの横に開いておくブラウザーのページ
 2. `underlight\setup\windows` フォルダーの `Install.bat` をダブルクリックします。初めて見るファイルなので、Windows が確認します。「実行」を押してください。青い画面が出たら「詳細情報」、続けて「実行」を押します。
 3. 新しいフォルダーか、いま使っている ComfyUI（0.46 以降）を選んで「ここに入れる」を押します。
 
-管理者の権限はいりません。グラフィックボードのドライバーにも触れません。新しいフォルダーに入れたときは、終わるとブラウザーでページが開きます。いまある ComfyUI に入れたときは、ComfyUI を起動し直して `http://127.0.0.1:8188/underlight/` を開きます。グラフィックボードに合うモデルが一つ、大きさと一緒に出ます。同意するまで、ダウンロードは始まりません。
+管理者の権限はいりません。グラフィックボードのドライバーにも触れません。新しいフォルダーに入れたときは、最後に「机を開く」を押します。いまある ComfyUI に入れたときは、ComfyUI を起動し直して `http://127.0.0.1:8188/underlight/` を開きます。グラフィックボードに合うモデルが一つ、大きさと一緒に出ます。同意するまで、ダウンロードは始まりません。
 
 パソコンを操作できる AI に任せることもできます。次の文を渡すと、入れる前に小さなウィンドウで確認が出ます。
 
@@ -62,7 +62,7 @@ Underlight は、チャットの横に開いておくブラウザーのページ
 - 64 ビット版の Windows 11。
 - NVIDIA のグラフィックボード。RTX 20 シリーズ以降で、ビデオメモリ（VRAM）8 GB 以上。どちらもタスクマネージャーの「パフォーマンス」で確かめられます。3D は 16 GB でしか試していません。
 - パソコンのメモリ 16 GB 以上。モデルによっては 24～32 GB。
-- ディスクの空き 15 GB。ComfyUI（入れた後は 4.6 GB）と、いちばん小さいモデル Anima Turbo（5.6 GB）が入ります。ほかのモデルは別です。MOSS-Image Turbo が 13 GB、Krea 2 Turbo が 18.6 GB、動画用の Wan 2.2 は 38 GB 以上です。
+- ディスクの空き 15 GB。ComfyUI（入れた後は 4.6 GB）と、いちばん小さいモデル Anima Turbo（5.6 GB）が入ります。ほかのモデルは別です。MOSS-Image Turbo が 13 GB、Krea 2 Turbo が 18.6 GB、動画用の Wan 2.2 は 18～38 GB です。
 
 RTX 5080 では、二枚目から、Anima Turbo が約 2 秒、MOSS-Image Turbo 1.1 が約 3 秒、Krea 2 Turbo が約 5 秒で一枚を描きます。一か所を直すのは約 4 秒。3 秒の動画は、三本まとめて、モデルの読み込みも入れて 2 分 40 秒でした。
 
@@ -92,7 +92,7 @@ RTX 5080 では、二枚目から、Anima Turbo が約 2 秒、MOSS-Image Turbo 
 
 ## パソコンの外に出るもの
 
-絵はあなたのパソコンで描かれ、そこに残ります。AI に書いたことは、いまと同じように、その AI の会社に送られます。AI が見た絵も送られます。Underlight がネットにつなぐのは、あなたが頼んだファイルを取るときと、ComfyUI の拡張機能に問題がないか調べるときです。[接続先の一覧（英語）](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
+絵はあなたのパソコンで描かれ、そこに残ります。AI に書いたことは、いまと同じように、その AI の会社に送られます。AI が机で読んだものや見た絵も送られます。Underlight がネットにつなぐのは、あなたが頼んだファイルを取るとき、ComfyUI の拡張機能に問題がないか調べるとき、印刷機の色の表を一度だけ取るときです。[接続先の一覧（英語）](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
 
 NovelAI を使う機能は、はじめは切ってあります。使うと、書いた言葉が NovelAI に送られ、料金がかかります。Midjourney 用の機能は何も送りません。言葉は自分でコピーします。
 
@@ -142,4 +142,4 @@ ComfyUI を起動し直すと、`http://127.0.0.1:8188/underlight/` で開きま
 
 不具合の報告も変更の提案も歓迎します。手順は [CONTRIBUTING](.github/CONTRIBUTING.md)、セキュリティの問題は [SECURITY](.github/SECURITY.md)、リポジトリに入れてはいけないものは [PRIVACY](PRIVACY.md) にあります（どれも英語）。
 
-ライセンスは [Apache-2.0](LICENSE) です。例外は二つあり、[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) は MIT、[rdbg](lab/rdbg/) は [Apache-2.0](lab/rdbg/LICENSE-APACHE) か [MIT](lab/rdbg/LICENSE-MIT) を選べます。cwc がワークフローから作ったファイルは、[そのワークフローの作者のもの](underlight/canvas/cwc/LICENSE-OUTPUTS.md)です。
+ライセンスは [Apache-2.0](LICENSE) です。例外があり、[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) は MIT、[rdbg](lab/rdbg/) は [Apache-2.0](lab/rdbg/LICENSE-APACHE) か [MIT](lab/rdbg/LICENSE-MIT) を選べます。Underlight の書体と一部のコードは[別のライセンス](underlight/NOTICE)です。cwc がワークフローから作ったファイルは、[そのワークフローの作者のもの](underlight/canvas/cwc/LICENSE-OUTPUTS.md)です。

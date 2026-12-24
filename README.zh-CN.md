@@ -24,7 +24,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
   <img src="assets/underlight/envelope-change-zh-Hans.webp" width="49%" alt="改图。画上用黄圈圈了一处，改完只有那样东西变了。">
   <img src="assets/underlight/envelope-motion-zh-Hans.webp" width="49%" alt="动起来。静止的画，和起了风的同一张画。">
   <img src="assets/underlight/envelope-3d-zh-Hans.webp" width="49%" alt="3D。画里的袜子，和转到侧面的袜子模型。">
-  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="拿去用。原来的画，和加了标题、日期的海报。">
+  <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="拿去用。原来的画，和加了标题、时间的海报。">
 </p>
 
 - **出图**：写一句，画一张。也可以先看 32 张小样，挑一张。
@@ -45,7 +45,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 2. 打开 `underlight\setup\windows`，双击 `Install.bat`。Windows 没见过这个文件，会先问一句，点“运行”。如果弹出的是蓝色窗口，点“更多信息”，再点“仍要运行”。
 3. 选一个新文件夹，或者选你已经有的 ComfyUI（0.46 或更新），点“就装这儿”。
 
-不需要管理员权限，也不动你的显卡驱动。选了新文件夹，装好后浏览器里会打开画桌。装进已有的 ComfyUI，就重启 ComfyUI，再打开 `http://127.0.0.1:8188/underlight/`。画桌会先看看你的显卡，推荐一个带得动的模型，写明多大，然后等你点头。
+不需要管理员权限，也不动你的显卡驱动。选了新文件夹，装好后点“打开画桌”。装进已有的 ComfyUI，就重启 ComfyUI，再打开 `http://127.0.0.1:8188/underlight/`。画桌会先看看你的显卡，推荐一个带得动的模型，写明多大，然后等你点头。
 
 也可以交给能在你电脑上动手的 AI。把这句话给它，动手安装之前会弹出一个小窗口问你：
 
@@ -62,7 +62,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 - Windows 11，64 位。
 - NVIDIA 显卡，RTX 20 系列或更新，显存 8 GB 起。型号和显存在任务管理器的“性能”里看。3D 只在 16 GB 的卡上试过。
 - 电脑内存 16 GB，大一些的模型要 24 或 32 GB。
-- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 38 GB 起。
+- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
 在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。圈一处改约 4 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
 
@@ -92,7 +92,7 @@ Underlight 是浏览器里的一个网页，叫“画桌”，就开在聊天窗
 
 ## 什么会离开你的电脑
 
-画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它看过的每张画也会过去。画桌自己只在两件事上联网：下载你同意的东西，查 ComfyUI 的扩展有没有问题。[它会去的每个地址](PRIVACY.md#underlight-sketchiii-会向网上要什么)都列出来了。
+画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它在画桌上读到、看到的也会过去。画桌自己只在三件事上联网：下载你同意的东西，查 ComfyUI 的扩展有没有问题，取一次印刷用的颜色配置。[它会去的每个地址](PRIVACY.md#underlight-sketchiii-会向网上要什么)都列出来了。
 
 NovelAI 是附加的，平时关着。你打开以后，你写的话会发到那里，由它来画，由它收费。Midjourney 附加件什么都不发，话由你自己复制过去。
 
@@ -152,12 +152,12 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 同一个市场里还有 `underlight-sketchiii`，是上面那张画桌的技能；`genops-comfyui` 只有 ComfyUI 一个技能。
 
-用 Codex、Cursor、Grok Build 或 pi 的，在终端里运行：
+用 Codex、Cursor、Grok Build 或 pi 的，在 macOS 或 Linux 终端里运行：
 
 ```bash
 git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
 mkdir -p ~/.agents/skills
-ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
+ln -s ~/agent-genops/*/skills/{comfyui,prompt-check,image-qa,model-picker,agent-genops} ~/.agents/skills/
 ```
 
 重开 agent，给它派个活：“这个工作流报错了，帮我看看。”检查它自己会做；安装、下载、批量出图、改你的文件之前，都会先问你。
@@ -167,8 +167,8 @@ ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
 
 <br>
 
-- 别的 agent：把同样几个技能文件夹并排放进它读技能的文件夹。
-- 想让 Claude Code 用 DeepSeek 当模型：看 [DeepSeek 的接入说明](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)。
+- 别的 agent，或者在 Windows 上：把同样几个文件夹链接到 agent 读技能的地方。
+- 想让 Claude Code 用 DeepSeek 当模型：看 [DeepSeek 的接入说明](https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code)。
 - 更新：在 `~/agent-genops` 里运行 `git pull`。
 - agent-genops 技能靠 `~/.config/agent-genops/LOCAL.md` 认识你的机器，可以从 [`templates/LOCAL.example.md`](templates/LOCAL.example.md) 改起。
 - [`templates/agents/`](templates/agents/) 里是 subagent 定义，也写了在别的平台上各档该配多大的模型。
@@ -178,15 +178,15 @@ ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
 ### 模块
 
 <p>
-  <a href="comfyui/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-zh-dark.svg"><img alt="comfyui：查服务，查工作流，讲清报错怎么修；出图、扫参、局部重画。" src="assets/card-comfyui-zh-light.svg" width="410"></picture></a>
-  <a href="prompt-qa/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-zh-dark.svg"><img alt="prompt-qa：出图前按模型家族检查提示词；成图哪里坏了，点哪里重画。" src="assets/card-prompt-qa-zh-light.svg" width="410"></picture></a>
-  <a href="hardware/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-zh-dark.svg"><img alt="hardware：说出你的显卡装得下哪些模型，每个文件去哪下、放哪里。" src="assets/card-hardware-zh-light.svg" width="410"></picture></a>
-  <a href="midjourney/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-zh-dark.svg"><img alt="midjourney：离线检查提示词，给出图编号，只下载你选中的。" src="assets/card-midjourney-zh-light.svg" width="410"></picture></a>
-  <a href="lab/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-zh-dark.svg"><img alt="lab：训练 LoRA、做数据集、测速，还有背后的整套工作方法。" src="assets/card-lab-zh-light.svg" width="410"></picture></a>
+  <a href="comfyui/README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-zh-dark.svg"><img alt="comfyui：查服务，查工作流，讲清报错怎么修；出图、扫参、局部重画。" src="assets/card-comfyui-zh-light.svg" width="410"></picture></a>
+  <a href="prompt-qa/README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-zh-dark.svg"><img alt="prompt-qa：出图前按模型家族检查提示词；成图哪里坏了，点哪里重画。" src="assets/card-prompt-qa-zh-light.svg" width="410"></picture></a>
+  <a href="hardware/README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-zh-dark.svg"><img alt="hardware：说出你的显卡装得下哪些模型，每个文件去哪下、放哪里。" src="assets/card-hardware-zh-light.svg" width="410"></picture></a>
+  <a href="midjourney/README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-zh-dark.svg"><img alt="midjourney：离线检查提示词，给出图编号，只下载你选中的。" src="assets/card-midjourney-zh-light.svg" width="410"></picture></a>
+  <a href="lab/README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-zh-dark.svg"><img alt="lab：训练 LoRA、做数据集、测速，还有背后的整套工作方法。" src="assets/card-lab-zh-light.svg" width="410"></picture></a>
   <a href="docs/INDEX.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-zh-dark.svg"><img alt="实战手册：十四章实战经验，讲怎么让 agent 管好本地出图。" src="assets/card-manual-zh-light.svg" width="410"></picture></a>
 </p>
 
-comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun，还要用你已登录的浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。
+comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun 和 ego lite 浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。
 
 ### 工具
 
@@ -210,4 +210,4 @@ comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用�
 
 欢迎贡献，准备工作写在 [CONTRIBUTING](.github/CONTRIBUTING.md#中文)。每次提交和 pull request 都会扫描隐私和密钥，见 [PRIVACY](PRIVACY.md#中文)。安全问题按 [SECURITY](.github/SECURITY.md#中文) 里的办法报告。
 
-[Apache-2.0](LICENSE)，两处例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 用 MIT；[rdbg](lab/rdbg/) 在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 里任选。cwc 从工作流生成的文件归[该工作流的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)所有。
+[Apache-2.0](LICENSE)，有几处例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 用 MIT；[rdbg](lab/rdbg/) 在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 里任选；Underlight 里的字体和部分代码有[各自的许可](underlight/NOTICE)。cwc 从工作流生成的文件归[该工作流的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)所有。

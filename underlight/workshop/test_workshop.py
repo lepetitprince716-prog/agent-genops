@@ -3,6 +3,7 @@ import json
 import tempfile
 import unicodedata
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 from urllib.parse import unquote
@@ -17,7 +18,7 @@ from underlight.drawers import gallery, library
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, faces, gist, job, needs, own_card, running, steps, work
+from underlight.workshop import carried, desk, faces, gist, giving, job, needs, own_card, running, steps, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -697,6 +698,16 @@ class Giving(Bench):
         there = shelf.card(desk.make_card(self.chat, name="Both", workflow=read["workflow"]).result["card"])
         self.assertNotEqual(there.steps[1]["card"], second)
         self.assertIn(there.steps[1]["card"], shelf.cards())
+
+    def test_words_of_a_step_inside_an_own_card_are_shown_before_it_goes_away(self):
+        first = self.private()
+        read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]
+        second = desk.make_card(self.chat, name="Bigger", workflow=read, outside=["upscale"]).result["card"]
+        desk.change_card(self.chat, first, then={"card": second, "settings": {"upscale": 3}})
+        kept = shelf.card(second)
+        deeper = replace(kept, steps=({"card": second, "model": "own", "settings": {}}, {"card": "circle_it", "prompt": "my sister smiles"}))
+        with mock.patch.dict(shelf.cards(), {second: deeper}), mock.patch.object(shelf, "card", side_effect=lambda id, real=shelf.card: deeper if id == second else real(id)):
+            self.assertEqual(giving.later_words(shelf.card(first)), ["circle_it: my sister smiles"])
 
 
 if __name__ == "__main__":

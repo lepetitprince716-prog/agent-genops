@@ -24,7 +24,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
   <img src="assets/underlight/envelope-change-zh-Hant.webp" width="49%" alt="改圖：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
   <img src="assets/underlight/envelope-motion-zh-Hant.webp" width="49%" alt="動起來：靜止的圖，和起了風的同一張圖。">
   <img src="assets/underlight/envelope-3d-zh-Hant.webp" width="49%" alt="3D：畫裡的襪子，和轉了一點角度的襪子立體模型。">
-  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="拿去用：原本的圖，和加上標題、日期之後的海報。">
+  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="拿去用：原本的圖，和加上標題、時間之後的海報。">
 </p>
 
 - **畫圖**：寫一句，畫一張。也可以先看 32 張小圖，挑一張。
@@ -45,7 +45,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 2. 打開裡面的 `underlight\setup\windows` 資料夾，按兩下 `Install.bat`。Windows 沒看過這個檔案，會先問一聲，請按「執行」。如果跳出的是藍色視窗，請按「其他資訊」，再按「仍要執行」。
 3. 選一個新資料夾，或你已經有的 ComfyUI（0.46 或更新），按「就裝這裡」。
 
-不需要系統管理員權限，也不會動到顯示卡驅動程式。選了新資料夾，裝好後瀏覽器會打開畫桌。裝進已有的 ComfyUI，就重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。畫桌會先看看你的顯示卡，推薦一個跑得動的模型，寫明多大，然後等你同意。
+不需要系統管理員權限，也不會動到顯示卡驅動程式。選了新資料夾，裝好後按「開啟畫桌」。裝進已有的 ComfyUI，就重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。畫桌會先看看你的顯示卡，推薦一個跑得動的模型，寫明多大，然後等你同意。
 
 也可以交給能在你電腦上執行指令的 AI。把這句話給它，動手安裝之前會跳出一個小視窗問你：
 
@@ -62,7 +62,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 - 64 位元的 Windows 11。
 - NVIDIA 顯示卡，RTX 20 系列或更新，顯示記憶體 8 GB 以上。型號和顯示記憶體可以在工作管理員的「效能」裡看。3D 只在 16 GB 的卡上試過。
 - 電腦的記憶體 16 GB 以上，較大的模型要 24 或 32 GB。
-- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 38 GB 以上。
+- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
 在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。圈一處改約 4 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
 
@@ -92,7 +92,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 
 ## 什麼會離開你的電腦
 
-圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 看過的每張圖也會。畫桌自己只為兩件事上網：下載你同意的東西，還有查詢 ComfyUI 的擴充套件有沒有問題。[它會連的每個位址](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)都列在這裡（英文）。
+圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 在畫桌上讀到、看到的也會。畫桌自己只為三件事上網：下載你同意的東西，查詢 ComfyUI 的擴充套件有沒有問題，還有下載一次印刷機的色彩表。[它會連的每個位址](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)都列在這裡（英文）。
 
 NovelAI 是附加功能，平常關著。你打開它以後，你寫的話會傳到 NovelAI，由它畫圖並收費。Midjourney 附加功能什麼都不傳，文字由你自己複製過去。
 
@@ -142,4 +142,4 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 歡迎一起改進，準備工作寫在 [CONTRIBUTING](.github/CONTRIBUTING.md)。安全問題請照 [SECURITY](.github/SECURITY.md) 回報。想知道它怎麼搭起來的，看 [underlight/](underlight/)。
 
-本專案採用 [Apache-2.0](LICENSE)，兩個例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 之間任選。cwc 從工作流程產生的檔案，屬於[該工作流程的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。
+本專案採用 [Apache-2.0](LICENSE)，例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 之間任選；Underlight 裡的字型和部分程式碼有[各自的授權](underlight/NOTICE)。cwc 從工作流程產生的檔案，屬於[該工作流程的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。

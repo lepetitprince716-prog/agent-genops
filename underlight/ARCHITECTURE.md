@@ -8,9 +8,9 @@ Underlight is one ComfyUI custom node pack. Everything a person or their AI can 
 | page | `http://127.0.0.1:8188/underlight/` |
 | terminal | `python cli.py <operation> --name value` |
 
-While ComfyUI runs, the chat and the terminal pass every call to it. While it is closed, operations marked `offline` still work.
+While ComfyUI runs, the chat and the terminal pass every call but `open_desk` to it. While it is closed, operations marked `offline` still work.
 
-`import underlight` happens at the start of every terminal call and every chat. A part loads Pillow, numpy, torch and aiohttp inside the functions that use them.
+`import underlight` happens at the start of every terminal call and every chat. It loads neither Pillow, numpy, torch nor aiohttp: the functions that use them do.
 
 ## Parts
 
@@ -35,6 +35,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `ink` | a line drawing from words, in one of five hands, and lines made thicker or thinner afterwards |
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
+| `locales` | the pack's nodes in other languages |
 | `desk` | the page |
 | `fonts` | every typeface, size, line height and space of page and editor, and whose language a line is in |
 | `models` | the model list, downloads, and which model suits a computer |
@@ -81,21 +82,21 @@ from ..hub import Answer, Call, Next, Repair, Trouble, operation
 def save_as(call: Call, sheet: Annotated[str, "Which sheet."] = "", place: Annotated[Literal["mine", "web", "layers"], "Where it is going."] = "mine") -> Answer:
     """Save one file where the person finds it, cut and prepared for its place."""
     ...
-    return Answer({"file": str(path)}, Next("open_desk", {"sheet": sheet}, call.say("export.next.show")))
+    return Answer({"file": str(path)}, Next("open_desk", {"sheet": sheet}, call.say("hub.next.show_person")))
 ```
 
 The docstring and the annotations are what an AI reads, so they say when to use the operation and what each value means. The answer carries at most one next step.
 
-- An argument that takes a list takes one value too, and `setting` for `settings` or the other way round: an AI remembers them as the same.
+- An argument that takes a list of words takes one word too, and `setting` for `settings` or the other way round: an AI remembers them as the same.
 - `doors=("page",)` keeps an operation away from the chat and the terminal.
 - `offline=True`: it works while ComfyUI is closed. Otherwise the hub answers `comfy_not_running`.
-- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. While ComfyUI is closed only these two can ask; the others hear `ask_on_the_desk`. A yes runs the operation. What came of it is kept in `answers.json`, because a yes may close ComfyUI: `wait` of the chat and the terminal goes on until ComfyUI is back (`setup/coming_back.py`). On the page the person's own click is the yes. No operation offered to the chat or the terminal takes a yes as an argument.
+- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. While ComfyUI is closed only these two can ask; the others hear `ask_on_the_desk`. A yes runs the operation. What came of it is kept in `answers.json`, because a yes may close ComfyUI: `wait` of the chat and the terminal goes on until ComfyUI is back (`setup/coming_back.py`). On the page the person's own click is the yes, unless `asks_page=True`. No operation offered to the chat or the terminal takes a yes as an argument.
 - No operation runs longer than 45 seconds, and one that waits asks `call.patience` how long this caller can. Longer work is a task: `tasks.start(call, "download", work, total=bytes)`. `work` gets a `Progress` and calls `at(done)`, which also stops it when the person says so. A `next` in its result, a `Next`, is told by `wait` once the task is done.
 
 ## Troubles
 
 ```python
-raise Trouble("model_missing", Repair("get_ready", {"model": name}), model=name, files=files, size=told_size(bytes))
+raise Trouble("model_missing", Repair("get_ready", {"model": name}), model=name, size=told_size(bytes), terms=terms(name))
 ```
 
 A trouble names what happened, carries the facts, and lists operations that repair it. Its words are `trouble.<code>` and `trouble.<code>.<repair>`. An exception that is not a `Trouble` is told as `our_fault` and logged.
@@ -106,13 +107,13 @@ A fact that is itself a text travels as `{"text": key, ...its facts}`. A trouble
 
 ## Texts
 
-Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `ko.json`. Keys start with the part's name, `card.<id>`, `trouble` or `ask`. A test fails when a language lacks a key or a fact. `zh-Hant` is written for readers in Taiwan and is not converted from `zh-Hans`. The page speaks the person's language. The chat and the terminal speak English and the person's AI translates.
+A part keeps its texts in `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `ko.json`. Keys start with the name of a part or of a tool on the page, `card.<id>`, `page`, `trouble` or `ask`. A test fails when a language lacks a key or a fact. `zh-Hant` is written for readers in Taiwan and is not converted from `zh-Hans`. The page speaks the person's language. The chat and the terminal speak English and the person's AI translates.
 
 ## Sheets
 
-A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it (`this computer` when it put the sentence into English itself), `touched` lists what the person holds, set by hand or named in a chat. `given_back` holds values the next version starts with instead of its own. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
+A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it (`this computer` when it put the sentence into English itself), `touched` lists what the person holds, set by hand or named in a chat. `given_back` holds values the next version starts with instead of its own. Only `sheets.new`, `add`, `turn`, `change` and `update` write them, and every write reaches the open pages.
 
-An empty sheet id means the last one. For the page and the terminal that is the newest on the desk. A conversation has its own, which its own process remembers (`Call.talk`), until the person changes another on the page or in the editor (`sheets.in_hand`).
+An empty sheet id means the last one. For the page and the terminal that is the newest on the desk. A conversation has its own, which its own process remembers (`Call.talk`), until the person changes another on the page or in the editor (`sheets.in_hand`). `read_sheet` prefers the one open on the page.
 
 A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. When the drawing of several ends early, each that arrived keeps its number, the places of the others stay empty, and the first that is there is the cover. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
 
@@ -120,7 +121,7 @@ A version holds everything a card made as `pieces`, in the order they are counte
 
 A person and an AI turn the values of one sheet, in the editor, on the page and in chats, before anything is drawn. What was turned lies on the version it goes on from, as `turned`: `{"cfg": {"to": 6, "was": 4.5, "by": "person", "why": "", "held": true, "over": null}}`. It is no version. The next picture takes it in, `give_back` or turning back takes it away, and what is turned while a picture is being begun goes on with that one (`hub/turned.py`). `idea`, `prompt` and `model` are turned like values. `Sheet.outside` names what lies on the sheet to be turned, `null` for what the card brings; every new version keeps it.
 
-Each door needs three things and has them under the same names. `editor/live.js` and `desk/page/live.js`:
+Each door has the same four functions, in `editor/live.js` and `desk/page/live.js`:
 
 | | |
 |---|---|
@@ -137,9 +138,9 @@ Each door needs three things and has them under the same names. `editor/live.js`
  "takes": {"seconds": 1.7, "five": 8, "quick": true, "at_once": true}}
 ```
 
-`kind` is `number`, `choice` (`tried`, `all`, and `words` where a value has a name for people), `size` (`width`, `height`, `shapes`), `switch` or `seed`. A worn style is `{"id": "strength", "style": <file>, "title": <its name>}`; it is turned as `styles`, and a `size` as `width` and `height`. `usual` lie outside while `Sheet.outside` is `null`: five at most, and the seed, which always lies there. What a card takes as a list, such as its lamps, brings knobs with `of` (the setting that holds the list) and `at` (the place in it), and `places` beside `knobs` names those places: `{"lamps": [{"name": "Lamp 1"}, {"name": "Lamp 2", "begins": {...}, "away": "Remove lamp"}]}`. They always lie outside, count for none of the five, and are turned as the whole list. `tested` and `ends` are missing where nobody knows them. `brought` is there when the sheet holds a value that cannot be drawn with here: `{"was": {"steps": 0}, "now": {"steps": 6}, "say": "..."}`. `step` is for the ruler; a typed number is kept as it was typed, within the range. `takes.seconds` is missing where nobody drew this here or on such a card; `at_once` says that letting go draws.
+`kind` is `number`, `choice` (`tried`, `all`, and `words` where a value has a name for people), `size` (`width`, `height`, `shapes`), `switch` or `seed`. A worn style is `{"id": "strength", "style": <file>, "title": <its name>}`; it is turned as `styles`, and a `size` as `width` and `height`. `usual` lie outside while `Sheet.outside` is `null`: five at most, and the seed, which always lies there. What a card takes as a list, such as its lamps, brings knobs with `of` (the setting that holds the list) and `at` (the place in it), and `places` beside `knobs` names those places: `{"lamps": [{"name": "Lamp 1"}, {"name": "Lamp 2", "begins": {...}, "away": "Remove lamp"}]}`. They always lie outside, count for none of the five, and are turned as the whole list. `tested` and `ends` are missing where nobody knows them. `brought` is there when the sheet holds a value that cannot be drawn with here: `{"was": {"steps": 0}, "now": {"steps": 6}, "say": "..."}`. `step` is for the ruler; a typed number stays as typed, within the range, unless `step` is whole. `takes.seconds` is missing where nobody drew this here or on such a card; `at_once` says that letting go draws.
 
-Beside `values`, `turn`, `heed` and `layOut` each door has `knobs()`, `giveBack(names)`, `tryFive(id, style, values)`, `pickOne(number)` and `putBefore()`. `values` are given only by somebody who wants five of their own. `desk/page/knobs/` draws from these and nothing else.
+Each door also has `knobs()`, `giveBack(names)`, `tryFive(id, style, values)`, `pickOne(number, version)` and `putBefore()`. `values` are given only by somebody who wants five of their own. `desk/page/knobs/README.md` has the whole list.
 
 An AI uses `turn_values(settings, why, rulers, prompt)`; `read_sheet`, `look` and `wait` tell it `turned_and_not_drawn_yet` in one line. `wait` with nothing being drawn ends when the person has turned something and let go for 0.7 s.
 
@@ -161,11 +162,11 @@ cards/<id>/wishes.json    everyday words for what it does, in five languages
 cards/<id>/from.webp      what it was given, and to.webp what it made of it
 ```
 
-`takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. `fits=` checks such a value when it is turned before anything is drawn, and a `Card` registered with `@shelf.kind(takes="mark")` can bring rulers for it (`knobs`). A card with such a kind always works on a sheet.
+`takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. `fits=` checks such a value when it is turned before anything is drawn, and a `Card` registered with `@shelf.kind(takes="mark")` can bring rulers for it (`knobs`). A card with such a kind needs a sheet, unless the kind says `anywhere=True`.
 
-A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
+A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()`; `nodes.py` lists the parts.
 
-A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and seconds by the name of the graphics card that was measured. A computer with another card is told no time until its own first picture. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "steps": ["draw.steps"]}`. A choice also lists its `dials`, the real parameters of its graph that can be turned: size, steps, CFG, sampler. A model starts from its own tested values; only the size and what the person holds go from one to another. Who may turn a dial and what is kept with a version stands in `cards/README.md`, with every key.
+A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and seconds by the name of the graphics card that was measured. A computer with another card is told no time until its own first picture. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "steps": ["draw.steps"]}`. A choice also lists its `dials`, the real parameters of its graph that can be turned: size, steps, CFG, sampler. A model starts from its own tested values; only the size and what is held or turned go from one to another. Who may turn a dial and what is kept with a version stands in `cards/README.md`, with every key.
 
 `/?underlight=<sheet>` opens a sheet in ComfyUI's editor. The page, a chat and the editor send the same graph for the same sheet, byte for byte but for the seed. A run from the editor becomes the next version of its sheet.
 
@@ -181,7 +182,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/operations` | the operations this door offers |
 | `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
-| `GET /underlight/card/<id>/from`, `/to`, `/good` | what a card shows of itself, in the reader's language where it has letters in it |
+| `GET /underlight/card/<id>/from`, `/to`, `/good`, `/moves`, `/samples` | what a card shows of itself, in the reader's language where it has letters in it |
 | `GET /underlight/figure/<key>` | somebody as a small cut-out; `who_is_this` and `list_cast` name the key |
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/addon/<id>/<file>` | what an add-on brings for the page, while it is on |
@@ -191,23 +192,23 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1, because ComfyUI takes them in an order of its own, and `progress` says with `of_place` how far that one is.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`; other parts add kinds of their own. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1, because ComfyUI takes them in an order of its own, and `progress` says with `of_place` how far that one is.
 
-`at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once it has been quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
+`at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once that is over or it was quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
 
 A question of an AI (`ask_person`) is a request with `choices`: `[{"words", "sheet", "version"}]`. The page answers with `answer_request(id, choice=2)` or with `words`.
 
-Every address answers only when it is asked for by this computer's own name or number, and only to our own page: a wrong `Host` or `Origin` gets 403. A program that already runs as the person can do what the person can.
+Every address answers only when it is asked for by a number, a `.local` name or this computer's own, and only to our own page: any other `Host` or `Origin` gets 403. A program that already runs as the person can do what the person can.
 
 ## The chat door
 
 It speaks the protocol versions with a handshake (`2024-11-05` to `2025-11-25`) and the one without (`2026-07-28`), where every request carries the client's abilities. Every tool call has a thread of its own, so `stop` works beside a `wait`. The answer is lines of text for the AI and, after `look`, one picture. Any answer with a picture says that one is attached and what to do when the AI cannot see it.
 
-Every client pays for the list of tools in every conversation, so it holds twelve at most and 2000 tokens at most (`hub/toolbox.py`, and a test). The ten that making a picture takes stand in it by name. Every other operation offered to the chat is a step of `do_more(what, with)`, or of `read_more(what, with)` when it changes nothing. This happens by itself: write the operation, and it is there. `read_more` with the name of a job, `training` or `node_packs`, says how the job stands and which steps it has. `NEXT` and `REPAIR` spell the call in full, and the answer brings what the next step takes, so an AI never has to guess and a client may read the list once. An operation the chat may not do is told as something for the person.
+Every client pays for the list of tools in every conversation, so it holds twelve at most and 2000 tokens at most (`hub/toolbox.py`, and a test). The ten that making a picture takes stand in it by name. Every other operation offered to the chat is a step of `do_more(what, with)`, or of `read_more(what, with)` when it changes nothing. This happens by itself: write the operation, and it is there. `read_more` with the name of a job, such as `training` or `node_packs`, says how the job stands and which steps it has. `NEXT` and `REPAIR` spell the call in full, and the answer brings what the next step takes, so an AI never has to guess and a client may read the list once. An operation the chat may not do is told as something for the person.
 
 ## State on disk
 
-`user/underlight/` holds the person's sheets and `settings.json`, where each part keeps its choices under its own name (`hub.settings`). `.state/` inside the pack holds how ComfyUI was last started, so the chat and the terminal can find it or start it again.
+`user/underlight/` holds the person's sheets, folders of single parts such as `training/`, and `settings.json`, where each part keeps its choices under its own name (`hub.settings`). `.state/` inside the pack holds how ComfyUI was last started, so the chat and the terminal can find it or start it again.
 
 | In `user/underlight/` | |
 |---|---|
@@ -226,4 +227,4 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 
 `python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. What takes minutes is named in `APART` and runs beside its part. A part in which no test is found has failed.
 
-`python hub/walk.py` goes through all three doors of a running desk and prints one line per promise. `UNDERLIGHT_COMFY=<ComfyUI folder> python check.py hub` starts a ComfyUI of its own on the processor, kills it in the middle of drawing, and looks at what is left.
+`python hub/walk.py` goes through all three doors of a desk started with `UNDERLIGHT_DEV=1` and prints one line per promise. `UNDERLIGHT_COMFY=<ComfyUI folder> python check.py hub` starts a ComfyUI of its own on the processor, kills it in the middle of drawing, and looks at what is left.

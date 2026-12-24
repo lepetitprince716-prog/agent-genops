@@ -24,7 +24,7 @@ Underlight is a page in your browser, called the desk, that stays open next to t
   <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
   <img src="assets/underlight/envelope-motion-en.webp" width="49%" alt="Motion. The still picture, and the same picture with wind in it.">
   <img src="assets/underlight/envelope-3d-en.webp" width="49%" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
-  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a date.">
+  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a time.">
 </p>
 
 - **Draw.** Write a line, get a picture. Or look at 32 small ones first and keep one.
@@ -45,7 +45,7 @@ The titles are not drawn by the image model. They are set in real typefaces, wit
 2. Open `underlight\setup\windows` and double-click `Install.bat`. Windows asks first, because this file is new to it: press "Run". If the window is blue, press "More info", then "Run anyway".
 3. Choose a new folder, or the ComfyUI you have (0.46 or newer), and press "Install it there".
 
-It needs no administrator rights and leaves your graphics driver alone. With a new folder, the desk opens in your browser at the end. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for your yes.
+It needs no administrator rights and leaves your graphics driver alone. With a new folder, press "Open the desk" at the end. In your own ComfyUI, restart it and go to `http://127.0.0.1:8188/underlight/`. The desk looks at your graphics card, offers one model that fits, says how large it is, and waits for your yes.
 
 You can also leave this to an AI that can run commands on your computer. Give it this line, and a small window asks you before anything is installed:
 
@@ -62,7 +62,7 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 - Windows 11, 64-bit.
 - An NVIDIA graphics card, RTX 20 series or newer, with 8 GB of graphics memory (VRAM) or more. Task Manager shows both under "Performance". 3D has only been tried with 16 GB.
 - 16 GB of RAM. Some models want 24 or 32.
-- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 38 GB or more.
+- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
 
 On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
 
@@ -92,7 +92,7 @@ Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
 ## What leaves your computer
 
-Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does every picture it looks at. The desk itself goes online to download what you agreed to and to look up extensions for ComfyUI. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
+Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does everything it reads or sees on the desk. The desk itself goes online to download what you agreed to, to look up extensions for ComfyUI, and once for the colours of a printing press. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
 
 NovelAI is an extra, and off until you switch it on. Then your words go to NovelAI, which draws the picture and charges you for it. The Midjourney extra sends nothing: you copy the words over yourself.
 
@@ -152,12 +152,12 @@ You need Git and Python 3.10 or newer. In Claude Code, type these two lines, one
 
 The same marketplace has `underlight-sketchiii`, the skills of the desk above, and `genops-comfyui`, the ComfyUI skill alone.
 
-For Codex, Cursor, Grok Build or pi, run this in a terminal:
+For Codex, Cursor, Grok Build or pi, run this in a macOS or Linux terminal:
 
 ```bash
 git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
 mkdir -p ~/.agents/skills
-ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
+ln -s ~/agent-genops/*/skills/{comfyui,prompt-check,image-qa,model-picker,agent-genops} ~/.agents/skills/
 ```
 
 Restart the agent and give it a job: "This workflow throws an error, have a look." It runs the checks itself, and asks before it installs, downloads, renders a batch or changes your files.
@@ -167,7 +167,7 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
 
 <br>
 
-- Any other agent: put the same skill folders where it loads skills from, side by side.
+- Another agent, or Windows: link the same folders where the agent loads skills from.
 - Claude Code with DeepSeek as its model: see [DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 - Update a clone: run `git pull` in `~/agent-genops`.
 - The agent-genops skill reads `~/.config/agent-genops/LOCAL.md` to learn your machines. Start from [`templates/LOCAL.example.md`](templates/LOCAL.example.md).
@@ -186,7 +186,7 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
   <a href="docs/INDEX.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-dark.svg"><img alt="field manual: Fourteen chapters on running image models with agents." src="assets/card-manual-light.svg" width="410"></picture></a>
 </p>
 
-The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and your signed-in browser, so you install it by [its own guide](midjourney/).
+The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and the browser ego lite, so you install it by [its own guide](midjourney/).
 
 ### Tools
 
@@ -210,4 +210,4 @@ Two MOSS-Image canvases that need no custom nodes come with a sweep script in th
 
 Contributions are welcome; [CONTRIBUTING](.github/CONTRIBUTING.md) has the setup. Every commit and pull request is scanned for private data and secrets, see [PRIVACY](PRIVACY.md). Report security problems as [SECURITY](.github/SECURITY.md) describes.
 
-[Apache-2.0](LICENSE), with two exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, and [rdbg](lab/rdbg/) is [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT), as you choose. Files that cwc makes from a workflow belong to [that workflow's owner](underlight/canvas/cwc/LICENSE-OUTPUTS.md).
+[Apache-2.0](LICENSE), with exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, [rdbg](lab/rdbg/) is [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT), as you choose, and the typefaces and some code in Underlight have [their own licences](underlight/NOTICE). Files that cwc makes from a workflow belong to [that workflow's owner](underlight/canvas/cwc/LICENSE-OUTPUTS.md).
