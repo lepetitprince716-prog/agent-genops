@@ -57,6 +57,7 @@
  "packs.news.came_back": "ComfyUI did not start with {packs}. It was taken back by itself.",
  "packs.news.not_loaded": "{packs} did not load, so it is back to how it was at the next start.",
  "packs.news.changed": "The files of {packs} are not those we tried any more, so it was left out.",
+ "packs.anyway": "{terms} It is added even if a workflow you saved stops working and has to be mended.",
  "ask.add_pack": "Add {pack}? {does} {terms} Download: {size}. It is tried in a second ComfyUI first, and you can take it back at any time.",
  "ask.take_back_pack": "{why}Take {pack} back to how it was before?",
  "ask.try_pack_again": "ComfyUI did not start well with {pack}, so it was taken back. Try it once more?",

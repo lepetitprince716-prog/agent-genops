@@ -7,6 +7,7 @@ import tempfile
 import types
 import unittest
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -307,6 +308,15 @@ class Verdict(InAFolder):
         self.assertEqual((code, facts["use"]), ("pack_breaks_use", "Saved"))
         self.assertEqual([card.verdict for card in judge(Changes.saved, True)], ["needs_mending"])
         self.assertEqual(self.code(judge, Changes.card, True)[0], "pack_breaks_use")
+
+    def test_giving_up_a_saved_graph_is_a_question_of_its_own(self):
+        chat = replace(self.call, door="chat")
+        with mock.patch.object(operations.settings, "language", return_value="en"):
+            asked = [requests.file(chat, "add_pack", given, operations._adding(chat, **given)) for given in ({"pack": self.offer.id}, {"pack": self.offer.id, "anyway": True})]
+        self.addCleanup(lambda: [requests._asked.pop(one.id, None) for one in asked])
+        self.assertNotEqual(asked[0].id, asked[1].id)
+        self.assertEqual(requests.read(asked[0].id).given, {"pack": self.offer.id}, "a yes to the first gives nothing up")
+        self.assertIn("a workflow you saved", asked[1].told(chat)["question"])
 
     def test_a_card_that_lacked_a_node_works_once_the_pack_brings_it(self):
         without = {name: node for name, node in NODES.items() if name != LENS}

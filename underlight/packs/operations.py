@@ -45,7 +45,8 @@ def _adding(call: Call, pack: str, anyway: bool = False) -> dict[str, Any]:
     chosen = offer(pack)
     # The person reads this, whichever language the asking AI speaks.
     call = replace(call, language=settings.language(call))
-    return {"pack": chosen.name, "does": call.say(f"packs.does.{chosen.id}"), "terms": call.say(f"packs.terms.{chosen.id}"), "size": size_of(call, chosen)}
+    terms = call.say(f"packs.terms.{chosen.id}")
+    return {"pack": chosen.name, "does": call.say(f"packs.does.{chosen.id}"), "terms": call.say("packs.anyway", terms=terms) if anyway else terms, "size": size_of(call, chosen)}
 
 
 @operation(writes=True, asks=_adding)

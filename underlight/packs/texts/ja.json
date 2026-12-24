@@ -57,6 +57,7 @@
  "packs.news.came_back": "{packs} を入れた状態で ComfyUI が起動しなかったため、自動で元に戻しました。",
  "packs.news.not_loaded": "{packs} を読み込めなかったため、次の起動で元に戻ります。",
  "packs.news.changed": "{packs} のファイルが、確かめたものと違っているため、読み込みませんでした。",
+ "packs.anyway": "{terms}保存したワークフローが動かなくなり、直す必要が出ても追加します。",
  "ask.add_pack": "{pack} を追加しますか。{does}{terms}ダウンロードは {size} です。先に別の ComfyUI で試し、いつでも元に戻せます。",
  "ask.take_back_pack": "{why}{pack} を前の状態に戻しますか。",
  "ask.try_pack_again": "{pack} を入れると ComfyUI がうまく起動しなかったため、元に戻しました。もう一度試しますか。",

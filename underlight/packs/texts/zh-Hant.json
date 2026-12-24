@@ -57,6 +57,7 @@
  "packs.news.came_back": "帶著 {packs} 時 ComfyUI 無法啟動，已自動恢復到之前。",
  "packs.news.not_loaded": "{packs} 無法載入，下次啟動時會恢復到之前。",
  "packs.news.changed": "{packs} 的檔案已經不是我們試過的那份，所以沒有載入。",
+ "packs.anyway": "{terms}就算你存下的工作流程會因此跑不動、需要修，也照樣加上。",
  "ask.add_pack": "要加上 {pack} 嗎？{does}{terms}下載 {size}。會先在另一個 ComfyUI 裡試用，之後隨時可以復原。",
  "ask.take_back_pack": "{why}要把 {pack} 恢復成之前的樣子嗎？",
  "ask.try_pack_again": "帶著 {pack} 時 ComfyUI 無法正常啟動，所以復原了。要再試一次嗎？",

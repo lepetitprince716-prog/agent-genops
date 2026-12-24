@@ -57,6 +57,7 @@
  "packs.news.came_back": "{packs}이(가) 있는 상태로 ComfyUI가 시작되지 않아 자동으로 이전 상태로 되돌렸습니다.",
  "packs.news.not_loaded": "{packs}을(를) 불러오지 못해, 다음에 시작할 때 이전 상태로 돌아갑니다.",
  "packs.news.changed": "{packs}의 파일이 저희가 시험한 것과 달라져서 불러오지 않았습니다.",
+ "packs.anyway": "{terms} 저장한 워크플로가 작동하지 않아 고쳐야 하더라도 추가합니다.",
  "ask.add_pack": "{pack}을(를) 추가할까요? {does} {terms} 내려받는 크기는 {size}입니다. 먼저 다른 ComfyUI에서 시험하며, 언제든 되돌릴 수 있습니다.",
  "ask.take_back_pack": "{why}{pack}을(를) 이전 상태로 되돌릴까요?",
  "ask.try_pack_again": "{pack}이(가) 있으면 ComfyUI가 제대로 시작되지 않아 되돌렸습니다. 한 번 더 시도할까요?",
