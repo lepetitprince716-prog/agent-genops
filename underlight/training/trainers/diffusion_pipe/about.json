@@ -8,7 +8,7 @@
    "name": "diffusion-pipe",
    "marks": ["train.py", "utils/saver.py", "models/base.py", "submodules/ComfyUI"],
    "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
-   "version": [".git/refs/heads/main~^([0-9a-f]{7})"],
+   "version": [".git/HEAD~^([0-9a-f]{7})", ".git/logs/HEAD~(?s).*[0-9a-f]{40} ([0-9a-f]{7})[0-9a-f]{33} ", ".git/refs/heads/main~^([0-9a-f]{7})"],
    "environment": {
     "RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "1",
     "NCCL_P2P_DISABLE": "1", "NCCL_IB_DISABLE": "1",

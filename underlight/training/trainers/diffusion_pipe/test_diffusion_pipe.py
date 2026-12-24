@@ -75,6 +75,25 @@ class DiffusionPipe(Place):
         found, = copies.at(about.everyone(), self.base / "d")
         self.assertEqual((found.name, found.can("krea2"), found.can("anima")), ("diffusion-pipe", True, False))
 
+    def test_its_version_is_the_commit_that_lies_there(self):
+        main, older, mine = (one * 40 for one in "abc")
+        for name in ("train.py", "utils/saver.py", "models/base.py", "submodules/ComfyUI/x"):
+            self.text(f"d/{name}", "")
+
+        def version() -> str:
+            found, = copies.at(about.everyone(), self.base / "d")
+            return found.version
+
+        self.text("d/.git/refs/heads/main", main + "\n")
+        self.text("d/.git/HEAD", "ref: refs/heads/main\n")
+        self.assertEqual(version(), main[:7])
+        moved = f"{'0' * 40} {main} A <a@example.com> 1767000000 +0000\tclone: from there\n{main} {mine} A <a@example.com> 1767000100 +0000\tcheckout: moving from main to mine\n"
+        self.text("d/.git/logs/HEAD", moved)
+        self.text("d/.git/HEAD", "ref: refs/heads/mine\n")
+        self.assertEqual(version(), mine[:7], "a branch of its own")
+        self.text("d/.git/HEAD", older + "\n")
+        self.assertEqual(version(), older[:7], "an older one, taken out by itself")
+
     def test_its_steps_versions_and_state_are_heard(self):
         plan = self.plan(total=40, save_every=20)
         old = self.folder("20261130_10-00-00")
