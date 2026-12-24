@@ -63,8 +63,10 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     was = turned.state(paper)
     known = turned.told_before(call.who, paper.id, was)
     job = jobs.wait(paper.id, call.patience)
-    if job is None and turned.state(sheets.read(call, paper.id)) == was and (nothing := orders.unfinished(call, id, sheets.read(call, paper.id))):
+    same = turned.state(sheets.read(call, paper.id)) == was
+    if job is None and same and (nothing := orders.unfinished(call, id, sheets.read(call, paper.id))):
         return nothing
+    known = known and same  # what a drawing came to is news
     if job is None and (known or sheets.turned_on(paper)):
         turned.wait_for_hand(paper.id, turned.count(paper.id) if known else -1, call.patience, unless=lambda: bool(jobs.on(paper.id)))
         job = jobs.of(paper.id)

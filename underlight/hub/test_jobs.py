@@ -6,7 +6,7 @@ from unittest import mock
 
 import underlight.hub.table  # noqa: F401
 from underlight.cards.pretend import with_cards
-from underlight.hub import jobs, operations, sheets, watcher
+from underlight.hub import jobs, operations, sheets, turned, watcher
 from underlight.hub.comfy import Refused
 from underlight.hub.test_hub import Bench
 from underlight.hub.troubles import Repair, Trouble
@@ -89,6 +89,19 @@ class Jobs(Bench):
         version = self.version()
         self.assertEqual((version.state, version.picture, version.seconds), ("done", "underlight/a.png", 3.5))
         self.assertIsNone(jobs.of(self.paper.id))
+
+    def test_whoever_has_read_the_sheet_meanwhile_is_told_of_the_finished_picture_at_once(self):
+        chat = replace(self.call, door="chat", who="one", patience=30)
+        operations.run("read_sheet", {"sheet": self.paper.id}, chat)
+
+        def ends(sheet, seconds):
+            self.comfy.end(self.prompt, ["execution_success", {}], saved("a.png"))
+            self.over()
+
+        with mock.patch.object(jobs, "wait", ends), mock.patch.object(turned, "wait_for_hand") as hand:
+            answer = operations.run("wait", {"id": self.paper.id}, chat)
+        self.assertEqual((answer["result"]["state"], answer["next"]["do"]), ("done", "look"))
+        hand.assert_not_called()
 
     def test_a_page_hears_how_long_it_should_take_and_how_long_it_has(self):
         self.tell("execution_start")
