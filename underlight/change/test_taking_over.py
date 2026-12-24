@@ -1,8 +1,9 @@
 import unittest
+from math import ceil
 
 import numpy as np
 
-from underlight.change.taking_over import take_over, told
+from underlight.change.taking_over import MAY, take_over, told
 from underlight.hub import texts
 from underlight.keep.test_keep import inked, scene, shifted
 
@@ -52,6 +53,29 @@ class TakingOver(unittest.TestCase):
         taken = take_over(OLD, moved, "light and colour")
         self.assertEqual(taken.moved.places, ())
         self.assertLess(taken.picture.mean(), OLD.mean() * 0.6)
+
+    def test_a_picture_of_a_few_pixels_and_a_long_strip_come_back_too(self) -> None:
+        for size in ((1, 1), (1, 300), (300, 1), (8, 8), (15, 400), (16, 1000), (64, 1536), (3000, 40)):
+            old = np.random.default_rng(1).uniform(0.4, 0.6, (*size, 3)).astype(np.float32)
+            shade = old + np.float32(0.01)
+            new = shade.copy()
+            new[: ceil(size[0] / 4) if size[0] > size[1] else None, : None if size[0] > size[1] else ceil(size[1] / 4)] = (0.9, 0.1, 0.1)
+            for may in MAY:
+                taken = take_over(old, new, may)
+                self.assertEqual((taken.picture.shape, taken.moved.redrawn.shape), (old.shape, size))
+            taken = take_over(old, new, "what changed")
+            self.assertNotEqual(told(taken.moved), {"text": "change.nothing"}, size)
+            np.testing.assert_allclose(taken.picture[0, 0], new[0, 0], atol=0.03)
+            np.testing.assert_array_equal(taken.picture[-1, -1], old[-1, -1] if max(size) > 1 else new[0, 0])
+            np.testing.assert_array_equal(take_over(old, shade, "what changed").picture, old)
+
+    def test_a_long_strip_is_moved_back_as_well(self) -> None:
+        old = np.tile(OLD[300:360], (1, 3, 1))
+        red = old.copy()
+        red[:, 1500:1700] = red[:, 1500:1700, ::-1] * 0.5
+        taken = take_over(old, as_a_model_would(red), "what changed")
+        self.assertLess(np.abs(taken.picture - red)[:, 1520:1680].mean(), 0.012)
+        np.testing.assert_array_equal(taken.picture[:, :1300], old[:, :1300])
 
     def test_it_tells_of_a_face_first(self) -> None:
         face, other = (0.35, 0.28, 0.65, 0.6), (0.73, 0.6, 0.9, 0.73)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 from typing import Any
+from unicodedata import normalize
 
 from ..hub import Call, texts
 from ..models import catalogue, told_size
@@ -13,6 +14,7 @@ from .wiring import Definitions
 
 _FILE = re.compile(r"\.(safetensors|ckpt|pt|pth|bin|gguf|onnx|sft)$", re.I)
 _SPLIT = re.compile(r"[\\/]")
+_WORD = re.compile(r"[^\W\d_]+\d*|\d+[^\W\d_]*")
 _FOLDERS = {
     "ckpt_name": "checkpoints", "unet_name": "diffusion_models", "lora_name": "loras", "vae_name": "vae", "control_net_name": "controlnet", "style_model_name": "style_models",
     "clip_name": "text_encoders", "clip_name1": "text_encoders", "clip_name2": "text_encoders", "clip_name3": "text_encoders", "audio_encoder_name": "audio_encoders",
@@ -112,7 +114,8 @@ def plain(name: str) -> str:
 
 
 def _bare(name: str) -> str:
-    return re.sub(r"[^a-z0-9.]", "", plain(name).lower())
+    """Without the signs between its letters. Letters of every script stay, because they are all that tells two such names apart."""
+    return re.sub(r"[^a-z0-9.\x80-\U0010ffff]", "", normalize("NFC", plain(name).lower()))
 
 
 def options(definitions: Definitions, kind: str, port: str) -> list[str] | None:
@@ -155,9 +158,13 @@ def with_pages(found: tuple[Model, ...], document: dict[str, Any] | None) -> lis
 
 def _alike(value: str, options: list[str]) -> tuple[str, ...]:
     """Files of the same list whose names share the most words. Whether one can stand in is for whoever chooses to judge."""
-    words = {*re.findall(r"[a-z]+\d*|\d+[a-z]*", plain(value).lower())} - {"safetensors", "ckpt", "pth", "pt", "fp", "fp8", "fp16", "bf16", "int8", "scaled"}
-    shares = {option: len(words & {*re.findall(r"[a-z]+\d*|\d+[a-z]*", plain(option).lower())}) for option in options}
-    return tuple(sorted((option for option, share in shares.items() if share >= min(2, len(words))), key=lambda option: -shares[option])[:4])
+    words = _words(value) - {"fp", "fp8", "fp16", "bf16", "int8", "scaled"}
+    shares = {option: len(words & _words(option)) for option in options}
+    return tuple(sorted((option for option, share in shares.items() if share and share >= min(2, len(words))), key=lambda option: -shares[option])[:4])
+
+
+def _words(file: str) -> set[str]:
+    return {*_WORD.findall(normalize("NFC", _FILE.sub("", plain(file)).lower()))}
 
 
 def _said_by_author(document: dict[str, Any] | None) -> dict[str, dict[str, Any]]:

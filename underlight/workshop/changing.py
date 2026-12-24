@@ -252,3 +252,11 @@ def drop_step(draft: Draft, number: int) -> None:
         raise Trouble("no_such_step", given=number, count=len(pile) + 1)
     del pile[number - 2]
     draft.own.update({"steps": [draft.own["steps"][0], *pile]} if whole else {"then": pile})
+    if "out" in draft.own:
+        draft.own["out"] = _without_step(draft.own["out"], number)
+
+
+def _without_step(names: list[str], number: int) -> list[str]:
+    """The settings of that step go with it, and those of the later ones take the number their step has now."""
+    turns = [(setting, int(turn)) for setting, _, turn in (name.rpartition("_") for name in names)]
+    return [f"{setting}_{turn - (turn > number)}" for setting, turn in turns if turn != number]

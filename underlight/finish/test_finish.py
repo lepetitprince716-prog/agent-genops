@@ -124,6 +124,11 @@ class Reading(unittest.TestCase):
         paper = np.clip(flat + np.random.default_rng(1).normal(0, 1.5 / 255, flat.shape[:2])[..., None], 0, 1).astype(np.float32)
         self.assertEqual((parts.is_grainy(flat), parts.is_grainy(paper)), (False, True))
 
+    def test_a_picture_smaller_than_a_calm_place_has_no_grain(self):
+        for size in ((1, 1), (2, 300), (16, 16), (300, 17)):
+            with self.subTest(size):
+                self.assertFalse(parts.is_grainy(np.random.default_rng(1).random((*size, 3), np.float32)))
+
     def test_places_come_from_left_to_right_where_they_are(self):
         """A stand-in for the network marks one place in its own pixels; the answer is in shares of the picture."""
         def network(picture):
@@ -352,6 +357,14 @@ class Desk(unittest.TestCase):
         with mock.patch.object(desk, "_seen", side_effect=lambda call, picture: self.assertEqual(picture.size, (600, 400)) or places.read(self.seen)):
             told = desk.find_parts(self.chat)
         self.assertEqual((told.result["version"], told.next.given["settings"]["picture"]), (worn.id, worn.id))
+
+    def test_a_grey_picture_of_sixteen_bits_is_looked_at_as_it_is(self):
+        grey = np.linspace(0, 65535, 600).astype(np.uint16)[None].repeat(400, 0)
+        Image.fromarray(grey).save(self.root / "output" / "deep.png")
+        sheets.change(self.page, self.sheet, "v1", picture="deep.png")
+        with mock.patch.object(desk, "_seen", return_value=[]) as looked:
+            desk.find_parts(self.chat)
+        np.testing.assert_allclose(np.asarray(looked.call_args.args[1])[0], np.rint(grey[0] / 257)[:, None].repeat(3, 1), atol=1)
 
     def test_others_can_ask_how_many_faces_are_too_small_to_grow(self):
         self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]

@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from .form import places, welded
+from .form import downwards, places, welded
 from .glb import Solid
 
 SHOWN = ("walk", "wave", "reach_up", "sit", "crouch", "run")
@@ -72,7 +72,7 @@ def _turned(solid: Solid, pose: str) -> dict[str, np.ndarray]:
     rest = np.linalg.inv(solid.rests)[:, :3, 3]
     chest = max((name for name in known if name.startswith("Spine")), default="")
     stands, found = {-1: np.eye(3)}, {}
-    for number in _downwards(solid):
+    for number in downwards(solid):
         bone, name = solid.bones[number], whose.get(number, "")
         above = stands[bone.before]
         own = np.eye(3)
@@ -145,15 +145,6 @@ def eased(solid: Solid) -> Solid:
 
 _STEEP, _AROUND, _ROUNDS = 15, 0.06, 150
 """Going over completely within a fifteenth of its height is steep. What is eased lies within this share of it."""
-
-
-def _downwards(solid: Solid) -> list[int]:
-    order, waiting = [], [number for number, bone in enumerate(solid.bones) if bone.before < 0]
-    while waiting:
-        number = waiting.pop()
-        order.append(number)
-        waiting += [other for other, bone in enumerate(solid.bones) if bone.before == number]
-    return order
 
 
 def _between(one: np.ndarray, two: np.ndarray) -> np.ndarray:

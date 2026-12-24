@@ -1,6 +1,7 @@
 import copy
 import json
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -16,7 +17,7 @@ from underlight.drawers import gallery, library
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, faces, gist, job, own_card, running, steps, work
+from underlight.workshop import carried, desk, faces, gist, job, needs, own_card, running, steps, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -84,6 +85,16 @@ class Reading(Bench):
         document["links"] = [[*link[:3], 20, 0, "MODEL"] if link[3] == 8 else [link[0], 21, *link[2:]] if link[1] == 8 else link for link in document["links"]]
         self.assertEqual(plain(job.read(document, self.nodes).graph), plain(ran()))
 
+    def test_a_wire_counts_where_a_part_names_it_and_not_where_the_list_beside_the_parts_still_holds_it(self):
+        document = heron()
+        draw = next(sheet for sheet in document["definitions"]["subgraphs"] if sheet["name"] == "Draw")
+        document["links"].append([90, 4, 0, 9, 2, "CONDITIONING"])
+        draw["links"] += [
+            {"id": 91, "origin_id": -10, "origin_slot": 3, "target_id": 31, "target_slot": 2, "type": "CONDITIONING"}, {"id": 92, "origin_id": 31, "origin_slot": 0, "target_id": -20, "target_slot": 0, "type": "LATENT"},
+        ]
+        next(link for link in document["links"] if link[0] == 7)[4] = 0
+        self.assertEqual(plain(job.read(document, self.nodes).graph), plain(ran()))
+
     def test_what_nothing_hangs_on_is_left_out(self):
         self.assertEqual({*ran()} - {*job.in_use(job.read(heron(), self.nodes).graph, self.nodes)}, {"13"})
 
@@ -148,6 +159,26 @@ class Reading(Bench):
         self.assertTrue(all(ask.args[0].startswith("/object_info/") for ask in self.comfy.get.call_args_list))
         self.comfy.post.assert_not_called()
         self.assertFalse((self.where.data / own_card.FOLDER).exists())
+
+
+class Files(Bench):
+    def test_a_file_is_known_again_when_only_its_folder_or_the_signs_between_its_letters_differ(self):
+        for wanted, here in (
+            ("ink/Thin lines.safetensors", "thin_lines.safetensors"), ("水彩_v1.safetensors", "lora\\水彩-V1.safetensors"), ("카페 1.safetensors", unicodedata.normalize("NFD", "카페_1.safetensors")),
+        ):
+            self.assertEqual(needs.nearest_name(wanted, ["油画_v1.safetensors", "1.safetensors", here]), here)
+
+    def test_a_name_in_another_script_never_stands_for_a_file_of_another_name(self):
+        for wanted in ("水彩_v1.safetensors", "アニメ v1.safetensors", "수채화-v1.safetensors", "Акварель_v1.safetensors", "水彩.safetensors"):
+            self.assertEqual(needs.nearest_name(wanted, ["油画_v1.safetensors", "v1.safetensors", "油画.safetensors"]), "", wanted)
+        document = heron()
+        document["nodes"][2]["widgets_values"][0] = "水彩.safetensors"
+        self.nodes["LoraLoaderModelOnly"]["input"]["required"]["lora_name"] = [["油画.safetensors"]]
+        self.assertIn("MODEL 水彩.safetensors: missing", desk.read_workflow(self.chat, self.file(document)).result["gist"])
+
+    def test_only_a_file_that_shares_a_word_is_offered_instead(self):
+        there = ["ae.safetensors", "flux.gguf", "水彩 柔和.gguf"]
+        self.assertEqual([needs._alike(wanted, there) for wanted in ("水彩.gguf", "油画.gguf")], [("水彩 柔和.gguf",), ()])
 
 
 class Gist(Bench):
@@ -343,6 +374,26 @@ class Steps(Bench):
         self.finish(sheet, "v1")
         self.finish(sheet, "v2")
         self.assertEqual(desk.steps_on(self.call("page"), sheet).result["could_keep"], [])
+
+    def test_a_step_that_is_left_out_takes_its_settings_off_the_card(self):
+        card = self.kept()
+        desk.change_card(self.chat, card.id, then={"card": self.enlarges.id, "settings": {"upscale": 4}})
+        self.assertEqual(desk.change_card(self.chat, card.id, outside=["upscale_2", "upscale_3"]).result["outside"][-2:], ["upscale_2 3", "upscale_3 4"])
+        self.assertEqual(desk.change_card(self.chat, card.id, drop_step=2).result["outside"][-2:], ["steps 24", "upscale_2 4"])
+        self.assertEqual(desk.change_card(self.chat, card.id, drop_step=2).result["outside"][-1], "steps 24")
+        for _ in range(2):
+            desk.undo_change(self.chat, card.id)
+        self.assertEqual(desk._outside(shelf.card(card.id))[-2:], ["upscale_2 3", "upscale_3 4"])
+
+    def test_a_card_whose_steps_do_not_fit_its_settings_does_not_take_the_others_away(self):
+        card = self.kept()
+        data = json.loads((card.folder / "card.json").read_text(encoding="utf-8"))
+        for number, spoilt in enumerate(({"out": ["upscale_7"]}, {"steps": []})):
+            path = card.folder.with_name(f"spoilt_{number}") / "card.json"
+            path.parent.mkdir()
+            path.write_text(json.dumps({**data, "own": {**data["own"], **spoilt}}), encoding="utf-8")
+        own_card.look_again()
+        self.assertEqual({*shelf.cards()} - {*shelf.ours()}, {self.draws.id, self.enlarges.id, card.id})
 
     def test_words_that_only_came_along_are_those_of_the_new_idea(self):
         sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id).result["sheet"]

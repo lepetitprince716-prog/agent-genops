@@ -105,6 +105,14 @@ class Handed(Place):
         self.assertNotIn("skip_until_initial_step", told[1])
         self.assertEqual(hearing.begun(self.place, 2), 480)
 
+    def test_a_slow_start_told_in_steps_is_handed_as_steps(self):
+        plan = plan_of(self.place, recipes.recipes()["anima-style"], "sd-scripts", 16)
+        for warmup, handed in ((100.0, 100), (1.0, 1), (0.05, 0.05)):
+            now = trainers.begin(replace(plan, values={**plan.values, "warmup": warmup}), self.place, 1)
+            Path(now.here).mkdir(parents=True, exist_ok=True)
+            told = handing.hand(now).files["settings.toml"]
+            self.assertEqual((told["lr_scheduler"], told["lr_warmup_steps"], type(told["lr_warmup_steps"])), ("constant_with_warmup", handed, type(handed)))
+
     def test_moss_gets_its_two_sizes_and_keeps_its_one_folder(self):
         plan = plan_of(self.place, recipes.recipes()["moss-style"], "moss-thin-core", 16)
         for part in (1, 2):

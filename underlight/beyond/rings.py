@@ -39,7 +39,7 @@ class Plan:
 
 def plan(old: Box, whole: Box, share: float = WIDEST, pixels: int = PIXELS) -> Plan:
     bounds = [old, *grown(old, whole, share)]
-    views = [seen(before, after, pixels) for before, after in zip(bounds, bounds[1:])]
+    views = [seen(before, after, pixels, share) for before, after in zip(bounds, bounds[1:])]
     soft = min(view.scale for view in views) < _SOFT
     return Plan([*zip(bounds, views)], tiles(old, whole, round(pixels**0.5 / GRID) * GRID) if soft else [])
 
@@ -83,22 +83,23 @@ def _further(box: Box, whole: Box, share: float) -> Box:
     return Box(box.left - step[0], box.top - step[1], box.right + step[2], box.bottom + step[3])
 
 
-def seen(before: Box, after: Box, pixels: int) -> View:
+def seen(before: Box, after: Box, pixels: int, share: float = WIDEST) -> View:
     """The view for one ring: all of the picture, or for a long one the end where the paper grew. About as large as the model likes, it is taken pixel for pixel."""
-    box = _near(before, after)
+    box = _near(before, after, share)
     scale = (pixels / (box.width * box.height)) ** 0.5
     scale = 1.0 if _AS_IT_IS[0] <= 1 / scale**2 <= _AS_IT_IS[1] else scale
     across, down = (-(-side * scale // GRID) * GRID for side in (box.width, box.height))
     return View(Box(box.left, box.top, box.left + round(across / scale), box.top + round(down / scale)), int(across), int(down))
 
 
-def _near(before: Box, after: Box) -> Box:
+def _near(before: Box, after: Box, share: float) -> Box:
     left, top, right, bottom = after.left, after.top, after.right, after.bottom
     grew = (before.left - left, before.top - top, right - before.right, bottom - before.bottom)
-    most_wide, most_high = round(after.height * LONGEST_VIEW), round(after.width * LONGEST_VIEW)
-    if after.width > most_wide and not (grew[0] and grew[2]):
+    across, down = grew[0] + grew[2], grew[1] + grew[3]
+    most_wide, most_high = round(max(after.height * LONGEST_VIEW, across / share)), round(max(after.width * LONGEST_VIEW, down / share))
+    if after.width > most_wide and not (down or grew[0] and grew[2]):
         left, right = (max(left, right - most_wide), right) if grew[2] else (left, left + most_wide)
-    elif after.height > most_high and not (grew[1] and grew[3]):
+    elif after.height > most_high and not (across or grew[1] and grew[3]):
         top, bottom = (max(top, bottom - most_high), bottom) if grew[3] else (top, top + most_high)
     return Box(left, top, right, bottom)
 

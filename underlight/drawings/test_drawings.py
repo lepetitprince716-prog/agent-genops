@@ -347,6 +347,16 @@ class Files(unittest.TestCase):
             files.keep(target, files.drawing(path))
             self.assertEqual([pixels.read(one).values.dtype for one in (target, files.clear_beside(target))], [np.uint16] * 2)
 
+    def test_a_file_that_does_not_tell_its_dots_per_inch_gets_its_layers_too(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            for name, said in (("a.tif", {}), ("b.png", {"dpi": (0, 0)}), ("c.jpg", {"dpi": (1, 1)}), ("d.tif", {"dpi": (600, 600)})):
+                with self.subTest(name):
+                    path, target = Path(folder) / name, Path(folder) / "out.png"
+                    house(100).save(path, **said)
+                    drawn = files.drawing(path)
+                    Laid(drawn, find_areas(drawn.marks)).save(target)
+                    self.assertEqual(round(read_psd(target.with_suffix(".psd")).dpi), 600 if name == "d.tif" else 300)
+
     def test_areas_grow_smoothly(self) -> None:
         down, across = np.mgrid[0:60, 0:60]
         large = enlarged((across > down).astype(np.int32) + 1, (600, 600))
@@ -361,6 +371,38 @@ class Files(unittest.TestCase):
         x, y = map(float, re.search(r'd="M([\d.]+) ([\d.]+)', drawn).groups())
         self.assertLess(abs(y - 49.5) + min(abs(x - 20), abs(x - 180)), 6)
         self.assertLess(abs(float(re.search(r'stroke-width="([\d.]+)"', drawn)[1]) - 6), 1)
+
+    def test_strokes_go_straight_into_a_corner_and_on_along_a_curve(self) -> None:
+        drawn = Image.new("L", (300, 300))
+        ImageDraw.Draw(drawn).rectangle((50, 50, 249, 249), outline=255, width=4)
+        ImageDraw.Draw(drawn).ellipse((90, 90, 209, 209), outline=255, width=4)
+        cover = np.asarray(drawn, np.float32) / 255
+        for x, y in along(strokes_svg.svg(cover)):
+            self.assertTrue(cover[int(y), int(x)], f"a stroke leaves its line at {x:.0f}, {y:.0f}")
+
+    def test_strokes_hold_every_dot(self) -> None:
+        for wide in range(2, 13):
+            cover = np.zeros((40, 40), np.float32)
+            down, across = np.mgrid[:40, :40] - (19.5 - wide % 2 / 2)
+            cover[np.hypot(down, across) <= wide / 2] = 1
+            with self.subTest(wide=wide):
+                drawn = strokes_svg.svg(cover)
+                self.assertEqual(drawn.count("<path"), 1)
+                self.assertLess(np.abs(along(drawn) - 20).max(), 1.1)
+
+
+def along(drawn: str) -> np.ndarray:
+    """Points on the way of every stroke."""
+    found = []
+    for way in re.findall(r'<path d="([^"]+)"', drawn):
+        points = np.array(re.findall(r"-?[\d.]+", way), float).reshape(-1, 2)
+        share = np.linspace(0, 1, 9)[:, None]
+        if "C" not in way:
+            found += [a + share * (b - a) for a, b in zip(points, points[1:])]
+        for at in range(0, len(points) - 1 if "C" in way else 0, 3):
+            a, one, two, b = points[at:at + 4]
+            found.append((1 - share) ** 3 * a + 3 * (1 - share) ** 2 * share * one + 3 * (1 - share) * share**2 * two + share**3 * b)
+    return np.concatenate(found)
 
 
 if __name__ == "__main__":

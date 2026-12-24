@@ -1,5 +1,6 @@
 import io
 import json
+import struct
 import tempfile
 import unittest
 from fractions import Fraction
@@ -32,6 +33,13 @@ def clip(path, count=17, rate=16):
             image.paste((250, 220, 90), (number * 8, 30, number * 8 + 12, 60))
             written.mux(stream.encode(av.VideoFrame.from_image(image)))
         written.mux(stream.encode(None))
+
+
+def turned(path, target):
+    """The same clip as a telephone writes it that was held upright: the pictures lie on their side, and the file says how they are to be turned."""
+    lies, stands = (struct.pack(">9i", *matrix) for matrix in ((1 << 16, 0, 0, 0, 1 << 16, 0, 0, 0, 1 << 30), (0, 1 << 16, 0, -1 << 16, 0, 0, 0, 0, 1 << 30)))
+    before, track, after = path.read_bytes().partition(b"tkhd")
+    target.write_bytes(before + track + after.replace(lies, stands, 1))
 
 
 def light_at(image):
@@ -285,6 +293,18 @@ class Film(Desk):
                 long = sum(image.seek(number) or image.info["duration"] for number in range(image.n_frames))
                 self.assertEqual(image.n_frames, 41)
                 self.assertAlmostEqual(long, 41_000 / rate, delta=40)
+
+    def test_a_clip_filmed_upright_stands_upright_in_all_that_is_taken_from_it(self):
+        flat, path = self.root / "flat.mp4", self.root / "upright.mp4"
+        clip(flat)
+        turned(flat, path)
+        taken = {"cover": film.upright(path, 0), "picture": film.picture(path, 0), "strip": film.strip(path)[0][0]}
+        taken |= {kind: Image.open(io.BytesIO(made(path))) for kind, made in (("gif", film.as_gif), ("webp", film.as_webp))}
+        for name, image in taken.items():
+            with self.subTest(name):
+                self.assertEqual(image.size, (96, 160))
+                above, below = (image.convert("RGB").getpixel((50, y))[0] for y in (6, 153))
+                self.assertGreater(above, below + 150)
 
     def test_what_is_given_away_has_no_words_in_it(self):
         path = self.root / "with-words.mp4"

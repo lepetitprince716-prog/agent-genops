@@ -103,6 +103,15 @@ class Beyond(unittest.TestCase):
         self.assertTrue(made["ok"], made)
         self.assertEqual(self.sides(), (0, 500, 0, 0))
 
+    def test_a_shape_a_few_pixels_away_is_drawn_as_it_was_shown_and_again_with_other_words(self):
+        self.sheet = self.bring(Image.new("RGB", (800, 796)))
+        shown = operations.run("lay_paper", {"sheet": self.sheet, "paper": {"shape": "square"}}, self.at("chat"))
+        made = operations.run(shown["next"]["do"], {**shown["next"]["with"], "idea": "a beach", "prompt": "a beach"}, self.at("chat"))
+        self.assertTrue(made["ok"], made)
+        self.assertEqual(self.sides(), (0, 2, 0, 2))
+        operations.run("make", {"idea": "a forest", "prompt": "a forest", "card": "draw_beyond", "sheet": self.sheet}, self.at("chat"))
+        self.assertEqual(self.sides(), (0, 2, 0, 2))
+
     def test_what_cannot_be_drawn_is_said_before_the_press_with_a_way_on_that_works(self):
         for paper, code in (({"top": 0, "left": 0}, "no_paper"), ({"all": 3}, "paper_too_large"), ({"shape": "round"}, "wrong_paper"), ({"above": 1}, "wrong_paper")):
             with self.assertRaises(Trouble, msg=paper) as raised:

@@ -49,6 +49,19 @@ class Rings(unittest.TestCase):
                 self.assertGreater((there & seen).sum() / seen.sum(), 1 - RING - 0.06, (whole, view))
                 old = ring
 
+    def test_a_long_picture_is_drawn_on_along_its_whole_side_and_past_its_end(self):
+        for old, whole in (
+            (Box(0, 200, 3000, 700), Box(0, 0, 3000, 700)), (Box(0, 200, 3000, 700), Box(0, 0, 3200, 700)), (Box(200, 0, 700, 3000), Box(0, 0, 700, 3000)), (Box(200, 0, 700, 3000), Box(0, 0, 700, 3200)),
+            (Box(0, 0, 3000, 500), Box(0, 0, 4000, 500)), (Box(500, 0, 1500, 100), Box(0, 0, 1500, 100)), (Box(0, 0, 100, 1000), Box(0, 0, 100, 1600)),
+        ):
+            room = Box(0, 0, whole.width + 64, whole.height + 64)
+            done = filled(old, room)
+            for before, view in rings.plan(old, whole, RING).rings:
+                seen, there = filled(view.box, room), filled(before, room)
+                self.assertLessEqual((seen & ~there).sum() / seen.sum(), RING + 0.06, (whole, view))
+                done |= seen & ~there
+            self.assertTrue(done[whole.rows].all(), whole)
+
     def test_the_second_pass_leaves_nothing_soft(self):
         for old, whole in PAPERS:
             left = ~filled(old, whole)

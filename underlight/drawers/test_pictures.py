@@ -69,6 +69,17 @@ class Remembering(Pictures):
             if ending == ".webp":
                 self.assertEqual(memory.understand(written.texts).words, "a tram in the rain")
 
+    def test_a_comment_is_read_whichever_letter_it_begins_with(self):
+        for words in ("a tram", "雨の中の電車", "一辆电车", "трамвай"):
+            for order in ("utf-16-be", "utf-16-le", "utf-16"):
+                for ending, kind in ((".jpg", "JPEG"), (".webp", "WEBP")):
+                    exif = Image.Exif()
+                    exif.get_ifd(0x8769)[0x9286] = b"UNICODE\0" + WEBUI.replace("a tram, <lora:rain:0.7>", words).encode(order)
+                    path = self.root / "output" / f"one{ending}"
+                    Image.new("RGB", (40, 30)).save(path, kind, exif=exif)
+                    known = memory.understand(picture_file.read(path).texts)
+                    self.assertEqual((known.words, known.negative, known.seed), (words, "blurry", 41), (order, kind))
+
     def test_an_endless_text_and_broken_files_cost_nothing(self):
         self.picture("long.png", {"workflow": "x" * 50_000_000, "parameters": "a tram"})
         (self.root / "output" / "broken.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\xff" * 40)

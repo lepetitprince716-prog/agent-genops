@@ -42,7 +42,12 @@ def pictures(path: Path) -> Iterator[Image]:
 
     with av.open(str(path)) as opened:
         for frame in opened.decode(opened.streams.video[0]):
-            yield frame.to_image()
+            yield _seen(frame)
+
+
+def _seen(frame: Any) -> Image:
+    """Turned the way its camera was held."""
+    return frame.to_image().rotate(getattr(frame, "rotation", 0), expand=True)
 
 
 def picture(path: Path, number: int) -> Image:
@@ -65,7 +70,7 @@ def strip(path: Path, count: int = 6) -> tuple[list[Image], list[str]]:
 
 
 def upright(path: Path, near: int) -> Image:
-    """The first picture one can begin at before this one, at once also in a long film, and turned the way its camera was held."""
+    """The first picture one can begin at before this one, at once also in a long film."""
     import av
 
     with av.open(str(path)) as opened:
@@ -75,7 +80,7 @@ def upright(path: Path, near: int) -> Image:
         frame = next(opened.decode(film), None)
         if frame is None:
             raise ValueError("there is no picture in this clip")
-        return frame.to_image().rotate(getattr(frame, "rotation", 0), expand=True)
+        return _seen(frame)
 
 
 def without_words(path: Path) -> bytes:

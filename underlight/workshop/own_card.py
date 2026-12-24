@@ -206,7 +206,7 @@ class Shelf:
             try:
                 card = steps.of_file(data, path.parent, {**shelf.ours(), **found}) if data["own"].get("kind") == "steps" else read(data, path)
                 found[card.id] = card
-            except (OSError, ValueError, KeyError, TypeError, AttributeError, Trouble) as error:
+            except (OSError, ValueError, LookupError, TypeError, AttributeError, Trouble) as error:
                 if self._told.get(path) != str(error):
                     self._told[path] = str(error)
                     log.warning("the card %s cannot be read: %s", path.parent.name, error)

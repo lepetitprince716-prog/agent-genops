@@ -271,13 +271,16 @@ def _opened(path: str, _changed: int, _size: int) -> Any:
     values = read.values
     if values.dtype != np.uint8:
         values = np.rint(values.astype(np.float32) / read.most * 255).astype(np.uint8)
-    if values.shape[2] < 3:
+    grey = values.shape[2] < 3
+    if grey:
         values = np.concatenate([np.repeat(values[..., :1], 3, axis=2), values[..., 1:]], axis=2)
     if read.profile:
         try:
             profile = ImageCms.ImageCmsProfile(io.BytesIO(read.profile))
-            if profile.profile.xcolor_space.strip() == "RGB" and "sRGB" not in ImageCms.getProfileDescription(profile):
-                colours = ImageCms.profileToProfile(Image.fromarray(values[..., :3]), profile, ImageCms.ImageCmsProfile(io.BytesIO(srgb_profile())), renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC)
+            space = profile.profile.xcolor_space.strip()
+            if (space == "RGB" or space == "GRAY" and grey) and "sRGB" not in ImageCms.getProfileDescription(profile):
+                seen = Image.fromarray(values[..., 0] if space == "GRAY" else values[..., :3])
+                colours = ImageCms.profileToProfile(seen, profile, ImageCms.ImageCmsProfile(io.BytesIO(srgb_profile())), renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="RGB")
                 values = np.concatenate([np.asarray(colours), values[..., 3:]], axis=2)
         except (OSError, ImageCms.PyCMSError):
             pass
@@ -352,14 +355,14 @@ def _about(picture: Any) -> _About:
     known = _abouts.get(id(picture))
     if known is None:
         read = scene.read_scene(_small(picture).astype(np.float32) / 255)
-        grid, (left, top, right, bottom) = read["grid"], read["frame"]
+        grid = read["grid"]
         figure, rough = (np.array(grid[name]).reshape(grid["rows"], grid["columns"]) for name in ("figure", "rough"))
         # Smoke stands out as well, but what the picture is about has hard edges and seldom lies along the border.
         down, along = (np.minimum(2 * np.sin(np.pi * (np.arange(count) + 0.5) / count), 1) for count in figure.shape)
         weight = figure ** 2 * (0.1 + rough / max(float(rough.max()), 1e-6)) * down[:, None] * along + 1e-5
-        # The edge of a print is rough, so a cut inside it stays a little away from it.
-        rough_edge = [_ROUGH_EDGE * (side not in (0, end)) for side, end in ((left, 0), (top, 0), (right, 1000), (bottom, read["tall"]))]
-        printed = ((left + rough_edge[0]) / 1000, (top + rough_edge[1]) / read["tall"], (right - rough_edge[2]) / 1000, (bottom - rough_edge[3]) / read["tall"])
+        # The edge of a print is rough, so a cut inside it stays a little away from it. The frame is told in tenths: closer than one to the end there is no edge.
+        ends = (0, 1000), (0, read["tall"]), (1000, 1000), (read["tall"], read["tall"])
+        printed = tuple((end if abs(side - end) < 0.1 else side - _ROUGH_EDGE if end else side + _ROUGH_EDGE) / long for side, (end, long) in zip(read["frame"], ends))
         known = _About(picture, weight, figure, read["inks"]["paper"], printed)
         _abouts.clear()
         _abouts[id(picture)] = known

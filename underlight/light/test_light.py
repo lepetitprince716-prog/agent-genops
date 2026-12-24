@@ -7,16 +7,19 @@ import sys
 import tempfile
 import unittest
 from dataclasses import replace
+from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageCms
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight import cards
 from underlight.cards import first_part, from_editor, knobs, posters, pretend, shelf, turning
 from underlight.cards.test_dials import GoingOn
+from underlight.circle import pixels
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import ForNow, Places
@@ -143,6 +146,50 @@ class LightTest(unittest.TestCase):
             self.assertLess(max(np.abs(getattr(back, name) - getattr(self.forms, name)).max() for name in ("lean", "height", "near", "rim")), 1e-3)
             store.path_of(Path(folder), "ab12").write_bytes(b"cut off")
             self.assertIsNone(store.read(Path(folder), "ab12"))
+
+
+class StillTest(unittest.TestCase):
+    """What a browser gets that cannot draw the light itself."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.picture, depth = ball_before_the_sky()
+        cls.forms = forms(cls.picture, depth)
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.call = Call("en", "page", Places(*[self.folder] * 5, {}), mock.Mock())
+
+    def still(self, own: pixels.Pixels, *lit: Lamp) -> Image.Image:
+        pixels.write(self.folder / "own.png", own)
+        store.write(self.call.places.data, store.key_of(self.folder / "own.png"), self.forms)
+        paper = sheets.new(self.call, "own")
+        version = sheets.add(self.call, paper.id, card="", choice="", picture="own.png", state="done", width=240, height=240)
+        with mock.patch.dict(sys.modules, {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.folder / "temp"))}):
+            answer = operations.run("shine", {"sheet": paper.id, "version": version.id, "lamps": lamps.told(lit)}, self.call)
+        return Image.open(self.folder / "temp" / parse_qs(urlsplit(answer["result"]["picture"]).query)["filename"][0])
+
+    def test_what_is_clear_in_a_picture_stays_clear_and_its_hidden_colours_unseen(self) -> None:
+        clear = np.hypot(*(np.mgrid[0:240, 0:240] / 240 - 0.5)) > 0.3
+        colours = np.where(clear[..., None], 0, self.picture * 255).round().astype(np.uint8)
+        with self.still(pixels.Pixels(np.dstack([colours, np.where(clear, 0, 255).astype(np.uint8)])), Lamp()) as still:
+            seen = np.asarray(still.convert("RGBA"))
+        self.assertEqual((seen[clear][:, 3].max(), seen[100:140, 100:140, 3].min()), (0, 255))
+
+    def test_colours_are_those_of_the_picture_that_is_kept(self) -> None:
+        own = pixels.Pixels((self.picture * 255).round().astype(np.uint8), profile=ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes())
+        with self.still(own, Lamp()) as still:
+            self.assertEqual(still.info.get("icc_profile"), own.profile)
+            seen = np.asarray(still.convert("RGB")) / 255
+        self.assertLess(np.abs(seen - shade.lit(own.shares(), self.forms, [Lamp()])).mean(), 0.01)
+
+    @unittest.skipUnless(find_spec("av"), "sixteen bits are read with PyAV")
+    def test_a_grey_picture_of_sixteen_bits_is_not_burnt_white(self) -> None:
+        grey = np.linspace(0, 65535, 240 * 240).round().astype(np.uint16).reshape(240, 240, 1)
+        with self.still(pixels.Pixels(grey), Lamp(strength=0)) as still:
+            self.assertLess(np.abs(np.asarray(still.convert("RGB")) / 255 - grey / 65535).max(), 0.02)
 
 
 class LampsTest(unittest.TestCase):

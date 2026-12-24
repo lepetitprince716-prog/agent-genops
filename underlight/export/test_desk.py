@@ -19,7 +19,7 @@ from underlight.cards.pretend import with_cards
 from underlight.export import desk, press
 from underlight.export.cut import cut, ground, whole, with_faces
 from underlight.export.places import SHEET_EDGE, SHOWN, place_of, places, things
-from underlight.export.test_export import cmyk_profile
+from underlight.export.test_export import cmyk_profile, screen_profile
 from underlight.hub import Trouble, operations, pictures, saving, settings, sheets
 from underlight.hub.test_pictures import Table, noise
 from underlight.layers import read_psd
@@ -130,6 +130,14 @@ class Leaving(Table):
         with Image.open(self.saved(sheet, "web")[0]) as saved:
             np.testing.assert_allclose(saved.getpixel((4, 4)), (108, 255, 255), atol=6)
 
+    def test_a_grey_picture_with_a_profile_keeps_its_tones(self):
+        ramp = Image.fromarray(np.tile(np.arange(256, dtype=np.uint8), (16, 1)))
+        ramp.info["icc_profile"] = screen_profile("Gray Gamma 1.8", 1.8, grey=True)
+        file, _ = self.saved(self.drawn(ramp), "web")
+        light = (np.arange(256) / 255) ** 1.8
+        meant = 255 * np.where(light <= 0.0031308, 12.92 * light, 1.055 * light ** (1 / 2.4) - 0.055)
+        self.assertLess(np.abs(np.asarray(Image.open(file).convert("RGB")).astype(float) - meant[None, :, None]).max(), 3)
+
     def test_the_person_puts_the_frame_elsewhere_and_a_chat_saves_it_there(self):
         sheet = self.drawn(drawing())
         first = self.seen(sheet, "square")
@@ -149,6 +157,13 @@ class Leaving(Table):
             self.assertEqual(edge(self.saved(sheet, place)[0]), [bare] * 4, place)
         told = self.seen(sheet, "a4")
         self.assertAlmostEqual(told["window"][1], (1 - told["window"][3]) / 2, delta=0.005)
+
+    def test_a_picture_without_a_bare_edge_goes_out_down_to_its_last_row(self):
+        for size in ((300, 200), (208, 304)):
+            with self.subTest(size):
+                self.assertEqual(desk._about(np.asarray(drawing(*size, at=(100, 100)))).printed, (0, 0, 1, 1))
+        file, told = self.saved(self.drawn(drawing(300, 200, at=(100, 100))), "3:2")
+        self.assertEqual((Image.open(file).size, told.get("cut")), ((300, 200), None))
 
     def test_what_is_there_to_choose_is_told_before_the_picture_is_read(self):
         sheet = self.drawn(drawing())
