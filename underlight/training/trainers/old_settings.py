@@ -47,7 +47,7 @@ def read(file: Path, abouts: dict[str, About], a_look: int, repeats: int = 1, ba
     told = _flat(_parsed(file))
     able = [about for about in abouts.values() if about.writes]
     # A trainer that reads a list of texts names each one it does not know, with nothing behind it. Those do not count against it.
-    best = max((_as(about, told, file.parent, a_look, repeats, batch) for about in able), key=lambda one: ("rank" in one.taken or "rank" in one.refused, -sum(value != "" for value in one.strange.values()), len(one.taken) + len(one.refused)), default=None)
+    best = max((_as(about, told, file.parent, a_look, repeats, batch) for about in able), key=lambda one: ("rank" in one.taken or "rank" in one.refused, -sum(value != "" and name in told for name, value in one.strange.items()), len(one.taken) + len(one.refused)), default=None)
     # A training of ours always says its rank. Who does not find one there reads somebody else's words.
     if best is None or "rank" not in best.taken and "rank" not in best.refused:
         again = Repair("train_recipe")
@@ -74,7 +74,8 @@ def _parsed(file: Path) -> dict[str, Any]:
             told = yaml.safe_load(text)
         else:
             told = json.loads(text)
-        if not isinstance(told, dict):
+        # The pictures may stand in a file that is one list of sections.
+        if not isinstance(told, dict) and "" in _flat(told):
             raise ValueError("no settings in it")
         return told
     except (OSError, ValueError, ImportError) as error:
@@ -111,7 +112,7 @@ def _flat(node: Any, above: str = "") -> dict[str, Any]:
         pairs = ((str(number), one) for number, one in enumerate(node))
     else:
         return {above: node}
-    return {name: value for key, one in pairs for name, value in _flat(one, f"{above}.{key}" if above else str(key)).items()}
+    return {name: value for key, one in pairs for name, value in _flat(one, f"{above}.{key}" if above else str(key).lstrip("-")).items()}
 
 
 def _written(about: About) -> dict[str, Any]:

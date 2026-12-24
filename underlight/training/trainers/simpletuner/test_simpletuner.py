@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -5,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from underlight.training import recipes, trainers
-from underlight.training.trainers import copies, handing, hearing
+from underlight.training.trainers import copies, handing, hearing, old_settings
 from underlight.training.trainers.test_trainers import Place, plan_of, style_file
 
 FIELDS = "simpletuner/simpletuner_sdk/server/services/field_registry/sections/all.py"
@@ -153,3 +154,16 @@ class SimpleTuner(Place):
         done = subprocess.run([sys.executable, "-B", *command.words[1:]], cwd=command.folder)
         self.assertEqual((done.returncode, theirs.read_text(encoding="utf-8")), (3, "of another training"))
         self.assertEqual((Path(plan.here) / "debug.log").read_text(encoding="utf-8"), "train.py simpletuner False")
+
+    def old(self, pictures: list, **told) -> old_settings.Read:
+        """As its own example writes it: every name with two dashes, and the pictures in a file of their own that is a list."""
+        self.text("theirs/multidatabackend.json", json.dumps(pictures))
+        told = {"model_type": "lora", "lora_rank": 24, "data_backend_config": "config/multidatabackend.json", "tracker_run_name": "x", "vae_batch_size": 4, "learning_rate": "1e-4", **told}
+        return old_settings.read(self.text("theirs/config.json", json.dumps({f"--{name}": value for name, value in told.items()})), trainers.about.everyone(), 10)
+
+    def test_an_old_file_of_its_own_is_read_with_the_list_of_pictures_it_names(self):
+        caches = [{"id": f"words{number}", "type": "local", "dataset_type": "text_embeds", "cache_dir": "x", "write_batch_size": 1, "max_workers": 2, "read_batch_size": number, "disabled": False} for number in range(1, 6)]
+        read = self.old([{"id": "p", "type": "local", "instance_data_dir": "/x", "resolution": 768, "caption_strategy": "textfile"}, *caches], max_train_steps=100, train_batch_size=2)
+        self.assertEqual((read.trainer, read.steps, read.not_there, read.refused), ("SimpleTuner", 100, [], {}))
+        self.assertEqual({name: read.taken[name] for name in ("rank", "learning_rate", "resolution", "batch", "looks")}, {"rank": 24, "learning_rate": 1e-4, "resolution": 768, "batch": 2, "looks": 20})
+        self.assertEqual({name for name in read.strange if "." not in name}, {"vae_batch_size"})
