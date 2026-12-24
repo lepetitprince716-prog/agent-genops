@@ -13,15 +13,26 @@ function Test-Running([string]$Root) {
 function Start-Background([string]$Folder) {
     $root = Resolve-Folder $Folder
     if (Test-Running $root) { Write-Progress-Of $root 0; return }
+    if (-not (Test-Ours $root) -and (Test-Unanswered)) { Write-Questions; return }
     [void](Assert-Computer $Engine $Smi)
     Assert-Folder $root $Engine
     $script:Log = Join-Path $root '_setup\install.log'
-    Write-Log 'goes on in the background'
+    Write-Log "goes on in the background. The person said: $PersonSaid"
     $file = Get-ProgressFile $root
     [IO.File]::WriteAllText($file, '{"step":""}')
     $words = "-NoProfile -ExecutionPolicy Bypass -File $(Get-Quoted (Join-Path $PSScriptRoot 'underlight.ps1')) -New $(Get-Quoted $root) $(if ($Start) { '-Start' }) $script:HandedOn -Language $script:Language -Report `"$file`""
     Start-Apart $words
     Write-Host "$(Say 'setup.begun') $(Say 'setup.time')`n`nTELL THE PERSON THIS NOW. This line shows how far it is:`n$(Get-Line "-Progress $(Get-Quoted $root)")"
+}
+
+# An AI does what the last answer tells it, and forgets what stood before. Without the person's words it hears the questions again.
+function Test-Unanswered { -not $PersonSaid.Trim() -or $PersonSaid -match '[<>]' }
+
+function Write-Questions {
+    $script:Ending = 1
+    Get-Found
+    Write-Host "`nNot begun: -PersonSaid has to hold what the person answered."
+    Write-Found $script:State.done
 }
 
 # Through the shell of Windows: only so it inherits nothing. A caller that reads our output waits until everybody has closed it.

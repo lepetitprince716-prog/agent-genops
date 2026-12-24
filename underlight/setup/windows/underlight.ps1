@@ -10,6 +10,7 @@ Puts Underlight on this computer.
 
   -Start          open the desk when it is done
   -Background     with -New: comes back at once, and the work goes on by itself
+  -PersonSaid     with -Background or -Into: what the person answered to the questions of -Check
   -Language       en, zh-Hans, zh-Hant, ja, ko
   -From           another address of the ComfyUI archive, or the file itself; it still has to be the right one
   -NoShortcut     no shortcut on the desktop
@@ -17,7 +18,7 @@ Puts Underlight on this computer.
 #>
 param(
     [string]$New, [string]$Into, [string]$Remove, [string]$Progress, [switch]$Check, [switch]$Start, [switch]$Background, [string]$Language, [string]$From,
-    [switch]$NoShortcut, [switch]$KeepDownload, [string]$ShortcutIn, [string]$Smi, [string]$Report
+    [switch]$NoShortcut, [switch]$KeepDownload, [string]$PersonSaid, [string]$ShortcutIn, [string]$Smi, [string]$Report
 )
 $ErrorActionPreference = 'Stop'
 foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
@@ -137,6 +138,7 @@ try {
     elseif ($Check) { Get-Found }
     elseif ($New -and $Background) { Start-Background $New; exit $Ending }
     elseif ($New) { Install-New $New }
+    elseif ($Into -and -not $Report -and (Test-Unanswered)) { Write-Questions; exit $Ending }
     elseif ($Into) { Install-Into $Into }
     elseif ($Remove) { Remove-From $Remove }
     else {
