@@ -76,9 +76,9 @@ Parts stand in columns from left to right, each as close as it can to the one th
 
 ## Checking
 
-`python underlight/check.py canvas` runs the tests of this part and of the compiler.
+In the folder of the pack, or a piece with `--tests`, `python check.py canvas` tests this part and the compiler.
 
-`python underlight/canvas/compare.py --tools <folder with puppeteer-core> --out <folder> --look <graph.json> ...` opens each sheet in the editor of a running ComfyUI and holds what the editor would run against the graph, field for field. Only this proves that a sheet is right: run it after every change here and after an update of ComfyUI's editor. `--turn` turns one value on every sheet and node of every level and checks that it arrives where it should and nowhere else, also after saving and opening. `--look` adds pictures of the sheet and of the inside of its cards, `--plain` leaves our look away, `--definitions` takes a saved `/object_info`, so that nodes that are not installed can be checked too.
+`python canvas/compare.py --chrome <its program> --tools <folder with puppeteer-core> --out <folder> <graph.json> ...` opens each sheet in the editor of a running ComfyUI (`--url`) and holds what it would run against the graph, field for field. Only this proves a sheet right: run it after every change and every update of ComfyUI's editor. `npm install puppeteer-core` makes the folder. `--turn` turns one value on every card and node and checks that it arrives where it should and nowhere else, also after saving and opening. `--look` adds pictures of the sheet and the inside of its cards, `--plain` leaves our look away, `--definitions` takes a saved `/object_info`, for nodes not installed.
 
 ## What bites
 
