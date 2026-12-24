@@ -11,7 +11,7 @@
  "grade.shadows": "Dark",
  "grade.midtones": "Middle",
  "grade.highlights": "Bright",
- "grade.disc": "{tone}: pull toward a colour. Arrow keys work too.",
+ "grade.disc": "{tone}: pull towards a colour. Arrow keys work too.",
  "grade.place": "Circle a spot",
  "grade.place.done": "Done circling",
  "grade.place.keeps": "The spot stays",
@@ -20,5 +20,5 @@
  "grade.keep": "Keep these colours",
  "grade.back": "Reset",
  "grade.stage": "The picture in its new colours",
- "grade.blind": "This browser cannot show the colours while you turn. Press the button to see them."
+ "grade.blind": "This browser cannot show the colours while you change them. Press the button to see them."
 }

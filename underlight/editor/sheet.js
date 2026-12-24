@@ -15,7 +15,9 @@ const settled = () => current()?.settings ?? {}
 
 const root = () => app.graph.rootGraph ?? app.graph
 const hosts = () => root().nodes.filter(node => node.properties?.underlight)
-export const facts = () => laidOut.get(`${current()?.sheet} ${current()?.version}`)
+/** A card handed out as a file has no sheet, so what is known of it goes by its card and its kind of picture. */
+const nameOf = mark => mark?.sheet ? `${mark.sheet} ${mark.version}` : `card ${mark?.card} ${mark?.choice}`
+export const facts = () => laidOut.get(nameOf(current()))
 
 /** Finding a field asks ComfyUI for every row of every sheet, and a pull asks for all of them at every move. What was found is good for a moment. */
 const GOOD_FOR = 40
@@ -128,7 +130,7 @@ const free = () => facts()?.free ?? current()?.free ?? current()?.settings ?? {}
 
 /** A file somebody was given, or one whose sheet is gone from this desk. What its card and its model can do is known all the same. */
 async function fromElsewhere(mark) {
-  const laid = await ask('lay_sheet', { sheet: mark.sheet, empty_for: mark.card, model: mark.choice, standing: mark.settings })
+  const laid = await ask('lay_sheet', { sheet: mark.sheet || 'new', empty_for: mark.card, model: mark.choice, standing: mark.settings })
   const settings = Object.assign({}, mark.settings, ...laid.brought.map(({ now }) => now))
   laid.document.extra.underlight = { ...laid.document.extra.underlight, settings, shown: mark.shown, idea: mark.idea }
   return { ...laid, words: widget('prompt')?.widget.value ?? '', free: settings, touched: [], as_drawn: Boolean(mark.shown) }
@@ -137,7 +139,7 @@ async function fromElsewhere(mark) {
 /** Called whenever a document of ours has been put on the canvas. */
 export async function dress() {
   const mark = current()
-  if (mark.card && !facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
+  if (mark.card && !facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(nameOf(mark), laid)).catch(() => {})
   if (current() !== mark) return
   addChoices(mark)
   putRight(mark)
@@ -159,7 +161,8 @@ function addChoices(mark) {
     if (its) its.options = { ...its.options, getOptionLabel: word => options[word] ?? word }
   }
   const names = options => Object.fromEntries(Object.entries(options).map(([id, { name }]) => [id, name]))
-  if (laid.kinds.length > 1) choose('underlight_kind', say(`card.${mark.card}.kind`), mark.choice, Object.fromEntries(laid.kinds.map(kind => [kind.id, kind.name])), model => lay({ model }))
+  const kind = `card.${mark.card}.kind`
+  if (laid.kinds.length > 1) choose('underlight_kind', say(kind) === kind ? say('cards.dial.model') : say(kind), mark.choice, Object.fromEntries(laid.kinds.map(kind => [kind.id, kind.name])), model => lay({ model }))
   for (const { id, name, options } of laid.presets) {
     const own = widget(id)?.widget
     if (own) own.options = { ...own.options, getOptionLabel: option => options[option]?.name ?? option }
@@ -201,7 +204,7 @@ export async function giveBack(names = []) {
 /** A sheet that no picture lies on yet is known to nobody else. */
 async function letGo(wanted) {
   const laid = facts(), mark = current()
-  const now = await ask('lay_sheet', { sheet: mark.sheet, version: mark.version, model: mark.choice })
+  const now = await ask('lay_sheet', { sheet: mark.sheet || 'new', version: mark.version, empty_for: mark.card, model: mark.choice })
   if (current() !== mark) return
   laid.touched = laid.touched.filter(name => name === 'prompt' || !wanted(name))
   laid.free = now.free
@@ -219,7 +222,7 @@ export function byHand() {
 export async function lay({ model, settings = {} }) {
   const now = values(), mark = current()
   if (mark.version) return turn({ model: model ?? now.model })
-  await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...byHand(), ...settings } })
+  await open(mark.sheet || 'new', mark.version, { empty_for: mark.card, model: model ?? now.model, words: now.words, settings: { ...byHand(), ...settings } })
 }
 
 /** Yellow stands on what the person changed, and the slip for an answer goes with the words it was asked for. */

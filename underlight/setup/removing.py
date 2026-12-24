@@ -64,7 +64,8 @@ def what_goes(call: Call, folder: Annotated[str, "The folder the installer made.
     others = strangers(comfyui)
     return Answer({
         "folder": str(whole), "size": _size(whole, time.monotonic() + 5 * _SECONDS), "goes": [str(path) for path in _without(whole, others)],
-        "stays": [str(path.relative_to(whole)) for path in others], "pictures": len(_pictures(comfyui)), "pack": str(comfyui.pack) if comfyui.pack.is_dir() else "",
+        "stays": [str(path.relative_to(whole)) for path in others], "pictures": len(_pictures(comfyui)),
+        "trainings": len(list(comfyui.nodes.parent.glob("user/underlight/training/*/job.json"))), "pack": str(comfyui.pack) if comfyui.pack.is_dir() else "",
     })
 
 

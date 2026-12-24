@@ -1,6 +1,6 @@
 {
- "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear mends no wrong hand; redraw seldom does, and it may take a finger away.",
- "finish.large": "Large faces: {numbers}. They are often clear already. Clear can still change eyes, lashes and freckles a little, so leave them out unless they look soft.",
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear does not repair a wrong hand; redraw seldom does, and it may take a finger away.",
+ "finish.large": "Large faces: {numbers}. They are often clear already. The model clear can still change eyes, lashes and freckles a little, so leave them out unless they look soft.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
  "finish.next.make": "Make the chosen places clear. It stays the same person.",
  "finish.done_one": "One spot is fixed. Everything else is untouched.",
@@ -16,10 +16,10 @@
  "trouble.no_parts.mark_place": "Circle the spot",
  "trouble.wrong_places": "These places cannot be read: {why}.",
  "trouble.wrong_places.find_parts": "Find them again",
- "trouble.network_damaged": "{name} is damaged and cannot be read. Downloaded once more, {size}, it works again. The damaged file is kept beside it.",
+ "trouble.network_damaged": "{name} is damaged and cannot be read. Download it once more, {size}, and it works again. The damaged file is kept beside it.",
  "trouble.network_damaged.get_ready": "Download it again",
  "trouble.large_enough": "This picture is {size} pixels, large enough for any print. Enlarging it would take more memory than most computers have.",
- "trouble.too_large": "Enlarged {scale} times, this picture would be {size} pixels, more than this can hold in memory.",
+ "trouble.too_large": "Enlarged {scale} times, this picture would be {size} pixels, more than this computer can hold in memory.",
  "trouble.too_large.make": "Enlarge it less",
- "finish.grown": "The same picture, {size} pixels instead of {before}. Nothing in it became another."
+ "finish.grown": "The same picture, {size} pixels instead of {before}. Nothing in it has changed."
 }

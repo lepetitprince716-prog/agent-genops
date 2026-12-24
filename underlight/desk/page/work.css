@@ -121,6 +121,9 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .rest .slip.first textarea { min-height: 2lh }
 .rest .key { min-width: 136px; min-height: 56px }
 .rest .key.low { min-width: 0; min-height: 40px }
+/* nothing to draw yet: the word waits in its place, and the first letter inks the button */
+.rest .foot .key { transition: filter .15s, background-color .25s, color .25s }
+.rest .words:has(> .slip.first.empty) .foot .key:disabled { opacity: 1; background: none; color: var(--quiet) }
 
 .noted .words { --lines: 3 }
 .rest.opened .words { min-height: 0; padding-block: 12px 14px; gap: 10px }
@@ -132,6 +135,8 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .tall .say > .line + .key.low { align-self: flex-start; min-height: 32px; padding-inline: 0 }
 .tall .top.wraps { flex-wrap: wrap }
 .dials .words { --lines: 3 }
+/* beside a picture the paper is a little quieter than the picture */
+:root:not(.lit) .dials:not(.rest) .words { --lit: #DCE8E4; --tick-lit: #6B8482 }
 .dials .words .said { margin-inline: calc(-1 * var(--space-reach)); max-width: none; flex: 1 0 calc(100% + 2 * var(--space-reach)); & textarea { width: 100% } }
 .dials .top:has(> .said) > .acts { margin-inline-start: 0 }
 .dials .top.wraps { flex-wrap: wrap; gap: 6px 20px }
@@ -165,7 +170,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   .say .slip { flex: 1 0 100%; min-height: clamp(64px, 17dvh, 148px) }
   .say .key { min-width: 136px; min-height: 56px; margin-left: auto }
   .tall:not(.opened) .words { align-self: start }
-  .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: stretch; --lines: 4; max-height: var(--h) }
+  .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: start; --lines: 4; max-height: var(--h) }
   .opened .say .slip { min-height: 0 }
   .opened .words .say { margin-top: auto }
   .opened .tasks { display: none }

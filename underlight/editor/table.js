@@ -25,13 +25,16 @@ function cardOf(node) {
   return cards[name] ?? Object.values(cards).find(({ parts }) => parts?.length === 1 && parts[0] === name)
 }
 
+/** Where the prompt has a field, only the sheet with that one is written on. Other long fields hold what the card fills in. */
+const isWritten = ({ show }, node) => markOf(node.graph)?.recipe?.bind?.prompt ? show.some(({ control }) => control === 'prompt') : node.widgets?.some(({ type }) => type === 'customtext')
+
 /** What a sheet is for. A card of the recipe may say it itself with "role". */
 function roleOf(node) {
   const card = node.subgraph || !isInner(node.graph) ? cardOf(node) : null
   if (card?.role) return card.role
   if (card?.picture || MAKES.test(node.type)) return 'gives'
   if (isLast(node)) return 'gives'
-  if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'
+  if (card?.show && isWritten(card, node)) return 'writes'
   if (TAKES.test(node.type) || named(node)) return 'given'
   return card?.show?.length ? 'numbers' : 'step'
 }

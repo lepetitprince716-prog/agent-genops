@@ -2,17 +2,37 @@
 from __future__ import annotations
 
 import re
+from array import array
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import product
+from itertools import islice, product
+from pathlib import Path
 
 import numpy as np
 
 MOST = 129
+_FINEST = 256
+"""More steps than this no .cube has."""
+_LONGEST = 80_000_000
+"""Letters. A table of `MOST` steps with six places behind the point has 58 million."""
+_LINE = re.compile(r"[^\r\n]+")
+_LINES = MOST**3 + 10_000
+"""A line for each colour, and those that say something else."""
+_NEAR, _FAR = 1e-6, 1e6
+"""How close together and how far out the colours may lie that the ends of a table stand for. Beyond that no graphics card tells them apart."""
 
 
 class NotACube(ValueError):
-    pass
+    """Its words are what a node says. A person is told by `trouble.not_a_cube`."""
+
+    says = "holds no whole table of colours. Export it once more as a 3D LUT."
+
+    def __init__(self, file: str = "This .cube") -> None:
+        super().__init__(f"{file} {self.says}")
+
+
+class TooFine(NotACube):
+    says = "holds more colours than can be used here. Export it once more as a 3D LUT with 65 points."
 
 
 @dataclass(frozen=True, eq=False)
@@ -56,32 +76,46 @@ def written(cube: Cube, title: str) -> str:
     return "\n".join([*lines, *("%.6f %.6f %.6f" % (*colour,) for colour in cube.table.reshape(-1, 3).tolist())]) + "\n"
 
 
+def opened(path: Path) -> str:
+    """What is in a file, or as much of it as shows that it is no table for here."""
+    with path.open(encoding="utf-8", errors="replace") as file:
+        return file.read(_LONGEST + 1)
+
+
 def read(text: str) -> Cube:
     """A table with one line for each colour, or three curves of the older kind."""
+    if len(text) > _LONGEST:
+        raise TooFine if "LUT_3D_SIZE" in text[:10_000] else NotACube
     sizes: dict[str, int] = {}
     ends = {"DOMAIN_MIN": (0.0, 0.0, 0.0), "DOMAIN_MAX": (1.0, 1.0, 1.0)}
-    rows: list[list[float]] = []
+    colours = array("d")
     try:
-        for line in text.lstrip("\ufeff").splitlines():
-            words = line.split("#")[0].split()
+        for line in islice(_LINE.finditer(text.lstrip("\ufeff")), _LINES):
+            words = line[0].partition("#")[0].split(None, 4)
             if not words:
                 continue
             if words[0] in ("LUT_3D_SIZE", "LUT_1D_SIZE"):
                 sizes[words[0]] = int(words[1])
+                if sizes.get("LUT_3D_SIZE", 0) > MOST:
+                    break
             elif words[0] in ends:
                 ends[words[0]] = tuple(float(word) for word in words[1:4])
             elif words[0] in ("LUT_3D_INPUT_RANGE", "LUT_1D_INPUT_RANGE"):
                 ends = {"DOMAIN_MIN": (float(words[1]),) * 3, "DOMAIN_MAX": (float(words[2]),) * 3}
             elif re.match(r"[-+.\d]", words[0]):
-                rows.append([float(word) for word in words[:3]])
-        table = np.array(rows, np.float32)
+                red, green, blue = words[:3]
+                colours.extend((float(red), float(green), float(blue)))
+        with np.errstate(over="ignore"):
+            table, reach = np.array(colours, np.float32).reshape(-1, 3), np.array([*ends.values()], np.float32)
     except (ValueError, IndexError):
         raise NotACube from None
-    if len(sizes) != 1 or table.ndim != 2 or table.shape[1:] != (3,) or not np.isfinite(table).all():
+    if MOST < sizes.get("LUT_3D_SIZE", 0) <= _FINEST:
+        raise TooFine
+    if len(sizes) != 1 or not np.isfinite(table).all():
+        raise NotACube
+    if reach.shape != (2, 3) or not (np.abs(reach) < _FAR).all() or not (reach[1] - reach[0] > _NEAR).all():
         raise NotACube
     low, high = ends["DOMAIN_MIN"], ends["DOMAIN_MAX"]
-    if len(low) != 3 or len(high) != 3 or not all(one < other for one, other in zip(low, high)):
-        raise NotACube
     kind, size = next(iter(sizes.items()))
     if kind == "LUT_3D_SIZE":
         if not 2 <= size <= MOST or len(table) != size**3:

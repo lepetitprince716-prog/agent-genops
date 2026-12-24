@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import shelf
-from ..hub import Answer, Call, guests, jobs, operation, places, settings, sheets, tasks, texts
+from ..hub import Answer, Call, Trouble, guests, jobs, operation, places, settings, sheets, tasks, texts
 from ..models import broken_off, files, fit, index, missing, suits, to_fetch
 from . import waiting
 
@@ -22,7 +22,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
     chosen = settings.read(call).get("desk", {})
     call = replace(call, language=texts.nearest(language or chosen.get("language") or call.language))
     known = sheets.recent(call)
-    on_table = next((paper for paper in known if paper.id == sheet), None) or (known[0] if known and not sheet else None)
+    on_table = _named(call, sheet) if sheet else next(iter(known), None)
     waiting.go_on(call)
     cards = _cards(call)
     return Answer({
@@ -60,6 +60,14 @@ def choose(
 def put_on_top(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
     """Lay another version of a sheet on top. The next picture starts from it, and an AI that reads the sheet sees it."""
     return Answer(sheets.update(call, sheet, lambda paper: sheets.on_top(paper, version)).told())
+
+
+def _named(call: Call, sheet: str) -> sheets.Sheet | None:
+    """`recent` ends after the newest ones, and an address may name any."""
+    try:
+        return sheets.read(call, sheet)
+    except Trouble:
+        return None
 
 
 def resting(paper: sheets.Sheet) -> dict[str, Any]:

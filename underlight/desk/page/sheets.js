@@ -4,6 +4,7 @@ import { desk, nameOf, pictureAt, show } from './state.js'
 import { lift, newSheet } from './actions.js'
 import { trail, wayKey } from './way.js'
 import { icon } from './icons.js'
+import { choosePicture } from './colours/drop.js'
 
 function laid(name, file, title, { number, ...given }) {
   const blank = () => h('i', {}, icon('image'))
@@ -19,5 +20,6 @@ export function heap(place) {
     drawn.length > 1 && h('section', { class: 'sheet goes' }, h('div', { class: 'paper' }), trail()),
     h('div', { class: 'pile' },
       h('button', { type: 'button', class: 'laid', onclick: () => newSheet() }, h('i', {}, icon('pen')), h('span', {}, say('desk.new_sheet'))),
+      desk.cards.some(({ id }) => id === 'own') && h('button', { type: 'button', class: 'laid', onclick: () => { desk.open = ''; show(); choosePicture() } }, h('i', {}, icon('image')), h('span', {}, say('desk.title.bring'))),
       ...others.map(other => laid(nameOf(other.id, other.picture), other.picture && other.file, other.title, { number: other.number, onclick: () => lift(other.id) })))))
 }

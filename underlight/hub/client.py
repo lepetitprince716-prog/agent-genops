@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 from typing import Any
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 from . import operations, pictures, places, texts
 from .call import Call, Door, Missed, Talk
@@ -77,7 +77,7 @@ class Desk:
             return comfy.bytes(path), "image/jpeg"
         parts = urlsplit(path)
         sheet, version = parts.path.split("/")[-2:]
-        given = dict(pair.split("=", 1) for pair in parts.query.split("&"))
+        given = dict(parse_qsl(parts.query))
         given.pop("for", None)
         return pictures.for_ai(self._call("chat", None), sheet, version, **given)
 

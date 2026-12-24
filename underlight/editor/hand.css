@@ -10,7 +10,6 @@
 .lg-node [data-widget-type=underlight]:has(.ul-hand) { display: block !important; height: auto !important; margin: 0 24px !important; min-width: 0; }
 .lg-node [data-widget-type=underlight]:has(.ul-hand) > :is([data-part=row-slot], [data-testid=growable-region-handle]) { display: none; }
 .lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
-
 /* The place where lines end stays, its name goes, and the words begin beside it. */
 .lg-node:has(.ul-words, .knob-panel) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
 .lg-node:has(.ul-words, .knob-panel) [data-part=slot-dot] { pointer-events: auto; }
@@ -31,7 +30,7 @@
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; }
 
 /* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
-:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role]) [data-testid=node-widget]:not([data-widget-type=underlight]) {
+:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role], :root:not([data-ul-inside]) [data-ul-role]:not([data-ul-role=given])) [data-testid=node-widget]:not([data-widget-type=underlight]) {
   --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0;
   & :is(span, div, input, button, label) { font: var(--type-word); font-family: var(--values); }
   & :is([data-part=widget-number], [data-part=widget-field], [data-part=widget-textarea]) { background: none; }
@@ -114,7 +113,7 @@
 
 .ul-short span, .ul-short small { display: block; }
 .ul-short :is(span, small)[hidden] { display: none; }
-.ul-short { overflow-wrap: anywhere; }
+.ul-short { overflow-wrap: anywhere; word-break: auto-phrase; text-wrap: pretty; }
 .ul-short span { color: oklch(from var(--ul-wrong) min(l, calc(1 - .5 * var(--ul-on, 0))) c h); }
 .ul-short.ul-calm span { color: inherit; }
 .ul-short a { color: inherit; text-underline-offset: 3px; }
@@ -128,4 +127,6 @@
 .ul-act { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; white-space: nowrap; }
 .ul-act svg { width: 18px; height: 18px; }
 .lg-node > .ul-head.ul-tight { gap: var(--space-apart); }
+.lg-node > .ul-head.ul-below { top: 32px; right: auto; left: 24px; }
+.lg-node:has(> .ul-head) [data-part=node-title] { margin-right: calc(var(--ul-signs, 0px) + 28px); }
 .ul-head.ul-tight .ul-act:not(.ul-came) span, .ul-head:has(.ul-came:not([hidden])) .ul-act:not(.ul-came) { display: none; }

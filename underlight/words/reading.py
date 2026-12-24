@@ -38,6 +38,8 @@ WRITTEN_THERE = re.compile(r"(?:[写寫](?:[着著了上]|的是)?|says?|saying|
 ABOUT_A_SIGN = re.compile(r"\s*(?:(?:的|の)?[\u3400-\u9fff]{0,2}(?:牌|招牌|看板|告示|标语|標語|横幅|橫幅)|(?:と|って)(?:書か|書い|記され)|(?:이)?라고 (?:적|쓰|쓴|써)|간판|sign\b)", re.I)
 """What stands right before and right behind letters that are to be drawn."""
 _AFTER_ONE_SYLLABLE = r"(?=(?:이|가|을|를|은|는|에|에서|의|과|와|도|로|으로|만|이랑|랑|하고)?(?:$|[^\uac00-\ud7af]))"
+_NO_COUNTER = r"(?<!\d)(?<!\d )(?<![한두세네몇] )(?<!다섯 )(?<!여섯 )(?<!여러 )"
+"""`두 개의 달` are two moons and no dogs."""
 _LAUGHTER = re.compile(r"[ㅋㅎㅠㅜ]{2,}|(?<![a-z])w{2,}(?![a-z.])|[（(]笑[）)]|哈{3,}|[~～♪♡♥]+")
 _LETTERS = re.compile(f"[{_KANA}{_HANGUL}{_HAN}A-Za-z]")
 _SQUARE = re.compile(f"[{_KANA}{_HANGUL}{_HAN}]")
@@ -171,9 +173,9 @@ def _known(its: Language) -> tuple[re.Pattern[str], dict[str, str]]:
     english: dict[str, str] = json.loads((HERE / "known" / f"{its}.json").read_text(encoding="utf-8"))
     longest = sorted(english, key=len, reverse=True)
     if its == "ko":  # its words begin after a space, and one syllable stands inside countless others
-        return re.compile(r"(?<![\uac00-\ud7af])(?:" + "|".join(word + _AFTER_ONE_SYLLABLE if len(word) == 1 else re.escape(word) for word in longest) + ")"), english
-    if its == "ja":  # one sign beside another is a part of a longer word or of a name
-        return re.compile("|".join(rf"(?<![{_HAN}]){word}(?![{_HAN}])" if len(word) == 1 else rf"(?<![A-Za-z]){word}(?![A-Za-z])" if word.isascii() else re.escape(word) for word in longest)), english
+        return re.compile(r"(?<![\uac00-\ud7af])(?:" + "|".join((_NO_COUNTER if word == "개" else "") + word + _AFTER_ONE_SYLLABLE if len(word) == 1 else re.escape(word) for word in longest) + ")"), english
+    if its == "ja":  # one sign beside another is a part of a longer word or of a name, and behind a number it counts
+        return re.compile("|".join(rf"(?<![{_HAN}\d]){word}(?![{_HAN}])" if len(word) == 1 else rf"(?<![A-Za-z]){word}(?![A-Za-z])" if word.isascii() else re.escape(word) for word in longest)), english
     return re.compile("|".join(map(re.escape, longest))), english
 
 

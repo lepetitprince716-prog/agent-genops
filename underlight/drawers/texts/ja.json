@@ -1,4 +1,5 @@
 {
+ "drawers.a_picture": "一枚の絵",
  "drawers.another_model": "別のモデル",
  "drawers.this_model": "このモデル",
  "drawers.private_style": "非公開の画風",
@@ -107,6 +108,6 @@
  "drawers.save_for_anyone.done": "ComfyUI の標準ノードで保存しました。ほかのパックは要りません。",
  "drawers.save_for_anyone.needs": "開く人には、これも必要です：{packs}。保存しますか？",
  "drawers.save_for_anyone.saved": "保存しました。",
- "drawers.nothing": "ここで描いた画像に「{words}」に合うものはなく、ピクチャ、デスクトップ、ダウンロード、ドキュメントにもその名前のファイルはありません。",
+ "drawers.nothing": "ここで描いた画像に「{words}」に合うものはなく、ピクチャ、デスクトップ、ダウンロード、ドキュメントにもその名前のファイルはありません。本人の写真はファイル名でだけ見つかり、写っているものでは見つかりません。場所は聞かず、このページへドラッグしてもらってください：{address}",
  "drawers.next.bring_picture": "まだ Underlight の外にあります。これで紙の上に置きます。"
 }

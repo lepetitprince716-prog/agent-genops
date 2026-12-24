@@ -13,6 +13,7 @@ from typing import Any
 from . import operations
 from .call import Door
 from .operations import Operation
+from .parsing import parsed
 from .places import PACK
 from .plain_words import WORDS
 
@@ -51,11 +52,11 @@ def meant(tool: str, given: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     inside = given.get("with") or {}
     if isinstance(inside, str):
         try:
-            inside = json.loads(inside)
+            inside = parsed(inside)
         except ValueError:
             pass
     beside = {name: value for name, value in given.items() if name not in ("what", "with")}
-    return str(given.get("what") or ""), {**beside, **inside} if isinstance(inside, dict) else inside
+    return str(given.get("what") or ""), {**beside, **(inside if isinstance(inside, dict) else {"with": inside})}
 
 
 def spelled(door: Door, do: str, given: dict[str, Any]) -> str:
@@ -91,7 +92,7 @@ def _named(what: str) -> str:
     """The step that answers a question put in words, when nothing is called so."""
     if what in _known() or what in JOBS or what.lower() in WORDS:
         return what
-    asked = what.replace("_", " ")
+    asked = what[:200].replace("_", " ")
     return next((step for step, words in _ASKS.items() if step in _known() and re.search(words, asked, re.I)), what)
 
 

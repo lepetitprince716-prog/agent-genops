@@ -1,5 +1,6 @@
 import { app } from '/scripts/app.js'
-import { ask, say } from './hub.js'
+import { isLaidOut } from './aside.js'
+import { ask, remember, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
 import { bare } from './plan.js'
@@ -24,7 +25,7 @@ const isOpen = () => called || (opened === null ? 'ulPane' in document.documentE
 const values = act('tune', () => {
   opened = isOpen() ? '0' : '1'
   called = false
-  localStorage.setItem(OWN, opened)
+  remember(localStorage, OWN, opened)
   show()
   layAgain()
 })
@@ -61,6 +62,7 @@ function tellNews() {
 /** Another picture in the place of the one that was given: the person's own files, by ComfyUI's own way of bringing one in. */
 const given = new WeakMap()
 const fileOf = node => elementOf(node)?.querySelector('[data-part=dropdown-upload] input')
+const holds = node => named(node) || node.widgets?.some(({ name, value }) => ['image', 'file'].includes(name) && value)
 function swapOn(node) {
   if (!given.has(node)) given.set(node, act('swap', () => fileOf(node)?.click()))
   return given.get(node)
@@ -121,17 +123,20 @@ async function keep() {
   show()
 }
 
-/** On a narrow sheet the title is worth more than the words beside the signs. */
+/** On a narrow sheet the title is worth more than the words beside the signs. A sheet that waits for a picture has room for them under its title. */
 const sheetsWide = new ResizeObserver(told => told.forEach(({ target }) => target.querySelector(':scope > .ul-head') && tighten(target.querySelector(':scope > .ul-head'), true)))
-const fitted = new WeakMap()
+const fitted = new WeakMap(), MARGIN = 24, APART = 8
 
 function tighten(strip, anew = false) {
-  if (strip.parentElement) sheetsWide.observe(strip.parentElement)
-  const title = strip.parentElement?.querySelector('[data-part=node-title] .editable-text'), says = [title?.textContent, ...[...strip.children].map(each => each.hidden || each.textContent)].join('|')
+  const sheet = strip.parentElement
+  if (sheet) sheetsWide.observe(sheet)
+  const title = sheet?.querySelector('[data-part=node-title] .editable-text'), says = [title?.textContent, ...[...strip.children].map(each => each.hidden || each.textContent)].join('|')
   if (!anew && fitted.get(strip) === says) return
   fitted.set(strip, says)
-  strip.classList.remove('ul-tight')
-  if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
+  strip.classList.remove('ul-tight', 'ul-below')
+  if (!title) return
+  if (title.offsetWidth + strip.offsetWidth + 2 * MARGIN + APART > sheet.offsetWidth) strip.classList.add(strip.matches('.ul-waits') ? 'ul-below' : 'ul-tight')
+  sheet.style.setProperty('--ul-signs', strip.matches('.ul-below') ? '0px' : `${strip.offsetWidth}px`)
 }
 
 document.fonts.addEventListener('loadingdone', () => document.querySelectorAll('.lg-node > .ul-head').forEach(strip => tighten(strip, true)))
@@ -155,7 +160,7 @@ function lookOver(now, mark) {
   document.documentElement.toggleAttribute('data-ul-values', isOpen())
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
-  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name)
+  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name) || sheets().some(({ role }) => role === 'numbers')
   values.hidden = !more
   enter.hidden = !now.node.subgraph
   values.ariaExpanded = isOpen()
@@ -174,12 +179,17 @@ function lookOver(now, mark) {
 function showPictures(mark, canOpen) {
   for (const { node, role } of sheets()) {
     if (role === 'given' ? !fileOf(node) && !named(node) : role !== 'gives' || !canOpen) continue
-    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight]), [data-testid=advanced-inputs-button]) { display: none; }`
-    if (given.has(node)) speak(given.get(node), say('editor.swap'))
+    const kept = (node.widgets ?? []).filter(isLaidOut).map(({ name }) => `:not([data-widget-name="${CSS.escape(name)}"])`).join('')
+    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight])${kept},[data-testid=advanced-inputs-button]) { display: none; }`
+    if (given.has(node)) speak(given.get(node), say(holds(node) ? 'editor.swap' : 'desk.blank.pick'))
   }
   for (const { node } of quietSteps(said())) {
     hides += bare(node.id, isEmpty(node))
-    if (steps.has(node)) speak(steps.get(node), say(isEmpty(node) ? 'desk.blank.pick' : 'editor.inside'))
+    const its = steps.get(node)
+    if (!its) continue
+    speak(its, say(isEmpty(node) ? 'desk.blank.pick' : 'editor.inside'))
+    its.parentElement?.classList.toggle('ul-waits', isEmpty(node))
+    if (its.parentElement) tighten(its.parentElement)
   }
   for (const { node } of broughtHere(mark)) if (steps.has(node)) {
     speak(steps.get(node), say('editor.swap'))
@@ -211,5 +221,6 @@ standing((all, why) => {
   show()
 })
 heed(show)
+document.addEventListener('load', event => event.target.closest?.('.lg-node[data-ul-role=given]') && show(), true)
 live.heed(tellNews)
 follow(show)

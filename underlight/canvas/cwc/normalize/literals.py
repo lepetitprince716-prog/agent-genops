@@ -2,7 +2,8 @@
 
 Basic types and ``min``/``max`` are errors. A combo value missing from the option list
 is only a warning: the list names files on the machine that made the definitions, and an
-offline snapshot carries no file lists at all (an empty list is not checked).
+offline snapshot carries no file lists at all (an empty list is not checked). A range that
+holds no number is a warning too: it was counted on a machine with nothing to choose from.
 
 A string for a widget the frontend runs through ``processDynamicPrompt`` must have a
 spelling that exports unchanged (:func:`cwc.prompt.dynamic.escape`); an odd number of
@@ -125,6 +126,15 @@ def _range(spec: InputSpec, value: int | float, where: str, author_id: str, out:
     low, high = spec.options.get("min"), spec.options.get("max")
     low = low if _number(low) else None
     high = high if _number(high) else None
+    if low is not None and high is not None and low > high:
+        out.warning(
+            Code.E5,
+            f"{where}: the range {low} .. {high} holds no number, so {value!r} is not checked",
+            [author_id],
+            hint="the machine that made the definitions has nothing to choose from here, for example no second graphics card; the target machine may",
+            data={"min": low, "max": high},
+        )
+        return value
     if (low is not None and value < low) or (high is not None and value > high):
         span = f"{'-inf' if low is None else low} .. {'inf' if high is None else high}"
         out.error(Code.E5, f"{where} value {value!r} is outside {span}", [author_id], f"allowed range: {span}", {"min": low, "max": high})

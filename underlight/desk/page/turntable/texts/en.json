@@ -9,6 +9,7 @@
  "solid.straight": "Original pose",
  "solid.flaw.arm": "The armpit may tear a little",
  "solid.flaw.coat": "A coat hem may tear",
+ "solid.flat": "It cannot be turned here. This is only its picture.",
  "solid.saved": "Saved: {file}",
  "solid.reveal": "Show in folder",
  "solid.glb": "with colours, for Blender and games",

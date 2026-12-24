@@ -54,6 +54,18 @@ class Reading(unittest.TestCase):
     def test_traditional_chinese_finds_the_same_words(self):
         self.assertEqual(known_words("雜貨店前的龍貓跳廣場舞"), [("雜貨店前", "in front of the small grocery shop"), ("龍貓", "Totoro"), ("跳廣場舞", "dancing together in a public square")])
 
+    def test_the_signs_that_are_used_in_taiwan_find_the_same_words(self):
+        for words, known in {
+            "老闆": "shop owner", "手錶": "wristwatch", "颱風": "typhoon", "殭屍": "zombie", "遊樂園": "amusement park", "盪鞦韆": "on a swing", "髒兮兮": "dirty", "姊姊": "older sister", "抽菸": "smoking a cigarette", "刺蝟": "hedgehog",
+            "鬱金香": "tulips", "餵貓": "feeding a cat", "摺紙": "origami", "檯燈": "desk lamp", "蕃茄": "tomato", "許願": "making a wish", "大嬸": "middle-aged woman",
+        }.items():
+            self.assertEqual(known_words(words), [(words, known)], words)
+
+    def test_every_sign_of_the_chinese_list_is_there_in_both_forms(self):
+        _, simple = (HERE / "traditional.txt").read_text(encoding="utf-8").split()
+        signs = {sign for word in json.loads((HERE / "known" / "zh.json").read_text(encoding="utf-8")) for sign in word if "\u3400" <= sign <= "\u9fff"}
+        self.assertEqual([sign for sign in sorted(signs - {*simple}) if not sign.encode("big5", "ignore")], [], "no computer in Taiwan writes these")
+
     def test_where_a_thing_is_belongs_to_the_thing(self):
         for words, place in {
             "雪の上で眠る狐": ("雪の上", "on the snow"), "箱の中を見る": ("箱の中", "in the box"), "我在桌子下面": ("桌子下面", "under the table"), "一只蹲在水坑边的猫": ("水坑边", "beside the puddle"),
@@ -70,6 +82,13 @@ class Reading(unittest.TestCase):
     def test_one_sign_in_a_japanese_name_or_a_longer_word_is_not_that_word(self):
         self.assertEqual(known_words("千夏が列車を待つ"), [("千夏", "Chinatsu"), ("列車", "train"), ("待つ", "waiting")])
         self.assertEqual(known_words("夏の海"), [("夏", "summer"), ("海", "sea")])
+
+    def test_what_counts_things_behind_a_number_is_no_thing(self):
+        for words, known in {
+            "3本の木": ["tree"], "2羽の鳥": ["bird"], "１２月の街": ["city"], "本と木": ["book", "tree"], "사과 3개": ["apple"], "사과 3 개": ["apple"], "두 개의 달": ["moon"], "초 여러 개": ["several"],
+            "개 두 마리": ["dog", "two"], "하얀 개": ["white", "dog"], "두 개구리": ["frog"],
+        }.items():
+            self.assertEqual([english for _, english in known_words(words)], known, words)
 
     def test_names_of_people_are_read_and_not_guessed(self):
         for words, people in {
@@ -142,6 +161,14 @@ class English(unittest.TestCase):
         for answer in (' A poster with the words "Good morning"\n', " A poster\n", ' A poster with the words "早安"\n'):
             self.assertEqual(self.said("一张海报写着「早安」", answer)[0], 'A poster with the words "早安"' if '"' in answer else 'A poster, with the words "早安"')
 
+    def test_an_apostrophe_is_no_quotation_mark(self):
+        for words, answer, good in (
+            ("女孩的帽子上写着「早安」", 'A girl\'s hat with the words "Good morning"', 'A girl\'s hat with the words "早安"'), ("写着「早安」的牌子和女孩的猫", 'A sign that says "Good morning" and the girl\'s cat', 'A sign that says "早安" and the girl\'s cat'),
+            ("牌子上写着「早安」", "A sign with the words 'Good morning'", 'A sign with the words "早安"'),
+        ):
+            said, asked = self.said(words, f" {answer}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
+
     def test_lettering_without_marks_comes_through_too_and_only_once(self):
         for words, answer in (("牌子上写着营业中", 'A sign with the words "Open" reads, "营业中"'), ("牌子上写着营业中", 'A sign that says "营业中"'), ("営業中と書かれた看板", 'A sign that says "Open"'), ("영업중이라고 적힌 간판", "A sign")):
             said = self.said(words, f" {answer}\n")[0]
@@ -151,6 +178,17 @@ class English(unittest.TestCase):
     def test_numbers_and_names_have_to_be_there(self):
         for words, bad, good in (("3 只猫", "Cats", "Three cats"), ("Mia 在画画", "A girl drawing a picture", "Mia is drawing a picture"), ("12 个苹果", "Apples", "12 apples")):
             self.assertEqual(self.said(words, f" {bad}\n", f" {good}\n")[0], good)
+
+    def test_a_number_may_stand_there_as_a_month_a_decade_an_age_or_a_word(self):
+        for words, good in {
+            "80年代的街道": "A street in the 1980s", "90년대 거리": "A street in the nineties", "1980年代の街": "A city in the eighties", "12月的街道": "A street in December", "5月的花园": "A garden in May", "15歳の少女": "A fifteen-year-old girl",
+            "25岁的女人": "A twenty-five-year-old woman", "100只猫": "A hundred cats", "1000只猫": "1,000 cats", "3階の窓": "A third floor window",
+        }.items():
+            said, asked = self.said(words, f" {good}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
+        for words, bad in {"80年代的街道": "A street in the 1970s", "25岁的女人": "A twenty-year-old woman"}.items():
+            with self.assertRaises(NotUnderstood, msg=words):
+                self.said(words, f" {bad}\n")
 
     def test_what_is_empty_endless_repeated_foreign_or_copied_is_never_used(self):
         endless = " a house" + " and a house by a hill near the sea with a tree" * 20
@@ -191,6 +229,13 @@ class English(unittest.TestCase):
         self.assertEqual((said, len(asked)), ("Grandfather is playing Korean chess, the grandmother fanned from behind", 2))
         self.assertEqual(len(self.said("はるとくんが泣いてて、お姉ちゃんが頭をなでてる", " Haruto is crying, and his older sister is stroking his head\n")[1]), 1, "said together it is clear whose head it is")
         self.assertEqual(len(self.said("여동생은 폰만 보고 있음", " A little sister is looking only at a phone\n")[1]), 1)
+
+    def test_a_clause_of_english_or_of_lettering_stays_as_it_is_among_the_others(self):
+        for words, given, good in (
+            ("一个女孩在看书，一个男孩在喝茶，masterpiece", (" A girl is reading\n", " A boy is drinking tea\n"), "A girl is reading, a boy is drinking tea, masterpiece"),
+            ("海报，「晚安」，月亮", (" \n", " \n", " A poster\n", " The moon\n"), 'A poster, "晚安", the moon'), ("女の子が笑う、男の子が泣く、🌙", (" A girl is laughing\n", " A boy is crying\n"), "A girl is laughing, a boy is crying, 🌙"),
+        ):
+            self.assertEqual(self.said(words, *given)[0], good)
 
     def test_letters_without_a_known_word_are_not_made_into_a_picture(self):
         for words in ("啊呜咕噜叽里呱啦嘎嘣脆噗噗", "あぱぱぱ ふにゃふにゃ ぬぬぬ", "ㅁㄴㅇㄹ 뷁숑 ㅋㅋㅋㅋ"):

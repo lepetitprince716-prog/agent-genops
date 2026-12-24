@@ -453,7 +453,7 @@ class _Layout:
         if wt.persist:
             upload = key in (fe.upload.media_widget_type, fe.upload.audio_widget_type)
             kind = WidgetKind.UPLOAD if upload else WidgetKind.VALUE
-            self.widgets.append(WidgetSpec(spec.name, kind, spec.name, value, to_prompt=wt.to_prompt))
+            self.widgets.append(WidgetSpec(spec.name, kind, spec.name, value, wt.to_prompt, wt.wrapped_as))
             for f in wt.followers:
                 field_value = value.get(f.field) if isinstance(value, dict) else None
                 self.widgets.append(WidgetSpec(f.name, WidgetKind.COMPANION, spec.name, field_value, f.to_prompt))

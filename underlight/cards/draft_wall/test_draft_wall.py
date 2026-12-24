@@ -217,6 +217,15 @@ class Wall(Desk):
             trying.try_values(self.chat, "steps", sheet=sheet)
         self.assertEqual(caught.exception.code, "one_of_them_first")
 
+    def test_drafts_are_counted_from_one_and_nobody_goes_on_from_a_draft_nought(self):
+        sheet = self.wall()
+        for call in (self.page, self.chat):
+            for liked in ([0], [0, 2], ["0"]):
+                with self.assertRaises(Trouble) as caught:
+                    drawing.make(call, card=CARD, sheet=sheet, settings={"like": liked})
+                self.assertEqual((caught.exception.code, caught.exception.facts["given"], caught.exception.facts["count"]), ("unknown_picture", 0, 4), liked)
+        self.started.assert_not_called()
+
     @with_cards("circle_it")
     def test_a_tool_for_one_picture_waits_until_one_is_picked(self):
         sheet = self.wall()

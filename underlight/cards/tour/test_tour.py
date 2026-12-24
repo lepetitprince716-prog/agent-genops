@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -7,10 +9,10 @@ from unittest import mock
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.cards.tour import given, notes, report, same, seen
+from underlight.cards.tour import browser, given, notes, report, same, seen, walk
 from underlight.cards.tour.page import PageDoor, would_run
 from underlight.cards.tour.desk import Desk, PersonDraws
-from underlight.hub import jobs, operations, places
+from underlight.hub import Comfy, jobs, operations, places
 from underlight.hub.talking import facts, following, trouble
 
 
@@ -54,6 +56,23 @@ class WhatTheChatSays(unittest.TestCase):
     def test_a_mistake_is_read_with_its_ways_out(self):
         said = 'pack_missing: It needs one: a pack.\nREPAIR: do_more(what="add_pack", with={"pack": "x"}) - Add it'
         self.assertEqual(trouble(said), {"code": "pack_missing", "say": "It needs one: a pack.", "repairs": [{"do": "add_pack", "with": {"pack": "x"}}]})
+
+
+class Beginning(unittest.TestCase):
+    def test_without_a_running_comfyui_it_says_what_to_start(self):
+        where = places.Places(*[Path("nowhere")] * 5, {})
+        with mock.patch.object(places, "last_start", return_value=places.LastStart("http://127.0.0.1:1", 1, "", (), "", where)), mock.patch.object(Comfy, "_ask", side_effect=ConnectionRefusedError), \
+                mock.patch("sys.argv", ["tour"]), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(walk.main(), 2)
+        self.assertIn("Start ComfyUI first", said.getvalue())
+
+    def test_a_browser_that_does_not_come_up_is_ended_and_leaves_no_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            program = mock.Mock(**{"poll.return_value": 1})
+            with mock.patch.object(tempfile, "tempdir", folder), mock.patch.object(browser.subprocess, "Popen", return_value=program), self.assertRaises(browser.PageFailed):
+                browser.Browser("a browser")
+            self.assertEqual([*Path(folder).iterdir()], [])
+        program.kill.assert_called_once()
 
 
 class WhatIsSeen(unittest.TestCase):
