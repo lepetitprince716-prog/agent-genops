@@ -61,6 +61,15 @@ class WindowOfKohya(Place):
             self.read("whole.toml", 'architecture = "sdxl"\nlearning_rate = 1e-6\ntrain_batch_size = 4\n')
         self.assertEqual(caught.exception.code, "training_settings_unknown")
 
+    def test_what_kohya_hands_to_its_trainer_for_lycoris_is_not_taken_for_another_trainers(self):
+        told = ["preset=full", "conv_dim=4", "conv_alpha=2", "use_tucker=False", "rank_dropout=0", "bypass_mode=False", "dora_wd=False", "module_dropout=0", "factor=-1", "use_cp=False", "use_scalar=False", "decompose_both=False", "rank_dropout_scale=False", "algo=lokr", "train_norm=False"]
+        read = self.read("config_lora-20260101-120000.toml", f"""
+bucket_reso_steps = 64\ncache_latents = true\ncaption_extension = ".txt"\nenable_bucket = true\ngradient_accumulation_steps = 2\nlearning_rate = 0.0001\nlr_scheduler = "cosine"\nlr_warmup_steps = 0.1\nmax_bucket_reso = 2048\nmax_data_loader_n_workers = 0\nmax_train_epochs = 12
+min_bucket_reso = 256\nmixed_precision = "fp16"\nnetwork_alpha = 4\nnetwork_args = {json.dumps(told)}\nnetwork_dim = 64\nnetwork_module = "lycoris.kohya"\noptimizer_type = "Lion"\npretrained_model_name_or_path = "D:/m/x.safetensors"\nresolution = "1024,1024"\nsave_every_n_epochs = 1
+save_model_as = "safetensors"\nsave_precision = "fp16"\nseed = 42\ntrain_batch_size = 2\nunet_lr = 0.0002\n""")
+        self.assertEqual([read.taken[name] for name in ("network", "conv_rank", "conv_alpha", "batch", "learning_rate", "resolution")], ["lokr", 4, 2, 2, 2e-4, 1024])
+        self.assertIn("rank_dropout_scale=False", read.strange)
+
     def test_a_switch_that_was_off_is_told_only_where_ours_is_on(self):
         read = self.read("ink.toml", "network_dim = 8\nnetwork_module = 'networks.lora'\ncache_latents = true\nsave_model_as = 'safetensors'\nenable_bucket = false\nno_half_vae = false\ncolor_aug = false\nv_pred_like_loss = 0.0\nkeep_tokens = 0\nclip_skip = 2\nrandom_crop = true\n")
         self.assertEqual(read.strange, {"enable_bucket": False, "no_half_vae": False, "clip_skip": 2, "random_crop": True})

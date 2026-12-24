@@ -46,7 +46,8 @@ def read(file: Path, abouts: dict[str, About], a_look: int, repeats: int = 1, ba
     """
     told = _flat(_parsed(file))
     able = [about for about in abouts.values() if about.writes]
-    best = max((_as(about, told, file.parent, a_look, repeats, batch) for about in able), key=lambda one: ("rank" in one.taken or "rank" in one.refused, -len(one.strange), len(one.taken) + len(one.refused)), default=None)
+    # A trainer that reads a list of texts names each one it does not know, with nothing behind it. Those do not count against it.
+    best = max((_as(about, told, file.parent, a_look, repeats, batch) for about in able), key=lambda one: ("rank" in one.taken or "rank" in one.refused, -sum(value != "" for value in one.strange.values()), len(one.taken) + len(one.refused)), default=None)
     # A training of ours always says its rank. Who does not find one there reads somebody else's words.
     if best is None or "rank" not in best.taken and "rank" not in best.refused:
         again = Repair("train_recipe")
