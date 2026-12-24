@@ -229,6 +229,15 @@ class Recipes(unittest.TestCase):
             self.assertTrue([told for told in about.everyone().values() if recipe.base in told.bases and (told.fetch or any(one.base == recipe.base for one in told.tried))], name)
 
 
+class Ordered(unittest.TestCase):
+    def test_of_two_trainers_tried_alike_the_one_that_leaves_out_less_comes_first(self):
+        told = about.everyone()
+        whole, small = ways.Way(told["sd-scripts"], None, mib=9966, tested="short"), ways.Way(told["Fizgig"], None, mib=8666, tested="short", left_out=("conv_rank", "conv_alpha"))
+        self.assertLess(whole.place, small.place)
+        self.assertLess(replace(small, left_out=()).place, whole.place, "with nothing left out the smaller one is first again")
+        self.assertLess(replace(small, tested="whole").place, whole.place, "a whole training still counts before everything else")
+
+
 class Folders(unittest.TestCase):
     def test_a_folder_is_made_anew_while_a_program_is_still_leaving_it(self):
         with tempfile.TemporaryDirectory() as home:

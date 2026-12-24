@@ -45,11 +45,11 @@ class Way:
         return "" if self.copy is None or self.copy.ours or self.copy.practice else str(self.copy.folder)
 
     @property
-    def place(self) -> tuple[int, bool, int]:
-        """Measured here; tried and here; tried and to be fetched; here and only read; the rest. In each a whole training counts before a short one. Of two that are equal, the one that needs less."""
+    def place(self) -> tuple[int, bool, int, int]:
+        """Measured here; tried and here; tried and to be fetched; here and only read; the rest. In each a whole training counts before a short one. Of two that are equal, the one that leaves out fewer of the settings, then the one that needs less."""
         here = self.copy is not None
         rank = 0 if self.tested == "here" and here else 3 if self.tested == "read" and here else 4 if self.tested == "read" else 1 if here else 2
-        return rank, self.tested == "short", self.mib or 1 << 20
+        return rank, self.tested == "short", len(self.left_out), self.mib or 1 << 20
 
 
 @operation(offline=True, far=False)
