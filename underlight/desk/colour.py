@@ -40,7 +40,7 @@ def contrast(one: str, other: str) -> float:
 def seen(colour: str) -> tuple[float, float, float]:
     """Lightness 0 to 1, strength 0 to about 0.3, hue in degrees."""
     red, green, blue = _linear(colour)
-    long, middle, short = (math.cbrt(a * red + b * green + c * blue) for a, b, c in ((0.4122214708, 0.5363325363, 0.0514459929), (0.2119034982, 0.6806995451, 0.1073969566), (0.0883024619, 0.2817188376, 0.6299787005)))
+    long, middle, short = ((a * red + b * green + c * blue) ** (1 / 3) for a, b, c in ((0.4122214708, 0.5363325363, 0.0514459929), (0.2119034982, 0.6806995451, 0.1073969566), (0.0883024619, 0.2817188376, 0.6299787005)))
     light = 0.2104542553 * long + 0.7936177850 * middle - 0.0040720468 * short
     a = 1.9779984951 * long - 2.4285922050 * middle + 0.4505937099 * short
     b = 0.0259040371 * long + 0.7827717662 * middle - 0.8086757660 * short
