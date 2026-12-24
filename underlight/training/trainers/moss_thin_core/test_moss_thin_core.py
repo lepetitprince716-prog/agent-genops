@@ -1,12 +1,20 @@
 import json
+from dataclasses import replace
 
 from underlight.training import recipes, trainers
+from underlight.training.trainers import handing
+from underlight.training.trainers.moss_thin_core import run_moss
 from underlight.training.trainers.test_trainers import Place, plan_of
 
 
 class MossThinCore(Place):
     def plan(self, **more) -> trainers.Plan:
         return plan_of(self.place, recipes.recipes()["moss-style"], "moss-thin-core", 16, **more)
+
+    def told(self, **values) -> dict:
+        """What it is told about the training itself when these are chosen besides."""
+        plan = self.plan()
+        return handing.hand(replace(plan, values={**plan.values, **values})).files["moss.json"]["train"]
 
     def rows(self, steps, **more) -> None:
         """What it writes down of every step."""
@@ -39,3 +47,10 @@ class MossThinCore(Place):
         self.assertEqual(seen.error, "", "it came back")
         self.rows(range(16, 26), loss=None, grad_norm=None)
         self.assertEqual(trainers.seen(plan, self.place, 1).error, "not a number")
+
+    def test_calculating_twice_is_said_in_both_of_its_words_because_it_refuses_two_ways_at_once(self):
+        for chosen, said in ((True, "--grad_checkpointing"), (False, "--no-grad_checkpointing")):
+            words = run_moss.words(self.told(checkpointing=chosen))
+            self.assertIn(said, words)
+            self.assertIn("--no-selective_olse", words, "its profile for this card turns that one on by itself")
+        self.assertFalse({"grad_checkpointing", "selective_olse"} & set(self.told()), "without a wish the profile decides")

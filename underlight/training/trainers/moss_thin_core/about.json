@@ -44,7 +44,12 @@
   "timesteps": {"to": "moss.json:train.sigma_mode", "as": {"truncated_logit_normal": "tln"}},
   "precision": {"to": "moss.json:train.save_dtype", "as": {"bf16": "bf16", "full": "fp32"}},
   "squeeze": {"to": "moss.json:train.base_quant", "as": {"none": "off", "fp8": "fp8"}},
-  "checkpointing": "moss.json:train.grad_checkpointing",
+  "checkpointing": {
+   "as": {
+    "true": {"moss.json:train.grad_checkpointing": true, "moss.json:train.selective_olse": false},
+    "false": {"moss.json:train.grad_checkpointing": false, "moss.json:train.selective_olse": false}
+   }
+  },
   "blocks_out": {"to": "moss.json:train.blocks_to_swap", "unless": [0]}
  },
  "reports": {"versions": "style_u{step}.safetensors"},
