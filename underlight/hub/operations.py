@@ -15,6 +15,7 @@ from typing import Annotated, Any, Literal
 from . import command_line, guests, orders, paths, places, requests, settings, terminal, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
+from .parsing import whole
 from .troubles import Repair, Trouble
 
 log = logging.getLogger("underlight")
@@ -256,7 +257,7 @@ def _value(name: str, field: dict[str, Any], value: Any) -> Any:
     if kind == "array" and field["items"]["type"] == "string" and isinstance(value, str) and value:
         value = [value]
     if isinstance(value, str):
-        value = value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+        value = whole(value)
     if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):
         raise Trouble("wrong_argument", argument=name, wanted=kind, given=str(value)[:80])
     if "enum" in field and value not in field["enum"]:

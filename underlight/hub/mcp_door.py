@@ -13,6 +13,7 @@ from typing import Any
 
 from . import operations, toolbox
 from .client import LONGEST, Desk, attached, plain
+from .parsing import parsed
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 """Protocol versions that begin with a handshake."""
@@ -70,7 +71,7 @@ class McpDoor:
 
     def hear(self, line: bytes) -> None:
         try:
-            message = json.loads(line)
+            message = parsed(line)
         except ValueError:
             return self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}})
         if isinstance(message, dict) and "id" in message and not isinstance(message["id"], (str, int)):
