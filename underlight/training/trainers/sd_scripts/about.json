@@ -96,6 +96,13 @@
    "version": ["README.md~v(\\d+\\.\\d+\\.\\d+)"]
   },
   {
+   "name": "Anima-TrainFlow",
+   "marks": ["start_trainer.bat", "app.py", "training/sd-scripts/train_network.py"],
+   "inside": "training/sd-scripts",
+   "pythons": ["python_embeded"],
+   "version": ["README.md~Anima-TrainFlow-v(\\d+\\.\\d+\\.\\d+)"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],
