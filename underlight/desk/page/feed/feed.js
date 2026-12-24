@@ -3,7 +3,7 @@ import { ask, say, spoken } from '../server.js'
 import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
-import { arranged, BETWEEN } from './grid.js'
+import { arranged, arrangedFew, BETWEEN } from './grid.js'
 import { group, widthOfPress } from './group.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
@@ -101,8 +101,8 @@ const ratioOf = ({ width, height, settings }) => (width || settings.width || 832
 /** With four at a glance a press fills the view by itself, each in the way its shape is largest. With more of them all share the lines of the newest one. */
 const known = new Map()
 function linesOf(its) {
-  const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, key = ratio.toFixed(2)
-  if (!known.has(key)) known.set(key, arranged(glance, ratio, lines.wide, lines.high))
+  const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, few = glance === GLANCES[0] && its.pieces.length < 3 ? its.pieces.length || 1 : 0, key = `${few} ${ratio.toFixed(2)}`
+  if (!known.has(key)) known.set(key, few ? arrangedFew(few, ratio, lines.wide, lines.high) : arranged(glance, ratio, lines.wide, lines.high))
   return known.get(key)
 }
 

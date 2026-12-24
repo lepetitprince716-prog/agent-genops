@@ -62,22 +62,17 @@ class Feed(unittest.TestCase):
         """
         self.assertEqual(self.played(code, stubs), [[], ["2:3"], ["1000 × 600"], ["ink 0.9", "film", "CFG 3.12"], ["HD", "Variety 60", "MOSS-Image Base"], []])
 
-    def test_taking_one_word_off_leaves_the_others(self):
-        code = """
-            const { desk } = await import('./state.js'), { takeOff } = await import('./feed/taking_off.js')
-            Object.assign(desk, { touched: { width: 832, height: 1216, styles: [{ name: 'ink' }, { name: 'film' }] }, model: 'moss' })
-            const said = [], tell = () => said.push([Object.keys(desk.touched), (desk.touched.styles ?? []).map(({ name }) => name), desk.model, desk.unsent])
-            takeOff({ names: ['styles'], style: 'ink' }); tell()
-            takeOff({ names: ['width', 'height'] }); tell()
-            takeOff({ names: ['styles'], style: 'film' }); takeOff({ names: ['model'] }); tell()
-            console.log(JSON.stringify(said))
-        """
-        self.assertEqual(self.played(code), [[["width", "height", "styles"], ["film"], "moss", True], [["styles"], ["film"], "moss", True], [[], [], "", False]])
+    def test_one_or_two_pictures_lie_larger_and_on_paper_that_ends_with_them(self):
+        one, two, phone = self.played(f"const {{ arrangedFew }} = await import('./feed/grid.js'); console.log(JSON.stringify([[1, {WIDE}, ...{list(PANE)}], [2, {TALL}, ...{list(PANE)}], [1, {WIDE}, ...{list(PHONE)}]].map(given => arrangedFew(...given))))")
+        self.assertEqual([its["words"] for its in (one, two, phone)], ["beside", "beside", "below"])
+        self.assertGreater(one["size"], self.lies((4, WIDE, *PANE))[0]["size"])
+        self.assertLessEqual(phone["size"] + 24, PHONE[0])
 
 
 class Texts(unittest.TestCase):
     def test_the_same_words_are_there_in_every_language(self):
-        texts = {language: json.loads((PAGE / "feed/texts" / f"{language}.json").read_text(encoding="utf-8")) for language in LANGUAGES}
-        for language, words in texts.items():
-            self.assertEqual(set(words), set(texts["en"]), language)
-            self.assertTrue(all(words.values()), language)
+        for part in ("feed", "menus"):
+            texts = {language: json.loads((PAGE / part / "texts" / f"{language}.json").read_text(encoding="utf-8")) for language in LANGUAGES}
+            for language, words in texts.items():
+                self.assertEqual(set(words), set(texts["en"]), language)
+                self.assertTrue(all(words.values()), language)

@@ -25,18 +25,13 @@
  "batch.enlarge.hd": "高清修復",
  "batch.edit": "編輯",
  "batch.video": "影片",
- "batch.style": "風格",
- "batch.style.none": "無",
- "batch.style.more": "更多風格",
- "batch.strength": "風格強度",
- "batch.model": "模型",
- "batch.model.more": "更多基礎模型",
- "batch.more": "更多參數",
  "batch.tip": "{name}是什麼",
  "batch.tip.variety": "多樣性\n幾張之間差多少。\n0\t構圖一樣，只有細節不同\n50\t換角度、遠近和光線\n100\t連畫的是哪一刻都可以換\n第 1 張總是照原話畫。",
  "batch.tip.strength": "風格強度\n風格蓋過原來樣子的程度。\n0\t不起作用\n1\t作者建議的樣子\n再高會更濃，也更容易走形。",
  "batch.tip.vary": "變化\n從這一張出發，再畫幾張。\n小幅\t構圖不動，細節不同\n大幅\t姿勢和配置也會變\n換構圖\t只留提示詞，重新起稿",
  "batch.tip.enlarge": "放大\n直接放大只增加像素，畫面不變。\n高清修復會先放大再重畫細節，小地方會有出入。",
  "batch.more_shapes": "更多畫幅",
- "batch.each": "{count} 張"
+ "batch.each": "{count} 張",
+ "batch.usual": "{name}改回預設",
+ "batch.any": "隨機"
 }

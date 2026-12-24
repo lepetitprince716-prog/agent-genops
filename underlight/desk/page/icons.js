@@ -17,6 +17,7 @@ const PATHS = {
   pause: '<path fill="currentColor" d="M7 5h2.6v14H7zM14.4 5H17v14h-2.6z"/>',
   play: '<path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m4 17 5-5.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.5"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.500 4.500"/>',
   heart: '<path d="M12 20 4.800 12.900a4.500 4.500 0 0 1 6.400-6.300l.8.8.8-.8a4.500 4.500 0 0 1 6.400 6.300z"/>',
   again: '<path d="M20 12a8 8 0 1 1-2.400-5.700"/><path d="M20.500 3v5h-5"/>',
   larger: '<path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/>',

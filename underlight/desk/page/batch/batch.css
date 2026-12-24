@@ -64,7 +64,6 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 
 .dealt { flex: none; margin-top: 10px; display: grid; grid-template-columns: minmax(var(--label, 66px), max-content) 32px minmax(0, 1fr) minmax(36px, max-content); container: none !important }
 .half { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid }
-.dock .half { grid-column: auto; grid-template-columns: minmax(var(--label, 62px), max-content) 30px minmax(0, 1fr) minmax(36px, max-content) }
 .half > .deal { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: var(--row, 42px); position: relative }
 .dealt .name { color: var(--quiet); white-space: nowrap }
 .dealt .name small { display: block; font: var(--type-small); color: var(--here) }

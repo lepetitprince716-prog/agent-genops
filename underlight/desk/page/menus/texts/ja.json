@@ -1,0 +1,20 @@
+{
+ "menus.manage.base": "モデルを管理",
+ "menus.manage.style": "LoRA を管理",
+ "menus.only": "{name} 用のみ",
+ "menus.find": "{count} 個の LoRA を検索",
+ "menus.none": "{name} 用の LoRA はまだありません",
+ "menus.nothing": "見つかりません",
+ "menus.strength": "強さ",
+ "menus.add": "{name} を重ねる",
+ "menus.love": "{name} をお気に入りに",
+ "menus.sets": "保存した設定",
+ "menus.keep": "この設定を保存",
+ "menus.set.name": "名前",
+ "menus.set.rename": "名前を変更",
+ "menus.set.away": "{name} を削除",
+ "menus.set.back": "{name} を戻す",
+ "menus.set.lacks": "ファイルがありません",
+ "menus.more": "その他",
+ "menus.less": "閉じる"
+}

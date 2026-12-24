@@ -1,0 +1,20 @@
+{
+ "menus.manage.base": "管理模型",
+ "menus.manage.style": "管理 LoRA",
+ "menus.only": "只列配 {name} 的",
+ "menus.find": "搜 {count} 个 LoRA",
+ "menus.none": "还没有配 {name} 的 LoRA",
+ "menus.nothing": "没有找到",
+ "menus.strength": "强度",
+ "menus.add": "叠加 {name}",
+ "menus.love": "收藏 {name}",
+ "menus.sets": "存下的参数",
+ "menus.keep": "存下这组",
+ "menus.set.name": "名字",
+ "menus.set.rename": "改名",
+ "menus.set.away": "移除 {name}",
+ "menus.set.back": "放回 {name}",
+ "menus.set.lacks": "缺文件",
+ "menus.more": "更多",
+ "menus.less": "收起"
+}

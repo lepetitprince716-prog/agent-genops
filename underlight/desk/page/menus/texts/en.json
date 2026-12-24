@@ -1,0 +1,20 @@
+{
+ "menus.manage.base": "Manage models",
+ "menus.manage.style": "Manage LoRAs",
+ "menus.only": "Made for {name}",
+ "menus.find": "Search {count} LoRAs",
+ "menus.none": "No LoRA for {name} yet",
+ "menus.nothing": "Nothing found",
+ "menus.strength": "Strength",
+ "menus.add": "Add {name} on top",
+ "menus.love": "Favorite {name}",
+ "menus.sets": "Saved settings",
+ "menus.keep": "Save these",
+ "menus.set.name": "Name",
+ "menus.set.rename": "Rename",
+ "menus.set.away": "Remove {name}",
+ "menus.set.back": "Undo {name}",
+ "menus.set.lacks": "Files missing",
+ "menus.more": "More",
+ "menus.less": "Less"
+}

@@ -161,6 +161,8 @@ export function group(first) {
         const small = placesOf(its).length > FOUR
         element.dataset.words = lines.words
         element.style.setProperty('--press', `${widthOf(lines) + 2 * PAD}px`)
+        const own = { ...lines, across: Math.min(lines.across, placesOf(its).length) }
+        element.style.setProperty('--paper-wide', `${widthOf(own) + 2 * PAD}px`)
         element.classList.toggle('twice', highOf(lines.words, widthOf(lines) + 2 * PAD) === WORDS.twice)
         element.classList.toggle('few', lines.words === 'beside' && this.high() < SPEAKS)
         element.style.setProperty('--reads', Math.max(1, Math.min(isFirst ? 12 : 5, Math.floor((this.high() - TAKEN) / LINE))))

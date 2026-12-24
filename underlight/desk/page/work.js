@@ -13,7 +13,8 @@ import { countNow, qualityNow } from './batch/values.js'
 import { laysOut } from './batch/layout.js'
 import { isBatch, openedIn, picturesOf, promptOf } from './brothers.js'
 import { atFeed } from './at_feed.js'
-import { heedPointer, isCalled, line, lineKey } from './feed/dock.js'
+import { line, lineKey } from './feed/dock.js'
+import { glass, showMenus } from './menus/menus.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
@@ -59,6 +60,7 @@ function slip(id, field, go, change) {
     place.className = `${kind} ${words ? '' : 'empty'}`
     read.show()
     fit(text)
+    text.classList.toggle('scrolls', text.scrollHeight > text.clientHeight + 8)
   } }
 }
 
@@ -226,8 +228,11 @@ view(() => {
   const inside = blank ? null : head
   const strips = batch && !desk.turning && picturesOf(version).length > 1
   fill(stripPlace, strips && [spoken(), version.id, number, version.pieces], () => strips ? strip(version, number) : [])
-  setPlace.hidden = feeding ? !isCalled() : !batch || !['made', 'offered', 'asked'].includes(kind)
-  if (!setPlace.hidden) layRows(version, number)
+  if (!feeding) {
+    if (setPlace.parentElement !== form) signPlace.after(setPlace)
+    setPlace.hidden = !batch || !['made', 'offered', 'asked'].includes(kind)
+    if (!setPlace.hidden) layRows(version, number)
+  }
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
@@ -308,6 +313,7 @@ view(() => {
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !['rest', 'hand'].includes(kind)
   fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model, feeding && lineKey()], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : feeding ? line(button()) : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  showMenus(feeding)
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
@@ -329,15 +335,15 @@ function word(words) {
 /** Whether the picture is for all ages: one touch takes it off and puts it back. */
 const ages = (rated, lead, plain, yours) => h('button', { type: 'button', class: 'opt ages', 'data-pen': 'ring', 'aria-pressed': String(Boolean(lead)), disabled: !yours, onclick: () => word(lead ? plain : rated + plain) }, say('words.all_ages'))
 
-/** Over the feed the words, the line under them and the settings that unfold are one slip of paper. */
+/** Over the feed the words and the line under them are one slip of paper, and the menus open from it. */
 const dock = h('div', { class: 'dock' }, h('div', { class: 'paper' }))
-heedPointer(setPlace)
+
 function heedOnce(feeding) {
   dock.hidden = !feeding
   dock.classList.toggle('has-words', Boolean(desk.words))
   if (feeding === (foot.parentElement === dock)) return
-  if (feeding) { form.prepend(dock); dock.append(idea.place, foot, setPlace) }
-  else { anewPlace.after(foot); signPlace.after(setPlace); head.after(idea.place) }
+  if (feeding) { form.prepend(dock); dock.append(idea.place, foot); dock.after(glass) }
+  else { anewPlace.after(foot); head.after(idea.place) }
 }
 
 const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'contents' })

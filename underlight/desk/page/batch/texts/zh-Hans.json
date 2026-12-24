@@ -25,18 +25,13 @@
  "batch.enlarge.hd": "高清修复",
  "batch.edit": "编辑",
  "batch.video": "视频",
- "batch.style": "风格",
- "batch.style.none": "无",
- "batch.style.more": "更多风格",
- "batch.strength": "风格强度",
- "batch.model": "模型",
- "batch.model.more": "更多底模",
- "batch.more": "更多参数",
  "batch.tip": "{name}是什么",
  "batch.tip.variety": "多样性\n几张之间差多少。\n0\t构图一样，只有细节不同\n50\t换角度、远近和光线\n100\t连画的是哪一刻都可以换\n第 1 张总是照原话画。",
  "batch.tip.strength": "风格强度\n风格盖过原来的样子多少。\n0\t不起作用\n1\t作者建议的样子\n再高会更浓，也更容易走形。",
  "batch.tip.vary": "变化\n从这一张出发，再画几张。\n小幅\t构图不动，细节不同\n大幅\t姿势和布置也会变\n换构图\t只留提示词，重新起稿",
  "batch.tip.enlarge": "放大\n直接放大只加像素，画面不变。\n高清修复先放大再重画一遍细节，小地方会有出入。",
  "batch.more_shapes": "更多画幅",
- "batch.each": "{count} 张"
+ "batch.each": "{count} 张",
+ "batch.usual": "{name}改回默认",
+ "batch.any": "随机"
 }

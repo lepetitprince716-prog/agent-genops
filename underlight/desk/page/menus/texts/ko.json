@@ -1,0 +1,20 @@
+{
+ "menus.manage.base": "모델 관리",
+ "menus.manage.style": "LoRA 관리",
+ "menus.only": "{name}용만 표시",
+ "menus.find": "LoRA {count}개 검색",
+ "menus.none": "{name}용 LoRA가 아직 없습니다",
+ "menus.nothing": "찾지 못했습니다",
+ "menus.strength": "강도",
+ "menus.add": "{name} 함께 쓰기",
+ "menus.love": "{name} 즐겨찾기",
+ "menus.sets": "저장한 설정",
+ "menus.keep": "이 설정 저장",
+ "menus.set.name": "이름",
+ "menus.set.rename": "이름 바꾸기",
+ "menus.set.away": "{name} 삭제",
+ "menus.set.back": "{name} 되돌리기",
+ "menus.set.lacks": "파일 없음",
+ "menus.more": "더 보기",
+ "menus.less": "접기"
+}

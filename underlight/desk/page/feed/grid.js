@@ -28,5 +28,13 @@ export function arranged(count, ratio, wide, high) {
   return { ...its, size: Math.max(its.size, 40) }
 }
 
+/** A press of one or two pictures has a view to itself as well: they lie larger, on paper that ends where they end, and the words get what is left. */
+export function arrangedFew(pictures, ratio, wide, high) {
+  const down = (high * FEW - MARGIN - PAD) * ratio, sizeIn = room => Math.floor(Math.min((room - 2 * PAD - GAP * (pictures - 1)) / pictures, down)), beside = sizeIn(wide - WORDS.beside - APART), below = sizeIn(wide)
+  const its = beside * pictures > wide * .4 ? { words: 'beside', size: beside } : { words: 'below', size: below }
+  return { across: pictures, inRow: 1, ...its }
+}
+const FEW = .74
+
 /** The width of the pictures of one press. */
 export const widthOf = ({ across, size }) => across * size + GAP * (across - 1)

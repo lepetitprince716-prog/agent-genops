@@ -1,4 +1,4 @@
-from . import asking, drawing, drawn, letter, noted, opening, waiting
+from . import asking, drawing, drawn, letter, loved, noted, opening, waiting
 
 
 def open_door(server):

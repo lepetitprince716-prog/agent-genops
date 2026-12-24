@@ -25,18 +25,13 @@
  "batch.enlarge.hd": "고해상도 보정",
  "batch.edit": "편집",
  "batch.video": "영상",
- "batch.style": "화풍",
- "batch.style.none": "없음",
- "batch.style.more": "다른 화풍",
- "batch.strength": "강도",
- "batch.model": "모델",
- "batch.model.more": "다른 베이스 모델",
- "batch.more": "고급 설정",
  "batch.tip": "{name} 설명",
  "batch.tip.variety": "다양성\n이미지끼리 얼마나 다른지.\n0\t구도는 같고 세부만 다름\n50\t각도, 거리, 빛이 바뀜\n100\t장면의 순간까지 바뀜\n1번은 항상 원래 문장대로 그려요.",
  "batch.tip.strength": "강도\n화풍이 얼마나 강하게 나오는지.\n0\t효과 없음\n1\t만든 사람의 추천값\n너무 높이면 형태가 무너지기 쉬워요.",
  "batch.tip.vary": "변형\n이 이미지에서 새로 생성해요.\n약하게\t구도는 그대로, 세부만 변경\n강하게\t포즈와 배치도 변경\n새 구도\t프롬프트만 유지",
  "batch.tip.enlarge": "업스케일\n확대만은 그림을 그대로 두고 픽셀만 늘려요.\n고해상도 보정은 확대한 뒤 세부를 다시 그려서 작은 차이가 생겨요.",
  "batch.more_shapes": "다른 비율",
- "batch.each": "{count}장"
+ "batch.each": "{count}장",
+ "batch.usual": "{name} 기본값으로",
+ "batch.any": "무작위"
 }
