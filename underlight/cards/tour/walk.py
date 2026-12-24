@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from ...hub import places
+from ...hub import Comfy, places
 from . import given, notes, report, same, seen
 from .browser import Browser
 from .chat import ChatDoor, Drawn
@@ -28,10 +28,10 @@ DOORS = ("chat", "page", "editor")
 def main() -> int:
     asked = _asked()
     start = places.last_start()
-    desk = start and Desk(start, (asked.out or start.places.output / "underlight" / "tour").resolve())
-    if not desk or not desk.comfy.has_underlight():
+    if not start or not Comfy(start.url).has_underlight():
         print("No desk is running. Start ComfyUI first.")
         return 2
+    desk = Desk(start, (asked.out or start.places.output / "underlight" / "tour").resolve())
     desk.out.mkdir(parents=True, exist_ok=True)
     desk.put_away()
     try:
