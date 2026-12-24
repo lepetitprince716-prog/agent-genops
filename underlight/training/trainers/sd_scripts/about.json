@@ -90,6 +90,12 @@
    "called": ["Kohya_lora_trainer"]
   },
   {
+   "name": "Anima-Standalone-Trainer",
+   "marks": ["training-ui/server.js", "train_network.py", "library/train_util.py", "networks/lora.py"],
+   "pythons": ["venv", ".venv"],
+   "version": ["README.md~v(\\d+\\.\\d+\\.\\d+)"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],

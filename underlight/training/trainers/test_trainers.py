@@ -225,6 +225,7 @@ HOUSES = {
     "训练/Next": (["gui.bat", "Next-Trainer/gui.py", "Next-Trainer/mikazuki/engines/x.py", "Next-Trainer/VERSION=3.3.1", *(f"Next-Trainer/vendor/sd-scripts/{name}" for name in OLDER)], "python_embeded", "Next Trainer 3.3.1", True),
     "fluxgym": (["app.py", "models.yaml", "sd-scripts/README.md=v0.9.1", *(f"sd-scripts/{name}" for name in OLDER)], "env", "fluxgym 0.9.1", True),
     "LoRA_Easy_Training_Scripts": (["main.py", "main_ui_files/x.py", "venv/pyvenv.cfg", *(f"backend/sd_scripts/{name}" for name in SDXL)], "backend/sd_scripts/venv", "LoRA Easy Training", False),
+    "Anima-Standalone-Trainer": (["training-ui/server.js", "README.md=v2.0.0", "library/train_util.py", "networks/lora.py", *OLDER], "venv", "Anima-Standalone-Trainer 2.0.0", True),
     "Kohya_lora_trainer": (["Kohya_lora_trainer.exe", "../sd-scripts/README.md=v0.12.3", "../sd-scripts/library/train_util.py", "../sd-scripts/networks/lora.py", *(f"../sd-scripts/{name}" for name in OLDER)], "../sd-scripts/venv", "Kohya_lora_param_gui 0.12.3", True),
 }
 STABILITY, PINOKIO = "StabilityMatrix/Data/Packages/my kohya", "pinokio/api/fluxgym.git"
@@ -264,6 +265,17 @@ class Found(Place):
                 found, = copies.at(about.everyone(), self.disk / place)
                 self.assertEqual((found.name, found.python, found.can("anima"), found.can("illustrious")), (name, python, anima, True))
                 self.assertIn(found.source, [copy.source for copy in self.found().values()])
+
+    def test_a_copy_that_knew_anima_first_gets_the_files_under_its_own_names(self):
+        self.house("Anima-Standalone-Trainer")
+        copy, = copies.at(about.everyone(), self.disk / "Anima-Standalone-Trainer")
+        names = "max_train_steps dataset_config network_module network_args output_dir pretrained_model_name_or_path vae"
+        for more, wanted in (("dit_path vae_path qwen3_path", {"dit_path": "anima", "vae_path": "vae", "qwen3_path": "qwen", "network_args": ["mod_dim=0"]}), ("qwen3", {"pretrained_model_name_or_path": "anima", "vae": "vae", "qwen3": "qwen"})):
+            self.text("disk/Anima-Standalone-Trainer/anima_train_network.py", "parser = setup_parser()\ndef setup_parser():\n" + "".join(f"    parser.add_argument('--{name}')\n" for name in f"{names} {more}".split()))
+            handed = handing.hand(plan_of(self.place, recipes.recipes()["anima-style"], "sd-scripts", 16, source=str(copy.source), files={"dit": "anima", "text_encoder": "qwen", "vae": "vae"}, shows=[], ours=False))
+            told = handed.files["settings.toml"]
+            self.assertEqual({name: value for name, value in told.items() if value in ("anima", "qwen", "vae") or name == "network_args"}, wanted)
+            self.assertEqual(handed.lacks, ())
 
     def test_what_a_manager_put_away_is_found_whatever_it_is_called(self):
         self.house(STABILITY, "kohya_ss", "venv")

@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ...files import read_json, write_json
-from .. import Plan, Seen, hearing, knowing
+from .. import Plan, Seen, about, hearing, knowing
 
 _KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
 _COUNTS_WITH = {"shift": ("shift", "sigma", "truncated_logit_normal"), "timestep_scale": ("sigmoid", "shift", "flux_shift")}
@@ -24,6 +24,7 @@ _FAMILIES = {
 _AT_REST = {"network_dim": 8, "network_alpha": 1, "unet_lr": 1e-4, "optimizer_type": "AdamW8bit", "lr_scheduler": "cosine", "mixed_precision": "fp16", "gradient_accumulation_steps": 1, "train_batch_size": 1, "resolution": "512,512", "max_train_steps": 1600, "save_every_n_epochs": 1}
 _NOISE_AT_REST = {"timestep_sampling": "sigma", "discrete_flow_shift": 3.0, "sigmoid_scale": 1.0, "weighting_scheme": "logit_normal"}
 _INSTEAD = {"max_train_steps": "max_train_epochs", "save_every_n_epochs": "save_every_n_steps", "train_batch_size": "dataset_config", "resolution": "dataset_config"}
+_BEFORE = {"pretrained_model_name_or_path": "dit_path", "qwen3": "qwen3_path", "vae": "vae_path"}
 _ENDED = {"finished": "finished", "stopped": "stopped", "failed": "failed", "interrupted": "stopped", "aborted": "failed"}
 
 
@@ -34,6 +35,7 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         settings["lr_scheduler"] = "constant_with_warmup"
     if "timestep_sampling" in settings:
         settings["timestep_sampling"] = _draws(plan)
+    _as_it_was_before(plan, settings)
     # Ours has the tokenizers beside it. Any other finds them where it put them itself.
     tokenizers = Path(plan.source).parent / "tokenizers"
     if plan.ours:
@@ -62,6 +64,14 @@ def _draws(plan: Plan) -> str:
     way = plan.values.get("timesteps", "sigmoid")
     known = knowing.words(Path(plan.source), [{"follows": "{program}"}], "anima_train_network.py").get("timestep_sampling")
     return way if known is None or not known.choices or way in known.choices else "sigmoid"
+
+
+def _as_it_was_before(plan: Plan, settings: dict[str, Any]) -> None:
+    """Somebody taught a copy Anima before sd-scripts itself learned it. That one has names of its own for the files, and trains the modulation as well unless told not to."""
+    program = about.read(plan.about).bases[plan.base].program
+    if not plan.practice and "qwen3_path" in knowing.words(Path(plan.source), [{"follows": program}], program):
+        settings |= {its: settings.pop(name) for name, its in _BEFORE.items()}
+        settings["network_args"] = [*settings.get("network_args", []), "mod_dim=0"]
 
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
