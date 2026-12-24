@@ -109,6 +109,20 @@ class AiToolkit(Place):
         self.assertIn("optimizer", handed.left_out)
         self.assertNotIn("optimizer", told["train"])
 
+    def test_lion_is_only_asked_for_where_its_package_lies(self):
+        """Its list of packages does not name it, and it says so only when the model is loaded and every picture prepared."""
+        source = Path(self.copy())
+        (source / "toolkit" / "optimizer.py").write_text("A = ['adamw8bit', 'lion']", encoding="utf-8")
+        plan = self.plan(source=str(source), python=str(self.base / "env" / "bin" / "python"))
+        plan = replace(plan, values={**plan.values, "optimizer": "lion"})
+        handed, told = self.handed(plan)
+        self.assertEqual((handed.left_out, told["train"].get("optimizer")), (("optimizer",), None))
+        self.text("env/lib/python3.12/site-packages/lion_pytorch/__init__.py", "")
+        handed, told = self.handed(plan)
+        self.assertEqual((handed.left_out, told["train"]["optimizer"]), ((), "lion"))
+        self.text("embedded/Lib/site-packages/lion_pytorch/__init__.py", "")
+        self.assertEqual(self.handed(replace(plan, python=str(self.base / "embedded" / "python.exe")))[0].left_out, ())
+
     def test_a_slow_start_is_counted_in_steps_and_never_given_to_a_cosine(self):
         plan = self.plan()
         for values, scheduler, asked in (({"warmup": 0.1}, "constant_with_warmup", {"num_warmup_steps": round(plan.total / 10)}), ({"warmup": 0.1, "scheduler": "cosine"}, "cosine", None)):

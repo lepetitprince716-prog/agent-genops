@@ -32,6 +32,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     elif train.get("lr_scheduler") == "constant_with_warmup":
         # Without a number it takes a thousand steps, more than most trainings have.
         train["lr_scheduler"] = "constant"
+    if _lacks_lion(plan):
+        train.pop("optimizer", None)
     # A training that is only written down, to be taken elsewhere, has no folder yet.
     if plan.here and Path(plan.here).is_dir():
         _ready_to_ask(Path(plan.run) / "asks.db")
@@ -40,7 +42,16 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    return ["warmup"] if plan.values.get("warmup") and not plan.values.get("scheduler", "constant").startswith("constant") else []
+    slow = plan.values.get("warmup") and not plan.values.get("scheduler", "constant").startswith("constant")
+    return [word for word, lost in (("warmup", slow), ("optimizer", _lacks_lion(plan))) if lost]
+
+
+def _lacks_lion(plan: Plan) -> bool:
+    """This optimizer comes from a package that its own list does not name. It looks for it only when model and pictures are ready, and ends there."""
+    if plan.values.get("optimizer") != "lion" or plan.practice:
+        return False
+    near = Path(plan.python).parent
+    return not any(any(folder.glob(shape)) for folder in (near, near.parent) for shape in ("Lib/site-packages/lion_pytorch", "lib/python3*/site-packages/lion_pytorch"))
 
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
