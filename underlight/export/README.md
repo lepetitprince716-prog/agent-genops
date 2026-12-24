@@ -15,6 +15,10 @@ A finished picture leaves the desk: `save_as` writes one file for the place it g
 
 Add it to `sizes.json` with the page where the size is written down. `save_as` takes its `id` at once. To put it on the page, name it in `SHOWN` in `places.py` and add `export.place.<id>` to the texts.
 
+## A shape
+
+`16:9`, `3:4` or any other up to 5 times as long as wide: cut like a place, in the picture's own pixels. A chat gets to see a cut before a file is written and answers with `cut_is_right`; a wrong try leaves nothing in the person's folder.
+
 ## Paper by its size
 
 A place is also any size as one writes it, with who prints it behind: `30x40cm`, `4x6in photo`, `round 5cm`, `8.5x11in sheet`. `place_of` reads it.

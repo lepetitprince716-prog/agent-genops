@@ -26,6 +26,9 @@ THINGS: dict[str, tuple[tuple[Way, ...], tuple[str, ...]]] = {
 """What one wants to hold, who can print it, and the sizes it comes in, the usual one first."""
 SHEET_EDGE = 5
 """Millimetres that a copier leaves white on each side."""
+_RATIO = re.compile(r"(\d{1,4}(?:\.\d{1,3})?) ?[:：] ?(\d{1,4}(?:\.\d{1,3})?)")
+LONGEST = 5
+"""A shape by its sides, such as 16:9, is at most so many times as long as it is wide."""
 _WRITTEN = re.compile(r"(?:(?P<round>round) (?P<across>\d+(?:\.\d+)?)|(?P<wide>\d+(?:\.\d+)?) ?x ?(?P<high>\d+(?:\.\d+)?)) ?(?P<unit>cm|mm|in)")
 _MM = {"mm": 1.0, "cm": 10.0, "in": MM_PER_INCH}
 SMALLEST, LARGEST = 20, 1500
@@ -34,13 +37,13 @@ SMALLEST, LARGEST = 20, 1500
 @dataclass(frozen=True)
 class Place:
     id: str
-    kind: Literal["mine", "web", "screen", "paper", "layers", "clear", "strokes"]
+    kind: Literal["mine", "web", "screen", "shape", "paper", "layers", "clear", "strokes"]
     target: Target | None = None
     way: Way = "press"
 
     @property
     def clean(self) -> bool:
-        return self.kind in ("web", "screen", "paper")
+        return self.kind in ("web", "screen", "shape", "paper")
 
 
 @cache
@@ -56,9 +59,13 @@ def places() -> dict[str, Place]:
 
 @cache
 def place_of(said: str) -> Place | None:
-    """A place by its name, or a size of paper as one writes it: a3, 30x40cm, 4x6in, round 5cm, each with photo or sheet behind it."""
+    """A place by its name, a shape such as 16:9 in the picture's own pixels, or a size of paper as one writes it: a3, 30x40cm, 4x6in, round 5cm, each with photo or sheet behind it."""
     if said in places():
         return places()[said]
+    if ratio := _RATIO.fullmatch(said.strip()):
+        wide, high = (round(float(side) * 1000) for side in ratio.groups())
+        name = "x".join(ratio.groups())
+        return Place(said, "shape", Target(said, name, name, "px", wide, high, 0, 0, "", "", True)) if wide and high and max(wide / high, high / wide) <= LONGEST else None
     size, _, way = said.strip().lower().replace("×", "x").rpartition(" ")
     if way not in get_args(Way):
         size, way = said.strip().lower().replace("×", "x"), "press"

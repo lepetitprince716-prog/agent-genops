@@ -61,7 +61,7 @@ class Leaving(Table):
         desk._inks.clear()
 
     def saved(self, sheet, place, **more):
-        answer = self.do("save_as", sheet=sheet, place=place, **more)
+        answer = self.do("save_as", sheet=sheet, place=place, **{"cut_is_right": True, **more})
         self.assertTrue(answer["ok"], answer)
         return Path(answer["result"]["file"]), answer["result"]
 
@@ -199,6 +199,49 @@ class Leaving(Table):
         self.assertEqual(told["cut"], "60% of the picture is on it")
         self.assertTrue((temp / told["pictures"][0]["path"].partition("filename=")[2].partition("&")[0]).is_file())
         self.assertNotIn("pictures", self.saved(self.drawn(drawing(2480, 3508)), "a4")[1])
+
+    def test_a_shape_keeps_the_pixels_and_lies_as_it_was_said(self):
+        sheet = self.drawn(drawing())
+        for said, size, name in (("16:9", (600, 338), "Picture 16x9.jpg"), ("3:4", (600, 800), "Picture 3x4.jpg"), ("1.5：1", (600, 400), "Picture 1.5x1.jpg")):
+            file, told = self.saved(sheet, said)
+            self.assertEqual((Image.open(file).size, file.name, told["size"]), (size, name, "%d x %d px" % size))
+            self.assertNotIn("soft", told)
+        self.assertEqual(self.seen(sheet, "16:9")["size"], [600, 338])
+        self.assertEqual([place_of(said) for said in ("0:1", "40:1", "16:9 photo", ":", "1:")], [None] * 5)
+
+    def test_the_words_of_a_poster_are_set_anew_for_a_shape(self):
+        sheet, _ = self.lettered(poster(blocks=((60, 40, 940, 200), (60, 1300, 500, 1400))))
+        anew = poster(tall=round(1000 * 9 / 16, 2), blocks=((60, 60, 400, 200),))
+        with mock.patch.object(desk, "_set_anew", side_effect=lambda call, picture, composition, windows, *_, **__: (next(iter(windows)), anew)):
+            file, told = self.saved(sheet, "16:9")
+        self.assertEqual((Image.open(file).size, told["words"]), ((600, 338), "set again for this shape"))
+        self.assertLess(np.asarray(Image.open(file).convert("RGB"))[40:115, 40:235].max(), 60)
+
+    def test_a_chat_sees_a_cut_before_there_is_a_file(self):
+        sheet, temp, folder = self.drawn(drawing()), self.call.places.output.parent / "temp", self.home / "Pictures"
+        with mock.patch.dict("sys.modules", {"folder_paths": mock.Mock(get_temp_directory=lambda: str(temp))}):
+            first = self.do("save_as", sheet=sheet, place="16:9")
+            self.assertEqual((first["result"]["saved"], len(first["result"]["pictures"]), list(folder.iterdir())), ("nothing yet", 1, []))
+            self.assertEqual(settings.read(self.call).get("saving"), None)
+            following = first["next"]
+            second = self.do(following["do"], **following["with"])["result"]
+            self.assertEqual([file.name for file in folder.iterdir()], [second["saved"]])
+            self.assertEqual(self.do("save_as", sheet=sheet, place="web")["result"]["saved"], "Picture.jpg")
+
+    def test_a_chat_tells_names_and_no_path(self):
+        sheet = self.drawn(drawing())
+        _, told = self.saved(sheet, "web")
+        self.assertIn("Picture.jpg", told["tell_the_person"])
+        self.assertIn("the Pictures folder", told["tell_the_person"])
+        self.assertNotIn(str(self.home), told["tell_the_person"])
+        self.assertIn("the mine folder", self.saved(sheet, "web", folder=str(self.home / "mine"))[1]["tell_the_person"])
+
+    def test_the_page_begins_with_a_place_it_shows(self):
+        sheet = self.drawn(drawing())
+        self.saved(sheet, "story")
+        for place in ("16:9", "x_landscape"):
+            self.saved(sheet, place)
+            self.assertEqual(self.seen(sheet, "")["place"], "story")
 
     def test_a_try_that_failed_is_not_what_is_saved(self):
         sheet = self.drawn(drawing())

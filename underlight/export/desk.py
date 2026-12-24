@@ -37,11 +37,12 @@ def save_as(
     call: Call,
     sheet: Annotated[str, "Empty: the last one."] = "",
     version: Annotated[str, "Empty: the one on top."] = "",
-    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, 30x40cm. layers: a PSD. A clip: gif, webp."] = "mine",
-    folder: Annotated[str, "Only one the person names: its full path. It is remembered. Else their Pictures folder."] = "",
+    place: Annotated[str, "mine keeps words and settings inside, the others do not. web: whole, to post or send. Cut: 16:9, phone, banner, a4, 30x40cm. layers: a PSD. A clip: gif, webp."] = "mine",
+    folder: Annotated[str, "Only one the person names: its full path. Else Pictures."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
+    cut_is_right: bool = False,
 ) -> Answer:
-    """Save one file where the person finds it, cut and prepared for its place. Never replaces a file."""
+    """Save one file where the person finds it, prepared for its place."""
     from ..cards import on_top
 
     paper = sheets.read(call, sheet)
@@ -61,16 +62,33 @@ def save_as(
         elif goes.kind == "mine":
             ending, body, told = ".png", source.read_bytes() if source.suffix.lower() == ".png" else _png(source), {}
         else:
+            if call.door == "chat" and not cut_is_right and goes.target and (first := _before_it_is_cut(call, paper, wanted, number, goes)):
+                return Answer(first, Next("save_as", {**{name: value for name, value in again.items() if value}, **({"folder": folder} if folder else {}), "cut_is_right": True}, call.say("export.next.if_right")))
             ending, body, told = _made(call, paper, wanted, number, goes, again)
         saved = saving.write_new(target, _name(call, paper, wanted, number, goes), ending, body)
     except OSError as error:
         elsewhere = saving.pictures_folder() if target != saving.pictures_folder() else call.places.output / "saved"
         raise Trouble("cannot_save", Repair("save_as", {**again, "folder": str(elsewhere)}), folder=str(target), detail=error.strerror or type(error).__name__) from None
-    settings.change(call, "saving", **{"clip" if clip else "place": place}, **({"folder": str(target)} if folder else {}))
+    on_the_page = {"clip" if clip else "place": place} if clip or goes.id in SHOWN or goes.kind in ("paper", *DRAWN) else {}
+    settings.change(call, "saving", **on_the_page, **({"folder": str(target)} if folder else {}))
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id, "settings": {"picture": wanted.id}} if told.get("soft") and _can_enlarge() else None
     following = _bigger(call, paper, wanted, bigger) if bigger and call.door == "chat" else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
-    return Answer({"file": str(saved), **told}, following if call.door == "chat" else None)
+    if call.door != "chat":
+        return Answer({"file": str(saved), **told})
+    return Answer({"saved": saved.name, "file": str(saved), **told, "tell_the_person": call.say("export.tell", name=saved.name, folder=_called(call, target))}, following)
+
+
+def _called(call: Call, folder: Path) -> str:
+    """What the person sees written on it."""
+    return call.say("export.pictures_folder") if folder == saving.pictures_folder() else folder.name or str(folder)
+
+
+def _before_it_is_cut(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> dict[str, Any] | None:
+    """Files that turned out wrong stay in the person's folder, so an AI sees a cut before there is one."""
+    picture, layout = _laid_out(call, paper, version, number, goes)
+    facts = _what_became(call, paper, version, number, goes, picture, layout)
+    return {"saved": "nothing yet", **facts, "you_see": "how the file would look"} if "pictures" in facts else None
 
 
 def _bigger(call: Call, paper: sheets.Sheet, version: sheets.Version, given: dict[str, Any]) -> Next:
@@ -151,7 +169,7 @@ def can_be_shown(file: Path) -> None:
 def _known(place: str) -> Place:
     goes = place_of(place)
     if goes is None:
-        raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join([*places(), "30x40cm", "4x6in", "round 5cm", "a3 photo", "a4 sheet"]))
+        raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join([*places(), "16:9", "30x40cm", "4x6in", "round 5cm", "a3 photo", "a4 sheet"]))
     return goes
 
 
@@ -424,6 +442,8 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
 
 
 def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
+    if goes.kind == "shape":
+        return {"size": list(_own_pixels(picture, layout)), "unit": "px", "set_anew": layout.set_anew, "soft": False}
     wide, high = goes.target.size_for(*(round(side) for side in layout.size))
     if goes.way == "sheet":
         return _on_sheet(goes, picture, layout, wide, high)
@@ -438,6 +458,11 @@ def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
         "size": [wide, high], "unit": "mm", "set_anew": layout.set_anew, "dots": round(dpi), "soft": bool(dpi < needed * 0.95), "times": round(needed / dpi, 1),
         "clear_m": math.ceil(_ONE_METRE / dpi * 10) / 10, "sharp_paper": fine[-1] if fine else "", "sharp_cm": [round(long, 1), round(long * ratio, 1)],
     }
+
+
+def _own_pixels(picture: Any, layout: Any) -> tuple[int, int]:
+    scale = picture.shape[1] / (layout.picture[2] - layout.picture[0])
+    return round(layout.size[0] * scale), round(layout.size[1] * scale)
 
 
 def _on_sheet(goes: Place, picture: Any, layout: Any, wide: float, high: float) -> dict[str, Any]:
@@ -473,7 +498,7 @@ def _moved(one: Any, layout: Any, scale: float) -> Any:
     return replace(one, x=one.x - round(layout.frame[0] * scale), y=one.y - round(layout.frame[1] * scale))
 
 
-def _flat(call: Call, picture: Any, layout: Any, size: tuple[int, int]) -> Any:
+def _flat(call: Call, picture: Any, layout: Any, size: tuple[int, int] | None) -> Any:
     from ..poster import lay_over
 
     seen, _, letters = _with_letters(call, picture, layout, size)
@@ -549,18 +574,9 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
             raise Trouble("not_a_choice", argument="place", given=goes.id, choices=", ".join(name for name in places() if name not in DRAWN))
         return own.suffix, own.read_bytes(), {}
     picture, layout = _laid_out(call, paper, version, number, goes)
-    told = _sharp(goes, picture, layout)
-    facts: dict[str, Any] = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}
-    if layout.set_anew:
-        facts["words"] = "set again for this shape"
-        if (was := _composition(version, number)) and was["paper"] != layout.paper:
-            facts["paper"] = f"{layout.paper or 'none'} under the words instead of {was['paper'] or 'none'}"
-    if layout.left() < _WHOLE:
-        facts["cut"] = f"{layout.left():.0%} of the picture is on it"
-    if call.door != "page" and (layout.set_anew or "cut" in facts) and (view := _for_an_ai(call, picture, layout)):
-        facts |= {"you_see": "what was saved", "pictures": [{"path": view}]}
-    if told["soft"]:
-        facts["soft"] = f"needs {told['times']} times as many pixels" + (f"; sharp up to {told['sharp_cm'][0]} x {told['sharp_cm'][1]} cm" if goes.kind == "paper" else "")
+    told, facts = _sharp(goes, picture, layout), _what_became(call, paper, version, number, goes, picture, layout)
+    if goes.kind == "shape":
+        return ".jpg", _jpeg(_flat(call, picture, layout, None), 95), facts
     if goes.kind == "screen":
         return ".jpg", _jpeg(_flat(call, picture, layout, (int(goes.target.width), int(goes.target.height))), 95), facts
     if goes.way == "photo":
@@ -573,6 +589,22 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         raise Trouble("colours_unreachable", Repair("save_as", again), host="registry.color.org")
     body = _printed(call, picture, layout, goes, profile)
     return ".pdf", body, {**facts, "print": f"CMYK {_listed()['registered_as']}, {goes.target.bleed_mm:g} mm bleed, cut marks" + (", the round cut as a line in the spot colour CutContour" if goes.target.shape == "circle" else "")}
+
+
+def _what_became(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
+    told = _sharp(goes, picture, layout)
+    facts: dict[str, Any] = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}
+    if layout.set_anew:
+        facts["words"] = "set again for this shape"
+        if (was := _composition(version, number)) and was["paper"] != layout.paper:
+            facts["paper"] = f"{layout.paper or 'none'} under the words instead of {was['paper'] or 'none'}"
+    if layout.left() < _WHOLE:
+        facts["cut"] = f"{layout.left():.0%} of the picture is on it"
+    if call.door != "page" and (layout.set_anew or "cut" in facts) and (view := _for_an_ai(call, picture, layout)):
+        facts |= {"you_see": "what was saved", "pictures": [{"path": view}]}
+    if told["soft"]:
+        facts["soft"] = f"needs {told['times']} times as many pixels" + (f"; sharp up to {told['sharp_cm'][0]} x {told['sharp_cm'][1]} cm" if goes.kind == "paper" else "")
+    return facts
 
 
 def _dots(picture: Any, layout: Any, wide: float) -> int:
