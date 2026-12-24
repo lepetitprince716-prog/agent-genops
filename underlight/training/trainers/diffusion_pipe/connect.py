@@ -12,6 +12,9 @@ from .. import Plan, Seen, hearing, knowing
 
 _STEP = re.compile(r"steps: (\d+) loss: ([-+.\w]+) .*?iter time \(s\): ([\d.]+)")
 
+# A process of its own reads the pictures. When it or the trainer fails meanwhile, the other waits without end.
+_DIED = re.compile(r"Process [\w-]+:\s*$(?=[\s\S]*^Traceback )|\[rank0\]: Traceback ", re.M)
+
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings, together = files["settings.toml"], plan.values.get("batch", 1) * plan.values.get("gather", 1)
@@ -71,7 +74,7 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
     said, folder = hearing.tail(hearing.log_of(place, part)), _folder(place, part)
     steps = [(int(step), loss, float(pace)) for step, loss, pace in _STEP.findall(said)]
     broken = bool(steps) and re.fullmatch(r"[-+]?(nan|inf)", steps[-1][1], re.I) is not None
-    ended = "finished" if "TRAINING COMPLETE!" in said else "stopped" if "Manually quitting" in said else ""
+    ended = "finished" if "TRAINING COMPLETE!" in said else "stopped" if "Manually quitting" in said else "failed" if not steps and _DIED.search(said) else ""
     versions, kept = {}, 0
     if folder:
         kept = _state(folder)

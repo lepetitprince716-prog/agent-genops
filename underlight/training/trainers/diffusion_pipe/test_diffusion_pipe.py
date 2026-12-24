@@ -160,6 +160,13 @@ class DiffusionPipe(Place):
         self.log(line(3) + line(4, "nan"))
         self.assertEqual(trainers.seen(self.plan(), self.place, 1).error, "not a number")
 
+    def test_a_failure_while_the_pictures_are_read_is_heard(self):
+        self.begin()
+        for said, ended in (("", ""), ("Process Process-2:\nTraceback (most recent call last):\nOSError: image file is truncated\n", "failed"),
+                            ("  0%|          | 0/1 [00:00<?, ?it/s][rank0]: Traceback (most recent call last):\n[rank0]: torch.OutOfMemoryError: CUDA out of memory.\n", "failed")):
+            self.log("caching latents: (1.0, 1)\n" + said)
+            self.assertEqual(trainers.seen(self.plan(), self.place, 1).ended, ended, "one process waits for the other and never ends by itself")
+
     def test_windows_hears_why_not(self):
         told, job = about.everyone()["diffusion-pipe"], SimpleNamespace(id="x", recipe={"base": "krea2"})
         for system, code in (("windows", "training_trainer_linux_only"), ("linux", "training_trainer_not_here")):
