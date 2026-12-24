@@ -9,11 +9,11 @@
    "marks": ["simpletuner/train.py", "simpletuner/helpers/training/trainer.py"],
    "pythons": [".venv", "venv", "../.venv", "../venv", "../st-venv"],
    "version": ["simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
-   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json"}
+   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub"}
   }
  ],
  "bases": {
-  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path"}, "keys": {"model_family": "sdxl", "offset_noise": true}},
+  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path", "folder": ""}, "keys": {"model_family": "sdxl", "pretrained_vae_model_name_or_path": "{checkpoint}", "offset_noise": true}},
   "anima": {"program": "simpletuner/train.py", "cannot": "form"},
   "moss": {"program": "simpletuner/train.py", "cannot": "form"},
   "krea2": {"program": "simpletuner/train.py", "cannot": "form"}

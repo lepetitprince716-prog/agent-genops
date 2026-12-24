@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from underlight.training import recipes, trainers
@@ -36,6 +37,15 @@ class SimpleTuner(Place):
         self.assertEqual((told["model_family"], told["pretrained_model_name_or_path"]), ("sdxl", plan.files["checkpoint"]))
         self.assertNotIn("seed", told)
         self.assertIn("seed", handed.left_out)
+
+    def test_it_finds_what_a_checkpoint_lacks_in_our_folder_and_takes_the_picture_part_that_is_inside(self):
+        """Without a word it would fetch another picture part, and it is started without the network."""
+        plan = replace(self.plan(f"{WORDS} pretrained_vae_model_name_or_path"), environment=trainers.about.everyone()["SimpleTuner"].houses[0].environment)
+        plan = replace(plan, files={**plan.files, "folder": "/ours/extra"})
+        command, = trainers.commands(plan, self.place, 1)
+        self.assertEqual(command.environment["HF_HUB_CACHE"], "/ours/extra/hub")
+        self.assertEqual(handing.hand(plan).files["config.json"]["pretrained_vae_model_name_or_path"], plan.files["checkpoint"])
+        self.assertIn("folder", trainers.about.everyone()["SimpleTuner"].bases["illustrious"].files)
 
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
