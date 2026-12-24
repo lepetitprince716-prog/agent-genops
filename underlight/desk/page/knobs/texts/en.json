@@ -1,5 +1,5 @@
 {
- "knobs.last": "Before {value}",
+ "knobs.last": "Was {value}",
  "knobs.tested": "Suggested {value}",
  "knobs.reach": "{low} to {high}",
  "knobs.most": "At most {value}",

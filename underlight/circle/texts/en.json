@@ -1,5 +1,5 @@
 {
- "circle.you_see": "The tinted place is what should change. klein changes the whole thing that lies there, to its own edge. anima changes nothing outside the tint. Everything else keeps its pixels. What shall be taken away has to be tinted as a whole.",
+ "circle.you_see": "The tinted place is what should change. klein changes the whole thing that lies there, to its own edge. anima changes nothing outside the tint. Everything else keeps its pixels. What is to be taken away has to be tinted as a whole.",
  "circle.nearly_everything": "This is nearly the whole picture. Drawing it again from words gives a better result than changing it.",
  "circle.next.make": "The person does not see this tint, so do not ask them about it. If the place is right, draw it and show them the result. If not, mark it again.",
  "trouble.nothing_marked": "Nothing is circled, so there is nothing to change.",
@@ -18,5 +18,5 @@
  "circle.reach.everything": "The model drew the whole view again, so only the circled spot was taken from it.",
  "circle.which_model": "klein: a colour, clothes, an expression, glasses, hair, words on a sign, something added, something taken away. anima: another thing in the place of the one there, such as a mug for a glass. The hour or the weather outside a window changes the light in the room too, so take the card change_by_words for it. Repairing a hand mostly fails with both; say so. If the better one still has to be downloaded, tell the person its size and offer the other.",
  "circle.way.unknown": "The first one shows how long it takes",
- "circle.reach.goes_on": "It reaches past what the model could see, so only part of it changed. Circle a bit more of it."
+ "circle.reach.goes_on": "What you circled reaches past what the model could see, so only part of it changed. Circle a bit more of it."
 }
