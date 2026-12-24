@@ -13,6 +13,8 @@ LOSES = 0.7
 """Where words have to be set anew, the frame may go so far that only this much is left of it."""
 WIDER = 1.12
 """A poster on paper of its own gets more of it before its words are set anew."""
+WIDER_ROUND = 1.7
+"""The same where the paper lies all around the picture, or as a strip on one side of it."""
 BESIDE = 0.62
 """Where the words get coloured paper of their own, the picture takes this much of the sheet."""
 LYING = 1.2
@@ -88,7 +90,9 @@ def cut(
     inner = [f(side) for f, side in zip((min, min, max, max), zip(*ink))] if ink else [wide / 2, high / 2] * 2
     inner = max(inner[0] - air, left), max(inner[1] - air, top), min(inner[2] + air, right), min(inner[3] + air, bottom)
     along, down = (inner[2] - w, inner[0]), (inner[3] - h, inner[1])
-    if along[0] <= along[1] + 1e-6 and down[0] <= down[1] + 1e-6:
+    # A picture that hangs inside its paper is never cut. There the paper gives way.
+    hangs = bool(layout.paper) and all(far > 1 for far in (layout.picture[0] - left, layout.picture[1] - top, right - layout.picture[2], bottom - layout.picture[3]))
+    if not hangs and along[0] <= along[1] + 1e-6 and down[0] <= down[1] + 1e-6:
         room_x, room_y = (max(along[0], left), min(along[1], right - w)), (max(down[0], top), min(down[1], bottom - h))
         frame, freely = _placed(layout, w, h, weight, room_x, room_y, at), _placed(layout, w, h, weight, (left, right - w), (top, bottom - h), None)
         if _caught(layout, frame, weight) >= STAYS * _caught(layout, freely, weight):
@@ -96,7 +100,7 @@ def cut(
     full_w = max(wide, high * aspect)
     full_h = full_w / aspect
     bleeds_sideways = layout.picture[0] <= left + 1 and layout.picture[2] >= right - 1
-    if layout.paper and full_w * full_h <= WIDER * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
+    if layout.paper and full_w * full_h <= (WIDER_ROUND if hangs or _has_a_strip(layout) else WIDER) * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
         return replace(layout, frame=_with_more_paper(layout, full_w, full_h))
     part_w = min(inside[2] - inside[0], (inside[3] - inside[1]) * aspect)
     bare = Layout(layout.picture, layout.picture)
@@ -160,8 +164,17 @@ def _caught(layout: Layout, frame: Box, weight: np.ndarray) -> float:
     return float(down @ weight @ across / weight.sum())
 
 
+def _has_a_strip(layout: Layout) -> bool:
+    """The paper stands on one side of the picture over its full height."""
+    (left, top, right, bottom), (x, y, end, foot) = layout.frame, layout.picture
+    return bool(layout.paper) and y <= top + 1 and foot >= bottom - 1 and (x > left + 1) != (end < right - 1)
+
+
 def _with_more_paper(layout: Layout, wide: float, high: float) -> Box:
     left, top, right, bottom = layout.frame
+    if _has_a_strip(layout):
+        # The picture keeps its corner and the small text its foot. The paper grows above them and on the side of the strip.
+        return (right - wide if layout.picture[0] > left + 1 else left), bottom - high, (right if layout.picture[0] > left + 1 else left + wide), bottom
     x = (left + right - wide) / 2
     # A picture that hangs from the upper edge keeps hanging there.
     y = top if layout.composition["paper"] and layout.picture[1] <= top + 1 else (top + bottom - high) / 2

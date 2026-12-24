@@ -398,7 +398,7 @@ def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows:
         if fits and (composition["paper"] or fits[0] == (beside if aspect > LYING else below)):
             on_paper.append((part, fits[0], _LOSS * lost))
     kept = [one for one in on_paper if one[2] == 0] if composition["paper"] else []
-    for tries in filter(None, (kept[:1], parts + on_paper)):
+    for tries in filter(None, (kept[:1], on_paper if composition["paper"] else [], parts + on_paper)):
         found = _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], composition["paper"], tuple(tries))
         if found:
             return found[0], _with_its_inks(found[1], composition)

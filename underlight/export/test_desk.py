@@ -423,6 +423,18 @@ class Cutting(unittest.TestCase):
         self.assertEqual(seen.shape[0], seen.shape[1])
         self.assertEqual(tuple(seen[-1, edge + 50]), (255, 0, 0))
 
+    def test_paper_around_a_picture_or_beside_it_grows_and_the_picture_stays_whole(self):
+        words, weight = [(130, 1100, 900, 1300)], np.ones((10, 10))
+        framed = whole(100, 100, {**poster(tall=1000, paper="#f0f0f0", canvas=[1260, 1500]), "at": [130, 130]})
+        for aspect in (0.6, 0.9, 1.2):
+            left, top, right, bottom = cut(framed, aspect, weight, ink=words).frame
+            self.assertAlmostEqual((right - left) / (bottom - top), aspect)
+            self.assertTrue(left <= 0 and top <= 0 and right >= 1260 - 1e-6 and bottom >= 1500 - 1e-6)
+        for at, canvas in (([300, 0], 300), ([0, 0], 0)):
+            strip = whole(100, 100, {**poster(tall=1000, paper="#802020", canvas=[1300, 1000]), "at": at})
+            left, top, right, bottom = cut(strip, 1.0, weight, ink=[(60 if canvas else 1060, 100, 250 if canvas else 1250, 900)]).frame
+            self.assertEqual([round(side) for side in (left, top, right, bottom)], [0, -300, 1300, 1000])
+
     def test_the_picture_ends_where_the_words_below_it_begin(self):
         composition = poster(tall=1000, paper="#ff0000", canvas=[1000, 2000])
         whole_picture = np.zeros((300, 300, 3), np.uint8)

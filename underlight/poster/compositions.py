@@ -7,7 +7,7 @@ from typing import Any
 from ..hub import Trouble
 from .faces import OF_THIS_COMPUTER, SCRIPTS, voices
 
-LOOKS = ("open", "wall", "tower", "apart", "sheet", "behind")
+LOOKS = ("open", "wall", "tower", "apart", "sheet", "behind", "gallery", "spine")
 _INK = re.compile(r"#[0-9a-fA-F]{6}")
 _WAYS, _ROLES = ("across", "down", "up"), ("title", "line", "when", "where", "by")
 

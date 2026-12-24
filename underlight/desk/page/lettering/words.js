@@ -63,7 +63,8 @@ const UNITS = /^[年月日号號時时点點分회시분월일]/
 
 /** Pieces a line may break between: words, with the punctuation and the particles that lean on them. */
 export function pieces(text, script) {
-  if (script === 'ko' || script === 'latin') return text.split(/(?<=\s)(?=\S)/)
+  if (script === 'ko') return text.split(/(?<=\s)(?=\S)/)
+  if (script === 'latin') return text.split(/(?<=[ \t])(?=\S)/).reduceRight((found, word) => LEANS_ON.test(word) && found.length ? [word + found[0], ...found.slice(1)] : [word, ...found], [])
   const found = []
   let glue = false
   for (const { segment } of new Intl.Segmenter(LANGUAGE[script], { granularity: 'word' }).segment(text)) {
@@ -74,6 +75,25 @@ export function pieces(text, script) {
     glue = OPENING.test(segment)
   }
   return found
+}
+
+/** Small words of the languages written in Latin letters. They stay on the line of the word they lead to, so none is left alone at an end. */
+const LEANS_ON = /^[¿¡“„«"']?(?:an?|the|of|at|in|on|to|and|or|for|by|with|from|der|die|das|dem|den|des|ein|eine[mnrs]?|und|von|vom|zu[mr]?|im|am|auf|mit|le|la|les|un|une|du|de|et|en|au|aux|à|dans|sur|pour|el|los|las|una|unos|unas|del|al|y|e|o|con|por|para|il|lo|gli|i|di|da|w|z|ze|na|do|od|po|za|u)\s$/i
+
+/** How a compositor sets what a person typed in Latin letters: a real apostrophe and quotation marks, a dash between two dates, a narrow space before "pm". */
+export function dressed(text, script, role = '') {
+  if (script !== 'latin') return text
+  const german = /[äöüß]/i.test(text)
+  let set = text.replace(/(?<=[\p{L}\d])'/gu, '’').replace(/"([^"]*)"/g, german ? '„$1“' : '“$1”').replace(/(\d) (?=(?:am|pm|a\.m\.|p\.m\.|uhr|h)(?![\p{L}]))/giu, `$1${NARROW}`).replace(/(\d\u202fh) (?=\d)/g, `$1${NARROW}`)
+  if (role === 'when') set = set.replace(/ -{1,2} /g, ' – ').replace(/(?<![\d-]\d*-?)(\b\d{1,2})-(?=\d{1,2}\b(?!-))/g, '$1–')
+  return set
+}
+export const NARROW = '\u202f'
+
+/** A date and an hour are one thing each: they come apart at the last comma or nowhere. */
+export function halves(text) {
+  const at = text.lastIndexOf(', ')
+  return at < 0 ? [text] : [text.slice(0, at + 2), text.slice(at + 2)]
 }
 
 /** Small words that belong to what follows. */

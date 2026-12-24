@@ -260,7 +260,9 @@ class LetteringTest(unittest.TestCase):
                     self.assertEqual([piece.words for piece in cut if piece.role == "title"], ["Night Concert"])
                     result, bare = laid(whole, one, cut), laid(whole, one, [])
                     self.assertGreater((result != bare).any(-1).mean(), 0.01)
-                    np.testing.assert_array_equal(bare[:height, :width], whole)
+                    x, y = (round(side * width / 1000) for side in one["at"])
+                    result, bare = (made[y:y + height, x:x + width] for made in (result, bare))
+                    np.testing.assert_array_equal(bare, whole)
                     np.testing.assert_array_equal(result[top + 8:bottom - 8, left + 8:right - 8], whole[top + 8:bottom - 8, left + 8:right - 8])
 
     def test_without_fetched_typefaces_words_stand_in_one_of_this_computer(self) -> None:
@@ -274,7 +276,7 @@ class LetteringTest(unittest.TestCase):
 
     def test_other_words_leave_the_look_the_paper_and_the_colours(self) -> None:
         picture, _ = poster_picture(480, 720)
-        for look in ("sheet", "wall"):
+        for look in ("sheet", "wall", "gallery"):
             was = self.propose(picture, CONCERT, look=look, count=1)[0]
             was["paper"] = was["paper"] and "#4350a6"
             for words in (CONCERT.replace("Friday, 8 pm", "Saturday, 9 pm"), CONCERT.replace("Friday, 8 pm", "Saturday the 25th of September, in the evening, at half past nine"), CONCERT.rpartition("\n")[0], CONCERT + "\nby: Marlene"):
@@ -290,8 +292,10 @@ class LetteringTest(unittest.TestCase):
         picture = np.full((600, 400, 3), 0.9, np.float32)
         for one in self.propose(picture, "title: Moon", keep_clear=[(0, 0, 1, 0.5)]):
             for piece in self.set(picture, one):
-                rows = np.flatnonzero(piece.cover.max(axis=1)) + piece.y
-                self.assertGreaterEqual(rows.min(), 300 - 2, one["look"])
+                left, top = (round(side * 0.4) for side in one["at"])
+                rows, columns = np.nonzero(piece.cover)
+                rows, columns = rows + piece.y - top, columns + piece.x - left
+                self.assertFalse(((rows >= 0) & (rows < 300 - 2) & (columns >= 0) & (columns < 400)).any(), one["look"])
 
     def test_letters_are_drawn_anew_at_every_size(self) -> None:
         picture, _ = poster_picture(600, 400)
@@ -321,7 +325,7 @@ class LetteringTest(unittest.TestCase):
         for tone in (0.05, 0.95):
             picture = np.full((500, 400, 3), tone, np.float32)
             for one in self.propose(picture, CONCERT):
-                ground = int(one["paper"][1:3], 16) / 255 if one["look"] == "sheet" else tone
+                ground = int(one["paper"][1:3], 16) / 255 if one["paper"] else tone
                 for block in one["blocks"]:
                     self.assertGreater(abs(int(block["ink"][1:3], 16) / 255 - ground), 0.5)
 
@@ -365,6 +369,32 @@ class OurVoicesTest(unittest.TestCase):
                     self.assertEqual((len(found), "here" in said, len(said) == 3), (3, not ours, ours))
                     lacks = {face.voice: face.lacks for face in faces() if "latin" in face.scripts}
                     self.assertFalse([letter for voice in said - {"here"} for letter in title if letter in lacks[voice]])
+
+    def test_three_posters_of_a_latin_title_differ_and_each_says_the_title_in_one_size(self) -> None:
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            for height, width in ((720, 480), (600, 600), (480, 720)):
+                picture, _ = poster_picture(height, width)
+                found = propose(picture, "title: What We Found at the Last Stop\nline: A play in two acts\nwhen: Friday 24 December, 7 pm\nwhere: Old Harbour Theatre", Path(holder), work_dir=Path(holder))
+                with self.subTest(shape=(height, width)):
+                    self.assertEqual(len({(one["look"], one["paper"]) for one in found}), 3)
+                    self.assertEqual(len({one["voice"] for one in found}), 3)
+                    self.assertIn("gallery", {one["look"] for one in found})
+                    if height != width:
+                        self.assertEqual("spine" in {one["look"] for one in found}, height > width)
+                    for one in found:
+                        said = {block["role"]: [row["text"].strip() for row in block["rows"]] for block in one["blocks"]}
+                        self.assertEqual(len({row["size"] for row in one["blocks"][0]["rows"]}), 1)
+                        self.assertNotIn(said["title"][0].split()[-1], ("the", "at"))
+                        self.assertIn(said["when"], (["Friday 24 December, 7\u202fpm"], ["Friday 24 December", "7\u202fpm"]))
+
+    def test_a_look_that_cannot_stand_gives_way_to_another(self) -> None:
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            wide, _ = poster_picture(400, 800)
+            found = propose(wide, "title: The Lighthouse Keeper", Path(holder), look="spine", count=1, work_dir=Path(holder))
+            self.assertEqual(len(found), 1)
+            self.assertNotEqual(found[0]["look"], "spine")
 
 
 class LeftoverTest(unittest.TestCase):

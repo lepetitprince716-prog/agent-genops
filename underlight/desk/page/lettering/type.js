@@ -1,4 +1,4 @@
-import { isTall, scriptOf } from './words.js'
+import { NARROW, isTall, scriptOf } from './words.js'
 
 /** Faces are given by the server: `{ id, voice, scripts, url, weight, whole, ours, lacks }`. A voice speaks several scripts. Latin letters come from its Latin face, unless the face of the script is `whole`; one for `figures` lends its digits to all scripts. */
 const known = new Map()
@@ -85,6 +85,9 @@ export function runs(text, loud) {
 
 export const SMALL = 0.66
 
+/** A narrow space, which few faces have. */
+const THIN = 0.17
+
 /** Between Han, kana or Hangul and a Latin letter or a digit, in shares of the size. */
 const GAP = 0.06
 const LATIN = /[\p{Script=Latin}\d](?:[\p{Script=Latin}\d.:,/'’–-]*[\p{Script=Latin}\d])?/gu
@@ -109,7 +112,7 @@ function parts(text, stack, loud) {
   const found = []
   for (const run of runs(text, loud)) {
     const size = run.small ? SMALL : 1
-    if (!isTall(text) && !/[\uac00-\ud7af]/.test(text)) { found.push({ text: run.text, scale: size, lift: 0, gap: 0 }); continue }
+    if (!isTall(text) && !/[\uac00-\ud7af]/.test(text)) { run.text.split(NARROW).forEach((text, n) => found.push({ text, scale: size, lift: 0, gap: n ? THIN : 0 })); continue }
     let from = 0
     const add = (piece, more) => {
       for (const text of piece.split(/(?<=[、。，．：；！？])(?=.)/u)) if (text) {
