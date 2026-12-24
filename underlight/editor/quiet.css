@@ -1,5 +1,5 @@
-/* ComfyUI's bars are there and say nothing: the tabs lie on the table, Run has the colour of its bar. */
-:root[data-underlight] .workflow-tabs-container { background: none; box-shadow: none; }
+/* ComfyUI's bars are there and say nothing: the tabs have the colour of the table, Run has the colour of its bar. */
+:root[data-underlight] .workflow-tabs-container { background: var(--ul-ground); box-shadow: none; }
 :root[data-underlight] [data-testid=topbar-workflow-tabs] { border-bottom-color: rgb(from var(--ul-ink) r g b / .08); }
 :root[data-underlight] [data-testid=workflow-tab] > [role=tab][aria-selected=true] { background: var(--ul-barwell); color: var(--ul-ink); }
 :root[data-underlight] :is([data-testid=queue-button], [data-testid=queue-mode-menu-trigger]) { background: var(--ul-bar); color: var(--ul-soft); }

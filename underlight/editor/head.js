@@ -62,6 +62,7 @@ function tellNews() {
 /** Another picture in the place of the one that was given: the person's own files, by ComfyUI's own way of bringing one in. */
 const given = new WeakMap()
 const fileOf = node => elementOf(node)?.querySelector('[data-part=dropdown-upload] input')
+const holds = node => named(node) || node.widgets?.some(({ name, value }) => ['image', 'file'].includes(name) && value)
 function swapOn(node) {
   if (!given.has(node)) given.set(node, act('swap', () => fileOf(node)?.click()))
   return given.get(node)
@@ -180,7 +181,7 @@ function showPictures(mark, canOpen) {
     if (role === 'given' ? !fileOf(node) && !named(node) : role !== 'gives' || !canOpen) continue
     const kept = (node.widgets ?? []).filter(isLaidOut).map(({ name }) => `:not([data-widget-name="${CSS.escape(name)}"])`).join('')
     if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight])${kept},[data-testid=advanced-inputs-button]) { display: none; }`
-    if (given.has(node)) speak(given.get(node), say('editor.swap'))
+    if (given.has(node)) speak(given.get(node), say(holds(node) ? 'editor.swap' : 'desk.blank.pick'))
   }
   for (const { node } of quietSteps(said())) {
     hides += bare(node.id, isEmpty(node))
@@ -220,5 +221,6 @@ standing((all, why) => {
   show()
 })
 heed(show)
+document.addEventListener('load', event => event.target.closest?.('.lg-node[data-ul-role=given]') && show(), true)
 live.heed(tellNews)
 follow(show)

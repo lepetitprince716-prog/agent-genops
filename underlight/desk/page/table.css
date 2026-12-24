@@ -222,6 +222,8 @@
 .dials { --below: 44px }
 .dials .words { padding-block: 16px }
 .dials .rows { --knob-gap: 6px }
+/* each ruler stands by itself, the small rows below them give the room */
+@media (min-width: 561px) and (min-height: 1000px), (min-width: 1101px) { .dials .rows { --knob-gap: 2px } .dials .knob-rulers { --knob-gap: 16px } }
 .paired { --below: 0px }
 /* the first picture has none before it to be compared with */
 .only-one { --below: 0px; & .under { display: none } }

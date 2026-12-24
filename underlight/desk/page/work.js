@@ -185,7 +185,7 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', leads(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = 1
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'tool' && liesBeside(tool) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = version?.picture && !isDrawing() ? .5 : 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
