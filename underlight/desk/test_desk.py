@@ -912,7 +912,7 @@ class Page(unittest.TestCase):
             console.log(JSON.stringify(told))
             process.exit(0)
         """
-        instead = {"drawers/drawers.js": "export const openDrawers = () => {}, lookAgain = () => {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = 0, unfinished = 0"}
+        instead = {"drawers/drawers.js": "export const openDrawers = () => {}, lookAgain = () => {}", "shelves/shelves.js": "export const pages = {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = 0, unfinished = 0"}
         self.assertEqual(self.played(code, instead), [
             [["base", "Anima Turbo", False, ""], ["style", "desk.no_style", False, ""]],
             [["base", "Anima Turbo", False, ""], ["style", "ink", False, "Claude"]],

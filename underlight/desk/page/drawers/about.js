@@ -17,16 +17,19 @@ const part = (title, ...inside) => h('section', {}, h('p', { class: 'soft' }, ti
 
 function style(item, { act, given, state, wear, choose, back, drawWith }) {
   const worn = state.styles.find(known => known.name === item.file)
-  const strength = h('input', { type: 'range', min: '0', max: '2', step: '0.05', value: String(worn?.strength ?? item.strength ?? 1), id: 'strength', oninput: () => { shown.value = Number(strength.value).toFixed(2); if (worn) wear(item, Number(strength.value)) } })
+  const own = given.alone?.named && !item.only_words && item.file.includes('.')
+  const strength = h('input', { type: 'range', min: '0', max: '2', step: '0.05', value: String(worn?.strength ?? item.strength ?? 1), id: 'strength', onchange: () => { if (own) keep() }, oninput: () => { shown.value = Number(strength.value).toFixed(2); if (worn) wear(item, Number(strength.value)) } })
   const shown = h('output', { for: 'strength' }, Number(strength.value).toFixed(2))
+  const called = own && h('input', { type: 'text', id: 'called', maxlength: '80', value: item.name, onchange: () => keep() })
+  const keep = () => act('name_thing', { id: item.id, name: called.value.trim() === item.name ? item.own : called.value.trim(), strength: Number(strength.value) }, ({ name = '' }) => { item.own = name; if (name) item.name = name; given.alone.named() })
   // on the desk a file that is no style has no use; a node of ComfyUI may load it
   if (item.helper && !given.choose && !worn) return [h('h2', {}, item.name), h('p', {}, say('drawers.group.helper')), ...file(item, act, given)]
   const fits = item.state !== 'other'
   return [
-    h('h2', {}, item.name),
+    called ? h('label', { class: 'called' }, h('span', { class: 'soft' }, say('drawers.own_name')), called) : h('h2', {}, item.name),
     !fits && h('p', {}, say('drawers.needs', { model: item.needs || say('drawers.another_model') })),
     !fits && given.drawWith && item.choice && h('button', { type: 'button', class: 'main', onclick: () => drawWith({ model: item.choice, base: '', styles: [{ name: item.file, strength: item.strength ?? 1 }] }) }, say('drawers.draw_with.model', { model: item.needs })),
-    fits && !item.only_words && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say('drawers.strength')), strength, shown),
+    (fits || own) && !item.only_words && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say(own ? 'drawers.usual' : 'drawers.strength')), strength, shown),
     (fits || worn) && h('div', { class: 'acts' }, given.choose
       ? h('button', { type: 'button', class: 'main', onclick: () => choose({ file: item.file, strength: Number(strength.value) }) }, say('drawers.choose'))
       : given.wear && (worn

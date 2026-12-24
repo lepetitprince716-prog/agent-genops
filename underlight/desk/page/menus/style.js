@@ -4,7 +4,6 @@ import { desk, drawnFromWords, show, top } from '../state.js'
 import { set, valueOf } from '../dials.js'
 import { door } from '../rulers.js'
 import { drawers, titleOf } from '../wearing.js'
-import { fileName } from '../names.js'
 import { anyBusy, moveRuler, rulerRow } from '../batch/rows.js'
 import { icon } from '../icons.js'
 import { act } from '../sign.js'
@@ -67,7 +66,7 @@ export const menu = {
     if (!its.top.length && !its.rest.length) return h('p', { class: 'menu-none' }, say(words ? 'menus.nothing' : 'menus.none', { name: told().hand.name ?? '' }))
     return laid(its, one => {
       const isOn = on.includes(one.file), item = { ...one, id: one.thing }
-      return row({ kind: 'style', id: one.file, name: one.name, picture: face({ ours: fileName(one.file), item }), on: isOn,
+      return row({ kind: 'style', id: one.file, name: one.name, picture: face(item), on: isOn,
         take: () => wear(isOn ? worn().filter(({ name }) => name !== one.file) : [{ name: one.file, strength: one.strength || 1 }]),
         add: !isOn && on.length > 0 && (() => wear([...worn(), { name: one.file, strength: one.strength || 1 }])),
         inside: isOn && ruler(one) })

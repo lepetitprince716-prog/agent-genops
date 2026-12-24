@@ -4,15 +4,8 @@ import { icon } from '../icons.js'
 import { face as faceOf } from '../drawers/tiles.js'
 import { love, loved } from './server_side.js'
 
-/** The same scene drawn by each of our models and LoRAs lies in `faces/`; a file of the person's own shows the newest picture drawn with it. */
-const OURS = new URL('faces/', import.meta.url).href
-export function face({ ours = '', item }) {
-  const place = h('span', { class: 'menu-face' }), last = item?.face ? faceOf(item, 160) : ''
-  const from = [ours && `${OURS}${encodeURIComponent(ours)}.jpg`, last].filter(Boolean)
-  const next = () => { const src = from.shift(); src ? place.replaceChildren(h('img', { src, alt: '', decoding: 'async', onerror: next })) : place.replaceChildren() }
-  next()
-  return place
-}
+/** The picture the drawers have of a file: the same scene drawn by each of ours, and of the person's own the newest drawn with it. */
+export const face = item => h('span', { class: 'menu-face' }, item?.face && h('img', { src: faceOf(item, 240), alt: '', decoding: 'async', onerror: event => event.target.remove() }))
 
 /** One line of a menu: its picture, its name, what it is good for, and the heart. */
 export function row({ kind, id, name, line = '', picture, on, take, add, inside }) {

@@ -10,22 +10,22 @@ export function tiles(place, state, { pick, more, node, allow, away, teach }) {
   const picture = state.on === 'picture'
   let group = '', own = teach && state.on === 'style' && (!state.words || !state.items.length) && teaching(teach)
   const parts = state.items.flatMap(item => {
-    const title = picture ? item.begins && when(item.made) : heading(state, groupOf[state.on](item), node)
+    const title = state.alone ? state.on === 'picture' ? item.begins && when(item.made) : item.group : picture ? item.begins && when(item.made) : heading(state, groupOf[state.on](item), node)
     const begins = title && title !== group
     if (title) group = title
     // Beside the styles somebody could take, never among those that are worn or are none.
     const first = begins && !item.worn && own
     if (first) own = null
-    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick) : tile(item, state.on, pick)].filter(Boolean)
+    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick) : state.alone?.hearts ? h('div', { class: 'thing' }, tile(item, state.on, pick), heart(item, state.alone.hearts)) : tile(item, state.on, pick)].filter(Boolean)
   })
   if (own) parts.push(own)
   const end = h('div', { class: 'end' },
     state.unread > 0 && h('p', { class: 'soft', role: 'status' }, say('drawers.reading', { count: state.unread })),
     picture && !node && state.items.length > 0 && h('label', {}, h('input', { type: 'checkbox', checked: state.tellAi, onchange: event => allow(event.target.checked) }), say('drawers.tell_ai')),
     !node && h('button', { type: 'button', class: 'quiet', onclick: away }, say('drawers.away')))
-  const none = !state.items.length && !state.unread && h('p', { class: 'soft' }, state.words ? say('drawers.none.words', { words: state.words }) : say('drawers.none'))
-  place.replaceChildren(...[none, h('div', { class: picture ? 'sittings' : state.on === 'base' ? 'tiles wide' : 'tiles' }, ...parts), end].filter(Boolean))
-  if (state.items.length < state.total) {
+  const none = !state.items.length && !state.unread && !(state.above && !state.words) && h('p', { class: 'soft' }, state.words ? say('drawers.none.words', { words: state.words }) : say('drawers.none'))
+  place.replaceChildren(...[state.above, none, h('div', { class: picture ? 'sittings' : state.on === 'base' ? 'tiles wide' : 'tiles' }, ...parts), end].filter(Boolean))
+  if ((state.all ?? state.items.length) < state.total) {
     const watcher = new IntersectionObserver(([seen]) => { if (seen.isIntersecting) { watcher.disconnect(); more() } }, { root: place, rootMargin: '1200px' })
     watcher.observe(end)
   }
@@ -38,8 +38,16 @@ function heading({ on, hand }, group, node) {
   return say(`drawers.group.${group}`, { model: hand.name })
 }
 
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2C5.6 15.6 3 12.4 3 8.9 3 6.3 5 4.4 7.5 4.4c1.8 0 3.4 1 4.5 2.8 1.1-1.8 2.7-2.8 4.5-2.8C19 4.4 21 6.3 21 8.9c0 3.5-2.6 6.7-9 11.3z"/></svg>'
+
+export function heart(item, { is, turn, words }) {
+  const its = h('button', { type: 'button', class: 'heart', 'aria-pressed': String(is(item)), 'aria-label': words(item), title: words(item), onclick: () => its.setAttribute('aria-pressed', String(turn(item))) })
+  its.innerHTML = HEART
+  return its
+}
+
 function tile(item, on, pick) {
-  const below = on === 'base' ? item.kind : item.state === 'other' ? say('drawers.needs', { model: item.needs || say('drawers.another_model') }) : item.state === 'unsure' ? item.made_for : ''
+  const below = on === 'base' ? item.kind : item.group ? '' : item.state === 'other' ? say('drawers.needs', { model: item.needs || say('drawers.another_model') }) : item.state === 'unsure' ? item.made_for : ''
   return h('button', { type: 'button', class: 'tile', 'data-id': item.id, onclick: () => pick(item) },
     h('span', { class: item.face ? 'face' : 'face bare' }, item.face ? h('img', { src: face(item, 480), alt: '', loading: 'lazy', decoding: 'async', onerror: event => event.target.replaceWith(say('drawers.no_picture')) }) : say('drawers.no_picture')),
     h('span', {}, h('span', { class: 'name' }, item.name), below && h('span', { class: 'soft' }, below)))

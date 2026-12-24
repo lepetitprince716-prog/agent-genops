@@ -16,7 +16,7 @@ async function meet() {
 
 export const meetAgain = () => { programs = null; show() }
 view(() => { if (desk.opened && !desk.firstStart && !programs && desk.offers.has('list_ai')) meet() })
-hear('at_work', ({ who, doing, listens = '' }) => { desk.guest = { ...desk.guest, who: who || desk.guest.who, doing, listens, came: true }; show() })
+hear('at_work', ({ who, doing, listens = '', busy = false }) => { desk.guest = { ...desk.guest, who: who || desk.guest.who, doing, listens, busy, came: true }; show() })
 
 export const others = () => programs ?? []
 export const isHere = () => Boolean(desk.guest.doing || desk.guest.came) || others().some(program => program.connected)

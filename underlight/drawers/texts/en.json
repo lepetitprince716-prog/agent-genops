@@ -110,5 +110,8 @@
  "drawers.save_for_anyone.needs": "Whoever opens it needs this as well: {packs}. Save it?",
  "drawers.save_for_anyone.saved": "Saved.",
  "drawers.nothing": "No picture made here matches “{words}”, and no file in Pictures, Desktop, Downloads or Documents has that name. A photo of their own is found only by its file name, not by what is on it. Do not ask for a path: ask them to drag it onto this page: {address}",
- "drawers.next.bring_picture": "It lies outside Underlight. This puts it on a sheet."
+ "drawers.next.bring_picture": "It lies outside Underlight. This puts it on a sheet.",
+ "drawers.own_name": "Name",
+ "drawers.usual": "Usual strength",
+ "drawers.group.unknown": "Base model unknown"
 }

@@ -10,5 +10,6 @@
  "feed.all": "전체",
  "feed.liked": "즐겨찾기",
  "feed.glance": "한 화면",
- "feed.as_said": "적은 그대로"
+ "feed.as_said": "적은 그대로",
+ "feed.prompt": "프롬프트"
 }

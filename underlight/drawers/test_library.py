@@ -13,8 +13,8 @@ from unittest import mock
 
 from underlight import models
 from underlight.cards import shelf
-from underlight.drawers import blocks, facts, families, files, fit, gallery, hand, header, library, made_up, order, ours, search
-from underlight.hub import places
+from underlight.drawers import blocks, facts, families, files, fit, gallery, hand, header, library, made_up, order, ours, own, search
+from underlight.hub import Trouble, places
 from underlight.hub.call import Call
 
 
@@ -135,6 +135,26 @@ class Listing(Shelf):
             self.assertEqual(lib.find(self.page, "style", said).file.path.stem, "Ink_Wash-v2", said)
         self.assertEqual(lib.find(self.page, "style", "Ink Wash").file.path.stem, "ink_wash")
         self.assertIsNone(lib.find(self.page, "style", "ink"))
+
+    def test_the_persons_name_and_usual_strength_go_before_what_the_file_says(self):
+        self.style("ink_v3", notes={"ss_output_name": "ink v3"})
+        self.look("style")
+        id = library.library(self.page).find(self.page, "style", "ink_v3.safetensors").file.id
+        own.name_thing(self.page, id, "  My   brush ", 0.7)
+        [thing] = self.look("style")
+        self.assertEqual((thing.title, thing.facts.strength), ("My brush", 0.7))
+        self.assertEqual(library.library(self.page).find(self.page, "style", "my brush").file.id, id)
+        self.assertEqual(search.score(search.words("brush"), thing.fields) > 0, True)
+        own.name_thing(self.page, id)
+        [thing] = self.look("style")
+        self.assertEqual((thing.called, thing.facts.strength), ("", facts.Facts().strength))
+        self.assertEqual(own.kept(self.page), {})
+        for broken in ("[]", '{"ink_v3.safetensors": 4}', '{"ink_v3.safetensors": {"name": 3, "strength": "much"}}'):
+            own._file(self.page).write_text(broken, encoding="utf-8")
+            self.assertEqual(own.kept(self.page), {})
+            self.assertEqual(self.look("style")[0].called, "")
+        with self.assertRaises(Trouble):
+            own.name_thing(self.page, "nobody", "x")
 
     def test_a_base_model_in_a_subfolder_is_in_hand(self):
         name = "anima-turbo-v1.2b.safetensors"

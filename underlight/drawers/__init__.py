@@ -3,12 +3,12 @@ from typing import Any
 from ..cards import wearing
 from ..hub import jobs
 from ..models import kept
-from . import acting, away, drawer, finding, for_anyone, picture_file
+from . import acting, away, drawer, finding, for_anyone, own, picture_file
 from .away import put_aside
 from .memory import block
 from .worn import Wardrobe
 
-__all__ = ["acting", "drawer", "finding", "for_anyone", "nodes", "open_door", "picture_file", "put_aside"]
+__all__ = ["acting", "drawer", "finding", "for_anyone", "nodes", "open_door", "own", "picture_file", "put_aside"]
 
 wearing.bring(Wardrobe())
 kept.drawers.bring(away)

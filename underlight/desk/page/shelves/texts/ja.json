@@ -1,0 +1,10 @@
+{
+ "shelves.train": "LoRA を学習する",
+ "shelves.folder": "LoRA フォルダを開く",
+ "shelves.computer": "このパソコンを調べる",
+ "shelves.packs": "ComfyUI ノードパック",
+ "shelves.yours": "ここにある他のファイル",
+ "shelves.now": "使用中",
+ "shelves.find.style": "名前や効果で LoRA を探す",
+ "shelves.find.base": "モデルを探す"
+}

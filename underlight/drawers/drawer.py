@@ -7,7 +7,7 @@ import sys
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Trouble, operation, settings
-from . import away, faces, order, ours, sharing
+from . import away, faces, order, ours, own, sharing
 from .acting import the
 from .files import same
 from .finding import may_tell_all
@@ -43,7 +43,7 @@ def open_drawer(
     if worn:
         hand = Hand(**{**vars(hand), "styles": tuple({"name": name} for name in worn)})
     last = gallery(call).last_with()
-    found, unread = (order.styles if what == "style" else order.bases)(call, lib, hand, words, 0.25, lambda thing: faces.there(thing, last))
+    found, unread = (order.styles if what == "style" else order.bases)(call, lib, hand, words, 0.25, lambda thing: faces.its_own(thing, last))
     if shelf:
         found = [one for one in found if one.thing.file.shelf == shelf]
     page = found[after : after + PAGE]
@@ -69,7 +69,7 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
     family = library(call).family(thing)
     choice = choice_for(call, thing, family)
     return Answer({
-        "id": file.id, "choice": choice.id if choice else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
+        "id": file.id, "choice": choice.id if choice else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker, "own": own.kept(call).get(same(file.name), {}).get("name", ""),
         "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "only_words": bool(thing.words_for), "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
     })
 

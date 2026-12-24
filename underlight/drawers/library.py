@@ -11,8 +11,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..hub import Call
+from ..hub.texts import worded
+from ..models import called
 from . import facts as reading
-from . import files, ours, search, store
+from . import files, ours, own, search, store
 from .blocks import Blocks
 from .facts import Facts
 from .families import Family, families, nearest
@@ -36,10 +38,14 @@ class Thing:
     read: bool = False
     fields: tuple[tuple[int, str], ...] = field(default=(), repr=False)
     words_for: str = ""
+    called: str = ""
+    """What the person calls it, or else our list."""
 
     @property
     def title(self) -> str:
         """What its maker calls it. Some write the word that calls a style there, which is no name."""
+        if self.called:
+            return self.called
         title = self.facts.title
         return title if title and not title.startswith("@") and title not in self.facts.triggers else Path(self.file.name).stem.replace("_", " ")
 
@@ -75,7 +81,10 @@ class Library:
             if unread:
                 self._changed.wait_for(lambda: kind not in self._reading, patience)
         things = [seen[1] if (seen := self._known.get(file.id)) and seen[0] == file.stamp else _nameless(file) for file in found]
-        return things, sum(not thing.read for thing in things)
+        said = own.kept(call)
+        listed = {thing.file.id: worded(call.language, called(id)) for thing in things if kind == "style" and (id := ours.id_of(thing.file))}
+        its = {thing.file.id: {**({"name": listed[thing.file.id]} if thing.file.id in listed else {}), **said.get(same(thing.file.name), {})} for thing in things}
+        return [own.worn_by(thing, its[thing.file.id]) if its[thing.file.id] else thing for thing in things], sum(not thing.read for thing in things)
 
     def find(self, call: Call, kind: Kind, wanted: str) -> Thing | None:
         """One file by its id, or by the name ComfyUI's loader has for it."""
@@ -197,6 +206,6 @@ def _nameless(file: File) -> Thing:
 def dressed(thing: Thing) -> Thing:
     told, name = thing.facts, Path(thing.file.name)
     fields = (
-        (3, f"{told.title} {name.stem}"), (3, " ".join(told.triggers)), (2, " ".join(told.words)), (1, f"{told.made_for} {told.maker}"), (1, " ".join(name.parts[:-1])),
+        (3, f"{thing.called} {told.title} {name.stem}"), (3, " ".join(told.triggers)), (2, " ".join(told.words)), (1, f"{told.made_for} {told.maker}"), (1, " ".join(name.parts[:-1])),
     )
     return replace(thing, fields=tuple((weight, search.plain(text.replace("_", " "))) for weight, text in fields if text.strip()))

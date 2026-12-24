@@ -10,5 +10,6 @@
  "feed.all": "All",
  "feed.liked": "Favourites",
  "feed.glance": "At a glance",
- "feed.as_said": "Use my words"
+ "feed.as_said": "Use my words",
+ "feed.prompt": "Prompt"
 }

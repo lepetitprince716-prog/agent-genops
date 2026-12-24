@@ -17,7 +17,7 @@ TALL, WIDE = 832 / 1216, 1216 / 832
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js")]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js"]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -144,6 +144,15 @@ class Feed(unittest.TestCase):
             ["taken", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.nobody "], ["waiting", "desk.ask.after Claude"],
             ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"],
         ])
+
+
+    def test_loras_lie_under_the_base_model_they_were_made_for(self):
+        code = """
+            const { byBase } = await import('./drawers/by_base.js')
+            const items = [['a', 'fits'], ['b', 'other', 'Krea 2'], ['c', 'unsure'], ['d', 'other', 'MOSS'], ['e', 'other', '', 'MOSS'], ['f', 'fits', '', '', true]].map(([id, state, needs = '', made_for = '', helper = false]) => ({ id, state, needs, made_for, helper }))
+            console.log(JSON.stringify(byBase(items, { name: 'Anima' }).map(({ id, group }) => [id, group])))
+        """
+        self.assertEqual(self.played(code, {"server.js": "export const say = key => key"}), [["a", "Anima"], ["d", "MOSS"], ["e", "MOSS"], ["b", "Krea 2"], ["c", "drawers.group.unknown"], ["f", "drawers.group.helper"]])
 
 
 class Texts(unittest.TestCase):

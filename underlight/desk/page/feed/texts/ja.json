@@ -10,5 +10,6 @@
  "feed.all": "すべて",
  "feed.liked": "お気に入り",
  "feed.glance": "一画面",
- "feed.as_said": "このまま生成"
+ "feed.as_said": "このまま生成",
+ "feed.prompt": "プロンプト"
 }

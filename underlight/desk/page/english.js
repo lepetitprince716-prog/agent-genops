@@ -16,7 +16,7 @@ function isFirst(version) {
 }
 
 /** Whose the words for the model are. */
-export const from = (who, mine, version) => mine || who === HERE && version && noted(version).unread ? say('desk.wrote_yourself') : who === HERE ? say('words.here') : say('desk.wrote', { who })
+export const from = (who, mine, version) => mine || who === HERE && version && noted(version).unread ? say('desk.wrote_yourself') : who === HERE ? say('words.here') : !who ? say('feed.prompt') : say('desk.wrote', { who })
 
 const LETTERS = /(?!\p{Script=Latin})\p{L}/u, QUOTED = /["“「『《‘«„][^"”」』》’»“]*["”」』》’»“]/g
 

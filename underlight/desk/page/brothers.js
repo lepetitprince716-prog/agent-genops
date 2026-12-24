@@ -21,3 +21,7 @@ export const layAt = (version, number) => { at = { version, number } }
 
 /** The words this very picture was drawn from. */
 export const promptOf = (version, number) => picturesOf(version)[number - 1]?.facts.prompt || version.prompt
+
+const plain = words => words.trim().toLowerCase().replace(/[\s.。]+$/, '')
+/** The model read other words than the person's sentence, whoever wrote them. */
+export const readOther = ({ prompt, idea, wrote }) => Boolean(prompt) && !wrote && (!idea || !plain(prompt).includes(plain(idea)))

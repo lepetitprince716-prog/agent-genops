@@ -6,12 +6,15 @@ import { desk } from './state.js'
 /** The models the cards of this desk draw with: a picture of what each does, then one line for that and one for the rest. */
 export function models({ computer, models }, get) {
   const here = models.filter(model => desk.models.includes(model.id))
-  const joined = here.filter(model => !here.some(other => other.id === model.with)).map(first => [first, ...here.filter(model => model.with === first.id)])
+  const joined = together(here)
   const lines = joined.map(all => ({ all, face: face(all[0]) })).sort((one, other) => !one.face - !other.face)
   const tight = here.find(model => model.tight)
   return [h('p', { class: 'state' }, computer), tight && h('p', { class: 'state' }, say('models.fits.memory_tight', tight.fit)),
     h('ul', { class: 'models' }, ...lines.map(({ all, face }) => line(all, face, get)))]
 }
+
+/** Models that only come with another one stand in its line. */
+export const together = here => here.filter(model => !here.some(other => other.id === model.with)).map(first => [first, ...here.filter(model => model.with === first.id)])
 
 function line(all, face, get) {
   const [first] = all, lacks = all.find(model => !model.ready), can = lacks && lacks.runs !== false
@@ -24,13 +27,13 @@ function line(all, face, get) {
       can && h('button', { type: 'button', onclick: () => get(lacks.id) }, fetch)))
 }
 
-const does = all => all.length > 1 && known(`models.joined.${all[0].id}`) ? say(`models.joined.${all[0].id}`) : known(`models.short.${all[0].id}`) ? say(`models.short.${all[0].id}`) : all[0].what_for
+export const does = all => all.length > 1 && known(`models.joined.${all[0].id}`) ? say(`models.joined.${all[0].id}`) : known(`models.short.${all[0].id}`) ? say(`models.short.${all[0].id}`) : all[0].what_for
 
 const FROM = { card: 'less', smaller: 'tried', memory: 'memory', comfyui: 'comfyui', untried: 'untried' }
-const from = fit => say(`models.from.${FROM[fit.text.split('.').at(-1)] ?? 'card'}`, { ...fit, least: fit.text.endsWith('.card') ? fit.needed : fit.least ?? fit.needed })
+export const from = fit => say(`models.from.${FROM[fit.text.split('.').at(-1)] ?? 'card'}`, { ...fit, least: fit.text.endsWith('.card') ? fit.needed : fit.least ?? fit.needed })
 
 /** What the first card that draws with it made; before that, the first card of the envelope that bears the name of its task. */
-function face({ id, jobs }) {
+export function face({ id, jobs }) {
   const uses = desk.cards.filter(card => !card.opens && card.pictures?.to && card.models.some(one => one.loads === id))
   const card = uses.find(({ envelope }) => jobs.includes(envelope)) ?? uses[0]
   return card ? sample(card, one => one.loads === id) ?? h('i', { class: 'by-model', style: `background-image:url("${card.pictures.to}")` }, card.gives === 'clip' && h('i', { class: 'plays' }, icon('play'))) : null

@@ -7,7 +7,8 @@ import { troubled } from '../table.js'
 import { icon } from '../icons.js'
 import { languageOf } from '/underlight/fonts/speaks.js'
 import { enlarge, larger, vary } from '../batch/going_on.js'
-import { isBatch } from '../brothers.js'
+import { isBatch, readOther } from '../brothers.js'
+import { HERE } from '../english.js'
 import { sent } from '../at_feed.js'
 import { openFrom } from './opening.js'
 import { handWords } from './set.js'
@@ -115,7 +116,7 @@ export function group(first) {
 
   function speak() {
     if (its.asked) return speakOfAsk()
-    const going = isGoing(its), read = its.prompt && its.written_by && its.prompt !== its.idea ? its.prompt : '', failed = its.trouble && !its.pieces.some(piece => piece.file)
+    const going = isGoing(its), read = its.written_by && its.prompt !== its.idea || readOther(its) ? its.prompt : '', failed = its.trouble && !its.pieces.some(piece => piece.file)
     const key = JSON.stringify([its.state, its.idea, read, its.by_hand, its.seconds, isFirst, spoken(), Boolean(failed), desk.closed, nearAi()])
     if (words.dataset.key === key) return
     words.dataset.key = key
@@ -126,7 +127,7 @@ export function group(first) {
     words.replaceChildren(...[
       h('button', { type: 'button', class: 'sentence', lang: languageOf(its.idea), onclick: unfold }, its.idea || its.title),
       failed && h('div', { class: 'note' }, ...troubled(told(its.trouble)).filter(Boolean)),
-      h('p', { class: 'by' }, h('span', {}, read ? say('feed.by', { who: its.written_by }) : ''), h('span', {}, when), !going && read && aiAct('again', 'imagine', () => rewrite(its), () => desk.looksUp())),
+      h('p', { class: 'by' }, h('span', {}, read ? its.written_by === HERE ? say('words.here') : its.written_by ? say('feed.by', { who: its.written_by }) : say('feed.prompt') : ''), h('span', {}, when), !going && read && aiAct('again', 'imagine', () => rewrite(its), () => desk.looksUp())),
       read && h('button', { type: 'button', class: 'read', lang: 'en', onclick: unfold }, read),
       h('p', { class: 'known' }, ...facts.map(fact => h('span', {}, fact))),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { onclick: () => stop(its.sheet) }) : [

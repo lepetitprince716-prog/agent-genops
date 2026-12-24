@@ -8,6 +8,7 @@ import { lift } from './actions.js'
 import { icon } from './icons.js'
 import { openDrawers } from './drawers/drawers.js'
 import { packs } from './packs.js'
+import { pages } from './shelves/shelves.js'
 
 const worn = name => desk.touched[name] ?? turnedSince(drawnFromWords(top()))[name]?.to ?? drawnFromWords(top())?.settings[name]
 
@@ -67,9 +68,14 @@ function change(settings, model) {
   show()
 }
 
+/** Our name for a file may be another one from now on. */
+export const renamed = () => { titles.clear(); show() }
+
+export const drawWith = ({ model, base, styles = [] }) => change({ base, styles }, model)
+
 export const drawers = (on, said = '') => openDrawers({
-  on, said, packs, sheet: desk.sheet?.id, model: desk.model, styles: worn('styles') ?? [],
+  on, said, alone: pages[on]?.() ?? { title: say(`drawers.${on}`) }, packs, sheet: desk.sheet?.id, model: desk.model, styles: worn('styles') ?? [],
   wear: styles => change({ styles }),
-  drawWith: ({ model, base, styles = [] }) => change({ base, styles }, model),
+  drawWith,
   lay: ({ sheet }) => lift(sheet)
 })

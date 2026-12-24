@@ -7,11 +7,12 @@ from pathlib import Path
 from typing import BinaryIO
 
 from ..hub import Call, Trouble, upright
-from . import facts
+from . import facts, ours
 from .files import same
 from .gallery import Picture, gallery
 from .library import Thing, library
 
+COVERS = Path(__file__).parent / "covers"
 WIDTHS = (240, 480, 960, 1920)
 _LARGEST = 120_000_000
 _KEPT = 4000
@@ -37,6 +38,11 @@ def of(call: Call, id: str, width: int) -> bytes:
 
 
 def there(thing: Thing, last: dict[str, Picture]) -> bool:
+    return its_own(thing, last) or _cover(thing) is not None
+
+
+def its_own(thing: Thing, last: dict[str, Picture]) -> bool:
+    """A picture of the person's or its maker's. Ours puts no file before another."""
     return bool(thing.file.face or thing.facts.has_picture or last.get(same(thing.file.name)))
 
 
@@ -65,11 +71,20 @@ def _source(call: Call, id: str) -> Path | bytes | None:
         if thing := lib.find(call, kind, id):
             if thing.file.face:
                 return thing.file.face
+            if cover := _cover(thing):
+                return cover
             if thing.facts.has_picture and (inside := facts.picture_inside(thing.file)):
                 return inside
             last = gallery(call).last_with().get(same(thing.file.name))
             return last.path if last else None
     return None
+
+
+def _cover(thing: Thing) -> Path | None:
+    """The same scene as each of our models and LoRAs draws it, by its id in the model list."""
+    id = thing.words_for and thing.file.id or ours.id_of(thing.file)
+    path = COVERS / f"{id}.webp"
+    return path if id and path.is_file() else None
 
 
 def _state(path: Path) -> str:

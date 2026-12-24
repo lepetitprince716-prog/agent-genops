@@ -110,5 +110,8 @@
  "drawers.save_for_anyone.needs": "開く人には、これも必要です：{packs}。保存しますか？",
  "drawers.save_for_anyone.saved": "保存しました。",
  "drawers.nothing": "ここで描いた画像に「{words}」に合うものはなく、ピクチャ、デスクトップ、ダウンロード、ドキュメントにもその名前のファイルはありません。本人の写真はファイル名でだけ見つかり、写っているものでは見つかりません。場所は聞かず、このページへドラッグしてもらってください：{address}",
- "drawers.next.bring_picture": "まだ Underlight の外にあります。これで紙の上に置きます。"
+ "drawers.next.bring_picture": "まだ Underlight の外にあります。これで紙の上に置きます。",
+ "drawers.own_name": "名前",
+ "drawers.usual": "いつもの強さ",
+ "drawers.group.unknown": "合うベースモデルが不明"
 }

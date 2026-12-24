@@ -14,10 +14,11 @@ async function learnNear() {
   if (told && JSON.stringify(told) !== JSON.stringify(desk.guest.near)) { desk.guest = { ...desk.guest, near: told }; show() }
 }
 addEventListener('focus', () => { if (desk.opened) learnNear() })
-let listens
+let heard
 view(() => {
   if (!desk.opened) return
-  if (!asked || listens !== desk.guest.listens) { listens = desk.guest.listens; learnNear() }
+  const now = `${desk.guest.busy} ${desk.guest.listens}`
+  if (!asked || heard !== now) { heard = now; learnNear() }
 })
 
 /** What only this page knows of a request: how it went out, and with what. */

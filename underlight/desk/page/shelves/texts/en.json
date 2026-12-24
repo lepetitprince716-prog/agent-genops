@@ -1,0 +1,10 @@
+{
+ "shelves.train": "Train a LoRA",
+ "shelves.folder": "Open the LoRA folder",
+ "shelves.computer": "Check this computer",
+ "shelves.packs": "ComfyUI node packs",
+ "shelves.yours": "Other files here",
+ "shelves.now": "Drawing with it",
+ "shelves.find.style": "Find a LoRA by its name or what it does",
+ "shelves.find.base": "Find a model"
+}

@@ -11,7 +11,7 @@ import { strip } from './batch/one.js'
 import { change } from './batch/going_on.js'
 import { countNow, qualityNow } from './batch/values.js'
 import { laysOut } from './batch/layout.js'
-import { isBatch, openedIn, picturesOf, promptOf } from './brothers.js'
+import { isBatch, openedIn, picturesOf, promptOf, readOther } from './brothers.js'
 import { atFeed, lastSaid } from './at_feed.js'
 import { newest } from './feed/feed.js'
 import { line, lineKey } from './feed/dock.js'
@@ -275,8 +275,8 @@ view(() => {
   const since = turnedSince(begun === version ? begun : null), stand = own || (outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''))
   // under a cursor no word changes by itself
   const written = own || begun !== version || document.activeElement === prompt && prompt.value !== wordsAs(stand).slice(rating(stand).length) ? stand : wordsAs(stand), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
-  body.hidden = isWall(version) && kind === 'made' || !since.prompt && isUnread(version) || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
-  const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing() && !own
+  body.hidden = isWall(version) && kind === 'made' || !since.prompt && isUnread(version) || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version) || version && readOther(version)))
+  const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who && !(version && readOther(version))), yours = begun === version && !isDrawing() && !own
   const added = !mine && !since.prompt && !since.idea && version?.added
   const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall') && !batch) && desk.prompt === null
   const lead = rating(written), rated = lead || rating(version?.prompt ?? ''), plain = written.slice(lead.length)

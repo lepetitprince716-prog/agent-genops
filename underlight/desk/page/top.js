@@ -1,5 +1,5 @@
 import { $, fill, h } from './dom.js'
-import { known, say, spoken } from './server.js'
+import { say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { came, choose, isComing, lookAt, home } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -13,21 +13,11 @@ import { place, placeChoice } from './placing/placing.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
 
-const drawer = on => desk.offers.has('open_drawer') && [say(`drawers.${on}`), { onclick: () => drawers(on) }]
-/** What draws, and how it draws: two places, and each opens only what belongs to it. */
-const DOORS = {
-  models: () => [
-    drawer('base'),
-    desk.offers.has('list_models') && [say('desk.title.models'), { onclick: () => openDrawer('models') }],
-    desk.offers.has('list_packs') && drawer('pack'),
-    desk.offers.has('check_computer') && [say('desk.title.computer'), { onclick: () => openDrawer('computer') }]
-  ],
-  styles: () => [
-    drawer('style'),
-    desk.offers.has('open_training') && known('training.title.page') && [say('training.title.page'), { href: '/underlight/training/', id: 'open-training' }]
-  ]
-}
-const doors = name => DOORS[name]().filter(Boolean)
+/** What draws, and how it draws: two places, and each opens at once as a page of its own. */
+const SHELVES = [
+  ['models', 'shelves', () => desk.offers.has('open_drawer') ? () => drawers('base') : desk.offers.has('list_models') && (() => openDrawer('models'))],
+  ['styles', 'brush', () => desk.offers.has('open_drawer') ? () => drawers('style') : desk.offers.has('open_training') && (() => { location.href = '/underlight/training/' })]
+]
 
 const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name, value, checked: on, onchange: change }), h('span', { lang: value in LANGUAGES && value }, words))
 
@@ -39,9 +29,6 @@ const menu = () => h('div', { class: 'menu', id: 'menu' },
   placeChoice(opt),
   looks())
 
-const shelves = name => h('div', { class: 'menu', id: name },
-  h('div', { class: 'doors' }, ...doors(name).map(([words, given]) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: 'act', ...(given.onclick && { onclick: () => { desk.menu = ''; show(); given.onclick() } }) }, h('span', {}, words)))))
-
 view(() => {
   document.body.dataset.depth = desk.depth
   fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, desk.menu === 'look' && [lookKey(), place()], guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
@@ -52,7 +39,7 @@ view(() => {
       came() && act('image', say(isComing(came()) ? 'desk.came.drawing' : 'desk.came'), { class: 'came', onclick: () => lookAt(came()) })
     ],
     desk.opened && [
-      ...[['models', 'shelves'], ['styles', 'brush']].flatMap(([name, sign]) => doors(name).length > 0 && [opens(name, say(`desk.shelves.${name}`), icon(sign), h('span', {}, say(`desk.shelves.${name}`))), desk.menu === name && shelves(name)]),
+      ...SHELVES.map(([name, sign, opens]) => opens() && act(sign, say(`desk.shelves.${name}`), { class: `only opens-${name}`, 'aria-label': say(`desk.shelves.${name}`), 'aria-haspopup': 'dialog', onclick: () => { desk.menu = ''; show(); opens()() } })),
       opens('look', say('desk.set'), icon('look'), h('span', {}, say('desk.light')), icon('globe')),
       desk.menu === 'look' && menu()
     ]

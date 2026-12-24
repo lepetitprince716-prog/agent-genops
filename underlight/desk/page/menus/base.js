@@ -17,8 +17,8 @@ function all() {
   const base = valueOf('base'), ours = desk.card.models.filter(one => !one.fetch || one.begun || one.id === model())
   const own = (listed('base', {})?.items ?? []).filter(one => one.file === base || one.way === 'same_kind' && !desk.card.models.some(({ loads }) => loads && loads === one.belongs))
   return [
-    ...ours.map(one => ({ id: one.id, name: one.called ?? one.name, line: [one.good_for, one.fetch ? say('menus.lacks', { size: size(one.fetch) }) : about(one.seconds)].filter(Boolean).join(SPACES), picture: () => face({ ours: one.id }), on: !base && one.id === model(), take: () => set(base ? { base: '' } : {}, one.id) })),
-    ...own.map(one => ({ id: one.file, name: one.name, line: one.kind, picture: () => face({ item: one }), on: one.file === base, take: () => set({ base: one.file }, one.choice || desk.model) }))
+    ...ours.map(one => ({ id: one.id, name: one.called ?? one.name, line: [one.good_for, one.fetch ? say('menus.lacks', { size: size(one.fetch) }) : about(one.seconds)].filter(Boolean).join(SPACES), picture: () => face((listed('base', {})?.items ?? []).find(({ belongs }) => belongs && belongs === one.loads)), on: !base && one.id === model(), take: () => set(base ? { base: '' } : {}, one.id) })),
+    ...own.map(one => ({ id: one.file, name: one.name, line: one.kind, picture: () => face(one), on: one.file === base, take: () => set({ base: one.file }, one.choice || desk.model) }))
   ]
 }
 
@@ -26,7 +26,7 @@ let order = null
 export const menu = {
   wide: 372,
   opens() { order = null },
-  key: () => [spoken(), all().map(({ picture, take, ...told }) => told), loved.base],
+  key: () => [spoken(), all().map(({ picture, take, ...told }) => told), loved.base, Boolean(listed('base', {}))],
   make(close) {
     const its = inOrder('base', all(), [], order)
     order = its.order
