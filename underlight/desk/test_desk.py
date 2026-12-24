@@ -140,8 +140,8 @@ class Drawing(Desk):
     def test_a_dial_the_other_model_does_not_have_is_left_out(self):
         sheet = self.by_ai()
         self.do("draw", idea="a red fox", sheet=sheet, settings={"sampler": "er_sde", "steps": 12}, model="anima")
-        self.do("draw", idea="a red fox", sheet=sheet, settings={"sampler": "er_sde", "steps": 12}, model="moss")
-        self.assertEqual((self.top(sheet).touched, "sampler" in self.top(sheet).settings), (("steps", "model"), False))
+        self.do("draw", idea="a red fox", sheet=sheet, settings={"sampler": "er_sde", "steps": 12, "height": 1216, "width": 832}, model="moss")
+        self.assertEqual((self.top(sheet).touched, {"sampler", "steps"} & {*self.top(sheet).settings}), (("width", "height", "model"), set()))
 
     def test_the_answer_of_an_ai_does_not_turn_what_is_held(self):
         sheet = self.do("take_answer", answer="PROMPT: a fox\nSHAPE: tall\nBY: Kimi", idea="狐狸", settings={"width": 1024, "height": 1024})["sheet"]
@@ -265,7 +265,7 @@ class Opening(Desk):
     @with_cards("light")
     def test_a_card_tells_what_is_still_to_download(self):
         def lacks():
-            return {model["loads"]: model["lacks"] for card in self.do("open_page")["cards"] for model in card["models"]}
+            return {model["loads"]: model["lacks"] for card in self.do("open_page")["cards"] for model in card["models"] if card["id"] == "text_to_picture" or not model["loads"]}
 
         self.assertEqual(lacks()["moss"], sum(file["bytes"] for file in files("moss")))
         self.assertEqual(lacks()[""], 0)
@@ -338,7 +338,7 @@ class Letters(Desk):
 
 
     def test_another_try_is_the_picture_that_lies_there_and_not_what_was_turned_since(self):
-        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5, "steps": 20})["sheet"]
+        sheet = self.do("draw", idea="a fox", model="moss-turbo", settings={"cfg": 2.2, "steps": 20})["sheet"]
         before = self.top(sheet).settings
         self.do("give_back", sheet=sheet)
         self.do("draw", idea="a fox", sheet=sheet, once_more=True)
@@ -355,15 +355,15 @@ class Letters(Desk):
         self.assertEqual((top.idea, len(said), len(set(said)), top.written_by, top.touched), ("随便来一墙", 32, 32, "", ()))
 
     def test_five_can_be_tried_from_what_was_only_turned(self):
-        sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
+        sheet = self.do("draw", idea="a fox", model="moss-turbo", settings={"cfg": 2.2})["sheet"]
         with mock.patch("underlight.cards.trying.missing", return_value=[]):
-            self.do("turn_by_hand", sheet=sheet, settings={"steps": 22})
+            self.do("turn_by_hand", sheet=sheet, settings={"steps": 18})
             self.do("try_values", setting="cfg", sheet=sheet)
             top = self.top(sheet)
-            self.assertEqual((top.settings["steps"], top.settings["cfg"], {*top.touched}), (22, 4.5, {"steps", "cfg", "model"}))
-            self.do("turn_by_hand", sheet=sheet, settings={"cfg": 2})
+            self.assertEqual((top.settings["steps"], top.settings["cfg"], {*top.touched}), (18, 2.2, {"steps", "cfg", "model"}))
+            self.do("turn_by_hand", sheet=sheet, settings={"cfg": 1.6})
             self.do("try_values", setting="steps", sheet=sheet)
-        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).settings["cfg"]), (22, 2))
+        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).settings["cfg"]), (18, 1.6))
 
 
 class Page(unittest.TestCase):

@@ -1,5 +1,6 @@
 {
- "id": "draft_wall", "part": "cards",
+ "id": "draft_wall",
+ "part": "cards",
  "envelope": "draw",
  "place": 2,
  "takes": {
@@ -239,6 +240,9 @@
      "high": 20,
      "step": 1
     }
+   ],
+   "without": [
+    "moss-base-guide"
    ]
   },
   {

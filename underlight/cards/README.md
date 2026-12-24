@@ -20,6 +20,11 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `test_wishes.py` | what people say finds the right card or none |
 | `timing.py` | how long it takes on this graphics card |
 | `beginning.py` | a picture that begins from others instead of from blank paper |
+| `batch.py` | how many pictures one press draws, how far apart they lie and how good they are |
+| `text_to_picture/recipes.json` | per model: size and steps of a draft, how strong the variety is, how far a variation goes, the way to 4K |
+| `picking.py` | one of several pictures goes on by its number, with its own seed, noise and words |
+| `varying.py` | the noise in the words that sets pictures 2 to 4 apart |
+| `high_definition.py` | the way from a picture to 4K |
 | `draft_wall/` | many small pictures in one go, with its own README |
 | `small_nodes.py` | the nodes ComfyUI lacks |
 | `pretend.py` | a made-up ComfyUI for tests |

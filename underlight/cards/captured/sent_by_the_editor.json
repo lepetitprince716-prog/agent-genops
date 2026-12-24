@@ -402,7 +402,7 @@
     "title": "加载CLIP"
    }
   },
-  "1:1101:1016": {
+  "1:1101:1018": {
    "inputs": {
     "value": "a lighthouse in fog, seen from a small boat"
    },
@@ -413,7 +413,7 @@
   },
   "1:1101:1008": {
    "inputs": {
-    "text": "",
+    "text": "worst quality, lowres, blurry, bad anatomy, watermark, text, logo, signature, artist name, jpeg artifact, photorealistic, real person, selfie, photograph, 3d render, extra fingers, fused fingers, missing fingers, backwards hand, extra hands, extra arms, malformed hands",
     "clip": [
      "1:1101:1010",
      0
@@ -427,16 +427,16 @@
   "1:1101:1011": {
    "inputs": {
     "words": [
-     "1:1101:1016",
+     "1:1101:1018",
      0
     ]
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "你的话到这里"
+    "title": "文字"
    }
   },
-  "1:1101:1015": {
+  "1:1101:1017": {
    "inputs": {
     "text": [
      "1:1101:1011",
@@ -464,11 +464,37 @@
   },
   "1:1102:1013": {
    "inputs": {
-    "steps": 16
+    "cfg_cutoff_sigma": 0,
+    "ratio_cap": 1,
+    "late_ratio_cap": 1,
+    "tail_ratio_cap": -1
    },
-   "class_type": "UnderlightMossSteps",
+   "class_type": "MOSSRestartedAB2Sampler",
    "_meta": {
-    "title": "每一步多大"
+    "title": "每一步怎么走"
+   }
+  },
+  "1:1102:1014": {
+   "inputs": {
+    "sigmas": "1, 0.99, 0.98, 0.968, 0.95, 0.925, 0.89, 0.84, 0.77, 0.67, 0.54, 0.37, 0.18, 0"
+   },
+   "class_type": "ManualSigmas",
+   "_meta": {
+    "title": "自定义Sigmas"
+   }
+  },
+  "1:1102:1016": {
+   "inputs": {
+    "lora_name": "moss_base_guide_r32.safetensors",
+    "strength_model": 1,
+    "model": [
+     "1:1102:1006",
+     0
+    ]
+   },
+   "class_type": "LoraLoaderModelOnly",
+   "_meta": {
+    "title": "LoRA加载器（仅模型）"
    }
   },
   "1:1102:1012": {
@@ -476,7 +502,7 @@
     "shift": 5,
     "sampling": "flow",
     "model": [
-     "1:1102:1006",
+     "1:1102:1016",
      0
     ]
    },
@@ -485,7 +511,7 @@
     "title": "采样算法（AuraFlow）"
    }
   },
-  "1:1102:1014": {
+  "1:1102:1015": {
    "inputs": {
     "double_layers": "",
     "single_layers": "22",
@@ -503,33 +529,28 @@
   },
   "1:1102:1004": {
    "inputs": {
-    "preset": "exact",
-    "warmup": 0.6,
-    "pattern": [
-     "1:1102:1013",
-     2
-    ],
-    "skip_mode": "hold",
-    "cache_space": "x0",
+    "cfg": 1.45,
+    "start_percent": 0.07,
+    "end_percent": 0.336,
     "model": [
-     "1:1102:1014",
+     "1:1102:1015",
      0
     ]
    },
-   "class_type": "MOSSImageAccelerate",
+   "class_type": "CFGOverride",
    "_meta": {
-    "title": "少算几遍"
+    "title": "CFG 覆盖"
    }
   },
   "1:1102:1005": {
    "inputs": {
-    "cfg": 4.5,
+    "cfg": 1,
     "model": [
      "1:1102:1004",
      0
     ],
     "positive": [
-     "1:1101:1015",
+     "1:1101:1017",
      0
     ],
     "negative": [
@@ -574,10 +595,10 @@
     ],
     "sampler": [
      "1:1102:1013",
-     1
+     0
     ],
     "sigmas": [
-     "1:1102:1013",
+     "1:1102:1014",
      0
     ],
     "latent_image": [

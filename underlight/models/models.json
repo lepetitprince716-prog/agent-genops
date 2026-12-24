@@ -128,7 +128,8 @@
    "files": [
     "moss-base-int8",
     "qwen35-9b-w4a8",
-    "flux2-vae-small"
+    "flux2-vae-small",
+    "moss-base-guide"
    ],
    "family": "moss"
   },
@@ -1587,6 +1588,21 @@
      "repo": "Comfy-Org/MOSS-Image",
      "path": "diffusion_models/moss_image_base_int8_convrot.safetensors",
      "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "moss-base-guide",
+   "folder": "loras",
+   "name": "moss_base_guide_r32.safetensors",
+   "bytes": 148697696,
+   "sha256": "6462ea80f8de820389b5e2553578456a7b4272ea275b1e922665fca1c2d6c31c",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "kefallrain/comfyui-moss-accel",
+     "path": "loras/moss_base_guide_r32.safetensors",
+     "revision": "559098e9120acbc23cf2e6d91f3a99f861859f41"
     }
    ]
   },

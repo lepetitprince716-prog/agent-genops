@@ -30,6 +30,8 @@ class Drawing:
     vae: str = ""
     size: str = ""
     whole: bool = True
+    guided: bool = False
+    """Some of its steps have a CFG of their own above 1, whatever the last node says."""
 
     @property
     def family(self) -> str:
@@ -59,7 +61,7 @@ def drawings(graph: Graph) -> Iterator[Drawing]:
             positive=positive, negative=negative, cfg=float(cfg) if isinstance(cfg, (int, float)) else None,
             encoder=next((n for n in _up(graph, positive, "clip") if _file_of(graph[n], "clip")), "") if positive else "",
             vae=_vae_after(graph, id), size=_size_before(graph, given["latent_image"]),
-            whole=given.get("denoise", 1) in (1, 1.0),
+            whole=given.get("denoise", 1) in (1, 1.0), guided=any(graph[n]["class_type"] == "CFGOverride" and graph[n]["inputs"].get("cfg") != 1 for n in chain),
         )
 
 

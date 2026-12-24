@@ -23,9 +23,9 @@ CAPTURED = Path(__file__).parent / "captured"
 CARD = shelf.card("text_to_picture")
 TURNED = {
     "anima": {"width", "height", "cfg", "steps", "sampler", "scheduler", "shift"}, "moss-turbo": {"width", "height", "cfg", "steps", "sampler"},
-    "moss": {"width", "height", "cfg", "steps"}, "krea2": {"width", "height", "steps"},
+    "moss": {"width", "height"}, "krea2": {"width", "height", "steps"},
 }
-MODEL_FILES = ("unet_name", "clip_name", "vae_name")
+MODEL_FILES = ("unet_name", "clip_name", "vae_name", "lora_name")
 
 
 class Graphs(unittest.TestCase):
@@ -57,8 +57,10 @@ class Graphs(unittest.TestCase):
             self.assertLessEqual(len([control for control in CARD.controls if control.is_for(step)]) + 2, 5, name)
 
     def test_a_word_of_earlier_days_still_means_its_values_where_it_had_any(self):
-        self.assertEqual([CARD.settings({"pace": pace}, CARD.choice("moss"))["steps"] for pace in ("quick", "careful")], [10, 15])
-        for model in ("anima", "moss-turbo"):
+        card = pretend.moss_with_dials()
+        old = replace(card.choice("moss"), once={"pace": {"quick": {"steps": 10}, "careful": {"steps": 15}}})
+        self.assertEqual([card.settings({"pace": pace}, old)["steps"] for pace in ("quick", "careful")], [10, 15])
+        for model in ("anima", "moss-turbo", "moss"):
             self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice(model)), CARD.settings({}, CARD.choice(model)))
 
     def test_what_should_not_be_there_is_asked_for_only_where_it_is_read(self):
@@ -544,10 +546,10 @@ class Canvas(Desk):
         self.assertEqual(from_editor.read_back(CARD, graph, mark)[1]["seed"], 7)
 
     def test_another_kind_of_picture_keeps_the_words(self):
-        sheet, _, _ = self.draw(model="moss", settings={"pace": "quick", "shape": "tall"})
+        sheet, _, _ = self.draw(model="moss-turbo", settings={"steps": 12, "shape": "tall"})
         laid = on_the_canvas.lay_sheet(self.page, sheet, model="krea2", words="a dog").result
         mark = laid["document"]["extra"]["underlight"]
-        self.assertEqual((mark["choice"], mark["settings"]["width"], mark["settings"]["steps"], "cfg" in mark["settings"]), ("krea2", 832, 10, False))
+        self.assertEqual((mark["choice"], mark["settings"]["width"], mark["settings"]["steps"], "cfg" in mark["settings"]), ("krea2", 960, 12, False))
         self.assertIn("a dog", json.dumps(laid["document"]["nodes"]))
         self.assertEqual(laid["touched"], ["prompt", "width", "height", "steps", "model"])
 
@@ -659,8 +661,8 @@ class Times(Desk):
 
     def test_a_picture_goes_on_from_an_older_version_named_in_either_way(self):
         call = self.call("chat")
-        paper = drawing.make(call, "a cat", prompt="a cat", model="moss", settings={"cfg": 2}).result["sheet"]
-        drawing.make(call, prompt="a dog", idea="a dog", sheet=paper, settings={"cfg": 3})
+        paper = drawing.make(call, "a cat", prompt="a cat", model="anima", settings={"cfg": 2}).result["sheet"]
+        drawing.make(call, prompt="a dog", idea="a dog", sheet=paper, settings={"cfg": 1.5})
         for given in ({"sheet": f"{paper}/v1"}, {"sheet": paper, "version": "v1"}, {"version": "v1"}):
             with self.subTest(given=given):
                 answer = operations.run("make", given, call)
@@ -691,11 +693,12 @@ class Times(Desk):
                 self.assertEqual("You may sell the pictures" in told["say"], code == "model_missing")
 
     def test_more_steps_and_more_pixels_take_longer_and_five_take_less_than_five_times_one(self):
-        call, moss = self.call("page"), CARD.choice("moss")
-        one = timing.expected(call, CARD, moss, {})
-        self.assertAlmostEqual(timing.expected(call, CARD, moss, {"steps": 10}) / one, 0.56, delta=0.01)
-        self.assertGreater(timing.expected(call, CARD, moss, {"width": 1536, "height": 1088}), 1.4 * one)
-        self.assertTrue(4 * one < timing.expected(call, CARD, moss, *[{}] * 5) < 5 * one)
+        call, card = self.call("page"), pretend.moss_with_dials()
+        moss = card.choice("moss")
+        one = timing.expected(call, card, moss, {})
+        self.assertAlmostEqual(timing.expected(call, card, moss, {"steps": 10}) / one, 0.56, delta=0.01)
+        self.assertGreater(timing.expected(call, card, moss, {"width": 1536, "height": 1088}), 1.4 * one)
+        self.assertTrue(4 * one < timing.expected(call, card, moss, *[{}] * 5) < 5 * one)
 
     def test_reading_every_step_twice_is_told_before(self):
         measured = [choice for choice in map(CARD.choice, ("anima", "moss-turbo")) if choice.seconds]  # a newer version of a model has no seconds until somebody measured it

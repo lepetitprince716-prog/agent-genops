@@ -122,7 +122,7 @@ class Dials(unittest.TestCase):
 
     def test_no_preset_is_claimed_for_a_number_of_ones_own(self):
         card = shelf.card("text_to_picture")
-        choice = card.choice("moss")
+        choice = card.choice("krea2")
         self.assertEqual(card.standing(card.settings({}, choice), choice), {"shape": "wide"})
         self.assertEqual(card.standing(card.settings({"width": 1200, "steps": 12}, choice), choice), {})
         self.assertEqual(card.settings({"shape": "tall", "width": 1024}, choice)["width"], 1024)
@@ -174,6 +174,9 @@ class GoingOn(Desk):
         there = mock.patch.object(trying, "missing", return_value=[])
         there.start()
         self.addCleanup(there.stop)
+        known = mock.patch.object(shelf, "ours", return_value={**shelf.ours(), "text_to_picture": pretend.moss_with_dials()})
+        known.start()
+        self.addCleanup(known.stop)
         self.chat, self.page = self.call("chat"), self.call("page")
 
     def make(self, call=None, **given):
@@ -408,8 +411,8 @@ class Turning(GoingOn):
         self.assertGreater(takes()["five"], 15)
 
 
-CHOICE = shelf.card("text_to_picture").choice("moss")
-CHOICE_TESTED = shelf.card("text_to_picture").tested(CHOICE)
+CHOICE = pretend.moss_with_dials().choice("moss")
+CHOICE_TESTED = pretend.moss_with_dials().tested(CHOICE)
 
 
 class Several(GoingOn):
@@ -582,7 +585,7 @@ class Earlier(Desk):
         return page, made.id, its
 
     def test_it_opens_with_its_values_on_the_dials(self):
-        for name, wanted in {"anima": (832, 1216, 8, 7), "moss-quick": (1024, 1024, 10, 8), "moss": (1216, 832, 15, 9)}.items():
+        for name, wanted in {"anima": (832, 1216, 8, 7)}.items():
             page, sheet, its = self.lay(name)
             self.drawn(sheet, its)
             laid = on_the_canvas.lay_sheet(page, sheet).result
@@ -608,15 +611,22 @@ class Earlier(Desk):
 
     def test_it_goes_on_with_its_values_and_can_be_turned(self):
         page, sheet, _ = self.lay("moss-quick")
-        drawing.make(self.call("chat"), sheet=sheet, settings={"cfg": 4})
+        drawing.make(self.call("chat"), sheet=sheet, settings={"shape": "tall"}, asked_for=["shape"])
         top = sheets.read(page, sheet).version()
-        self.assertEqual((top.settings, top.touched), ({"width": 1024, "height": 1024, "cfg": 4, "steps": 10, "seed": 8}, ("steps", "width", "height", "seed")))
+        self.assertEqual((top.settings, top.touched), ({"width": 832, "height": 1216, "seed": 8}, ("width", "height", "seed")))
+
+    def test_a_model_that_draws_by_another_recipe_now_opens_its_old_sheets_as_they_were_drawn(self):
+        page, sheet, its = self.lay("moss")
+        self.drawn(sheet, its)
+        document = on_the_canvas.lay_sheet(page, sheet).result["document"]
+        kinds = lambda document: sorted(node["type"] for inner in document["definitions"]["subgraphs"] for node in inner["nodes"])
+        self.assertEqual(kinds(document), kinds(its["document"]))
 
     def test_a_run_of_its_old_document_is_read_in_the_names_of_today(self):
-        for name, steps in {"moss-quick": 10, "moss": 15, "anima": 8}.items():
+        for name, steps in {"moss-quick": None, "moss": None, "anima": 8}.items():
             page, sheet, its = self.lay(name)
             version, _ = from_editor.keep(page, its["graph"], its["document"]["extra"]["underlight"])
-            self.assertEqual((version.settings["steps"], "shape" in version.settings, version.settings["width"] > 0), (steps, False, True), name)
+            self.assertEqual((version.settings.get("steps"), "shape" in version.settings, version.settings["width"] > 0), (steps, False, True), name)
 
 
 class BeforeTheFastModel(Earlier):
@@ -627,7 +637,7 @@ class BeforeTheFastModel(Earlier):
             return super().lay(name)
 
     def test_it_opens_with_its_values_on_the_dials(self):
-        for name, wanted in {"anima": (1216, 832, 10, 7), "moss": (1216, 832, 15, 9)}.items():
+        for name, wanted in {"anima": (1216, 832, 10, 7)}.items():
             page, sheet, its = self.lay(name)
             self.drawn(sheet, its)
             mark = on_the_canvas.lay_sheet(page, sheet).result["document"]["extra"]["underlight"]
@@ -638,7 +648,7 @@ class BeforeTheFastModel(Earlier):
         page, sheet, _ = self.lay("moss")
         drawing.make(self.call("chat"), sheet=sheet)
         top = sheets.read(page, sheet).version()
-        self.assertEqual((top.choice, top.settings["steps"], top.settings["width"]), ("moss", 15, 1216))
+        self.assertEqual((top.choice, top.settings["width"], top.settings["seed"] == 9), ("moss", 1216, "seed" in top.touched))
         self.assertIn("moss_image_base_int8_convrot.safetensors", [node["inputs"].get("unet_name") for node in self.started.call_args.args[1].values()])
         page, sheet, _ = self.lay("anima")
         drawing.make(self.call("chat"), sheet=sheet, settings={"cfg": 1.4})
@@ -652,10 +662,10 @@ class BeforeTheFastModel(Earlier):
         self.assertNotIn("cfg", on_the_canvas.lay_sheet(page, sheet).result["document"]["extra"]["underlight"]["recipe"]["bind"])
 
     def test_a_run_of_its_old_document_is_read_in_the_names_of_today(self):
-        for name, steps in {"moss": 15, "anima": 10}.items():
+        for name, width in {"moss": 1216, "anima": 1216}.items():
             page, sheet, its = self.lay(name)
             version, _ = from_editor.keep(page, its["graph"], its["document"]["extra"]["underlight"])
-            self.assertEqual((version.choice, version.settings["steps"]), (name, steps))
+            self.assertEqual((version.choice, version.settings["width"]), (name, width))
 
 
 if __name__ == "__main__":

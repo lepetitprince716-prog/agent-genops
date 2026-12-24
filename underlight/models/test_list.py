@@ -37,8 +37,8 @@ class TheList(unittest.TestCase):
             self.assertNotIn(gone, names)
 
     def test_first_card_finds_its_files(self):
-        for model, painter in (("moss-turbo", "moss-turbo-int8"), ("moss", "moss-base-int8")):
-            self.assertEqual([f["name"] for f in files(model)], [catalogue()["files"][painter]["name"], "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"])
+        for model, painter, *more in (("moss-turbo", "moss-turbo-int8"), ("moss", "moss-base-int8", "moss_base_guide_r32.safetensors")):
+            self.assertEqual([f["name"] for f in files(model)], [catalogue()["files"][painter]["name"], "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors", *more])
         self.assertIn("krea2-turbo", catalogue()["bundles"])
 
 

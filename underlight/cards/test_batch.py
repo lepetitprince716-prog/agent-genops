@@ -1,3 +1,4 @@
+import io
 import json
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from unittest import mock
 from PIL import Image
 
 from underlight.cards import batch, drawing, knobs, pretend, shelf, trying, turning
-from underlight.hub import jobs, operations, places, settings, sheets
+from underlight.hub import jobs, operations, pictures, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 
@@ -84,6 +85,20 @@ class Several(Desk):
             self.assertEqual(facts, [{"seed": 7}, *({"seed": 7 + place, "variety": 60} for place in (1, 2, 3))])
             kinds = [node["class_type"] for node in graph.values()]
             self.assertEqual([kinds.count(kind) for kind in ("UNETLoader", "CLIPLoader", "VAELoader", "UnderlightVariety")], [1, 1, 1, 3], model)
+
+    def test_a_press_while_another_is_being_drawn_waits_in_the_line(self):
+        sheet = self.make()["sheet"]
+        sheets.change(self.call(), sheet, self.top(sheet).id, state="drawing")
+        answer = operations.run("draw", {"idea": "a cat", "sheet": sheet, "settings": {"variety": 80}}, self.call("page"))
+        self.assertTrue(answer["ok"], answer)
+        self.assertEqual((self.started.call_count, len(sheets.read(self.call(), sheet).versions)), (2, 2))
+
+    def test_each_of_them_is_served_by_its_number_also_small(self):
+        sheet = self.make()["sheet"]
+        version = self.drawn(sheet)
+        self.assertEqual(pictures.path_of(self.call(), sheet, version, 3).name, f"{version}-3.png")
+        small, _ = pictures.shown(self.call(), sheet, version, width="16", number="3")
+        self.assertEqual(Image.open(io.BytesIO(small)).width, 16)
 
     def test_the_dial_goes_farther_along_the_same_way(self):
         sheet = self.make(settings={"variety": 20})["sheet"]
@@ -303,6 +318,12 @@ class Drafts(Desk):
             self.assertEqual((version.card, len(facts), its["steps"]), ("draft_wall", 20, batch.recipe(CARD.choice(model))["draft"]["steps"]), model)
             self.assertAlmostEqual(its["width"] * its["height"], 512 * 512, delta=20000)
             self.assertLess(its["width"], its["height"])
+
+    def test_a_larger_number_of_drafts_is_taken_as_it_is(self):
+        for count, drawn in ((1, 20), (4, 20), (12, 12), (20, 20), (32, 32)):
+            answer = operations.run("draw", {"idea": "a kite", "model": "anima", "settings": {"quality": "draft", "count": count}}, self.call("page"))
+            self.assertTrue(answer["ok"], answer)
+            self.assertEqual(len(self.sent[1]), drawn)
 
     def test_every_model_has_a_recipe(self):
         for model in MODELS:

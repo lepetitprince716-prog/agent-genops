@@ -34,7 +34,7 @@ def faults(graph: Graph, file_of: FileOf = lambda name: None) -> Iterator[Found]
 
 def _negative_ignored(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterator[Found]:
     words = text_of(graph, drawing.negative) if drawing.negative else ""
-    if drawing.cfg == 1 and words and words.strip():
+    if drawing.cfg == 1 and not drawing.guided and words and words.strip():
         yield Found(Trouble("negative_ignored", words=_short(words)))
 
 
@@ -52,7 +52,7 @@ def _words_rewritten(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterato
 def _lora_without_effect(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterator[Found]:
     wanted = families().get(drawing.family, {}).get("lora_loader")
     bypassed = [n for n in drawing.loras if graph[n]["class_type"] == _BYPASS]
-    if wanted and bypassed and len(bypassed) == len(drawing.loras):
+    if wanted and bypassed:
         right = copy.deepcopy(graph)
         for node in bypassed:
             right[node]["class_type"] = wanted

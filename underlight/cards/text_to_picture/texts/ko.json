@@ -53,5 +53,7 @@
  "card.text_to_picture.unused": "쓰지 않음",
  "card.text_to_picture.start": "밑그림",
  "card.text_to_picture.vae": "VAE",
- "card.text_to_picture.part.variety": "다양성"
+ "card.text_to_picture.part.variety": "다양성",
+ "card.text_to_picture.part.taught": "가이드 LoRA",
+ "card.text_to_picture.part.early": "초반 스텝의 CFG"
 }

@@ -53,5 +53,7 @@
  "card.text_to_picture.unused": "Not used",
  "card.text_to_picture.start": "start",
  "card.text_to_picture.vae": "VAE",
- "card.text_to_picture.part.variety": "Variety"
+ "card.text_to_picture.part.variety": "Variety",
+ "card.text_to_picture.part.taught": "Guide LoRA",
+ "card.text_to_picture.part.early": "CFG in the early steps"
 }

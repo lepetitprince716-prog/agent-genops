@@ -53,5 +53,7 @@
  "card.text_to_picture.unused": "用不到",
  "card.text_to_picture.start": "底子",
  "card.text_to_picture.vae": "VAE",
- "card.text_to_picture.part.variety": "多樣性"
+ "card.text_to_picture.part.variety": "多樣性",
+ "card.text_to_picture.part.taught": "引導 LoRA",
+ "card.text_to_picture.part.early": "前幾步的 CFG"
 }

@@ -306,7 +306,7 @@ class Wearing(Shelf):
             thing = library(call).find(call, "style", self.known["files"][self.known["styles"][name]["files"][0]]["name"])
             drawing.make(call, "a tram", prompt="a tram", model=family, settings={"styles": [{"id": thing.file.id, **more}]}, written_by="An AI")
             graph = self.start.call_args.args[1]
-            (one,) = (node["inputs"] for node in graph.values() if node["class_type"] == "LoraLoaderModelOnly")
+            (one,) = (node["inputs"] for node in graph.values() if node["class_type"] == "LoraLoaderModelOnly" and node["inputs"]["lora_name"] != "moss_base_guide_r32.safetensors")
             graphs.append((one["strength_model"], json.dumps(graph, ensure_ascii=False)))
         return graphs
 
