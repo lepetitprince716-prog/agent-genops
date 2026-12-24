@@ -137,6 +137,13 @@ class Leaving(Table):
         told = self.seen(sheet, "a4")
         self.assertAlmostEqual(told["window"][1], (1 - told["window"][3]) / 2, delta=0.005)
 
+    def test_a_picture_without_a_bare_edge_goes_out_down_to_its_last_row(self):
+        for size in ((300, 200), (208, 304)):
+            with self.subTest(size):
+                self.assertEqual(desk._about(np.asarray(drawing(*size, at=(100, 100)))).printed, (0, 0, 1, 1))
+        file, told = self.saved(self.drawn(drawing(300, 200, at=(100, 100))), "3:2")
+        self.assertEqual((Image.open(file).size, told.get("cut")), ((300, 200), None))
+
     def test_what_is_there_to_choose_is_told_before_the_picture_is_read(self):
         sheet = self.drawn(drawing())
         self.saved(sheet, "phone")
