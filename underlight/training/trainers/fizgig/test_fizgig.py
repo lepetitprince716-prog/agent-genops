@@ -97,6 +97,11 @@ class Handed(Here):
             told = handing.hand(self.plan(values={"network": network}), look_only=True).left_out
             self.assertEqual({"rank", "alpha"} & {*told}, idle, network)
 
+    def test_an_optimizer_with_a_pace_of_its_own_follows_no_schedule_and_that_is_told(self):
+        for optimizer, scheduler, idle in (("prodigy", "cosine", {"scheduler", "warmup"}), ("automagic", "constant", {"warmup"}), ("adamw8bit", "cosine", set())):
+            told = handing.hand(self.plan(values={"optimizer": optimizer, "scheduler": scheduler, "warmup": 20}), look_only=True).left_out
+            self.assertEqual({"scheduler", "warmup"} & {*told}, idle, optimizer)
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")

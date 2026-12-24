@@ -60,9 +60,11 @@ def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def leaves_out(plan: Plan) -> list[str]:
-    """Of a base in four bits no block waits in main memory, and a LoKr there has one size, whatever the rank."""
+    """Of a base in four bits no block waits in main memory, a LoKr there has one size, whatever the rank, and an optimizer that finds its own pace follows no schedule."""
     now = plan.values
     idle = ["blocks_out"] * (now.get("squeeze") == "nf4") + ["rank", "alpha"] * (now.get("network") == "lokr")
+    if now.get("optimizer") in ("prodigy", "automagic"):
+        idle += ["scheduler"] * (not now.get("scheduler", "constant").startswith("constant")) + ["warmup"]
     return [word for word in idle if now.get(word)]
 
 
