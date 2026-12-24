@@ -178,30 +178,12 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
 ### Modules
 
 <p>
-  <a href="comfyui/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-dark.svg">
-    <img alt="comfyui: Checks the server and the workflow, explains errors, renders and repaints." src="assets/card-comfyui-light.svg" width="410">
-  </picture></a>
-  <a href="prompt-qa/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-dark.svg">
-    <img alt="prompt-qa: Writes the prompt each model reads. Click a flaw in the picture to repaint it." src="assets/card-prompt-qa-light.svg" width="410">
-  </picture></a>
-  <a href="hardware/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-dark.svg">
-    <img alt="hardware: Names the models that fit your graphics card, with every file to download." src="assets/card-hardware-light.svg" width="410">
-  </picture></a>
-  <a href="midjourney/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-dark.svg">
-    <img alt="midjourney: Checks prompts offline, numbers the results, downloads only your picks." src="assets/card-midjourney-light.svg" width="410">
-  </picture></a>
-  <a href="lab/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-dark.svg">
-    <img alt="lab: LoRA training, datasets, speed tests and the method behind them." src="assets/card-lab-light.svg" width="410">
-  </picture></a>
-  <a href="docs/INDEX.md"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-dark.svg">
-    <img alt="field manual: Fourteen chapters on running image models with agents." src="assets/card-manual-light.svg" width="410">
-  </picture></a>
+  <a href="comfyui/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-comfyui-dark.svg"><img alt="comfyui: Checks the server and the workflow, explains errors, renders and repaints." src="assets/card-comfyui-light.svg" width="410"></picture></a>
+  <a href="prompt-qa/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-prompt-qa-dark.svg"><img alt="prompt-qa: Checks the prompt against its model. Click a flaw in the picture to repaint it." src="assets/card-prompt-qa-light.svg" width="410"></picture></a>
+  <a href="hardware/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-hardware-dark.svg"><img alt="hardware: Names the models that fit your graphics card, with every file to download." src="assets/card-hardware-light.svg" width="410"></picture></a>
+  <a href="midjourney/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-midjourney-dark.svg"><img alt="midjourney: Checks prompts offline, numbers the results, downloads only your picks." src="assets/card-midjourney-light.svg" width="410"></picture></a>
+  <a href="lab/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lab-dark.svg"><img alt="lab: LoRA training, datasets, speed tests and the method behind them." src="assets/card-lab-light.svg" width="410"></picture></a>
+  <a href="docs/INDEX.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-dark.svg"><img alt="field manual: Fourteen chapters on running image models with agents." src="assets/card-manual-light.svg" width="410"></picture></a>
 </p>
 
 The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and your signed-in browser, so you install it by [its own guide](midjourney/).
