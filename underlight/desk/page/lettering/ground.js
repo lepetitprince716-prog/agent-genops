@@ -50,11 +50,22 @@ export function alike(a, b) {
 const PRINT = { title: 4.5, small: 7 }
 /** Over a picture letters are set large, date and place too, so they are read with less. */
 const LARGE = { title: 3.4, small: 4 }
+/** Letters with many strokes are thinner at the same size. */
+const DENSE = { title: 4.5, small: 4.5 }
+
+/** With a small light in the dark among its own colours, before all others. */
+const shining = new WeakMap()
+export function lit(scene) {
+  if (!scene.inks.glow) return scene
+  if (!shining.has(scene)) shining.set(scene, { ...scene, inks: { ...scene.inks, glow: null, own: [scene.inks.glow, ...scene.inks.own] } })
+  return shining.get(scene)
+}
 
 /** What lies under the letters: how busy it is, how light, and whether it is what the picture is about. */
 export class Ground {
-  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0] } = {}) {
-    Object.assign(this, { scene, paper, canvas, behind, at, least: paper ? PRINT : LARGE })
+  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0], dense = false } = {}) {
+    if (dense) scene = lit(scene)
+    Object.assign(this, { scene, paper, canvas, behind, at, dense, least: paper ? PRINT : dense ? DENSE : LARGE })
     const { grid } = scene
     scene.sums ??= Object.fromEntries(['rough', 'figure', 'low', 'high', 'cutout'].filter(name => grid[name]).map(name => [name, summed(grid[name], grid.columns, grid.rows)]))
     scene.solid ??= summed(grid.figure.map(value => (value > 0.42 ? 1 : 0)), grid.columns, grid.rows)

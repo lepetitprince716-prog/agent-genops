@@ -68,19 +68,19 @@ drawer.append(ruler)
 const pen = document.createElement('canvas').getContext('2d')
 const sizes = new Map()
 
-const LEANS = /^(?:[のとにをはがでへもや的与與和之在]|[年月日号號時时点點])$/
+const LEANS = /(?<![\p{Script=Hiragana}\s]|^)[のとにをはがでへもや]{1,2}(?![\p{Script=Hiragana}\s]|$)|(?<!^)[的与與和之在](?!$)|(?<=\d)[年月日号號時时点點](?!$)/gu
 
 /** The small words between the large ones, set smaller, as sign painters do. */
 export function runs(text, loud) {
-  if (!loud) return [{ text, small: false }]
+  if (!loud || [...text].length < 3) return [{ text, small: false }]
   const found = []
-  const letters = [...text]
-  letters.forEach((letter, place) => {
-    const small = place > 0 && place < letters.length && LEANS.test(letter) && letters.length > 2 && (!/[年月日号號時时点點]/.test(letter) || /\d/.test(letters[place - 1]))
-    if (found.length && found.at(-1).small === small) found.at(-1).text += letter
-    else found.push({ text: letter, small })
-  })
-  return found
+  let from = 0
+  for (const { 0: said, index } of text.matchAll(LEANS)) {
+    if (index > from) found.push({ text: text.slice(from, index), small: false })
+    found.push({ text: said, small: true })
+    from = index + said.length
+  }
+  return [...found, { text: text.slice(from), small: false }]
 }
 
 export const SMALL = 0.66

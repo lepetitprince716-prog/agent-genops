@@ -493,6 +493,15 @@ class SceneTest(unittest.TestCase):
         np.testing.assert_allclose(read_scene(picture)["frame"], [100, 150, 900, 1350], atol=12)
 
 
+    def test_a_small_light_in_the_night_is_a_colour_and_a_field_of_yellow_is_none(self) -> None:
+        night = np.full((400, 600, 3), (0.05, 0.2, 0.5), np.float32)
+        lamp, field = night.copy(), night.copy()
+        lamp[150:190, 400:440] = field[200:] = (0.95, 0.75, 0.35)
+        glow = read_scene(lamp)["inks"]["glow"]
+        self.assertGreater(int(glow["ink"][1:3], 16) - int(glow["ink"][5:7], 16), 100)
+        self.assertIsNone(read_scene(night)["inks"]["glow"])
+        self.assertIsNone(read_scene(field)["inks"]["glow"])
+
     def test_a_quiet_colour_that_covers_much_is_a_paper_and_no_ink(self) -> None:
         meadow = np.full((300, 200, 3), (0.21, 0.34, 0.25), np.float32)
         meadow[:120] = (0.8, 0.85, 0.86)

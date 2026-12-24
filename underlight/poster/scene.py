@@ -201,7 +201,8 @@ def _rare(lab: np.ndarray) -> np.ndarray:
 
 def _inks(picture: np.ndarray) -> dict[str, Any]:
     """Colours to letter with, taken from the picture: its own strong ones, its dark, its light, and a paper to go beside it.
-    `tones` are quiet colours that cover much of it, such as wet grass or a pale sky. They are papers, never letters."""
+    `tones` are quiet colours that cover much of it, such as wet grass or a pale sky. They are papers, never letters.
+    `glow` is a small warm light in a cool picture, such as a lit window at night. It is too small for the others and the first thing one sees."""
     flat = _oklab(_reduced(picture, 128, calm=3).reshape(-1, 3))
     lightness, chroma = flat[:, 0], np.hypot(flat[:, 1], flat[:, 2])
 
@@ -220,7 +221,19 @@ def _inks(picture: np.ndarray) -> dict[str, Any]:
         elif depth > 0.035 and share > 0.08 or 0.7 < centre[0] < 0.9 and share > 0.12:
             tones.append({"ink": _hex(*map(float, centre)), "share": round(share, 4), "strength": round(depth, 3)})
     own.sort(key=lambda one: -one["strength"] * min(one["share"], 0.04) ** 0.25)
-    return {"dark": dark, "light": light, "paper": paper, "own": own[:6], "tones": sorted(tones, key=lambda one: -one["share"])[:3]}
+    return {"dark": dark, "light": light, "paper": paper, "own": own[:6], "tones": sorted(tones, key=lambda one: -one["share"])[:3], "glow": _glow(flat, own)}
+
+
+def _glow(flat: np.ndarray, own: list[dict[str, Any]]) -> dict[str, Any] | None:
+    lightness, a, b = flat.T
+    chroma, hue, whole = np.hypot(a, b), np.degrees(np.arctan2(b, a)), flat.mean(axis=0)
+    lit = (lightness > whole[0] + 0.22) & (chroma > 0.09) & (hue > 40) & (hue < 115)
+    share = float(lit.mean())
+    if not 0.003 < share < 0.02 or whole[2] > -0.02:
+        return None
+    strength = 0.145
+    way = strength * flat[lit, 1:].mean(axis=0) / np.hypot(*flat[lit, 1:].mean(axis=0))
+    return {"ink": _hex(0.87, *map(float, way)), "share": round(share, 4), "strength": strength}
 
 
 def _clusters(flat: np.ndarray, count: int = 9) -> list[tuple[np.ndarray, float]]:
