@@ -625,6 +625,34 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["猫", {"width": 832, "height": 576}, ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_the_card_that_waited_for_a_picture_is_taken_when_it_is_there(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            document.querySelector = () => null
+            const { show } = await import('./state.js'), { takeWhenDone } = await import('./taking.js')
+            desk.cards.push({ id: 'print', takes: { picture: 'picture' }, models: [], settings: [] })
+            const seen = async state => { desk.sheet = paper('a', { state }); show(); await new Promise(done => setTimeout(done, 30)); return desk.hand }
+            const said = []
+            for (const states of [['drawing', 'done'], ['drawing', 'failed', 'done']]) { desk.hand = ''; desk.sheet = paper('a', { state: 'drawing' }); takeWhenDone('print', { sheet: 'a', version: 'v1' }); for (const state of states) said.push(await seen(state)) }
+            console.log(JSON.stringify(said))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, {"colours/drop.js": "export const choosePicture = () => {}", "stage/mount.js": "export const setUp = () => {}, stagedOn = () => {}, unfinished = () => {}"}), ["", "print", "", "", ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_lora_put_on_and_taken_off_leaves_no_trace_and_one_that_goes_is_named(self):
+        code = self.ROOM + """
+            const { differs } = await import('./dials.js'), { undrawnValues } = await import('./controls.js')
+            desk.sheet = paper('a')
+            Object.assign(desk, { words: '猫', touched: { styles: [] } })
+            const trace = differs()
+            desk.sheet = paper('a', { settings: { styles: [{ name: 'mine/ink.safetensors', strength: 0.8 }] }, turned: { styles: { was: [{ name: 'mine/ink.safetensors', strength: 0.8 }], to: [], by: 'person' } } })
+            console.log(JSON.stringify([trace, differs(), undrawnValues().map(({ name, was, to }) => [name, was, to])]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [False, True, [["LoRA", "ink 0.8", "desk.none"]]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

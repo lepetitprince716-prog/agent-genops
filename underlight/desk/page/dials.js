@@ -53,10 +53,12 @@ export function set(values, model = desk.model) {
   turn({ ...values, ...other && { model } })
 }
 
+const asSaid = value => Array.isArray(value) && !value.length ? undefined : JSON.stringify(value)
+
 /** Whether something was turned that is not drawn yet. */
 const undrawn = () => {
   const version = own()
-  return !version || Object.keys(turnedSince(version)).length > 0 || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(drewWith(version)[name]))
+  return !version || Object.keys(turnedSince(version)).length > 0 || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => asSaid(value) !== asSaid(drewWith(version)[name]))
 }
 
 /** The person lets go of settings: what was drawn stays as it is, what was only turned goes back to it. An AI on the same sheet hears of it at once. */
@@ -70,6 +72,9 @@ export async function giveBack(names) {
   show()
   if (told.length) await act('give_back', { sheet: desk.sheet.id, settings: told })
 }
+
+/** Whether the next picture would be another one than the one that lies here. */
+export const differs = () => undrawn() || desk.words !== own()?.idea
 
 /** The person changed their mind about letting go. */
 export const takeBack = () => set(desk.letGo.touched, desk.letGo.model)

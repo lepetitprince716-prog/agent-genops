@@ -2,7 +2,7 @@ import { act, sendOrKeep } from '../actions.js'
 import { ask, say, spoken } from '../server.js'
 import { desk, nameOf, show } from '../state.js'
 import { begun } from '../begun.js'
-import { cardOf, take } from '../taking.js'
+import { cardOf, take, takeWhenDone } from '../taking.js'
 import { saving } from './saving.js'
 
 function put(on) {
@@ -31,7 +31,7 @@ export function savingOver(version, picture) {
       const larger = await sendOrKeep('draw', { idea: version.idea, card, sheet: desk.sheet.id, settings: { picture: version.id } })
       // the same print goes on with the larger picture
       if (larger && now) begun(`savingOn ${back}`, nameOf(larger.sheet, larger.version)).keep(now)
-      if (back && !desk.trouble) desk.hand = back
+      if (larger && back) takeWhenDone(back, larger)
     }
   })
 }

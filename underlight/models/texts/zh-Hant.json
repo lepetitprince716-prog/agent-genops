@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}，在這裡約 {count} 分鐘",
  "models.fits.untried": "需要多少顯示記憶體還沒有人測過。",
  "models.fits.smaller": "只在 {least} GB 以上的顯示卡上試過。這台是 {card} GB，還沒有人在這麼小的卡上試過。",
- "models.fits.partly": "{least} GB 顯示記憶體能跑，不過它做的事裡有的只在 {most} GB 上試過。用它畫的那張卡片上寫著是哪一種。",
+ "models.fits.partly": "{least} GB 顯示記憶體能跑。有幾張卡片只在 {most} GB 上試過，那幾張卡片上寫著。",
  "models.fits.memory_tight": "{memory} GB 記憶體有點緊，畫的時候先關掉別的程式。"
 }

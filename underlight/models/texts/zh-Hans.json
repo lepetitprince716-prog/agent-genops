@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}，在这里约 {count} 分钟",
  "models.fits.untried": "需要多少显存还没有人测过。",
  "models.fits.smaller": "只在 {least} GB 以上的显卡上试过。这台是 {card} GB，还没有人在这么小的卡上试过。",
- "models.fits.partly": "{least} GB 显存能跑，不过它做的事里有的只在 {most} GB 上试过。用它画的那张卡上写着是哪一种。",
+ "models.fits.partly": "{least} GB 显存能跑。有几张卡只在 {most} GB 上试过，那几张卡上写着。",
  "models.fits.memory_tight": "{memory} GB 内存有点紧，画的时候先关掉别的程序。"
 }

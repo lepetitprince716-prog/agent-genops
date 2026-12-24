@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}, 여기서 약 {count}분",
  "models.fits.untried": "그래픽 메모리가 얼마나 필요한지는 아직 잰 적이 없어요.",
  "models.fits.smaller": "{least} GB 이상의 그래픽카드에서만 해 봤어요. 이 컴퓨터는 {card} GB이고, 이만한 카드에서는 아직 해 본 적이 없어요.",
- "models.fits.partly": "그래픽 메모리 {least} GB로 돌아가지만, 하는 일 가운데 일부는 {most} GB로만 해 봤어요. 어느 쪽인지는 그 모델로 그리는 카드에 적혀 있어요.",
+ "models.fits.partly": "그래픽 메모리 {least} GB로 돌아갑니다. {most} GB로만 해 본 카드도 몇 장 있고, 그 카드에 적혀 있습니다.",
  "models.fits.memory_tight": "메모리 {memory} GB로는 빠듯해요. 그리는 동안 다른 프로그램을 닫아 주세요."
 }

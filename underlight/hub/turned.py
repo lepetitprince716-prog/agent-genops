@@ -24,7 +24,9 @@ Turned = dict[str, dict[str, Any]]
 
 
 def alike(one: Any, other: Any) -> bool:
-    """A browser makes 7.800000000000001 of 7.8."""
+    """A browser makes 7.800000000000001 of 7.8. Nothing worn is nothing, however it is written."""
+    if one in (None, []) and other in (None, []):
+        return True
     if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in (one, other)):
         return bool(one == other)
     return abs(one - other) < 1e-6

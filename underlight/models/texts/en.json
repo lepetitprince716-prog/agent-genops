@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}, about {count} min here",
  "models.fits.untried": "How much graphics memory it needs has not been measured yet.",
  "models.fits.smaller": "Tried only on graphics cards with {least} GB or more. This one has {card}, and nobody has tried it on so little.",
- "models.fits.partly": "Runs with {least} GB of graphics memory, but some of what it does was only tried with {most} GB. The card that draws with it says which.",
+ "models.fits.partly": "Runs with {least} GB of graphics memory. A few of its cards were only tried with {most} GB, and say so.",
  "models.fits.memory_tight": "The {memory} GB of memory are tight. Close other programs while it draws."
 }

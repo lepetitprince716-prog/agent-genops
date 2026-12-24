@@ -32,9 +32,7 @@ function otherPicture(version, sheet) {
     mine, lay: laid, chosen: chosen.get(sheet) ?? (used ? { ref: used, address: address(used) } : null), done: version.card === FLATS && Boolean(used), ground: Boolean(version.settings?.ground),
     chose: one => chosen.set(sheet, one),
     async go(like, ground) {
-      const back = desk.entry
       await sendOrKeep('draw', { idea: '', card: FLATS, model: 'picture', sheet, settings: { like, ground } })
-      if (!desk.trouble) desk.hand = back
     }
   }
 }

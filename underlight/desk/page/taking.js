@@ -105,6 +105,17 @@ export function take(id) {
   lay(card)
 }
 
+/** The card that goes on with a picture that is being made: it is taken by itself once the picture is there, unless somebody has gone on with something else. */
+let follows = null
+export const takeWhenDone = (id, { sheet, version }) => { follows = { id, name: nameOf(sheet, version) } }
+view(() => {
+  const version = top()
+  if (!follows || ['waiting', 'drawing'].includes(version?.state) && nameOf(desk.sheet.id, version.id) === follows.name) return
+  const { id, name } = follows
+  follows = null
+  if (version?.state === 'done' && nameOf(desk.sheet.id, version.id) === name && !toolOn() && !desk.hand && !desk.next.trim()) queueMicrotask(() => take(id))
+})
+
 /** Takes the card that was offered for these words, and brings them along wherever they are still of use. */
 export function accept(card, words) {
   putDown()

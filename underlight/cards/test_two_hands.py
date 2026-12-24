@@ -40,6 +40,11 @@ class Turning(TwoHands):
         self.assertEqual((self.pending(sheet), self.top(sheet).settings["cfg"], self.top(sheet).touched), ({}, 6, ("cfg",)))
         self.assertEqual(told["with_what_was_turned"], "cfg 3 to 6, by the person")
 
+    def test_a_lora_put_on_and_taken_off_again_is_nothing_turned(self):
+        put_on = turned.turn({}, {"styles": [{"name": "ink", "strength": 0.8}]}, {})
+        self.assertEqual(turned.turn(put_on, {"styles": []}, {}), {})
+        self.assertIn("styles", turned.turn({}, {"styles": []}, {"styles": [{"name": "ink", "strength": 0.8}]}))
+
     def test_turning_draws_nothing_and_keeps_the_seed_when_it_is_drawn(self):
         sheet = self.first()
         begun, seed = self.started.call_count, self.top(sheet).settings["seed"]

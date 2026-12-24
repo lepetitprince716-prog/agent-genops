@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}、ここでは約 {count} 分",
  "models.fits.untried": "必要なビデオメモリはまだ計測されていません。",
  "models.fits.smaller": "{least} GB 以上のグラフィックボードでだけ試しました。このパソコンは {card} GB で、この大きさではまだ試していません。",
- "models.fits.partly": "ビデオメモリ {least} GB で動きますが、できることの一部は {most} GB でだけ試しました。どちらかは、使うカードに書いてあります。",
+ "models.fits.partly": "ビデオメモリ {least} GB で動きます。{most} GB でだけ試したカードもいくつかあり、そのカードに書いてあります。",
  "models.fits.memory_tight": "メモリ {memory} GB では余裕がありません。描いている間はほかのプログラムを閉じてください。"
 }
