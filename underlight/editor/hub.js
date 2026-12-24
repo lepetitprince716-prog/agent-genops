@@ -26,3 +26,6 @@ export async function answer(operation, given) {
 export const ask = async (operation, given) => (await answer(operation, given)).result
 
 export const hear = act => api.addEventListener('underlight', event => act(event.detail))
+
+/** Keeps a word in this browser. ComfyUI's own drafts can take up all the room there is, and then it is forgotten with the page. */
+export const remember = (where, name, value) => { try { where.setItem(name, value) } catch { /* nothing else changes */ } }

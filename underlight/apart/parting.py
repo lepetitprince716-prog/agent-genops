@@ -79,8 +79,9 @@ def lifted(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.
     cover = edges.sharpened(cover, picture, behind, reach)
     colours = edges.colours_of(picture, cover, behind, reach)
     share = cover[..., None]
-    true = (picture - share * colours) / np.maximum(1 - share, 0.2)
-    behind = np.where(beside[..., None], np.clip(behind + np.clip(true - behind, -_DETAIL, _DETAIL), 0, 1), picture)
+    # Under a solid pixel the picture says nothing about the ground, so there it stays as it was painted.
+    off = (picture - share * colours - (1 - share) * behind) / np.maximum(1 - share, 0.2)
+    behind = np.where(beside[..., None], np.clip(behind + np.clip(off, -_DETAIL, _DETAIL), 0, 1), picture)
     # What still differs is a trace of the thing: a line, a hair, a rim the network overlooked.
     trace = np.abs(picture - (share * colours + (1 - share) * behind)).max(-1)
     more = np.minimum(1, 1.6 * np.abs(picture - behind).max(-1))

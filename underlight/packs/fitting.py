@@ -12,10 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble, places
+from ..machine import comfyui_version
 from . import changes, page, theirs, trying
 from .offers import HERE, Offer
-from .room import DoesNotStart, Room, opened
-from .uses import Use, all_uses, of_graph
+from .room import DoesNotStart, opened
+from .uses import Use, all_uses
 
 log = logging.getLogger("underlight")
 ROOM_FOR_TWO = 8 << 30
@@ -86,7 +87,7 @@ _ELSE = (Repair("list_packs"),)
 def _reference(call: Call, home: Path, old: dict[str, Any], uses: list[Use], step: Step) -> Look:
     """The set in use, looked at once and kept until it, ComfyUI or the person's own packs change."""
     mine = [(pack.folder.name, pack.version, pack.commit, (pack.folder / "__init__.py").stat().st_mtime) for pack in theirs.installed(call)]
-    engine = (call.places.comfy / "comfyui_version.py").read_text(encoding="utf-8")
+    engine = str(comfyui_version(call.places.comfy))
     types = sorted({name for use in uses for name in use.types})
     mark = hashlib.sha256(json.dumps([[(p["id"], p["version"]) for p in old["packs"]], mine, engine, sys.version, types, bool(page.browser())]).encode()).hexdigest()[:16]
     kept = home / "trial" / "reference.json"

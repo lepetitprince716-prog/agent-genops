@@ -267,5 +267,50 @@ class SecretGuardTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, combined(result))
 
 
+class CountingBytes(bytes):
+    """Bytes that count how much their slices copy."""
+
+    copied = 0
+
+    def __getitem__(self, key):
+        part = super().__getitem__(key)
+        if isinstance(key, slice):
+            self.copied += len(part)
+        return part
+
+
+class ObjectReaderTests(unittest.TestCase):
+    """How the history scan splits the output of git cat-file --batch into objects."""
+
+    def reader(self, output):
+        source = (ROOT / "tools" / "secret_scan.sh").read_text(encoding="utf-8")
+        start = source.index("def batch_cat_file(")
+        end = source.index("\ndef ", start)
+
+        def fail(why, code=1):
+            raise ValueError(why)
+
+        names = {"run_git": lambda *_: subprocess.CompletedProcess([], 0, output), "fail": fail}
+        exec(source[start:end], names)
+        return names["batch_cat_file"]
+
+    def test_the_work_grows_with_the_history_and_not_with_its_square(self):
+        contents = [b"line one\n%d\n" % n * 50 for n in range(2000)] + [b"", b"\n", b"no newline"]
+        oids = [b"%040x" % n for n in range(len(contents))]
+        output = CountingBytes(
+            b"".join(b"%s blob %d\n%s\n" % (o, len(c), c) for o, c in zip(oids, contents))
+        )
+        found = self.reader(output)(oids, expect_type=b"blob")
+        self.assertEqual(found, [(b"blob", c) for c in contents])
+        self.assertLessEqual(output.copied, len(output))
+
+    def test_a_missing_or_cut_off_object_stops_the_scan(self):
+        oids = [b"%040x" % 1, b"%040x" % 2]
+        first = oids[0] + b" blob 2\nok\n"
+        for rest in (b"", oids[1] + b" missing\n", oids[1], oids[1] + b" tree 2\nok\n"):
+            with self.subTest(rest=rest), self.assertRaises(ValueError):
+                self.reader(first + rest)(oids, expect_type=b"blob")
+
+
 if __name__ == "__main__":
     unittest.main()

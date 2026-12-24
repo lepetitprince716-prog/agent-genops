@@ -57,6 +57,16 @@ class Marks(unittest.TestCase):
         self.assertGreater(shown[225, 150, 0], 130)
         self.assertLess(abs(shown[100, 300] - (90, 120, 150)).max(), 6)
 
+    def test_a_grey_picture_of_sixteen_bits_is_shown_as_grey_as_it_is(self):
+        grey = np.linspace(0, 65535, 400).astype(np.uint16)
+        self.version("deep.png", (400, 300))
+        Image.fromarray(np.tile(grey, (300, 1))).save(self.root / "output" / "deep.png")
+        told = self.mark()
+        for file in (self.root / "temp" / (Path(told["mark"]).stem + ".jpg"), self.root / "input" / told["mark"]):
+            with Image.open(file) as image:
+                shown = np.asarray(image.convert("RGB")).astype(int)
+            self.assertLess(abs(shown[20] - grey[:, None] / 257).max(), 6, file.name)
+
     def test_a_mark_opens_in_comfyuis_mask_editor(self):
         with Image.open(self.root / "input" / self.mark()["mark"]) as image:
             self.assertEqual(image.mode, "RGBA")

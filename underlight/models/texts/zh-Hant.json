@@ -130,6 +130,8 @@
  "trouble.login_needed.get_ready": "我下載好了",
  "trouble.model_needs_room": "{name} 需要 {needed} 空間，{folder} 只剩 {free}。先清出空間，再繼續。",
  "trouble.model_needs_room.get_ready": "清好了，繼續",
+ "trouble.model_needs_more_room": "{name} 需要 {needed} 空間。{folder} 還有 {free}，但正在下載的還會用掉其中 {coming}。先清出空間，再繼續。",
+ "trouble.model_needs_more_room.get_ready": "清好了，繼續",
  "trouble.download_stopped": "{name} 下載到 {done}（共 {total}）時斷線了，其他地方現在也抓不到。已經下載的都留著。晚點再接著下載，或用瀏覽器下載 {file}，放進 {folder}：{address}",
  "trouble.download_stopped.get_ready": "接著下載",
  "trouble.download_stopped.get_instead": "換個來源，用慢一點的那個",

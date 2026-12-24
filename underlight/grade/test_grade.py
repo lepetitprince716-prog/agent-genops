@@ -4,6 +4,7 @@ import base64
 import json
 import subprocess
 import sys
+import tracemalloc
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -156,6 +157,37 @@ class CubeTest(unittest.TestCase):
         for text in (f"\ufeff# made elsewhere\r\nTITLE \"x\"\r\n\r\nLUT_3D_SIZE 2\r\nDOMAIN_MIN 0 0 0\r\nDOMAIN_MAX 1 1 1\r\n{body}\r\n", f"LUT_3D_SIZE 2\nLUT_3D_INPUT_RANGE 0.0 1.0\n{body}\n", "LUT_1D_SIZE 3\n0 0 0\n0.5 0.5 0.5\n1 1 1\n"):
             np.testing.assert_allclose(cube.read(text).on(colours), colours, atol=1e-5)
         self.assertFalse(np.allclose(cube.read(f"LUT_3D_SIZE 2\n{swap}").on(colours), colours))
+
+    def test_a_table_stands_for_a_range_that_can_be_reckoned_with(self) -> None:
+        body = "0.5 0.5 0.5\n" * 8
+        greys = np.linspace(0, 1, 9, dtype=np.float32)[:, None].repeat(3, 1)
+        for low, high in (("-0.1", "1.1"), ("0", "1000"), ("-0.0729", "1.09")):
+            np.testing.assert_allclose(cube.read(f"LUT_3D_SIZE 2\nLUT_3D_INPUT_RANGE {low} {high}\n{body}").on(greys), 0.5, atol=1e-6)
+        for low, high in (("0", "inf"), ("-inf", "1"), ("0", "1e999"), ("0", "1e300"), ("0", "1e-300"), ("1", "1.0000000001"), ("999999", "999999.001"), ("nan", "1"), ("1", "0"), ("1", "1")):
+            with self.assertRaises(cube.NotACube, msg=f"{low} {high}"):
+                cube.read(f"LUT_3D_SIZE 2\nDOMAIN_MIN {low} {low} {low}\nDOMAIN_MAX {high} {high} {high}\n{body}")
+
+    def test_a_long_file_takes_no_more_memory_than_its_table(self) -> None:
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        text = "LUT_3D_SIZE 2\n" + "0 0 0\n" * 60_000
+        tracemalloc.reset_peak()
+        with self.assertRaises(cube.NotACube):
+            cube.read(text)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 5_000_000)
+        with mock.patch.object(cube, "_LINES", 9), self.assertRaises(cube.NotACube):
+            cube.read("LUT_3D_SIZE 3\n" + "0 0 0\n" * 27)
+
+    def test_a_table_that_is_too_fine_is_called_so_at_its_first_lines(self) -> None:
+        with ForNow() as folder, mock.patch.object(cube, "_LONGEST", 1000):
+            file = Path(folder) / "x.cube"
+            for text, what in (("LUT_3D_SIZE 256\nx", cube.TooFine), ("LUT_3D_SIZE 33\n" + "0 0 0\n" * 35937, cube.TooFine), ("LUT_3D_SIZE 257\n", cube.NotACube), ("x" * 5000, cube.NotACube)):
+                file.write_text(text, encoding="utf-8")
+                self.assertLessEqual(len(cube.opened(file)), 1001)
+                with self.assertRaises(cube.NotACube) as caught:
+                    cube.read(cube.opened(file))
+                self.assertIs(type(caught.exception), what, text[:20])
+                self.assertIn("Export it once more", str(caught.exception))
 
     def test_what_is_no_cube_is_refused(self) -> None:
         for text in ("", "hello", "LUT_3D_SIZE 2\n0 0 0", "LUT_3D_SIZE two\n0 0 0", "LUT_3D_SIZE 500\n", "LUT_3D_SIZE 2\n" + "nan 0 0\n" * 8, "LUT_3D_SIZE 2\nDOMAIN_MAX 0 0 0\n" + "0 0 0\n" * 8):

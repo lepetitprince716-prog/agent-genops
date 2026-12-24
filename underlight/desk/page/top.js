@@ -1,4 +1,4 @@
-import { $, fill, h } from './dom.js'
+import { $, fill, h, remember } from './dom.js'
 import { known, say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { came, choose, isComing, lookAt, home } from './actions.js'
@@ -14,7 +14,7 @@ const lit = () => document.documentElement.classList.contains('lit')
 
 function shine(on) {
   document.documentElement.classList.toggle('lit', on)
-  localStorage.setItem('underlight-light', on ? 'lit' : 'night')
+  remember('underlight-light', on ? 'lit' : 'night')
   show()
 }
 

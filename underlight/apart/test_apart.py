@@ -67,12 +67,16 @@ class PartingTest(unittest.TestCase):
         cls.cover = disc(320, 150, 160, 60)
         cls.picture = rounded(over(cls.behind, CUP, cls.cover)).astype(np.float32) / 255
         blurred = np.clip(cls.cover * 1.2 - 0.1, 0, 1)
-        painted = wall(320)[::-1]
+        cls.painted = wall(320)[::-1]
         cls.hole = parting.hole(blurred)
-        cls.colours, cls.share, cls.rest = parting.parted(cls.picture, np.where(cls.hole[..., None], painted, cls.picture), blurred, cls.hole)
+        cls.colours, cls.share, cls.rest = parting.parted(cls.picture, np.where(cls.hole[..., None], cls.painted, cls.picture), blurred, cls.hole)
 
     def test_nothing_of_it_is_left_behind(self) -> None:
         self.assertLess(np.abs(self.rest - np.asarray(WALL)).max(), 0.09)
+
+    def test_the_ground_under_it_is_as_light_as_it_was_painted(self) -> None:
+        under = disc(320, 150, 160, 50) > 0.5
+        self.assertLess(np.abs((self.rest - self.painted)[under].mean(0)).max(), 1 / 255)
 
     def test_its_edge_brings_no_old_wall_along(self) -> None:
         edge = (self.share > 0.2) & (self.share < 0.95)

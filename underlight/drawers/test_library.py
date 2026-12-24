@@ -1,6 +1,8 @@
 import json
 import os
 import struct
+import subprocess
+import sys
 import threading
 import time
 import unittest
@@ -104,6 +106,15 @@ class Listing(Shelf):
         self.page.places.models["loras"] = (self.loras, self.another_door(self.loras))
         self.assertEqual(len(files.listed(self.page, "style")), 1)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "there are no pipes among the files here")
+    def test_what_is_no_file_does_not_keep_the_drawer_shut(self):
+        self.style("fine"), self.style("other")
+        for name in ("fine.json", "fine.png", "gone.safetensors"):
+            (self.loras / name).symlink_to(self.root / "not there")
+        for name in ("pipe.safetensors", "other.json", "other.png"):
+            os.mkfifo(self.loras / name)
+        self.assertEqual([(thing.title, thing.read, thing.file.beside) for thing in self.look("style")], [("fine", True, ()), ("other", True, ())])
+
     def test_what_is_put_away_is_not_listed(self):
         self.style("_put_away/one")
         self.assertEqual(files.listed(self.page, "style"), [])
@@ -144,6 +155,12 @@ class Listing(Shelf):
         os.utime(path, (1, 1))
         library.library(self.page).look_again()
         self.assertEqual(library.library(self.page).family(self.look("style")[0]).id, "sdxl")
+
+    def test_a_file_from_before_1970_comes_last_and_the_drawer_opens(self):
+        for name, date in ("new", 2_000_000_000), ("old", -1_000_000_000), ("begun", 0):
+            os.utime(self.style(name), (date, date))
+        found, _ = order.styles(self.page, library.library(self.page), hand.Hand(), "", 5)
+        self.assertEqual([style.thing.title for style in found], ["new", "begun", "old"])
 
     def test_names_are_there_before_the_files_are_read(self):
         for number in range(40):
@@ -192,6 +209,24 @@ class Fitting(Shelf):
 
     def test_a_file_that_says_nothing_is_unsure(self):
         self.assertEqual(fit.measure({}, {"a": (1, 2)}).state, "unsure")
+
+    def test_a_new_kind_is_learnt_from_one_of_its_files(self):
+        kept, model = self.root / "families.json", made_up.weights(self.painters / "new.safetensors", {f"double_blocks.{n}.img_attn.proj.weight": (3072, 3072) for n in range(19)})
+        kept.write_bytes(families._FILE.read_bytes())
+        self.addCleanup(families.families.cache_clear)
+        with mock.patch.object(families, "_FILE", kept), mock.patch("builtins.print") as said:
+            families.main(["learn", "new", "New kind", str(model)])
+            families.families.cache_clear()
+            known = families.nearest(blocks.of_base(header.read(model).sizes))
+        self.assertEqual((known.id, known.name, known.layers), ("new", "New kind", 19))
+        self.assertIn(str(kept), said.call_args.args[0])
+
+    def test_the_line_that_learns_runs_in_a_pack_folder_of_any_name_and_says_what_it_needs(self):
+        pack, before = Path(families.__file__).parents[1], families._FILE.read_bytes()
+        for words, answer in ((), "<model file>"), (("new", "New", str(self.root / "gone.safetensors")), "gone.safetensors is not there"), (("new", "New", str(self.style("rain"))), "rain.safetensors is a style"):
+            done = subprocess.run([sys.executable, "-B", "drawers", "learn", *words], cwd=pack, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((done.returncode, answer in done.stderr, len(done.stderr.splitlines())), (1, True, 1), done.stderr)
+        self.assertEqual(families._FILE.read_bytes(), before)
 
     def test_the_families_belong_to_files_of_the_model_list(self):
         from underlight.models import catalogue

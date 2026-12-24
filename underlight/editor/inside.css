@@ -41,7 +41,7 @@
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-header-row] { padding-right: 36px; }
 
 /* Rows and texts of ComfyUI's stand on the margins of the part. */
-:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role]):not(:has(.ul-words)) [data-part=widget-row]:not([data-widget-type=underlight]) { margin: 0 24px 0 12px; }
+:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role], :root:not([data-ul-inside]) [data-ul-role]:not([data-ul-role=given])):not(:has(.ul-words)) [data-part=widget-row]:not([data-widget-type=underlight]) { margin: 0 24px 0 12px; }
 :root[data-ul-parts] .lg-node[data-ul-role]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
 :root[data-ul-parts] .lg-node[data-ul-role]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) > div:has(textarea) { height: 100%; }
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea] > div:first-child { padding-inline: 0; }

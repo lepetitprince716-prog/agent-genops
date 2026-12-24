@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -82,15 +83,25 @@ def save_the_settings(around: Around, wrong: Wrong) -> Done:
 @check("disk")
 def disk(around: Around) -> Iterator[Wrong]:
     where = around.call.places
-    drives = {Path(folder.anchor): folder for folder in (where.output, *(f for several in where.models.values() for f in several[:1])) if folder.anchor}
-    for drive, folder in drives.items():
+    pictures, _ = drive_of(where.output)
+    drives = dict(drive_of(folder) for folder in (where.output, *(f for several in where.models.values() for f in several[:1])))
+    for drive, name in drives.items():
         try:
             free = shutil.disk_usage(drive).free
         except OSError:
             continue
         if free < 10e9:
-            tight = free < 1e9
-            yield Wrong(Trouble("disk_full" if tight else "disk_nearly_full", drive=drive.drive or str(drive), free=told_size(free)), "stops" if tight else "watch", drive.drive)
+            tight = free < 1e9 and drive == pictures
+            yield Wrong(Trouble("disk_full" if tight else "disk_nearly_full", drive=name, free=told_size(free)), "stops" if tight else "watch", name.strip("/"))
+
+
+def drive_of(folder: Path) -> tuple[Path, str]:
+    """Where the drive begins that a folder really lies on, and its name: `D:`, or the folder it is mounted at."""
+    real = folder.resolve()
+    # Windows turns the letter of a network drive into the name of its server.
+    there = folder if real.drive.startswith("\\\\") else real
+    drive = next((above for above in (there, *there.parents) if os.path.ismount(above)), Path(there.anchor))
+    return drive, str(drive).rstrip("\\")
 
 
 @check("place")
@@ -134,14 +145,11 @@ def _readable(text: str) -> dict:
 
 def _named_in_yaml(around: Around) -> list[tuple[Path, Path]]:
     """The base folders of extra model lists, each with the file that names it."""
-    last = around.last
-    if last is None:
-        return []
     files = [around.call.places.comfy / "extra_model_paths.yaml"]
-    words = list(last.arguments)
+    words = list(around.last.arguments) if around.last else []
     for n, word in enumerate(words):
         if word == "--extra-model-paths-config":
-            files += [Path(last.folder, w) for w in _until_flag(words[n + 1:])]
+            files += [Path(around.last.folder, w) for w in _until_flag(words[n + 1:])]
     named = []
     for file in files:
         if file.is_file():

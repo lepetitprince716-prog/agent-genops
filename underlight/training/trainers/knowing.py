@@ -170,11 +170,11 @@ def _says(file: Path) -> Iterator[Known]:
 
 
 def _named(file: Path) -> Iterator[Known]:
-    """Calls that describe one setting each: `Field(name="rank", arg_name="--rank", default_value=16)`. One that has no default names none."""
+    """Calls that describe one setting each: `Field(name="rank", arg_name="--rank", default_value=16)`. One that has to be told says no default, and one without a flag is not taken from a file."""
     for call in _calls(_tree(file) or ast.Module([], [])):
         given = {one.arg: one.value for one in call.keywords if one.arg}
-        if given.keys() & {"arg_name", "default_value"} and isinstance(name := _plain(given.get("name")), str):
-            yield Known(name, default=_plain(given.get("default_value")))
+        if isinstance(flag := _plain(given.get("arg_name")), str) and flag.startswith("--"):
+            yield Known(flag[2:].replace("-", "_"), default=_plain(given.get("default_value")))
 
 
 def _schema(file: Path) -> Iterator[Known]:

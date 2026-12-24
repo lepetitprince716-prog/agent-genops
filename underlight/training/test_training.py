@@ -901,6 +901,21 @@ class Trained(Home):
         self.assertEqual(self.until("done", "failed").state, "done")
         self.assertIn("prepared", (self.place / "run" / "part1" / "log.txt").read_text(encoding="utf-8"))
 
+    def test_the_card_is_free_before_the_end_of_a_training_is_told(self):
+        taken, change = {}, state.change_run
+
+        def look(place, **new):
+            taken.setdefault(new.get("state"), card.is_taken(self.call.places.data))
+            return change(place, **new)
+
+        for silent, ended in (("1", "failed"), ("", "done")):
+            os.environ["UNDERLIGHT_PRACTICE_SILENT"] = silent
+            with mock.patch.object(running.subprocess, "Popen"), mock.patch.object(running, "until", lambda place, *_: state.load(place)):
+                running.train_run(self.call, self.training.id)
+            with mock.patch.object(state, "change_run", look):
+                keeper.Keeper(self.place, "", self.call.places.data).stay()
+            self.assertEqual((taken["starting"], taken[ended]), (True, False))
+
     def test_a_keeper_that_vanished_is_told_as_cut_off(self):
         run = state.Run(100, 50, 16, state="training", step=40, resume_step=0)
         state.save(self.place, replace(self.training, run=run))

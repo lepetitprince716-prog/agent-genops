@@ -42,7 +42,7 @@
  "card.flat_colours.part.save": "連圖層一起儲存",
  "card.flat_colours.model.picture": "另一張圖（FLUX.2 klein）",
  "card.flat_colours.like": "用哪張圖的顏色",
- "card.flat_colours.card.like": "顏色從這張圖來",
+ "card.flat_colours.card.like": "顏色照這張",
  "card.flat_colours.coloured": "模型上過色的",
  "card.flat_colours.part.like": "顏色從這張圖來",
  "card.flat_colours.part.asked": "對模型說的話",

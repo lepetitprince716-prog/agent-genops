@@ -138,6 +138,16 @@ console.log(JSON.stringify([again, after, gone, JSON.parse(lying.get('underlight
         self.assertEqual(after_reload, [{"words": "a hat", "strokes": [[0.12346, 1]]}, None])
         self.assertEqual((made, room), (None, ["two x"]))
 
+    def test_the_page_opens_whatever_lies_where_begun_work_is_kept(self):
+        self.assertEqual(played(self, "begun.js", """
+const found = []
+for (const kept of [null, '', '{', 'null', '5', '"words"', '{"a": 1}', '[1, null, [], [7, 8]]', '[null, ["slipOn a/v1", {"words": "a hat"}]]']) {
+  globalThis.sessionStorage = { getItem: () => kept }
+  const { begun } = await import(`./begun.js?${found.length}`)
+  found.push(begun('slipOn', 'a/v1').had?.words ?? null)
+}
+console.log(JSON.stringify(found))"""), [None] * 8 + ["a hat"])
+
     def test_one_of_five_begins_at_nothing(self):
         begun, further, whole = played(self, "going.js", """
 const { goesOn } = await import('./going.js')

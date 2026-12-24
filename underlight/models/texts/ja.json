@@ -130,6 +130,8 @@
  "trouble.login_needed.get_ready": "ダウンロードしました",
  "trouble.model_needs_room": "{name} には {needed} の空きが必要ですが、{folder} の空きは {free} です。空きを作ってから続けてください。",
  "trouble.model_needs_room.get_ready": "空きができました",
+ "trouble.model_needs_more_room": "{name} には {needed} の空きが必要です。{folder} の空きは {free} ですが、いまダウンロード中のものがそのうち {coming} を使います。空きを作ってから続けてください。",
+ "trouble.model_needs_more_room.get_ready": "空きができました",
  "trouble.download_stopped": "{name} は {total} のうち {done} で途切れ、ほかの場所からも今は取れません。届いた分は残っています。あとで続きから試すか、ブラウザーで {file} をダウンロードして {folder} に入れてください：{address}",
  "trouble.download_stopped.get_ready": "続きから再開",
  "trouble.download_stopped.get_instead": "別の場所から、少しゆっくりなほうを入れる",

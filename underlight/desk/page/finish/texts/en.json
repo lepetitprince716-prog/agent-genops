@@ -7,7 +7,7 @@
  "parts.count.face": "Faces {on} of {count}",
  "parts.count.hand": "Hands {on} of {count}",
  "parts.none": "No face found here. Circle one on the picture.",
- "parts.hands": "Making it clear keeps the fingers as they are, and drawing it again seldom fixes a hand. Take an extra finger away first.",
+ "parts.hands": "Making a hand clear keeps the fingers as they are, and drawing it again seldom fixes it. Take an extra finger away first.",
  "parts.large": "Large faces are often clear already. Eyes, lashes and freckles can change a little.",
  "parts.keeps": "stays closer",
  "parts.new": "changes more",
@@ -19,7 +19,7 @@
  "larger.fills": "fills {paper} in print",
  "larger.screen": "for screens, small in print",
  "larger.too_large": "more than memory holds",
- "larger.small_faces": "Faces too small to enlarge well: {count}. Clear them first.",
+ "larger.small_faces": "Faces too small to enlarge well: {count}. Make them clear first.",
  "larger.after": "After",
  "larger.glass": "Magnifier, before and after"
 }

@@ -341,6 +341,12 @@ class Places(unittest.TestCase):
         self.fetch("good", "busy", body=self.packed(), size=5, proof=self.holds_it)
         self.assertTrue(self.holds_it(self.target))
 
+    @mock.patch.dict(nearest.NUMBERS, enough=500_000)
+    def test_an_archive_that_was_packed_anew_and_always_breaks_off_is_an_end(self):
+        with self.assertRaises(nearest.Stopped):
+            self.fetch("whole_breaks", size=len(BODY) - 1, proof=lambda path: path.read_bytes() == BODY)
+        self.assertEqual(len([line for line in self.log("whole_breaks") if "from" in line]), 1 + nearest.NUMBERS["tries"])
+
     def test_an_archive_that_was_packed_anew_can_be_laid_there_by_hand(self):
         self.target.with_name("from the browser.zip").write_bytes(self.packed())
         self.fetch("gone", size=5, proof=self.holds_it)

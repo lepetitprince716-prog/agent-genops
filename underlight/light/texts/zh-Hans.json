@@ -14,10 +14,10 @@
  "light.warm": "暖",
  "light.cold": "冷",
  "light.soft": "柔和",
- "light.hard": "硬朗",
+ "light.hard": "硬",
  "trouble.lamps_missing": "还没有灯。说说光从哪里来。",
  "trouble.lamps_missing.list_cards": "看看灯怎么放",
  "trouble.wrong_lamps": "灯是一盏或两盏的列表，每盏用数字写 x、y、front、strength、warm、hard。这个对不上：{given}。",
- "trouble.forms_gone": "要先再看一遍画里的起伏，灯才能照上去。",
+ "trouble.forms_gone": "要重新看一遍画里的起伏，灯才能照上去。",
  "trouble.forms_gone.take_lamp": "现在就做"
 }

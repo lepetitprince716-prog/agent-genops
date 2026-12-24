@@ -94,6 +94,20 @@ class Pairs(unittest.TestCase):
         self.assertIn("high half", guard.wrong_pair(self.HIGH, self.HIGH))
         self.assertIn("not made for each other", guard.wrong_pair(self.HIGH, "AnimeGen-I2V_low_noise_INT8.safetensors"))
 
+    def test_the_two_may_be_made_small_in_different_ways_and_come_from_different_days(self):
+        for first, second in (
+            ("wan2.2_i2v_high_noise_14B_fp16.safetensors", self.LOW),
+            ("Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf", "Wan2.2-I2V-A14B-LowNoise-Q8_0.gguf"),
+            ("Wan2_2-I2V-A14B-HIGH_fp8_e4m3fn_scaled_KJ.safetensors", "Wan2_2-I2V-A14B-LOW_bf16.safetensors"),
+            ("wan2.2_i2v_A14b_high_noise_scaled_fp8_e4m3_lightx2v_4step_comfyui_1030.safetensors", "wan2.2_i2v_A14b_low_noise_scaled_fp8_e4m3_lightx2v_4step_comfyui.safetensors"),
+            ("Wan22_A14B_T2V_HIGH_Lightning_4steps_lora_250928_rank128_fp16.safetensors", "Wan22_A14B_T2V_LOW_Lightning_4steps_lora_250928_rank64_fp16.safetensors"),
+            ("Wan_2_2_I2V_A14B_HIGH_lightx2v_4step_lora_v1030_rank_64_bf16.safetensors", "Wan_2_2_I2V_A14B_LOW_lightx2v_4step_lora_260412_rank_64_fp16.safetensors"),
+        ):
+            self.assertEqual(guard.wrong_pair(first, second), "", first)
+            self.assertIn("swapped", guard.wrong_pair(second, first), first)
+        for second in ("wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors", "wan2.2_fun_inpaint_low_noise_14B_fp8_scaled.safetensors"):
+            self.assertIn("not made for each other", guard.wrong_pair(self.HIGH, second))
+
     def test_a_clip_from_words_moves_alike_whichever_moss_draws_its_first_picture(self):
         card = shelf.card(desk.WORDS)
         fast, plain = ({name: node for name, node in card.graph(card.choice(id), {}).items() if not name.startswith("first_")} for id in ("draft", "draft-base"))

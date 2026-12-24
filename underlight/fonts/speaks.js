@@ -87,7 +87,7 @@ export function put(element, text) {
 
 /** A field cannot hold places for breaking. While nobody writes in it, its words are read from a copy that lies over it. Lay `element` beside the field, and call `show()` whenever its words changed. */
 export function reading(field) {
-  const element = Object.assign(document.createElement('div'), { className: 'read', ariaHidden: 'true' })
+  const element = Object.assign(document.createElement('div'), { className: 'ul-read', ariaHidden: 'true' })
   let shown
   return { element, show() {
     const text = field.value || field.placeholder, language = field.lang = languageOf(text), key = [language, text, Boolean(field.value)].join()

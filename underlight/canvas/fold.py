@@ -80,7 +80,7 @@ class _Folding:
         links = self._between()
         self._place(links)
         return {
-            "id": self.id, "revision": 0, "last_node_id": max(*self.number.values(), *self.host_number.values()), "last_link_id": self.last_link,
+            "id": self.id, "revision": 0, "last_node_id": max([*self.number.values(), *self.host_number.values()]), "last_link_id": self.last_link,
             "nodes": [self.items[card.path] for card in self.recipe.cards], "links": links, "groups": [],
             "definitions": {"subgraphs": self.subgraphs}, "config": {}, "version": 0.4, "extra": {},
         }

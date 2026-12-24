@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 # values taken from this package's own tables, never from the machine
-_FIXED = {"id", "kind", "vendor", "found", "tag", "index_url", "os"}
+_FIXED = {"id", "kind", "vendor", "found", "tag", "index_url", "os", "managed_by"}
 
 
 class Redactor:

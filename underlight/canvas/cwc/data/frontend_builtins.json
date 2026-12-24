@@ -97,7 +97,7 @@
                                    {"name": "height", "field": "height", "to_prompt": false}]},
     "BOUNDING_BOXES": {"persist": true, "to_prompt": true, "values": 1, "default": [], "default_rule": "nullish"},
     "COLORS": {"persist": true, "to_prompt": true, "values": 1, "default": [], "default_rule": "truthy"},
-    "CURVE": {"persist": true, "to_prompt": true, "values": 1, "default_rule": "truthy",
+    "CURVE": {"persist": true, "to_prompt": true, "values": 1, "default_rule": "truthy", "wrapped_as": "CURVE",
               "default": {"points": [[0, 0], [1, 1]], "interpolation": "monotone_cubic"}},
     "RANGE": {"persist": true, "to_prompt": true, "values": 1, "default": {"min": 0, "max": 1}, "default_rule": "nullish"},
     "COMPOSITOR": {"persist": true, "to_prompt": true, "values": 1, "default": {}, "default_rule": "object"},

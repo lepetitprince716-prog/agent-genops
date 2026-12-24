@@ -1,5 +1,5 @@
 {
- "cast.not_all": "这张里没找到：",
+ "cast.not_all": "这张里没找到的颜色：",
  "cast.next.make": "写一句现在发生什么，把名字写进去。",
  "cast.next.write": "照 writing 写好提示词，再调用一次 make。",
  "cast.more": "再加一张图",

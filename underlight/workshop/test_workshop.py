@@ -142,6 +142,18 @@ class Reading(Bench):
         with self.assertRaises(Trouble):
             desk.read_workflow(self.chat, str(self.root / "broken.json"))
 
+    def test_a_file_is_read_however_its_program_wrote_letters_and_numbers(self):
+        text = json.dumps(heron()).replace('"a heron in the reeds"', r'"a heron, NaN, \ud83e, 1e999"').replace("[768, 512, 1]", "[768, 512, 1e999]").replace("[0.5, 24]", "[NaN, 24]")
+        for coded in ("utf-8", "utf-8-sig", "utf-16"):
+            (self.root / "found.json").write_text(text, encoding=coded)
+            said = operations.run("read_workflow", {"file": str(self.root / "found.json")}, self.chat)
+            self.assertIn("a heron, NaN, \N{REPLACEMENT CHARACTER}, 1e999", said["result"]["gist"], coded)
+
+    def test_a_file_that_nobody_may_open_is_named(self):
+        with mock.patch.object(Path, "open", side_effect=PermissionError(13, "no")), self.assertRaises(Trouble) as told:
+            carried.open_file(self.root / "found.json")
+        self.assertEqual((told.exception.code, told.exception.facts["file"]), ("file_held", "found.json"))
+
     def test_reading_asks_only_about_nodes_and_changes_nothing(self):
         desk.read_workflow(self.chat, self.file(heron()))
         self.assertTrue(all(ask.args[0].startswith("/object_info/") for ask in self.comfy.get.call_args_list))

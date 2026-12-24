@@ -180,6 +180,8 @@ def _liked(call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dic
         raise Trouble("wrong_argument", argument=LIKE, wanted="list of numbers", given=str(said)[:80]) from None
     if len(numbers) > rating.MOST_LIKED:
         raise Trouble("too_many_liked", most=rating.MOST_LIKED)
+    if 0 in numbers:
+        raise Trouble("unknown_picture", sheet=paper.title, given=0, count=len(_pictures(wall)))
     begins = beginning.of(call, paper, wall, numbers, BETWEEN)
     words = dict.fromkeys(_pictures(wall)[number - 1].facts["prompt"] for number in numbers)
     return {"begins": begins, "prompt": "\n".join(words), "whole": wall.prompt, "idea": wall.idea, "written_by": wall.written_by, "added": wall.added}
