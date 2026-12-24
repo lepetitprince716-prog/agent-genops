@@ -1,6 +1,7 @@
 import copy
 import json
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -16,7 +17,7 @@ from underlight.drawers import gallery, library
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, faces, gist, job, own_card, running, steps, work
+from underlight.workshop import carried, desk, faces, gist, job, needs, own_card, running, steps, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -136,6 +137,26 @@ class Reading(Bench):
         self.assertTrue(all(ask.args[0].startswith("/object_info/") for ask in self.comfy.get.call_args_list))
         self.comfy.post.assert_not_called()
         self.assertFalse((self.where.data / own_card.FOLDER).exists())
+
+
+class Files(Bench):
+    def test_a_file_is_known_again_when_only_its_folder_or_the_signs_between_its_letters_differ(self):
+        for wanted, here in (
+            ("ink/Thin lines.safetensors", "thin_lines.safetensors"), ("水彩_v1.safetensors", "lora\\水彩-V1.safetensors"), ("카페 1.safetensors", unicodedata.normalize("NFD", "카페_1.safetensors")),
+        ):
+            self.assertEqual(needs.nearest_name(wanted, ["油画_v1.safetensors", "1.safetensors", here]), here)
+
+    def test_a_name_in_another_script_never_stands_for_a_file_of_another_name(self):
+        for wanted in ("水彩_v1.safetensors", "アニメ v1.safetensors", "수채화-v1.safetensors", "Акварель_v1.safetensors", "水彩.safetensors"):
+            self.assertEqual(needs.nearest_name(wanted, ["油画_v1.safetensors", "v1.safetensors", "油画.safetensors"]), "", wanted)
+        document = heron()
+        document["nodes"][2]["widgets_values"][0] = "水彩.safetensors"
+        self.nodes["LoraLoaderModelOnly"]["input"]["required"]["lora_name"] = [["油画.safetensors"]]
+        self.assertIn("MODEL 水彩.safetensors: missing", desk.read_workflow(self.chat, self.file(document)).result["gist"])
+
+    def test_only_a_file_that_shares_a_word_is_offered_instead(self):
+        there = ["ae.safetensors", "flux.gguf", "水彩 柔和.gguf"]
+        self.assertEqual([needs._alike(wanted, there) for wanted in ("水彩.gguf", "油画.gguf")], [("水彩 柔和.gguf",), ()])
 
 
 class Gist(Bench):
