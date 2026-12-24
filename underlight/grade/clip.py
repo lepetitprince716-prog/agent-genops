@@ -6,7 +6,7 @@ from __future__ import annotations
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, BinaryIO
 
 import numpy as np
 
@@ -29,11 +29,11 @@ class Done:
     cover: np.ndarray
 
 
-def graded(source: Path, target: Path, grade: Grade, texts: dict[str, str] | None = None, moved: Any = None) -> Done:
+def graded(source: Path | str | BinaryIO, target: Path, grade: Grade, texts: dict[str, str] | None = None, moved: Any = None) -> Done:
     """`moved` hears how many frames are done, of how many."""
     import av
 
-    with tempfile.TemporaryDirectory() as folder, av.open(str(source)) as opened, av.open(str(target), "w", options={"movflags": "faststart+use_metadata_tags"}) as written:
+    with tempfile.TemporaryDirectory() as folder, av.open(str(source) if isinstance(source, Path) else source) as opened, av.open(str(target), "w", options={"movflags": "faststart+use_metadata_tags"}) as written:
         film = opened.streams.video[0]
         film.thread_type = "AUTO"
         for name, text in (texts or {}).items():

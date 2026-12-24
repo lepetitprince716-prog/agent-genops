@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import shutil
+import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import BinaryIO
 
+import av
 import folder_paths
 import numpy as np
 import torch
@@ -15,6 +18,8 @@ from . import clip, cube, numbers, place
 from .work import Grade
 
 GradeType = io.Custom("UNDERLIGHT_GRADE")
+_FINER = 4
+"""For a clip that is written once more right after."""
 
 
 @dataclass(frozen=True)
@@ -119,8 +124,8 @@ class GradeClip(io.ComfyNode):
         width, height = video.get_dimensions()
         folder, name, number, inside, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), width, height)
         cover, film, bar = f"{name}_{number:05}_.png", f"{name}_{number:05}_.mp4", ProgressBar(1)
-        source = video.get_stream_source()
-        done = clip.graded(Path(source) if isinstance(source, str) else source, Path(folder) / film, _grade(values, cube, cube_amount), texts_of(cls.hidden), bar.update_absolute)
+        with tempfile.TemporaryDirectory() as own:
+            done = clip.graded(_source(video, Path(own)), Path(folder) / film, _grade(values, cube, cube_amount), texts_of(cls.hidden), bar.update_absolute)
         Image.fromarray(done.cover).save(Path(folder) / cover, pnginfo=ui.ImageSaveHelper._create_png_metadata(cls), compress_level=4)
         return io.NodeOutput(InputImpl.VideoFromFile(str(Path(folder) / film)), ui={
             "images": [{"filename": film, "subfolder": inside, "type": "output"}], "animated": (True,), "cover": [{"filename": cover, "subfolder": inside, "type": "output"}],
@@ -155,6 +160,17 @@ def _lacks(name: str) -> str:
 def _grade(values: dict[str, float], name: str, amount: float) -> Grade:
     table = cube.read(Path(folder_paths.get_annotated_filepath(name)).read_text(encoding="utf-8", errors="replace")) if name else None
     return Grade(numbers.read(values), table, amount)
+
+
+def _source(video: io.Video.Type, folder: Path) -> str | BinaryIO:
+    """The clip's own file, while all of it is meant. A cut in time or in size is only noted beside that file, and pictures laid into a clip have none: ComfyUI writes these down first."""
+    if isinstance(video, InputImpl.VideoFromFile) and not any(video.get_active_trim_window()):
+        with av.open(video.get_stream_source()) as opened:
+            whole = opened.streams.video[0].width, opened.streams.video[0].height
+        if whole == video.get_dimensions():
+            return video.get_stream_source()
+    video.save_to(str(folder / "clip.mp4"), crf=_FINER)
+    return str(folder / "clip.mp4")
 
 
 def _shares(picture: np.ndarray, name: str, mask: torch.Tensor | None, only_there: bool) -> np.ndarray | None:
