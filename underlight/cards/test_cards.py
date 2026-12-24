@@ -545,6 +545,14 @@ def graph_words(graph, mark):
 
 
 class Times(Desk):
+    def setUp(self):
+        """The servers that run these tests have no graphics card, and a computer without one is told that instead of a time."""
+        super().setUp()
+        for part in (choosing, timing):
+            patch = mock.patch.object(part, "computer", lambda: Computer("a card", 16, 64))
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def model(self, name):
         return next(m for m in shelf.told(self.call("page"), CARD)["models"] if m["id"] == name)
 

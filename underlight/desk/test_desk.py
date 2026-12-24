@@ -282,7 +282,8 @@ class Opening(Desk):
     def test_a_time_is_only_there_when_a_card_like_this_was_measured(self):
         self.assertFalse(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
         self.call = replace(self.call, comfy=pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"))
-        self.assertTrue(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
+        with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+            self.assertTrue(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
 
     def test_a_choice_leaves_the_others_alone(self):
         self.do("choose", language="ko")
