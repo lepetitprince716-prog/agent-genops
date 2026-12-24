@@ -115,9 +115,11 @@ function parts(text, stack, loud) {
     if (!isTall(text) && !/[\uac00-\ud7af]/.test(text)) { run.text.split(NARROW).forEach((text, n) => found.push({ text, scale: size, lift: 0, gap: n ? THIN : 0 })); continue }
     let from = 0
     const add = (piece, more) => {
-      for (const text of piece.split(/(?<=[、。，．：；！？])(?=.)/u)) if (text) {
+      for (const text of piece.split(/(?<=[、。，．：；！？])(?=.)|(?<=[^、。，．])(?=[、。，．])/u)) if (text) {
+        // a comma that stands in the middle of its square moves up to the word it ends
+        const loose = found.length && /^[、。，．]/.test(text) ? Math.max(0, edge(text[0], 1, true, stack).white - 0.12) : 0
         const mark = [...(found.at(-1)?.text ?? '')].at(-1)
-        found.push({ text, scale: size, lift: 0, gap: 0, open: /[、。，．]/.test(mark) || /[！？]/.test(mark) && /^[」』》）”’]/.test(text) ? Math.max(0, edge(mark, 1, false, stack).white - Math.max(0.2, edge(mark, 1, true, stack).white)) : 0, ...more })
+        found.push({ text, scale: size, lift: 0, gap: 0, open: /[、。，．]/.test(mark) || /[！？]/.test(mark) && /^[」』》）”’]/.test(text) ? Math.max(0, edge(mark, 1, false, stack).white - Math.max(0.2, edge(mark, 1, true, stack).white)) : loose, ...more })
       }
     }
     for (const { 0: said, index } of run.text.matchAll(LATIN)) {

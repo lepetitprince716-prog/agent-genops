@@ -266,7 +266,7 @@ def _on_white(picture: Any) -> Any:
 
 
 def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> tuple[Any, Any]:
-    from .cut import cut, whole
+    from .cut import cut, whole, with_faces
 
     composition = _composition(version, number)
     picture = _on_white(_picture(call, paper, version, number, composition))
@@ -279,7 +279,7 @@ def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: 
     about = _about(picture)
     ink = _ink(call, composition, picture) if composition else []
     return picture, cut(
-        layout, wide / high, about.weight, ink=ink, at=tuple(at) if at else None, spare_paper=about.paper, printed=about.printed,
+        layout, wide / high, with_faces(about.weight, _faces(call, picture)), ink=ink, at=tuple(at) if at else None, spare_paper=about.paper, printed=about.printed,
         set_anew=lambda windows, papered: _set_anew(call, picture, composition, windows, papered, wide / high, chosen=bool(at)),
     )
 
@@ -296,6 +296,23 @@ class _About:
 
 
 _abouts: dict[int, _About] = {}
+_seen_faces: dict[int, tuple[Any, tuple[tuple[float, float, float, float], ...]]] = {}
+
+
+def _faces(call: Call, picture: Any) -> tuple[tuple[float, float, float, float], ...]:
+    """Where the faces are, in shares, or nothing while what finds them is not here."""
+    known = _seen_faces.get(id(picture))
+    if known is None or known[0] is not picture:
+        try:
+            from ..finish import faces
+            found = tuple(map(tuple, faces(_small(picture).astype("float32") / 255, call) or ()))
+        except ImportError:  # without torch
+            found = ()
+        _seen_faces.clear()
+        known = _seen_faces[id(picture)] = picture, found
+    return known[1]
+
+
 
 
 def _about(picture: Any) -> _About:

@@ -452,6 +452,17 @@ class OurVoicesTest(unittest.TestCase):
                     self.assertEqual(len(sizes), 4)
                     self.assertGreater(sizes["title"], 1.3 * sizes["when"])
 
+    def test_a_chinese_title_hangs_or_runs_across_on_a_sheet_that_lies_and_never_on_its_side(self) -> None:
+        picture, _ = poster_picture(400, 600)
+        scene = read_scene(picture)
+        words = {"title": "写给小行星的信", "line": "两幕剧", "when": "12月24日 19:00", "where": "老码头剧场", "by": ""}
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            for sheet, way in (((2121, 1500), "down"), ((4500, 1500), "across")):
+                found = propose_for([{"scene": scene, "sheet": sheet, "like": "spine", "cost": 0}], words, Path(holder), voice="loud", paper="#7a1010", language="zh-Hans", work_dir=Path(holder))
+                with self.subTest(sheet=sheet):
+                    self.assertEqual(found[1]["blocks"][0]["way"], way)
+
     def test_an_orange_picture_gets_orange_paper_and_no_brown_one(self) -> None:
         picture = np.full((720, 480, 3), (0.75, 0.75, 0.73), np.float32)
         picture[260:460, 160:320] = (0.74, 0.37, 0.15)

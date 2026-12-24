@@ -431,6 +431,7 @@ function scroll(page) {
 
 /** Paper beside the picture on a sheet of a given shape: the title climbs it where across it would be small, or find no room. */
 function climbs(page, papers, m) {
+  if (page.script !== 'latin') return hangs(page, papers, m)
   const { u } = page, [wide, tall] = page.sheet, room = wide - W - 2 * m, facts = credits(page, { wide: room, size: 3.7 * u })
   if (!facts.fits) return []
   const area = { left: W + m, bottom: tall - m - (facts.empty ? 0 : facts.high + 5 * u) }
@@ -442,6 +443,24 @@ function climbs(page, papers, m) {
       ground: groundOf(page, { paper, canvas: page.sheet }), cost: 2.4 + place * 0.12 + set.lonely + shrunk(size, 12 * u) + 1.2 * (1 - title.deep / room), blocks: [title.block, ...facts.at(W + m, tall - m - facts.high)]
     }))
   })
+}
+
+/** The same for titles that stand in columns: from the top at the right, with date and place at the foot, under them or beside them at the left. */
+function hangs(page, papers, m) {
+  const { u } = page, [wide, tall] = page.sheet, room = wide - W - 2 * m, found = [], korean = page.script === 'ko'
+  if (korean && [...page.words.title].length > 8) return found
+  for (const count of korean ? [1] : counts(page).filter(count => count < 4)) for (const under of [true, false]) {
+    const set = titled(page, count, 'down'), one = hanging(page, set, 1), most = credits(page, { wide: under ? room : room * 0.55, size: 3.7 * u })
+    if (!most.fits || !under && most.empty) continue
+    const size = Math.min((tall - 2 * m - (under && !most.empty ? most.high + 5 * u : 0)) / one.high, (under ? room : room - most.wide - 6 * u) / one.wide, 40 * u)
+    if (size < 7 * u) continue
+    const title = hanging(page, set, size), used = under ? Math.max(title.wide, most.wide) : room, x = W + m + (under ? 0 : room - title.wide)
+    papers.forEach((paper, place) => found.push({
+      ground: groundOf(page, { paper, canvas: page.sheet }), blocks: [moved(title, x, m), ...most.at(W + m, tall - m - most.high)],
+      cost: 2.1 + place * 0.12 + set.lonely + shrunk(size, 16 * u) + 5 * Math.max(0, 0.75 - used / room) + (under ? 0 : 6 * Math.max(0, room - title.wide - most.wide - 14 * u) / room)
+    }))
+  }
+  return found
 }
 
 /** Paper below the picture on a sheet of a given shape: where it is low, date and place stand to the right of the title and hang from the same line. */

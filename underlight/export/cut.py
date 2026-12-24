@@ -14,7 +14,9 @@ LOSES = 0.7
 WIDER = 1.12
 """A poster on paper of its own gets more of it before its words are set anew."""
 WIDER_ROUND = 1.7
-"""The same where the paper lies all around the picture, or as a strip on one side of it."""
+"""The same where the paper lies all around the picture."""
+STRIP = 0.36
+"""Where such paper stands beside a tall picture on a sheet that stands as well, it takes this much of the width."""
 BESIDE = 0.62
 """Where the words get coloured paper of their own, the picture takes this much of the sheet."""
 LYING = 1.2
@@ -100,7 +102,7 @@ def cut(
     full_w = max(wide, high * aspect)
     full_h = full_w / aspect
     bleeds_sideways = layout.picture[0] <= left + 1 and layout.picture[2] >= right - 1
-    if layout.paper and full_w * full_h <= (WIDER_ROUND if hangs or _has_a_strip(layout) else WIDER) * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
+    if layout.paper and full_w * full_h <= (WIDER_ROUND if hangs else WIDER) * wide * high and not (bleeds_sideways and full_w > wide * 1.04):
         return replace(layout, frame=_with_more_paper(layout, full_w, full_h))
     part_w = min(inside[2] - inside[0], (inside[3] - inside[1]) * aspect)
     bare = Layout(layout.picture, layout.picture)
@@ -112,7 +114,12 @@ def cut(
     w, h = inside[2] - inside[0], inside[3] - inside[1]
     w, h = (w, min(h, w / (aspect * BESIDE))) if aspect > LYING else (min(w, h * aspect / BESIDE), h)
     smaller = _placed(bare, w, h, weight, (inside[0], inside[2] - w), (inside[1], inside[3] - h), None)
-    papered = {in_shares(inside): 0.0, in_shares(smaller): max(0.0, 1 - _caught(bare, smaller, weight) / max(_caught(bare, inside, weight), 1e-6))}
+    papered = {in_shares(inside): 0.0, in_shares(smaller): _lost(bare, smaller, inside, weight)}
+    if _has_a_strip(layout) and aspect <= LYING:
+        w = min(inside[2] - inside[0], (inside[3] - inside[1]) * aspect * (1 - STRIP))
+        narrow = _placed(bare, w, inside[3] - inside[1], weight, (inside[0], inside[2] - w), (inside[1], inside[1]), None)
+        if (lost := _lost(bare, narrow, inside, weight)) <= 1 - LOSES:
+            papered[in_shares(narrow)] = lost
     if found := set_anew(windows, papered):
         window, composition = found
         full_wide = 1000 / (window[2] - window[0])
@@ -152,6 +159,24 @@ def _resting(layout: Layout, frame: Box, room_x: tuple[float, float], room_y: tu
     sides = [(frame[side], *room, frame[side + 2] - frame[side]) for side, room in ((0, room_x), (1, room_y))]
     at = tuple(float((now - low) / (high - low)) if high - low > 1 else 0.5 for now, low, high, _ in sides)
     return replace(layout, frame=frame, at=at, room=tuple(float((high - low) / long) if high - low > 1 else 0 for _, low, high, long in sides))
+
+
+def _lost(layout: Layout, part: Box, whole: Box, weight: np.ndarray) -> float:
+    return max(0.0, 1 - _caught(layout, part, weight) / max(_caught(layout, whole, weight), 1e-6))
+
+
+def with_faces(weight: np.ndarray, faces: Sequence[Box]) -> np.ndarray:
+    """The same grid with the heads in it, which count more than all the rest: a cut that loses one is no cut. `faces` are in shares of the picture."""
+    rows, columns = weight.shape
+    heads = np.zeros_like(weight)
+    largest = max((right - left for left, _, right, _ in faces), default=0)
+    for left, top, right, bottom in faces:
+        wide, high = right - left, bottom - top
+        x, y = ((np.arange(count) + 0.5) / count for count in (columns, rows))
+        head = ((y > top - 0.6 * high) & (y < bottom + 0.15 * high))[:, None] * ((x > left - 0.2 * wide) & (x < right + 0.2 * wide))
+        # Of two that cannot both stay, the one further up is the person and the other the dog.
+        heads += head * min(1, 2 * wide / largest) * (1.4 - (top + bottom) / 2) / max(head.sum(), 1)
+    return weight + heads * 2 * weight.sum() / heads.sum() if heads.any() else weight
 
 
 def _caught(layout: Layout, frame: Box, weight: np.ndarray) -> float:

@@ -16,7 +16,7 @@ from PIL.PngImagePlugin import PngInfo
 from underlight.drawings import desk as colouring, test_drawings
 from underlight.cards.pretend import with_cards
 from underlight.export import desk, press
-from underlight.export.cut import cut, ground, whole
+from underlight.export.cut import cut, ground, whole, with_faces
 from underlight.export.places import SHEET_EDGE, SHOWN, place_of, places, things
 from underlight.export.test_export import cmyk_profile
 from underlight.hub import Trouble, operations, pictures, saving, settings, sheets
@@ -194,6 +194,29 @@ class Leaving(Table):
                 if laid.called:
                     layout = laid.call_args.args[2]
                     self.assertEqual({block["ink"] for block in layout.composition["blocks"]}, {"#fdeff0"})
+
+    def test_a_cut_goes_through_no_head(self):
+        weight = np.ones((60, 40))
+        weight[40:, 10:30] = 20
+        head = (0.4, 0.2, 0.6, 0.3)
+        for aspect in (3, 2):
+            left, top, right, bottom = cut(whole(600, 900), aspect, with_faces(weight, [head])).frame
+            with self.subTest(aspect):
+                self.assertLess(top, 0.2 * 1500)
+                self.assertGreater(bottom, 0.3 * 1500)
+                self.assertGreater(cut(whole(600, 900), aspect, weight).frame[1], 0.3 * 1500)
+        self.assertIs(with_faces(weight, []), weight)
+
+    def test_a_strip_beside_a_picture_stays_one_on_a_sheet_that_stands(self):
+        composition = {**poster(tall=1500, canvas=[1400, 1500], paper="#4350a6", blocks=((1060, 60, 1340, 700),)), "look": "spine"}
+        weight = np.full((60, 40), 1e-3)
+        weight[20:50, 5:25] = 1
+        asked = []
+        cut(whole(600, 900, composition), 210 / 297, weight, ink=[(1060, 60, 1340, 700)], set_anew=lambda windows, papered: asked.append(papered))
+        full_height = [part for part in asked[0] if part[3] - part[1] == 1 and part[2] - part[0] < 1]
+        self.assertEqual(len(full_height), 1)
+        self.assertLess(full_height[0][0], 5 / 40)
+        self.assertGreater(full_height[0][2], 25 / 40)
 
     def test_a_chat_hears_and_sees_what_a_new_shape_did(self):
         composition, sheet = self.on_paper()
