@@ -124,6 +124,11 @@ class Reading(unittest.TestCase):
         paper = np.clip(flat + np.random.default_rng(1).normal(0, 1.5 / 255, flat.shape[:2])[..., None], 0, 1).astype(np.float32)
         self.assertEqual((parts.is_grainy(flat), parts.is_grainy(paper)), (False, True))
 
+    def test_a_picture_smaller_than_a_calm_place_has_no_grain(self):
+        for size in ((1, 1), (2, 300), (16, 16), (300, 17)):
+            with self.subTest(size):
+                self.assertFalse(parts.is_grainy(np.random.default_rng(1).random((*size, 3), np.float32)))
+
     def test_places_come_from_left_to_right_where_they_are(self):
         """A stand-in for the network marks one place in its own pixels; the answer is in shares of the picture."""
         def network(picture):
