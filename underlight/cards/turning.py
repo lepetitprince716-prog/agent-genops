@@ -287,8 +287,8 @@ def _give_up(call: Call, sheet: str) -> bool:
     """A picture begun by the last turn makes room for this one. Any other is waited for. False when it does not end."""
     begun = _begun.get(sheet)
     if begun and any(job.version == begun[0] for job in jobs.on(sheet)):
-        stopped = jobs.stop(sheet)
-        _take_out(call, sheet, begun)
+        if stopped := jobs.stop(sheet, _GIVES_WAY):  # one that loads its model ends only after that
+            _take_out(call, sheet, begun)
         return stopped
     return jobs.wait(sheet, _GIVES_WAY) is None
 

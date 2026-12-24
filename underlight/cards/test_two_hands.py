@@ -599,6 +599,24 @@ class AtOnce(TwoHands):
         self.settles()
         self.assertEqual((self.names(), self.pending(self.sheet)), (["v1"], {"cfg": (3, 4, "person")}))
 
+    def turned_while_it_loads(self, seconds):
+        """ComfyUI cannot be stopped while it loads a model. Until then `jobs.stop` says that it is still busy."""
+        self.by_hand(self.sheet, cfg=4)
+        self.settles()
+        self.stops.side_effect = lambda sheet, patience=10: patience >= seconds and self.stop(sheet)
+        self.by_hand(self.sheet, cfg=5)
+        self.settles()
+
+    def test_a_picture_that_still_loads_its_model_makes_room_too(self):
+        self.turned_while_it_loads(30)
+        self.assertEqual((len(self.names()), self.top(self.sheet).settings["cfg"], self.pending(self.sheet)), (2, 5, {}))
+
+    def test_one_that_could_not_be_stopped_in_time_leaves_nothing_behind_either(self):
+        self.turned_while_it_loads(90)
+        self.stop(self.sheet)
+        self.settles()
+        self.assertEqual((self.names(), self.pending(self.sheet)), (["v1"], {"cfg": (3, 5, "person")}))
+
     def test_a_slow_computer_a_hand_that_goes_on_and_an_ai_draw_nothing(self):
         begun = self.started.call_count
         self.seconds = 9
