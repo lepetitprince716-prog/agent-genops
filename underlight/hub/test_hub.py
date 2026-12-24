@@ -1,4 +1,5 @@
 import ast
+import errno
 import json
 import os
 import subprocess
@@ -444,6 +445,31 @@ class WhereItIsAnswered(Bench):
                     self.assertIn(known[page], sentence, language)
                     self.assertEqual([other for other in self.PAGES.values() if other in known and known[other] in sentence], [page], language)
             operations._known.pop("trial")
+
+
+class Kept(Bench):
+    """The files the desk keeps for the person."""
+
+    def setUp(self):
+        super().setUp()
+        self.file = self.call.places.data / "notes.json"
+        places.write(self.file, '{"n": 1}')
+        places.write(self.file, '{"n": 2}')
+
+    def lies(self):
+        return {path.name: path.read_text(encoding="utf-8") for path in self.file.parent.iterdir()}
+
+    def test_a_file_is_written_whole_or_stays_as_it_was_and_nothing_is_left_beside_it(self):
+        before = self.lies()
+        self.assertEqual(before, {"notes.json": '{"n": 2}', "notes.json.before": '{"n": 1}'})
+        self.during(mock.patch.object(places.time, "sleep"))
+        for name, error in (("fsync", OSError(errno.ENOSPC, "no room")), ("replace", PermissionError(errno.EACCES, "held"))):
+            with mock.patch.object(places.os, name, side_effect=error), self.assertRaises(OSError):
+                places.write(self.file, '{"n": 3}')
+            self.assertEqual(self.lies(), before, name)
+        with mock.patch.object(places.shutil, "copy2", side_effect=OSError(errno.ENOSPC, "no room")), self.assertRaises(OSError):
+            places.write(self.file, '{"n": 3}')
+        self.assertEqual(self.lies(), before, "the one before it could not be kept")
 
 
 class Sheets(Bench):

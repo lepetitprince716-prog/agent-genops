@@ -7,9 +7,13 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from .parsing import whole
 
 PACK = Path(__file__).resolve().parents[1]
 IS_PIECE = (PACK / "piece.json").is_file()
@@ -99,14 +103,29 @@ def last_start() -> LastStart | None:
 
 
 def write(path: Path, text: str) -> None:
-    """Replace a file in one step and keep the one before it, so that a damaged file costs one change at most."""
+    """Replace a file in one step and keep the one before it, so that a damaged file costs one change at most. Without room for both nothing is replaced."""
+    with _lock, drafted(path) as draft:
+        with draft.open("wb") as file:
+            file.write(whole(text).encode("utf-8"))
+            file.flush()
+            os.fsync(file.fileno())
+        if path.is_file():
+            with drafted(_before(path)) as copy:
+                patiently(lambda: shutil.copy2(path, copy))
+
+
+@contextmanager
+def drafted(path: Path) -> Iterator[Path]:
+    """A name beside `path` to write under. What was written there takes its place in one step, and goes away when something went wrong."""
     path.parent.mkdir(parents=True, exist_ok=True)
     draft = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.new")
-    with _lock:
-        if path.is_file():
-            patiently(lambda: shutil.copy2(path, _before(path)))
-        draft.write_text(text, encoding="utf-8", newline="\n")
+    try:
+        yield draft
         patiently(lambda: os.replace(draft, path))
+    except BaseException:
+        with suppress(OSError):
+            draft.unlink()
+        raise
 
 
 def read(path: Path) -> Any:
