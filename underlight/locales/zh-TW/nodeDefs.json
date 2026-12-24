@@ -324,6 +324,30 @@
    }
   }
  },
+ "UnderlightInEnglish": {
+  "display_name": "翻成英文",
+  "description": "把其他語言寫的文字翻成英文，給只看得懂英文的圖像模型用。英文由文字編碼器來寫，原本就是英文的部分不會動。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "一句話或整段提示詞，什麼語言都可以。每一行分開翻。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "要接能產生文字的文字編碼器，例如 Qwen3。CLIP-L、CLIP-G 和 T5 只會讀，寫不出來。"
+   },
+   "sentence": {
+    "name": "要翻的部分",
+    "tooltip": "只翻這一部分，例如夾在標籤中間的那句話。留空就全部翻。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "翻成英文後的文字。編碼器看不懂的句子會原封不動送出。"
+   }
+  }
+ },
  "UnderlightInk": {
   "display_name": "只留墨線",
   "description": "拿掉線稿上的紙色、暈染和雜點，只留下線條，放大成兩倍。自己畫的、模型畫的都可以，不需要模型。",

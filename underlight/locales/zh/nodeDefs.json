@@ -324,6 +324,30 @@
    }
   }
  },
+ "UnderlightInEnglish": {
+  "display_name": "译成英文",
+  "description": "把其他语言写的词译成英文，给只看得懂英文的图像模型用。译文由文本编码器来写，本来就是英文的部分不动。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "一句话或整段提示词，什么语言都行。每行分开译。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "要接能生成文字的文本编码器，比如 Qwen3。CLIP-L、CLIP-G 和 T5 只会读，写不出来。"
+   },
+   "sentence": {
+    "name": "要译的部分",
+    "tooltip": "只译这一部分，比如夹在标签中间的那句话。留空就全部译。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "译成英文后的文字。编码器没读懂的句子会原样送出。"
+   }
+  }
+ },
  "UnderlightInk": {
   "display_name": "只留墨线",
   "description": "去掉线稿上的纸色、晕染和杂点，只留下线条，放大到两倍。自己画的、模型画的都可以，不需要模型。",
