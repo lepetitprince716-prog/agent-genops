@@ -62,9 +62,10 @@ class Gallery:
         return page, len(found), self._unread()
 
     def find(self, wanted: str) -> Picture | None:
-        """One picture by its id or its path in the output folder."""
-        self._list()
-        picture = self._by_id.get(wanted) or self._by_id.get(id_of(self._output / wanted))
+        """One picture by its id or its path in the output folder. A short name on Windows or a link is another path to the same file."""
+        found = self._list()
+        path = self._output / wanted
+        picture = self._by_id.get(wanted) or self._by_id.get(id_of(path)) or _same_file(path, found)
         return self._with_memory(picture) if picture else None
 
     def last_with(self) -> dict[str, Picture]:
@@ -153,6 +154,12 @@ class Gallery:
 def sittings(pictures: list[Picture]) -> list[int]:
     """At which places of a page a new sitting begins: pictures made without a longer pause belong together."""
     return [n for n, picture in enumerate(pictures) if n == 0 or pictures[n - 1].made - picture.made > _SITTING]
+
+
+def _same_file(path: Path, pictures: list[Picture]) -> Picture | None:
+    real = os.path.normcase(os.path.realpath(path))
+    name = os.path.basename(real)
+    return next((picture for picture in pictures if os.path.normcase(picture.path.name) == name and os.path.normcase(os.path.realpath(picture.path)) == real), None)
 
 
 def _pictures(output: Path) -> list[Picture]:

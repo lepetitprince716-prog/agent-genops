@@ -210,6 +210,14 @@ class ForTheAi(Pictures):
             self.assertIsNone(acting._asks(self.chat, id=picture.id, do="share"))
             self.assertEqual(acting._asks(self.chat, id=picture.id, do="share", with_words=True) is None, allowed)
 
+    def test_a_second_path_to_a_picture_does_not_lead_past_the_question(self):
+        self.picture("old.png", {"prompt": json.dumps(GRAPH)})
+        door = self.another_door(self.root / "output")
+        for path in (self.root / "output" / "old.png", door / "old.png"):
+            self.assertIsNotNone(finding.asks_for_words_in(self.chat, path), path)
+            self.assertIsNone(finding.asks_for_words_in(self.page, path), path)
+        self.assertIsNone(finding.asks_for_words_in(self.chat, self.root / "output" / "none.png"))
+
     def test_the_words_of_the_desk_are_told(self):
         self.drawn()
         self.assertIn("下雨天的电车", json.dumps(self.found(self.chat), ensure_ascii=False))

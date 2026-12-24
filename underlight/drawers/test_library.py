@@ -39,6 +39,17 @@ class Shelf(unittest.TestCase):
     def style(self, name, family="anima", notes=None, way="lora"):
         return made_up.style(self.loras / f"{name}.safetensors", family, notes, way)
 
+    def another_door(self, folder):
+        """A second path to the same folder."""
+        door = self.root / "another door"
+        try:
+            os.symlink(folder, door, target_is_directory=True)
+        except OSError:
+            import _winapi
+
+            _winapi.CreateJunction(str(folder), str(door))
+        return door
+
 
 class Reading(Shelf):
     def test_a_header_that_lies_is_not_believed_and_costs_nothing(self):
@@ -90,13 +101,7 @@ class Listing(Shelf):
 
     def test_two_doors_to_one_folder_give_one_file(self):
         self.style("one")
-        try:
-            os.symlink(self.loras, self.root / "again", target_is_directory=True)
-        except OSError:
-            import _winapi
-
-            _winapi.CreateJunction(str(self.loras), str(self.root / "again"))
-        self.page.places.models["loras"] = (self.loras, self.root / "again")
+        self.page.places.models["loras"] = (self.loras, self.another_door(self.loras))
         self.assertEqual(len(files.listed(self.page, "style")), 1)
 
     def test_what_is_put_away_is_not_listed(self):
