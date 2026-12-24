@@ -26,10 +26,11 @@ def list_own_cards(call: Call) -> Answer:
 
 
 def _tells_words(call: Call, file: str = "", **_: Any) -> dict[str, Any] | None:
-    """A picture of the person's own holds their words, and those are asked for wherever they are read."""
+    """A picture of the person's own holds their words, and those are asked for wherever they are read and wherever it lies. A card is made to be read."""
     from ..drawers import finding
 
-    return finding.asks_for_words_in(call, _found(call, file)) if file else None
+    path = _found(call, file) if file else None
+    return finding.asks_for_words_in(call, path) if path and path.suffix.lower() in carried.HOLD_WORDS and not carried.open_file(path).card else None
 
 
 @operation(asks=_tells_words)

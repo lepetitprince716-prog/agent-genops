@@ -13,6 +13,7 @@ from ..hub import Trouble
 _LARGEST = 64_000_000
 _MEDIA = {".mp4", ".webm", ".mkv", ".mov", ".gif", ".flac", ".mp3", ".opus", ".ogg", ".wav"}
 _PICTURES = {".png", ".webp", ".jpg", ".jpeg"}
+HOLD_WORDS = _PICTURES | _MEDIA
 MARK = "underlight_card"
 
 

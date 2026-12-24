@@ -106,6 +106,13 @@ class Reading(Bench):
         answer = operations.run("answer_request", {"id": asked["asked"], "yes": True}, self.call("page"))
         self.assertIn("gist", answer["result"]["request"]["answer"]["result"])
         self.assertNotIn("asked", operations.run("read_workflow", {"file": self.file(heron())}, self.chat)["result"])
+        self.where.input.mkdir(exist_ok=True)
+        for elsewhere in (self.where.input / "laid.png", self.root / "loaded.PNG"):
+            elsewhere.write_bytes((self.where.output / "mine.png").read_bytes())
+            self.assertIn("asked", operations.run("read_workflow", {"file": str(elsewhere)}, self.chat)["result"], elsewhere.name)
+        info.add_text("underlight", json.dumps({"v": 1, "words": "a tram"}))
+        Image.new("RGB", (8, 8)).save(self.root / "ours.png", pnginfo=info)
+        self.assertNotIn("asked", operations.run("read_workflow", {"file": str(self.root / "ours.png")}, self.chat)["result"])
 
     def test_a_picture_carries_its_workflow_and_the_job_that_drew_it(self):
         info = PngInfo()
