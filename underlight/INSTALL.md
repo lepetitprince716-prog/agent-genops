@@ -36,10 +36,10 @@ In ComfyUI 0.46 itself the nodes in the editor have no rulers.
 A ComfyUI of its own in a new folder. `D:\Underlight` is an example; on a computer that several people use, choose a folder below the person's own:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en -PersonSaid "<their answer>"
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en
 ```
 
-It comes back at once and goes on by itself for 10 to 25 minutes. Tell the person so. This line says how far it is, and at the end the address of the desk or what is wrong and what helps:
+It comes back at once. A small window asks the person for a yes, and then it goes on by itself for 10 to 25 minutes. Tell them both. This line says how far it is, and at the end the address of the desk or what is wrong and what helps:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Progress "D:\Underlight" -Language en
@@ -50,10 +50,10 @@ The archive comes from the fastest of several places. Did the person load it alr
 Into a ComfyUI that is there already:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyUI_windows_portable" -Language en -PersonSaid "<their answer>"
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyUI_windows_portable" -Language en
 ```
 
-This adds one folder, `custom_nodes\underlight-sketchiii`, and changes no other file. Then ask the person to close ComfyUI and start it the way they always do.
+The person says yes in a small window here too. This adds one folder, `custom_nodes\underlight-sketchiii`, and changes no other file. Then ask the person to close ComfyUI and start it the way they always do.
 
 Only one piece, for somebody who wants no more than titles on pictures (`poster`) or the doctor (`doctor`), needs no installer. Run this in the folder `underlight`, with the Python that runs that ComfyUI, then start ComfyUI again:
 

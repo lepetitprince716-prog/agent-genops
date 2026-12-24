@@ -80,16 +80,19 @@ try {
     $HandedOn = ''; $going = Join-Path $Home1 'going on'; $file = Get-ProgressFile $going
     $found = @{ folder = $going; fetch = '2.1 GB'; disk = '4.6 GB'; free = '50 GB'; trouble = $null; old = @('X:\old'); comfyui = @([pscustomobject]@{ folder = 'E:\theirs'; has_underlight = $false }) }
     $told = Get-Told { Write-Found $found }
-    foreach ($part in 'ASK THE PERSON', '2.1 GB', '50 GB', (Say 'setup.time'), (Say 'setup.whose'), '5.6 GB', '18.6 GB', 'X:\old', "A. $(Get-NewLine $going) -PersonSaid", "B. $(Get-Line '-Into "E:\theirs"')") { Assert-Equal 'True' ($told.Contains($part)) "whoever looks is told to ask, with $part" }
+    foreach ($part in 'ASK THE PERSON', '2.1 GB', '50 GB', (Say 'setup.time'), (Say 'setup.whose'), '5.6 GB', '18.6 GB', 'X:\old', "A. $(Get-NewLine $going)", "B. $(Get-Line '-Into "E:\theirs"')") { Assert-Equal 'True' ($told.Contains($part)) "whoever looks is told to ask, with $part" }
     Assert-Equal 'True' ($told.IndexOf((Say 'setup.kind').Substring(0, 20)) -lt $told.IndexOf('-New')) 'and the lines come after the questions'
     $computer = $found.trouble; $found.trouble = @{ say = 'No card.'; link = '' }
     Assert-Equal 'True False' "$($told = Get-Told { Write-Found $found }; $told.Contains('A. powershell')) $($told.Contains('-New'))" 'where no new one runs, only the one that is there is offered'
     $found.trouble = $computer
 
-    foreach ($PersonSaid in '', '<their answer>') {
-        $Ending = 0; function Get-Found { $script:State.done = $found }
-        Assert-Equal 'True 1 False' "$((Get-Told { Start-Background $going }).Contains('ASK THE PERSON')) $Ending $(Test-Path $going)" "nothing begins before the person has answered: '$PersonSaid'"
-    }
+    [void][IO.Directory]::CreateDirectory("$Home1\asked\_setup"); $script:Shown = @()
+    function Show-Question([string]$Text) { $script:Shown += $Text; $script:Yes }
+    $Yes = $false
+    Assert-Equal 'not_wanted' (Get-TroubleOf { Confirm-Person "$Home1\asked" 'setup.ask' '2.1 GB' }) 'nothing begins when the person says no'
+    $Yes = $true
+    foreach ($time in 1, 2) { Assert-Equal 'none' (Get-TroubleOf { Confirm-Person "$Home1\asked" 'setup.ask' '2.1 GB' }) 'or before they said yes' }
+    Assert-Equal "2 True True" "$($Shown.Count) $($Shown[1].Contains("$Home1\asked")) $($Shown[1].Contains('2.1 GB'))" 'and once they did, the same folder is not asked for again'
     Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains('Nothing was begun')) $Ending" 'an installation nobody began'
     [void][IO.Directory]::CreateDirectory("$going\_setup"); [IO.File]::WriteAllText("$going\_setup\install.log", ''); $Ending = 0
     $held = [IO.File]::Open("$going\_setup\lock", 'OpenOrCreate', 'Write', 'None')

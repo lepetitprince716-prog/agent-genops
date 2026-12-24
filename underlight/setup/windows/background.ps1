@@ -13,26 +13,33 @@ function Test-Running([string]$Root) {
 function Start-Background([string]$Folder) {
     $root = Resolve-Folder $Folder
     if (Test-Running $root) { Write-Progress-Of $root 0; return }
-    if (-not (Test-Ours $root) -and (Test-Unanswered)) { Write-Questions; return }
     [void](Assert-Computer $Engine $Smi)
     Assert-Folder $root $Engine
     $script:Log = Join-Path $root '_setup\install.log'
-    Write-Log "goes on in the background. The person said: $PersonSaid"
+    Write-Log 'goes on in the background'
     $file = Get-ProgressFile $root
     [IO.File]::WriteAllText($file, '{"step":""}')
-    $words = "-NoProfile -ExecutionPolicy Bypass -File $(Get-Quoted (Join-Path $PSScriptRoot 'underlight.ps1')) -New $(Get-Quoted $root) $(if ($Start) { '-Start' }) $script:HandedOn -Language $script:Language -Report `"$file`""
+    $words = "-NoProfile -ExecutionPolicy Bypass -File $(Get-Quoted (Join-Path $PSScriptRoot 'underlight.ps1')) -New $(Get-Quoted $root) -Background $(if ($Start) { '-Start' }) $script:HandedOn -Language $script:Language -Report `"$file`""
     Start-Apart $words
-    Write-Host "$(Say 'setup.begun') $(Say 'setup.time')`n`nTELL THE PERSON THIS NOW. This line shows how far it is:`n$(Get-Line "-Progress $(Get-Quoted $root)")"
+    $first = 'setup.step.ask'; if (Test-Path -LiteralPath (Join-Path $root '_setup\agreed')) { $first = 'setup.begun' }
+    Write-Host "$(Say $first) $(Say 'setup.time')`n`nTELL THE PERSON THIS NOW. This line shows how far it is:`n$(Get-Line "-Progress $(Get-Quoted $root)")"
 }
 
-# An AI does what the last answer tells it, and forgets what stood before. Without the person's words it hears the questions again.
-function Test-Unanswered { -not $PersonSaid.Trim() -or $PersonSaid -match '[<>]' }
+# Told to ask the person first, an AI often goes ahead, or answers for them. So a small window asks as well, once for each folder.
+function Confirm-Person([string]$Root, [string]$Key, [string]$More) {
+    $agreed = Join-Path $Root '_setup\agreed'
+    if ($Key -eq 'setup.ask' -and (Test-Path -LiteralPath $agreed)) { return }
+    Start-Step 'ask'
+    if (-not (Show-Question "$(Say $Key @{ folder = $Root })`n`n$More")) { Stop-With 'not_wanted' }
+    if ($Key -eq 'setup.ask') { [IO.File]::WriteAllText($agreed, '') }
+}
 
-function Write-Questions {
-    $script:Ending = 1
-    Get-Found
-    Write-Host "`nNot begun: -PersonSaid has to hold what the person answered."
-    Write-Found $script:State.done
+function Show-Question([string]$Text) {
+    Add-Type -AssemblyName System.Windows.Forms
+    # Windows hides the first window of a program that was started hidden. This one takes that place, and keeps the question in front.
+    $front = New-Object Windows.Forms.Form -Property @{ TopMost = $true; Opacity = 0; ShowInTaskbar = $false; StartPosition = 'CenterScreen' }
+    $front.Show(); $front.Hide(); $front.Show(); $front.Activate()
+    try { [Windows.Forms.MessageBox]::Show($front, $Text, 'Underlight Sketchiii', 'YesNo', 'Question') -eq 'Yes' } finally { $front.Dispose() }
 }
 
 # Through the shell of Windows: only so it inherits nothing. A caller that reads our output waits until everybody has closed it.
@@ -49,6 +56,7 @@ $Later = @{ fetch = 240; check = 240; unpack = 120 }
 
 function Format-Progress($Now) {
     $step = "$($Now.step)"; if (-not $step) { $step = 'look' }
+    if ($step -eq 'ask') { return Say 'setup.step.ask' }
     $said = @("$(Say "setup.step.$step"):")
     if ($Later[$step]) {
         if ($Now.share) { $said += "$([math]::Floor(100 * $Now.share))%." }
@@ -76,6 +84,7 @@ function Write-Progress-Of([string]$Folder, [int]$Seconds) {
     }
     if ($now.step -ne 'end' -and -not $silent) { Write-Host "$(Format-Progress $now)`n`nTell the person. Then run the same line again." }
     elseif ($now.step -ne 'end') { Write-Host "It ended in the middle. This goes on where it stopped:`n$(Get-NewLine $root)`nIf it ends again, leave out -Background and give the call an hour."; $script:Ending = 1 }
+    elseif ($now.trouble.code -eq 'not_wanted') { Write-Trouble $now.trouble; $script:Ending = 1 }
     elseif ($now.trouble) { Write-Trouble $now.trouble; Write-Host "`nTell the person. When that is done, this goes on where it stopped:`n$(Get-NewLine $root)"; $script:Ending = 1 }
     else { Write-Done $now.done }
 }

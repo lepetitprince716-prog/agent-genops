@@ -15,15 +15,15 @@ function Get-DeskLine($Done, [string]$Words) {
 }
 
 function Write-Found($Found) {
-    $ways = @(); $answer = '-PersonSaid "<their answer>"'
+    $ways = @()
     if ($Found.trouble) { Write-Host "$($Found.trouble.say) $($Found.trouble.link)" } else {
         $size = Say 'setup.new.size' @{ fetch = $Found.fetch; disk = $Found.disk; free = $Found.free }
         if ($Found.here) { $size = Say 'setup.new.going_on' @{ here = $Found.here; fetch = $Found.fetch } }
-        $ways += @{ say = "$(Say 'setup.new'): $($Found.folder)`n   $size`n   $(Say 'setup.time')"; line = "$(Get-NewLine $Found.folder) $answer" }
+        $ways += @{ say = "$(Say 'setup.new'): $($Found.folder)`n   $size`n   $(Say 'setup.time')"; line = Get-NewLine $Found.folder }
     }
     foreach ($one in $Found.comfyui) {
         $what = 'setup.into', 'setup.into.what'; if ($one.has_underlight) { $what = 'setup.into.has', 'setup.into.again' }
-        $ways += @{ say = "$(Say $what[0]): $($one.folder)`n   $(Say $what[1])"; line = "$(Get-Line "-Into $(Get-Quoted $one.folder)") $answer" }
+        $ways += @{ say = "$(Say $what[0]): $($one.folder)`n   $(Say $what[1])"; line = Get-Line "-Into $(Get-Quoted $one.folder)" }
     }
     if ($Found.old) { Write-Host "Too old for Underlight until updated to 0.46 or newer: $($Found.old -join '; ')" }
     if (-not $ways) { return }

@@ -10,7 +10,6 @@ Puts Underlight on this computer.
 
   -Start          open the desk when it is done
   -Background     with -New: comes back at once, and the work goes on by itself
-  -PersonSaid     with -Background or -Into: what the person answered to the questions of -Check
   -Language       en, zh-Hans, zh-Hant, ja, ko
   -From           another address of the ComfyUI archive, or the file itself; it still has to be the right one
   -NoShortcut     no shortcut on the desktop
@@ -18,7 +17,7 @@ Puts Underlight on this computer.
 #>
 param(
     [string]$New, [string]$Into, [string]$Remove, [string]$Progress, [switch]$Check, [switch]$Start, [switch]$Background, [string]$Language, [string]$From,
-    [switch]$NoShortcut, [switch]$KeepDownload, [string]$PersonSaid, [string]$ShortcutIn, [string]$Smi, [string]$Report
+    [switch]$NoShortcut, [switch]$KeepDownload, [string]$ShortcutIn, [string]$Smi, [string]$Report
 )
 $ErrorActionPreference = 'Stop'
 foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
@@ -69,8 +68,9 @@ function Install-New([string]$Folder) {
     # Whoever asks how far it is holds the lock for an instant.
     foreach ($pause in 200, 200, 0) { try { $lock = [IO.File]::Open((Join-Path $root '_setup\lock'), 'OpenOrCreate', 'Write', 'None'); break } catch { Start-Sleep -Milliseconds $pause } }
     if (-not $lock) { Stop-With 'already_installing' }
-    Set-Begun $root
     try {
+        if ($Background) { Confirm-Person $root 'setup.ask' "$(Say 'setup.new.size' @{ fetch = (Format-Size $Engine.archive.bytes); disk = (Format-Size $Engine.unpacked_bytes); free = (Format-Size (Get-FreeBytes $root)) })`n$(Say 'setup.time')" }
+        Set-Begun $root
         Write-Log "ComfyUI $($Engine.version) into $root, $($card.name) $($card.memory_gb) GB, driver $($card.driver), Windows $([Environment]::OSVersion.Version)"
         $comfy = Join-Path $root $Engine.folder
         if (-not (Test-Unpacked $root $Engine)) {
@@ -98,9 +98,12 @@ function Install-New([string]$Folder) {
 }
 
 function Install-Into([string]$Folder) {
-    Start-Step 'settle'
+    Start-Step 'look'
     $python = Find-Python $Folder
     if (-not $python) { Stop-With 'no_python' @{ folder = $Folder } }
+    # The window has asked already.
+    if (-not $Report) { Confirm-Person $Folder 'setup.ask.into' "$(Say 'setup.into.what')`n$(Say 'setup.whose')" }
+    Start-Step 'settle'
     $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $Folder }
     $script:State.done = @{ python = $python; pack = $added.result.folder; then = $added.result.then; address = ''; opened = ''; can_start = $false }
     if ($Start) {
@@ -136,9 +139,8 @@ try {
     if ($Progress) { Write-Progress-Of $Progress 30; exit $Ending }
     elseif ($begun -and (Test-Path -LiteralPath (Get-ProgressFile $begun)) -and (Test-Running $begun)) { Write-Progress-Of $begun 0; exit $Ending }
     elseif ($Check) { Get-Found }
-    elseif ($New -and $Background) { Start-Background $New; exit $Ending }
+    elseif ($New -and $Background -and -not $Report) { Start-Background $New; exit $Ending }
     elseif ($New) { Install-New $New }
-    elseif ($Into -and -not $Report -and (Test-Unanswered)) { Write-Questions; exit $Ending }
     elseif ($Into) { Install-Into $Into }
     elseif ($Remove) { Remove-From $Remove }
     else {
