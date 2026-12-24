@@ -49,8 +49,8 @@ export function openList(anchor, name, make) {
   ;(place.querySelector('[aria-pressed=true]') ?? place.querySelector('button'))?.focus({ preventScroll: true, focusVisible: false })
 }
 
-export const listRow = ({ name, value, on, lies, act, kind = '' }) => {
-  const row = button(`knob-row ${kind}`, act, lies !== undefined && sign(lies ? 'less' : 'plus'), el('span', 'knob-what', name), value !== undefined && el('span', 'knob-now', value), on !== undefined && (on ? sign('on') : el('span', 'knob-sign')))
+export const listRow = ({ face, name, value, on, lies, act, kind = '' }) => {
+  const row = button(`knob-row ${kind}`, act, lies !== undefined && sign(lies ? 'less' : 'plus'), face, el('span', 'knob-what', name), value !== undefined && el('span', 'knob-now', value), on !== undefined && (on ? sign('on') : el('span', 'knob-sign')))
   if ((on ?? lies) !== undefined) row.ariaPressed = String(on ?? lies)
   return row
 }

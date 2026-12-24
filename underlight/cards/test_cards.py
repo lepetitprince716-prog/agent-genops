@@ -123,7 +123,7 @@ class Shelf(unittest.TestCase):
         for folder in [*(card.folder for card in self.OURS if card.id not in self.NOT_DRAWN_YET), own]:
             card = next((card for card in self.OURS if card.id == folder.name), None)
             self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
-            chosen = next((len(control.options) for control in card.controls if control.kind == "choice"), 0) if card else 0
+            chosen = next((len(control.options) for control in card.own_controls() if control.kind == "choice"), len(card.choices)) if isinstance(card, shelf.Card) else 0
             for path in folder.glob("*.webp"):
                 with Image.open(path) as image:
                     which, _, language = path.stem.partition(".")

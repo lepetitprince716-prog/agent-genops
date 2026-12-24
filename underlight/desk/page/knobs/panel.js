@@ -110,7 +110,7 @@ export function panel(door) {
       const first = [...new Set([...knob.tried, value].filter(Boolean))], rest = knob.all.filter(other => !first.includes(other))
       const five = knob.id !== 'model' && knob.tried.length > 1 ? fiveTakes(knob) : false
       return [
-        ...(all ? [...first, ...rest] : first).map(one => listRow({ name: wordOf(knob, one), value: one === knob.tested && first.length > 1 ? say('knobs.tested.word') : undefined, on: one === value, act() { close(); if (one !== value) turn({ [knob.id]: one }) } })),
+        ...(all ? [...first, ...rest] : first).map(one => listRow({ face: door.face?.(knob, one), name: wordOf(knob, one), value: one === knob.tested && first.length > 1 ? say('knobs.tested.word') : undefined, on: one === value, act() { close(); if (one !== value) turn({ [knob.id]: one }) } })),
         !all && rest.length > 0 && listRow({ name: say('knobs.all', { count: rest.length }), kind: 'knob-apart', act() { all = true; again() } }),
         five !== false && listRow({ name: five ? say('knobs.try_five.long', { time: five }) : say('knobs.try_five'), kind: 'knob-apart', act() { close(); door.tryFive(knob.id) } })
       ].filter(Boolean)

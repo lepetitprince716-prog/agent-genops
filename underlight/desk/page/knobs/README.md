@@ -35,7 +35,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | `canTryFive(knob)` | whether the picture on top can be drawn five times now |
 | `drawAtOnce(on)` | the person chooses when to draw |
 
-Not every door has these: `key()` gives the one button that draws, and the panel puts it at its foot; `openStyles()` opens the place where styles are chosen, unless `wearsStyles()` says that this card has none; `undo()` gives what takes the last giving back back, or nothing; `others()` more rows for the list of other parameters, `[{ name, act }]`; `extra()` elements of the door that belong under the rulers, such as what should not be in the picture.
+Not every door has these: `key()` gives the one button that draws, and the panel puts it at its foot; `openStyles()` opens the place where styles are chosen, unless `wearsStyles()` says that this card has none; `undo()` gives what takes the last giving back back, or nothing; `others()` more rows for the list of other parameters, `[{ name, act }]`; `face(knob, value)` a small picture for a row of a list, no higher than the row, or nothing; `extra()` elements of the door that belong under the rulers, such as what should not be in the picture.
 
 `five(version)`: `{ knob, ratio, look: { x, y }, value, drawing, pictures: [{ number, value, src, drawing, share, preview }] }`, in the order they hang. `value` is that of the picture before. `look` is the place to begin with, 0 to 1, or nothing for the middle. `number` counts as the server does. `src` is there when a picture is finished; `drawing`, `share` and `preview` belong to the one that is being drawn. `hang(door, version)` asks for it at every `heed`.
 

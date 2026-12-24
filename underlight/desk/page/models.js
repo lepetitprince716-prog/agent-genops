@@ -32,8 +32,11 @@ const from = fit => say(`models.from.${FROM[fit.text.split('.').at(-1)] ?? 'card
 function face({ id, jobs }) {
   const uses = desk.cards.filter(card => !card.opens && card.pictures?.to && card.models.some(one => one.loads === id))
   const card = uses.find(({ envelope }) => jobs.includes(envelope)) ?? uses[0]
-  if (!card) return null
-  // a strip belongs to the options of the card's own choice, and to its models where it has none
-  const strip = !card.settings.some(({ kind, stands_for }) => kind === 'choice' && !stands_for) && card.pictures.samples
-  return h('i', { class: 'face', style: strip ? `--of:${card.models.length};--place:${card.models.findIndex(one => one.loads === id)};background-image:url("${strip}")` : `background-image:url("${card.pictures.to}")` })
+  return card ? sample(card, one => one.loads === id) ?? h('i', { class: 'by-model', style: `background-image:url("${card.pictures.to}")` }) : null
+}
+
+/** One square of the strip with the same picture by each model of a card. A strip belongs to the options of the card's own choice, and to its models where it has none. */
+export function sample(card, isIt) {
+  const strip = !card.settings.some(({ kind, stands_for }) => kind === 'choice' && !stands_for) && card.pictures?.samples
+  return strip ? h('i', { class: 'by-model', style: `--of:${card.models.length};--place:${card.models.findIndex(isIt)};background-image:url("${strip}")` }) : null
 }

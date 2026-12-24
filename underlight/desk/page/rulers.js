@@ -7,6 +7,7 @@ import { canTry, giveBack, nameOfDial, own, set, stylesWith, takeBack, tried, va
 import { writings } from './controls.js'
 import { drawers, wornBase } from './wearing.js'
 import { widest } from './table.js'
+import { sample } from './models.js'
 import { canGive, give } from './given.js'
 import { panel } from './knobs/panel.js'
 import { pair } from './knobs/pair.js'
@@ -184,6 +185,7 @@ export const door = {
     show()
     if (await act('draw_at_once', { on })) askAgain()
   },
+  face: (knob, value) => knob.id === 'model' ? sample(desk.card, one => one.id === value) : null,
   openStyles: () => drawers('style'),
   wearsStyles: () => !desk.card.page,
   others: () => desk.card.page ? [] : [desk.offers.has('open_training') && { name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }, canGive(desk.card) && { name: say('desk.give'), act: () => give(desk.card, model()) }].filter(Boolean),
