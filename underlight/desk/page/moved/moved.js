@@ -112,7 +112,7 @@ export const choicesOf = card => [
 /** A second picture that shows how or who. It lies beside the words until it is taken off or something was drawn with it. */
 function example(card) {
   const name = pickedFor(card).example, folder = name?.split('/').slice(0, -1).join('/') ?? ''
-  if (name) return h('div', { class: 'acts example' }, h('img', { src: `/view?${new URLSearchParams({ type: 'input', subfolder: folder, filename: name.split('/').at(-1) })}`, alt: say(`card.${card.id}.like`) }), act('back', say('moved.no_example'), { onclick: () => pick(card, 'example', undefined) }))
+  if (name) return h('div', { class: 'acts example' }, h('img', { src: `/api/view?${new URLSearchParams({ type: 'input', subfolder: folder, filename: name.split('/').at(-1) })}`, alt: say(`card.${card.id}.like`) }), act('back', say('moved.no_example'), { onclick: () => pick(card, 'example', undefined) }))
   return h('div', { class: 'acts example' }, act('image', say(`card.${card.id}.like`), { onclick: () => choose(card) }))
 }
 
@@ -121,7 +121,7 @@ function choose(card) {
     const form = new FormData()
     form.append('image', file.files[0])
     form.append('subfolder', 'underlight')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) return
     const { name, subfolder } = await answer.json()
     pick(card, 'example', `${subfolder}/${name}`)

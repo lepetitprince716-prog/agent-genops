@@ -80,7 +80,7 @@ function bringTo(node) {
     const form = new FormData()
     form.append('image', file.files[0])
     form.append('subfolder', 'underlight')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) return void app.extensionManager.toast.add({ severity: 'warn', summary: say('desk.closed'), life: 8000 })
     const { subfolder, name } = await answer.json(), field = node.widgets.find(widget => widget.name === 'picture')
     field.value = `${subfolder}/${name}`

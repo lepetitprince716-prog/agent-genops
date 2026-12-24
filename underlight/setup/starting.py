@@ -9,6 +9,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from ..hub import Call, Comfy, Repair, Trouble, places
@@ -309,7 +310,7 @@ def _launch(call: Call, last: places.LastStart, line: tuple[str, ...], url: str)
     process = None
     for flags in (window | apart, window):
         try:
-            process = subprocess.Popen(command, cwd=last.folder, creationflags=flags, startupinfo=_minimised(), env=_clean())
+            process = subprocess.Popen(command, cwd=last.folder, creationflags=flags, startupinfo=_minimised(), env=_clean(), **_by_itself())
             break
         except PermissionError:
             continue
@@ -322,6 +323,12 @@ def _launch(call: Call, last: places.LastStart, line: tuple[str, ...], url: str)
     started = Started(url, process.pid, psutil.Process(process.pid).create_time())
     places.write(_NOTE, json.dumps(vars(started)))
     return started
+
+
+def _by_itself() -> dict[str, Any]:
+    """Only Windows opens a window for it. Elsewhere it would write into the terminal or the pipe of whoever called us, and break off when that closes."""
+    nothing = subprocess.DEVNULL
+    return {} if sys.platform == "win32" else {"stdin": nothing, "stdout": nothing, "stderr": nothing, "start_new_session": True}
 
 
 def _minimised():

@@ -3,6 +3,7 @@
 Every line runs as it stands in PowerShell 5.1, cmd and bash. PowerShell 5.1 drops the double quotes inside an argument and every argument
 that is empty, so no line holds either: a setting is a word of its own (`--mark NAME`), several values name their word again
 (`--asked_for cfg --asked_for steps`), nothing is `--added=`, and what is deeper is written the way Python writes it, `"[{'box': [0.1, 0.2]}]"`.
+Outside Windows there are only bash and its like, and a folder with a sign they would act on between double quotes stands between single ones.
 """
 from __future__ import annotations
 
@@ -10,11 +11,15 @@ import ast
 import difflib
 import json
 import re
+import shlex
+import sys
 from typing import Any
 
 SETTINGS = "settings"
 _ACTED_ON = re.compile(r"""[\x00-\x1f$`%!"\u201c-\u201f]""")
 """Even between quotes."""
+_BASH_ACTS_ON = re.compile(r"""[$`!"]|\\\\""")
+"""Between double quotes. Between single ones it acts on nothing."""
 _ALSO_INSIDE = re.compile(r"""[\x00-\x1f$`%!"'\\\x7f\u0085\u2018-\u201f\u2028\u2029]""")
 _CLOSE = 0.8
 
@@ -34,6 +39,14 @@ def words(fields: Fields, given: dict[str, Any]) -> list[str] | None:
                     return None
                 said.append(_said(one, piece if isinstance(piece, str) else str(piece).lower() if isinstance(piece, bool) else _deep(piece)))
     return said
+
+
+def quoted(word: str) -> str:
+    if re.fullmatch(r"[\w./:+-][\w./:=+-]*", word):
+        return word
+    if sys.platform != "win32" and _BASH_ACTS_ON.search(word):
+        return shlex.quote(word)
+    return f'"{word}{word[len(word.rstrip(chr(92))):]}"'
 
 
 def heard(fields: Fields, typed: list[str]) -> tuple[dict[str, Any], str]:
@@ -97,8 +110,7 @@ def _read(value: str) -> Any:
 
 
 def _said(name: str, value: str) -> str:
-    whole = value if re.fullmatch(r"[\w./:+-][\w./:=+-]*", value) else f'"{value}{value[len(value.rstrip(chr(92))):]}"'
-    return f"--{name}={whole if value else ''}" if not value or value.startswith("-") else f"--{name} {whole}"
+    return f"--{name}={quoted(value) if value else ''}" if not value or value.startswith("-") else f"--{name} {quoted(value)}"
 
 
 def _deep(value: Any) -> str:

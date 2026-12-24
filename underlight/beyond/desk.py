@@ -121,4 +121,4 @@ def _shown(call: Call, sheet: str, version: str, laid: papers.Paper) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     name = f"underlight-paper-{hashlib.sha256(paper.tobytes()).hexdigest()[:12]}.jpg"
     paper.save(folder / name, quality=88)
-    return f"/view?filename={quote(name)}&type=temp"
+    return f"/api/view?filename={quote(name)}&type=temp"

@@ -204,7 +204,7 @@ class WithoutComfy(unittest.IsolatedAsyncioTestCase):
             calls.append(call.language)
             return {}
 
-        args = SimpleNamespace(args=SimpleNamespace(listen="127.0.0.1", port=1))
+        args = SimpleNamespace(args=SimpleNamespace(listen="127.0.0.1", port=1, tls_keyfile=None, tls_certfile=None))
         with mock.patch.dict("sys.modules", {"comfy": SimpleNamespace(cli_args=args), "comfy.cli_args": args}), mock.patch.object(http_door, "places"), mock.patch.object(http_door.requests, "bring_back"), mock.patch.object(http_door, "watch", nothing), mock.patch.object(http_door.operations, "run", run):
             http_door.open_door(SimpleNamespace(routes=routes, loop=asyncio.get_running_loop()))
             page = await self.serve(routes)

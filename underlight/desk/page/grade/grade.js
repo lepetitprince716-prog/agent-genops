@@ -112,7 +112,7 @@ export function gradeOver(version, name, width, card, away) {
     const form = new FormData()
     form.append('image', file)
     form.append('subfolder', 'underlight')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) return
     const { name, subfolder } = await answer.json()
     lend({ file: `${subfolder}/${name}` })

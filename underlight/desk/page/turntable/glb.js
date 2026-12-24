@@ -4,7 +4,7 @@ const WIDE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
 
 export const addressOf = of => {
   const cut = of.lastIndexOf('/')
-  return `/view?${new URLSearchParams({ filename: of.slice(cut + 1), subfolder: of.slice(0, Math.max(cut, 0)), type: 'output' })}`
+  return `/api/view?${new URLSearchParams({ filename: of.slice(cut + 1), subfolder: of.slice(0, Math.max(cut, 0)), type: 'output' })}`
 }
 
 const known = new Map()

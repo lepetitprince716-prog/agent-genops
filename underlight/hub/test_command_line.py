@@ -106,6 +106,19 @@ class Typed(unittest.TestCase):
     def test_bash(self):
         self._through("bash", ".sh", "utf-8", "", ["bash"])
 
+    @unittest.skipIf(sys.platform == "win32" or not shutil.which("bash"), "needs bash")
+    def test_bash_acts_on_no_sign_in_a_folder(self):
+        within = self.folder
+        self.steps = [("wait", {"id": "k7dq"})]
+        for name in ("R&D", "O'Neil", "a(b)", "a;b", "#1", "a[b]", "50%", "a%20b", "so!x", "$HOME", "`pwd`", 'a "b"', "a\\b\\"):
+            self.folder = within / name
+            self.folder.mkdir()
+            (self.folder / "cli.py").write_text(ECHO, encoding="utf-8")
+            (program := self.folder / "python").write_text('#!/bin/sh\nexec "$REAL" "$@"\n', encoding="utf-8")
+            program.chmod(0o755)
+            with self.subTest(name), mock.patch.dict(os.environ, REAL=sys.executable), mock.patch.object(sys, "executable", str(program)):
+                self._through("bash", ".sh", "utf-8", "set -o history -o histexpand", ["bash"])
+
     @unittest.skipUnless(sys.platform == "win32", "Windows only")
     def test_only_powershell_needs_a_sign_before_a_program_in_quotes(self):
         ask = [sys.executable, "-B", "-c", f"import sys; sys.path[:0] = [{str(PACK / 'hub')!r}]; import terminal; print(terminal.is_powershell())"]

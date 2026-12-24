@@ -110,7 +110,7 @@ def _make_folders(base: Path) -> None:
 
 
 def _nodes(port: int, folder: str) -> set[str]:
-    return {name for name, node in _asked(port, "/object_info").items() if node.get("python_module", "").endswith(folder)}
+    return {name for name, node in _asked(port, "/api/object_info").items() if node.get("python_module", "").endswith(folder)}
 
 
 @contextmanager
@@ -124,7 +124,7 @@ def _running(comfyui: Path, base: Path, port: int) -> Iterator[Path]:
             if program.poll() is not None:
                 break
             try:
-                _asked(port, "/system_stats")
+                _asked(port, "/api/system_stats")
                 break
             except (URLError, OSError):
                 time.sleep(1)

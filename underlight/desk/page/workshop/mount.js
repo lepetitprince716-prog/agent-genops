@@ -170,7 +170,7 @@ function chooseFile(card, { name, kind }) {
     form.append('image', file, file.name)
     form.append('subfolder', 'underlight')
     form.append('type', 'input')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) { desk.closed = !answer; return show() }
     const laid = await answer.json(), path = `${laid.subfolder}/${laid.name}`
     if (!onlyWords(card)) return pick(card, name, path)
@@ -212,6 +212,6 @@ async function carries(file, uploaded, sheet) {
   if (!/\.(png|webp|jpe?g)$/i.test(file.name) || !desk.offers.has('read_workflow')) return
   const beginning = await file.slice(0, 4e6).text()
   if (!/"class_type"|"last_node_id"|"nodes"\s*:/.test(beginning)) return
-  desk.carries = { sheet, file: uploaded, address: `/view?${new URLSearchParams({ filename: uploaded.split('/').pop(), subfolder: uploaded.split('/').slice(0, -1).join('/'), type: 'input' })}` }
+  desk.carries = { sheet, file: uploaded, address: `/api/view?${new URLSearchParams({ filename: uploaded.split('/').pop(), subfolder: uploaded.split('/').slice(0, -1).join('/'), type: 'input' })}` }
   show()
 }

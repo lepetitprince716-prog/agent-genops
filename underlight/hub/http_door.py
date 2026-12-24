@@ -16,7 +16,7 @@ from aiohttp import web
 
 from . import jobs, operations, paths, pictures, places, requests, texts
 from .call import Call, Door, Missed, Talk
-from .comfy import Comfy
+from .comfy import Comfy, address
 from .troubles import Trouble
 from .watcher import watch
 
@@ -49,12 +49,10 @@ def beside(server: Any) -> Iterator[Any]:
 def open_door(server: Any) -> None:
     from comfy.cli_args import args
 
-    host = "127.0.0.1" if args.listen in ("127.0.0.1", "0.0.0.0", "::", "0.0.0.0,::") else args.listen.split(",")[0]
-    url = f"http://{f'[{host}]' if ':' in host else host}:{args.port}"
+    comfy = Comfy(address(args))
     here = places.inside()
-    places.remember(url, here)
+    places.remember(comfy.url, here)
     requests.bring_back(here)
-    comfy = Comfy(url)
     routes = server.routes
     server.loop.create_task(watch(Call("en", "page", here, comfy)))
 

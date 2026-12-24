@@ -13,7 +13,7 @@ async function laid(file) {
   const form = new FormData()
   form.append('image', file, file.name || 'picture.png')
   form.append('subfolder', 'underlight')
-  const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+  const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
   if (!answer?.ok) return null
   const { name, subfolder } = await answer.json()
   return { ref: `${subfolder}/${name}`, address: address(`${subfolder}/${name}`) }
@@ -22,7 +22,7 @@ async function laid(file) {
 /** Where a file lies that ComfyUI knows by this name: in its input folder, or in the other with [output] behind it. */
 function address(ref) {
   const [, path, type] = ref.match(/^(.*?)(?: \[(input|output)\])?$/)
-  return `/view?${new URLSearchParams({ type: type ?? 'input', subfolder: path.split('/').slice(0, -1).join('/'), filename: path.split('/').at(-1) })}`
+  return `/api/view?${new URLSearchParams({ type: type ?? 'input', subfolder: path.split('/').slice(0, -1).join('/'), filename: path.split('/').at(-1) })}`
 }
 
 function otherPicture(version, sheet) {

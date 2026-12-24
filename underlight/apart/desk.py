@@ -203,7 +203,7 @@ def _lent(name: str, made: Callable[[], Image.Image]) -> str:
     if not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
         made().save(path, **({"quality": 88} if path.suffix == ".jpg" else {"compress_level": 1}))
-    return f"/view?filename={name}&type=temp"
+    return f"/api/view?filename={name}&type=temp"
 
 
 def _shown(file: Path, seen: list[Found]) -> str:

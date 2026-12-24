@@ -1,3 +1,4 @@
+import asyncio
 import contextlib
 import io
 import json
@@ -314,6 +315,19 @@ class Start(InAFolder):
             self.assertEqual([pack["version"] for pack in sets.wanted(at_start.read(self.home))["packs"]], expected)
         with self.assertRaises(Trouble):
             sets.without_pack(self.call, at_start.read(self.home), "gguf")
+
+    def test_the_set_is_settled_wherever_comfyui_listens(self):
+        """A set whose ComfyUI is never heard to answer goes back at the next start."""
+        here = "https://[::1]:8199"
+
+        async def start():
+            settled = asyncio.Event()
+            with mock.patch.object(places, "last_start", return_value=mock.Mock(url=here)), mock.patch.object(places, "inside", return_value=self.call.places), \
+                 mock.patch.object(settling.Comfy, "answers", lambda comfy: comfy.url == here), mock.patch.object(settling, "settle", lambda call, loop=asyncio.get_running_loop(): loop.call_soon_threadsafe(settled.set)):
+                settling.watch_start(types.SimpleNamespace(loop=asyncio.get_running_loop(), port=8199))
+                await asyncio.wait_for(settled.wait(), 5)
+
+        asyncio.run(start())
 
     @unittest.skipUnless(os.name == "nt", "the lock is held per process on Windows")
     def test_a_second_comfyui_with_the_same_folders_does_not_count_as_a_start(self):

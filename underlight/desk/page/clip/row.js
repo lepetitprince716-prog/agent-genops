@@ -9,7 +9,7 @@ import { back, choices } from './choices.js'
 import { begun } from '../begun.js'
 
 const MOST = 8, USUAL = 2
-const inside = (file, type) => { const parts = file.replace(/ \[\w+\]$/, '').split('/'), name = parts.pop(); return `/view?${new URLSearchParams({ filename: name, subfolder: parts.join('/'), type: / \[output\]$/.test(file) ? 'output' : type })}` }
+const inside = (file, type) => { const parts = file.replace(/ \[\w+\]$/, '').split('/'), name = parts.pop(); return `/api/view?${new URLSearchParams({ filename: name, subfolder: parts.join('/'), type: / \[output\]$/.test(file) ? 'output' : type })}` }
 
 /** Pictures in the order in which they are seen, with the seconds between them. */
 export function rowOver(version, name, width, card, away) {
@@ -32,7 +32,7 @@ export function rowOver(version, name, width, card, away) {
     const form = new FormData()
     form.append('image', file)
     form.append('subfolder', 'underlight')
-    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    const answer = await fetch('/api/upload/image', { method: 'POST', body: form }).catch(() => null)
     if (!answer?.ok) { desk.closed = !answer; return show() }
     const { subfolder, name } = await answer.json()
     add({ given: { file: `${subfolder}/${name}` }, src: URL.createObjectURL(file), seconds: USUAL })

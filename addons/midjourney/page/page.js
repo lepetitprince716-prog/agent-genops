@@ -93,7 +93,7 @@ async function takeIn(file) {
     form.append('image', file, file.name || 'picture.png')
     form.append('subfolder', 'underlight')
     form.append('type', 'input')
-    const { subfolder, name } = await (await fetch('/upload/image', { method: 'POST', body: form })).json()
+    const { subfolder, name } = await (await fetch('/api/upload/image', { method: 'POST', body: form })).json()
     const answer = await ask('midjourney_take_in', { sheet, version, file: `${subfolder}/${name}` })
     wrong = answer.ok ? null : answer.trouble
     if (answer.ok) await lift(sheet)

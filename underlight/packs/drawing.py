@@ -73,7 +73,7 @@ def _told(call: Call, offer: Offer, name: str, was: trying.Tried | None, now: tr
         if tried and tried.picture:
             file = f"{offer.id}-{name}-{which}.png".replace(" ", "-")
             (folder / file).write_bytes(tried.picture)
-            told[which] = f"/view?type=temp&subfolder=underlight&filename={file}"
+            told[which] = f"/api/view?type=temp&subfolder=underlight&filename={file}"
     told["alike"] = trying.alike(was.picture, now.picture) if was and was.picture else None
     return told
 
