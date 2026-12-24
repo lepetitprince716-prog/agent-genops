@@ -8,7 +8,7 @@ Teaches a model a style, or a character of your own, from pictures you may use. 
 | Look over | `train_check` | shows copies, small and odd ones, with the reason; you decide |
 | Describe | `train_words` | your AI looks at a handful at a time and writes; or the describer on this computer |
 | Train | `train_run` | starts, pauses, goes on |
-| Compare | `train_compare` | the same words and seeds, without the style and with each version |
+| Compare | `train_compare` | the same words and seeds, without the style and with the last four versions |
 | Keep | `train_keep` | one clean file in the styles folder, ready for the first card |
 
 `train_status` says where a training stands and what comes next.
@@ -27,20 +27,18 @@ The step Train has one main button. Its line says who trains and for how long (`
 
 A question an AI has for the person is shown here as well as on the desk, and can be answered in either place.
 
-`on_the_page.py` holds what only the page needs.
-
 ## Who trains, and how
 
 Nobody has to choose: `train_run` takes the first way.
 
-- `train_ways` tells who can do this training on this computer, best first, with minutes where somebody measured them, and who cannot and why. What a trainer has no name for stands in `goes_without`, also in the answers of `train_recipe` and `train_run`. `look` names a folder with a trainer the person has already.
+- `train_ways` tells who can do this training on this computer, best first, with minutes where somebody measured them, and who cannot and why. What a trainer has no name for stands in `goes_without`, also in `train_recipe`; `train_run` says it. `look` names a folder with a trainer the person has already.
 - `train_try` lets it learn for 25 steps in `run/try/` and keeps nothing: seconds, memory, what was given up for it, and whether the file has as many pairs of layers as it should and none of them empty. The training begins with what the try found out.
 - `train_recipe` shows every setting with its reason beside the value of the recipe, in our words, and changes them, or takes another trainer. It is open until something was learnt.
 - `train_connect` connects a trainer that is not known here with one `about.json`, data only. Called with nothing it answers with `trainers/example.json`, the names of the bases and their files, and what each part means, taken from `about.py`. The person is asked and sees which program runs, from which folder and with which Python; another Python outside that folder is refused. It is kept in `training/connections/`.
 
 ## Where things are
 
-One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
+One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. On Windows a killed keeper ends the trainer too.
 
 One start of a trainer may be several programs, one after the other: some prepare the pictures first. When the memory of the card is full before the first version is kept, the keeper takes the next step of the recipe's `ladder` that this copy knows, begins again, and `run.eased` holds what was given up. Windows does not let a card run full, it puts the rest into main memory and everything becomes ten times slower; more than 1.5 GB there, beside the blocks that were put there on purpose, counts as full. A card that somebody else already held is not eased, it is told who. What else goes wrong comes back in kinds (`hearing.py`), each with a way out and the last lines of the log. When nothing was learnt and it fails twice at the same step (`run.failed_at`), the first way out is another trainer. A trainer that cannot save when it is asked goes on from its last kept state, whoever got the card, and the answer says how many steps are done again (`run.lost`).
 
@@ -50,11 +48,11 @@ Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). 
 
 After a change to a list of packages run `python underlight/training/trainers/renew.py [folder of the trainer]`. It looks up size and hash of each and writes `wheels.json` anew; without a folder it takes `trainers/python-3.12.txt`. The list of a trainer is what lay in the Python it really trained with, not what its authors allow.
 
-`train_ways(look="everywhere")` looks for trainers somebody has (`trainers/finding.py`): at the top of each disk and one level below, in folders that sound like training, where Stability Matrix and Pinokio keep things, and behind the Python programs of that moment. A start file (`.bat`, `.cmd`, `.ps1`, `.sh`) in or beside the folder tells where a Python lies that is somewhere else. It takes five seconds at most, opens no other folder, and what it finds is remembered.
+`train_ways(look="everywhere")` looks for trainers somebody has (`trainers/finding.py`): in the home folder, Desktop, Documents, Downloads and each disk, one level below too, in folders that sound like training, where Stability Matrix and Pinokio keep things, and behind running Python programs. A start file (`.bat`, `.cmd`, `.ps1`, `.sh`) in or beside the folder tells where a Python lies that is somewhere else. It takes five seconds at most, opens no other folder, and what it finds is remembered.
 
 ## Out and back
 
-`train_take_out` writes a training into a folder for a computer with Linux and nothing but a terminal: pictures, descriptions, the settings of one trainer, `README.txt` and `start.sh`. Paths in the settings are seen from the folder; `start.sh` puts the full ones into `result/` and starts the trainer from there. It says what is missing, asks once, and the training goes on when the terminal is closed. What a trainer needs on an empty computer stands as `installs` in its `about.json`; without it, `start.sh` asks for a copy that is there already (`TRAINER=/folder`). `training.json` says which training it is and is copied into `result/`, so that folder alone finds its way home. After an early end only a trainer that finds its last state by itself goes on; for the others `start.sh` says so and begins anew only with `again`, which puts what was there aside as `result-1`.
+`train_take_out` writes a training into a folder for a computer with Linux and nothing but a terminal: pictures, descriptions, the settings of one trainer, `README.txt` and `start.sh`. Paths in the settings are seen from the folder; `start.sh` puts the full ones into `result/` and starts the trainer with them. It says what is missing, asks once, and the training goes on when the terminal is closed. What a trainer needs on an empty computer stands as `installs` in its `about.json`; without it, `start.sh` asks for a copy that is there already (`TRAINER=/folder`). `training.json` says which training it is and is copied into `result/`, so that folder alone finds its way home. After an early end only a trainer that finds its last state by itself goes on; for the others `start.sh` says so and begins anew only with `again`, which puts what was there aside as `result-1`.
 
 `train_bring_back` takes finished files of any trainer. `layers.py` reads the base from the names and widths of the layers, `layers.json` holds what each base looks like. Names that ComfyUI passes over in silence are put right, the numbers stay byte for byte, and what the trainer noted in the file is left behind. Who trained it is told only when `training.json` or the file says so, because several trainers give the layers the same names. Six digits at the end of a name are looks at all pictures, more are steps. Only `.safetensors`: opening the older kinds can run a program.
 
@@ -68,7 +66,7 @@ Add a file to `recipes/`. It names the base, how descriptions are written, and `
 
 ## A new trainer
 
-Add a folder to `trainers/` with an `about.json`: what the trainer is called and where, how its folder is recognised, which bases it can do with which program, where the words stand that it takes, which files it is handed, what ours are called there, and what its output looks like. `about.py` says what each part means and refuses what it does not know. What data cannot say goes into `connect.py` beside it: any of `counts(total, save_every, look)`, `prepare(plan, files)`, `runs(plan, runs)`, `seen(plan, place, part)`, `ask_to_stop(plan, place, part)`, `as_today(told)`. The rest of this folder knows no trainer by name, and a test looks.
+Add a folder to `trainers/` with an `about.json`: what the trainer is called and where, how its folder is recognised, which bases it can do with which program, where the words stand that it takes, which files it is handed, what ours are called there, and what its output looks like. `about.py` says what each part means and refuses what it does not know. What data cannot say goes into `connect.py` beside it: any of `counts(total, save_every, look)`, `prepare(plan, files)`, `leaves_out(plan)`, `runs(plan, runs)`, `seen(plan, place, part)`, `ask_to_stop(plan, place, part)`, `as_today(told)`. The rest of this folder knows no trainer by name, and a test looks.
 
 - **The copy is asked, not the calendar.** `knowing.py` reads out of the source text which words a copy takes, without running it. What it does not know is left out and told; what stands in `needs` and is missing refuses the copy.
 - `handing.py` turns our values into its files and commands, `hearing.py` its log and files into `Seen`. `seen` counts in steps of the whole training, also for a trainer that begins at zero after a pause.
@@ -83,7 +81,7 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 
 - An exit code of 0 does not mean that the trainer finished. `seen` reads what it wrote.
 - After a pause sd-scripts counts from zero, with or without `skip_until_initial_step`, and the step in its state is the one of that start alone. It is handed the whole length, so that the pace of learning goes on where it was, and the keeper ends it when the steps are done.
-- A stop sent before the first step is thrown away by the trainer. The keeper waits, then ends it.
+- A stop sent before the first step is thrown away by the trainer, so the keeper ends it at once.
 - Fizgig counts in looks at all pictures, not in steps. Its looks are spread evenly over ours. It saves only at the end of a look, so it is asked to stop when that end is less than 25 seconds away; otherwise it is ended at once and goes on from the last version. It loads the word lists of Anima, SDXL and MOSS-Image from Hugging Face when they are not in its cache, and may not do that when started from here: train or fetch that model in Fizgig once.
 - Pictures on the way come from the trainer itself, for recipes with `shows` and cards with a size for them. Where nobody has tried whether they fit into the card, there is none, and the page waits for the comparison.
 - Krea 2 learns on its raw base and is drawn with the quick one: the makers of musubi-tuner advise it so. We have not looked at a finished style on the quick one yet. Both files are needed, 35 GB to train and 19 GB to draw.
@@ -94,7 +92,7 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 
 ## Rehearsing
 
-`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step, `UNDERLIGHT_PRACTICE_HOLD=20` lets the first start learn no further than step 20 until somebody stops it, `UNDERLIGHT_PRACTICE_FULL=2` lets the first two starts end with a full card, `UNDERLIGHT_PRACTICE_GUEST=<name>` puts somebody else on it, `UNDERLIGHT_PRACTICE_OLD=1` makes a trainer that takes no orders, `UNDERLIGHT_PRACTICE_SILENT=1` one that ends without a word. The stand-in plays every trainer, also one the person named: nobody's own program is started in a rehearsal. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. The describer on this computer has a stand-in too, whose words say that nobody looked. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
+`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step, `UNDERLIGHT_PRACTICE_HOLD=20` lets the first start learn no further than step 20 until somebody stops it, `UNDERLIGHT_PRACTICE_FULL=2` lets the first two starts end with a full card, `UNDERLIGHT_PRACTICE_GUEST=<name>` puts somebody else on it, `UNDERLIGHT_PRACTICE_OLD=1` makes a trainer that takes no orders, `UNDERLIGHT_PRACTICE_SILENT=1` one that ends without a word. The stand-in plays every trainer, also one the person named: nobody's own program is started in a rehearsal. The page and `train_run` say that it is a rehearsal, and nothing goes into the styles folder. The describer on this computer has a stand-in too, whose words say that nobody looked. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
 
 For a real training on the card, with ComfyUI running:
 
