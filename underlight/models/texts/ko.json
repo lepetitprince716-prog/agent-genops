@@ -159,6 +159,7 @@
  "models.short.anima-stage": "무대 그대로 애니메이션풍으로 그려요.",
  "models.short.moss-turbo-stage": "무대 그대로, 어떤 방식으로든 빠르게.",
  "models.short.moss-stage": "무대 그대로, 조금 느리게, Civitai 없이.",
+ "models.short.wan22-5b": "더 작은 모델로 그림을 움직이게 해요.",
  "models.short.wan22-from-words": "한마디로 짧은 영상을 만들어요.",
  "models.short.wan22-from-words-base": "한마디로 영상을, 조금 느리게, Civitai 없이.",
  "models.joined.circle-it": "한 곳 고치기, 얼굴과 손, 레이어 나누기.",

@@ -25,7 +25,7 @@ dialog .inside .head { height: auto; min-height: 0; padding: 0; display: flex; j
 .inside .models { gap: 28px }
 .inside .models li { grid-template-columns: 112px minmax(0, 1fr); gap: 0 18px; align-items: start; justify-items: stretch }
 .models li > div { grid-column: 2; display: grid; justify-items: start }
-.by-model { display: block; aspect-ratio: 4 / 3; border-radius: 2px; background: center / cover; box-shadow: 0 2px 8px var(--shadow) }
+.by-model { display: block; position: relative; aspect-ratio: 4 / 3; border-radius: 2px; background: center / cover; box-shadow: 0 2px 8px var(--shadow) }
 .by-model[style*='--of'] { background-size: calc(var(--of) * 100%) auto; background-position: calc(var(--place) / (var(--of) - 1) * 100%) 50% }
 .models .small { font: var(--type-small); color: var(--soft); margin-top: 2px }
 .models .small > :not(:last-child) { margin-inline-end: 14px }

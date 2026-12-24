@@ -159,6 +159,7 @@
  "models.short.anima-stage": "照搭好的場景畫動漫插畫。",
  "models.short.moss-turbo-stage": "照搭好的場景畫，什麼畫法都行，又快。",
  "models.short.moss-stage": "照搭好的場景畫，慢一點，不經過 Civitai。",
+ "models.short.wan22-5b": "讓圖動起來，模型小一點。",
  "models.short.wan22-from-words": "一句話變成短片。",
  "models.short.wan22-from-words-base": "一句話變成短片，慢一點，不經過 Civitai。",
  "models.joined.circle-it": "改一處，修臉和手，拆成圖層。",

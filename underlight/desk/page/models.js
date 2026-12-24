@@ -1,4 +1,5 @@
 import { h } from './dom.js'
+import { icon } from './icons.js'
 import { known, say, size } from './server.js'
 import { desk } from './state.js'
 
@@ -32,7 +33,7 @@ const from = fit => say(`models.from.${FROM[fit.text.split('.').at(-1)] ?? 'card
 function face({ id, jobs }) {
   const uses = desk.cards.filter(card => !card.opens && card.pictures?.to && card.models.some(one => one.loads === id))
   const card = uses.find(({ envelope }) => jobs.includes(envelope)) ?? uses[0]
-  return card ? sample(card, one => one.loads === id) ?? h('i', { class: 'by-model', style: `background-image:url("${card.pictures.to}")` }) : null
+  return card ? sample(card, one => one.loads === id) ?? h('i', { class: 'by-model', style: `background-image:url("${card.pictures.to}")` }, card.gives === 'clip' && h('i', { class: 'plays' }, icon('play'))) : null
 }
 
 /** One square of the strip with the same picture by each model of a card. A strip belongs to the options of the card's own choice, and to its models where it has none. */

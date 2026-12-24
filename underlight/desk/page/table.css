@@ -256,6 +256,8 @@
   .tall.dials .stage { flex: 1 1 0; min-height: 230px; container-type: size; display: flex }
   .tall.dials .picture { width: min(100cqw, (100cqh - var(--below)) * var(--ratio)) }
   .tall.dials .head { display: none }
+  /* a small picture is narrower than what is said of the one before */
+  .dials .under { width: 100cqw; margin-inline-start: calc(50% - 50cqw); border-radius: 3px; background: var(--leaf) }
 }
 /* on a telephone the picture stays in view while the rulers go by under it */
 @media (max-width: 520px) { .dials:not(.tooled) .stage { position: sticky; top: 0; z-index: 2; padding-block: 4px; background: var(--ground) } }

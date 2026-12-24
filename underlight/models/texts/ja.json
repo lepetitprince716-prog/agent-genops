@@ -159,6 +159,7 @@
  "models.short.anima-stage": "舞台のとおりに、アニメ調で描きます。",
  "models.short.moss-turbo-stage": "舞台のとおりに、好きな描き方で手早く。",
  "models.short.moss-stage": "舞台のとおりに。少し遅め、Civitai は不要です。",
+ "models.short.wan22-5b": "小さめのモデルで絵を動かします。",
  "models.short.wan22-from-words": "ひとことから短い動画を作ります。",
  "models.short.wan22-from-words-base": "ひとことから動画に。少し遅め、Civitai は不要です。",
  "models.joined.circle-it": "一か所の手直し、顔と手、レイヤー分けに。",

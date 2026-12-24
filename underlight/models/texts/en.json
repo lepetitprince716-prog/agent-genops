@@ -159,6 +159,7 @@
  "models.short.anima-stage": "Draws a stage as anime illustration.",
  "models.short.moss-turbo-stage": "Draws a stage in any manner, quickly.",
  "models.short.moss-stage": "Draws a stage in any manner, without Civitai.",
+ "models.short.wan22-5b": "Setting a picture in motion, with a smaller model.",
  "models.short.wan22-from-words": "A clip from one line.",
  "models.short.wan22-from-words-base": "A clip from one line, slower, without Civitai.",
  "models.joined.circle-it": "Changes a spot, mends faces, takes a picture apart.",
