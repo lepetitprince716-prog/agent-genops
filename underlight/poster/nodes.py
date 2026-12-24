@@ -13,6 +13,7 @@ from comfy_api.latest import io, ui
 from ..circle import file_of, pixels, texts_of
 from ..hub import places
 from . import compositions
+from .browser import one_browser
 from .faces import voices
 from .scene import flat_figure
 from .setting import Letters, canvas_of, laid, letters_of, propose
@@ -55,9 +56,10 @@ class SetLetters(io.ComfyNode):
     def execute(cls, picture: torch.Tensor, words: str, look: str, voice: str, poster: str) -> io.NodeOutput:
         colours = picture[0, ..., :3].float().cpu().numpy()
         fonts = places.inside().data / "fonts"
-        shown = _wanted(colours, words, "" if look == _AUTO else look, "" if voice == _AUTO else voice, poster, fonts)
-        figure = flat_figure(colours) if any(block.get("behind") for one in shown for block in one["blocks"]) else None
-        posters = tuple((one, tuple(found)) for one, found in zip(shown, letters_of(shown, fonts, colours.shape[1] / 1000, figure=figure)))
+        with one_browser():
+            shown = _wanted(colours, words, "" if look == _AUTO else look, "" if voice == _AUTO else voice, poster, fonts)
+            figure = flat_figure(colours) if any(block.get("behind") for one in shown for block in one["blocks"]) else None
+            posters = tuple((one, tuple(found)) for one, found in zip(shown, letters_of(shown, fonts, colours.shape[1] / 1000, figure=figure)))
         plain = np.rint(np.clip(colours, 0, 1) * 255).astype(np.uint8)
         made = [torch.from_numpy(laid(plain, one, found)).float().div_(255)[None] for one, found in posters]
         return io.NodeOutput(made, Set(posters, plain, file_of(cls.hidden)))

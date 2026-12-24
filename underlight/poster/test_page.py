@@ -1,13 +1,11 @@
 """The two slips of the page in a real browser, with what the server would answer put into their hands."""
 import json
-import shutil
-import tempfile
 import unittest
 from pathlib import Path
 
-from underlight.poster import BrowserNotFound, find_browser, read_scene, voices
-from underlight.poster.browser import Viewport, open_page
-from underlight.poster.test_poster import block_font, poster_picture
+from underlight.hub.places import ForNow
+from underlight.poster import BrowserNotFound, browser, find_browser, read_scene, voices
+from underlight.poster.test_poster import block_font, hold_a_browser, poster_picture
 
 PAGE = Path(__file__).resolve().parents[1] / "desk" / "page"
 DOT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'/%3E"
@@ -31,16 +29,17 @@ class Slips(unittest.TestCase):
             find_browser()
         except BrowserNotFound:
             raise unittest.SkipTest("no Edge or Chrome on this computer") from None
+        holder = ForNow(prefix="slips ")
+        cls.addClassCleanup(holder.cleanup)
+        cls.addClassCleanup(browser.finish_clearing, 30)
+        hold_a_browser(cls, Path(holder.name))
 
     def seen(self, script, **files):
         """What `script` finds out in a page of 700 by 800."""
         parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for path in [*(PAGE / name for name in ("dom.js", "sign.js", "icons.js", "pens.js")), *(path for folder in ("lettering", "saving", "knobs", "tool") for path in (PAGE / folder).glob("*.*"))] if path.suffix in (".js", ".css") and path.name != "mount.js"}
         parts |= {f"underlight/fonts/{name}": PAGE.parents[1] / "fonts" / name for name in ("speaks.js", "roles.css")}
         html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
-        # The browser's folder is cleared in the background, and on a busy computer after this test. TemporaryDirectory of Python 3.10 never gives up on it.
-        folder = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
-        with open_page(html, Viewport(700, 800, 1), assets={**parts, **files}, work_dir=folder, browser=None, timeout=60) as page:
+        with browser.open_page(html, browser.Viewport(700, 800, 1), assets={**parts, **files}, work_dir=None, browser=None, timeout=60) as page:
             return json.loads(page.evaluate("(async () => {" + DRAG + script + "})().then(found => JSON.stringify(found))"))
 
     def test_words_are_written_a_poster_is_taken_and_a_line_is_typed_over_and_dragged(self):

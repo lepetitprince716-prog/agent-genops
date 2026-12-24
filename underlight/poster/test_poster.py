@@ -9,7 +9,6 @@ import tempfile
 import threading
 import time
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
 from unittest import mock
@@ -188,6 +187,30 @@ class PosterTest(unittest.TestCase):
             render("<script>window.pageReady=Promise.reject(Error('broken page'))</script>", 50, 50, work_dir=folder)
         self.assertTrue(within(60, lambda: browsers_using(folder) == 0))
 
+    def test_pages_out_of_one_browser_never_find_the_files_of_the_page_before(self) -> None:
+        colour = lambda page: [round(float(share)) for share in page[5, 10, :3]]
+        page = '<link rel=stylesheet href="style.css">'
+        blue, green = ({"style.css": b"body{background:%b}" % paint} for paint in (b"#00f", b"#0f0"))
+        with mock.patch.object(browser, "_started", wraps=browser._started) as started, browser.one_browser(self.work):
+            self.assertEqual(colour(self.draw(page, 20, 10, assets=blue)), [0, 0, 1])
+            self.assertEqual(colour(self.draw(page, 20, 10, assets=green)), [0, 1, 0])
+            self.assertEqual(self.draw(page, 20, 10)[..., 3].max(), 0, "a page without files finds none")
+            self.assertEqual(started.call_count, 1)
+            with browser.open_page(page, browser.Viewport(20, 10), assets=blue, work_dir=self.work, browser=None, timeout=60):
+                self.assertEqual(colour(self.draw(page, 20, 10, assets=green)), [0, 1, 0])
+            self.assertEqual(started.call_count, 2, "a page beside an open one gets a browser of its own")
+
+    def test_after_a_page_that_fails_or_hangs_the_next_one_gets_another_browser(self) -> None:
+        folder = self.work / f"shared-{os.getpid()}"
+        with mock.patch.object(browser, "_started", wraps=browser._started) as started, browser.one_browser(folder):
+            for html, error in (("<script>window.pageReady=Promise.reject(Error('broken page'))</script>", RenderError), ("<script>window.pageReady=new Promise(()=>{})</script>", RenderTimeout)):
+                with self.assertRaises(error):
+                    render(html, 20, 10, work_dir=folder, timeout=4)
+            page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
+            np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
+            self.assertEqual(started.call_count, 3)
+        self.assertTrue(within(60, lambda: browsers_using(folder) == 0 and not list(folder.iterdir())))
+
     def test_missing_browser_is_explained(self) -> None:
         with mock.patch.dict(os.environ, {"PROGRAMFILES": "Z:/", "PROGRAMFILES(X86)": "Z:/", "LOCALAPPDATA": "Z:/", "PATH": "", "UNDERLIGHT_BROWSER": ""}):
             with self.assertRaisesRegex(BrowserNotFound, "Edge or Google Chrome is needed"):
@@ -212,6 +235,13 @@ class PosterTest(unittest.TestCase):
         self.assertNotIn(b"/Subtype /Image", data)
 
 
+def hold_a_browser(case: type[unittest.TestCase], folder: Path) -> None:
+    """For tests about posters and not about browsers: to start one takes a second here, and three on a busy computer."""
+    held = browser.one_browser(folder)
+    held.__enter__()
+    case.addClassCleanup(held.__exit__, None, None, None)
+
+
 def poster_picture(height: int, width: int, ground=(0.1, 0.16, 0.3)) -> tuple[np.ndarray, tuple[int, int, int, int]]:
     """An even ground with one orange figure right of the middle."""
     picture = np.full((height, width, 3), ground, np.float32) + np.random.default_rng(2).uniform(0, 0.03, (height, width, 3)).astype(np.float32)
@@ -228,6 +258,7 @@ class LetteringTest(unittest.TestCase):
         cls.addClassCleanup(holder.cleanup)
         cls.addClassCleanup(browser.finish_clearing, 30)
         cls.work = Path(holder.name)
+        hold_a_browser(cls, cls.work)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
         letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한补袜日周六三点起请自带梯子退潮写给小行星的信两幕剧老码头场")
@@ -440,13 +471,8 @@ class LetteringTest(unittest.TestCase):
         half[:, 200:] = snow
         pictures = {"night": np.broadcast_to(night, (600, 400, 3)).copy(), "snow": np.broadcast_to(snow, (600, 400, 3)).copy(), "half": half}
 
-        def lettered(name: str, language: str):
-            return [*self.set_all(pictures[name], self.propose(pictures[name], said[language], language=language))]
-
-        with ThreadPoolExecutor(4) as several:
-            jobs = {(name, language): several.submit(lettered, name, language) for name, language in product(pictures, said)}
-        for (name, language), job in jobs.items():
-            for one, cut in job.result():
+        for name, language in product(pictures, said):
+            for one, cut in self.set_all(pictures[name], self.propose(pictures[name], said[language], language=language)):
                 whole = laid(np.rint(pictures[name] * 255).astype(np.uint8), one, []) / 255
                 for piece in cut:
                     rows, columns = np.nonzero(piece.cover > 128)
@@ -460,82 +486,78 @@ class LetteringTest(unittest.TestCase):
 class OurVoicesTest(unittest.TestCase):
     """The faces that lie in the pack, with nothing fetched."""
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        holder = ForNow(prefix="voices ")
+        cls.addClassCleanup(holder.cleanup)
+        cls.addClassCleanup(browser.finish_clearing, 30)
+        cls.nothing = Path(holder.name) / "nothing"
+        cls.nothing.mkdir()
+        hold_a_browser(cls, Path(holder.name))
+
     def test_a_title_in_latin_letters_stands_in_our_voices_and_one_with_other_letters_in_a_whole_typeface(self) -> None:
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            picture, _ = poster_picture(720, 480)
-            for title, ours in (("The Lighthouse Keeper", True), ("Über die Dächer", True), ("¿Quién apagó el sol?", True), ("Źdźbło i żółw", True), ("Người giữ đèn", False), ("Смотритель маяка", False)):
-                with self.subTest(title):
-                    found = propose(picture, f"title: {title}", Path(holder), work_dir=Path(holder))
-                    said = {one["voice"] for one in found}
-                    self.assertEqual((len(found), "here" in said, len(said) == 3), (3, not ours, ours))
-                    lacks = {face.voice: face.lacks for face in faces() if "latin" in face.scripts}
-                    self.assertFalse([letter for voice in said - {"here"} for letter in title if letter in lacks[voice]])
+        picture, _ = poster_picture(720, 480)
+        for title, ours in (("The Lighthouse Keeper", True), ("Über die Dächer", True), ("¿Quién apagó el sol?", True), ("Źdźbło i żółw", True), ("Người giữ đèn", False), ("Смотритель маяка", False)):
+            with self.subTest(title):
+                found = propose(picture, f"title: {title}", self.nothing)
+                said = {one["voice"] for one in found}
+                self.assertEqual((len(found), "here" in said, len(said) == 3), (3, not ours, ours))
+                lacks = {face.voice: face.lacks for face in faces() if "latin" in face.scripts}
+                self.assertFalse([letter for voice in said - {"here"} for letter in title if letter in lacks[voice]])
 
     def test_three_posters_of_a_latin_title_differ_and_each_says_the_title_in_one_size(self) -> None:
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            for height, width in ((720, 480), (600, 600), (480, 720)):
-                picture, _ = poster_picture(height, width)
-                found = propose(picture, "title: What We Found at the Last Stop\nline: A play in two acts\nwhen: Friday 24 December, 7 pm\nwhere: Old Harbour Theatre", Path(holder), work_dir=Path(holder))
-                with self.subTest(shape=(height, width)):
-                    self.assertEqual(len({(one["look"], one["paper"]) for one in found}), 3)
-                    self.assertEqual(len({one["voice"] for one in found}), 3)
-                    self.assertIn("gallery", {one["look"] for one in found})
-                    if height != width:
-                        self.assertEqual("spine" in {one["look"] for one in found}, height > width)
-                    for one in found:
-                        said = {block["role"]: [row["text"].strip() for row in block["rows"]] for block in one["blocks"]}
-                        self.assertEqual(len({row["size"] for row in one["blocks"][0]["rows"]}), 1)
-                        self.assertNotIn(said["title"][0].split()[-1], ("the", "at"))
-                        self.assertIn(said["when"], (["Friday 24 December, 7\u202fpm"], ["Friday 24 December", "7\u202fpm"]))
+        for height, width in ((720, 480), (600, 600), (480, 720)):
+            picture, _ = poster_picture(height, width)
+            found = propose(picture, "title: What We Found at the Last Stop\nline: A play in two acts\nwhen: Friday 24 December, 7 pm\nwhere: Old Harbour Theatre", self.nothing)
+            with self.subTest(shape=(height, width)):
+                self.assertEqual(len({(one["look"], one["paper"]) for one in found}), 3)
+                self.assertEqual(len({one["voice"] for one in found}), 3)
+                self.assertIn("gallery", {one["look"] for one in found})
+                if height != width:
+                    self.assertEqual("spine" in {one["look"] for one in found}, height > width)
+                for one in found:
+                    said = {block["role"]: [row["text"].strip() for row in block["rows"]] for block in one["blocks"]}
+                    self.assertEqual(len({row["size"] for row in one["blocks"][0]["rows"]}), 1)
+                    self.assertNotIn(said["title"][0].split()[-1], ("the", "at"))
+                    self.assertIn(said["when"], (["Friday 24 December, 7\u202fpm"], ["Friday 24 December", "7\u202fpm"]))
 
     def test_a_look_that_cannot_stand_gives_way_to_another(self) -> None:
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            wide, _ = poster_picture(400, 800)
-            found = propose(wide, "title: The Lighthouse Keeper", Path(holder), look="spine", count=1, work_dir=Path(holder))
-            self.assertEqual(len(found), 1)
-            self.assertNotEqual(found[0]["look"], "spine")
-
+        wide, _ = poster_picture(400, 800)
+        found = propose(wide, "title: The Lighthouse Keeper", self.nothing, look="spine", count=1)
+        self.assertEqual(len(found), 1)
+        self.assertNotEqual(found[0]["look"], "spine")
 
     def test_a_title_in_latin_letters_stands_over_the_picture_where_the_sky_is_clear_and_nowhere_else(self) -> None:
         rough = np.random.default_rng(4).uniform(0, 1, (30, 45, 1)).repeat(16, 0).repeat(16, 1) * np.array((0.4, 0.5, 0.3)) + 0.05
         clear = rough.copy()
         clear[:220] = (0.72, 0.82, 0.92)
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            for picture, calm in ((clear, True), (rough, False)):
-                found = propose(picture.astype(np.float32), "title: Undertow", Path(holder), work_dir=Path(holder))
-                over = [one for one in found if not one["paper"]]
-                with self.subTest(calm=calm):
-                    self.assertEqual(bool(over), calm)
-                    for one in over:
-                        self.assertLess(max(row["y"] for row in one["blocks"][0]["rows"]), 220 / 720 * 1000)
+        for picture, calm in ((clear, True), (rough, False)):
+            found = propose(picture.astype(np.float32), "title: Undertow", self.nothing)
+            over = [one for one in found if not one["paper"]]
+            with self.subTest(calm=calm):
+                self.assertEqual(bool(over), calm)
+                for one in over:
+                    self.assertLess(max(row["y"] for row in one["blocks"][0]["rows"]), 220 / 720 * 1000)
 
     def test_a_square_picture_and_any_title_find_room_on_a_sheet_that_lies_and_on_one_that_stands(self) -> None:
         picture, _ = poster_picture(600, 600)
         scene = read_scene(picture)
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            for title, sheet in product(("Undertow", "Night Bakery", "What We Found at the Last Stop"), ((1414, 1000), (1000, 1414))):
-                words = {"title": title, "line": "A play in two acts", "when": "24 December, 7 pm", "where": "Old Harbour Theatre", "by": ""}
-                found = propose_for([{"scene": scene, "sheet": sheet, "like": "sheet", "cost": 0}], words, Path(holder), voice="loud", paper="#f7bd0f", work_dir=Path(holder))
-                with self.subTest(title, sheet=sheet):
-                    self.assertIsNotNone(found)
-                    sizes = {block["role"]: max(row["size"] for row in block["rows"]) for block in found[1]["blocks"]}
-                    self.assertEqual(len(sizes), 4)
-                    self.assertGreater(sizes["title"], 1.3 * sizes["when"])
+        for title, sheet in product(("Undertow", "Night Bakery", "What We Found at the Last Stop"), ((1414, 1000), (1000, 1414))):
+            words = {"title": title, "line": "A play in two acts", "when": "24 December, 7 pm", "where": "Old Harbour Theatre", "by": ""}
+            found = propose_for([{"scene": scene, "sheet": sheet, "like": "sheet", "cost": 0}], words, self.nothing, voice="loud", paper="#f7bd0f")
+            with self.subTest(title, sheet=sheet):
+                self.assertIsNotNone(found)
+                sizes = {block["role"]: max(row["size"] for row in block["rows"]) for block in found[1]["blocks"]}
+                self.assertEqual(len(sizes), 4)
+                self.assertGreater(sizes["title"], 1.3 * sizes["when"])
 
     def test_an_orange_picture_gets_orange_paper_and_no_brown_one(self) -> None:
         picture = np.full((720, 480, 3), (0.75, 0.75, 0.73), np.float32)
         picture[260:460, 160:320] = (0.74, 0.37, 0.15)
-        with ForNow(prefix="voices ") as holder:
-            self.addCleanup(browser.finish_clearing, 30)
-            papers = [one["paper"] for one in propose(picture, "title: The Lighthouse Keeper", Path(holder), work_dir=Path(holder)) if one["paper"]]
-            colours = [[int(paper[at:at + 2], 16) for at in (1, 3, 5)] for paper in papers]
-            self.assertTrue(any(red > 230 and blue < 130 for red, _, blue in colours), papers)
-            self.assertFalse([paper for paper, (red, green, blue) in zip(papers, colours) if red - blue > 40 and red < 200], papers)
+        papers = [one["paper"] for one in propose(picture, "title: The Lighthouse Keeper", self.nothing) if one["paper"]]
+        colours = [[int(paper[at:at + 2], 16) for at in (1, 3, 5)] for paper in papers]
+        self.assertTrue(any(red > 230 and blue < 130 for red, _, blue in colours), papers)
+        self.assertFalse([paper for paper, (red, green, blue) in zip(papers, colours) if red - blue > 40 and red < 200], papers)
 
 
 class LeftoverTest(unittest.TestCase):

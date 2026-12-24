@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from ..cards import Taken, kind, loadable, on_top
 from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets, table
 from . import compositions, getting
-from .browser import BrowserNotFound
+from .browser import BrowserNotFound, one_browser
 from .faces import OF_THIS_COMPUTER, faces, script_of, voices
 
 CARD = "lettering"
@@ -87,7 +87,8 @@ def _reworded(call: Call, paper: sheets.Sheet, given: Mapping[str, Any], shown: 
 
     words = str(given["words"]).strip()[:2000]
     picture, clear = _bare(call, paper, given), _boxes(given.get("keep_clear"))
-    found = _set(call, words, lambda: [made for was in shown if (made := reword(picture, was, words, getting.folder(call), keep_clear=clear, language=call.language))])
+    with one_browser():
+        found = _set(call, words, lambda: [made for was in shown if (made := reword(picture, was, words, getting.folder(call), keep_clear=clear, language=call.language))])
     return {"words": words, "shown": compositions.read(found)}
 
 

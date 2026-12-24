@@ -61,9 +61,12 @@ def save_as(
         elif goes.kind == "mine":
             ending, body, told = ".png", source.read_bytes() if source.suffix.lower() == ".png" else _png(source), {}
         else:
-            if call.door == "chat" and not cut_is_right and goes.target and (first := _before_it_is_cut(call, paper, wanted, number, goes)):
-                return Answer(first, Next("save_as", {**{name: value for name, value in again.items() if value}, **({"folder": folder} if folder else {}), "cut_is_right": True}, call.say("export.next.if_right")))
-            ending, body, told = _made(call, paper, wanted, number, goes, again)
+            from ..poster import one_browser
+
+            with one_browser():
+                if call.door == "chat" and not cut_is_right and goes.target and (first := _before_it_is_cut(call, paper, wanted, number, goes)):
+                    return Answer(first, Next("save_as", {**{name: value for name, value in again.items() if value}, **({"folder": folder} if folder else {}), "cut_is_right": True}, call.say("export.next.if_right")))
+                ending, body, told = _made(call, paper, wanted, number, goes, again)
         saved = saving.write_new(target, _name(call, paper, wanted, number, goes), ending, body)
     except OSError as error:
         elsewhere = saving.pictures_folder() if target != saving.pictures_folder() else call.places.output / "saved"
@@ -137,8 +140,11 @@ def show_save(
         return Answer({**told, "picture": "", "window": None, "only_places": not place})
     if at:
         _keep_place(call, _key(paper, wanted, number, goes), at)
-    picture, layout = _laid_out(call, paper, wanted, number, goes)
-    return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, "left": round(layout.left(), 2), **_seen(call, picture, layout, goes)})
+    from ..poster import one_browser
+
+    with one_browser():
+        picture, layout = _laid_out(call, paper, wanted, number, goes)
+        return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, "left": round(layout.left(), 2), **_seen(call, picture, layout, goes)})
 
 
 @operation(doors=("page",), writes=True)
