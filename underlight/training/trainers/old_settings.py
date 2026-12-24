@@ -286,7 +286,7 @@ def _ours(raw: dict[str, Any], resolution: Any) -> tuple[dict[str, Any], dict[st
         elif word.kind == "switch" and str(value).lower() in ("true", "false"):
             value = str(value).lower() == "true"
         elif word.kind == "texts" and isinstance(value, str):
-            value = value.split()
+            value = value.replace('"', "").split()
         try:
             taken[name] = values.checked(name, value, str(raw.get("optimizer", "")))
         except Trouble:
