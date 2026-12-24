@@ -28,7 +28,7 @@ export async function openDrawers(given) {
   const [offers] = await Promise.all([offered(), given.language && given.language !== spoken() ? speak(given.language) : spoken() || speak(wanted)])
   if (!spoken()) return unread(wanted)
   host = document.createElement('div')
-  host.classList.toggle('day', document.documentElement.classList.contains('lit'))
+  host.className = 'drawers'
   document.body.append(host)
   drawer(host, { styles: [], sheet: '', model: '', ...given }, offers ?? new Set())
 }

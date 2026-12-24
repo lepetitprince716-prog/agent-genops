@@ -7,6 +7,8 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `opening.py` | one answer with everything the page needs, and what the person chose for it |
 | `drawing.py` | draws what the page shows; an AI's words stay until the person changes the idea |
 | `waiting.py` | keeps an idea until its model has arrived, also across a restart |
+| `themes.py`, `themes.json`, `palette.py`, `colour.py` | how the desk looks. `themes.json` holds the presets, `palette.py` the one rule that makes every colour of the page out of four |
+| `looks.py`, `wallpaper.py`, `door.py` | changing it, by hand or by an AI; the picture behind the desk; `/underlight/theme.css`, which every page waits for |
 | `letter.py`, `letter.md` | what is copied for an AI that cannot reach the desk, and how its answer is read |
 | `page/state.js` | what the server last said, and what the person has not sent yet |
 | `page/actions.js` | everything a click does |
@@ -31,6 +33,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
 | `page/pictures_for_ai.js` | after the words for an AI are copied, the pictures they speak of. A tool that has some names them in `desk.speaks.pictures()` |
 | `page/outside.js` | the sheet of a card whose picture comes from outside; `page/services.js` switches such add-ons on and off below the node packs |
+| `page/themes/` | where the look is chosen, in the menu at the top right, and the papers of the themes |
 | `page/first.js`, `drawer.js`, `tasks.js` | first start; models, computer and AI programs; downloads |
 
 ## Adding something
@@ -50,6 +53,15 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
 - A card with a `page` brings a module. The desk keeps its sheet, its rulers and its one button, and asks the module: `press()` what the button says and does, `about()` and `paper()` as `{ key, make }` what stands below the prompt and in the place of the picture, and where it likes `written()` for the prompt as it will be sent, `ratio()`, `bring(file)` for a file it was waiting for, `answers(question)` for a question its button answers. It imports the desk's own modules by their address, such as `/underlight/page/state.js`, and gets the same ones.
 - Words go into `texts/`, never into the code. A letter no text had before has to be cut into the typeface, and a size or a face is a role: `../fonts/README.md`.
+
+## Themes
+
+- `Underlight` by night is what `page/room.css` says, and `training/room.css` and `drawers/drawers.css` for those two. Everything else comes from `/underlight/theme.css`, which is empty for whoever chose nothing. There is no class for day or night: a rule that differs by the hour is a named colour, or `--bright`, 0 or 1.
+- A new colour on the page gets a name in `room.css` and a line in `palette.py`, and one in `themes.json` for Underlight by day. What is read or pressed is added to `WORDS` or `SIGNS`, and `test_themes.py` measures it in every theme and in 300 random ones.
+- A preset is four colours, a paper (`page/themes/<name>.svg`) and what it sets by hand for night and for day. Each has one colour for what the person touched, and nothing else has it.
+- Next to the picture everything is nearly grey: `--glow` and `--mat` hardly take the colour of the room.
+- With a wallpaper `page/themes/wallpaper.css` is sent along. How much of it shines through a sheet is worked out so that words can be read over its whitest and its blackest spot.
+- The drawers also open in ComfyUI's editor, which has no theme of ours, so their own values stand in their style sheet.
 
 ## What bites
 

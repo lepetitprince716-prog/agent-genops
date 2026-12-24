@@ -296,7 +296,7 @@
 /* over a narrow picture there is no room for what one does with it: it stands over the words, and the picture gets the whole height */
 .upright:not(.dials, .taken, .circling):not(:has(.picture.solid)) {
   & .picture { --head: var(--line, 0px) }
-  & .picture .head { container: none; position: absolute; left: calc(100% + var(--gap)); top: 0; height: 40px; padding: 0 var(--space-sheet); color: var(--text); --quiet: var(--soft) }
+  & .picture .head { container: none; position: absolute; left: calc(100% + var(--gap)); top: 0; height: 40px; padding: 0 var(--space-sheet); color: var(--text); --quiet: var(--soft-out) }
   & .picture .head h2 { display: none }
   & .words { margin-top: 40px; --room: calc(var(--h) - 40px) }
   @media (min-width: 1101px) { & .picture .head { left: auto; right: calc(100% + 28px) } }

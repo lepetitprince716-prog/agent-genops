@@ -1,0 +1,12 @@
+/* Only sent along while a picture lies behind the desk. It fades into the table as far as the person wants; what is read stands on its own ground, and round the picture being judged everything is calm and grey */
+body { position: relative; isolation: isolate }
+body::before { content: ''; position: fixed; z-index: -2; inset: calc(var(--wall-blur) * -2.5); background: linear-gradient(var(--wall-dim) 0 0), var(--wall) center / cover no-repeat; filter: blur(var(--wall-blur)); pointer-events: none }
+body:not(.opening)::after { content: ''; position: fixed; z-index: -2; inset: 0 0 auto; height: calc(var(--high, 54px) + 26px); background: linear-gradient(var(--over-room) calc(100% - 30px), transparent); pointer-events: none }
+.lamp { box-shadow: var(--halo), 0 0 44px 36px var(--mat) }
+.picture:not([data-lamp]) { box-shadow: 0 0 40px 30px var(--mat) }
+/* sheets out of the light let a little of it through, like tracing paper */
+.sheet:not([data-lamp], .picture) > .paper { background-color: color-mix(in srgb, var(--leaf) var(--through), transparent); backdrop-filter: blur(20px) saturate(.8) }
+.words:has(> .beyond:not([hidden])) > .paper { background-color: var(--leaf); backdrop-filter: none }
+/* what one does with an upright picture stands on the table itself there */
+.upright:not(.dials, .taken, .circling) .picture .head::before { content: ''; position: absolute; z-index: -1; inset: -2px -14px; border-radius: 3px; background: var(--over-room); box-shadow: 0 0 12px 8px var(--over-room) }
+.upright:not(.dials, .taken, .circling) .picture .head { isolation: isolate }

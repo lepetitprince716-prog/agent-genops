@@ -98,6 +98,15 @@ hear('open', () => { if (!spoken()) return open(); if (school.closed) reload(); 
 hear('close', () => { school.closed = true; show() })
 hear('task', refresh)
 hear('request', hearQuestions)
+/** The look is chosen on the desk or in a chat; the sheet from before goes once the new one is there. */
+let worn = ''
+hear('settings', ({ settings }) => {
+  const look = JSON.stringify(settings.desk?.look ?? '')
+  if (look === worn) return
+  worn = look
+  const before = $('theme'), next = h('link', { rel: 'stylesheet', id: 'theme', href: `/underlight/theme.css?${Date.now()}`, onload: () => before.remove() })
+  before.after(next)
+})
 setInterval(() => { if (!document.hidden && !school.closed) refresh() }, 1500)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== (school.data.id ?? '')) start(id, !id) })

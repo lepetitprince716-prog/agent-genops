@@ -3,6 +3,7 @@ import { canBeRead, say, spoken } from '../server.js'
 import { desk, followTop, nameOf, pictureAt, show } from '../state.js'
 import { act, lay } from '../actions.js'
 import { widest } from '../table.js'
+import { isWallpaper, layDown as layBehind } from '../themes/chooser.js'
 
 /** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. */
 const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp,.json,.mp4,.mov,.m4v,.webm,.mkv'
@@ -66,13 +67,13 @@ addEventListener('dragend', () => { ours = false })
 const files = event => !ours && [...event.dataTransfer?.types ?? []].includes('Files')
 addEventListener('dragenter', event => { if (files(event)) { deep++; if (!desk.bringing) tell('colours.drop') } })
 addEventListener('dragleave', event => { if (files(event) && --deep <= 0) { deep = 0; tell('') } })
-addEventListener('dragover', event => { if (files(event)) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' } })
+addEventListener('dragover', event => { if (files(event)) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; if (!desk.bringing) tell(isWallpaper(event.target) ? 'themes.drop' : 'colours.drop') } })
 addEventListener('drop', event => {
   if (!files(event)) return
   event.preventDefault()
   deep = 0
   tell('')
-  bring(event.dataTransfer.files[0])
+  isWallpaper(event.target) ? layBehind(event.dataTransfer.files[0]) : bring(event.dataTransfer.files[0])
 })
 addEventListener('paste', event => {
   const file = [...event.clipboardData?.files ?? []].find(one => one.type.startsWith('image/'))

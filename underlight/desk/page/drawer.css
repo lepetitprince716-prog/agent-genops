@@ -1,8 +1,7 @@
 dialog { --on: 0; border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--sheet); color: var(--text); box-shadow: -20px 0 60px var(--shadow); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
 dialog:focus-visible { outline: 0 }
 dialog[open] { animation: slide .2s ease-out }
-dialog::backdrop { background: rgb(6 12 14 / .55) }
-.lit dialog::backdrop { background: rgb(24 50 56 / .35) }
+dialog::backdrop { background: var(--veil) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
 .inside { padding: 26px var(--space-table) 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
 .inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .2 }

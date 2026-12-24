@@ -157,7 +157,7 @@ def steps_alone() -> list[str]:
 
 def _read_more() -> Operation:
     first = [when for job, when in _ASKED_FIRST.items() if job in JOBS]
-    about = "How a longer job stands and what its steps are." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
+    about = "How a longer job stands, and its steps." + (f" Ask here first {', '.join(first[:-1])}{', and ' if first[1:] else ''}{first[-1]}." if first else "")
     jobs = [job for job in ("training", "node_packs", "own_cards", "people") if job in JOBS]
     return _tool("read_more", about, {
         "what": {"type": "string", "description": f"{', '.join([*jobs, 'or a step'])}, to see how to call it; {'licences: what may be sold; ' if 'may_sell' in _known() else ''}CFG, sampler, LoRA."},
@@ -167,12 +167,12 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does. turn_values(settings, rulers) lays out rulers for a person to turn by hand, try_values(setting, values) draws up to five side by side, pick_one(number) goes on with one, "
-        f"give_back(settings) frees what the person held, draw_again draws what was lost{', bring_picture(file) takes one from a file' if 'bring_picture' in _known() else ''}. NEXT and REPAIR say when and how."
+        "What no other tool does. turn_values(settings, rulers) lays out rulers for the person, try_values(setting, values) draws up to five at once, pick_one(number) goes on with one, choose(theme, wallpaper) dresses the desk, "
+        f"give_back(settings) frees what the person held, draw_again draws what was lost{', bring_picture(file) takes a file' if 'bring_picture' in _known() else ''}. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
         "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}" + (f"; or a step read_more names for {', '.join(JOBS)}." if JOBS else ".")},
-        "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values.'},
+        "with": {"type": "object", "description": 'What it takes, by name: {"setting": "cfg", "values": [2, 3]} for try_values.'},
     }, writes=True)
 
 

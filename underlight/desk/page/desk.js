@@ -24,6 +24,7 @@ import { people } from './cast/cast.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
 import { standsNew } from './stage/mount.js'
+import { given as lookGiven, heard as lookHeard } from './themes/look.js'
 
 putWordsWith(put)
 
@@ -66,6 +67,7 @@ async function open() {
     circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, sheets: page.sheets, sheet: received(page.sheet), waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
+  lookGiven(page.look)
   followTop()
   follow()
   await Promise.all([askQuestions(), people()])
@@ -131,6 +133,7 @@ hear('task', ({ task }) => { desk.tasks[task.id] = task; show(); if (task.state 
 hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
 hear('settings', ({ settings }) => {
   const chosen = settings.desk ?? {}
+  lookHeard(settings)
   if (settings.models?.base !== desk.base) { desk.base = settings.models?.base; learnCards() }
   desk.waiting = chosen.waiting ?? null
   if (settings.cards?.at_once !== desk.atOnce) { desk.atOnce = settings.cards?.at_once; askAgain() }

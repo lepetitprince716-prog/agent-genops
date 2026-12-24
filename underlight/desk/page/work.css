@@ -39,6 +39,7 @@ body:not(.rest) .words > .top > .said { margin-inline-start: calc(-1 * var(--spa
 .say .hold { display: none; margin: 0 }
 body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-reach)) }
 .slip.empty::after { content: ''; position: absolute; left: 6px; top: calc(var(--slip-by, 10px) + .11lh); width: 2.5px; height: .78lh; border-radius: 2px; background: var(--you-ink); animation: caret 1.1s steps(1) infinite }
+.slip.empty:not(.first)::after { background: var(--caret) }
 .slip.empty textarea { caret-color: transparent }
 @keyframes caret { 60% { opacity: 0 } }
 .slip.empty:not(:focus-within)::after { animation: none }
@@ -136,7 +137,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .tall .top.wraps { flex-wrap: wrap }
 .dials .words { --lines: 3 }
 /* beside a picture the paper is a little quieter than the picture */
-:root:not(.lit) .dials:not(.rest) .words { --lit: #DCE8E4; --tick-lit: #6B8482 }
+.dials:not(.rest) .words { --lit: var(--lit-quiet); --tick-lit: var(--tick-quiet) }
 .dials .words .said { margin-inline: calc(-1 * var(--space-reach)); max-width: none; flex: 1 0 calc(100% + 2 * var(--space-reach)); & textarea { width: 100% } }
 .dials .top:has(> .said) > .acts { margin-inline-start: 0 }
 .dials .top.wraps { flex-wrap: wrap; gap: 6px 20px }

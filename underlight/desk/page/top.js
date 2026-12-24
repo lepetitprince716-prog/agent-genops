@@ -1,4 +1,4 @@
-import { $, fill, h, remember } from './dom.js'
+import { $, fill, h } from './dom.js'
 import { known, say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { came, choose, isComing, lookAt, home } from './actions.js'
@@ -8,15 +8,9 @@ import { icon } from './icons.js'
 import { act } from './sign.js'
 import { asks, guest, isHere, lookAtQuestion, waiting } from './guest.js'
 import { drawers } from './wearing.js'
+import { lookKey, looks } from './themes/chooser.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
-const lit = () => document.documentElement.classList.contains('lit')
-
-function shine(on) {
-  document.documentElement.classList.toggle('lit', on)
-  remember('underlight-light', on ? 'lit' : 'night')
-  show()
-}
 
 const doors = () => [
   desk.offers.has('open_drawer') && ['style', 'base', 'picture', ...(desk.offers.has('list_packs') ? ['pack'] : [])].map(on => ['more', say(`drawers.${on}`), { onclick: () => drawers(on) }]),
@@ -29,12 +23,12 @@ const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data
 
 const menu = () => h('div', { class: 'menu', id: 'menu' },
   h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.language') }, ...Object.entries(LANGUAGES).map(([language, name]) => opt('language', language, name, language === desk.language, () => choose({ language })))),
-  h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.light') }, opt('light', 'night', say('desk.light.night'), !lit(), () => shine(false)), opt('light', 'lit', say('desk.light.lit'), lit(), () => shine(true))),
+  looks(),
   h('div', { class: 'doors' }, ...doors().map(([, words, given]) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: 'act', ...(given.onclick && { onclick: () => { desk.menu = false; show(); given.onclick() } }) }, h('span', {}, words)))))
 
 view(() => {
   document.body.dataset.depth = desk.depth
-  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
+  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, desk.menu && lookKey(), guest(), waiting(), came() && [came(), isComing(came())], [...desk.offers].length], () => [
     h('h1', {}, h('button', { type: 'button', class: 'home', onclick: home }, 'Underlight', h('span', {}, ' Sketchiii'))),
     desk.opened && !desk.firstStart && [
       act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),

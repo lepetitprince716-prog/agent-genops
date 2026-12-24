@@ -1,13 +1,9 @@
+/* Underlight by night, as it also lies over ComfyUI's editor. On our own pages the theme sets these names on the host: `../../themes.py` */
 :host {
   color-scheme: dark;
   --room: #131E22; --slate: #2B3E45; --slate-up: #3A5058; --raised: #45606A; --glass: #EDF8F4; --ink: #1F2D33; --text: #E6F0EE; --soft: #B4C8C8; --lit: #8CBBFF;
   --over: #55737E; --bare: #21323A; --main: #EDF8F4; --main-over: #FFFFFF; --main-ink: #1F2D33; --here: #FFFFFF;
   font: var(--type-word);
-}
-:host(.day) {
-  color-scheme: light;
-  --room: #E1EAE8; --slate: #FCFDFC; --slate-up: #F4F7F5; --raised: #DCE6E4; --text: #17242A; --soft: #3F5157; --lit: #1450B4;
-  --over: #C9D8D5; --bare: #EDF2F1; --main: #17262A; --main-over: #2F4248; --main-ink: #F1FBF7; --here: #17242A;
 }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
@@ -17,7 +13,7 @@ dialog {
 }
 dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: slide .2s ease-out }
 dialog:focus-visible { outline: 0 }
-dialog::backdrop { background: rgb(6 12 14 / .55) }
+dialog::backdrop { background: var(--veil, rgb(6 12 14 / .55)) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
 
 button, input, a.button { font: inherit; color: inherit }

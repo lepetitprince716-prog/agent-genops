@@ -15,24 +15,23 @@
 .peek i.back { inset: 5px 0 0 6%; filter: brightness(calc(var(--peek) * .78)) }
 .peek i svg { width: clamp(18px, 26%, 30px); height: auto }
 .front {
-  grid-area: 2 / 1; position: relative; margin-top: 4px; clip-path: polygon(0 0, 50% 15px, 100% 0, 100% 100%, 0 100%); padding: 17px 6px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  grid-area: 2 / 1; position: relative; color: var(--bag-text); margin-top: 4px; clip-path: polygon(0 0, 50% 15px, 100% 0, 100% 100%, 0 100%); padding: 17px 6px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
   background: linear-gradient(to bottom right, var(--bag-side) 49.7%, var(--bag) 50.3%) 0 15px / 50.2% 100% no-repeat, linear-gradient(to bottom left, var(--bag-side) 49.7%, var(--bag) 50.3%) 100% 15px / 50% 100% no-repeat, var(--bag-side)
 }
 .front::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
 .front b { font: var(--type-name); white-space: nowrap }
-.names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-top: 2px; font: var(--type-small); color: var(--soft) }
+.names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-top: 2px; font: var(--type-small); color: var(--bag-soft) }
 .names button { position: relative; white-space: nowrap; line-height: inherit }
 .names button::before { content: ''; position: absolute; inset: 0 -4px }
-.names button:hover { color: var(--text); text-decoration: underline 2px; text-underline-offset: 3px }
+.names button:hover { color: var(--bag-text); text-decoration: underline 2px; text-underline-offset: 3px }
 .opener { position: absolute; inset: 0; z-index: -1 }
 .peek, .front { pointer-events: none }
 .names button { pointer-events: auto }
 .opener:focus-visible { outline: 0 }
 .bag:has(.opener:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 3px }
-.bag.open { z-index: -1; translate: 0 -10px; --bag: var(--lit); --bag-side: #DDEAE6; --soft: var(--ink-soft); --text: var(--ink); color: var(--ink) }
-.lit .bag.open { --bag-side: #F1F8F5; --open-halo: var(--halo) }
+.bag.open { z-index: -1; translate: 0 -10px; --bag: var(--lit); --bag-side: var(--open-side); --bag-soft: var(--ink-soft); --bag-text: var(--ink); --soft: var(--ink-soft); --text: var(--ink); color: var(--ink) }
 .bag.open .peek { visibility: hidden }
-.bag.open::before { margin: -2px 0 -10px; background: #B9CDC9; box-shadow: var(--open-halo, none) }
+.bag.open::before { margin: -2px 0 -10px; background: var(--open-in); box-shadow: var(--open-halo) }
 .bag.open .front { margin-bottom: -10px }
 .bag ~ .leaf { display: none }
 .calm .bag ~ .leaf { display: grid }
@@ -61,8 +60,8 @@
   box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .6); display: grid; grid-template-columns: var(--row, 174px) auto 1fr; align-content: start; gap: 4px 12px; padding: 12px
 }
 .card:hover { translate: 0 -3px }
-/* one lamp: at night the cards of an open envelope lie beside it until one is pointed at */
-:root:not(.lit) #spread .card:not([data-lamp], :hover, :focus-visible) { --on: 0; --ink: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --blue: #7FB2FF; background: var(--sheet); color: var(--text) }
+/* one lamp: at night the cards of an open envelope lie beside it until one is pointed at. By day all of them are bright */
+#spread .card:not([data-lamp], :hover, :focus-visible) { --on: var(--bright); --ink: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --blue: var(--blue-off); background: var(--card); color: var(--text) }
 .card::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .4; pointer-events: none }
 .pair { grid-row: 1 / 4; align-self: start; display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center }
 .pair img, .mini { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px }

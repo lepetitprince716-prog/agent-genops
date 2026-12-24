@@ -71,8 +71,8 @@
 .folder input { flex: 1; min-height: 32px; font: var(--type-word); font-family: var(--file); color: inherit; background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--space-rule) no-repeat; border: 0; padding: 0; text-overflow: ellipsis }
 
 .kept { margin-inline: auto 0; overflow-wrap: anywhere }
-:where(button:not(.act, .key)) { font: inherit; min-height: 40px; border: 0; border-radius: 5px; padding: 0 16px; background: #DCEAE6; color: var(--ink, #1F2D33); cursor: pointer; white-space: nowrap }
-:where(button:not(.act, .key)):hover:not(:disabled) { background: #C9DDD7; color: var(--ink, #1F2D33) }
+:where(button:not(.act, .key)) { font: inherit; min-height: 40px; border: 0; border-radius: 5px; padding: 0 16px; background: var(--press, #DCEAE6); color: var(--ink, #1F2D33); cursor: pointer; white-space: nowrap }
+:where(button:not(.act, .key)):hover:not(:disabled) { background: var(--press-over, #C9DDD7); color: var(--ink, #1F2D33) }
 #keep:disabled { opacity: .6; cursor: progress }
 :is(button, .folder input, .view):focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 

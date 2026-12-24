@@ -12,13 +12,13 @@
 .bench > .slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-step) var(--space-sheet); padding: var(--space-beside) var(--space-reach) var(--space-apart) }
 /* yellow is only what somebody wrote */
 .bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4) }
-.bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid rgb(58 44 0 / .3); padding: 10px 0 6px; align-self: end }
+.bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid color-mix(in srgb, var(--you-ink, #3A2C00) 30%, transparent); padding: 10px 0 6px; align-self: end }
 .bench > .slip textarea:focus { border-bottom-color: var(--you-ink) }
 .bench > .slip .title { font: var(--type-sentence); padding: 6px 0 4px }
 
 .told { min-height: 0; color: var(--quiet, var(--ink-soft, #4B5E65)); text-wrap: pretty }
 .told:empty { display: none }
-.told.going { padding-bottom: 8px; background: linear-gradient(var(--ink, #1F2D33) 0 0) left bottom / calc(var(--share) * 100%) 3px no-repeat, linear-gradient(#C6D6D2 0 0) left bottom / 100% 3px no-repeat }
+.told.going { padding-bottom: 8px; background: linear-gradient(var(--ink, #1F2D33) 0 0) left bottom / calc(var(--share) * 100%) 3px no-repeat, linear-gradient(var(--press-over, #C6D6D2) 0 0) left bottom / 100% 3px no-repeat }
 
 .wall { display: flex; gap: 20px; align-items: center; justify-content: safe center; padding: 4px 0 }
 .frame { width: min((100cqw - (var(--count, 1) - 1) * 20px) / var(--count, 1), (100cqh - 12px) * var(--ratio)) }
@@ -57,7 +57,7 @@
 .inks .any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .inks .opt::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
 
-:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
+:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
 .key:disabled { opacity: .5; cursor: default }
 .foot { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-step) var(--space-sheet) }
 .foot > .key { margin-inline-end: calc(-1 * var(--space-reach)); padding-inline: var(--space-reach) }

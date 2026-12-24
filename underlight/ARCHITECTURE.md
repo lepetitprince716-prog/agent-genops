@@ -189,6 +189,8 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
 | `GET /underlight/fonts/<file>` | its typefaces and sizes |
+| `GET /underlight/theme.css` | the colours of the look that was chosen. `?try=<look>` gives one nobody has chosen yet |
+| `GET /underlight/wallpaper/<name>`, `POST /underlight/wallpaper` | the person's own picture behind the desk |
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
@@ -216,6 +218,7 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `*.damaged` | a file that could not be read. `.before` took its place |
 | `graphs/<sheet>/<version>.json` | what `draw_again` runs |
 | `addons/<id>/` | what an add-on keeps for itself, such as a locked key. `forget_addon` empties it, also while the add-on is off |
+| `wallpaper/` | a smaller copy of the picture behind the desk, without its notes. It goes into no sheet and no workflow |
 | `cards/<id>/` | a card of the person's own, in the form of ours. It survives an update and a removal of the pack |
 | `cast.json`, `figures/` | who has a name and may be drawn again; their small cut-outs, which are made anew when they are gone |
 | `answers.json` | what came of the last 20 questions to the person |

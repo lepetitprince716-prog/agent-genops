@@ -15,7 +15,7 @@
 .draft:disabled { opacity: 1; cursor: default }
 .draft:disabled b { opacity: .6 }
 .wall .paper { transition: background-color .2s }
-.wall.looking { --leaf: #22333A; --quiet: rgb(255 255 255 / .75); color: #E6F0EE }
+.wall.looking { --leaf: var(--looking); --quiet: rgb(255 255 255 / .75); color: #E6F0EE }
 .looking .draft b { color: inherit }
 .looking .draft:not(.on) .film { filter: brightness(.45) saturate(.8) }
 .looking .draft:has(.ring):not(.on) .film { filter: brightness(.8) }

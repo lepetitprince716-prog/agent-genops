@@ -3,7 +3,7 @@
 [hidden] { display: none !important }
 
 .stage { max-width: calc(var(--high-enough, 9999px) * var(--shape, 1)); margin-inline: auto }
-.stage { position: relative; aspect-ratio: var(--shape, 1.46); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #DCE6E3; border-radius: 2px }
+.stage { position: relative; aspect-ratio: var(--shape, 1.46); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: var(--press, #DCE6E3); border-radius: 2px }
 .stage.moving { cursor: grabbing }
 .stage canvas, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 2px; opacity: 0; transition: opacity .2s }
 .stage.open canvas, .stage.open img { opacity: 1 }
@@ -16,9 +16,9 @@
 .before .lamp { opacity: .25 }
 .lamp::before, .lamp::after { content: ''; position: absolute; border-radius: 50% }
 .lamp::before { inset: -70%; background: radial-gradient(closest-side, var(--light), transparent); opacity: calc(.15 + var(--power) * .5); pointer-events: none }
-.lamp::after { inset: 7px; background: radial-gradient(circle at 50% 50%, #FFFFFF 18%, var(--light) 72%); box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px rgb(58 44 0 / .6), 0 3px 10px rgb(0 0 0 / .45) }
+.lamp::after { inset: 7px; background: radial-gradient(circle at 50% 50%, #FFFFFF 18%, var(--light) 72%); box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent), 0 3px 10px rgb(0 0 0 / .45) }
 .lamp.behind::before { opacity: calc(.08 + var(--power) * .2) }
-.lamp.behind::after { background: none; box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px rgb(58 44 0 / .6), inset 0 0 0 1.5px rgb(58 44 0 / .6) }
+.lamp.behind::after { background: none; box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent) }
 .lamp.held::after { outline: 2px solid #FFFFFF; outline-offset: 6px }
 
 .told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 6px; background: var(--ink, #1F2D33); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
@@ -38,8 +38,8 @@
 #before { margin-inline-start: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 .which { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 
-:where(button:not(.act, .key, .opt)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
-:where(button:not(.lamp, .act, .key, .opt)):hover:not(:disabled) { background: #C9DDD7 }
+:where(button:not(.act, .key, .opt)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
+:where(button:not(.lamp, .act, .key, .opt)):hover:not(:disabled) { background: var(--press-over, #C9DDD7) }
 button:disabled { opacity: .5; cursor: default }
 #ai { margin-inline-start: auto }
 :focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
@@ -57,12 +57,12 @@ button:disabled { opacity: .5; cursor: default }
 .name:disabled { opacity: 1 }
 .yours .name, .yours .name:hover:not(:disabled) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
 .ruler input { width: 100%; min-height: 32px; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
-.ruler input:hover { background: #E4EFEB }
+.ruler input:hover { background: var(--press, #E4EFEB) }
 
 .far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }
 
 .asked { grid-template-rows: auto 1fr auto; padding-top: 4px }
-#answer { font: inherit; color: inherit; width: 100%; padding: 10px 14px; border: 0; border-radius: 4px; background: #E4EFEB; resize: none }
+#answer { font: inherit; color: inherit; width: 100%; padding: 10px 14px; border: 0; border-radius: 4px; background: var(--press, #E4EFEB); resize: none }
 
 @container (max-width: 560px) {
   .rulers { grid-template-columns: max-content 1fr 3.2em }

@@ -1,0 +1,63 @@
+/* where the look is chosen: day or night, the themes as small pieces of this desk, one's own colours, a picture behind it */
+.looks-of-it { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+.menu .looks-of-it > .several { grid-template-columns: none; display: flex }
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px }
+.theme { position: relative; display: grid; gap: 6px; justify-items: center; cursor: pointer }
+.theme input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1 }
+.piece { position: relative; isolation: isolate; width: 100%; height: 88px; overflow: hidden; border-radius: 3px; background: var(--air), radial-gradient(ellipse 110px 90px at 30% 42%, var(--glow), var(--ground) 70%, var(--rim) 150%) }
+.piece::after { content: ''; position: absolute; inset: 0; background: var(--its-paper) 0 0 / 420px; mix-blend-mode: soft-light; opacity: .55 }
+.piece > :is(.under-lamp, .said-it) { z-index: 1 }
+.under-lamp { position: absolute; left: 10px; top: 9px; width: 45px; height: 62px; padding-top: 7px; border-radius: 1.5px; background: var(--lit); box-shadow: 0 0 5px 1px var(--shine), 0 0 24px 5px color-mix(in srgb, var(--shine) 45%, transparent); transition: background-color .3s, box-shadow .3s }
+.piece { --shine: color-mix(in srgb, rgb(var(--side)) 35%, var(--lit)) }
+.under-lamp img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25% }
+.said-it { position: absolute; left: 63px; right: 8px; top: 9px; height: 62px; padding: 5px 4px; border-radius: 1.5px; background: var(--sheet); display: grid; align-content: start; gap: 7px; transition: background-color .3s, box-shadow .3s }
+.slip-of { padding: 0 4px; background: var(--slip-off); color: var(--you-ink); font: var(--type-line); white-space: nowrap; overflow: hidden; border-radius: 1px }
+.written { height: 6px; margin-inline: 3px 12px; background: linear-gradient(var(--soft) 0 0) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--soft) 0 0) 0 100% / 70% 1.5px no-repeat; transition: background .3s }
+.turned { position: relative; height: 9px; margin-inline: 3px; background: linear-gradient(var(--lead-off) 0 0) 0 100% / 100% 1.5px no-repeat }
+.turned::before { content: ''; position: absolute; left: 58%; top: 0; width: 5px; height: 10px; border-radius: 1px; background: var(--slip-off) }
+.flap { position: absolute; bottom: -5px; left: 8px; width: calc((100% - 28px) / 3); height: 18px; border-radius: 1.5px 1.5px 0 0; background: linear-gradient(to bottom right, transparent 49%, var(--bag) 51%) 0 0 / 50% 5px no-repeat, linear-gradient(to bottom left, transparent 49%, var(--bag) 51%) 100% 0 / 50% 5px no-repeat, linear-gradient(var(--bag-side) 0 0) 0 5px / 100% 100% no-repeat }
+.flap + .flap { left: calc(14px + (100% - 28px) / 3) }
+.flap + .flap + .flap { left: calc(20px + (100% - 28px) / 3 * 2) }
+/* pointed at, the lamp goes from the picture to the words, as it does on the desk */
+.theme:is(:hover, :focus-within) { & .under-lamp { background: var(--sheet); box-shadow: none } & .said-it { background: var(--lit); box-shadow: 0 0 5px 1px var(--shine), 0 0 24px 5px color-mix(in srgb, var(--shine) 45%, transparent) } & .slip-of { background: var(--you) } & .written { background-image: linear-gradient(var(--ink-soft) 0 0), linear-gradient(var(--ink-soft) 0 0) } & .turned { background-image: linear-gradient(var(--lead-lit) 0 0) } & .turned::before { background: var(--you) } }
+.called { position: relative; max-width: 100%; padding: 4px 12px; font: var(--type-small); color: var(--menu-quiet); text-align: center; overflow-wrap: anywhere }
+.called.theirs { font: var(--type-line); padding-block: 3px }
+.theme:has(:checked) .called { color: var(--menu-ink) }
+.theme .ring-line path { stroke: var(--menu-mark) }
+.theme:not(:has(:checked)) .pen { display: none }
+.theme:has(:focus-visible) .piece { outline: 3px solid var(--menu-focus); outline-offset: 2px }
+/* a piece brings all the colours of its theme along; what stands below it keeps those of the page */
+.themes { --menu-ink: var(--ink); --menu-quiet: var(--ink-soft); --menu-mark: var(--lead-lit); --menu-focus: var(--focus) }
+
+.own-theme { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.wells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.well { display: grid; gap: 6px; justify-items: center; font: var(--type-small); text-align: center; cursor: pointer }
+.well input { appearance: none; width: 100%; height: 44px; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; box-shadow: 0 0 0 1.5px var(--tick-lit), 0 1px 4px rgb(0 20 24 / .35) }
+.well input::-webkit-color-swatch-wrapper { padding: 0 }
+.well input::-webkit-color-swatch { border: 0; border-radius: 3px }
+.well input::-moz-color-swatch { border: 0; border-radius: 3px }
+.well:hover span { text-decoration: underline 1.5px; text-underline-offset: 4px }
+.named-so { display: flex; align-items: center; gap: 16px }
+.their-name { flex: 1; min-width: 0; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 2px; font: var(--type-line); background: var(--slip-empty); color: var(--slip-empty-ink) }
+.their-name.given { background: var(--you); color: var(--you-ink) }
+.their-name::placeholder { color: inherit; opacity: 1 }
+
+#behind { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+.behind-row { display: flex; align-items: center; justify-content: space-between; gap: 20px }
+#bar .behind-row .act { color: var(--ink) }
+.to-lay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-height: 236px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-lit) transparent; padding: 3px; margin: -3px }
+.to-lay button { height: 72px; border-radius: 2px; overflow: hidden }
+.from-file { display: grid; place-content: center; justify-items: center; gap: 2px; padding: 4px; background: var(--slip-empty); color: var(--slip-empty-ink); font: var(--type-small); text-align: center }
+.from-file svg { width: 22px; height: 22px }
+.from-mine img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30% }
+.to-lay button:hover:not(:disabled) { box-shadow: 0 0 0 2.5px var(--lead-lit) }
+.how-much { display: grid; gap: 8px }
+.how-much .ruler { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 3em; align-items: center; gap: 12px; min-height: 32px; --leaf: var(--lit) }
+.how-much .name { text-align: start; opacity: 1; text-decoration: none }
+.how-much .name:not(:disabled):hover { text-decoration: underline 1.5px; text-underline-offset: 4px }
+.how-much .line { display: flex; min-width: 0 }
+.how-much .number { justify-self: end; width: 3em; border-radius: 2px }
+.how-much .number input { display: block; width: 100%; min-width: 0; border: 0; padding: 2px 6px; background: none; color: inherit; font: var(--type-number); text-align: end; outline: 0 }
+.how-much .yours .number { background: var(--you); color: var(--you-ink) }
+.how-much .number:focus-within { box-shadow: 0 0 0 2px var(--lead-lit) }
+@media (max-width: 430px) { .piece { height: 82px } .under-lamp { left: 7px; width: 40px } .said-it { left: 52px; right: 4px } }

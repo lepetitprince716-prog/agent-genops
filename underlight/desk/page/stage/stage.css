@@ -40,7 +40,7 @@ section { height: 100%; display: grid; align-content: space-between; gap: 4px 24
 .thing { align-content: start; gap: 22px }
 .scene { grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: 1fr auto }
 .plan { grid-row: 1 / 3 }
-.plan svg { display: block; width: 196px; height: 196px; border-radius: 50%; background: #DCE6E3; touch-action: none; user-select: none }
+.plan svg { display: block; width: 196px; height: 196px; border-radius: 50%; background: var(--press, #DCE6E3); touch-action: none; user-select: none }
 .rim { fill: none; stroke: #B5C6C4; stroke-width: 1.5 }
 .sight { fill: #FFFFFF; opacity: .75 }
 .plan .thing { fill: #6F8287; cursor: grab }
@@ -81,7 +81,7 @@ button.who, button.who:disabled, button.who:hover:not(:disabled) { flex: none; f
 .who.back span { padding: 2px 6px; border-radius: 2px; background: var(--yours); color: var(--you-ink) }
 
 .poses { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: minmax(77px, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin: -3px }
-.poses button { display: grid; justify-items: center; align-content: end; padding: 0 0 1px; min-height: 0; height: 76px; background: #DCEAE6; border-radius: 5px }
+.poses button { display: grid; justify-items: center; align-content: end; padding: 0 0 1px; min-height: 0; height: 76px; background: var(--press, #DCEAE6); border-radius: 5px }
 .poses canvas { display: block; width: 100%; height: 57px; object-fit: contain }
 .poses img { display: block; width: 100%; height: 57px; object-fit: cover; object-position: 50% 20% }
 .poses svg { width: 30px; height: 30px; margin: 13px; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linejoin: round }
