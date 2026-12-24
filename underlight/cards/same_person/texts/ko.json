@@ -17,7 +17,7 @@
  "card.same_person.developer": "픽셀과 모델 사이",
  "card.same_person.avoid": "네거티브 프롬프트",
  "card.same_person.part.nothing": "조건 (0으로 출력)",
- "card.same_person.card.read": "텍스트와 참고 이미지 인코딩",
+ "card.same_person.card.read": "인코딩",
  "card.same_person.card.paint": "샘플링",
  "card.same_person.card.back": "VAE 디코드와 비교",
  "card.same_person.card.result": "출력 이미지",

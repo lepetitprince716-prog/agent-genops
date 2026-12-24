@@ -38,7 +38,7 @@
  "card.picture_to_lines.undeveloped": "Latent",
  "card.picture_to_lines.developer": "between pixels and model",
  "card.picture_to_lines.model.klein": "FLUX.2 klein 4B (Photo or coloured picture: drawn again, fewer gaps)",
- "card.picture_to_lines.card.read": "Text and image encoding",
+ "card.picture_to_lines.card.read": "Encoding",
  "card.picture_to_lines.card.paint": "Sampling",
  "card.picture_to_lines.card.over": "Overlay on original",
  "card.picture_to_lines.part.small": "Resize image",

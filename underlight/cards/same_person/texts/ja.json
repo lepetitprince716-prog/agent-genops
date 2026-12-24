@@ -17,7 +17,7 @@
  "card.same_person.developer": "ピクセルとモデルの間",
  "card.same_person.avoid": "ネガティブプロンプト",
  "card.same_person.part.nothing": "条件付けゼロアウト",
- "card.same_person.card.read": "テキストと参照画像のエンコード",
+ "card.same_person.card.read": "エンコード",
  "card.same_person.card.paint": "サンプリング",
  "card.same_person.card.back": "VAEデコードと比較",
  "card.same_person.card.result": "出力画像",

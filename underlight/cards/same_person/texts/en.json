@@ -17,7 +17,7 @@
  "card.same_person.developer": "between pixels and model",
  "card.same_person.avoid": "Negative prompt",
  "card.same_person.part.nothing": "Conditioning Zero Out",
- "card.same_person.card.read": "Text and reference encoding",
+ "card.same_person.card.read": "Encoding",
  "card.same_person.card.paint": "Sampling",
  "card.same_person.card.back": "VAE decode and compare",
  "card.same_person.card.result": "Output image",

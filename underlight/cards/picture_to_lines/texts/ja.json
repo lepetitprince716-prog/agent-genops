@@ -38,7 +38,7 @@
  "card.picture_to_lines.undeveloped": "Latent",
  "card.picture_to_lines.developer": "ピクセルとモデルの間",
  "card.picture_to_lines.model.klein": "FLUX.2 klein 4B（写真や色のついた絵：描き直す、途切れは少なめ）",
- "card.picture_to_lines.card.read": "テキストと画像のエンコード",
+ "card.picture_to_lines.card.read": "エンコード",
  "card.picture_to_lines.card.paint": "サンプリング",
  "card.picture_to_lines.card.over": "元の画像に重ねる",
  "card.picture_to_lines.part.small": "画像サイズ変更",

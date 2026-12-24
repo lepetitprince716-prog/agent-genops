@@ -23,7 +23,7 @@
  "card.make_it_solid.model": "Model",
  "card.make_it_solid.card.picture": "Input image",
  "card.make_it_solid.card.make": "Image to 3D",
- "card.make_it_solid.card.cut": "Background removal",
+ "card.make_it_solid.card.cut": "Cut-out",
  "card.make_it_solid.card.rough": "Coarse mesh",
  "card.make_it_solid.card.fine": "Fine mesh",
  "card.make_it_solid.card.colour": "Texture",

@@ -31,7 +31,7 @@
  "card.between_two.size.720p": "720p",
  "card.between_two.loop": "ループ",
  "card.between_two.seed": "もう一本",
- "card.between_two.card.read": "テキストエンコード",
+ "card.between_two.card.read": "プロンプト",
  "card.between_two.card.begin": "開始フレーム",
  "card.between_two.card.models": "高ノイズ＋低ノイズモデル",
  "card.between_two.card.lay": "高ノイズのサンプリング",

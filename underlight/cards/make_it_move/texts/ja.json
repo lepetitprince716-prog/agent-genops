@@ -35,7 +35,7 @@
  "card.make_it_move.size.720p": "720p",
  "card.make_it_move.loop": "ループ",
  "card.make_it_move.seed": "もう一本",
- "card.make_it_move.card.read": "テキストエンコード",
+ "card.make_it_move.card.read": "プロンプト",
  "card.make_it_move.card.begin": "開始フレーム",
  "card.make_it_move.card.models": "高ノイズ＋低ノイズモデル",
  "card.make_it_move.card.lay": "高ノイズのサンプリング",

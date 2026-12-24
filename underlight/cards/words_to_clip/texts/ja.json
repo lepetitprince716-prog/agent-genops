@@ -48,7 +48,7 @@
  "card.words_to_clip.size.720p": "720p",
  "card.words_to_clip.loop": "ループ",
  "card.words_to_clip.seed": "もう一本",
- "card.words_to_clip.card.read": "テキストエンコード",
+ "card.words_to_clip.card.read": "プロンプト",
  "card.words_to_clip.card.begin": "開始フレーム",
  "card.words_to_clip.card.models": "高ノイズ＋低ノイズモデル",
  "card.words_to_clip.card.lay": "高ノイズのサンプリング",
