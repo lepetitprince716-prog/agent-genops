@@ -287,6 +287,17 @@ class Found(Place):
             self.assertEqual({name: value for name, value in told.items() if value in ("anima", "qwen", "vae") or name == "network_args"}, wanted)
             self.assertEqual(handed.lacks, ())
 
+    def test_the_desktop_program_of_a_window_keeps_its_folders_one_level_further_in(self):
+        data = "disk/new folder/NextTrainerData"
+        for name in ("gui.py", "mikazuki/engines/x.py", "scripts/dev/train_network.py", "scripts/dev/anima_train_network.py", *(f"vendor/sd-scripts/{name}" for name in OLDER)):
+            self.text(f"{data}/{name}", "")
+        self.text(f"{data}/mikazuki/VERSION", "3.5.0\n")
+        python, source = self.python(f"{data}/extensions/kohya/.venv"), self.base / data / "vendor" / "sd-scripts"
+        for named in ("disk/new folder", data, f"{data}/vendor/sd-scripts"):
+            found, = copies.at(about.everyone(), self.base / named)
+            self.assertEqual((found.name, found.source, found.python), ("Next Trainer 3.5.0", source, python), named)
+        self.assertEqual([(copy.name, copy.source, copy.python) for copy in self.found().values()], [("Next Trainer 3.5.0", source, python)])
+
     def test_what_a_manager_put_away_is_found_whatever_it_is_called(self):
         self.house(STABILITY, "kohya_ss", "venv")
         self.house(PINOKIO, "fluxgym")

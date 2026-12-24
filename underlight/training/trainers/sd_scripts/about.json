@@ -29,6 +29,22 @@
   },
   {
    "name": "Next Trainer",
+   "marks": ["NextTrainerData/gui.py", "NextTrainerData/mikazuki/engines", "NextTrainerData/vendor/sd-scripts/train_network.py"],
+   "inside": "NextTrainerData/vendor/sd-scripts",
+   "pythons": ["NextTrainerData/extensions/kohya/.venv"],
+   "version": ["NextTrainerData/mikazuki/VERSION"],
+   "called": ["NextTrainer", "NextTrainer-Desktop"]
+  },
+  {
+   "name": "Next Trainer",
+   "marks": ["gui.py", "mikazuki/engines", "vendor/sd-scripts/train_network.py", "mikazuki/VERSION"],
+   "inside": "vendor/sd-scripts",
+   "pythons": ["extensions/kohya/.venv"],
+   "version": ["mikazuki/VERSION"],
+   "called": ["NextTrainerData"]
+  },
+  {
+   "name": "Next Trainer",
    "marks": ["gui.py", "mikazuki/engines", "vendor/sd-scripts/train_network.py", "VERSION"],
    "inside": "vendor/sd-scripts",
    "pythons": ["extensions/kohya/.venv", "../python_embeded", "venv", ".venv"],
