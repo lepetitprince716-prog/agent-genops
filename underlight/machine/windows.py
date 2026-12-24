@@ -8,7 +8,7 @@ import winreg
 from ctypes import wintypes
 from pathlib import Path
 
-from .host import Adapter, Folders, Host, MemoryNumbers, Process, moved_to
+from .host import Adapter, Folders, Host, MemoryNumbers, Process, moved_folders, moved_to
 
 _HIVES = {"HKLM": winreg.HKEY_LOCAL_MACHINE, "HKCU": winreg.HKEY_CURRENT_USER}
 
@@ -76,8 +76,7 @@ class WindowsHost(Host):
                 folder("0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8", drive / "ProgramData" / "Microsoft" / "Windows" / "Start Menu" / "Programs"),
             ),
             system32=system32,
-            claude_config=moved_to("CLAUDE_CONFIG_DIR"),
-            codex_home=moved_to("CODEX_HOME"),
+            moved=moved_folders(),
         )
 
     def reg_values(self, hive: str, key: str) -> dict[str, object] | None:

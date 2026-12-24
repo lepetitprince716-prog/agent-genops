@@ -32,12 +32,19 @@ def _matches(path: Path) -> list[Path]:
 
 
 def _expand(pattern: str, host: Host, install: Path | None = None) -> list[Path]:
-    folders = host.folders
+    folders, moved = host.folders, host.folders.moved
+    cline = moved.get("CLINE_DIR", folders.home / ".cline")
     roots = {
         "{home}": [folders.home],
-        "{claude_file}": [folders.claude_config or folders.home],
-        "{claude}": [folders.claude_config or folders.home / ".claude"],
-        "{codex}": [folders.codex_home or folders.home / ".codex"],
+        "{claude_file}": [moved.get("CLAUDE_CONFIG_DIR", folders.home)],
+        "{claude}": [moved.get("CLAUDE_CONFIG_DIR", folders.home / ".claude")],
+        "{codex}": [moved.get("CODEX_HOME", folders.home / ".codex")],
+        "{xdg}": [moved.get("XDG_CONFIG_HOME", folders.home / ".config")],
+        "{qwen}": [moved.get("QWEN_HOME", folders.home / ".qwen")],
+        "{kimi}": [moved.get("KIMI_CODE_HOME", folders.home / ".kimi-code")],
+        "{cline}": [cline],
+        "{cline_data}": [moved.get("CLINE_DATA_DIR", cline / "data")],
+        "{qoder}": [moved.get("QODER_CONFIG_DIR", folders.home / ".qoder")],
         "{appdata}": [folders.appdata],
         "{localappdata}": [folders.localappdata],
         "{programfiles}": list(folders.program_files),

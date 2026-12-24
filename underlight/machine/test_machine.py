@@ -12,14 +12,14 @@ from pathlib import Path
 from unittest import mock
 
 from underlight import machine
-from underlight.machine import Unknown, look, survey
+from underlight.machine import Unknown, clients, look, survey
 from underlight.machine.graphics import decode, graphics, number, torch_builds
 from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, Process, Ran
 from underlight.machine.modelfiles import extra_model_paths
 from underlight.machine.privacy import Redactor
 from underlight.machine.shortcuts import targets
 
-USER = "Zed Painter画师"
+USER = "Mika Painter画师"
 COMPUTER = "STUDIO-BOX"
 NVIDIA, AMD, INTEL = 0x10DE, 0x1002, 0x8086
 RTX5080 = "0, GPU-a, NVIDIA GeForce RTX 5080, 16303, 2118, 13860, 630.20, 0\n"
@@ -483,7 +483,7 @@ class Clients(Case):
         self.assertEqual((found["cursor"].mcp_config.path, found["cursor"].mcp_config.exists), (self.shown(home / ".cursor" / "mcp.json"), True))
         self.assertFalse(found["cursor"].skills_folder.exists)
         self.assertNotIn("SECRET-VALUE", look(host=self.host).to_json())
-        self.assertEqual(len(found), 14)
+        self.assertEqual(len(found), len(clients.TABLE["clients"]))
 
     def test_packaged_claude_desktop(self):
         package = self.host.folders.localappdata / "Packages" / "Claude_abc"
@@ -538,7 +538,7 @@ class Whole(Case):
         self.assertIsInstance(result.disks, Unknown)
         self.assertIsInstance(result.comfyui.servers, Unknown)
         self.assertEqual(result.graphics.gpus[0].vram_total_mb, 16303)
-        self.assertEqual(len(result.ai_clients), 14)
+        self.assertEqual(len(result.ai_clients), len(clients.TABLE["clients"]))
         json.loads(result.to_json())
 
     def test_one_drive_that_does_not_answer_its_type(self):
@@ -568,7 +568,7 @@ class Whole(Case):
             model(folder / "m.pt", 1)
         result = look(home / "new one", host=self.host)
         text = result.to_json() + repr(result)
-        for secret in (USER, "画师", "Zed", COMPUTER, "someone@example.com", "Acme"):
+        for secret in (USER, "画师", "Mika", COMPUTER, "someone@example.com", "Acme"):
             self.assertNotIn(secret, text)
         folders = {Path(i.folder).as_posix() for i in result.comfyui.installs}
         self.assertEqual(folders, {"~/Documents/ComfyUI"})

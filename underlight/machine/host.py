@@ -5,8 +5,11 @@ import platform
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+
+MOVED_BY = ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_CONFIG_HOME", "QWEN_HOME", "KIMI_CODE_HOME", "CLINE_DIR", "CLINE_DATA_DIR", "QODER_CONFIG_DIR")
 
 
 @dataclass(frozen=True)
@@ -20,13 +23,16 @@ class Folders:
     downloads: Path
     start_menus: tuple[Path, ...]
     system32: Path
-    claude_config: Path | None = None  # where the person moved these programs' settings to, if they did
-    codex_home: Path | None = None
+    moved: dict[str, Path] = field(default_factory=dict)  # where the person moved the settings of AI programs to, by variable
 
 
 def moved_to(variable: str) -> Path | None:
     value = os.environ.get(variable, "").strip()
     return Path(value) if value and Path(value).is_absolute() else None
+
+
+def moved_folders() -> dict[str, Path]:
+    return {variable: folder for variable in MOVED_BY if (folder := moved_to(variable))}
 
 
 @dataclass(frozen=True)
@@ -140,8 +146,7 @@ class PosixHost(Host):
             downloads=home / "Downloads",
             start_menus=(),
             system32=Path("/usr/bin"),
-            claude_config=moved_to("CLAUDE_CONFIG_DIR"),
-            codex_home=moved_to("CODEX_HOME"),
+            moved=moved_folders(),
         )
 
     def nvidia_smi(self) -> str | None:
