@@ -190,6 +190,28 @@ class Jobs(Bench):
             self.assertEqual(caught.exception.code, "graph_refused")
             self.assertEqual(sheets.read(self.call, self.paper.id).version(now).state, "failed")
 
+    def test_a_drawing_of_several_whose_sheet_cannot_be_read_ends_all_the_same(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"cfg": 2}, {"cfg": 3}], saves=("save", "save"))
+        job = next(job for job in jobs.on(self.paper.id) if job.version == "v2")
+        with mock.patch.object(jobs.sheets, "read", side_effect=PermissionError(13, "in use")), self.assertRaises(PermissionError):
+            jobs._end(job, state="failed")
+        self.assertEqual([job.version for job in jobs.on(self.paper.id)], ["v1"])
+
+    def test_a_drawing_that_cannot_be_noted_down_fails_and_is_not_waited_for_for_ever(self):
+        held, write = [PermissionError(13, "in use")], jobs.places.write
+
+        def refusing(path, text):
+            if path.name == "drawing.json" and held:
+                raise held.pop()
+            write(path, text)
+
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        with mock.patch.object(jobs.places, "write", refusing), self.assertLogs("underlight", "ERROR"), self.assertRaises(Trouble):
+            jobs.start(self.call, GRAPH, self.paper.id, "v2")
+        self.assertEqual([job.version for job in jobs.on(self.paper.id)], ["v1"])
+        self.assertEqual(sheets.read(self.call, self.paper.id).version("v2").state, "failed")
+
     def test_a_drawing_without_a_file_is_a_trouble(self):
         self.tell("execution_error", exception_type="ExecutionBlocked", exception_message="Execution Blocked: nothing to do", node_type="Gate", traceback=[])
         self.comfy.end(self.prompt, ["execution_success", {}])
