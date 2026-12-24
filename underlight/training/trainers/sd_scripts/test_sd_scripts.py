@@ -42,6 +42,14 @@ class SdScripts(Place):
             told = handing.hand(self.plan(source=self.copy(timestep_sampling=knows, discrete_flow_shift=None), timesteps="truncated_logit_normal", shift=3))
             self.assertEqual((set(told.left_out), told.lacks, told.files["settings.toml"]["timestep_sampling"]), (left_out, (), handed))
 
+    def test_adafactor_keeps_to_the_learning_rate_and_the_schedule_of_the_plan(self):
+        """Left to itself its log says: learning rate is used as initial_lr, use adafactor_scheduler. With a slow start it ends in "does not require `num_warmup_steps`"."""
+        ours, theirs = ["relative_step=False", "scale_parameter=False"], ["relative_step=True"]
+        for given, handed in (([], ours), (["weight_decay=0.01"], [*ours, "weight_decay=0.01"]), (theirs, theirs)):
+            settings = handing.hand(self.plan(optimizer="adafactor", optimizer_args=given)).files["settings.toml"]
+            self.assertEqual((settings["optimizer_type"], settings["optimizer_args"], settings["learning_rate"]), ("AdaFactor", handed, 5e-05))
+        self.assertNotIn("optimizer_args", handing.hand(self.plan()).files["settings.toml"])
+
 
 if __name__ == "__main__":
     unittest.main()

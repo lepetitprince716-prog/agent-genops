@@ -33,6 +33,10 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     settings |= {"max_data_loader_n_workers": 0} if os.name == "nt" else {"max_data_loader_n_workers": 2, "persistent_data_loader_workers": True}
     if settings.get("lr_scheduler") == "constant" and settings.get("lr_warmup_steps"):
         settings["lr_scheduler"] = "constant_with_warmup"
+    own = settings.get("optimizer_args", [])
+    if settings.get("optimizer_type") == "AdaFactor" and not any(text.startswith("relative_step") for text in own):
+        # Left to itself it finds a pace of its own, throws our learning rate and schedule away and refuses to warm up.
+        settings["optimizer_args"] = ["relative_step=False", "scale_parameter=False", *own]
     if "timestep_sampling" in settings:
         settings["timestep_sampling"] = _draws(plan)
     _as_it_was_before(plan, settings)
