@@ -170,5 +170,5 @@ def take_letters(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
     return Answer({
         "version": bare.id, "file": bare.picture, "scene": read_scene(picture), "cutout": _around_the_figure(picture),
         "poster": worn.settings.get("poster") if worn.card == CARD else None, "wrote": next((version.settings["poster"]["words"] for version in reversed(paper.versions) if version.card == CARD and version.settings.get("poster")), ""), "voices": voices(),
-        "faces": [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "whole": face.whole, "file": face.file, "bytes": face.bytes, "ready": face.ready(where), "url": f"/underlight/font/{face.id}"} for face in faces()],
+        "faces": [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "whole": face.whole, "ours": face.ours, "lacks": face.lacks, "file": face.file, "bytes": face.bytes, "ready": face.ready(where), "url": f"/underlight/font/{face.id}"} for face in faces()],
     })

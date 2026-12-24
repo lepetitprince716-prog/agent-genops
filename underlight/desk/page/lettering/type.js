@@ -1,6 +1,6 @@
 import { isTall, scriptOf } from './words.js'
 
-/** Faces are given by the server: `{ id, voice, scripts, url, weight, whole }`. A voice speaks several scripts. Latin letters come from its Latin face, unless the face of the script is `whole`; one for `figures` lends its digits to all scripts. */
+/** Faces are given by the server: `{ id, voice, scripts, url, weight, whole, ours, lacks }`. A voice speaks several scripts. Latin letters come from its Latin face, unless the face of the script is `whole`; one for `figures` lends its digits to all scripts. */
 const known = new Map()
 const loading = new Map()
 
@@ -20,6 +20,14 @@ export const plainOf = voice => voice === HERE ? HERE_PLAIN : 'plain'
 export const isPlain = voice => ['plain', HERE_PLAIN].includes(voice)
 learn(Object.entries(SYSTEM).flatMap(([script, both]) => both.map((names, at) => ({ id: `${[HERE, HERE_PLAIN][at]}-${script}`, voice: [HERE, HERE_PLAIN][at], scripts: [script], names }))))
 export const faceFor = (voice, script) => [...known.values()].find(face => face.voice === voice && face.scripts.includes(script))
+
+/** What the faces of the pack were cut to, as `make_fonts.py` says. `lacks` of a face are the letters its makers never drew. */
+const CUT = /^[\s!-~¡£©ª«®°·º»¿À-ňŊ-ž–—‘’‚“”„•…‹›€−]*$/u
+/** Whether a voice can write all of these words itself. Letters out of two typefaces in one title look like a mistake. */
+export const writes = (voice, script, text) => {
+  const face = faceFor(voice, script)
+  return Boolean(face) && (!face.ours || CUT.test(text) && ![...text].some(letter => face.lacks.includes(letter)))
+}
 
 export const family = id => `letters-${id}`
 

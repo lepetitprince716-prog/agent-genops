@@ -14,7 +14,7 @@ SCRIPTS = ("latin", "hans", "hant", "ja", "ko")
 
 @dataclass(frozen=True)
 class Face:
-    """One font file. It is fetched when somebody first needs it. `weight` sets a variable font, 0 leaves it as it is. `whole` ones set Latin letters and digits themselves. `packed` is where its bytes lie in the archive at its sources, first and how many."""
+    """One font file. It is fetched when somebody first needs it, but for `ours`, which lie in the pack, cut to Latin letters; `lacks` are those of them its makers never drew. `weight` sets a variable font, 0 leaves it as it is. `whole` ones set Latin letters and digits themselves. `packed` is where its bytes lie in the archive at its sources, first and how many."""
 
     id: str
     voice: str
@@ -26,12 +26,16 @@ class Face:
     sources: tuple[dict[str, str], ...]
     weight: int = 0
     whole: bool = False
+    ours: bool = False
+    lacks: str = ""
     packed: tuple[int, int] | None = None
 
     def path(self, folder: Path) -> Path:
-        return folder / self.file
+        return (HERE / "files" if self.ours else folder) / self.file
 
     def ready(self, folder: Path) -> bool:
+        if self.ours:
+            return True
         path = self.path(folder)
         return path.is_file() and path.stat().st_size == self.bytes
 

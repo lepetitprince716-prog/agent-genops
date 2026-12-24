@@ -16,4 +16,4 @@ def open_door(server: Any) -> None:
         face = next((face for face in faces() if face.id == request.match_info["id"]), None)
         if face is None or not face.ready(folder):
             raise web.HTTPNotFound()
-        return web.FileResponse(face.path(folder), headers={"Content-Type": "font/ttf", "Cache-Control": "private, max-age=604800"})
+        return web.FileResponse(face.path(folder), headers={"Content-Type": "font/woff2" if face.ours else "font/ttf", "Cache-Control": "private, max-age=604800"})

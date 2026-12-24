@@ -24,8 +24,26 @@ All of them stay under the SIL Open Font License 1.1.
   figures, figures-heavy              IBM Plex Sans            plex.txt
 
 The name of the desk, fonts/name.svg, is drawn from the outlines of National Park.
-The typefaces for titles on pictures are not in the pack. They are downloaded when somebody uses them,
-and are under the same licence; poster/faces.json names each one and where it comes from.
+
+
+Typefaces for titles in Latin letters, in poster/files
+
+Cut down to Latin letters, or to digits, some set to one weight, and named "Desk ..." inside.
+All of them stay under the SIL Open Font License 1.1.
+
+  File                          Made from                    Text in poster/licences
+  loud-latin                    Sofia Sans Extra Condensed   sofiasansextracondensed.txt
+  tin-latin                     Smooch Sans                  smoochsans.txt
+  round-latin                   Bagel Fat One                bagelfatone.txt
+  book-latin                    IM FELL Great Primer         imfellgreatprimer.txt
+  cut-latin                     Londrina Solid               londrinasolid.txt
+  tale-latin                    Grenze Gotisch               grenzegotisch.txt
+  quiet-latin                   Federo                       federo.txt
+  plain-latin                   Familjen Grotesk             familjengrotesk.txt
+  book-figures, tale-figures    Libre Caslon Condensed       librecasloncondensed.txt
+
+Those for titles in Chinese, Japanese and Korean are not in the pack. They are downloaded when somebody asks
+for them, and are under the same licence; poster/faces.json names each one and where it comes from.
 
 
 Code

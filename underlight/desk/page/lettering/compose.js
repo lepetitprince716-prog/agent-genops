@@ -1,5 +1,5 @@
 import { ROLES, broken, isTall, pieces, scriptOf } from './words.js'
-import { HERE, capOf, isPlain, measure, plainOf, stackOf } from './type.js'
+import { HERE, capOf, isPlain, measure, plainOf, stackOf, writes } from './type.js'
 import { Ground } from './ground.js'
 
 /**
@@ -20,8 +20,8 @@ export const compose = given => ranked(given).map(({ cost, ...composition }) => 
 /** With `sheet`, a width and a height, the words stand on paper that fills it below the picture or to its right. `bare` keeps it to the picture. `like` is a look that is rather kept, `paper` the colour of a paper that somebody has chosen. */
 export function ranked({ scene, words, voices, language = '', look = '', voice = '', count = 3, sheet = null, bare = false, like = '', paper = '' }) {
   if (!words.title) return []
-  const script = scriptOf(Object.values(words).join(''), language)
-  const speaks = name => stackOf(name, script).some(face => face.voice === name && (script === 'latin' || face.scripts.includes(script)))
+  const said = Object.values(words).join(''), script = scriptOf(said, language)
+  const speaks = name => writes(name, script, said)
   const all = (voice ? [voice] : Object.keys(voices)).filter(name => voices[name].mood || voice).filter(name => voice || speaks(name))
   const wanted = all.length > 1 ? all.filter(name => name !== HERE) : all
   const page = { scene, words, script, voices, sheet, paper, u: Math.sqrt(W * scene.tall) / 100 }
@@ -427,7 +427,9 @@ const WORSE = 3
 export function reworded(page, was, { number, words, voice = was.voice, byHand }) {
   const all = {}
   for (const [n, block] of was.blocks.entries()) all[block.role] = n === number ? words.trim() : block.words
-  const script = scriptOf(Object.values(all).join(''), page.language), other = script !== was.script || voice !== was.voice
+  const said = Object.values(all).join(''), script = scriptOf(said, page.language)
+  if (script === 'latin' && !writes(voice, script, said)) voice = HERE
+  const other = script !== was.script || voice !== was.voice
   const like = share => ({
     ...was, script, voice, blocks: was.blocks.map((block, n) => {
       if (!block.rows.length || !other && n !== number) return block
@@ -438,7 +440,7 @@ export function reworded(page, was, { number, words, voice = was.voice, byHand }
   const same = like(1), most = judged(page, was) + WORSE
   if (!other && !was.blocks[number].apart && judged(page, same) <= most) return same
   if (!byHand && all.title) {
-    const speaks = stackOf(voice, script).some(face => face.voice === voice && face.scripts.includes(script))
+    const speaks = writes(voice, script, said)
     const [again] = ranked({ ...page, words: { line: '', when: '', where: '', by: '', ...all }, look: was.look, paper: was.paper, voice: speaks ? voice : '', count: 1 })
     if (again) return withInks(again, was)
   }

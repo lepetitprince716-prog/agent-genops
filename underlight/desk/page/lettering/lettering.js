@@ -3,7 +3,7 @@ import { slim as ruler } from '../knobs/slim.js'
 import { act, choice, heading, inTheirHand, look, penned } from '../tool/tool.js'
 import { compose, retold, reworded, saying } from './compose.js'
 import { show } from './draw.js'
-import { HERE, HERE_VOICES, css, faceFor, learn, load, measure, needed, stackOf, weightOf } from './type.js'
+import { HERE, HERE_VOICES, css, learn, load, measure, needed, stackOf, weightOf, writes } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
 
 const sheet = new URL('lettering.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
@@ -85,9 +85,9 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
 
   /** The typefaces for these words, loaded. False when this computer has none that can write them. */
   async function speaks(said, wanted, enough = 'some') {
-    const script = scriptOf(Object.values(said).join(''), language)
+    const text = Object.values(said).join(''), script = scriptOf(text, language), can = name => writes(name, script, text)
     offer(script)
-    const speaking = faceFor('plain', script) && wanted.filter(name => name !== HERE)[enough](name => faceFor(name, script))
+    const speaking = can('plain') && wanted.filter(name => name !== HERE)[enough](can)
     const own = await Promise.all(needed(said, [HERE], language).map(load)).then(() => true, () => false)
     if (!speaking && (!own || enough === 'every' && !wanted.includes(HERE))) {
       tell(say('lettering.no_fonts'))
@@ -359,7 +359,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
       shown = wanted
       type.classList.toggle('yours', voiceByHand)
       for (const face of needed(words, all(), language)) load(face).catch(() => {})
-      const spoken = all().filter(name => stackOf(name, one.script).some(face => face.voice === name && face.scripts.includes(one.script)))
+      const spoken = all().filter(name => writes(name, one.script, Object.values(words).join('')))
       type.replaceChildren(...spoken.map(name => {
         const stack = stackOf(name, one.script)
         const button = choice(sample, { yours: voiceByHand, onclick: () => voice(name) })

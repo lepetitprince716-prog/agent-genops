@@ -74,11 +74,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "SofiaSansExtraCondensed[wght].ttf",
-   "weight": 900,
    "name": "Sofia Sans Extra Condensed",
-   "bytes": 345304,
-   "sha256": "69b42c883ad334def49b044fffa5391358f6b1a668259f18fdcdc0bfe854fc45",
+   "file": "loud-latin.woff2",
+   "ours": true,
+   "lacks": "ĈĉĔĕĜĝĤĥĨĩĬĭĴĵĿŀŎŏŜŝŨũŬŭ",
+   "bytes": 14332,
+   "sha256": "bc053a6255c8c07039989c469c1994f0023cb70ce191bb7eddbb9f1bb95d6511",
    "sources": [
     {
      "host": "github",
@@ -184,11 +185,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "SmoochSans[wght].ttf",
-   "weight": 700,
    "name": "Smooch Sans Thin",
-   "bytes": 92880,
-   "sha256": "6d82f480d71365d9c6c4f96ad1f3cab44053ea3f0b63650b1e0e539d915aff49",
+   "file": "tin-latin.woff2",
+   "ours": true,
+   "lacks": "Ĳĳ",
+   "bytes": 10492,
+   "sha256": "ae8d9948c5d22a4139d44c0eb3fa76e4e46f19299db7ee4ede3c03480cce6a79",
    "sources": [
     {
      "host": "github",
@@ -292,13 +294,14 @@
    "id": "round-latin",
    "voice": "round",
    "scripts": [
-    "latin",
-    "ko"
+    "latin"
    ],
-   "file": "BagelFatOne-Regular.ttf",
    "name": "Bagel Fat One",
-   "bytes": 1585984,
-   "sha256": "9286944032c5a9b20ad70940105417beae14013e0b4f5fc292425afdc4330245",
+   "file": "round-latin.woff2",
+   "ours": true,
+   "lacks": "ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŹźŻżŽž",
+   "bytes": 14052,
+   "sha256": "6d0f79b85001cc6700ffd91a27feec7dd79441ea0a63e3af4dfd2e2d726bfb60",
    "sources": [
     {
      "host": "github",
@@ -377,15 +380,39 @@
    ]
   },
   {
+   "id": "round-ko",
+   "voice": "round",
+   "scripts": [
+    "ko"
+   ],
+   "file": "BagelFatOne-Regular.ttf",
+   "whole": true,
+   "name": "Bagel Fat One",
+   "bytes": 1585984,
+   "sha256": "9286944032c5a9b20ad70940105417beae14013e0b4f5fc292425afdc4330245",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    }
+   ]
+  },
+  {
    "id": "book-latin",
    "voice": "book",
    "scripts": [
     "latin"
    ],
-   "file": "IMFeGPrm28P.ttf",
    "name": "IM FELL Great Primer",
-   "bytes": 216552,
-   "sha256": "5c6de386acb87550ded558f701d288ec1ce7ffa9ec4b160ae06ee3728a1784b2",
+   "file": "book-latin.woff2",
+   "ours": true,
+   "lacks": "ĈĉĊċĔĕĜĝĠġĤĥĦħĨĩĬĭĲĳĴĵĸĿŀŊŋŎŏŜŝŦŧŨũŬŭ−",
+   "bytes": 61940,
+   "sha256": "2a8fdff8752a1b86b0bded976ccb244b4fdae47a335cce2c290d8c9f36f5dde1",
    "sources": [
     {
      "host": "github",
@@ -403,11 +430,12 @@
    "scripts": [
     "figures"
    ],
-   "file": "LibreCaslonCondensed[wght].ttf",
-   "weight": 500,
    "name": "Libre Caslon Condensed",
-   "bytes": 169304,
-   "sha256": "b73d8ad2f728d7be5276073055cc2b50e90fd3a76bd03d5b4c1660162e613a79",
+   "file": "book-figures.woff2",
+   "ours": true,
+   "lacks": "",
+   "bytes": 1904,
+   "sha256": "029b84ed12b514814d81ce2ead35cb9fe3f9db2efd23718a7ad49a143b4184e9",
    "sources": [
     {
      "host": "github",
@@ -509,10 +537,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "LondrinaSolid-Black.ttf",
    "name": "Londrina Solid Black",
-   "bytes": 93408,
-   "sha256": "8c63a15e3fa34e0b362abeb903944a2bd45e71b1efa122486c0a47e295eae06f",
+   "file": "cut-latin.woff2",
+   "ours": true,
+   "lacks": "ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŹźŻż−",
+   "bytes": 18776,
+   "sha256": "7afd0c1acfff2217c2f27a12b315d63bf9ace2cb3e76acb13c897f758a99be5a",
    "sources": [
     {
      "host": "github",
@@ -618,11 +648,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "GrenzeGotisch[wght].ttf",
-   "weight": 700,
    "name": "Grenze Gotisch",
-   "bytes": 193492,
-   "sha256": "701b299d8dc002a2b4bea2ff0f1272c0e4081a2835914354804565c410d0c637",
+   "file": "tale-latin.woff2",
+   "ours": true,
+   "lacks": "",
+   "bytes": 15108,
+   "sha256": "0ed0ba0a440e8aed05336301b118bb1e9fe497a312a3e3ded2073a0686a0e92e",
    "sources": [
     {
      "host": "github",
@@ -640,11 +671,12 @@
    "scripts": [
     "figures"
    ],
-   "file": "LibreCaslonCondensed[wght].ttf",
-   "weight": 700,
    "name": "Libre Caslon Condensed",
-   "bytes": 169304,
-   "sha256": "b73d8ad2f728d7be5276073055cc2b50e90fd3a76bd03d5b4c1660162e613a79",
+   "file": "tale-figures.woff2",
+   "ours": true,
+   "lacks": "",
+   "bytes": 1924,
+   "sha256": "b0b8a9b431a2466dd9ce7f9949f7b536c8808cb44d44bafdf1aa2d777e9b613a",
    "sources": [
     {
      "host": "github",
@@ -747,10 +779,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "Federo-Regular.ttf",
    "name": "Federo",
-   "bytes": 145056,
-   "sha256": "5284628c38309ec5046a6bf231e038eaf84c46df03602690607af56cac2b9bc7",
+   "file": "quiet-latin.woff2",
+   "ours": true,
+   "lacks": "ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž…",
+   "bytes": 12352,
+   "sha256": "cbfdabc97fd3480a347f181d6d250320e6aaa73d2a54ed399ef73d9f8843dbcd",
    "sources": [
     {
      "host": "github",
@@ -792,11 +826,12 @@
    "scripts": [
     "latin"
    ],
-   "file": "FamiljenGrotesk[wght].ttf",
-   "weight": 540,
    "name": "Familjen Grotesk",
-   "bytes": 90048,
-   "sha256": "2d25fc41321a04561fab20a90fc8bc9ed4d1c0743fe8ba76cc51cd3632138b80",
+   "file": "plain-latin.woff2",
+   "ours": true,
+   "lacks": "Ĳĳ",
+   "bytes": 10388,
+   "sha256": "964f833dd545ba01238f3da3cbdcdea107d98b43f3dc25b498903b0d3f8d3931",
    "sources": [
     {
      "host": "github",

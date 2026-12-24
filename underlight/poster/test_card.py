@@ -176,7 +176,7 @@ class Getting(unittest.TestCase):
         asked = operations.run("get_fonts", {"script": "ko"}, self.call)
         self.assertEqual(self.fetched.call_count, 0, asked)
         self.assertIn(getting.size_of(self.call, "ko"), json.dumps(asked))
-        for script in ("latin", "hans", "hant", "ja", "ko"):
+        for script in ("hans", "hant", "ja", "ko"):
             files = [face.file for face in getting.absent(self.call, script)]
             self.assertEqual(len(files), len({*files}), f"{script}: a file that speaks with two voices comes once")
         self.assertEqual(self.after(operations.run("get_fonts", {"script": "ko"}, self.at("page"))).state, "done")
@@ -184,7 +184,8 @@ class Getting(unittest.TestCase):
         self.assertEqual(getting.absent(self.call, "ko"), [])
         self.assertTrue(getting.absent(self.call, "ja"))
         names = [call.args[0]["name"] for call in self.fetched.call_args_list]
-        self.assertEqual(sorted(names), sorted({face.file for face in faces() if {"ko", "latin", "figures"} & {*face.scripts}}))
+        self.assertEqual(sorted(names), sorted({face.file for face in faces() if "ko" in face.scripts}))
+        self.assertEqual(getting.absent(self.call, "latin"), [], "Latin letters come along")
 
     def test_a_poster_from_a_chat_asks_for_no_byte(self):
         """Also with a voice that is named, and with a poster that was set elsewhere."""
@@ -249,7 +250,7 @@ class Getting(unittest.TestCase):
 
     def test_no_connection_is_told_and_can_be_tried_again(self):
         self.fetched.side_effect = DownloadStopped(0, False)
-        task = self.after(operations.run("get_fonts", {"script": "latin"}, self.at("page")))
+        task = self.after(operations.run("get_fonts", {"script": "ko"}, self.at("page")))
         self.assertEqual((task.trouble["code"], task.trouble["repairs"][0]["do"]), ("fonts_unreachable", "get_fonts"))
 
 

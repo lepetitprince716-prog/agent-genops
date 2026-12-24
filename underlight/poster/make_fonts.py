@@ -1,9 +1,10 @@
-"""Write `faces.json` again: `python underlight/poster/make_fonts.py <folder for the downloads>`.
+"""Write `faces.json` and cut the Latin voices in `files/` again: `python underlight/poster/make_fonts.py <folder for the downloads>`.
 
-Needs `fonttools`, which the pack itself does not. Every face is under the SIL Open Font License 1.1.
+Needs `fonttools` and `brotli`, which the pack itself does not. Every face is under the SIL Open Font License 1.1.
 """
 import hashlib
 import json
+import re
 import struct
 import sys
 import urllib.request
@@ -13,6 +14,7 @@ from urllib.parse import quote
 
 REVISION = "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9"
 HERE = Path(__file__).resolve().parent
+FONTS = HERE.parent / "fonts"
 
 GLOW = "GlowSansSC-Compressed-ExtraBold.otf"
 SHEAR = "max32002/swei-shear-sans@64fefa75ac14bf7c66fede4c719dd1e23fdd9118"
@@ -80,6 +82,29 @@ def fetched(path: str, folder: Path) -> tuple[Path, dict[str, object]]:
     return target, packed
 
 
+OURS = ("latin", "figures")
+"""What the pack brings along, cut to Latin letters and to digits, so that nobody fetches anything for them."""
+
+
+def ours(voice: str, script: str, path: str, weight: int, whole: Path) -> dict[str, object]:
+    """The face cut the way the desk cuts its own, set to its weight, under a neutral name."""
+    sys.path.insert(0, str(FONTS))
+    import cut
+
+    out, folder = f"{voice}-{script}", HERE / "files"
+    want = {*map(ord, "0123456789")} if script == "figures" else cut.LATIN - {*map(ord, "←↑→↓↔")} | {*map(ord, "£©ª«®º»‚„‹›€")}
+    folder.mkdir(exist_ok=True)
+    _, _, lacks = cut.cut((out, whole, want, {"axes": {"wght": weight}} if weight else {}), folder)
+    licence, family = HERE / "licences" / f"{path.split('/')[0]}.txt", path.split("/")[0]
+    if not licence.is_file():
+        licence.parent.mkdir(exist_ok=True)
+        text = urllib.request.urlopen(sources(f"{family}/OFL.txt")[0]["url"], timeout=60).read().decode("utf-8")
+        text = re.sub(r"\([\w.]+@([\w.]+)\)", r"(\1)", text)  # the maker's site instead of a mail address
+        licence.write_text("\n".join(line.rstrip() for line in text.splitlines()) + "\n", encoding="utf-8", newline="\n")
+    data = (folder / f"{out}.woff2").read_bytes()
+    return {"file": f"{out}.woff2", "ours": True, "lacks": "".join(letter for letter in lacks if not letter.isspace()), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
 def main(folder: Path) -> None:
     from fontTools.ttLib import TTFont
 
@@ -90,12 +115,16 @@ def main(folder: Path) -> None:
             path, bold = path if isinstance(path, tuple) else (path, 0)
             file, packed = fetched(path, folder)
             known = next((face for face in faces.values() if face["voice"] == voice and face["file"] == file.name), None)
+            if script in OURS:
+                name = TTFont(file, lazy=True)["name"].getBestFullName() or file.stem
+                faces[f"{voice}-{script}"] = {"id": f"{voice}-{script}", "voice": voice, "scripts": [script], "name": name, **ours(voice, script, path, bold, file), "sources": sources(path)}
+                continue
             if known:
                 known["scripts"].append(script)
                 continue
             data = file.read_bytes()
             faces[f"{voice}-{script}"] = {
-                "id": f"{voice}-{script}", "voice": voice, "scripts": [script], "file": file.name, **({"weight": bold} if bold else {}), **({"whole": True} if voice in WHOLE and script != "latin" else {}), "name": TTFont(file, lazy=True)["name"].getBestFullName() or file.stem,
+                "id": f"{voice}-{script}", "voice": voice, "scripts": [script], "file": file.name, **({"weight": bold} if bold else {}), **({"whole": True} if voice in WHOLE else {}), "name": TTFont(file, lazy=True)["name"].getBestFullName() or file.stem,
                 "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "sources": sources(path), **packed,
             }
     (HERE / "faces.json").write_text(json.dumps({"voices": voices, "faces": list(faces.values())}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")

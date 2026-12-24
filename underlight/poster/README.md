@@ -11,12 +11,13 @@ Reads a picture, proposes three posters, and draws the letters. A model never dr
 | `setting.py` | runs the typesetter in the installed Edge or Chrome without a window, and cuts the letters out |
 | `browser.py` | finds and drives that browser: `windows_job.py` on Windows, `posix_group.py` elsewhere. `UNDERLIGHT_BROWSER` names another one |
 | `faces.json` | the voices and the font files behind them, with size, SHA-256 and sources. `make_fonts.py` writes it |
+| `files/`, `licences/` | the voices for Latin letters, cut by `make_fonts.py`, and their licences |
 
 A **composition** is plain data: every line with its size and the place of its baseline, in thousandths of the picture's width. What the person sees, what is saved and what is printed are drawn from the same composition.
 
 ## A new voice
 
-Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script, and `figures` when its own digits hang below the line. In a voice named in `WHOLE` the fonts for Han, kana and Hangul bring their own Latin letters; in the others the Latin neighbour is set to their height. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License. What is installed on a computer is used there and never copied.
+Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script, and `figures` when its own digits hang below the line. In a voice named in `WHOLE` the fonts for Han, kana and Hangul bring their own Latin letters; in the others the Latin neighbour is set to their height. Run the script, then look at posters in all five languages. Its Latin face is cut and lies in the pack: the letters from À to ž, signs, digits, kerning, the outlines unchanged, a neutral name inside. Only fonts under the SIL Open Font License. What is installed on a computer is used there and never copied.
 
 ## A new look
 
@@ -32,7 +33,8 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 
 ## What bites
 
-- No font lies in the pack. They are 0.1 to 18 MB each; one that its makers give only in an archive is taken out of it by asking for its own bytes (`packed`). They come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. An AI is told their size with its answer and gets them with `get_fonts`, which asks the person first. `propose` uses the voices that are there, and `here` when there are none for the script.
+- A title in Latin letters needs nothing fetched. A voice that lacks a letter of the words (`lacks`, or one outside what was cut, such as Greek, Cyrillic or Vietnamese) is not proposed for them; when none has them all, the poster stands in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`).
+- The fonts for Han, kana and Hangul do not lie in the pack. They are 0.8 to 18 MB each; one that its makers give only in an archive is taken out of it by asking for its own bytes (`packed`). They come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then these posters stand in `here`. Such a poster may look a little different on another computer. An AI is told their size with its answer and gets them with `get_fonts`, which asks the person first. `propose` uses the voices that are there, and `here` when there are none for the script.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.
 

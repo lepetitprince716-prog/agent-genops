@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import socket
 import struct
@@ -231,10 +232,11 @@ class LetteringTest(unittest.TestCase):
         cls.fonts.mkdir()
         letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한")
         for face in faces():
-            face.path(cls.fonts).write_bytes(letters)
-        ready = mock.patch.object(Face, "ready", lambda face, folder: face.path(folder).is_file())
-        ready.start()
-        cls.addClassCleanup(ready.stop)
+            (cls.fonts / face.file).write_bytes(letters)
+        for name, instead in (("path", lambda face, folder: folder / face.file), ("ready", lambda face, folder: (folder / face.file).is_file())):
+            patch = mock.patch.object(Face, name, instead)
+            patch.start()
+            cls.addClassCleanup(patch.stop)
 
     def propose(self, picture: np.ndarray, words: str, **options):
         return propose(picture, words, self.fonts, work_dir=self.work, **options)
@@ -348,6 +350,23 @@ class LetteringTest(unittest.TestCase):
                         self.assertGreaterEqual(float(np.quantile(contrast, 0.1)), 4.4 if piece.role == "title" else 6.9)
 
 
+@NEEDS_A_BROWSER
+class OurVoicesTest(unittest.TestCase):
+    """The faces that lie in the pack, with nothing fetched."""
+
+    def test_a_title_in_latin_letters_stands_in_our_voices_and_one_with_other_letters_in_a_whole_typeface(self) -> None:
+        with ForNow(prefix="voices ") as holder:
+            self.addCleanup(browser.finish_clearing, 30)
+            picture, _ = poster_picture(720, 480)
+            for title, ours in (("The Lighthouse Keeper", True), ("Über die Dächer", True), ("¿Quién apagó el sol?", True), ("Źdźbło i żółw", True), ("Người giữ đèn", False), ("Смотритель маяка", False)):
+                with self.subTest(title):
+                    found = propose(picture, f"title: {title}", Path(holder), work_dir=Path(holder))
+                    said = {one["voice"] for one in found}
+                    self.assertEqual((len(found), "here" in said, len(said) == 3), (3, not ours, ours))
+                    lacks = {face.voice: face.lacks for face in faces() if "latin" in face.scripts}
+                    self.assertFalse([letter for voice in said - {"here"} for letter in title if letter in lacks[voice]])
+
+
 class LeftoverTest(unittest.TestCase):
     def test_what_an_earlier_page_left_goes_and_a_page_at_work_stays(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -385,9 +404,13 @@ class FacesTest(unittest.TestCase):
                 self.assertRegex(face.sha256, "^[0-9a-f]{64}$")
                 self.assertTrue(all(source["url"].startswith("https://") for source in face.sources))
                 self.assertLess(face.bytes, 20_000_000)
+                self.assertEqual(face.ours, bool({"latin", "figures"} & {*face.scripts}))
+                if face.ours:
+                    data = face.path(Path("nowhere")).read_bytes()
+                    self.assertEqual((data[:4], len(data), hashlib.sha256(data).hexdigest()), (b"wOF2", face.bytes, face.sha256))
         for voice in voices():
             self.assertTrue(any(face.voice == voice and "latin" in face.scripts for face in faces()))
-        self.assertLess(sum(face.bytes for face in speaking("latin")), 4_000_000)
+        self.assertLess(sum(face.bytes for face in speaking("latin")), 300_000)
 
     def test_missing_letters_are_named(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

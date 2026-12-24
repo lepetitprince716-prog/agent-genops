@@ -152,7 +152,7 @@ HAND_MARKS = {"，": (90, 0, 500), "。": (70, 0, 500), "、": (70, 0, 500), "�
 FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "tnum", "lnum", "case", "mark", "mkmk"]
 
 
-def cut(job) -> tuple[str, set[int], str]:
+def cut(job, folder: Path = HERE / "files") -> tuple[str, set[int], str]:
     out, source, want, how = job
     options = subset.Options()
     options.layout_features = FEATURES + ([] if "marks" in how else ["halt", "chws"])
@@ -189,7 +189,7 @@ def cut(job) -> tuple[str, set[int], str]:
     if "DSIG" in font:
         del font["DSIG"]
     font.flavor = "woff2"
-    target = HERE / "files" / f"{out}.woff2"
+    target = folder / f"{out}.woff2"
     font.save(target.with_suffix(".new"))
     os.replace(target.with_suffix(".new"), target)
     held_now = set(font.getBestCmap())

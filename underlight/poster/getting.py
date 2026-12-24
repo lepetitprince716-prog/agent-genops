@@ -60,7 +60,7 @@ def _asks(call: Call, script: str) -> dict[str, Any] | None:
 
 
 @operation(writes=True, asks=_asks)
-def get_fonts(call: Call, script: Annotated[Literal["latin", "hans", "hant", "ja", "ko"], "The script the words are written in."]) -> Answer:
+def get_fonts(call: Call, script: Annotated[Literal["hans", "hant", "ja", "ko"], "The script the words are written in. Latin letters are here already."]) -> Answer:
     """Fetch more typefaces for posters in one script. They are free. The person is asked first and sees the size; without them words are set in a typeface this computer has."""
     if not absent(call, script):
         return Answer({"ready": True})

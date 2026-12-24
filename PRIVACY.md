@@ -23,7 +23,7 @@ is the one written in this repository.
 | You say yes to a node pack | its archive | codeload.github.com, gh-proxy.org, gh-proxy.com, cdn.comfy.org |
 | | the Python packages it needs | files.pythonhosted.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
 | You open the list of node packs (once a day at most), or add one | whether a version is still in good standing; the name and version of the pack are sent | api.comfy.org |
-| You ask for a title on a picture, or your AI asks for more typefaces and you say yes | the typefaces of that script | raw.githubusercontent.com, cdn.jsdelivr.net, gcore.jsdelivr.net, cdn.jsdmirror.com, gh-proxy.org, and for two of them github.com, gh-proxy.com and unpkg.com |
+| You ask for more typefaces for a title in Chinese, Japanese or Korean, or your AI does and you say yes | the typefaces of that script | raw.githubusercontent.com, cdn.jsdelivr.net, gcore.jsdelivr.net, cdn.jsdmirror.com, gh-proxy.org, and for two of them github.com, gh-proxy.com and unpkg.com |
 | You save a picture for a print shop for the first time | the colour profile of the printing press, 8.7 MB. You are not asked again before it | registry.color.org |
 | You say yes to a trainer | the trainer | github.com, gh-proxy.org, gh-proxy.com |
 | | its Python | github.com, registry.npmmirror.com, gh-proxy.org, gh-proxy.com |
@@ -232,7 +232,7 @@ the same shape next time.
 | 同意添加节点包 | 节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
 | | 它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
 | 打开节点包列表（一天最多一次），或者添加节点包 | 这个版本现在有没有问题；会发出节点包的名字和版本 | api.comfy.org |
-| 要给图片加标题，或者 AI 想多要几种字体、你点了头 | 那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org；其中两款来自 github.com、gh-proxy.com 和 unpkg.com |
+| 给中文、日文或韩文标题多要几种字体，或者 AI 来要、你点了头 | 那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org；其中两款来自 github.com、gh-proxy.com 和 unpkg.com |
 | 第一次把图片存成印刷厂用的文件 | 印刷机的颜色配置文件，8.7 MB，下载前不再另外问你 | registry.color.org |
 | 同意下载训练器 | 训练器 | github.com、gh-proxy.org、gh-proxy.com |
 | | 它的 Python | github.com、registry.npmmirror.com、gh-proxy.org、gh-proxy.com |
