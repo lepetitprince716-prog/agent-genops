@@ -60,6 +60,12 @@ def made_on(name: str) -> tuple[str, str] | None:
     return (found[1], found[2]) if found else None
 
 
+def newest(call: Call, sheet: str, version: str) -> str:
+    """The mark made last on this version, for somebody who made one and forgot to hand it on. Empty: there is none."""
+    known = [path for path in (call.places.input / FOLDER).glob(f"{sheet}-{version}-*.png") if _NAME.fullmatch(f"{FOLDER}/{path.name}")]
+    return f"{FOLDER}/{max(known, key=lambda path: path.stat().st_mtime_ns).name}" if known else ""
+
+
 def file(call: Call, name: str) -> Path:
     root = call.places.input.resolve()
     path = (root / name.removesuffix(" [input]")).resolve()

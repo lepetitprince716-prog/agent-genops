@@ -4,7 +4,6 @@ import base64
 import io
 import json
 import math
-import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
@@ -148,12 +147,7 @@ def show_saved(call: Call, file: Annotated[str, "A file that was saved just now.
     path = next((known for known in _saved if str(known) == file and known.is_file()), None)
     if path is None:
         raise Trouble("saved_file_gone", name=Path(file).name)
-    import subprocess
-
-    if sys.platform == "win32":
-        subprocess.Popen(f'explorer /select,"{path}"')
-    else:
-        subprocess.Popen(["open", "-R", str(path)] if sys.platform == "darwin" else ["xdg-open", str(path.parent)], start_new_session=True)
+    saving.show_marked(path)
     return Answer({"file": str(path)})
 
 

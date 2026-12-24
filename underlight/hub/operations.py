@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import guests, orders, paths, places, requests, texts
+from . import guests, orders, paths, places, requests, settings, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -132,7 +132,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
     try:
         op = _known.get(name)
         if op is None or call.door not in op.doors:
-            raise Trouble("unknown_operation", given=name, nearest=", ".join(near(name, [o.name for o in offered(call.door)])))
+            raise unknown(name, call.door)
         if not op.offline:
             call.running()
         if not isinstance(given, dict):
@@ -200,7 +200,11 @@ def person_decides(call: Call, name: str) -> str:
     """Says on which page the question waits. A part with a page of its own names it in its texts as `page.<part>`."""
     op = _known.get(name)
     part = op.function.__module__.removeprefix(f"{__package__.rpartition('.')[0]}.").partition(".")[0] if op else ""
-    return call.say("hub.next.person_decides", page=call.say(f"page.{part}" if texts.has(f"page.{part}") else "page.desk"))
+    return call.say("hub.next.person_decides", page=call.say(f"page.{part}" if texts.has(f"page.{part}") else "page.desk"), yes=texts.say(settings.language(call), "desk.yes") if texts.has("desk.yes") else "✓")
+
+
+def unknown(name: str, door: Door) -> Trouble:
+    return Trouble("unknown_operation", given=name, nearest=", ".join(near(name, [op.name for op in offered(door)])))
 
 
 def near(given: str, known: Iterable[str]) -> list[str]:

@@ -33,6 +33,13 @@ def _larger_with_a_band(call: Call, version: sheets.Version) -> dict[str, str]:
     return {"why_larger": call.say("poster.band")} if any(one["canvas"][1] > one["tall"] + 1 for one in shown) else {}
 
 
+@table.tells
+def _more_typefaces(call: Call, version: sheets.Version) -> dict[str, str]:
+    shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
+    size = getting.size_of(call, shown[0]["script"]) if shown else ""
+    return {"tell_the_person": call.say("poster.more", script=shown[0]["script"], size=size)} if size else {}
+
+
 def _from_the_graph(found: dict[str, Any]) -> dict[str, Any] | None:
     """What was typed into the node itself is set anew by it, so older places for the words are forgotten."""
     try:
@@ -57,8 +64,7 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         poster = _proposed(call, paper, given)
     script = poster["shown"][0]["script"]
     getting.here(call, script, {block["voice"] for one in poster["shown"] for block in one["blocks"]})
-    size = "" if given.get("shown") or given.get("pick") else getting.size_of(call, script)
-    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells={"more_typefaces": call.say("poster.more", script=script, size=size)} if size else {})
+    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)})
 
 
 def _kept(paper: sheets.Sheet, given: Mapping[str, Any], language: str) -> dict[str, Any] | None:

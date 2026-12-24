@@ -3,6 +3,7 @@
  "doctor.and": "、",
  "doctor.fine": "沒有問題的：{checks}。",
  "doctor.unknown": "這次沒看成的：{checks}。",
+ "doctor.nothing_wrong": "沒有發現毛病，所以不要重新啟動、修理或安裝任何東西。說出畫裡是什麼、要的是什麼，在同一張紙上再畫一次，然後問本人。",
  "doctor.check.card": "顯示卡和驅動程式",
  "doctor.check.memory": "記憶體",
  "doctor.check.engine": "ComfyUI 自己的檔案",

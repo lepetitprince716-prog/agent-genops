@@ -1,7 +1,7 @@
 {
  "poster.fetching": "Fonts",
  "ask.get_fonts": "Download more fonts for these posters? {size}. They are free and stay on this computer.",
- "poster.more": "Set in what this computer has. More typefaces made for posters can be fetched for this script, {size}, free. Tell the person the size; if they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
+ "poster.more": "Set in typefaces this computer has. More of them made for posters can be fetched, {size}, free: say so to the person, once. If they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
  "trouble.fonts_wanted": "The font for these words is not on this computer yet. The fonts for this script are {size} together, and free.",
  "trouble.fonts_wanted.get_fonts": "Download them, {size}",
  "trouble.browser_missing": "The letters are drawn by Microsoft Edge or Google Chrome, and neither is on this computer. With one of them installed it works at once.",

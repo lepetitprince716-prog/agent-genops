@@ -246,6 +246,13 @@ class Chat(unittest.TestCase):
             answer, _ = toolbox.read(word, {}, lambda name, given: {"ok": True, "result": (name, given)})
             self.assertEqual(answer["result"], ("explain", {"word": word.lower()}))
 
+    def test_a_reading_step_nobody_knows_is_no_order(self):
+        """An order that no part knows counts as refused, and the next look at the sheet would tell of it."""
+        done = mock.Mock()
+        answer, _ = toolbox.read("CFG, sampler, LoRA", {}, done)
+        self.assertEqual(answer["trouble"]["code"], "unknown_operation")
+        done.assert_not_called()
+
     @unittest.skipUnless((PACK / "cards").is_dir(), "not in this piece: cards")
     def test_a_question_in_words_and_the_name_of_a_card_find_their_answer(self):
         def asked(tool, what):
@@ -254,7 +261,7 @@ class Chat(unittest.TestCase):
 
         for what in ("licence", "license", "terms", "can I sell these", "commercial use", "may I print it", "可以卖吗", "商用"):
             self.assertEqual(asked("read_more", what), ("may_sell", {}), what)
-        for what in ("remove", "uninstall", "delete Underlight", "how to take Underlight away", "卸载", "删除"):
+        for what in ("remove", "uninstall", "delete Underlight", "how to take Underlight away", "take_away", "卸载", "删除"):
             self.assertEqual(asked("read_more", what)[0], "how_to_remove", what)
         for tool in ("read_more", "do_more"):
             self.assertEqual(asked(tool, "text_to_picture"), ("list_cards", {"card": "text_to_picture"}))

@@ -3,6 +3,7 @@
  "doctor.and": "、",
  "doctor.fine": "問題なし：{checks}。",
  "doctor.unknown": "今回は確認できなかったもの：{checks}。",
+ "doctor.nothing_wrong": "悪いところは見つからなかったので、再起動も修理もインストールもしません。絵に何が写っていて何を頼まれたかを伝え、同じ紙でもう一度だけ描き、それから本人に尋ねてください。",
  "doctor.check.card": "グラフィックボードとドライバー",
  "doctor.check.memory": "メモリ",
  "doctor.check.engine": "ComfyUI 本体のファイル",

@@ -27,7 +27,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
 @operation(writes=True, draws=True, anew=("idea", "prompt"))
 def make(
     call: Call,
-    idea: Annotated[str, "What the person wants to see, in their own words. Leave it out for a small change to a sheet."] = "",
+    idea: Annotated[str, "What the person wants, short, in their language: they read it as the title. Leave out for a small change."] = "",
     prompt: Annotated[str, "The finished words for the model. You write them, the way the model's writing card says. With an idea alone you get that writing card back, and nothing is drawn."] = "",
     added: Annotated[str, "One line for the person, in their language: what you imagined into the picture, nothing about settings."] = "",
     card: Annotated[str, "Which card, from list_cards. Empty: that of the sheet, or text_to_picture."] = "",

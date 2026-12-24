@@ -50,6 +50,13 @@ class Looking(Stage):
         self.assertIn("node packs", told["fine"])
         self.assertLess(told["seconds"], 5)
 
+    def test_an_ai_hears_what_follows_when_nothing_is_wrong(self):
+        self.open()
+        chat = replace(self.call, door="chat")
+        self.assertIn("nothing is restarted", operations.run("check_computer", {}, chat)["result"]["so"])
+        with broken("settings_damaged", self.bench):
+            self.assertNotIn("so", operations.run("check_computer", {}, chat)["result"])
+
     def test_the_worst_comes_first_and_is_the_next_step(self):
         with broken("model_missing", self.bench), broken("settings_damaged", self.bench), broken("pack_stops_start", self.bench):
             self.start()

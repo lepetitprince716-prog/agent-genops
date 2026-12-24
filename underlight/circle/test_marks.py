@@ -1,5 +1,6 @@
 import base64
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -99,6 +100,18 @@ class Marks(unittest.TestCase):
         self.version("two.png", (400, 300))
         thing = takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {"mark": name})
         self.assertEqual((thing.source, thing.values), ("v1", {"mark": name, "picture": "one.png [output]"}))
+
+    def test_a_mark_that_was_made_and_not_handed_on_is_taken(self):
+        made = [self.mark(change=[box])["mark"] for box in ([0.1, 0.1, 0.4, 0.4], [0.5, 0.5, 0.9, 0.9])]
+        for age, name in enumerate(reversed(made)):
+            at = 1_000_000 - age
+            os.utime(self.call.places.input / name, (at, at))
+        thing = takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {})
+        self.assertEqual((thing.kept["mark"], thing.tells), (made[1], {"mark": made[1]}))
+        self.version("two.png", (400, 300))
+        with self.assertRaises(Trouble) as raised:
+            takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {})
+        self.assertEqual(raised.exception.code, "mark_missing", "another picture, another place")
 
     def test_what_is_wrong_is_said_with_a_way_out(self):
         for code, act in {

@@ -61,7 +61,7 @@ def set_stage(
     stage: Annotated[dict[str, Any], "The stage, or only what should change; things are known by their names. The words are in list_cards(card=set_the_stage)."],
     sheet: Annotated[str, "Whose stage. Empty puts up a new one on a sheet of its own."] = "",
     asked_for: Annotated[list[str], "Names of what the person moved by hand and now asks you to change."] = [],
-    idea: Annotated[str, "What the person said, for a new sheet."] = "",
+    idea: Annotated[str, "What the person said, short and in their language: they read it as the title."] = "",
 ) -> Answer:
     """Set up a scene in space before it is drawn: grey shapes, people in poses, a camera with a real lens, one lamp. Use it when it matters who stands where, from where one looks or where the light comes from. You see the grey picture at once; correct it until it is what they meant, then draw it with make(card=set_the_stage)."""
     paper = sheets.read(call, sheet) if sheet else None

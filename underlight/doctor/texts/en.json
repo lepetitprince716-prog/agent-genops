@@ -3,6 +3,7 @@
  "doctor.and": ", ",
  "doctor.fine": "All is well with: {checks}.",
  "doctor.unknown": "Not looked at this time: {checks}.",
+ "doctor.nothing_wrong": "Nothing wrong was found, so nothing is restarted, repaired or installed. Say what the picture shows and what was asked for, draw once more on the same sheet, then ask the person.",
  "doctor.check.card": "graphics card and driver",
  "doctor.check.memory": "memory",
  "doctor.check.engine": "ComfyUI’s own files",

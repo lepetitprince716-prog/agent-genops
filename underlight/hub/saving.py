@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,6 +51,24 @@ def known_folder(name: str) -> Path:
         if moved := re.search(rf'^XDG_{_XDG.get(name, name.upper())}_DIR="\$HOME/([^"]+)"', said, re.M):
             return Path.home() / moved[1]
     return Path.home() / name
+
+
+def show_marked(path: Path) -> bool:
+    """Open the person's file manager with this one file or folder marked. False where no window can open."""
+    if sys.platform == "win32":
+        import ctypes
+
+        session = ctypes.c_ulong()
+        if not ctypes.windll.kernel32.ProcessIdToSessionId(os.getpid(), ctypes.byref(session)) or not session.value:
+            return False  # a service has no screen
+        subprocess.Popen(f'explorer /select,"{path}"')
+        return True
+    if sys.platform == "darwin":
+        return subprocess.run(["open", "-R", str(path)], stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) or not shutil.which("xdg-open"):
+        return False
+    subprocess.Popen(["xdg-open", str(path.parent)], stdin=subprocess.DEVNULL, start_new_session=True)
+    return True
 
 
 def write_new(folder: Path, name: str, ending: str, body: bytes) -> Path:

@@ -82,6 +82,8 @@ def read(what: str, given: dict[str, Any], do: Do) -> tuple[Answer, str]:
         return _standing([known[name] for name in first if name in known], given, do), _steps(part)
     if what in known and known[what].writes:
         return {"ok": True, "result": {}, "next": None}, how(what)
+    if what not in known:  # asked here, because an order that nobody knows counts as refused
+        return {"ok": False, "trouble": operations.unknown(what, "chat").told("en")}, ""
     return do(what, given), ""
 
 
@@ -89,7 +91,8 @@ def _named(what: str) -> str:
     """The step that answers a question put in words, when nothing is called so."""
     if what in _known() or what in JOBS or what.lower() in WORDS:
         return what
-    return next((step for step, words in _ASKS.items() if step in _known() and re.search(words, what, re.I)), what)
+    asked = what.replace("_", " ")
+    return next((step for step, words in _ASKS.items() if step in _known() and re.search(words, asked, re.I)), what)
 
 
 def after(tool: str, did: str, answer: Answer) -> str:

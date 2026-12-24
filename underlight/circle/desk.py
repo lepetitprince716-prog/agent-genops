@@ -70,14 +70,17 @@ def _ways(call: Call, version: sheets.Version) -> list[dict[str, Any]]:
 @kind("mark", as_given=True)
 def _taken(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """A mark brings its picture with it: the version it was made on, however many came after."""
-    if not given:
-        raise Trouble("mark_missing", Repair("mark_place", {"sheet": paper.id}))
     from . import marks
 
+    fresh = {}
+    if not given and call.door != "page" and (given := marks.newest(call, paper.id, on_top(paper).id)):
+        fresh = {name: given}
+    if not given:
+        raise Trouble("mark_missing", Repair("mark_place", {"sheet": paper.id}))
     marks.file(call, str(given))
     made_on = _made_on(paper, str(given))
     version = paper.version(made_on) if made_on else on_top(paper)
-    return Taken({name: given}, {name: given, "picture": loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
+    return Taken({name: given}, {name: given, "picture": loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), tells=fresh)
 
 
 def _made_on(paper: sheets.Sheet, mark: str) -> str:

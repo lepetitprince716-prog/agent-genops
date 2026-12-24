@@ -200,7 +200,9 @@ class Getting(unittest.TestCase):
         with mock.patch.object(jobs, "start"), mock.patch.object(setting, "propose", return_value=[here]) as proposed:
             made = make(words="夜市")
             self.assertTrue(made["ok"], made)
-            self.assertIn(getting.size_of(self.call, "hans"), made["result"]["more_typefaces"])
+            self.assertNotIn("tell_the_person", made["result"], "the AI goes on working here and tells nobody")
+            told = desk._more_typefaces(self.call, mock.Mock(card=desk.CARD, settings={"poster": {"shown": [here]}}))
+            self.assertIn(getting.size_of(self.call, "hans"), told["tell_the_person"])
             for given in ({"words": "夜市", "voice": "loud"}, {"words": "夜市", "shown": [{**poster(), "script": "hans"}]}):
                 told = make(**given)["trouble"]
                 self.assertEqual((told["code"], told["facts"]["size"], told["repairs"][0]["do"]), ("fonts_wanted", getting.size_of(self.call, "hans"), "get_fonts"))

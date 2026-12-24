@@ -32,6 +32,8 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
         "fine": _fine(call, looked),
         "seconds": round(time.monotonic() - began, 1),
     }
+    if call.door != "page" and not looked.wrong and press is None:
+        told["so"] = call.say("doctor.nothing_wrong")
     if report:
         told["report"] = reports.write(call, around, looked)
     return Answer(told, press or _first_repair(call, looked.wrong))

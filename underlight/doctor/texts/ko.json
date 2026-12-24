@@ -3,6 +3,7 @@
  "doctor.and": ", ",
  "doctor.fine": "문제없음: {checks}.",
  "doctor.unknown": "이번에 보지 못한 것: {checks}.",
+ "doctor.nothing_wrong": "잘못된 곳이 없으니 다시 시작하거나 고치거나 설치하지 않습니다. 그림에 무엇이 있고 무엇을 부탁받았는지 말하고, 같은 종이에 한 번만 더 그린 다음 본인에게 물어보세요.",
  "doctor.check.card": "그래픽카드와 드라이버",
  "doctor.check.memory": "메모리",
  "doctor.check.engine": "ComfyUI 자체 파일",

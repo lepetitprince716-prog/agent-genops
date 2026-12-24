@@ -82,6 +82,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     if version.state == "yours":
         return _persons_turn(call, paper, told)
     told |= {**orders.told(call, paper), "settings": sheets.settings_of(version), **sheets.since_then(paper, version), **_more(call, version), **_turned(call, paper)}
+    told.pop("tell_the_person", None)  # it goes on to look, and speaks after that
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     if known:

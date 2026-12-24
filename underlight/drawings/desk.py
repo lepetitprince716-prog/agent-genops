@@ -150,7 +150,7 @@ def colour_areas(
     call: Call,
     colours: Annotated[dict[str, str], 'New colours, such as {"3": "#c23a2e", "#ffffff": "#f4e9d8"}. A number is one area; a colour stands for every area that has it now. Leave it out to get the areas with their numbers.'] = {},
     close: Annotated[list[list[list[float]]], "Where an outline is open and a thing shares its number with the paper: lines across the opening, as points [across, down] from 0 to 1, such as [[[0.46, 0.74], [0.75, 0.86]]]. You get the map with new numbers."] = [],  # noqa: B006
-    idea: Annotated[str, "What the person said, in their own words."] = "",
+    idea: Annotated[str, "What the person said, short and in their language: they read it as the title."] = "",
     sheet: Annotated[str, "Which sheet. Empty takes the one last worked on."] = "",
     version: Annotated[str, "Which of its versions. Empty takes the one on top."] = "",
 ) -> Answer:

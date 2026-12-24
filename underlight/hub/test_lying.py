@@ -61,6 +61,7 @@ class Lying(Bench):
         self.lay("Pictures/my forty pictures/1.png", 100), self.lay("Pictures/my forty pictures/2.png", 200)
         trouble = self.refused("my forty pictures")
         self.assertEqual((trouble.code, trouble.facts["count"], "2.png" in str(trouble.told("en"))), ("is_a_folder", 2, False))
+        self.assertEqual([repair.do for repair in trouble.repairs], ["open_desk"], "a file nobody named is not offered, or it is the one that is taken")
         self.assertEqual(self.find("my-forty-pictures", folder=True)[0], (self.home / "Pictures" / "my forty pictures").resolve())
 
     def test_nothing_of_that_name_asks_for_the_file_itself_and_offers_no_guess(self):

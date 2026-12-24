@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
+from . import settings, texts
 from .call import Call
 from .saving import known_folder, pictures_folder
 from .troubles import Repair, Trouble
@@ -31,20 +32,21 @@ def find(call: Call, given: str, do: str, argument: str, endings: Iterable[str] 
             if is_there(path, "file") or folder and is_there(path, "dir"):
                 return path.resolve(), {}
             if not folder and is_there(path, "dir"):
-                raise _a_folder(path, endings)
+                raise _a_folder(call, path, endings)
     found = _called(call, names, endings, folder) if names else []
     if not found:
         raise Trouble("lies_nowhere", given=names[-1] if names else given, address=f"{call.running().url}{page}")
     if len(found) > 1:
         raise Trouble("several_lie_there", Repair(do, {argument: str(found[0])}), given=names[-1], count=len(found), files="; ".join(map(str, found[:_NAMED])))
     if not folder and is_there(found[0], "dir"):
-        raise _a_folder(found[0], endings)
+        raise _a_folder(call, found[0], endings)
     return found[0], {"taken": call.say("hub.lying.taken", path=str(found[0]))}
 
 
-def _a_folder(path: Path, endings: set[str]) -> Trouble:
+def _a_folder(call: Call, path: Path, endings: set[str]) -> Trouble:
     """An AI hears names that match what the person said, and nobody said the names in here."""
-    return Trouble("is_a_folder", folder=str(path), count=sum(Path(entry.name).suffix.lower() in endings for entry in _inside(path)))
+    button = texts.say(settings.language(call), "desk.blank.pick") if texts.has("desk.blank.pick") else "+"
+    return Trouble("is_a_folder", Repair("open_desk"), button=button, folder=str(path), count=sum(Path(entry.name).suffix.lower() in endings for entry in _inside(path)))
 
 
 def _called(call: Call, names: list[str], endings: set[str], folder: bool) -> list[Path]:
