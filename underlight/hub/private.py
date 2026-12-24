@@ -13,7 +13,7 @@ _KEYS = re.compile(
     r"|\b(?=[A-Za-z0-9+]*\d)(?=[A-Za-z0-9+]*[A-Z])(?=[A-Za-z0-9+]*[a-z])[A-Za-z0-9+]{40,}={0,2}"
     r"|(?<![\w\\/])(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[A-Z])(?=[A-Za-z0-9+/]*[a-z])[A-Za-z0-9+/]{40,}={0,2}"
 )
-_START = r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?i:\bfile):/+|(?<![\w:/.])//(?=[\w.$-]+/)|(?<![\w:/.])/(?=[\w.-]+/)|(?<!\w)~[\\/]|%[A-Za-z]\w*%[\\/]|\$(?:env:)?[A-Z][A-Z_]+[\\/])"
+_START = r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|(?i:\bfile):/+|(?<![\w:/.])//(?=(?:[\w.$-]|<\w+>)+/)|(?<![\w:/.])/(?=(?:[\w.-]|<\w+>)+[\\/])|(?<!\w)~[\\/]|%[A-Za-z]\w*%[\\/]|\$(?:env:)?[A-Z][A-Z_]+[\\/])"
 # A name in a path may hold spaces, commas and an apostrophe, and the words for names that were taken out already.
 _LETTER = r"(?:<(?:user|computer|organisation|account|address)>|(?<=\w)'(?=\w)|[^\"'<>|*?\r\n\\/])"
 _ENDING = r"\.[A-Za-z]\w{1,11}(?=$|[\s,;:)\]])"
