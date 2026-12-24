@@ -127,7 +127,7 @@ def _letter(call: Call, errand: errands.Errand) -> str:
 
 def _line(call: Call, errand: errands.Errand) -> str:
     """All that has to stand in a chat. The rest is on the desk."""
-    return settings.to_person(call).say(f"desk.ask.line.{errand.kind}", sheet=errand.sheet)
+    return settings.to_person(call).say(f"desk.ask.line.{errand.kind}" if errand.sheet else "desk.ask.line.mend.anywhere", sheet=errand.sheet)
 
 
 def _told(call: Call, errand: errands.Errand) -> Answer:
@@ -201,8 +201,10 @@ def _comes_for_it(call: Call, name: str, given: dict[str, Any]) -> Answer | None
     """An AI that got only the number of the sheet, in the line of the chat, asks for that. The request is what it wants to hear."""
     if name in ("make", "turn_values") and given.get("sheet"):
         errands.still_wanted(call, given["sheet"].partition("/")[0], call.chat)
-    wanted = str(given.get("id" if name == "wait" else "sheet") or "").partition("/")[0] if name in ("wait", "read_sheet") else ""
-    errand = next((one for one in errands.waiting(call) if wanted and one.sheet == wanted), None)
+    if name not in ("wait", "read_sheet"):
+        return None
+    wanted = str(given.get("id" if name == "wait" else "sheet") or "").partition("/")[0]
+    errand = next((one for one in errands.waiting(call) if one.sheet == wanted and (wanted or name == "read_sheet")), None)
     return _told(call, errands.take(call, errand.id, call.chat, str(given.get("written_by") or call.ai or "AI"))) if errand else None
 
 

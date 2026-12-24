@@ -167,8 +167,10 @@
  "desk.ask.nobody": "受け取った AI はありません",
  "desk.ask.slow": "{who} からまだ答えがありません",
  "desk.ask.nothing_came": "{who} からは何も届いていません。チャットを見てください",
- "desk.ask.line.imagine": "Underlight の机 {sheet}：この絵を考えてください",
- "desk.ask.line.tune": "Underlight の机 {sheet}：値を調整してください",
- "desk.ask.line.mend": "Underlight の机 {sheet}：問題が起きました。直してください",
- "desk.ask.waits": "Underlight のページで、あなた宛てのボタンが押されました：「{idea}」。受け取るには："
+ "desk.ask.line.imagine": "Underlight の机 {sheet}：この絵を考えてください。まず read_sheet で {sheet} を開いてください。やることが書いてあります。",
+ "desk.ask.line.tune": "Underlight の机 {sheet}：値を調整してください。まず read_sheet で {sheet} を開いてください。やることが書いてあります。",
+ "desk.ask.line.mend": "Underlight の机 {sheet}：問題が起きました。直してください。まず read_sheet で {sheet} を開いてください。やることが書いてあります。",
+ "desk.ask.waits": "Underlight のページで、あなた宛てのボタンが押されました：「{idea}」。受け取るには：",
+ "desk.ask.line.mend.anywhere": "Underlight の机：問題が起きました。直してください。まず read_sheet を呼び出してください。やることが書いてあります。",
+ "desk.ask.not_taken": "{who} に届きましたが、まだ受け取っていません。チャットを見るか、別の AI 用にコピーしてください"
 }

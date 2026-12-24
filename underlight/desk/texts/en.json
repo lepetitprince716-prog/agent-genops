@@ -167,8 +167,10 @@
  "desk.ask.nobody": "No AI has taken it",
  "desk.ask.slow": "{who} has not answered yet",
  "desk.ask.nothing_came": "{who} sent no words. Look in the chat",
- "desk.ask.line.imagine": "Underlight desk, sheet {sheet}: please imagine this picture for me",
- "desk.ask.line.tune": "Underlight desk, sheet {sheet}: please set the values for me",
- "desk.ask.line.mend": "Underlight desk {sheet}: something is wrong, please help",
- "desk.ask.waits": "The person pressed a button for you on the Underlight page: “{idea}”. Take it with"
+ "desk.ask.line.imagine": "Underlight desk, sheet {sheet}: please imagine this picture for me. First open {sheet} with read_sheet, it says what to do.",
+ "desk.ask.line.tune": "Underlight desk, sheet {sheet}: please set the values for me. First open {sheet} with read_sheet, it says what to do.",
+ "desk.ask.line.mend": "Underlight desk {sheet}: something is wrong, please help. First open {sheet} with read_sheet, it says what to do.",
+ "desk.ask.waits": "The person pressed a button for you on the Underlight page: “{idea}”. Take it with",
+ "desk.ask.line.mend.anywhere": "Underlight desk: something is wrong, please help. First call read_sheet, it says what to do.",
+ "desk.ask.not_taken": "{who} has the line, but has not taken it. Look in the chat, or copy it for another AI"
 }

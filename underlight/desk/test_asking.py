@@ -146,6 +146,12 @@ class Asking(Table):
         errands.bring_back(self.call)
         self.assertEqual((errands.read(ask["id"]).state, errands.read(ask["id"]).settings), ("taken", {"steps": 12}))
 
+    def test_a_trouble_on_no_sheet_is_found_with_the_line_alone(self):
+        with mock.patch.object(reaching, "near", lambda *_: SimpleNamespace(program=SimpleNamespace(called="Codex", id="codex"))):
+            pressed = self.do("ask_ai", kind="mend")
+        self.assertIn("read_sheet", pressed["line"])
+        self.assertEqual(self.by(self.claude, "read_sheet")["result"]["ask"], pressed["ask"]["id"])
+
 
 class WhoGetsIt(Table):
     def test_the_chat_that_worked_on_the_sheet_last_else_the_newest(self):
@@ -239,6 +245,7 @@ class WaysIn(Table):
         for language in asking.texts.LANGUAGES:
             for kind in ("imagine", "tune", "mend"):
                 self.assertNotRegex(asking.texts.say(language, f"desk.ask.line.{kind}", sheet="k7dq"), reaching._ACTED_ON)
+                self.assertIn("read_sheet", asking.texts.say(language, f"desk.ask.line.{kind}", sheet="k7dq"))
 
 
 class ByLetter(Table):

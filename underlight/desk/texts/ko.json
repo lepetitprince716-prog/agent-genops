@@ -167,8 +167,10 @@
  "desk.ask.nobody": "받은 AI가 없습니다",
  "desk.ask.slow": "{who}: 아직 답이 없습니다",
  "desk.ask.nothing_came": "{who}: 보낸 글이 없습니다. 채팅을 확인하세요",
- "desk.ask.line.imagine": "Underlight 책상 {sheet}: 이 그림을 구상해 주세요",
- "desk.ask.line.tune": "Underlight 책상 {sheet}: 값을 조절해 주세요",
- "desk.ask.line.mend": "Underlight 책상 {sheet}: 문제가 생겼습니다. 고쳐 주세요",
- "desk.ask.waits": "Underlight 페이지에서 당신에게 맡기는 버튼을 눌렀습니다: “{idea}”. 이렇게 받으세요:"
+ "desk.ask.line.imagine": "Underlight 책상 {sheet}: 이 그림을 구상해 주세요. 먼저 read_sheet로 {sheet}를 여세요. 할 일이 적혀 있습니다.",
+ "desk.ask.line.tune": "Underlight 책상 {sheet}: 값을 조절해 주세요. 먼저 read_sheet로 {sheet}를 여세요. 할 일이 적혀 있습니다.",
+ "desk.ask.line.mend": "Underlight 책상 {sheet}: 문제가 생겼습니다. 고쳐 주세요. 먼저 read_sheet로 {sheet}를 여세요. 할 일이 적혀 있습니다.",
+ "desk.ask.waits": "Underlight 페이지에서 당신에게 맡기는 버튼을 눌렀습니다: “{idea}”. 이렇게 받으세요:",
+ "desk.ask.line.mend.anywhere": "Underlight 책상: 문제가 생겼습니다. 고쳐 주세요. 먼저 read_sheet를 부르세요. 할 일이 적혀 있습니다.",
+ "desk.ask.not_taken": "{who}: 전달됐지만 아직 받지 않았습니다. 채팅을 확인하거나 다른 AI에게 줄 글을 복사하세요"
 }

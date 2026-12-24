@@ -167,8 +167,10 @@
  "desk.ask.nobody": "沒有 AI 接手",
  "desk.ask.slow": "{who} 還沒有回答",
  "desk.ask.nothing_came": "{who} 沒有寫，去聊天裡看看",
- "desk.ask.line.imagine": "Underlight 畫桌 {sheet}：請幫我構思",
- "desk.ask.line.tune": "Underlight 畫桌 {sheet}：請幫我調參數",
- "desk.ask.line.mend": "Underlight 畫桌 {sheet}：出了問題，請幫我修",
- "desk.ask.waits": "對方在 Underlight 頁面上按了給你的按鈕：「{idea}」。這樣接下："
+ "desk.ask.line.imagine": "Underlight 畫桌 {sheet}：請幫我構思。先用 read_sheet 打開 {sheet}，裡面寫著要做什麼。",
+ "desk.ask.line.tune": "Underlight 畫桌 {sheet}：請幫我調參數。先用 read_sheet 打開 {sheet}，裡面寫著要做什麼。",
+ "desk.ask.line.mend": "Underlight 畫桌 {sheet}：出了問題，請幫我修。先用 read_sheet 打開 {sheet}，裡面寫著要做什麼。",
+ "desk.ask.waits": "對方在 Underlight 頁面上按了給你的按鈕：「{idea}」。這樣接下：",
+ "desk.ask.line.mend.anywhere": "Underlight 畫桌：出了問題，請幫我修。先呼叫 read_sheet，裡面寫著要做什麼。",
+ "desk.ask.not_taken": "{who} 收到了，但還沒有接下。去聊天裡看看，或者複製給別的 AI"
 }
