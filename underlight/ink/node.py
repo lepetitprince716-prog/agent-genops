@@ -50,4 +50,10 @@ class Ink(io.ComfyNode):
         from ..drawings import files
         from ..trace import line_drawing
 
-        return io.NodeOutput(files.in_ink(line_drawing(picture[0, ..., :3].float().cpu().numpy(), hand), weight))
+        return io.NodeOutput(files.in_ink(line_drawing(_on_white(picture[0].float()).cpu().numpy(), hand), weight))
+
+
+def _on_white(picture: torch.Tensor) -> torch.Tensor:
+    """Red, green and blue of a picture with one channel, three or four. What is see-through shows the paper."""
+    colours, cover = picture[..., :3].expand(-1, -1, 3), picture[..., 3:]
+    return colours * cover + (1 - cover) if picture.shape[-1] == 4 else colours
