@@ -228,7 +228,6 @@
   .tall.dials .words { align-self: start }
   .paired #beside { grid-area: 2 / 2 }
   .flat.dials .stage { grid-area: 1 / 1 }
-  .flat.dials .words { grid-area: 1 / 2 / 3 / 3 }
   .flat.paired #beside { grid-area: 2 / 1; height: 100% }
 }
 @media (min-width: 1101px) {
@@ -264,3 +263,27 @@
 .compared { overflow: hidden; height: 100% }
 /* while a new one is drawn its place is kept, and no empty sheet lies there */
 .compared:has(> .knob-bare) { visibility: hidden }
+
+/* a low window (`low.js`): the picture beside the words, the envelopes as a row of names */
+.low { --gap: 10px }
+.flat { --head: 40px }
+.flat:not(.dials) {
+  & #table { grid-template-columns: auto minmax(308px, 1fr); --h: calc(100dvh - var(--high) - var(--bags-now, 46px) - var(--gap)) }
+  & .picture { width: min(100vw - 2 * var(--side-gap) - var(--gap) - 308px, (var(--h) - var(--head) - var(--under, 0px)) * var(--ratio)) }
+}
+.flat .words { grid-area: 1 / 2 / 3 / 3 }
+.flat.circling {
+  &:has(.papered, .row-of) { & #table { grid-template-columns: minmax(0, 1fr) 340px } & .stage { container-type: size } & .picture { width: 100cqw } }
+}
+@media (min-width: 561px) and (max-height: 799px) { .circling .before .foot { position: sticky; z-index: 1; bottom: -12px; margin: 0 calc(-1 * var(--space-sheet)) -12px; padding: 6px var(--space-sheet) 12px; background: var(--leaf) } }
+/* a telephone on its side: what one does goes before what explains it */
+@media (max-height: 430px) { .flat.circling :is(.giving, .under-words .hint) { display: none } }
+.flat .wall.picture { width: calc(100vw - 2 * var(--side-gap) - var(--gap) - 308px); height: var(--h) }
+.flat.taken, .upright.dials { --head: 0px; & .head { display: none } }
+/* over a narrow picture there is no room for what one does with it: it stands over the words, and the picture gets the whole height */
+.flat.upright:not(.dials, .taken, .circling) {
+  & .picture:not(.solid) { --head: var(--line, 0px) }
+  & .picture:not(.solid) .head { container: none; position: absolute; left: calc(100% + var(--gap)); top: 0; height: 40px; padding: 0 var(--space-sheet); color: var(--text) }
+  & .picture:not(.solid) .head h2 { display: none }
+  &:not(:has(.picture.solid)) .words { margin-top: 40px; max-height: calc(var(--h) - 40px) }
+}

@@ -66,7 +66,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it. With a tool in the hand a question waits in the bar until it is pressed, and nothing changes its size while a finger is on it: the line one draws would go astray.
 - An example in an empty field begins with "For example" and is paler than what somebody writes, or it is taken for words that are there already. A button is never live on an example alone.
 - Envelopes may move their pictures under the pointer, never their words: people aim at them.
-- Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
+- Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. In a low window (`low.js`, the one rule for it) the picture stands beside the words whatever its shape, a tool too, and the envelopes are a row of names; the page then carries `low`, in a pane also `flat`. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
 - `#stage` has a size container, so `cqh` inside a tool means the room for the picture. `--high-enough` tells the lamp and the colours how high it may be.
 - Firefox has no `field-sizing`; `fit()` in `work.js` does it there.
 

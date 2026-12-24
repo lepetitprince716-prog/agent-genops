@@ -37,14 +37,13 @@ import { isUnread } from './english.js'
 import { begun } from './begun.js'
 import { cardOf, hold, liesBeside, nameOfTool, save, take, takes } from './taking.js'
 import { inHand, toolOn } from './hand.js'
+import { isLow, isPane } from './low.js'
 
 const WIDE = 1216 / 832
 const measured = {}
 const gone = new Set()
 const isGone = (version, name) => gone.has(name + version?.picture)
-/** In a pane a wide picture stands over the open rulers, or beside them where that shows more of it. `UNDER` is what the rulers and the bars take of the height, `BESIDE` of the width. */
-const UNDER = 733, BESIDE = 364
-const liesLarger = ratio => desk.turning && innerWidth > 680 && innerWidth <= 1100 && innerWidth - BESIDE > (innerHeight - UNDER) * ratio
+addEventListener('resize', show)
 const drawing = version => ['waiting', 'drawing'].includes(version?.state)
 
 /** On a narrow page the button that drew this lies far below it. What has just come is looked at from its top. */
@@ -72,9 +71,11 @@ view(() => {
   body.toggle('tooled', Boolean(picking || tool && !liesBeside(tool)))
   body.toggle('picking', Boolean(picking))
   body.toggle('circling', liesBeside(tool))
-  const isShown = Boolean(version || coming) && !tool, beside = isShown && ratio >= .98 && liesLarger(ratio)
-  body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && ratio < .98 || beside)
+  const isShown = Boolean(version || coming) && !tool, isUpright = ratio < .98, low = (isShown || liesBeside(tool) && isPane()) && !desk.open && isLow(ratio, desk.turning && !isUpright), beside = low && isPane() && !(desk.turning && isUpright)
+  body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && isUpright || beside)
+  body.toggle('low', low)
   body.toggle('flat', beside)
+  body.toggle('upright', low && isPane() && isUpright)
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
@@ -247,7 +248,7 @@ function showNotes() {
   // a sheet that comes or goes moves the picture, and with it the line that is being drawn on it
   if (isDown() && (inHand() || desk.turning)) return
   const version = top(), notes = $('notes')
-  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = open().filter(one => !outside()?.answers?.(one))
+  const has = document.body.classList, asked = has.contains('tall') && !has.contains('flat') && version ? null : question(), doubts = open().filter(one => !outside()?.answers?.(one))
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
   noted = Boolean(desk.closed || desk.busy || trouble || doubts.length || asked) && (!desk.firstStart || desk.closed)
   // that ComfyUI is busy passes by itself and takes nothing away that somebody has just opened

@@ -63,7 +63,7 @@ function fit(text) {
 /** The page of the book ends between two lines, however low its sheet is. */
 function wholeLines() {
   prompt.style.removeProperty('--fits')
-  prompt.style.setProperty('--fits', Math.max(2, Math.floor((prompt.clientHeight + 1) / parseFloat(getComputedStyle(prompt).lineHeight))))
+  prompt.style.setProperty('--fits', Math.max(1, Math.floor((prompt.clientHeight + 1) / parseFloat(getComputedStyle(prompt).lineHeight))))
 }
 new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() }).observe(form)
 

@@ -44,6 +44,7 @@
   --space-ruler: 40px; --space-scale: 20px; --space-rule: 1.5px;
 }
 @media (min-width: 561px) and (max-width: 1100px) and (max-height: 999.9px) { :root { --at-hint: var(--at-hint-low); --at-sentence: var(--at-sentence-low) } }
+@media (min-width: 1101px) and (max-height: 699px) { :root { --at-hint: var(--at-hint-narrow) } }
 @media (max-width: 560px) { :root { --at-hint: var(--at-hint-narrow); --at-sentence: var(--at-sentence-narrow) } }
 
 /* For `font: var(--type-…)`. They are made anew wherever the language changes. */

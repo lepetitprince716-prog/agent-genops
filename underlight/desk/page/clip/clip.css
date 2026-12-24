@@ -28,7 +28,7 @@
 .under-words { display: flex; align-items: center; justify-content: space-between; gap: 2px 24px }
 .under-words .act { flex: none }
 .moves .hint { font: var(--type-small); text-wrap: pretty }
-.moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; align-items: end }
+.moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 32px; align-items: end }
 .moves .knob { max-width: none }
 .ways-of { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px }
 .ways-of .several:first-child { margin-inline-start: -14px }
@@ -36,6 +36,7 @@
 .moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
 .moves .may > .quiet { margin-inline-end: 6px }
 .moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline: auto 14px }
+.flat .moves :is(.may, .under-words) { flex-wrap: wrap }
 .moves .detail { display: flex; flex-wrap: wrap; gap: 0 12px }
 .moves .detail span { white-space: nowrap }
 

@@ -104,6 +104,7 @@
   #spread:not(.many) .card > * { grid-area: auto; justify-self: stretch }
   #spread:not(.many) .pair { margin-bottom: 6px }
   .calm #bags { height: 304px; grid-template-columns: var(--cols); grid-template-rows: minmax(60px, 1fr) auto; gap: 0 16px }
+  @media (max-height: 799px) { .calm #bags { height: 226px } }
   .calm .bag { grid-row: span 2 }
   .calm .front { min-height: 138px }
   .calm .names { gap: 0 10px }

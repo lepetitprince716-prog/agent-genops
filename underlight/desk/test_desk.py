@@ -542,6 +542,19 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [[960, 1440], [832, 1216], [1200, 832]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_in_a_low_window_the_picture_stands_beside_the_words(self):
+        """One rule says when, for the scripts and as the class `low` for the styles."""
+        code = """
+            const { isLow } = await import('./low.js'), sizes = [[758,482],[844,390],[980,600],[1093,500],[1280,600],[1366,625],[1536,730],[980,1163],[760,1000],[1440,900],[390,844]]
+            console.log(JSON.stringify(sizes.map(([width, height]) => [1.5, .68].map(ratio => isLow(ratio, false, width, height)))))
+        """
+        self.assertEqual(self.played(code), [[True, True]] * 7 + [[False, False]] * 4)
+        rulers = "const { isLow } = await import('./low.js'); console.log(JSON.stringify([[980, 1000], [980, 1163], [670, 600]].map(([width, height]) => isLow(1.5, true, width, height))))"
+        self.assertEqual(self.played(rulers), [True, False, False])
+        self.assertIn("body.toggle('low', low)", (self.PAGE / "table.js").read_text(encoding="utf-8"))
+        self.assertEqual([path.name for path in self.PAGE.glob("*.js") if re.search(r"innerHeight\s*[-<>]", path.read_text(encoding="utf-8"))], [])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_nothing_is_laid_anew_under_a_number_that_is_being_typed(self):
         code = """
             const heard = {}, field = { type: 'number', value: '77', defaultValue: '720', addEventListener: (name, act) => { heard[name] = act } }

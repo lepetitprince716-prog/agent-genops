@@ -37,3 +37,5 @@ svg:not(.pen) { width: 18px; height: 18px; fill: none; stroke: currentColor; str
 .ruler input { width: 3.6em; height: 26px; border: 0; padding: 0 4px; background: none; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; text-align: end }
 
 @container (max-width: 379px) { .tools { gap: 0; padding-inline: 8px } .tools svg:not(.pen) { display: none } }
+/* in a low window what stands over the button rolls, and the button stays */
+@media (min-width: 561px) and (max-height: 560px) { .beside > .foot { position: sticky; z-index: 1; bottom: -12px; margin-bottom: -12px; padding-bottom: 12px; background: var(--leaf) } }
