@@ -1,0 +1,109 @@
+"""Everything that was ever drawn, newest first and across all sheets: one group for each press, dealt out in portions."""
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterator
+from dataclasses import asdict
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Trouble, operation, places, sheets, texts
+
+AT_ONCE = 60
+_read: dict[Path, tuple[tuple[int, int], sheets.Sheet]] = {}
+
+
+@operation(doors=("page",))
+def list_drawn(
+    call: Call,
+    before: Annotated[str, "Go on below this one: the `below` of the answer before. Empty begins with the newest."] = "",
+    count: Annotated[int, "How many groups, up to 60."] = 12,
+    liked: Annotated[bool, "Only groups with a picture the person gave a heart."] = False,
+) -> Answer:
+    """What was drawn, newest first and across all sheets, one group for each press."""
+    hearts, found, below = _hearts(call), [], ""
+    wanted = min(max(count, 1), AT_ONCE)
+    for place, paper, version in _all(call):
+        its = hearts.get(f"{paper.id}/{version.id}", [])
+        if before and place >= before or liked and not its:
+            continue
+        if len(found) == wanted:
+            return Answer({"groups": found, "below": below})
+        found.append(_told(call, paper, version, its))
+        below = place
+    return Answer({"groups": found, "below": ""})
+
+
+@operation(doors=("page",))
+def like(
+    call: Call,
+    sheet: Annotated[str, "Which sheet."],
+    version: Annotated[str, "Which version."],
+    number: Annotated[int, "Which of its pictures, from 1."] = 1,
+    on: Annotated[bool, "False takes the heart away again."] = True,
+) -> Answer:
+    """Give one picture a heart, or take it back."""
+    its = sheets.read(call, sheet).version(version)
+    if not 1 <= number <= max(len(its.pieces), 1):
+        raise Trouble("not_a_choice", argument="number", given=number, choices=f"1-{max(len(its.pieces), 1)}")
+    hearts, name = _hearts(call), f"{sheet}/{its.id}"
+    now = sorted({*hearts.get(name, []), number} if on else {*hearts.get(name, [])} - {number})
+    places.write(_file(call), json.dumps({**{one: numbers for one, numbers in hearts.items() if one != name}, **({name: now} if now else {})}, indent=1))
+    return Answer({"sheet": sheet, "version": its.id, "liked": now})
+
+
+def _all(call: Call) -> Iterator[tuple[str, sheets.Sheet, sheets.Version]]:
+    """With a place that sorts by time. Two of one second stand in the order they were begun in."""
+    lying = [(f"{version.made_at} {paper.id} {_number(version):06d}", paper, version) for paper in _papers(call) for version in paper.versions if _is_drawn(version)]
+    yield from sorted(lying, key=lambda one: one[0], reverse=True)
+
+
+def _papers(call: Call) -> Iterator[sheets.Sheet]:
+    """Every sheet. One that did not change since is not read again."""
+    lying = {path: (stat.st_mtime_ns, stat.st_size) for path in (call.places.data / "sheets").glob("*.json") if (stat := _stat(path))}
+    for path, state in lying.items():
+        known = _read.get(path)
+        if not known or known[0] != state:
+            try:
+                known = _read[path] = state, sheets.read(call, path.stem)
+            except Trouble:
+                continue
+        yield known[1]
+
+
+def _stat(path: Path) -> Any:
+    try:
+        return path.stat()
+    except OSError:
+        return None
+
+
+def _number(version: sheets.Version) -> int:
+    return int(re.sub(r"\D", "", version.id) or 0)
+
+
+def _is_drawn(version: sheets.Version) -> bool:
+    """Made by a card, or being made. A picture the person brought was not drawn, and neither was a try without anything to show."""
+    return bool(version.card) and (version.state in ("waiting", "drawing") or any(piece.file for piece in version.pieces))
+
+
+def _told(call: Call, paper: sheets.Sheet, version: sheets.Version, liked: list[int]) -> dict[str, Any]:
+    pieces = [{**asdict(piece), "facts": {name: texts.worded(call.language, fact) for name, fact in piece.facts.items()}, "width": piece.facts.get("width") or version.width, "height": piece.facts.get("height") or version.height} for piece in version.pieces]
+    return {
+        "sheet": paper.id, "version": version.id, "title": paper.title,
+        **{name: getattr(version, name) for name in ("card", "choice", "idea", "prompt", "written_by", "state", "picture", "width", "height", "seconds", "made_at", "settings", "batch")},
+        "by_hand": {name: version.settings[name] for name in version.touched if name in version.settings},
+        "pieces": pieces, "liked": liked,
+    }
+
+
+def _hearts(call: Call) -> dict[str, list[int]]:
+    try:
+        return dict(places.read(_file(call)))
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _file(call: Call) -> Path:
+    return call.places.data / "hearts.json"
