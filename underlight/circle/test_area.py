@@ -37,6 +37,17 @@ class Files(unittest.TestCase):
             with Image.open(self.folder / "own.png") as image:
                 np.testing.assert_array_equal(np.asarray(image), values)
 
+    def test_a_picture_with_sixteen_bits_is_turned_like_one_with_eight(self):
+        values = np.arange(6, dtype=np.uint8).reshape(2, 3) * 40
+        for way in range(1, 9):
+            exif = Image.Exif()
+            exif[0x0112] = way
+            for name, kind in (("eight.png", np.uint8), ("sixteen.png", np.uint16)):
+                Image.fromarray(values.astype(kind) * (np.iinfo(kind).max // 255)).save(self.folder / name, exif=exif)
+            eight, sixteen = (pixels.read(self.folder / name) for name in ("eight.png", "sixteen.png"))
+            self.assertEqual(sixteen.most, 65535)
+            np.testing.assert_array_equal(sixteen.values // 257, eight.values, str(way))
+
     def test_a_smaller_piece_changes_only_where_it_lies(self):
         values = np.random.default_rng(1).integers(0, 65536, (30, 40, 4), dtype=np.uint16)
         changed = np.random.default_rng(2).random((6, 9)) > 0.5

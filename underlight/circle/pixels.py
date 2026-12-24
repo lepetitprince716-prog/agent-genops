@@ -61,7 +61,7 @@ def read(path: Path) -> Pixels:
         profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
         deep = _deep(path) if _bits(path, opened) == 16 else None
         if deep is not None:
-            return Pixels(deep, profile, dots)
+            return Pixels(_upright(deep, opened.getexif().get(0x0112)), profile, dots)
         image = ImageOps.exif_transpose(opened)
         clear = image.has_transparency_data
         wanted = ("LA" if clear else "L") if image.mode in ("L", "LA", "1") else "RGBA" if clear else "RGB"
@@ -134,6 +134,17 @@ def _bits(path: Path, opened: Image.Image) -> int:
         return 8
     with path.open("rb") as file:
         return file.read(25)[24]
+
+
+def _upright(values: np.ndarray, way: int | None) -> np.ndarray:
+    """Turned as the file says it was held. Pillow does this for eight bits."""
+    if way in (5, 6, 7, 8):
+        values = values.swapaxes(0, 1)
+    if way in (2, 3, 6, 7):
+        values = values[:, ::-1]
+    if way in (3, 4, 7, 8):
+        values = values[::-1]
+    return np.ascontiguousarray(values)
 
 
 def _deep(path: Path) -> np.ndarray | None:
