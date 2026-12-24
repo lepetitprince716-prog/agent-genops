@@ -25,6 +25,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         # Left by a version that was being written when the trainer was ended; it refuses to write over it.
         for half in Path(plan.resume).glob("step*/tmp"):
             shutil.rmtree(half, ignore_errors=True)
+        # An order to stop that was never read would end it again after its first step.
+        (Path(plan.resume) / "save_quit").unlink(missing_ok=True)
     return files
 
 

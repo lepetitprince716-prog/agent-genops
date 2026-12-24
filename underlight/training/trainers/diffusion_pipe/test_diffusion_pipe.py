@@ -136,6 +136,12 @@ class DiffusionPipe(Place):
         seen = trainers.seen(plan, self.place, 2)
         self.assertEqual((seen.ended, seen.step, [step for step, _ in seen.versions]), ("finished", 40, [20, 40]))
 
+    def test_an_order_to_stop_that_was_never_read_does_not_end_the_next_start(self):
+        here = self.folder()
+        (here / "save_quit").write_text("")
+        self.begin(2, str(here), 22)
+        self.assertFalse((here / "save_quit").exists())
+
     def test_a_loss_that_is_no_number_is_said(self):
         self.begin()
         self.log(line(3) + line(4, "nan"))
