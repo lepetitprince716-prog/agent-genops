@@ -168,8 +168,6 @@ function Select-InExplorer([string]$Words, [string]$At) {
     $path[1]
 }
 
-function Get-Quoted([string]$Path) { '"' + $Path.TrimEnd('\') + $(if ($Path -match '^[A-Za-z]:\\?$') { '\.' }) + '"' }
-
 $TheMain.Add_Click({
     switch ($script:Page) {
         'where' {

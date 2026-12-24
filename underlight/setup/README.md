@@ -2,8 +2,8 @@
 
 Puts Underlight on a computer, starts it, and takes it out again.
 
-- `windows/Install.bat` opens the window (`window.ps1`, `window.xaml`). The window starts `underlight.ps1` in a second process and reads its small report file. An AI runs the same `underlight.ps1` with `-Check`, `-New`, `-Into` or `-Remove`; `../INSTALL.md` tells it how.
-- `engine.json` names the one ComfyUI we install, with its hash, and the length of its longest path. A newer one means new numbers there and one full run.
+- `windows/Install.bat` opens the window (`window.ps1`, `window.xaml`). The window starts `underlight.ps1` in a second process and reads its small report file. An AI runs the same `underlight.ps1` with `-Check`, `-New`, `-Into` or `-Remove`; `../INSTALL.md` tells it how, and `told.ps1` holds what it reads in the answers. `-New` with `-Background` (`background.ps1`) goes on in a process of its own and `-Progress` reads its report, because AI programs end a long call.
+- `engine.json` names the one ComfyUI we install, with its hash, the length of its longest path, and the two models a person is asked about. A newer one means new numbers there and one full run.
 - `windows/fetch.ps1` loads by the rules and numbers of `hub/nearest.json`: github.com, gh-proxy.org or gh-proxy.com, whichever is fastest here. An archive somebody loaded with a browser is found beside Install and in Downloads, by its size and hash, under any name, and so is `7zr.exe`, which only Windows 10 needs.
 - `placing.py` copies our folder into a ComfyUI and moves an older one aside. `starting.py` starts ComfyUI for `open_desk` in a window that can be closed (`run_comfyui.py`), on the next free port, and keeps its words in `user/underlight/comfyui.log`.
 - `start_here.py` is behind `Underlight.bat` and the shortcut.
@@ -11,7 +11,7 @@ Puts Underlight on a computer, starts it, and takes it out again.
 
 ## What bites
 
-- `.ps1` files stay ASCII. Windows PowerShell 5.1 reads them in the system's old code page. Every word comes from `texts/`.
+- `.ps1` files stay ASCII. Windows PowerShell 5.1 reads them in the system's old code page. Every word for a person comes from `texts/`.
 - PowerShell names do not care about capitals: `$state` and `$State` are one variable.
 - `Install.bat` starts PowerShell minimised, and Windows hands that on to the first window. `window.ps1` undoes it.
 - `window_door.py` may run in a Python that never ran ComfyUI, without numpy or psutil. It loads only `setup`, `connect` and `hub`.

@@ -21,28 +21,29 @@ From here on `INSTALLER` stands for the full path of `agent-genops-main\underlig
 
 Every command ends with 0 when it worked. Otherwise the last lines say what is wrong and what helps; read them to the person.
 
-## 2. Look
+## 2. Look, and ask
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Check -Language en
 ```
 
-This changes nothing. The answer holds `card`, `trouble` (empty, or the reason why a new ComfyUI cannot run here, for example an old driver), `folder` (a good place for a new one), `free`, `fetch`, `disk`, and `comfyui` (every ComfyUI found; one with `too_old` needs an update to 0.46 or newer first). In 0.46 itself the nodes in ComfyUI's editor have no rulers.
+This changes nothing. The answer holds what to ask the person, in their language, and the line to run for each answer. Ask it all and wait. Leave a ComfyUI that is found there alone until the person has decided: it may belong to somebody else.
 
-## 3. Ask two things
+In ComfyUI 0.46 itself the nodes in the editor have no rulers.
 
-1. Into which ComfyUI, if `comfyui` lists any, or into a new folder? Name the folder, 2.1 GB to download and 4.6 GB on the disk, with 15 GB free while it is being set up. A model comes after that: the smallest that draws from words is 5.6 GB, and the person is asked again before each.
-2. Open the desk right away?
+## 3. Install it there
 
-## 4. Install it there
-
-A ComfyUI of its own in a new folder. The download takes about 4 minutes at 10 MB/s and 17 at 2 MB/s, and unpacking 2 or 3 more. Run it in the background and tell the person how long it will be. `D:\Underlight` is an example; put the folder you agreed on:
+A ComfyUI of its own in a new folder. `D:\Underlight` is an example:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Language en
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Background -Language en
 ```
 
-Progress is in `D:\Underlight\_setup\install.log`. If it stops, run the same line again: it goes on where it was.
+It comes back at once and goes on by itself for 10 to 25 minutes. Tell the person so. This line says how far it is, and at the end the address of the desk or what is wrong and what helps:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Progress "D:\Underlight" -Language en
+```
 
 The archive comes from the fastest of several places. Did the person load it already, or is another way faster? Then add `-From "<path of the file>"`, or put the file beside `Install.bat` or into Downloads. Its name does not matter; its address is `archive.url` in `setup\engine.json`.
 
@@ -62,21 +63,23 @@ python cli.py take poster --into "E:\ComfyUI_windows_portable"
 
 `-Language` takes `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. `-NoShortcut` leaves the desktop alone.
 
-## 5. See that it worked
+## 4. See that it worked
 
-With `-Start` the last line is the address of the desk, and the page is open in the browser. Without it, ask for the address with the Python that runs that ComfyUI:
+The end says whether the page opened in the browser. If not, give the person the address. Into a ComfyUI that was there already, ask for it with the Python that runs that ComfyUI:
 
 ```
-"D:\Underlight\ComfyUI_windows_portable\python_embeded\python.exe" -s "D:\Underlight\ComfyUI_windows_portable\ComfyUI\custom_nodes\underlight-sketchiii\cli.py" open_desk
+D:\Underlight\ComfyUI_windows_portable\python_embeded\python.exe -s D:\Underlight\ComfyUI_windows_portable\ComfyUI\custom_nodes\underlight-sketchiii\cli.py open_desk
 ```
+
+A path with spaces needs quotation marks, and in PowerShell an `&` before them.
 
 If it reports a trouble, run the same line with `check_computer` instead of `open_desk`.
 
 From here on `CLI` stands for that Python, `-s` and that `cli.py`. Every tool of the desk is a command: `CLI --help` lists them, `CLI help make` explains one.
 
-## 6. The first picture
+## 5. The first picture
 
-The desk asks which pictures the person likes, and offers a model with its size. They press the download there. You can also start it; they say yes on the desk:
+`anima-turbo` draws, `krea2-turbo` makes photographs. The person says yes on the desk:
 
 ```
 CLI get_ready --model anima-turbo
@@ -98,24 +101,26 @@ CLI wait
 
 The picture stands on the desk. `CLI look` lets you see it too. The first one takes longer, because the model is being loaded.
 
-## 7. Connect yourself
+## 6. Connect yourself
 
 ```
 CLI list_ai
 CLI connect_ai --program claude_code
 ```
 
-`list_ai` names the programs it found, with the word that goes after `--program`. For a program it does not know, it gives the lines to paste and says which names differ between programs.
+`list_ai` names the programs it found, with the word that goes after `--program`. For any other program `connect_ai` gives the lines to add.
 
 The person says yes on the desk, because this adds one entry to your program's settings. A dated copy of the settings file is kept beside it. Then the person restarts your program once, and you have the tools `list_cards`, `make`, `look` and the rest. Until then the commands do the same.
 
 ## Take it out again
 
-Ask the person first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
+`CLI how_to_remove` says what lies where and how large it is. Ask the person first. This moves the one folder aside with a date in its name, takes our entries out of the AI programs, and leaves pictures and models where they are:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Remove "D:\Underlight\ComfyUI_windows_portable" -Language en
 ```
+
+A ComfyUI that this installer made can go as a whole after that: copy the pictures out of `ComfyUI\output`, then the person closes ComfyUI and puts `D:\Underlight` into the recycle bin, models and sheets with it.
 
 ## When it will not go
 

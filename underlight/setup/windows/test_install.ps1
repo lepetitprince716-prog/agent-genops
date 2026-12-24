@@ -1,6 +1,6 @@
 # Checks of the installer that need no download: the computer, the folder, and a small file from a server that breaks off.
 $ErrorActionPreference = 'Stop'
-foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack') { . (Join-Path $PSScriptRoot "$part.ps1") }
+foreach ($part in 'words', 'report', 'computer', 'fetch', 'unpack', 'told', 'background') { . (Join-Path $PSScriptRoot "$part.ps1") }
 Set-Language 'en'
 $Engine = Read-Json (Join-Path $PSScriptRoot '..\engine.json')
 $Beside = 'the folder of Install'
@@ -75,6 +75,36 @@ try {
         Assert-Equal 'right a.txt right b.txt False' "$([IO.File]::ReadAllText("$comfy\a.txt")) $([IO.File]::ReadAllText("$comfy\b.txt")) $(Test-Unfinished $there $small)" 'and then it is whole'
         $scanner.Dispose()
     }
+
+    function Get-Told([scriptblock]$Act) { (& $Act 6>&1 | ForEach-Object { "$_" }) -join "`n" }
+    $HandedOn = ''; $going = Join-Path $Home1 'going on'; $file = Get-ProgressFile $going
+    $found = @{ folder = $going; fetch = '2.1 GB'; disk = '4.6 GB'; free = '50 GB'; trouble = $null; old = @('X:\old'); comfyui = @([pscustomobject]@{ folder = 'E:\theirs'; has_underlight = $false }) }
+    $told = Get-Told { Write-Found $found }
+    foreach ($part in 'ASK THE PERSON', '2.1 GB', '50 GB', (Say 'setup.time'), (Say 'setup.whose'), '5.6 GB', '18.6 GB', 'X:\old', "A. $(Get-NewLine $going)", "B. $(Get-Line '-Into "E:\theirs"')") { Assert-Equal 'True' ($told.Contains($part)) "whoever looks is told to ask, with $part" }
+    Assert-Equal 'True' ($told.IndexOf((Say 'setup.kind').Substring(0, 20)) -lt $told.IndexOf('-New')) 'and the lines come after the questions'
+    $found.trouble = @{ say = 'No card.'; link = '' }
+    Assert-Equal 'True False' "$($told = Get-Told { Write-Found $found }; $told.Contains('A. powershell')) $($told.Contains('-New'))" 'where no new one runs, only the one that is there is offered'
+
+    Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains('Nothing was begun')) $Ending" 'an installation nobody began'
+    [void][IO.Directory]::CreateDirectory("$going\_setup"); [IO.File]::WriteAllText("$going\_setup\install.log", ''); $Ending = 0
+    $held = [IO.File]::Open("$going\_setup\lock", 'OpenOrCreate', 'Write', 'None')
+    [IO.File]::WriteAllText($file, '{"step":"fetch","share":0.25,"amount":"Got 0.5 GB of 2.1 GB.","left":300}')
+    [IO.File]::SetLastWriteTime($file, [DateTime]::Now.AddHours(-1))
+    Assert-Equal 'Downloading ComfyUI: 25%. Got 0.5 GB of 2.1 GB. About 9 minutes left' (Get-Told { Write-Progress-Of $going 0 }).Split("`n")[0] 'one that runs says the step, how much, and the time until the desk opens'
+    $held.Dispose()
+    Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains((Get-NewLine $going))) $Ending" 'one that was ended from outside gives the line that goes on'
+    [IO.File]::WriteAllText($file, '{"step":"end","trouble":{"say":"The drive is full.","link":""}}'); $Ending = 0
+    Assert-Equal 'True 1' "$((Get-Told { Write-Progress-Of $going 0 }).Contains('The drive is full.')) $Ending" 'one that stopped says why'
+    [IO.File]::WriteAllText($file, '{"step":"end","trouble":null,"done":{"then":"Ready.","python":"D:\\it\\python.exe","pack":"D:\\it\\pack","address":"http://here","opened":"No browser."}}'); $Ending = 0
+    $told = Get-Told { Write-Progress-Of $going 0 }
+    Assert-Equal 'True True True 0' "$($told.Contains('http://here')) $($told.Contains('No browser.')) $($told.Contains('D:\it\python.exe -s D:\it\pack\cli.py get_ready --model anima-turbo')) $Ending" 'one that is done gives the address, whether it opened, and the next line'
+
+    $hold = Join-Path $Home1 'hold'; [IO.File]::WriteAllText($hold, '')
+    $caller = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -Command `". '$PSScriptRoot\background.ps1'; Start-Apart '-NoProfile -Command while (Test-Path ''$hold'') { Start-Sleep 1 }'`""
+    $caller.UseShellExecute = $false; $caller.CreateNoWindow = $true; $caller.RedirectStandardOutput = $true; $caller.RedirectStandardError = $true
+    $caller = [Diagnostics.Process]::Start($caller)
+    Assert-Equal 'True' ([Threading.Tasks.Task]::WaitAll(@($caller.StandardOutput.ReadToEndAsync(), $caller.StandardError.ReadToEndAsync()), 40000)) 'what goes on in the background holds nothing of its caller'
+    [IO.File]::Delete($hold)
 
     $began = [DateTime]::Now; $script:Lately = @()
     Assert-Equal -1 (Get-SecondsLeft $began 1500e6 2000e6) 'no time is told before it can be known'

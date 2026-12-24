@@ -484,6 +484,14 @@ class Unpacked(unittest.TestCase):
 
 
 class Scripts(unittest.TestCase):
+    def test_the_first_models_are_as_large_as_the_list_says(self):
+        first = json.loads((places.PACK / "setup" / "engine.json").read_text(encoding="utf-8"))["first_models"]
+        listed = json.loads((places.PACK / "models" / "models.json").read_text(encoding="utf-8"))
+        size = {file["id"]: file["bytes"] for file in listed["files"]}
+        for one in first.values():
+            bundle = next(bundle for bundle in listed["bundles"] if bundle["id"] == one["id"])
+            self.assertEqual(one["bytes"], sum(size[file] for file in bundle["files"]), one["id"])
+
     def test_windows_powershell_reads_them_in_any_code_page(self):
         for script in WINDOWS.glob("*.ps1"):
             script.read_bytes().decode("ascii")
