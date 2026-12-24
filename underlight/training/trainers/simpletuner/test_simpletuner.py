@@ -122,6 +122,14 @@ class SimpleTuner(Place):
         seen = hearing.hear(plan, self.place, 1)
         self.assertEqual(([step for step, _ in seen.versions], seen.resume_step), ([40], 40))
 
+    def test_it_writes_without_colours_so_that_the_reason_of_an_end_is_read(self):
+        """In colour every error ends with a line of its own that only switches the colour off, and that line would be shown as the reason."""
+        plan = replace(self.plan(), environment=trainers.about.everyone()["SimpleTuner"].houses[0].environment)
+        command, = trainers.commands(plan, self.place, 1)
+        off = "" if command.environment.get("SIMPLETUNER_DISABLE_COLORS") else "\x1b[0m"
+        self.text("job/run/part1/log.txt", f"RuntimeError: Cannot access accelerator device when none is available.{off}\n{off}")
+        self.assertEqual(hearing.wrong((Path(plan.run) / "part1" / "log.txt").read_text(encoding="utf-8"))[1], "RuntimeError: Cannot access accelerator device when none is available.")
+
     def test_it_works_in_a_folder_of_ours_and_its_own_stays_as_it_was(self):
         """Where it is started it empties `debug.log`, and what a person keeps in `config/config.env` goes before what we hand over."""
         plan = self.plan()

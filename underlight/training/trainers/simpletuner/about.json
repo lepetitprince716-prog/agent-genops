@@ -9,7 +9,7 @@
    "marks": ["simpletuner/train.py", "simpletuner/helpers/training/trainer.py"],
    "pythons": [".venv", "venv", "../.venv", "../venv", "../st-venv"],
    "version": ["simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
-   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub"}
+   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json", "HF_HUB_CACHE": "{folder}/hub", "SIMPLETUNER_DISABLE_COLORS": "1"}
   }
  ],
  "bases": {
