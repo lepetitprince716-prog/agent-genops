@@ -205,6 +205,69 @@ globalThis.lying = () => sheets().filter(({ role }) => role !== 'writes').slice(
 console.log(JSON.stringify([sheets().map(({ role }) => role), before, aside([]).filter(({ isOut }) => isOut).map(({ widget }) => widget.name), wordless().node.id]))""")
         self.assertEqual(said, [["numbers", "writes", "numbers", "gives"], ["things", "colours", "ground", "strokes"], ["strokes"], 3])
 
+    def test_a_value_that_comes_from_another_sheet_is_no_field_of_this_one(self):
+        said = self.played("""
+document.querySelector = () => null
+const { fed } = await import('./aside.js')
+const node = { id: 7, inputs: [{ name: 'strokes', widget: { name: 'strokes' }, link: 3 }, { name: 'shadow', widget: { name: 'shadow' }, link: null }, { name: 'picture', link: 4 }] }
+console.log(JSON.stringify([fed({ node, role: 'numbers' }), fed({ node, role: 'given' })]))""")
+        self.assertEqual(said, [[[7, "strokes"]], []])
+
+    def test_the_button_is_measured_again_when_only_its_sheet_was_moved(self):
+        said = self.beside("reach.js", {
+            "app.js": "export const app = { canvas: { graph: 1, ds: { scale: 1 } } }",
+            "table.js": "export const front = () => 1, standing = act => { globalThis.stand = act }",
+            "go.js": """
+globalThis.watched = new Map()
+globalThis.MutationObserver = class { constructor(act) { this.act = act } observe(it) { watched.set(it, this.act) } disconnect() { watched.clear() } }
+globalThis.ResizeObserver = class { observe() {} disconnect() {} }
+globalThis.requestAnimationFrame = act => { act(); return 0 }
+globalThis.addEventListener = () => {}
+globalThis.innerHeight = 900
+globalThis.document = { head: { appendChild: it => it }, createElement: () => ({}), querySelector: () => null }
+globalThis.down = 200
+const box = (top, bottom) => () => ({ top: top + down, bottom: bottom + down, left: 0, right: 500 }), marks = new Set(), kept = {}
+export const sheet = { getBoundingClientRect: box(300, 800) }, foot = { getBoundingClientRect: box(340, 790) }
+export const row = { closest: () => sheet, getBoundingClientRect: box(720, 780), hasAttribute: name => marks.has(name), setAttribute: name => marks.add(name), removeAttribute: name => marks.delete(name), style: { setProperty(name, value) { kept[name] = value }, getPropertyValue: name => kept[name] } }
+export const key = { isConnected: true, parentElement: row }""",
+        }, """
+import { row, sheet } from './go.js'
+import './reach.js'
+stand([], 'open')
+const before = row.hasAttribute('data-ul-raised')
+down = 0
+watched.get(sheet)?.()
+console.log(JSON.stringify([before, row.hasAttribute('data-ul-raised')]))""")
+        self.assertEqual(said, [True, False])
+
+    def test_the_slip_asks_for_what_this_card_wants_not_the_one_before(self):
+        said = self.beside("words.js", {
+            "hub.js": "export const say = key => key", "own.js": "export const own = () => {}", "place.js": "export const layAgain = () => {}, sizing = new Set()", "yellow.js": "export const changedWords = () => []",
+            "speaks.js": "export const reading = () => ({ element: globalThis.element(), show() {} })", "type.js": "export const sizeOf = () => [20, 26]", "slip.js": "export const note = globalThis.element()",
+            "table.js": "export const sheets = () => [{ role: 'given' }], standing = () => {}",
+            "signs.js": """
+globalThis.element = () => ({ style: { setProperty() {} }, classList: { toggle() {}, contains: () => false }, addEventListener() {}, replaceChildren() {}, scrollHeight: 0, clientHeight: 0, offsetHeight: 0 })
+globalThis.made = []
+globalThis.ResizeObserver = class { observe() {} }
+globalThis.document = { head: { appendChild: it => it }, createElement: () => ({}), fonts: { addEventListener() {} } }
+export const h = (tag, given) => { const it = Object.assign(globalThis.element(), given); made.push(it); return it }, sign = () => ''""",
+            "said.js": "export const heed = act => { globalThis.heard = act }, look = () => {}, said = () => null, step = () => {}, useOlder = () => {}, writeIdea = () => {}, writePrompt = () => {}",
+        }, """
+import './signs.js'
+await import('./words.js')
+const hint = (card, label) => { heard({ mark: { card }, box: { label }, prompt: '', idea: '' }); return made.map(({ placeholder }) => placeholder).find(Boolean) }
+console.log(JSON.stringify([hint('light', 'Light'), hint('lettering', 'Words')]))""")
+        self.assertEqual(said, ["Light", "Words"])
+
+    def beside(self, name, others, scene):
+        """One script of the editor with stand-ins for all it builds on."""
+        with tempfile.TemporaryDirectory() as folder:
+            for file, code in {"package.json": '{"type": "module"}', **others, name: re.sub(r"(from ')/(?:[\w.-]+/)*", r"\1./", CODE[name]), "scene.js": scene}.items():
+                Path(folder, file).write_text(code, encoding="utf-8")
+            done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        return json.loads(done.stdout)
+
     def test_a_choice_that_is_called_size_is_no_width_and_height(self):
         """Clips have a `size` of 576p. Only the knob of that kind stands for two sides."""
         for name, code in {"rulers.js": CODE["rulers.js"], "panel.js": (EDITOR.parent / "desk/page/knobs/panel.js").read_text(encoding="utf-8")}.items():

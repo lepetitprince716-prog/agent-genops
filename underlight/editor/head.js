@@ -159,7 +159,7 @@ function lookOver(now, mark) {
   document.documentElement.toggleAttribute('data-ul-values', isOpen())
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
-  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name)
+  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name) || sheets().some(({ role }) => role === 'numbers')
   values.hidden = !more
   enter.hidden = !now.node.subgraph
   values.ariaExpanded = isOpen()

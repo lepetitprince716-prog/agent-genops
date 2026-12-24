@@ -6,8 +6,7 @@ import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said
 import { own } from './own.js'
 import { layAgain, sizing } from './place.js'
 import { note } from './slip.js'
-import { widget } from './sheet.js'
-import { sheets, standing } from './table.js'
+import { standing } from './table.js'
 import { changedWords } from './yellow.js'
 
 /** The largest step at which the words have room, with how many lines they may take. */
@@ -75,7 +74,7 @@ sizing.add(sheet => sheet.contains(slipField) && fit(its.slip.classList.contains
 let needed = 0, showed = ''
 /** A turned value says nothing new of the words, and asking for their height at every move costs more than all the rest. */
 const heard = now => {
-  const says = now && JSON.stringify([now.mark.sheet, now.mark.version, now.prompt, now.idea, now.older, now.by, now.wrote, now.mark.shown])
+  const says = now && JSON.stringify([now.mark.sheet, now.mark.version, now.mark.card, now.box.label, now.prompt, now.idea, now.older, now.by, now.wrote, now.mark.shown])
   if (says === showed) return
   showed = says
   show(now)
@@ -86,7 +85,7 @@ function show(now) {
   const open = !older && now.prompt.trim() !== '' && (Boolean(by) || (mark.shown && now.prompt !== idea.trim()) || Boolean(now.wrote))
   const fresh = !open && !older && !mark.shown
   fill(slipField, idea)
-  slipField.placeholder = asked((widget('prompt') ?? widget('words'))?.widget.label)
+  slipField.placeholder = asked(now.box.label)
   slipField.ariaLabel = say('editor.idea')
   read.show()
   its.slip.classList.toggle('ul-fresh', fresh)

@@ -1,5 +1,6 @@
+import { app } from '/scripts/app.js'
 import { panel } from '/underlight/page/knobs/panel.js'
-import { aside, layOutField } from './aside.js'
+import { aside, fed, layOutField } from './aside.js'
 import { holdBefore } from './developing.js'
 import { foot, key } from './go.js'
 import { openValues } from './head.js'
@@ -11,7 +12,7 @@ import { layAgain } from './place.js'
 import { look, said, step, wordless } from './said.js'
 import { current, facts, fields, giveBack, isBroken, lay, open, unwritten } from './sheet.js'
 import { h } from './signs.js'
-import { sheets, standing } from './table.js'
+import { front, sheets, standing } from './table.js'
 import { leaveToRulers } from './trouble.js'
 
 const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120, HIDDEN = 100, RESTS = 150
@@ -179,18 +180,22 @@ const beside = () => aside((knobs()?.writes ?? []).map(({ id }) => id))
 let rows = null, stoodFor = [], laidOut = 0
 const cover = document.head.appendChild(document.createElement('style'))
 
-/** The panel stands where the values are open and somebody has said what can be turned. Only then ComfyUI's own rows for the same values are away. */
+/** The panel stands where the values are open and somebody has said what can be turned. ComfyUI's own rows for the same values are away as soon as the panel could stand. */
 function stand() {
-  const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
-  const stoodNow = [current(), told, now?.node, stands, laidOut]
+  const known = Boolean(page.dataset.underlight && app.canvas?.graph === front() && knobs()?.knobs.length)
+  const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && known)
+  const stoodNow = [current(), told, now?.node, stands, laidOut, known]
   if (stands === 'ulKnobs' in page.dataset && stoodNow.every((one, place) => one === stoodFor[place])) return
   stoodFor = stoodNow
-  const names = stands ? [...knobs().knobs.flatMap(({ id, kind, of }) => of ? lampRows() : kind === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
+  const names = known ? [...knobs().knobs.flatMap(({ id, kind, of }) => of ? lampRows() : kind === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
-  const choices = stands ? sheets().flatMap(({ node }) => ['kind', 'shape', 'give_back'].map(name => [node.id, `underlight_${name}`])) : []
-  const waiting = knobs()?.knobs.length ? beside().filter(({ isOut }) => !isOut).map(({ node, widget }) => [node.id, widget.name]) : []
-  const away = [...places, ...choices, ...waiting]
-  const text = away.map(([node, name]) => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"] [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`).join('\n')
+  const all = known ? sheets() : [], choices = all.flatMap(({ node }) => ['kind', 'shape', 'give_back'].map(name => [node.id, `underlight_${name}`]))
+  const waiting = known ? beside().filter(({ isOut }) => !isOut).map(({ node, widget }) => [node.id, widget.name]) : []
+  const at = node => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"]`
+  const text = [
+    ...[...places, ...choices, ...waiting, ...all.flatMap(fed)].map(([node, name]) => `${at(node)} [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`),
+    ...all.map(({ node }) => `${at(node.id)} [data-testid=advanced-inputs-button] { display: none; }`)
+  ].join('\n')
   const changed = cover.textContent !== text
   if (changed) cover.textContent = text
   if (stands === 'ulKnobs' in page.dataset) return void (changed && layAgain())

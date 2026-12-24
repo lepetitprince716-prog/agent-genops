@@ -22,6 +22,9 @@ export function aside(written) {
   }).map(widget => ({ node, widget, isOut: isLaidOut(widget) })))
 }
 
+/** A value that comes from another sheet is turned there. */
+export const fed = ({ node, role }) => role === 'given' ? [] : (node.inputs ?? []).filter(({ widget, link }) => widget && link != null).map(({ widget }) => [node.id, widget.name])
+
 /** Lay one of them on its sheet, or put it away again. */
 export function layOutField(node, widget) {
   if (out.delete(widget)) return
