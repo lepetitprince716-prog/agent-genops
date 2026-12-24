@@ -124,6 +124,20 @@ class Chat(unittest.TestCase):
         self.reply(9)
         self.assertEqual(self.reply(3)["error"]["code"], -32602)
 
+    def test_fields_of_another_kind_than_expected_do_not_end_it_either(self):
+        self.begin(CODEX)
+        self.call(1, "get_ready")
+        window = self.answer(lambda line: line.get("method") == "elicitation/create")
+        for method, params in (("tools/call", [1]), ("tools/call", {"name": "x", "_meta": "y"}), ("tools/list", {"_meta": "y"})):
+            self.say(method, 2, params=params)
+            self.assertIn("error", self.reply(2), params)
+            self.lines.clear()
+        self.say("notifications/cancelled", params={"requestId": [1]})
+        self.say(id=window["id"], result="yes")
+        self.say("ping", 3)
+        self.reply(3)
+        self.assertEqual(self.desk.settled, [], "only a plain yes is one")
+
     def test_a_slow_call_does_not_hold_up_the_others(self):
         self.addCleanup(self.desk.go.set)
         self.begin(CLAUDE_CODE)

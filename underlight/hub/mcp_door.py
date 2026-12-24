@@ -79,7 +79,7 @@ class McpDoor:
         elif isinstance(message, list) and message:
             threading.Thread(target=self._take_batch, args=(message,), daemon=True).start()
         elif isinstance(message, dict) and message.get("method") == "tools/call" and "id" in message:
-            going = self._going[message["id"]] = Going(((message.get("params") or {}).get("_meta") or {}).get("progressToken"))
+            going = self._going[message["id"]] = Going(_inside(message, "params", "_meta", "progressToken"))
             threading.Thread(target=self._take, args=(message, going), daemon=True).start()
         else:
             self._take(message)
@@ -205,21 +205,21 @@ class McpDoor:
         question = self._questions.pop(message.get("id"), None)
         if question is None:
             return
-        action = (message.get("result") or {}).get("action")
+        action = _inside(message, "result", "action")
         if action in ("accept", "decline"):
             threading.Thread(target=self._desk.settle, args=(question.request, action == "accept"), daemon=True).start()
         else:
             question.dismissed.set()
 
     def _after_question(self, request: str, responses: Any, going: Going) -> Message:
-        action = ((responses or {}).get("yes") or {}).get("action") if isinstance(responses, dict) else None
+        action = _inside(responses, "yes", "action")
         if action in ("accept", "decline"):
             self._desk.settle(request, action == "accept")
             return self._patiently("wait", {"id": request}, going)
         return self._desk.do("wait", {"id": request}, 0)
 
     def _hear_notice(self, method: str, params: Message) -> None:
-        if method == "notifications/cancelled" and (going := self._going.get(params.get("requestId"))):
+        if method == "notifications/cancelled" and isinstance(id := params.get("requestId"), (str, int)) and (going := self._going.get(id)):
             going.cancelled.set()
 
     def _told(self, tool: str, did: str, answer: Message, more: str = "") -> Message:
@@ -268,6 +268,12 @@ def serve() -> int:
             door.hear(line)
     door.finish(3)
     return 0
+
+
+def _inside(message: Any, *names: str) -> Any:
+    for name in names:
+        message = message.get(name) if isinstance(message, dict) else None
+    return message
 
 
 def _client(info: Any, abilities: Any, stateless: bool = False) -> Client:
