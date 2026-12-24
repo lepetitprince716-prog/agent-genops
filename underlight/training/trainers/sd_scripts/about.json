@@ -103,6 +103,14 @@
    "version": ["README.md~Anima-TrainFlow-v(\\d+\\.\\d+\\.\\d+)"]
   },
   {
+   "name": "Citron Anima LoRA Trainer",
+   "marks": ["app.py", "app_configs/accelerate_gpu.yaml", "sd-scripts/train_network.py"],
+   "inside": "sd-scripts",
+   "pythons": [".venv"],
+   "version": ["sd-scripts/README.md~Version (\\d+\\.\\d+\\.\\d+)", "sd-scripts/README.md~v(\\d+\\.\\d+\\.\\d+)"],
+   "called": ["citron-anima-lora-trainer-ui"]
+  },
+  {
    "name": "sd-scripts",
    "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
    "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],

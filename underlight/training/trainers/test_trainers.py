@@ -227,6 +227,7 @@ HOUSES = {
     "LoRA_Easy_Training_Scripts": (["main.py", "main_ui_files/x.py", "venv/pyvenv.cfg", *(f"backend/sd_scripts/{name}" for name in SDXL)], "backend/sd_scripts/venv", "LoRA Easy Training", False),
     "Anima-Standalone-Trainer": (["training-ui/server.js", "README.md=v2.0.0", "library/train_util.py", "networks/lora.py", *OLDER], "venv", "Anima-Standalone-Trainer 2.0.0", True),
     "Anima-TrainFlow": (["start_trainer.bat", "app.py", "README.md=Anima-TrainFlow-v1.1.0-Portable.7z", *(f"training/sd-scripts/{name}" for name in OLDER)], "python_embeded", "Anima-TrainFlow 1.1.0", True),
+    "citron-anima-lora-trainer-ui": (["app.py", "app_configs/accelerate_gpu.yaml", "sd-scripts/README.md=Version 0.13.1", *(f"sd-scripts/{name}" for name in OLDER)], ".venv", "Citron Anima LoRA Trainer 0.13.1", True),
     "Kohya_lora_trainer": (["Kohya_lora_trainer.exe", "../sd-scripts/README.md=v0.12.3", "../sd-scripts/library/train_util.py", "../sd-scripts/networks/lora.py", *(f"../sd-scripts/{name}" for name in OLDER)], "../sd-scripts/venv", "Kohya_lora_param_gui 0.12.3", True),
 }
 STABILITY, PINOKIO = "StabilityMatrix/Data/Packages/my kohya", "pinokio/api/fluxgym.git"
