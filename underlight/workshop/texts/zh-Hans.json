@@ -31,7 +31,7 @@
  "workshop.sheet.shape.16:9": "16:9",
  "workshop.sheet.shape.9:16": "9:16",
  "workshop.sheet.wire.IMAGE": "图",
- "workshop.sheet.wire.LATENT": "还没显影的图",
+ "workshop.sheet.wire.LATENT": "Latent",
  "workshop.sheet.wire.CONDITIONING": "提示词",
  "workshop.sheet.wire.MODEL": "模型",
  "workshop.sheet.wire.CLIP": "读词的模型",

@@ -22,10 +22,10 @@
  "card.lettering.unused": "Not used",
  "card.lettering.result": "Lettered picture",
  "card.lettering.letters": "Letters",
- "card.lettering.card.picture": "Picture",
- "card.lettering.card.letters": "Letters",
- "card.lettering.card.result": "Poster",
- "card.lettering.part.picture": "The picture",
- "card.lettering.part.letters": "Set the words",
- "card.lettering.part.save": "Save, the rest untouched"
+ "card.lettering.card.picture": "Input image",
+ "card.lettering.card.letters": "Set type",
+ "card.lettering.card.result": "Output image",
+ "card.lettering.part.picture": "Load Image",
+ "card.lettering.part.letters": "Set type",
+ "card.lettering.part.save": "Save image"
 }

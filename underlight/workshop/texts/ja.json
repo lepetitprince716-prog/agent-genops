@@ -31,7 +31,7 @@
  "workshop.sheet.shape.16:9": "16:9",
  "workshop.sheet.shape.9:16": "9:16",
  "workshop.sheet.wire.IMAGE": "絵",
- "workshop.sheet.wire.LATENT": "現像前の絵",
+ "workshop.sheet.wire.LATENT": "Latent",
  "workshop.sheet.wire.CONDITIONING": "言葉",
  "workshop.sheet.wire.MODEL": "モデル",
  "workshop.sheet.wire.CLIP": "言葉を読むモデル",

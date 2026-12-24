@@ -22,10 +22,10 @@
  "card.lettering.unused": "使いません",
  "card.lettering.result": "文字の入った絵",
  "card.lettering.letters": "文字",
- "card.lettering.card.picture": "元の絵",
- "card.lettering.card.letters": "文字入れ",
- "card.lettering.card.result": "ポスター",
- "card.lettering.part.picture": "元の絵",
- "card.lettering.part.letters": "文字を組む",
- "card.lettering.part.save": "保存、ほかはそのまま"
+ "card.lettering.card.picture": "入力画像",
+ "card.lettering.card.letters": "文字組み",
+ "card.lettering.card.result": "出力画像",
+ "card.lettering.part.picture": "画像を読み込む",
+ "card.lettering.part.letters": "文字組み",
+ "card.lettering.part.save": "画像を保存"
 }

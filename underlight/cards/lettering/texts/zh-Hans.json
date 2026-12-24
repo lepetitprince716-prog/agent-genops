@@ -22,10 +22,10 @@
  "card.lettering.unused": "用不到",
  "card.lettering.result": "写好字的图",
  "card.lettering.letters": "字",
- "card.lettering.card.picture": "原图",
- "card.lettering.card.letters": "写字",
- "card.lettering.card.result": "海报",
- "card.lettering.part.picture": "原来的图",
+ "card.lettering.card.picture": "输入图像",
+ "card.lettering.card.letters": "排字",
+ "card.lettering.card.result": "输出图像",
+ "card.lettering.part.picture": "加载图像",
  "card.lettering.part.letters": "排字",
- "card.lettering.part.save": "保存，其余不动"
+ "card.lettering.part.save": "保存图像"
 }

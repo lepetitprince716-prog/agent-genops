@@ -8,11 +8,11 @@
  "card.give_it_bones.seed": "シード",
  "card.give_it_bones.solid": "3Dモデル",
  "card.give_it_bones.model": "モデル",
- "card.give_it_bones.card.solid": "3Dモデル",
+ "card.give_it_bones.card.solid": "3D モデル",
  "card.give_it_bones.card.bones": "リギング",
- "card.give_it_bones.card.result": "関節つき",
- "card.give_it_bones.part.open": "3Dモデル",
+ "card.give_it_bones.card.result": "3D モデル",
+ "card.give_it_bones.part.open": "3D モデルを読み込む",
  "card.give_it_bones.part.model": "SkinTokens",
- "card.give_it_bones.part.bones": "骨を見つける",
- "card.give_it_bones.part.save": "骨ごと保存"
+ "card.give_it_bones.part.bones": "スケルトン生成",
+ "card.give_it_bones.part.save": "リグ付きモデルを保存"
 }

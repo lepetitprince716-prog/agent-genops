@@ -23,13 +23,13 @@
  "card.light.unused": "使いません",
  "card.light.result": "光をあてた絵",
  "card.light.light": "光",
- "card.light.card.picture": "元の絵",
+ "card.light.card.picture": "入力画像",
  "card.light.card.light": "ライティング",
- "card.light.card.result": "光をあてた絵",
- "card.light.part.picture": "元の絵",
- "card.light.part.depth_model": "遠近を見るモデル",
- "card.light.part.depth": "どこが近く、どこが遠いか",
- "card.light.part.forms": "形をさぐる",
- "card.light.part.light": "ランプ",
- "card.light.part.save": "保存（元のビット数のまま）"
+ "card.light.card.result": "出力画像",
+ "card.light.part.picture": "画像を読み込む",
+ "card.light.part.depth_model": "Depth Anything 3を読み込む",
+ "card.light.part.depth": "Depth Anything 3を実行",
+ "card.light.part.forms": "ノーマルマップ",
+ "card.light.part.light": "光源",
+ "card.light.part.save": "画像を保存（ビット深度維持）"
 }

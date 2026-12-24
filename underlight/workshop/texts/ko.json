@@ -31,7 +31,7 @@
  "workshop.sheet.shape.16:9": "16:9",
  "workshop.sheet.shape.9:16": "9:16",
  "workshop.sheet.wire.IMAGE": "그림",
- "workshop.sheet.wire.LATENT": "현상 전 그림",
+ "workshop.sheet.wire.LATENT": "Latent",
  "workshop.sheet.wire.CONDITIONING": "프롬프트",
  "workshop.sheet.wire.MODEL": "모델",
  "workshop.sheet.wire.CLIP": "글 읽는 모델",

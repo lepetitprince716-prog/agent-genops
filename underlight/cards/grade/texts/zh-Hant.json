@@ -42,14 +42,14 @@
  "card.grade.result": "新的顏色",
  "card.grade.grade": "調好的數值",
  "card.grade.clip": "這段影片",
- "card.grade.card.picture": "這張圖",
+ "card.grade.card.picture": "輸入圖片",
  "card.grade.card.grade": "調色",
- "card.grade.card.result": "新的顏色",
- "card.grade.card.clip": "這段影片",
- "card.grade.card.graded": "換了顏色的影片",
- "card.grade.part.picture": "原來的圖",
- "card.grade.part.grade": "調明暗和顏色",
- "card.grade.part.save": "按原圖的位元數儲存",
- "card.grade.part.clip": "原來的影片",
- "card.grade.part.graded": "每一格換上新顏色"
+ "card.grade.card.result": "輸出圖片",
+ "card.grade.card.clip": "輸入影片",
+ "card.grade.card.graded": "輸出影片",
+ "card.grade.part.picture": "載入圖片",
+ "card.grade.part.grade": "調色",
+ "card.grade.part.save": "儲存圖片（位元深度不變）",
+ "card.grade.part.clip": "載入影片",
+ "card.grade.part.graded": "逐幀調色"
 }

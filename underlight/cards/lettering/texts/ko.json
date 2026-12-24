@@ -22,10 +22,10 @@
  "card.lettering.unused": "쓰지 않음",
  "card.lettering.result": "글자를 넣은 그림",
  "card.lettering.letters": "글자",
- "card.lettering.card.picture": "원래 그림",
- "card.lettering.card.letters": "글자",
- "card.lettering.card.result": "포스터",
- "card.lettering.part.picture": "원래 그림",
- "card.lettering.part.letters": "글자 짜기",
- "card.lettering.part.save": "저장, 나머지는 그대로"
+ "card.lettering.card.picture": "입력 이미지",
+ "card.lettering.card.letters": "글자 배치",
+ "card.lettering.card.result": "출력 이미지",
+ "card.lettering.part.picture": "이미지 로드",
+ "card.lettering.part.letters": "글자 배치",
+ "card.lettering.part.save": "이미지 저장"
 }

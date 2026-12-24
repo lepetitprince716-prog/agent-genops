@@ -10,9 +10,9 @@
  "card.give_it_bones.model": "모델",
  "card.give_it_bones.card.solid": "3D 모델",
  "card.give_it_bones.card.bones": "리깅",
- "card.give_it_bones.card.result": "관절 단 모델",
- "card.give_it_bones.part.open": "3D 모델",
+ "card.give_it_bones.card.result": "3D 모델",
+ "card.give_it_bones.part.open": "3D 모델 불러오기",
  "card.give_it_bones.part.model": "SkinTokens",
- "card.give_it_bones.part.bones": "뼈 찾기",
- "card.give_it_bones.part.save": "뼈까지 저장"
+ "card.give_it_bones.part.bones": "스켈레톤 생성",
+ "card.give_it_bones.part.save": "리깅 모델 저장"
 }

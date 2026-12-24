@@ -31,7 +31,7 @@
  "workshop.sheet.shape.16:9": "16:9",
  "workshop.sheet.shape.9:16": "9:16",
  "workshop.sheet.wire.IMAGE": "picture",
- "workshop.sheet.wire.LATENT": "not developed yet",
+ "workshop.sheet.wire.LATENT": "Latent",
  "workshop.sheet.wire.CONDITIONING": "words",
  "workshop.sheet.wire.MODEL": "model",
  "workshop.sheet.wire.CLIP": "text reader",

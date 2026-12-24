@@ -23,13 +23,13 @@
  "card.light.unused": "쓰지 않음",
  "card.light.result": "빛을 비춘 그림",
  "card.light.light": "빛",
- "card.light.card.picture": "원래 그림",
+ "card.light.card.picture": "입력 이미지",
  "card.light.card.light": "조명",
- "card.light.card.result": "빛을 비춘 그림",
- "card.light.part.picture": "원래 그림",
- "card.light.part.depth_model": "멀고 가까움을 보는 모델",
- "card.light.part.depth": "어디가 가깝고 어디가 먼지",
- "card.light.part.forms": "형태 읽기",
- "card.light.part.light": "램프",
- "card.light.part.save": "저장, 원래 비트 그대로"
+ "card.light.card.result": "출력 이미지",
+ "card.light.part.picture": "이미지 로드",
+ "card.light.part.depth_model": "Depth Anything 3 불러오기",
+ "card.light.part.depth": "Depth Anything 3 실행",
+ "card.light.part.forms": "노멀 맵",
+ "card.light.part.light": "광원",
+ "card.light.part.save": "이미지 저장(비트 심도 유지)"
 }

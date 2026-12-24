@@ -23,13 +23,13 @@
  "card.light.unused": "用不到",
  "card.light.result": "打好光的图",
  "card.light.light": "这束光",
- "card.light.card.picture": "原图",
+ "card.light.card.picture": "输入图像",
  "card.light.card.light": "打光",
- "card.light.card.result": "打好光的图",
- "card.light.part.picture": "原来的图",
- "card.light.part.depth_model": "看远近的模型",
- "card.light.part.depth": "哪里近，哪里远",
- "card.light.part.forms": "摸清起伏",
- "card.light.part.light": "灯",
- "card.light.part.save": "保存，位深不变"
+ "card.light.card.result": "输出图像",
+ "card.light.part.picture": "加载图像",
+ "card.light.part.depth_model": "加载Depth Anything 3",
+ "card.light.part.depth": "运行Depth Anything 3",
+ "card.light.part.forms": "法线图",
+ "card.light.part.light": "光源",
+ "card.light.part.save": "保存图像（位深不变）"
 }

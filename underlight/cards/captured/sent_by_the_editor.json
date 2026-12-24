@@ -10,7 +10,7 @@
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "成品"
+    "title": "输出图像"
    }
   },
   "1:1101:1007": {
@@ -55,7 +55,7 @@
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "你的话到这里"
+    "title": "提示词"
    }
   },
   "1:1101:1010": {
@@ -176,7 +176,7 @@
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "成品"
+    "title": "输出图像"
    }
   },
   "1:1101:1009": {
@@ -221,7 +221,7 @@
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "你的话到这里"
+    "title": "提示词"
    }
   },
   "1:1101:1014": {
@@ -265,7 +265,7 @@
    },
    "class_type": "UnderlightMossFastSteps",
    "_meta": {
-    "title": "每一步多大"
+    "title": "调度器"
    }
   },
   "1:1102:1011": {
@@ -388,7 +388,7 @@
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "成品"
+    "title": "输出图像"
    }
   },
   "1:1101:1010": {
@@ -433,7 +433,7 @@
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "文字"
+    "title": "字符串（多行）"
    }
   },
   "1:1101:1017": {
@@ -471,7 +471,7 @@
    },
    "class_type": "MOSSRestartedAB2Sampler",
    "_meta": {
-    "title": "每一步怎么走"
+    "title": "采样器"
    }
   },
   "1:1102:1014": {
@@ -648,7 +648,7 @@
    },
    "class_type": "SaveImage",
    "_meta": {
-    "title": "成品"
+    "title": "输出图像"
    }
   },
   "1:1101:1007": {
@@ -680,7 +680,7 @@
    },
    "class_type": "UnderlightWords",
    "_meta": {
-    "title": "你的话到这里"
+    "title": "提示词"
    }
   },
   "1:1101:1009": {

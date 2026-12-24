@@ -23,13 +23,13 @@
  "card.light.unused": "Not used",
  "card.light.result": "The lit picture",
  "card.light.light": "The light",
- "card.light.card.picture": "The picture",
+ "card.light.card.picture": "Input image",
  "card.light.card.light": "Relight",
- "card.light.card.result": "The lit picture",
- "card.light.part.picture": "The picture as it was",
- "card.light.part.depth_model": "Sees near and far",
- "card.light.part.depth": "What is near, what is far",
- "card.light.part.forms": "Feel the forms",
- "card.light.part.light": "The lamps",
- "card.light.part.save": "Save, with the same bit depth"
+ "card.light.card.result": "Output image",
+ "card.light.part.picture": "Load Image",
+ "card.light.part.depth_model": "Load Depth Anything 3",
+ "card.light.part.depth": "Run Depth Anything 3",
+ "card.light.part.forms": "Normal map",
+ "card.light.part.light": "Light sources",
+ "card.light.part.save": "Save image (same bit depth)"
 }

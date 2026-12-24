@@ -42,14 +42,14 @@
  "card.grade.result": "新的颜色",
  "card.grade.grade": "调好的数值",
  "card.grade.clip": "这段短片",
- "card.grade.card.picture": "原图",
+ "card.grade.card.picture": "输入图像",
  "card.grade.card.grade": "调色",
- "card.grade.card.result": "新的颜色",
- "card.grade.card.clip": "这段短片",
- "card.grade.card.graded": "换了颜色的短片",
- "card.grade.part.picture": "原来的图",
- "card.grade.part.grade": "调明暗和颜色",
- "card.grade.part.save": "保存，位深不变",
- "card.grade.part.clip": "原来的短片",
- "card.grade.part.graded": "每一格换上新颜色"
+ "card.grade.card.result": "输出图像",
+ "card.grade.card.clip": "输入视频",
+ "card.grade.card.graded": "输出视频",
+ "card.grade.part.picture": "加载图像",
+ "card.grade.part.grade": "调色",
+ "card.grade.part.save": "保存图像（位深不变）",
+ "card.grade.part.clip": "加载视频",
+ "card.grade.part.graded": "逐帧调色"
 }
