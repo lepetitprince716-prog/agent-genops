@@ -4,6 +4,7 @@
  "card.make_it_move.example": "언덕에 바람이 불고 외투 자락이 날린다",
  "card.make_it_move.doing": "영상을 만들고 있어요",
  "card.make_it_move.model.small": "Wan 2.2 5B (작은 모델)",
+ "card.make_it_move.good.small": "작은 모델",
  "card.make_it_move.card.picture": "입력 이미지",
  "card.make_it_move.card.alone": "샘플링",
  "card.make_it_move.part.picture": "이미지 로드",
@@ -54,6 +55,9 @@
  "card.make_it_move.part.develop": "VAE 디코드 (영상)",
  "card.make_it_move.part.save": "영상 저장",
  "card.make_it_move.model.draft": "Wan 2.2 (초안, 4스텝)",
+ "card.make_it_move.good.draft": "먼저 초안 보기",
  "card.make_it_move.model.lively": "Wan 2.2 (고노이즈 세밀)",
- "card.make_it_move.model.careful": "Wan 2.2 (20스텝)"
+ "card.make_it_move.good.lively": "시작을 세밀하게",
+ "card.make_it_move.model.careful": "Wan 2.2 (20스텝)",
+ "card.make_it_move.good.careful": "꼼꼼하게"
 }

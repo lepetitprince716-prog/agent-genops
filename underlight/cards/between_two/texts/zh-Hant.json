@@ -50,6 +50,9 @@
  "card.between_two.part.develop": "VAE 解碼（影片）",
  "card.between_two.part.save": "儲存影片",
  "card.between_two.model.draft": "Wan 2.2（草圖，4 步）",
+ "card.between_two.good.draft": "先看草稿",
  "card.between_two.model.lively": "Wan 2.2（高噪細化）",
- "card.between_two.model.careful": "Wan 2.2（20 步）"
+ "card.between_two.good.lively": "開頭細畫",
+ "card.between_two.model.careful": "Wan 2.2（20 步）",
+ "card.between_two.good.careful": "細細畫"
 }

@@ -4,6 +4,7 @@
  "card.make_it_move.example": "Wind over the hill, the coats flap",
  "card.make_it_move.doing": "is making a video",
  "card.make_it_move.model.small": "Wan 2.2 5B (smaller model)",
+ "card.make_it_move.good.small": "Smaller model",
  "card.make_it_move.card.picture": "Input image",
  "card.make_it_move.card.alone": "Sampling",
  "card.make_it_move.part.picture": "Load Image",
@@ -54,6 +55,9 @@
  "card.make_it_move.part.develop": "VAE decode (video)",
  "card.make_it_move.part.save": "Save video",
  "card.make_it_move.model.draft": "Wan 2.2 (draft, 4 steps)",
+ "card.make_it_move.good.draft": "A first look",
  "card.make_it_move.model.lively": "Wan 2.2 (finer high noise)",
- "card.make_it_move.model.careful": "Wan 2.2 (20 steps)"
+ "card.make_it_move.good.lively": "A careful start",
+ "card.make_it_move.model.careful": "Wan 2.2 (20 steps)",
+ "card.make_it_move.good.careful": "Carefully"
 }

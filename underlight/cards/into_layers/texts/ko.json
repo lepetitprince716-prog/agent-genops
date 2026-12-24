@@ -4,6 +4,7 @@
  "card.into_layers.example": "양말과 사람들을 각각 다른 레이어로",
  "card.into_layers.doing": "그림을 나누는 중이에요",
  "card.into_layers.model.anima": "Anima Inpainting",
+ "card.into_layers.good.anima": "가려진 곳 그리기",
  "card.into_layers.how": "settings.things는 목록이에요. 예: [{{\"name\": \"고양이\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]. name은 상대가 쓰는 말로 짧게, box는 물건 전체보다 조금 크게, 그림 전체에 대한 비율로 적어요. 먼저 find_layers로 어디까지인지 보세요. things가 없으면 저절로 눈에 띄는 것을 골라요. 앞뒤는 알아서 정해져요. 다시 겹치면 원래 그림과 바이트까지 같아요. PSD는 save_as에서 place를 layers로 해서 건네세요.",
  "card.into_layers.things": "물건",
  "card.into_layers.seed": "한 번 더",

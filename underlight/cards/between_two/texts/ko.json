@@ -50,6 +50,9 @@
  "card.between_two.part.develop": "VAE 디코드 (영상)",
  "card.between_two.part.save": "영상 저장",
  "card.between_two.model.draft": "Wan 2.2 (초안, 4스텝)",
+ "card.between_two.good.draft": "먼저 초안 보기",
  "card.between_two.model.lively": "Wan 2.2 (고노이즈 세밀)",
- "card.between_two.model.careful": "Wan 2.2 (20스텝)"
+ "card.between_two.good.lively": "시작을 세밀하게",
+ "card.between_two.model.careful": "Wan 2.2 (20스텝)",
+ "card.between_two.good.careful": "꼼꼼하게"
 }

@@ -250,6 +250,17 @@ class Opening(Desk):
         for model in ("anima", "moss-turbo"):
             self.assertEqual(about("꽃집 간판", 'safe, a sign with the words "꽃집"', by="", model=model), {"letters": ["꽃집"]}, "no model here writes it, so none is offered")
 
+    def test_no_line_of_the_menu_of_base_models_repeats_the_name_above_it(self):
+        for language in ("zh-Hans", "zh-Hant", "en", "ja", "ko"):
+            for card in opening._cards(replace(self.call, language=language)):
+                for one in card["models"]:
+                    if line := one.get("good_for"):
+                        name = one.get("called", one["name"])
+                        self.assertNotIn(name.casefold(), line.casefold(), (language, card["id"], one["id"]))
+                        self.assertNotIn(line.casefold(), name.casefold(), (language, card["id"], one["id"]))
+        menu = (Path(__file__).parent / "page" / "menus" / "base.js").read_text(encoding="utf-8")
+        self.assertIn("line: [one.good_for, one.fetch", menu)
+
     def test_the_page_knows_which_model_reads_only_english(self):
         card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)
         self.assertEqual({model["loads"]: list(model["reads"]) for model in card["models"]}, {"anima-turbo": ["en"], "moss-turbo": [], "moss": [], "krea2-turbo": []})

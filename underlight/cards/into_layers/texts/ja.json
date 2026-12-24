@@ -4,6 +4,7 @@
  "card.into_layers.example": "靴下と人物をそれぞれ別のレイヤーに",
  "card.into_layers.doing": "絵をレイヤーに分けています",
  "card.into_layers.model.anima": "Anima Inpainting",
+ "card.into_layers.good.anima": "隠れていた所を描く",
  "card.into_layers.how": "settings.things はリストです。例: [{{\"name\": \"猫\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]。name は相手の言葉で短く、box はそのもの全体より少し大きく、絵全体に対する割合で書きます。まず find_layers で、どこまでがそのものかを見てください。things がなければ、ひとりでに目立つものを取ります。前後は自動で決まります。重ね直すと元の絵とバイト単位で同じです。PSD は save_as の place を layers にして渡します。",
  "card.into_layers.things": "もの",
  "card.into_layers.seed": "もう一枚",

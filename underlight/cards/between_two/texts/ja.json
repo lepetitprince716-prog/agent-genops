@@ -50,6 +50,9 @@
  "card.between_two.part.develop": "VAEデコード（動画）",
  "card.between_two.part.save": "動画を保存",
  "card.between_two.model.draft": "Wan 2.2（ラフ、4 ステップ）",
+ "card.between_two.good.draft": "まず下見",
  "card.between_two.model.lively": "Wan 2.2（高ノイズを細かく）",
- "card.between_two.model.careful": "Wan 2.2（20 ステップ）"
+ "card.between_two.good.lively": "出だしを丁寧に",
+ "card.between_two.model.careful": "Wan 2.2（20 ステップ）",
+ "card.between_two.good.careful": "じっくり"
 }

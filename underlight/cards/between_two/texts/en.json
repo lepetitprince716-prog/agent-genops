@@ -50,6 +50,9 @@
  "card.between_two.part.develop": "VAE decode (video)",
  "card.between_two.part.save": "Save video",
  "card.between_two.model.draft": "Wan 2.2 (draft, 4 steps)",
+ "card.between_two.good.draft": "A first look",
  "card.between_two.model.lively": "Wan 2.2 (finer high noise)",
- "card.between_two.model.careful": "Wan 2.2 (20 steps)"
+ "card.between_two.good.lively": "A careful start",
+ "card.between_two.model.careful": "Wan 2.2 (20 steps)",
+ "card.between_two.good.careful": "Carefully"
 }

@@ -4,6 +4,7 @@
  "card.into_layers.example": "Put the sock and each person on separate layers",
  "card.into_layers.doing": "is taking the picture apart",
  "card.into_layers.model.anima": "Anima Inpainting",
+ "card.into_layers.good.anima": "Paints what was hidden",
  "card.into_layers.how": "settings.things is a list of things anywhere in the picture, for example [{{\"name\": \"the cat\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]: a short name in the person's language and a box a little larger than the whole thing, as fractions of the picture. Call find_layers first: it shows how far each one reaches. Without things, what stands out by itself is taken. Which one lies in front is worked out. Put together again, the layers are the same picture, byte for byte. save_as with place layers gives the person the PSD.",
  "card.into_layers.things": "Things",
  "card.into_layers.seed": "Another try",

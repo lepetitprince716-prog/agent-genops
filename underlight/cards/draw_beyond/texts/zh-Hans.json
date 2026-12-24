@@ -5,6 +5,7 @@
  "card.draw_beyond.doing": "正在扩图",
  "card.draw_beyond.how": "settings.paper says how much more: {{\"top\": 0.5}} is half the picture above it, {{\"right\": 400}} pixels, {{\"all\": 0.3}} a step back on every side, or a shape: {{\"shape\": \"phone\", \"at\": [0.5, 1]}}, where at says where the picture lies, 0 left or top, 1 right or bottom. Shapes: square, print, classic, post, screen, story, phone, cinema, or any ratio such as 21:9. lay_paper shows it before anything is drawn. Think of what somebody needs: feet are missing, so bottom; a wallpaper has its clock at the top, so a calm place there. The same paper with other words starts again from the same picture; new paper continues from the one on top.",
  "card.draw_beyond.model.anima": "Anima Inpainting",
+ "card.draw_beyond.good.anima": "从边上接着画",
  "card.draw_beyond.seed": "再来一张",
  "card.draw_beyond.paper": "新的纸",
  "card.draw_beyond.words": "外面有什么",

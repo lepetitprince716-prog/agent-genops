@@ -4,6 +4,7 @@
  "card.light.waits": "First a model reads what is near and what is far. Then a lamp hangs over the picture, and you drag it.",
  "card.light.doing": "is moving the lamp",
  "card.light.model.lamp": "Any picture",
+ "card.light.good.lamp": "Any picture",
  "card.light.how": "settings.lamps is a list of one or two lamps, for example [{{\"x\": 0.05, \"y\": 0.6, \"front\": 0.2, \"strength\": 0.7, \"warm\": 0.8, \"hard\": 0.2}}]. x and y say where the lamp hangs, as fractions of the picture from its upper left corner, -0.3 to 1.3, so it may hang outside. front: 1 in front of the picture, 0 beside what is drawn, -1 behind it, which draws a bright rim. strength 0 to 1. warm: -1 cold like the moon, 1 warm like a candle. hard: 0 soft, 1 hard. A light from a window on the left, warm and low, is the example. Look at the picture first. A lamp below a face looks eerie, so use it only when asked. idea is what the person said about the light. To move a lamp, send the lamps again; they always start from the picture as it was without lamps. For evening sun or moonlight from outside, set background to true next to lamps: the sky then takes the colour too. It cannot turn noon into night.",
  "card.light.lamps": "Lamps",
  "card.light.background": "Light the background too",

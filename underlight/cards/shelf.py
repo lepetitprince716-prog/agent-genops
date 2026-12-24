@@ -542,7 +542,7 @@ def told(call: Call, card: Card | Entry) -> dict[str, Any]:
         return {"id": control.id, "name": say(control.id), "kind": control.kind, **stands_for, **reach, **options, **only}
 
     def model(choice: Choice) -> dict[str, Any]:
-        return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice, *[{}] * in_one_go(card, choice)), **_turned(call, card, choice), "writing": choice.advice}
+        return {"id": choice.id, "name": say(f"model.{choice.id}"), **({"good_for": say(f"good.{choice.id}")} if written(f"good.{choice.id}") else {}), **timing.told(call, card, choice, *[{}] * in_one_go(card, choice)), **_turned(call, card, choice), "writing": choice.advice}
 
     models = [model(choice) for choice in card.choices]
     if call.door != "page":
