@@ -133,6 +133,8 @@
  "trouble.small_page_file": "虚拟内存限制在 {size}。要是大模型载入失败，就在“虚拟内存”里让 Windows 自己管大小。",
  "trouble.memory_nearly_full": "所有程序加起来只剩 {free} 内存了。{what}",
  "trouble.memory_nearly_full.repair": "让 ComfyUI 释放模型",
+ "doctor.computer.driver": "驱动 {version}",
+ "doctor.computer.memory": "内存 {size} GB",
  "doctor.memory.held": "占得最多的是：{by}。关掉不用的。",
  "doctor.memory.close": "关掉不用的程序。",
  "trouble.comfy_too_old": "ComfyUI {have} 比我们试过的版本旧。方便的时候更新一下。",

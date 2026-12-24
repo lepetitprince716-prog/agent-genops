@@ -133,6 +133,8 @@
  "trouble.small_page_file": "The page file is limited to {size}. If a large model fails to load, let Windows choose its size under Virtual memory.",
  "trouble.memory_nearly_full": "Only {free} of memory are left for everything that runs. {what}",
  "trouble.memory_nearly_full.repair": "Let ComfyUI unload its models",
+ "doctor.computer.driver": "driver {version}",
+ "doctor.computer.memory": "{size} GB memory",
  "doctor.memory.held": "These hold the most: {by}. Close what you do not need.",
  "doctor.memory.close": "Close programs you do not need.",
  "trouble.comfy_too_old": "ComfyUI {have} is older than the one Underlight was tried with. Update it when it suits you.",

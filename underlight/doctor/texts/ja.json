@@ -133,6 +133,8 @@
  "trouble.small_page_file": "仮想メモリが {size} までに制限されています。大きなモデルが読み込めないときは、「仮想メモリ」で大きさを Windows に任せてください。",
  "trouble.memory_nearly_full": "使えるメモリがあと {free} しかありません。{what}",
  "trouble.memory_nearly_full.repair": "ComfyUI のモデルをメモリから外す",
+ "doctor.computer.driver": "ドライバー {version}",
+ "doctor.computer.memory": "メモリ {size} GB",
  "doctor.memory.held": "多く使っているもの：{by}。使っていないものを閉じてください。",
  "doctor.memory.close": "使っていないプログラムを閉じてください。",
  "trouble.comfy_too_old": "ComfyUI {have} は、Underlight を試したバージョンより古いものです。都合のよいときに更新してください。",

@@ -27,7 +27,7 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
         looked = replace(looked, wrong=tuple(sorted(looked.wrong, key=lambda one: one.weight != "shut" and looked.by.get(one.id) != "last_picture")))
     told = {
         **sees,
-        "computer": reports.computer(around),
+        "computer": reports.computer(around, call.language),
         "wrong": [_for_page(call, one) if call.door == "page" else _in_words(call, one) for one in looked.wrong],
         "fine": _fine(call, looked),
         "seconds": round(time.monotonic() - began, 1),

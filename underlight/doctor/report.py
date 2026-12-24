@@ -21,10 +21,10 @@ _PATH = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\|(?<![\w.:/])/(?=[\w.-]+/))[^\"'<>|*?
 _KEEP_WORDS = {"--port", "--listen", "--base-directory", "--user-directory", "--output-directory", "--input-directory", "--temp-directory", "--extra-model-paths-config", "--database-url", "--tls-keyfile", "--tls-certfile", "--front-end-root"}
 
 
-def computer(around: Around) -> str:
+def computer(around: Around, language: str = "en") -> str:
     """One line. Empty places are left out."""
     seen = around.computer
-    parts = [_system(seen.system), *_cards(seen.graphics), _memory(seen.memory), f"ComfyUI {around.engine.comfy}" if around.engine.comfy else "", f"PyTorch {around.engine.torch}" if around.engine.torch else ""]
+    parts = [_system(seen.system), *_cards(seen.graphics, language), _memory(seen.memory, language), f"ComfyUI {around.engine.comfy}" if around.engine.comfy else "", f"PyTorch {around.engine.torch}" if around.engine.torch else ""]
     return ", ".join(part for part in parts if part)
 
 
@@ -91,14 +91,14 @@ def _system(seen: Any) -> str:
     return " ".join(known if len(known) < 2 or not known[1].startswith(known[0]) else known[1:])
 
 
-def _cards(seen: Any) -> list[str]:
+def _cards(seen: Any, language: str) -> list[str]:
     if isinstance(seen, machine.Unknown):
         return []
     strong = [g for g in seen.gpus if g.vendor == "nvidia"] or list(seen.gpus)
     told = []
     for card in strong:
         size = f"{card.vram_total_mb / 1024:.0f} GB" if isinstance(card.vram_total_mb, int) else ""
-        driver = f"driver {card.driver_version}" if isinstance(card.driver_version, str) else ""
+        driver = texts.say(language, "doctor.computer.driver", version=card.driver_version) if isinstance(card.driver_version, str) else ""
         inside = ", ".join(filter(None, (size, driver)))
         told.append(f"{card.name} ({inside})" if inside else card.name)
     return told
@@ -109,5 +109,5 @@ def memory_gb(seen: machine.Memory) -> int:
     return round(seen.ram_total_mb / 2048) * 2
 
 
-def _memory(seen: Any) -> str:
-    return "" if isinstance(seen, machine.Unknown) else f"{memory_gb(seen)} GB memory"
+def _memory(seen: Any, language: str) -> str:
+    return "" if isinstance(seen, machine.Unknown) else texts.say(language, "doctor.computer.memory", size=memory_gb(seen))

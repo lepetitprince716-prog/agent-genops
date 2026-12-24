@@ -54,7 +54,7 @@
  "drawers.group.worn": "这张画正在用",
  "drawers.group.here": "这个节点上用着",
  "drawers.group.fits": "适合 {model}",
- "drawers.group.unsure": "说不准",
+ "drawers.group.unsure": "不一定合用",
  "drawers.group.other": "给别的模型用的",
  "drawers.group.all": "全部",
  "drawers.group.in_hand": "正在用它画",

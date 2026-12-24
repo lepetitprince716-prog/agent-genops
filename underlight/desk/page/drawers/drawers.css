@@ -1,7 +1,13 @@
 :host {
   color-scheme: dark;
   --room: #131E22; --slate: #2B3E45; --slate-up: #3A5058; --raised: #45606A; --glass: #EDF8F4; --ink: #1F2D33; --text: #E6F0EE; --soft: #B4C8C8; --lit: #8CBBFF;
+  --over: #55737E; --bare: #21323A; --main: #EDF8F4; --main-over: #FFFFFF; --main-ink: #1F2D33; --here: #FFFFFF;
   font: var(--type-word);
+}
+:host(.day) {
+  color-scheme: light;
+  --room: #E1EAE8; --slate: #FCFDFC; --slate-up: #F4F7F5; --raised: #DCE6E4; --text: #17242A; --soft: #3F5157; --lit: #1450B4;
+  --over: #C9D8D5; --bare: #EDF2F1; --main: #17262A; --main-over: #2F4248; --main-ink: #F1FBF7; --here: #17242A;
 }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
@@ -16,9 +22,9 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 
 button, input, a.button { font: inherit; color: inherit }
 button, a.button { border: 0; border-radius: 6px; padding: 7px 16px; min-height: 40px; background: var(--raised); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center }
-button:hover:not(:disabled), a.button:hover { background: #55737E }
-button.main { background: var(--glass); color: var(--ink); font: var(--type-name); padding: 9px 24px; min-height: 44px }
-button.main:hover { background: #FFFFFF }
+button:hover:not(:disabled), a.button:hover { background: var(--over) }
+button.main { background: var(--main); color: var(--main-ink); font: var(--type-name); padding: 9px 24px; min-height: 44px }
+button.main:hover { background: var(--main-over) }
 button.quiet, a.quiet { background: none; padding: 6px 0; min-height: 32px; color: var(--soft); text-decoration: none }
 button.quiet:hover, a.quiet:hover { background: none; color: var(--text) }
 main:focus { outline: 0 }
@@ -35,8 +41,9 @@ header { padding: 26px 32px 18px; display: grid; gap: 16px }
 nav { display: flex; flex-wrap: wrap; gap: 0 26px }
 nav button { background: none; padding: 2px 0; min-height: 40px; color: var(--soft); font: var(--type-title) }
 nav button:hover:not(:disabled) { background: none; color: var(--text) }
-nav button[aria-current] { color: #FFFFFF }
+nav button[aria-current] { color: var(--here) }
 input[type=search] { width: 100%; border: 0; border-radius: 6px; background: var(--room); padding: 11px 16px; min-height: 46px }
+input[type=search]:focus-visible { outline-offset: -3px }
 input[type=search]::placeholder { color: var(--soft); opacity: 1 }
 
 main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollbar-color: var(--raised) transparent }
@@ -45,7 +52,7 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .tile { background: none; padding: 0; display: grid; gap: 8px; text-align: start; justify-content: stretch; border-radius: 4px; min-height: 0 }
 .tile:hover:not(:disabled) { background: none }
 .face { display: grid; place-items: center; aspect-ratio: 4 / 5; width: 100%; border-radius: 4px; background: var(--room); overflow: hidden; color: var(--soft); transition: filter .15s }
-.bare { background: #21323A }
+.bare { background: var(--bare) }
 .own { background: var(--glass) }
 .own svg { width: 100%; height: 100% }
 .own path { stroke-linejoin: round; stroke-linecap: round }
@@ -57,7 +64,7 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .face img { width: 100%; height: 100%; object-fit: cover; display: block }
 .tile:hover .face { filter: brightness(1.12) }
 .name { font-family: var(--file); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
-.wide .face { aspect-ratio: 3 / 2 }
+.wide .face, .tiles:not(:has(img)) .face { aspect-ratio: 3 / 2 }
 
 .sittings { display: flex; flex-wrap: wrap; gap: 8px }
 .sittings h3 { flex: 1 0 100%; padding: 14px 0 4px }
@@ -79,7 +86,7 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .one .long { max-height: 16em; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--raised) transparent }
 .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .strong { display: grid; grid-template-columns: auto minmax(120px, 220px) 3em; gap: 14px; align-items: center; min-height: 40px }
-input[type=range], input[type=checkbox] { accent-color: var(--glass) }
+input[type=range], input[type=checkbox] { accent-color: var(--main) }
 input[type=range] { height: 24px; width: 100% }
 input[type=checkbox] { width: 20px; height: 20px; flex: none }
 .copy { background: var(--room); border-radius: 4px; padding: 18px 20px; display: grid; gap: 14px }

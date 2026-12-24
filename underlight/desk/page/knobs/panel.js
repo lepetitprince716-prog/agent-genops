@@ -6,6 +6,7 @@ import { several } from './several.js'
 
 const MOST = 5, LONG = 30, TOO_LONG = 180, SAYS = 5000, SHOWN = 3
 const SIDES = ['width', 'height']
+const NEARLY = 0.04
 const SEED = { id: 'seed', low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
 
 /** The names a knob is turned and laid out by. */
@@ -66,7 +67,7 @@ export function panel(door) {
 
   const isHeld = knob => names(knob).some(name => now[name]?.held)
   const wordOf = (knob, value) => knob.words?.[value] ?? plain(value)
-  const shapeOf = (knob, value = SIDES.map(side => now[side]?.value)) => knob.shapes.find(shape => SIDES.every((side, place) => shape[side] === value[place]))
+  const shapeOf = (knob, value = SIDES.map(side => now[side]?.value)) => knob.shapes.find(shape => SIDES.every((side, place) => shape[side] === value[place])) ?? knob.shapes.find(shape => Math.abs(Math.log(value[0] * shape.height / value[1] / shape.width)) < NEARLY)
   const saidOf = knob => knob.id === 'size' ? SIDES.map(side => now[side]?.value).join(' × ') : knob.kind === 'switch' ? say(now[knob.id]?.value ? 'knobs.on' : 'knobs.off')
     : knob.kind === 'number' ? (value => value === undefined ? '' : worded(knob, value))(stands(knob).value) : wordOf(knob, now[knob.id]?.value)
 

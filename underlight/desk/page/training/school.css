@@ -3,6 +3,10 @@
   --lit: #F1FBF7; --lit-soft: #46595F; --slip-off: #F0C843; --paper-far: #C9D8D4; --rule: #2F4248;
   --halo: 0 0 20px 4px rgb(216 255 243 / .8), 0 0 84px 26px rgb(186 238 226 / .36), 0 0 230px 84px rgb(160 220 210 / .18);
 }
+.day .school {
+  --lit: #FCFDFC;
+  --halo: 0 0 0 1px #FFFFFF, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3);
+}
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 #head { display: flex; align-items: baseline; gap: 8px 24px; flex: none }
@@ -19,11 +23,11 @@
 #rehearsal[hidden] { display: none }
 
 #steps { flex: 1; min-height: 0; display: flex; gap: 12px }
-.sheet { position: relative; flex: 0 1 92px; border-radius: 4px; background: #2F4149; color: var(--text); display: flex; transition: flex-grow .4s ease, background .3s; box-shadow: 0 12px 26px rgb(4 12 14 / .45) }
-.sheet.coming { background: #1D2A2F; color: #8FA5A7; box-shadow: none }
+.sheet { position: relative; flex: 0 1 92px; border-radius: 4px; background: var(--folded); color: var(--text); display: flex; transition: flex-grow .4s ease, background .3s; box-shadow: 0 12px 26px var(--side-shadow) }
+.sheet.coming { background: var(--coming); color: var(--coming-ink); box-shadow: none }
 .sheet.lit { flex-grow: 1000; background: var(--lit); color: var(--ink); box-shadow: var(--halo) }
 .pegs { position: absolute; inset: 9px 0 auto; height: 9px; display: flex; justify-content: center; gap: 9px; pointer-events: none }
-.pegs i { width: 18px; height: 7px; border-radius: 4px; background: #0F181B }
+.pegs i { width: 18px; height: 7px; border-radius: 4px; background: var(--peg) }
 .pegs i:nth-child(2) { width: 7px }
 .lit > .pegs { gap: 118px }
 .lit > .pegs i { width: 34px; height: 9px; background: #FFFFFF; box-shadow: 0 0 6px 1px rgb(120 200 186 / .8), inset 0 1px 2px rgb(0 40 40 / .25) }
@@ -34,7 +38,7 @@
 .edge:disabled { opacity: 1 }
 .edge .name { font: var(--type-word); font-weight: 600; overflow-wrap: normal; margin-inline: -6px }
 .edge .fact { font: var(--type-scale); font-family: var(--values); color: var(--soft) }
-.sheet.done .edge :is(.name, .fact) { color: #FFFFFF }
+.sheet.done .edge :is(.name, .fact) { color: var(--done-ink) }
 .peek { display: grid; gap: 6px; margin-top: 6px; overflow: hidden }
 .peek img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; opacity: .62; display: block }
 .edge:hover .peek img { opacity: 1 }
@@ -235,7 +239,7 @@ span.blank { flex: 1; width: 100% }
 .inside .larger { position: absolute; right: 0; bottom: 1px; width: 36px; min-height: 36px; padding: 0; opacity: .55; background: none }
 .cell:hover .larger, .larger:focus-visible { opacity: 1 }
 .larger::before { content: ''; width: 16px; height: 16px; background: no-repeat 50% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231F2D33' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5'/%3E%3C/svg%3E") }
-.large-picture { border: 0; padding: 0; background: none; margin: auto; max-width: 96vw; max-height: 96dvh; color: var(--text) }
+.large-picture { border: 0; padding: 0; background: none; margin: auto; max-width: 96vw; max-height: 96dvh; color: #E6F0EE }
 .large-picture::backdrop { background: rgb(6 12 14 / .88) }
 .large-picture img { display: block; max-width: 96vw; max-height: calc(96dvh - 64px); margin: auto; border-radius: 3px }
 .large-picture footer { display: flex; justify-content: center; align-items: center; gap: 12px; height: 64px }

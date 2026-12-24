@@ -54,7 +54,7 @@
  "drawers.group.worn": "On this sheet",
  "drawers.group.here": "On this node",
  "drawers.group.fits": "Fit {model}",
- "drawers.group.unsure": "Hard to say",
+ "drawers.group.unsure": "May or may not fit",
  "drawers.group.other": "For other models",
  "drawers.group.all": "All",
  "drawers.group.in_hand": "Drawing with this one",

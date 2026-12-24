@@ -133,6 +133,8 @@
  "trouble.small_page_file": "虛擬記憶體限制在 {size}。要是大模型載入失敗，就在「虛擬記憶體」裡讓 Windows 自己管大小。",
  "trouble.memory_nearly_full": "所有程式加起來只剩 {free} 記憶體了。{what}",
  "trouble.memory_nearly_full.repair": "讓 ComfyUI 釋放模型",
+ "doctor.computer.driver": "驅動程式 {version}",
+ "doctor.computer.memory": "記憶體 {size} GB",
  "doctor.memory.held": "佔得最多的是：{by}。關掉不用的。",
  "doctor.memory.close": "關掉不用的程式。",
  "trouble.comfy_too_old": "ComfyUI {have} 比我們試過的版本舊。方便的時候更新一下。",

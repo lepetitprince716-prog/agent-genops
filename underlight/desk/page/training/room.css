@@ -4,6 +4,12 @@
   --glass: #EDF8F4; --ink: #1F2D33;
   --text: #E6F0EE; --soft: #A9BFBF;
   --you: #FFD84A; --you-ink: #3A2C00; --pencil: #2F6FD6; --pencil-lit: #8CBBFF;
+  --glow: #2C464C; --folded: #2F4149; --coming: #1D2A2F; --coming-ink: #8FA5A7; --done-ink: #FFFFFF; --peg: #0F181B; --side-shadow: rgb(4 12 14 / .45);
+}
+:root.day {
+  color-scheme: light;
+  --room: #9FB5B7; --deep: #A3B8BA; --slate: #F4F7F5; --slate-up: #FFFFFF; --text: #17242A; --soft: #3F5157; --pencil-lit: #1450B4;
+  --glow: #B9CBCB; --folded: #E6EDEB; --coming: #B4C5C5; --coming-ink: #3F5157; --done-ink: #17242A; --peg: #7F9698; --side-shadow: rgb(24 50 56 / .2);
 }
 
 * { box-sizing: border-box; margin: 0; min-width: 0 }
@@ -11,7 +17,7 @@
 html { background: var(--room) }
 body {
   font: var(--type-word); color: var(--text); overflow-wrap: anywhere;
-  background: radial-gradient(ellipse 60% 62% at 63% 43%, #2C464C 0, var(--room) 60%, var(--deep) 120%) fixed;
+  background: radial-gradient(ellipse 60% 62% at 63% 43%, var(--glow) 0, var(--room) 60%, var(--deep) 120%) fixed;
 }
 body.opening > * { visibility: hidden }
 
