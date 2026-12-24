@@ -240,6 +240,15 @@ class Wearing(Shelf):
         found, _ = order.bases(self.page, library(self.page), of_sheet(self.page, model="anima"), "", 5)
         self.assertEqual({base.thing.file.path.name: (base.way, base.choice) for base in found if base.thing.file.path.name in wanted}, wanted)
 
+    def test_a_model_of_our_list_that_does_not_draw_is_no_base_for_a_sheet(self):
+        turbo, edits = (catalogue()["files"][file]["name"] for file in ("moss-turbo-int8", "moss-sft-int8"))
+        for name in (turbo, edits, "my_moss.safetensors"):
+            made_up.base(self.painters / name, "moss")
+        items = drawer.open_drawer(self.page, "base", model="anima").result["items"]
+        self.assertEqual({Path(one["file"]).name: one["way"] for one in items if Path(one["file"]).name in (edits, "my_moss.safetensors")}, {edits: "nodes", "my_moss.safetensors": "same_kind"}, "it still lies in the drawer")
+        heard = {one["id"] for one in finding.find_things(self.chat, "base", model="anima").result["found"]}
+        self.assertEqual({Path(one["file"]).name for one in items if one["id"] in heard} & {edits, turbo, "my_moss.safetensors"}, {turbo, "my_moss.safetensors"})
+
     def test_wearing_is_no_setting_of_a_card_and_nonsense_is_said(self):
         self.assertNotIn("styles", {control.id for control in shelf.card("text_to_picture").controls})
         with self.assertRaises(Trouble) as raised:

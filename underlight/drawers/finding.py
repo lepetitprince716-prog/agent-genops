@@ -30,6 +30,7 @@ def find_things(
     hand = of_sheet(call, model=model)
     if what == "base":
         found, unread = order.bases(call, lib, hand, words, 8)
+        found = [base for base in found if base.draws]
         told = [{"id": base.thing.file.id, "name": base.thing.title, "kind": base.family.name if base.family else base.thing.facts.made_for or "unknown", "use": _way(base)} for base in found[after : after + BEST]]
         return Answer(_page(told, len(found), after, unread))
     found, unread = order.styles(call, lib, hand, words, 8)

@@ -35,6 +35,8 @@ class Base:
     way: Literal["in_hand", "ready", "same_kind", "nodes"]
     choice: str
     used: float
+    draws: bool = True
+    """False for a model of our list that does something else, such as editing."""
 
 
 def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Style], int]:
@@ -58,6 +60,8 @@ def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float, sho
     things, unread = lib.look(call, "base", patience)
     wanted = search.words(words)
     painters = {file for bundle in catalogue()["bundles"].values() if "family" in bundle for file in bundle["files"]}
+    drawing = {file for bundle in catalogue()["bundles"].values() if "draw" in bundle["jobs"] for file in bundle["files"]}
+    do_else = {catalogue()["files"][file]["name"] for file in painters - drawing}
     others = {file["name"] for id, file in catalogue()["files"].items() if id not in painters}
     in_hand = same(hand.thing.file.name) if hand.thing else ""
     ways = ("in_hand", "ready", "same_kind", "nodes")
@@ -68,8 +72,9 @@ def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float, sho
         score = search.score(wanted, fields) if wanted else 1
         if not score or thing.file.path.name in others:
             continue
+        draws = thing.file.path.name not in do_else
         choice = choice_for(call, thing, family) if thing.file.shelf == "diffusion_models" else None
-        way = "in_hand" if same(thing.file.name) == in_hand else "nodes" if choice is None else "ready" if painter(choice) == thing.file.path.name else "same_kind"
-        base = Base(thing, family, way, choice.id if choice else "", lib.used(thing.file.name))
+        way = "in_hand" if same(thing.file.name) == in_hand else "nodes" if choice is None else "ready" if painter(choice) == thing.file.path.name else "same_kind" if draws else "nodes"
+        base = Base(thing, family, way, choice.id if choice else "", lib.used(thing.file.name), draws)
         found.append(((ways.index(way), -score, -base.used, not shown(thing), -thing.file.changed), base))
     return [base for _, base in sorted(found, key=lambda one: one[0])], unread

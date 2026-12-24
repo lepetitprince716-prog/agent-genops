@@ -22,7 +22,7 @@ def knobs_of(
     paper = sheets.read(call, sheet) if sheet else None
     its = shelf.card(card or holding.card_of(paper, False))
     before = holding.before(paper, its)
-    choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
+    choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": before.prompt if before else "", "idea": before.idea if before else ""}, before)
     # a style that was turned on together with another model is not one of the model before
     kept = {**holding.carried(before, its, choice, True), **{name: change["to"] for name, change in before.turned.items() if name in wearing.NAMES}} if before else {}
     wish, settings = batch.apart(its, settings)

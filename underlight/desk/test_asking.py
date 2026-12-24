@@ -174,6 +174,17 @@ class Asking(Table):
         self.ask("tune", sheet=sheet)
         self.assertIn("VARIETY: now 70, from 0 to 100", self.by(self.claude, "listen")["result"]["values"])
 
+    def test_usual_is_what_the_model_of_the_sheet_begins_with(self):
+        for model in ("anima", "krea2"):
+            sheet = self.by(self.claude, "make", idea="雨夜的末班电车站", prompt="a tram stop at night", model=model)["result"]["sheet"]
+            tested = shelf.card(CARD).tested(shelf.card(CARD).choice(model))
+            self.ask("tune", sheet=sheet)
+            values = " | ".join(self.by(self.claude, "listen")["result"]["values"])
+            for name in ("steps", "width"):
+                self.assertRegex(values, rf"{name.upper()}: now {tested[name]}, [^|]*usual {tested[name]}\b", model)
+            knobs = {one["id"]: one for one in self.do("knobs_of", sheet=sheet)["knobs"]}
+            self.assertEqual((knobs["steps"]["tested"], knobs["size"]["width"]["tested"]), (tested["steps"], tested["width"]), "the reset point of the page")
+
     def test_the_dial_a_person_turned_is_left_to_them(self):
         sheet = self.do("draw", idea="a fox", model="moss-turbo")["sheet"]
         self.do("turn_by_hand", sheet=sheet, settings={"variety": 20})
