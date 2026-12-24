@@ -14,10 +14,13 @@ from typing import Any
 from . import events, places, sheets
 from .call import Call
 from .comfy import Refused
+from .handed import Handed
 from .troubles import Repair, Trouble
 
 log = logging.getLogger("underlight")
 CLIENT = "underlight"
+less = Handed("cards")
+"""Knows how the same picture is drawn with less of the graphics card's memory."""
 _changed = threading.Condition()
 _running: dict[str, Job] = {}
 _previews: dict[str, tuple[int, bytes, str]] = {}
@@ -142,7 +145,12 @@ def explained(call: Call, failure: Failure) -> Trouble:
 
 def sheet_of(failure: Failure) -> str:
     """The sheet whose drawing failed, for a repair that draws it differently. Known only while the failure is being explained."""
-    return next((job.sheet for job in list(_running.values()) if job.graph is failure.graph), "")
+    return place_of(failure)[0]
+
+
+def place_of(failure: Failure) -> tuple[str, str]:
+    """That sheet and the version on it."""
+    return next(((job.sheet, job.version) for job in list(_running.values()) if job.graph is failure.graph), ("", ""))
 
 
 def start(

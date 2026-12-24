@@ -69,6 +69,12 @@ def about_a_megapixel(width: int, height: int) -> tuple[int, int]:
     return round(width * scale / 32) * 32, round(height * scale / 32) * 32
 
 
+def is_larger(graph: Graph, node: str) -> bool:
+    size = graph[node]["inputs"] if node else {}
+    sides = size.get("width"), size.get("height")
+    return all(isinstance(side, int) for side in sides) and sides[0] * sides[1] > MEGAPIXEL * 1.1
+
+
 def text_of(graph: Graph, node: str) -> str | None:
     """The words a text node was given by hand, or None when another node writes them."""
     text = graph[node]["inputs"].get("text") if node else ""

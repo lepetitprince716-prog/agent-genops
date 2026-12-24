@@ -12,7 +12,7 @@ from ..hub import Next, Refused, Trouble, jobs, sheets
 from . import diary
 from .around import Around
 from .checks import Wrong, check
-from .graphs import MEGAPIXEL, Graph, about_a_megapixel, drawings
+from .graphs import Graph, about_a_megapixel, drawings, is_larger
 from .mending import Done, mends
 from .silent import faults
 
@@ -80,8 +80,8 @@ def _lighter(graph: Graph, code: str) -> Graph:
                 node["inputs"].update(tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
     elif code == "card_full_drawing":
         for drawing in drawings(lighter):
-            size = lighter[drawing.size]["inputs"] if drawing.size else {}
-            if isinstance(size.get("width"), int) and isinstance(size.get("height"), int) and size["width"] * size["height"] > MEGAPIXEL * 1.1:
+            if is_larger(lighter, drawing.size):
+                size = lighter[drawing.size]["inputs"]
                 size["width"], size["height"] = about_a_megapixel(size["width"], size["height"])
     return lighter
 
@@ -91,6 +91,8 @@ def _draw(around: Around, run: Run, graph: Graph) -> Done:
     if run.sheet:
         source = sheets.read(call, run.sheet).version(run.version)
         kept = {name: getattr(source, name) for name in ("card", "choice", "idea", "prompt", "written_by", "added", "settings", "touched")}
+        size = next((graph[drawing.size]["inputs"] for drawing in drawings(graph) if is_larger(run.graph, drawing.size)), {})
+        kept["settings"] = {name: size[name] if name in ("width", "height") and name in size else value for name, value in source.settings.items()}
         sheet, version = run.sheet, sheets.add(call, run.sheet, source=source.id, **kept)
     else:
         sheet = sheets.new(call, call.say("doctor.sheet")).id
@@ -135,7 +137,7 @@ def _from_sheet(around: Around) -> Run | None:
     call = around.call
     for paper in sheets.recent(call, 1):
         for version in reversed(paper.versions):
-            graph = _graph_of(around, paper.id, version)
+            graph = graph_of(around, paper.id, version)
             if graph:
                 told = Trouble.again(version.trouble) if version.trouble else None
                 changed = datetime.fromisoformat(version.made_at).timestamp() if version.made_at else 0
@@ -146,12 +148,12 @@ def _from_sheet(around: Around) -> Run | None:
 def _place_of(around: Around, graph: Graph) -> tuple[str, str]:
     for paper in sheets.recent(around.call, 10):
         for version in reversed(paper.versions):
-            if _graph_of(around, paper.id, version) == graph:
+            if graph_of(around, paper.id, version) == graph:
                 return paper.id, version.id
     return "", ""
 
 
-def _graph_of(around: Around, sheet: str, version: sheets.Version) -> Graph | None:
+def graph_of(around: Around, sheet: str, version: sheets.Version) -> Graph | None:
     try:
         return json.loads((around.call.places.data / "graphs" / sheet / f"{version.id}.json").read_text(encoding="utf-8"))["graph"]
     except (OSError, ValueError, KeyError):

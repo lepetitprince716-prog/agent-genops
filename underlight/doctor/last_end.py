@@ -16,8 +16,8 @@ from ..setup import process_began, starting as window
 from . import diary
 from .around import Around
 from .checks import Wrong, check
-from .explaining import card_step, speaks_of_a_full_card
-from .last_run import last_run
+from .explaining import card_step, full_card, speaks_of_a_full_card
+from .last_run import graph_of, last_run
 from .mending import Done, mends
 from .packs import out_of_use
 
@@ -179,12 +179,11 @@ def _tell(here: places.Places, lost: list[tuple[str, str]], patience: float = 12
     end = ended(around)
     if end is None or not (end.card or end.pack):
         return
-    code = f"card_full_{card_step(end.node)}"
-    trouble = Trouble(code, Repair("repair", {"id": code})) if end.card else end.trouble(around)
     while lost and time.monotonic() < until:
         for sheet, version in [*lost]:
             told = sheets.read(call, sheet).version(version).trouble
             if told and told["code"] == "drawing_lost":
+                trouble = full_card(around, card_step(end.node), graph_of(around, sheet, version), sheet, version) if end.card else end.trouble(around)
                 sheets.change(call, sheet, version, trouble=trouble.told(settings.language(call)))
                 lost.remove((sheet, version))
         time.sleep(0.5)

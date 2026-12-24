@@ -7,11 +7,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .. import machine
-from ..hub import Call, Repair, Trouble, jobs, near
+from ..hub import Call, Repair, Trouble, jobs, near, sheets
 from ..models import called, terms, told_size
 from . import known_messages, model_files, silent
 from .around import Around
 from .at_work import home_of
+from .graphs import Graph, drawings, is_larger
+from .last_run import last_run
 
 Said = Callable[[Around, jobs.Failure, "re.Match[str]"], "Trouble | None"]
 _rules: list[tuple[re.Pattern[str], Said]] = []
@@ -76,8 +78,28 @@ def input_unreadable(around: Around, failure: jobs.Failure, found: re.Match) -> 
 
 @says(_CARD_FULL)
 def card_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
-    code = f"card_full_{card_step(failure.node)}"
-    return Trouble(code, Repair("repair", {"id": code}))
+    sheet, version = jobs.place_of(failure)
+    if not sheet and (run := last_run(around)) and run.graph == failure.graph:
+        sheet, version = run.sheet, run.version
+    return full_card(around, card_step(failure.node), failure.graph, sheet, version)
+
+
+def full_card(around: Around, step: str, graph: Graph | None, sheet: str, version: str) -> Trouble:
+    """With the way that is left. What was just tried is not offered again."""
+    code = f"card_full_{step}"
+    if _helps(around, step, graph or {}, sheet, version):
+        return Trouble(code, Repair("repair", {"id": code}))
+    return (jobs.less.lighter(around.call, sheet, version, step) if sheet and jobs.less else None) or Trouble(code)
+
+
+def _helps(around: Around, step: str, graph: Graph, sheet: str, version: str) -> bool:
+    if step == "drawing":
+        return any(is_larger(graph, drawing.size) for drawing in drawings(graph))
+    if step == "decoding":
+        return any(node["class_type"] == "VAEDecode" for node in graph.values())
+    paper = sheets.read(around.call, sheet) if sheet else None
+    before = paper.version(version).source if paper else ""
+    return not (before and (paper.version(before).trouble or {}).get("code") == "card_full_loading")
 
 
 def card_step(node: str) -> str:

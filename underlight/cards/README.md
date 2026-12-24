@@ -12,6 +12,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `turning.py` | turning values without drawing, giving them back, drawing when the hand lets go |
 | `bringing.py` | what is used where a value cannot be drawn with here, and the sentence for it, for all doors |
 | `knobs.py` | what can be turned on a sheet, in one description for the page and the editor |
+| `lighter.py` | a smaller size, a smaller model or nothing, for a picture that did not fit into the graphics card |
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
 | `foreign.py` | a sentence in a language the model does not read |

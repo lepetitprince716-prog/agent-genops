@@ -9,12 +9,13 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
-from underlight.doctor import aside, break_it, checks, computer, copy_known, explaining, known_messages, mending, report, silent
+from underlight.doctor import aside, break_it, checks, computer, copy_known, explaining, known_messages, last_run, mending, report, silent
 from underlight.doctor.around import Around, Engine
 from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
+from underlight.doctor.last_run import Run
 from underlight.doctor.stage import Stage, computer as a_computer, getting
-from underlight.hub import Call, Desk, Trouble, jobs, operations, places, requests, shell_door, texts
+from underlight.hub import Call, Desk, Repair, Trouble, jobs, operations, places, requests, sheets, shell_door, texts
 
 HERE = Path(__file__).parent
 SAMPLES = json.loads((HERE / "samples" / "comfyui_0_49.json").read_text(encoding="utf-8"))
@@ -226,6 +227,52 @@ class Repairing(Stage):
         self.assertEqual(self.do("repair", id="card_full_drawing")["result"]["state"], "drawing again")
         self.assertEqual(comfy.freed, 1)
         self.assertEqual({comfy.graphs[-1]["paper"]["inputs"][side] for side in ("width", "height")}, {1024})
+
+    def test_a_size_that_was_brought_down_stands_on_the_sheet(self):
+        self.open()
+        graph = _card("anima")
+        graph["paper"]["inputs"].update(width=1536, height=1536)
+        sheet = sheets.new(self.call, "a boat").id
+        sheets.add(self.call, sheet, card="", choice="", settings={"width": 1536, "height": 1536, "steps": 8}, state="failed")
+        kept = Run(graph, sheet=sheet, version="v1")
+        with mock.patch.object(last_run, "last_run", return_value=kept), mock.patch.object(jobs, "start") as started:
+            last_run.draw_with_less(Around(self.call), checks.Wrong(Trouble("card_full_drawing"), "stops"))
+        self.assertEqual(started.call_args.args[1]["paper"]["inputs"]["width"], 1024)
+        self.assertEqual(sheets.read(self.call, sheet).version("v2").settings, {"width": 1024, "height": 1024, "steps": 8})
+
+
+class FullCard(Stage):
+    def told(self, step, sheet="", version="", **size):
+        graph = _card("anima")
+        graph["paper"]["inputs"].update(size)
+        if step == "decoded in pieces":
+            next(node for node in graph.values() if node["class_type"] == "VAEDecode")["class_type"] = "VAEDecodeTiled"
+        less = mock.Mock()
+        less.lighter.side_effect = lambda call, *place: Trouble("card_full_least")
+        with mock.patch.object(jobs, "less", less):
+            trouble = explaining.full_card(Around(self.call), step.partition(" ")[0].replace("decoded", "decoding"), graph, sheet, version)
+        return trouble.code, [repair.do for repair in trouble.repairs]
+
+    def test_what_was_just_tried_is_never_offered(self):
+        self.assertEqual(self.told("drawing", width=1536, height=1536), ("card_full_drawing", ["repair"]))
+        self.assertEqual(self.told("drawing"), ("card_full_drawing", []), "it was not larger than a megapixel")
+        self.assertEqual(self.told("decoding"), ("card_full_decoding", ["repair"]))
+        self.assertEqual(self.told("decoded in pieces"), ("card_full_decoding", []))
+        self.assertEqual(self.told("loading"), ("card_full_loading", ["repair"]))
+        sheet = sheets.new(self.call, "a boat").id
+        sheets.add(self.call, sheet, card="", choice="", state="failed", trouble=Trouble("card_full_loading", Repair("repair", {"id": "card_full_loading"})).told("en"))
+        self.assertEqual(self.told("loading", sheet, "v1"), ("card_full_loading", ["repair"]))
+        sheets.add(self.call, sheet, card="", choice="", source="v1")
+        self.assertEqual(self.told("loading", sheet, "v2"), ("card_full_least", []))
+        for step in ("drawing", "decoded in pieces"):
+            self.assertEqual(self.told(step, sheet, "v1"), ("card_full_least", []))
+
+    def test_a_drawing_that_fails_now_knows_its_own_sheet(self):
+        graph = _card("anima")
+        job = SimpleNamespace(sheet="abcd", version="v3", graph=graph)
+        with mock.patch.dict(jobs._running, {"p": job}, clear=True), mock.patch.object(jobs, "less") as less:
+            explaining.explain(self.call, jobs.Failure("torch.OutOfMemoryError", "Allocation on device", "KSampler", "", graph))
+        self.assertEqual(less.lighter.call_args.args[1:], ("abcd", "v3", "drawing"))
 
 
 class Explaining(Stage):
