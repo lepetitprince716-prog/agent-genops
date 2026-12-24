@@ -134,6 +134,13 @@ class MusubiTuner(Place):
         self.assertEqual((trainers.seen(replace(plan, total=60), self.place, 1).ended), "")
         self.assertFalse(trainers.ask_to_stop(plan, self.place, 1))
 
+    def test_a_loss_that_ran_away_is_not_taken_for_an_ordinary_one(self):
+        here = self.place / "run" / "part1"
+        here.mkdir(parents=True)
+        for shown, loss in (("0.0143", 0.0143), ("1.52e+3", 1520), ("9.54e-5", 0.0000954)):
+            (here / "log.txt").write_text(f"steps:  40%|####      | 12/30 [00:51<01:17,  4.29s/it, avr_loss={shown}]", encoding="utf-8")
+            self.assertEqual(trainers.seen(self.plan(total=30), self.place, 1).loss, loss)
+
     def test_it_is_found_alone_and_inside_its_windows(self):
         found, = copies.at(about.everyone(), self.copy())
         self.assertEqual((found.name, found.can("krea2")), ("musubi-tuner 0.3.6", True))
