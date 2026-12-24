@@ -38,6 +38,13 @@ def page_shows(
     return Answer({})
 
 
+@operation(doors=("page",))
+def page_in_front(call: Call) -> Answer:
+    """Whether a page of the desk is open, and which sheet lies on it, for the program that would open another."""
+    page = None if call.far else in_front()
+    return Answer({"open": page is not None, "sheet": page.sheet if page else ""})
+
+
 def in_front() -> Page | None:
     """The open page that was touched last."""
     connected = getattr(getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None), "sockets", {})

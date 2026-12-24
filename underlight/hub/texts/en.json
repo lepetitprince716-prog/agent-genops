@@ -117,6 +117,7 @@
  "hub.page.closed": "The Underlight page is not open. Give the person its address: {address}",
  "hub.next.button": "This is their button “{button}”. Do it, or ask them to press it, not both.",
  "hub.opened": "It opened in their browser.",
+ "hub.page.lies_open": "The page is open already and shows it. No second one was opened.",
  "hub.not_opened": "No browser opened here. Give the person the address.",
  "hub.ran_already": "It was running already. Nothing was started anew.",
  "hub.ask_in_the_chat": "Nobody has the page open, so the question was not put there. Ask it here in the chat.",

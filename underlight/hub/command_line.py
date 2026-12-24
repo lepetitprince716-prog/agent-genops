@@ -101,6 +101,8 @@ def _loose(value: str) -> Any:
 
 
 def _read(value: str) -> Any:
+    if value == "...":  # stands for words that are still to be written, and Python has a meaning of its own for it
+        return value
     for reader in (json.loads, ast.literal_eval):
         try:
             return reader(value)

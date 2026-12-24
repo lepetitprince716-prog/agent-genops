@@ -397,6 +397,17 @@ class Watching(Bench):
         self.assertEqual((answer["next"]["do"], answer["next"]["with"]["settings"]), ("make", {"sampler": "euler"}))
         self.assertNotIn("the_person_sees", operations.run("read_sheet", {"sheet": self.other.id}, self.call)["result"], "another sheet was asked for")
 
+    def test_no_second_page_is_opened_beside_one_that_shows_the_sheet(self):
+        self.shows()
+        self.call.comfy.post.side_effect = lambda path, given, **_: operations.run(path.rpartition("/")[2], given, self.page)
+        with mock.patch.object(opening, "webbrowser") as browser:
+            for sheet, opened in ((self.paper.id, 0), ("", 0), (self.other.id, 1)):
+                opening.open_desk(self.call, sheet)
+                self.assertEqual(browser.open.call_count, opened, sheet)
+            self.open.clear()
+            opening.open_desk(self.call, self.paper.id)
+            self.assertEqual(browser.open.call_count, 2)
+
     def test_a_page_that_was_closed_shows_nothing_any_more(self):
         self.shows()
         self.assertEqual(watching.address(self.call), {})

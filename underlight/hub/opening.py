@@ -7,7 +7,7 @@ from typing import Annotated
 from . import sheets
 from .call import Answer, Call, Next
 from .client import starting
-from .comfy import Comfy
+from .comfy import Comfy, Refused
 from .operations import operation
 from .troubles import Repair, Trouble
 
@@ -34,13 +34,22 @@ def open_desk(
         if not laid["ok"]:
             raise Trouble.again(laid["trouble"])
     address = f"{comfy.url}/underlight/" + (f"#{sheet}" if sheet else "")
-    came = {} if beside else {"page": call.say("hub.opened" if webbrowser.open(address) else "hub.not_opened")}
+    came = {} if beside else {"page": call.say("hub.page.lies_open" if _lies_open(comfy, sheet) else "hub.opened" if webbrowser.open(address) else "hub.not_opened")}
     last = sheet or next((paper.id for paper in sheets.recent(call, 1)), "")
     nodes = _has_nodes(call, last)
     told = {"open_in_your_pane" if beside else "address": address, **came, "comfyui": call.say("hub.was_closed" if call.comfy is None else "hub.ran_already"), **({"on_top": version} if version else {}), **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
     if not nodes:
         return Answer(told, Next("list_cards", {}, call.say("hub.next.only_brought")))
     return Answer(told, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))
+
+
+def _lies_open(comfy: Comfy, sheet: str) -> bool:
+    """A page that shows this sheet already is enough. It follows by itself what is drawn there."""
+    try:
+        page = comfy.post("/underlight/do/page_in_front", {}, timeout=5, headers={"X-Underlight-Door": "page"})
+        return bool(page["ok"] and page["result"]["open"] and sheet in ("", page["result"]["sheet"]))
+    except (OSError, ValueError, KeyError, TypeError, Refused):
+        return False
 
 
 def _has_nodes(call: Call, sheet: str) -> bool:

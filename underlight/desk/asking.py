@@ -50,7 +50,9 @@ def ask_ai(
     if card:
         shelf.card(card)
     if kind == "tune":
-        reading.values_on(call, sheet)
+        if not paper:
+            raise Trouble("argument_missing", operation="ask_ai", argument="sheet")
+        reading.values_on(call, paper.id)
     if kind == "imagine":
         idea = idea.strip() or (top.idea if top else paper.title if paper else "")
         if not idea:

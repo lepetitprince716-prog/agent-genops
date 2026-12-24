@@ -97,6 +97,11 @@ class Asking(Table):
         done = errands.read(ask["id"])
         self.assertEqual((done.state, done.version, done.why, len(sheets.read(self.call, sheet).versions)), ("done", "v1", "calmer lines", 1))
 
+    def test_values_are_asked_for_a_picture_that_is_there(self):
+        self.assertEqual(self.by(self.call, "ask_ai", kind="tune")["trouble"]["code"], "argument_missing")
+        ask = self.ask(idea="a fox")
+        self.assertEqual(self.by(self.call, "ask_ai", kind="tune", sheet=ask["sheet"])["trouble"]["code"], "nothing_to_vary")
+
     def test_a_trouble_goes_along_with_its_buttons_as_calls(self):
         page = watching.Page("", "The model is missing.", ({"do": "check_computer", "with": {}, "say": "Look"},), 0)
         with mock.patch.object(watching, "in_front", lambda: page):
@@ -262,6 +267,11 @@ class ByLetter(Table):
 
     def test_other_readings_are_read_and_empty_ones_left_out(self):
         self.assertEqual(self.do("read_answer", answer=self.ANSWER)["views"], ["the fox from above"])
+
+    def test_the_line_for_a_terminal_names_each_reading_by_its_word(self):
+        self.ask(idea="a fox", settings={"count": 4, "variety": 40})
+        following = self.by(replace(self.claude, door="shell"), "listen")["next"]
+        self.assertEqual(operations.typed("make", following["with"]).count("--views ..."), 3)
 
     def test_a_letter_about_values_names_them_and_reads_them_back(self):
         sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]

@@ -117,6 +117,7 @@
  "hub.page.closed": "Underlight 页面没有打开，把地址给本人：{address}",
  "hub.next.button": "这就是本人的按钮“{button}”。你来做，或者请本人按，只选一样。",
  "hub.opened": "已经在本人的浏览器里打开。",
+ "hub.page.lies_open": "页面已经开着，上面就是它。没有再开第二个。",
  "hub.not_opened": "这里没能打开浏览器，把地址给本人。",
  "hub.ran_already": "它本来就开着，没有重新启动。",
  "hub.ask_in_the_chat": "没有人开着页面，问题没有放上去。就在聊天里问。",
