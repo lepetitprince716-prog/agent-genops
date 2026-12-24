@@ -1,13 +1,13 @@
 {
- "apart.circle": "ほかにもはがしたいものを囲んでください。",
- "apart.looking": "何があるか見ています。",
+ "apart.circle": "ほかに分けたい物があれば囲みます。",
+ "apart.looking": "オブジェクトを検出中です。",
  "apart.order": "手前から奥へ",
- "apart.name": "レイヤーの名前",
- "apart.go": "分ける",
- "apart.try": "レイヤーをずらしてみてください。後ろにも絵があります。",
- "apart.push": "{name}、矢印キーでずらす",
- "apart.back": "全部もどす",
- "apart.save": "PSD で保存",
- "apart.saved": "保存しました。見る",
+ "apart.name": "レイヤー名",
+ "apart.go": "分離",
+ "apart.try": "レイヤーをずらすと、後ろが描き足されているのが分かります。",
+ "apart.push": "{name}、矢印キーで移動します",
+ "apart.back": "すべてリセット",
+ "apart.save": "PSD を書き出す",
+ "apart.saved": "書き出し完了。表示する",
  "apart.number": "レイヤー {number}"
 }

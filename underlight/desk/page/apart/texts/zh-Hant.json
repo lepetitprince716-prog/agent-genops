@@ -1,13 +1,13 @@
 {
- "apart.circle": "還想拿下哪樣，圈一下。",
- "apart.looking": "正在看有哪些東西。",
+ "apart.circle": "圈選還要分離的物件。",
+ "apart.looking": "正在偵測物件。",
  "apart.order": "從前到後",
- "apart.name": "圖層的名字",
- "apart.go": "拆開",
- "apart.try": "推開一層看看，背後也畫好了。",
- "apart.push": "{name}，用方向鍵推開",
- "apart.back": "全部放回",
- "apart.save": "存成 PSD",
- "apart.saved": "存好了，去看看",
+ "apart.name": "圖層名稱",
+ "apart.go": "分離圖層",
+ "apart.try": "移開一層，可以看到背後已經補全。",
+ "apart.push": "{name}，用方向鍵移動",
+ "apart.back": "全部重設",
+ "apart.save": "匯出 PSD",
+ "apart.saved": "已匯出，開啟查看",
  "apart.number": "圖層 {number}"
 }

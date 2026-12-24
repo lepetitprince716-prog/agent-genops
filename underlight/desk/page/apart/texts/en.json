@@ -1,13 +1,13 @@
 {
- "apart.circle": "Circle whatever else should come off.",
- "apart.looking": "Looking for what stands out.",
+ "apart.circle": "Circle anything else to separate.",
+ "apart.looking": "Detecting objects.",
  "apart.order": "From front to back",
- "apart.name": "Name of this layer",
- "apart.go": "Take apart",
- "apart.try": "Push a layer aside. The picture goes on behind it.",
- "apart.push": "{name}, push with the arrow keys",
- "apart.back": "Put all back",
- "apart.save": "Save as PSD",
- "apart.saved": "Saved. Show it",
+ "apart.name": "Layer name",
+ "apart.go": "Split layers",
+ "apart.try": "Move a layer aside to see the filled-in area behind it.",
+ "apart.push": "{name}, move with the arrow keys",
+ "apart.back": "Reset all",
+ "apart.save": "Export PSD",
+ "apart.saved": "Saved. Show file",
  "apart.number": "Layer {number}"
 }
