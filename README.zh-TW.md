@@ -1,6 +1,6 @@
 <p align="right"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<p><img src="assets/underlight/front-zh-Hant.jpg" width="100%" alt="狐耳女孩坐在深色水邊一顆大如岩石的紅毛線球上吃麵，抬頭看著吊在上方的一張發光的大紙。紙上有一條黃紙條，寫著「一家人在補一隻像山那麼大的襪子。」；下面是參數，旁邊是照這句話畫出來的圖。另一張黃紙條朝她飄下來，寫著「還有另一隻。」"></p>
+<p><img src="assets/underlight/front-zh-Hant.jpg" width="100%" alt="夜裡的水邊，狐耳女孩坐在大如岩石的紅毛線球上吃麵，抬頭看著吊在上方的發光大紙。紙上有一張黃紙條，寫著「一家人在補一隻像山那麼大的襪子。」；下面是參數，旁邊是照這句話畫出來的圖。另一張黃紙條朝她飄下來，寫著「還有另一隻。」"></p>
 
 # Underlight Sketchiii
 
@@ -30,14 +30,14 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 - **畫圖**：寫一句，畫一張。也可以先看 32 張小圖，挑一張。
 - **線稿**：照片、草圖、畫好的圖，都能變成黑白線稿。
 - **上色**：替線稿的每一塊鋪上平整的顏色，點哪塊就換哪塊。
-- **改圖**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 36 個：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景一個也沒對。
+- **改圖**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種改法，每種一次，改對 36 種：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景色一個也沒對。
 - **動起來**：雨、風、頭髮、燈光，動上幾秒。
 - **3D**：把畫裡的東西變成可以轉著看、能拿去列印的模型。背面在畫裡看不到，是猜的。
 - **拿去用**：加標題、放大，或匯出印刷用的檔案。
 
 海報上的字不是繪圖模型畫的，是用真正的字型排的，時間和地點也一起排好：
 
-<p><img src="assets/underlight/posters-zh-Hant.webp" width="100%" alt="並排三張海報。《退潮》：女孩和小狗走在水上的木棧道上。《深夜麵包店》：紅頭髮的女人在向日葵裡大笑。《燈塔守夜人》：穿紅大衣的女人在雨中等電車。"></p>
+<p><img src="assets/underlight/posters-zh-Hant.webp" width="100%" alt="並排三張海報。《退潮》：女孩和小狗走在水上的木棧道上。《深夜麵包店》：紅髮女人在向日葵花田裡大笑。《燈塔守夜人》：穿紅大衣的女人在雨中等電車。"></p>
 
 ## 開始
 
@@ -45,13 +45,13 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 2. 打開裡面的 `underlight\setup\windows` 資料夾，按兩下 `Install.bat`。Windows 沒看過這個檔案，會先問一聲，請按「執行」。如果跳出的是藍色視窗，請按「其他資訊」，再按「仍要執行」。
 3. 選一個新資料夾，或你已經有的 ComfyUI（0.46 或更新），按「就裝這裡」。
 
-不需要系統管理員權限，也不會動到顯示卡驅動程式。選了新資料夾，裝好後瀏覽器會打開畫桌。裝進已有的 ComfyUI，就重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。畫桌會先看看你的顯示卡，推薦一個跑得動的模型，寫明多大，然後等你同意。
+不需要系統管理員權限，也不會動到顯示卡驅動程式。選了新資料夾，裝好後按「開啟畫桌」。裝進已有的 ComfyUI，就重新啟動它，再打開 `http://127.0.0.1:8188/underlight/`。畫桌會先看看你的顯示卡，推薦一個跑得動的模型，寫明多大，然後等你同意。
 
 也可以交給能在你電腦上執行指令的 AI。把這句話給它，動手安裝之前會跳出一個小視窗問你：
 
 > 幫我在這台電腦上裝好 Underlight Sketchiii，照這份說明做：https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
-**要等多久。** 時間大多花在下載上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大約一刻鐘，每秒 2 MB 大約一小時，其餘的事約五分鐘。安裝視窗中途可以關，下次打開會從斷掉的地方接著下載。
+**要等多久。** 時間大多花在下載上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 約十五分鐘，每秒 2 MB 約一小時，其餘的事約五分鐘。安裝視窗中途可以關，下次打開會從斷掉的地方接著下載。
 
 **能接哪些 AI。** 按「連上我的 AI」，Claude、Codex、Cursor、Gemini CLI、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。其他程式如果有 MCP 設定，把畫桌給的幾行複製進去。只在網頁上聊天的 AI 也能用：在這台電腦的瀏覽器裡打開它，按畫桌上的「複製給我的 AI」，貼進聊天，再把回答貼回來。不用 AI，自己寫給模型也行。
 
@@ -62,7 +62,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 - 64 位元的 Windows 11。
 - NVIDIA 顯示卡，RTX 20 系列或更新，顯示記憶體 8 GB 以上。型號和顯示記憶體可以在工作管理員的「效能」裡看。3D 只在 16 GB 的卡上試過。
 - 電腦的記憶體 16 GB 以上，較大的模型要 24 或 32 GB。
-- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 38 GB 以上。
+- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
 在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。圈一處改約 4 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
 
@@ -70,7 +70,7 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 
 <p>
   <img src="assets/underlight/lion.webp" width="270" alt="獅子坐在理髮椅上，讓人吹乾鬃毛。">
-  <img src="assets/underlight/hen.webp" width="270" alt="燈籠照亮的穀倉裡，一隻母雞的影子是暴龍，狐狸正要溜走。">
+  <img src="assets/underlight/hen.webp" width="270" alt="提燈照亮的穀倉裡，一隻母雞的影子是暴龍，狐狸正要溜走。">
   <img src="assets/underlight/snowman.webp" width="270" alt="雪人用手替蠟燭擋雨，自己正在融化。">
 </p>
 
@@ -78,11 +78,11 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 
 ## 用起來是這樣
 
-**網頁、聊天和 ComfyUI 裡是同一個數字。** 例如 CFG，它管的是畫面跟你的話跟得多緊。可以在網頁上轉、在聊天裡說，也可以在 ComfyUI 的節點裡填，改了一處，另外兩處跟著變。
+**網頁、聊天和 ComfyUI 裡是同一個數字。** 例如 CFG，它管的是畫面跟你的話跟得多緊。可以在網頁上調、在聊天裡說，也可以在 ComfyUI 的節點裡填，改了一處，另外兩處跟著變。
 
 <p><img src="assets/underlight/number-zh-Hant.webp" width="100%" alt="同一個 CFG 2.3 出現三次：網頁上是黃色的，聊天裡由 AI 說出來，ComfyUI 的節點裡也是它。"></p>
 
-**你自己轉過的數字會變成黃色。** 你的 AI 看得見，想改得先問你。按「CFG 交給 AI」，它才能再調。
+**你自己調過的數字會變成黃色。** 你的 AI 看得見，想改得先問你。按「CFG 交給 AI」，它才能再調。
 
 **ComfyUI 的工作流程也在。** 按「看節點」就會打開。從那裡畫，送出的是同一個工作。
 
@@ -92,25 +92,25 @@ Underlight 是瀏覽器裡的一個網頁，叫做「畫桌」，就開在聊天
 
 ## 什麼會離開你的電腦
 
-圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 看過的每張圖也會。畫桌自己只為兩件事上網：下載你同意的東西，還有查詢 ComfyUI 的擴充套件有沒有問題。[它會連的每個位址](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)都列在這裡（英文）。
+圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 在畫桌上讀到、看到的也會。畫桌自己只為三件事上網：下載你同意的東西，查詢 ComfyUI 的節點套件有沒有問題，還有下載一次印刷機的色彩表。[它會連的每個位址](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)都列在這裡（英文）。
 
-NovelAI 是附加功能，平常關著。你打開它以後，你寫的話會傳到 NovelAI，由它畫圖並收費。Midjourney 附加功能什麼都不傳，文字由你自己複製過去。
+NovelAI 在「線上付費服務」裡，平常關著。打開以後，你寫的話會傳過去，由它畫圖並收費。那裡的 Midjourney 什麼都不傳，文字由你自己複製過去。
 
 ## 要花多少錢
 
 畫桌和 ComfyUI 都免費，在自己的電腦上畫多少張都不收費。你的 AI 照原本的方式計費。
 
-模型是各家做的，條款各不相同。用 Anima 畫的圖可以賣；Krea 2 要年收入不到一百萬美元才可以賣；少數模型只能試用；MiniMax H3 在美國、歐盟、英國和韓國不能用。每個模型的條款，畫桌的「模型」裡都用一句話寫明。
+模型是各家做的，條款各不相同。用 Anima 畫的圖可以賣；Krea 2 要年收入不到一百萬美元才可以賣；Qwen-Image 2.1 Turbo 只能研究和試用。每個模型的條款，畫桌的「模型」裡都用一句話寫明。
 
 ## 解除安裝
 
-再開一次 `Install.bat`，按「移出來」，或請你的 AI 代勞。畫桌只有一個資料夾，會移到旁邊；加在 AI 程式裡的設定也會拿掉。圖、模型和跟畫桌一起裝的 ComfyUI 都會留著。這些也不要的話，先關掉 ComfyUI，把想留的圖存好，再刪除當初選的那個資料夾。
+再開一次 `Install.bat`，按「移出來」。畫桌只有一個資料夾，會移到旁邊；加在 AI 程式裡的設定也會拿掉。圖、模型和隨畫桌安裝的 ComfyUI 都會留著。那個 ComfyUI 也不要的話，請你的 AI 代勞：會先跳出小視窗問你，再把圖複製到「圖片」資料夾，其餘放進資源回收筒。
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="狐耳女孩把 R、A、I、N 四個字母晾在橫過街道的繩子上。"></p>
 
 ## 已經在用 ComfyUI 的話
 
-可以不裝整張畫桌，只拿其中一樣。解壓縮以後，在 `underlight` 資料夾裡打開終端機，用你那個 ComfyUI 的 Python 執行這一行，拿到的是加標題：
+可以不裝整張畫桌，只拿其中一樣。解壓縮以後，在 `underlight` 資料夾裡打開終端機，用你那個 ComfyUI 的 Python 執行這一行，拿到的是「加標題」：
 
 ```
 E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
@@ -130,16 +130,16 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 
 重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 16 MB，網頁和「新的一張」會一起帶上。`skills` 只有 125 KB 文字，不用重新啟動。
 
-**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA。kohya_ss、musubi-tuner、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner、diffusion-pipe 和 ZenTrainer 已接上，還沒跑過。
+**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA。kohya_ss、musubi-tuner、ai-toolkit 和 Fizgig 只試了 30 到 80 步。OneTrainer、SimpleTuner 和 diffusion-pipe 已接上，還沒跑過，後兩個只能在 Linux 上用。
 
 各部分怎麼搭在一起，看 [ARCHITECTURE](underlight/ARCHITECTURE.md)（英文）。
 
 ## 用 agent 管理繪圖模型
 
-這個儲存庫還有一套工具箱，讓程式開發 agent 替你照顧本機或伺服器上的 ComfyUI，並附一本實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md)。
+這裡還有一套工具箱，讓程式開發 agent 替你照顧本機或伺服器上的 ComfyUI，並附實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md#给用-agent-管图像模型的人)。
 
 ## 貢獻與授權
 
-歡迎一起改進，準備工作寫在 [CONTRIBUTING](.github/CONTRIBUTING.md)。安全問題請照 [SECURITY](.github/SECURITY.md) 回報。想知道它怎麼搭起來的，看 [underlight/](underlight/)。
+歡迎一起改進，準備工作寫在 [CONTRIBUTING](.github/CONTRIBUTING.md)。每個 commit 和 PR 都會掃描有沒有私人資料或金鑰，見 [PRIVACY](PRIVACY.md)。安全問題請照 [SECURITY](.github/SECURITY.md) 回報。
 
-本專案採用 [Apache-2.0](LICENSE)，兩個例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 之間任選。cwc 從工作流程產生的檔案，屬於[該工作流程的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。
+本專案採用 [Apache-2.0](LICENSE)，例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 Apache-2.0 和 MIT 之間任選；Underlight 裡的字型和部分程式碼有[各自的授權](underlight/NOTICE)。cwc 從工作流程產生的檔案，屬於[工作流程的擁有者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。
