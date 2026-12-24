@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight import machine
-from underlight.machine import Unknown, clients, look, survey
+from underlight.machine import Unknown, clients, environment, look, survey, version_in
 from underlight.machine.graphics import decode, graphics, number, torch_builds
 from underlight.machine.host import Adapter, Folders, Host, MemoryNumbers, Process, Ran
 from underlight.machine.modelfiles import extra_model_paths
@@ -306,6 +306,24 @@ class Cards(Case):
         self.assertNotIn("cu126", tags(12.0))
         self.assertNotIn("cu128", tags(6.1))
         self.assertIn("cu126", tags(8.9))
+
+
+class Versions(Case):
+    def test_a_version_is_a_short_word_that_begins_with_a_digit(self):
+        file = self.root / "version.py"
+        for written, version in (
+            (b'__version__ = "0.49.0"\n', "0.49.0"), (b"import x\n__version__: str = '2.14.0a0+git1f2e.nv26.1'\r\n", "2.14.0a0+git1f2e.nv26.1"), (b'\xff\xfe\n__version__ = "0.49.0"', "0.49.0"),
+            (b"", ""), (b'__version__ = "0.49.0', ""), (b'__version__ = "0.49\nof today"', ""), (b'__version__ = "<b>1</b>"', ""), (b'__version__ = "newest"', ""), (b'__version__ = "' + b"9" * 5000 + b'"', ""),
+        ):
+            file.write_bytes(written)
+            self.assertEqual(version_in(file), version, written[:40])
+        self.assertEqual((version_in(self.root), version_in(self.root / "none.py")), ("", ""))
+
+    def test_a_file_of_nothing_but_lines_is_read_at_once(self):
+        write(self.root / "pyvenv.cfg", "\n" * 100_000 + "home = x")
+        began = time.monotonic()
+        self.assertIsInstance(environment.python_version(self.root), Unknown)
+        self.assertLess(time.monotonic() - began, 2)
 
 
 class Installs(Case):

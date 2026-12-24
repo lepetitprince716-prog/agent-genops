@@ -6,6 +6,10 @@ from pathlib import Path
 from .model import Unknown
 from .paths import entries, is_dir, is_file, read_text
 
+# A version is one short word that begins with a digit. Whatever else stands in its place is none.
+_VERSION = r"[0-9][0-9A-Za-z.+!_-]{0,59}"
+_NAMED = re.compile(rf"""^(?:__version__|version)[ \t]*(?::[ \t]*\w+[ \t]*)?=[ \t]*['"]({_VERSION})['"]""", re.M)
+
 
 def has_python(root: Path) -> bool:
     return any(is_file(root / p) for p in ("pyvenv.cfg", "python.exe", "Scripts/python.exe", "bin/python"))
@@ -14,14 +18,14 @@ def has_python(root: Path) -> bool:
 def python_version(root: Path) -> str | Unknown:
     config = read_text(root / "pyvenv.cfg")
     if config:
-        match = re.search(r"^\s*version(?:_info)?\s*=\s*(\d+(?:\.\d+)+)", config, re.M)
+        match = re.search(r"^[ \t]*version(?:_info)?[ \t]*=[ \t]*(\d{1,4}(?:\.\d{1,4}){1,3})", config, re.M)
         if match:
             return match[1]
     for entry in entries(root) + entries(root / "lib"):
-        match = re.fullmatch(r"python3(\d+)(?:\.dll|\._pth|\.zip)", entry.name, re.I)
+        match = re.fullmatch(r"python3(\d{1,4})(?:\.dll|\._pth|\.zip)", entry.name, re.I)
         if match:
             return f"3.{match[1]}"
-        match = re.fullmatch(r"python(3\.\d+)", entry.name, re.I)
+        match = re.fullmatch(r"python(3\.\d{1,4})", entry.name, re.I)
         if match:
             return match[1]
     return Unknown("no version file in the Python folder")
@@ -37,26 +41,20 @@ def torch_version(root: Path) -> str | Unknown:
     site = _site_packages(root)
     if site is None:
         return Unknown("the Python folder has no site-packages")
-    text = read_text(site / "torch" / "version.py")
-    if text:
-        match = re.search(r"""^__version__\s*(?::\s*\w+\s*)?=\s*['"]([^'"]+)['"]""", text, re.M)
-        if match:
-            return match[1]
+    if version := version_in(site / "torch" / "version.py"):
+        return version
     for entry in entries(site):
-        match = re.fullmatch(r"torch-(.+)\.dist-info", entry.name, re.I)
+        match = re.fullmatch(rf"torch-({_VERSION})\.dist-info", entry.name, re.I)
         if match:
             return match[1]
     return Unknown("torch is not installed in this Python")
 
 
 def comfyui_version(code: Path) -> str | Unknown:
-    for name, pattern in (
-        ("comfyui_version.py", r"""^__version__\s*=\s*['"]([^'"]+)['"]"""),
-        ("pyproject.toml", r"""^version\s*=\s*['"]([^'"]+)['"]"""),
-    ):
-        text = read_text(code / name)
-        if text:
-            match = re.search(pattern, text, re.M)
-            if match:
-                return match[1]
-    return Unknown("no version file in the ComfyUI folder")
+    return version_in(code / "comfyui_version.py") or version_in(code / "pyproject.toml") or Unknown("no version file in the ComfyUI folder")
+
+
+def version_in(file: Path) -> str:
+    """The version that a program names in a file of its own. Empty where the file names none."""
+    match = _NAMED.search(read_text(file) or "")
+    return match[1] if match else ""

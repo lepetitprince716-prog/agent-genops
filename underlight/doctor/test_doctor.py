@@ -125,6 +125,17 @@ class Looking(Stage):
         self.assertIn("disk", looked.unknown)
 
 
+class Surroundings(unittest.TestCase):
+    def test_a_damaged_version_file_leaves_only_the_version_out(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            around = Around(SimpleNamespace(places=SimpleNamespace(comfy=Path(folder))))
+            around._kept["last"] = None
+            Path(folder, "comfyui_version.py").write_bytes(b'__version__ = "0.49.\xff\xfe')
+            self.assertEqual(around.engine, Engine())
+
+
 class Repairing(Stage):
     def test_a_model_nobody_asked_for_yet_comes_after_what_is_broken(self):
         for path in [path for path in (self.root / "models").rglob("*") if path.is_file()]:

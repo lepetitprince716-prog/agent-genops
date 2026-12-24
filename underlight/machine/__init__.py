@@ -1,5 +1,5 @@
 from . import shortcuts
-from .environment import comfyui_version
+from .environment import comfyui_version, version_in
 from .found import ai_programs, comfy_installs, comfyui_at
 from .host import Host
 from .model import (
@@ -29,5 +29,5 @@ __all__ = [
     "look", "redactor", "Redactor", "Computer", "card_gb", "computer", "downloads_folder", "free_bytes", "model_folders", "shown", "summary",
     "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
     "Trouble", "Comfy", "ComfyInstall", "ModelTotals", "Server", "Client", "ConfigPath", "Unknown",
-    "Host", "ai_programs", "comfy_installs", "comfyui_at", "comfyui_version", "shortcuts",
+    "Host", "ai_programs", "comfy_installs", "comfyui_at", "comfyui_version", "version_in", "shortcuts",
 ]
