@@ -29,8 +29,18 @@ function Get-FreeBytes([string]$Folder) { ([IO.DriveInfo]([IO.Path]::GetPathRoot
 
 function Test-Ours([string]$Folder) { Test-Path -LiteralPath (Join-Path $Folder '_setup\install.log') }
 
+function Get-Mark([string]$Folder) { Join-Path $Folder '_setup\unpacking' }
+
+# A ComfyUI of which some files are still missing.
+function Test-Begun([string]$ComfyUI) { Test-Path -LiteralPath (Get-Mark (Split-Path $ComfyUI)) }
+
+function Test-Unpacked([string]$Folder, $Engine) {
+    $comfy = Join-Path $Folder $Engine.folder
+    (Test-Path -LiteralPath $comfy) -and -not (Test-Begun $comfy)
+}
+
 function Test-Unfinished([string]$Folder, $Engine) {
-    ((Test-Ours $Folder) -and -not (Test-Path -LiteralPath (Join-Path $Folder $Engine.folder))) -or $Folder -eq (Get-Begun)
+    ((Test-Ours $Folder) -and -not (Test-Unpacked $Folder $Engine)) -or $Folder -eq (Get-Begun)
 }
 
 function Test-Empty([string]$Folder) { -not (Test-Path -LiteralPath $Folder) -or -not @([IO.Directory]::EnumerateFileSystemEntries($Folder) | Select-Object -First 1) }
@@ -55,6 +65,12 @@ function Get-Here([string]$Folder, $Engine) {
     $whole = Join-Path $Folder "_setup\$($Engine.archive.file)"
     foreach ($file in $whole, "$whole.part") { if (Test-Path -LiteralPath $file) { return (Get-Item -LiteralPath $file).Length } }
     0
+}
+
+function Get-Size([string]$Folder) {
+    $bytes = [long]0
+    if (Test-Path -LiteralPath $Folder) { foreach ($file in ([IO.DirectoryInfo]$Folder).EnumerateFiles('*', 'AllDirectories')) { $bytes += $file.Length } }
+    $bytes
 }
 
 function Get-SuggestedFolder {
@@ -86,11 +102,11 @@ function Assert-Folder([string]$Folder, $Engine) {
         if ("$Folder\".StartsWith("$system\", 'OrdinalIgnoreCase')) { Stop-With 'folder_system' }
     }
     # Windows stops at 259 letters unless somebody has allowed more.
-    if ($Folder.Length + '\_setup\unpacked\'.Length + $Engine.longest_path -gt 259) { Stop-With 'folder_long' }
+    if ($Folder.Length + '\'.Length + $Engine.longest_path -gt 259) { Stop-With 'folder_long' }
     if (-not (Test-Ours $Folder) -and -not (Test-Empty $Folder)) { Stop-With 'folder_not_empty' @{ folder = $Folder } }
-    if (-not (Test-Path -LiteralPath (Join-Path $Folder $Engine.folder))) {
+    if (-not (Test-Unpacked $Folder $Engine)) {
         $free = Get-FreeBytes $Folder
-        if ($free + (Get-Here $Folder $Engine) -lt $Engine.free_gb * 1e9) { Stop-With 'folder_full' @{ free = (Format-Size $free); needs = "$($Engine.free_gb) GB" } }
+        if ($free + (Get-Here $Folder $Engine) + (Get-Size (Join-Path $Folder $Engine.folder)) -lt $Engine.free_gb * 1e9) { Stop-With 'folder_full' @{ free = (Format-Size $free); needs = "$($Engine.free_gb) GB" } }
     }
     try { [void][IO.Directory]::CreateDirectory((Join-Path $Folder '_setup')) } catch { Stop-With 'folder_refused' @{ detail = $_.Exception.GetBaseException().Message } }
 }
@@ -112,6 +128,6 @@ function Find-Python([string]$Near) {
         $places += Get-ChildItem "$hive\Software\Python\PythonCore" -ErrorAction SilentlyContinue | ForEach-Object { "$((Get-ItemProperty "$($_.PSPath)\InstallPath" -ErrorAction SilentlyContinue).'(default)')\python.exe" }
     }
     foreach ($python in $places | Where-Object { $_ } | Select-Object -Unique) {
-        if ((Test-Path -LiteralPath $python) -and "$(& $python -I -c 'import sys; print(sys.version_info >= (3, 10))' 2>$null)" -eq 'True') { return $python }
+        if ((Test-Path -LiteralPath $python) -and -not (Test-Begun (Split-Path (Split-Path $python))) -and "$(& $python -I -c 'import sys; print(sys.version_info >= (3, 10))' 2>$null)" -eq 'True') { return $python }
     }
 }

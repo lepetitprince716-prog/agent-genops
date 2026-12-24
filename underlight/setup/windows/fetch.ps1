@@ -269,6 +269,7 @@ function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
     $whole = Join-Path $Folder $Wanted.file
     $part = "$whole.part"
     if (Test-Whole $whole $Wanted) { return $whole }
+    Start-Step 'fetch'
     $left = @($Places | Sort-Object { -[int]$KnownPlaces[([Uri]$_).Authority] * 100 + [array]::IndexOf($Places, $_) })
     $apart = $false; $damaged = $false
     while ($left) {

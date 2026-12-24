@@ -56,6 +56,8 @@ def classify(folder: Path) -> tuple[Path, Path, ComfyKind] | None:
     if code is None:
         return None
     parent = code.parent
+    if is_file(parent.parent / "_setup" / "unpacking"):  # our installer has not laid all its files there yet
+        return None
     nested = code.name.lower() == "comfyui"
     if is_dir(parent / "python_embeded"):
         return parent, code, "aki" if _aki_marks(parent) else "portable"

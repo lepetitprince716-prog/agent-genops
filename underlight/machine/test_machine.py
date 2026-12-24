@@ -320,6 +320,15 @@ class Installs(Case):
         self.assertEqual((found.comfyui_version, found.python_version, found.torch_version), ("0.49.0", "3.13", "2.11.0+cu128"))
         self.assertEqual((found.models.files, found.models.bytes, found.models.complete), (2, 1024, True))
 
+    def test_one_whose_files_are_still_being_unpacked_is_none_yet(self):
+        chosen = self.host.drive / "Drawing"
+        comfy_code(chosen / "ComfyUI_windows_portable" / "ComfyUI")
+        embedded(chosen / "ComfyUI_windows_portable" / "python_embeded")
+        mark = write(chosen / "_setup" / "unpacking")
+        self.assertEqual((), look(host=self.host).comfyui.installs)
+        mark.unlink()
+        self.assertEqual(self.one_install().folder, self.shown(chosen / "ComfyUI_windows_portable"))
+
     def test_aki(self):
         package = self.host.drive / "ComfyUI-aki-v3"
         comfy_code(package / "ComfyUI", "0.30.2")

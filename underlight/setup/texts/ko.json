@@ -73,7 +73,6 @@
  "setup.trouble.unpack_failed": "압축을 풀지 못했습니다. 이유는 {log} 에 적혀 있습니다",
  "setup.trouble.files_missing": "압축을 풀자마자 파일 {count}개가 사라졌습니다. 백신이 가져간 것 같습니다. 백신 기록에서 허용한 뒤 다시 해 보세요.",
  "setup.trouble.files_missing.link": "기록 찾는 방법",
- "setup.trouble.files_busy": "압축은 다 풀었지만 다른 프로그램이 아직 파일을 쓰고 있습니다. 대개 백신이 검사하는 중입니다. 몇 분 뒤에 다시 해 보세요. 다시 내려받지는 않습니다.",
  "setup.trouble.close_first": "이 ComfyUI가 아직 열려 있어 새 파일을 읽지 못했습니다. 창을 닫은 뒤 다시 해 보세요.",
  "setup.trouble.already_installing": "다른 창에서 이 폴더에 Underlight를 설치하고 있습니다.",
  "setup.trouble.no_python": "{folder}에서 쓸 수 있는 Python을 찾지 못했습니다. 이 ComfyUI를 한 번 켠 뒤 다시 해 보세요.",

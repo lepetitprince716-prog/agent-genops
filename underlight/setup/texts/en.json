@@ -73,7 +73,6 @@
  "setup.trouble.unpack_failed": "The files could not be unpacked. The reason is written in {log}",
  "setup.trouble.files_missing": "{count} files are gone right after unpacking. A virus scanner probably took them away. Allow them in its history, then try again.",
  "setup.trouble.files_missing.link": "How to find the history",
- "setup.trouble.files_busy": "Everything is unpacked, but another program still holds the files. Often it is the virus scanner, taking a look at them. Wait a few minutes and try again; nothing is downloaded a second time.",
  "setup.trouble.close_first": "This ComfyUI is still open and does not know the new files yet. Close its window, then try again.",
  "setup.trouble.already_installing": "Underlight is already being installed into this folder, in another window.",
  "setup.trouble.no_python": "There is no Python in {folder} that we could use. Start this ComfyUI once, then try again.",

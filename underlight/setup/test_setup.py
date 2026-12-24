@@ -465,7 +465,7 @@ class Unpacked(unittest.TestCase):
         for name in filter(None, listed.stdout.decode("utf-8").split("\0")):
             self.assertLess(len(around + name), 250, name)
             if name.startswith("underlight/"):
-                self.assertLess(60 + len(pack + name.removeprefix("underlight/")), 250, name)
+                self.assertLess(73 + len(pack + name.removeprefix("underlight/")), 250, name)
 
     @unittest.skipUnless(placing.FOLDER == placing.WHOLE, "only in the whole pack")
     def test_the_pages_name_files_that_are_there(self):

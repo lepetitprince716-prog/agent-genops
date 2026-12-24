@@ -73,7 +73,6 @@
  "setup.trouble.unpack_failed": "解压没有成功，原因写在 {log}",
  "setup.trouble.files_missing": "刚解压完就少了 {count} 个文件，多半是杀毒软件拿走了。在它的历史记录里放行，再来试一次。",
  "setup.trouble.files_missing.link": "历史记录在哪儿",
- "setup.trouble.files_busy": "文件都解压好了，只是还被别的程序占着，多半是杀毒软件在检查。等几分钟再试一次，不用重新下载。",
  "setup.trouble.close_first": "这个 ComfyUI 还开着，还没读到新的文件。先关掉它的窗口，再试一次。",
  "setup.trouble.already_installing": "另一个窗口正在往这个文件夹里安装 Underlight。",
  "setup.trouble.no_python": "{folder} 里没有找到能用的 Python。先把这个 ComfyUI 打开一次，再来试。",

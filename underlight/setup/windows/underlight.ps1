@@ -67,8 +67,8 @@ function Install-New([string]$Folder) {
     try {
         Write-Log "ComfyUI $($Engine.version) into $root, $($card.name) $($card.memory_gb) GB, driver $($card.driver), Windows $([Environment]::OSVersion.Version)"
         $comfy = Join-Path $root $Engine.folder
-        if (-not (Test-Path -LiteralPath $comfy)) {
-            Start-Step 'fetch'
+        if (-not (Test-Unpacked $root $Engine)) {
+            Start-Step 'check'
             $archive = Find-Loaded $Engine.archive $From
             $fetched = -not $archive
             if ($fetched) {

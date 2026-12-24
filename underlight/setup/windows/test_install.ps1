@@ -36,7 +36,7 @@ try {
     Assert-Equal "$busy\Underlight" (Resolve-Folder $busy) 'gets a folder of its own inside'
     Assert-Equal 'folder_system' (Get-TroubleOf { Assert-Folder "$env:ProgramFiles\Underlight" $Engine }) 'Program Files'
     Assert-Equal 'folder_drive' (Get-TroubleOf { Assert-Folder '\\server\share\Underlight' $Engine }) 'a network folder'
-    Assert-Equal 'folder_long' (Get-TroubleOf { Assert-Folder "$([IO.Path]::GetPathRoot($Home1))$('a' * 55)" $Engine }) 'a folder in which the longest file of ComfyUI would not fit'
+    Assert-Equal 'folder_long' (Get-TroubleOf { Assert-Folder "$([IO.Path]::GetPathRoot($Home1))$('a' * 75)" $Engine }) 'a folder in which the longest file of ComfyUI would not fit'
     $env:OneDrive = Join-Path $Home1 'cloud'
     Assert-Equal 'folder_cloud' (Get-TroubleOf { Assert-Folder "$env:OneDrive\Underlight" $Engine }) 'OneDrive'
 
@@ -52,11 +52,29 @@ try {
     Assert-Equal 'False' (Test-Unfinished $chosen $Engine) 'one that is complete'
     Assert-Equal 'False' ((Get-SuggestedFolder) -eq $chosen) 'and not any more when it is finished'
 
-    $new = Join-Path $Home1 'unpacked'; [void][IO.Directory]::CreateDirectory("$new\inside")
-    $held = [IO.File]::Open("$new\inside\scanned.txt", 'Create', 'Write', 'None')
-    Assert-Equal 'files_busy' (Get-TroubleOf { Move-WhenFree $new "$new.there" 2 }) 'new files that a virus scanner still reads'
-    $held.Dispose()
-    Assert-Equal 'none' (Get-TroubleOf { Move-WhenFree $new "$new.there" 2 }) 'and are free again'
+    $small = [pscustomobject]@{ folder = 'Comfy'; files = 3; unpacked_bytes = 30; unpacker = $Engine.unpacker; archive = $Engine.archive }
+    $tar = Join-Path ([Environment]::SystemDirectory) 'tar.exe'
+    if ("$(& $tar --version 2>$null)" -match 'liblzma') {
+        $given = Join-Path $Home1 'given'; $there = Join-Path $Home1 'there'; $comfy = "$there\Comfy"
+        [void][IO.Directory]::CreateDirectory("$given\Comfy\python_embeded"); [void][IO.Directory]::CreateDirectory("$there\_setup"); [IO.File]::WriteAllText("$there\_setup\install.log", '')
+        foreach ($name in 'a.txt', 'b.txt', 'python_embeded\python.exe') { [IO.File]::WriteAllText("$given\Comfy\$name", "right $name") }
+        & $tar -cf "$Home1\small.7z" --format 7zip -C $given Comfy
+
+        $small.files = 4
+        Assert-Equal 'files_missing' (Get-TroubleOf { Expand-Engine "$Home1\small.7z" $there $small }) 'a file that is gone right after unpacking'
+        Assert-Equal 'True True' "$(Test-Unfinished $there $small) $(Test-Begun $comfy)" 'leaves the mark of one that is not whole'
+        Assert-Equal 'False' ((Find-Python $comfy) -like "$comfy*") 'whose Python nobody starts'
+        Assert-Equal 53 (Get-Size $comfy) 'and what lies there counts for the room it takes'
+
+        $small.files = 3
+        [IO.File]::WriteAllText("$comfy\a.txt", 'ha'); [IO.File]::Delete("$comfy\b.txt")
+        $scanner = [PowerShell]::Create(); $held = [IO.File]::Open("$comfy\a.txt", 'Open', 'Read', 'Read')
+        [void]$scanner.AddScript({ param($held) Start-Sleep 3; $held.Dispose() }).AddArgument($held)
+        [void]$scanner.BeginInvoke()
+        Assert-Equal 'none' (Get-TroubleOf { Expand-Engine "$Home1\small.7z" $there $small }) 'the next time unpacks over it, also what a virus scanner still reads'
+        Assert-Equal 'right a.txt right b.txt False' "$([IO.File]::ReadAllText("$comfy\a.txt")) $([IO.File]::ReadAllText("$comfy\b.txt")) $(Test-Unfinished $there $small)" 'and then it is whole'
+        $scanner.Dispose()
+    }
 
     $began = [DateTime]::Now; $script:Lately = @()
     Assert-Equal -1 (Get-SecondsLeft $began 1500e6 2000e6) 'no time is told before it can be known'
@@ -217,10 +235,10 @@ try {
     Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name, and one that another program still writes is passed over'
     $held.Dispose()
 
-    $ran = @()
+    $ran = @(); [void][IO.Directory]::CreateDirectory((Join-Path $Home1 $Engine.folder))
     function Invoke-Watched([string]$Program) { $script:ran += $Program; [int]($Program -like '*tar.exe') }
     $Engine.unpacker = [pscustomobject]@{ file = '7zr.exe'; url = "$here/gone/got.bin"; bytes = $wanted.bytes; sha256 = $wanted.sha256 }; $Engine.files = 0
-    Assert-Equal 'none' (Get-TroubleOf { Expand-Archive7z "$Home1\x.7z" $Home1 "$Home1\draft" $Engine }) 'an unpacker the person laid beside Install'
+    Assert-Equal 'none' (Get-TroubleOf { Expand-Archive7z "$Home1\x.7z" $Home1 $Engine }) 'an unpacker the person laid beside Install'
     Assert-Equal "$Beside\got [1] (1).bin" $ran[-1] 'is used'
 
 } finally {

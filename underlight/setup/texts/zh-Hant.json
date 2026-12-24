@@ -73,7 +73,6 @@
  "setup.trouble.unpack_failed": "解壓縮沒有成功，原因寫在 {log}",
  "setup.trouble.files_missing": "剛解壓縮完就少了 {count} 個檔案，多半是防毒軟體拿走了。請在它的歷程記錄裡允許這些檔案，再試一次。",
  "setup.trouble.files_missing.link": "歷程記錄在哪裡",
- "setup.trouble.files_busy": "檔案都解壓縮好了，只是還被別的程式佔用，多半是防毒軟體在檢查。等幾分鐘再試一次，不必重新下載。",
  "setup.trouble.close_first": "這個 ComfyUI 還開著，還沒讀到新的檔案。請先關掉它的視窗，再試一次。",
  "setup.trouble.already_installing": "另一個視窗正在把 Underlight 安裝到這個資料夾。",
  "setup.trouble.no_python": "{folder} 裡找不到可以用的 Python。請先開啟這個 ComfyUI 一次，再試一次。",

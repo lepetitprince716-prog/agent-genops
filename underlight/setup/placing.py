@@ -89,7 +89,7 @@ def exchanged(draft: Path, pack: Path) -> Path | None:
             if (pack / ".state").is_dir():
                 shutil.copytree(pack / ".state", draft / ".state")
             before = aside(pack)
-        _patiently(lambda: draft.rename(pack))
+        _patiently(lambda: draft.rename(pack), 180)
     except OSError as error:
         if before and not pack.exists():
             before.rename(pack)
@@ -114,9 +114,9 @@ def aside(folder: Path) -> Path:
     return target
 
 
-def _patiently(act) -> None:
-    """A virus scanner reads new files and holds them for some seconds, and with them the folder."""
-    until = time.monotonic() + 20
+def _patiently(act, seconds: float = 20) -> None:
+    """A virus scanner reads new files and holds them, on a slow computer for minutes, and with them the folder."""
+    until = time.monotonic() + seconds
     while True:
         try:
             return act()
