@@ -146,6 +146,13 @@ class AiToolkit(Place):
         file = self.text("old/.job_config.json", json.dumps({"job": "extension", "config": {"name": "mine", "process": [process]}}))
         return old_settings.read(file, trainers.about.everyone(), 30)
 
+    def test_the_older_way_to_gather_counted_every_batch_as_a_step(self):
+        older, newer = self.old(gradient_accumulation_steps=4), self.old(gradient_accumulation=4, steps=750)
+        self.assertEqual((older.taken["gather"], older.taken["looks"], older.steps), (4, newer.taken["looks"], 750))
+        self.assertNotIn("config.process.0.train.gradient_accumulation_steps", older.strange)
+        for nothing in (1, -1, None):
+            self.assertEqual((self.old(gradient_accumulation_steps=nothing).taken["gather"], self.old(gradient_accumulation_steps=nothing).steps), (1, 3000))
+
     def test_the_second_kind_of_network_of_its_window_is_not_read_as_a_plain_one(self):
         self.assertEqual([self.old({"type": kind}).taken["network"] for kind in ("lora", "lokr")], ["lora", "lokr"])
         plan = self.plan("anima-style")

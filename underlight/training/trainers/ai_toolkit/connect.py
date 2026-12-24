@@ -55,11 +55,19 @@ def _lacks_lion(plan: Plan) -> bool:
 
 
 def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Its window writes the pace of the average into every file, also when nothing is averaged."""
+    """Its window writes the pace of the average into every file, also when nothing is averaged. The older way to gather counts every batch as a step."""
     told, idle = dict(told), {}
-    average = "config.process.0.train.ema_config"
-    if not told.pop(f"{average}.use_ema", False) and f"{average}.ema_decay" in told:
-        idle["ema_decay"] = told.pop(f"{average}.ema_decay")
+    train = "config.process.0.train"
+    if not told.pop(f"{train}.ema_config.use_ema", False) and f"{train}.ema_config.ema_decay" in told:
+        idle["ema_decay"] = told.pop(f"{train}.ema_config.ema_decay")
+    gather = told.get(f"{train}.gradient_accumulation_steps") or 1
+    if gather >= 1:
+        told.pop(f"{train}.gradient_accumulation_steps", None)
+    if gather > 1:
+        told[f"{train}.gradient_accumulation"] = gather
+        for name in (f"{train}.steps", "config.process.0.save.save_every"):
+            if told.get(name):
+                told[name] /= gather
     return told, idle
 
 
