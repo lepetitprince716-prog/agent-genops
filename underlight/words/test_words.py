@@ -161,6 +161,14 @@ class English(unittest.TestCase):
         for answer in (' A poster with the words "Good morning"\n', " A poster\n", ' A poster with the words "早安"\n'):
             self.assertEqual(self.said("一张海报写着「早安」", answer)[0], 'A poster with the words "早安"' if '"' in answer else 'A poster, with the words "早安"')
 
+    def test_an_apostrophe_is_no_quotation_mark(self):
+        for words, answer, good in (
+            ("女孩的帽子上写着「早安」", 'A girl\'s hat with the words "Good morning"', 'A girl\'s hat with the words "早安"'), ("写着「早安」的牌子和女孩的猫", 'A sign that says "Good morning" and the girl\'s cat', 'A sign that says "早安" and the girl\'s cat'),
+            ("牌子上写着「早安」", "A sign with the words 'Good morning'", 'A sign with the words "早安"'),
+        ):
+            said, asked = self.said(words, f" {answer}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
+
     def test_lettering_without_marks_comes_through_too_and_only_once(self):
         for words, answer in (("牌子上写着营业中", 'A sign with the words "Open" reads, "营业中"'), ("牌子上写着营业中", 'A sign that says "营业中"'), ("営業中と書かれた看板", 'A sign that says "Open"'), ("영업중이라고 적힌 간판", "A sign")):
             said = self.said(words, f" {answer}\n")[0]
