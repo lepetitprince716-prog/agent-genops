@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -211,6 +212,16 @@ class Downloads(Bench):
         self.assertEqual(answer["trouble"]["code"], "model_needs_room")
         self.assertEqual(self.server.log, [])
         self.assertIn("3 MB", answer["trouble"]["say"])
+
+    def test_after_making_room_it_goes_on_with_the_model_that_was_asked_for(self):
+        file = self.listing("good")
+        self.use([file, {**file, "id": "second", "name": "second.safetensors"}], [self.bundle("small", "file"), self.bundle("larger", "file", "second")])
+        with mock.patch.object(ready, "free", lambda folder: 1_000_000):
+            before = self.do("get_ready", model="larger")["trouble"]
+        with mock.patch.object(ready, "fetch", side_effect=OSError(errno.ENOSPC, "no room")):
+            during = self.get("larger").trouble
+        for told in before, during:
+            self.assertEqual((told["code"], told["repairs"][0]["with"]), ("model_needs_room", {"model": "larger"}))
 
     def test_a_damaged_file_is_put_aside_and_replaced(self):
         self.listing("good")

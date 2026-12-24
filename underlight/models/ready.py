@@ -245,7 +245,7 @@ def begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tasks.
             return None
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
-        _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
+        _room(wanted, called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
         task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(settings.to_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         settings.change(call, "models", begun=wanted)
@@ -299,7 +299,7 @@ def _allow(call: Call, name: str, planned: Plan) -> None:
         )
 
 
-def _room(name: str | dict[str, str], planned: Plan) -> None:
+def _room(wanted: list[str], name: str | dict[str, str], planned: Plan) -> None:
     by_volume: dict[int, list[Item]] = {}
     for item in planned.items:
         by_volume.setdefault(volume(item.target.parent), []).append(item)
@@ -307,11 +307,15 @@ def _room(name: str | dict[str, str], planned: Plan) -> None:
         needed = sum(item.to_write for item in items)
         folder = items[0].target.parent
         if needed and free(folder) < needed + SPARE:
-            raise _full(name, items[0].file, needed + SPARE, folder)
+            raise _full(_owner(wanted, items[0].file), name, needed + SPARE, folder)
 
 
-def _full(name: str | dict[str, str], file: dict[str, Any], needed: int, folder: Path) -> Trouble:
-    owner = next(entry["id"] for entry in (*catalogue()["bundles"].values(), *catalogue()["styles"].values()) if file["id"] in entry["files"])
+def _owner(wanted: list[str], file: dict[str, Any]) -> str:
+    """The first of these models that needs this file."""
+    return next(name for name in wanted if file["id"] in bundle(name)["files"])
+
+
+def _full(owner: str, name: str | dict[str, str], needed: int, folder: Path) -> Trouble:
     return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
 
 
@@ -323,7 +327,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     damaged: list[str] = []
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
-        owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
+        owner = _owner(wanted, item.file)
         name, noted, place = _name(call, owner), "", ""
 
         def note(sentence: str, host: str) -> None:
@@ -380,7 +384,7 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
         raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"]), **_by_hand(item.file, item.target.parent)) from None
     except OSError as error:
         if error.errno == errno.ENOSPC:
-            raise _full(name, item.file, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
+            raise _full(owner, name, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
         raise
 
 
