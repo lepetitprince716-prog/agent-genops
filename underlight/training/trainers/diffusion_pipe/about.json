@@ -91,7 +91,7 @@
  },
  "needs": ["settings.toml:output_dir", "settings.toml:dataset", "settings.toml:max_steps", "settings.toml:save_every_n_steps", "data.toml:resolutions", "data.toml:path"],
  "reports": {
-  "loss": "steps: \\d+ loss: ([0-9.]+)",
+  "loss": "steps: \\d+ loss: ([0-9.]+(?:e[+-]?[0-9]+)?)",
   "ended": "TRAINING COMPLETE!"
  },
  "folder": "one",

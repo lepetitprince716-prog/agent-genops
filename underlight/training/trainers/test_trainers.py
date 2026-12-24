@@ -502,6 +502,18 @@ class Heard(Place):
         said = "RuntimeError: No training items - run the cache stages (families/cache.py) first."
         self.assertEqual(hearing.wrong(said)[0], "training_no_pictures_found")
 
+    def test_a_loss_far_from_one_is_read_with_its_power_of_ten(self):
+        for told in about.everyone().values():
+            if pattern := told.reports.loss if told.reports else "":
+                line = pattern.split("(")[0].replace("\\d+", "3")
+                for shown, loss in (("0.0143", 0.0143), ("1.52e+3", 1520), ("9.54e-05", 0.0000954)):
+                    self.assertEqual(hearing._loss(f"{line}{shown}]", pattern), (loss, False), told.name)
+
+    def test_a_package_a_trainer_goes_on_without_is_not_the_trouble(self):
+        warned = "No module named 'triton', continuing without triton"
+        self.assertEqual(hearing.wrong(f"{warned}\nException: could not load model\n")[:2], ("training_failed", "Exception: could not load model"))
+        self.assertEqual(hearing.wrong("ModuleNotFoundError: No module named 'triton'\n")[0], "training_python_broken")
+
     def test_a_warning_that_comes_with_the_processor_is_not_the_trouble(self):
         """bitsandbytes misses a package there that nobody needs, and goes on."""
         warned = "Failed to load CPU gemm_4bit_forward from kernels-community: No module named 'kernels'. Please make sure you already `pip install kernels`"

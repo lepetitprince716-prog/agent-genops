@@ -135,7 +135,7 @@
  "needs": ["config.json:max_train_steps", "config.json:output_dir", "config.json:data_backend_config"],
  "reports": {
   "bar": "Steps:",
-  "loss": "step_loss=([0-9.]+)",
+  "loss": "step_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style/checkpoint-{step}/pytorch_lora_weights.safetensors",
   "last": "style/pytorch_lora_weights.safetensors",
   "states": "style/checkpoint-{step}",

@@ -194,7 +194,7 @@
  "needs": ["--family", "--dit", "--dataset_config", "--output_dir", "--max_train_epochs"],
  "reports": {
   "bar": "steps:",
-  "loss": "avr_loss=([0-9.]+)",
+  "loss": "avr_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style-{epoch}.safetensors",
   "last": "style.safetensors",
   "states": "style-{epoch}-state",

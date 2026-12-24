@@ -83,7 +83,7 @@
  "needs": ["settings.yaml:transformer_path", "settings.yaml:vae_path", "settings.yaml:data_dir", "settings.yaml:output_dir", "settings.yaml:output_name", "settings.yaml:max_steps", "settings.yaml:save_every_steps"],
  "reports": {
   "bar": "step={step}",
-  "loss": "step=\\d+ loss=([0-9.]+)",
+  "loss": "step=\\d+ loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style_step{step}.safetensors",
   "last": "style.safetensors",
   "states": "state/task_unknown/training_state_step{step}.pt",

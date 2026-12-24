@@ -280,7 +280,7 @@
  "needs": ["settings.toml:max_train_steps", "settings.toml:dataset_config", "settings.toml:network_module", "settings.toml:output_dir"],
  "reports": {
   "bar": "steps:",
-  "loss": "avr_loss=([0-9.]+)",
+  "loss": "avr_loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
   "versions": "style-step{step}.safetensors",
   "last": "style.safetensors",
   "states": "style-step{step}-state",
