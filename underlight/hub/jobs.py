@@ -278,7 +278,8 @@ def hear(message: dict[str, Any]) -> None:
     if kind == "status":
         reconcile()
         return
-    job = _running.get(data.get("prompt_id"))
+    # Other packs send every listener messages of their own, and what is in them need not be a dict.
+    job = _running.get(data.get("prompt_id")) if isinstance(data, dict) else None
     if job is None:
         return
     if kind == "execution_start":
