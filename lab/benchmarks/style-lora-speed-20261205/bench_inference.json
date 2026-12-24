@@ -195,8 +195,8 @@
       "nfe": 24,
       "batch_size": 1,
       "warm_med_s_per_img": 5.301,
-      "speedup_vs_arch_gold": 4.45,
-      "speedup_vs_moss_gold": 4.45,
+      "speedup_vs_arch_gold": 3.92,
+      "speedup_vs_moss_gold": 3.92,
       "med_lap_ratio": 1.065,
       "lap_ref": "gold50_s400",
       "verdict": "PASS"
@@ -247,8 +247,8 @@
       "nfe": 8,
       "batch_size": 1,
       "warm_med_s_per_img": 3.56,
-      "speedup_vs_arch_gold": 6.62,
-      "speedup_vs_moss_gold": 6.62,
+      "speedup_vs_arch_gold": 5.84,
+      "speedup_vs_moss_gold": 5.84,
       "med_lap_ratio": 0.598,
       "lap_ref": "gold50_s400",
       "verdict": "FAIL"
@@ -260,8 +260,8 @@
       "nfe": 4,
       "batch_size": 1,
       "warm_med_s_per_img": 1.615,
-      "speedup_vs_arch_gold": 14.6,
-      "speedup_vs_moss_gold": 14.6,
+      "speedup_vs_arch_gold": 12.87,
+      "speedup_vs_moss_gold": 12.87,
       "med_lap_ratio": 0.562,
       "lap_ref": "gold50_s400",
       "verdict": "FAIL"

@@ -17,7 +17,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | 插件 | 除 midjourney 外的技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#安装) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
 | 伴生节点 | 可直接克隆进 `ComfyUI/custom_nodes/` 的独立自定义节点仓 | 外部独立仓 | [伴生 ComfyUI 节点](#伴生-comfyui-节点) |
-| 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [PRIVACY.md](../PRIVACY.md)、[AGENTS.md](../AGENTS.md) |
+| 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [tools/README.md](../tools/README.md#中文)、[AGENTS.md](../AGENTS.md) |
 
 ## 技能
 
@@ -33,7 +33,9 @@ Agent runs, ComfyUI generates, you enjoy.
 | [agent-genops](../lab/skills/agent-genops/SKILL.md) | 工作方法：角色、循环、硬规则、派工分档、何时停下问人 | `lab/skills/agent-genops/` |
 | [lora-training](../lab/skills/lora-training/SKILL.md) | 一颗 LoRA 从选材到发布：各阶段、检查、盲评、判定，以及需要人看的两处 | `lab/skills/lora-training/` |
 
-agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，模板是 [LOCAL.example.md](../templates/LOCAL.example.md)。说明书里提到的路由器、模型索引、账本出自作者自己的环境，不随仓库发布；SKILL.md 的角色表写了每个角色要做什么，以及只有一台普通 ComfyUI 时用什么代替。
+agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，模板是 [LOCAL.example.md](../templates/LOCAL.example.md)。
+
+说明书里提到的路由器、模型索引和账本不在这个仓库里。只有一个普通 ComfyUI 时，用 `GET /queue` 探机器，`POST /prompt` 出图，`GET /history/<id>` 取结果；也可以交给 [`comfy.py`](../comfyui/README.zh-CN.md)：`queue`、`run`，以及查文件名的 `models --find 文字`。其余的角色用什么代替，见 [SKILL.md](../lab/skills/agent-genops/SKILL.md) 的角色表。
 
 说明书和 agent-genops 的参考篇目对应，改一边时另一边也要看一眼。
 
@@ -59,9 +61,9 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 
 | 页面 | 讲什么 |
 |---|---|
-| [理念](zh/00-philosophy.md) | 24 条工作规则，分六组，每条带来由 |
+| [理念](zh/00-philosophy.md) | 24 条工作规则，分六组，附来由 |
 | [架构](zh/01-architecture.md) | 控制面和执行面怎么接起来 |
-| [环境](zh/02-environment.md) | 参考配置，哪台机器跑什么 |
+| [环境](zh/02-environment.md) | 机器分哪几种角色，什么跑在哪，自己的机器要先记下什么 |
 | [派工](zh/03-dispatch.md) | 什么活交给哪一档模型，任务包怎么写，结果怎么验收 |
 | [模型上线](zh/04-model-bringup.md) | 新模型或新运行时，从下载到给出结论 |
 | [调试](zh/05-debugging.md) | 症状、可能原因、先查什么，远程 Windows 的坑 |
@@ -72,7 +74,7 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 | [提示词与评审](zh/10-prompting-and-review.md) | 各模型的提示词规则、委托写提示词、审美判断 |
 | [安全与隐私](zh/11-safety-and-privacy.md) | 出网管控、闸门、密钥、公开和私有的分界 |
 | [记忆与交接](zh/12-continuity.md) | 记忆文件、状态快照、交接、任务库 |
-| [教训](zh/13-lessons.md) | 带日期的事故，以及它们变成了哪条规则 |
+| [教训](zh/13-lessons.md) | 出过的事故，以及它们变成了哪条规则 |
 
 每个任务都走同一个循环：受理、盘点、计划、探测、smoke、运行、验收、记录、清理。每一步的停止条件在 [SKILL.md](../lab/skills/agent-genops/SKILL.md) 的循环表里。
 
@@ -82,7 +84,7 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 
 `templates/agents/` 是派工分档对应的七个 worker 角色，从 `haiku-worker` 到 `fact-checker`。每个文件上面是 Claude Code 的 front matter，下面是哪家 agent 都能用的正文指令。用 Claude Code 时复制到 `~/.claude/agents/`，插件不会自动安装；用别的 agent 时，按[那里的 README](../templates/agents/README.md) 给每个角色配模型大小、推理强度和权限。
 
-[workflows/](../workflows/README.md) 是三张最小的 SDXL 工作流：文生图、高清修复、双可选 LoRA。每个目录含手写输入图、`cwc compile` 生成的画布 `*.ui.json` 与 API 版 `*.api.json`，以及写明模型来源、许可和测试情况的 README。每个文件都要过 `tools/workflow_policy.py` 的白名单。这个目录留在根目录，因为发布检查的工作流白名单只认这里。
+[workflows/](../workflows/README.md) 是三张最小的 SDXL 工作流：文生图、高清修复、双可选 LoRA。每个目录含手写输入图、`cwc compile` 生成的画布 `*.ui.json` 与 API 版 `*.api.json`，以及写明模型来源、许可和参数的 README。每个文件都要过 `tools/workflow_policy.py` 的白名单。这个目录留在根目录，因为发布检查的工作流白名单只认这里。
 
 ## 工具
 

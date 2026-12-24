@@ -43,7 +43,7 @@ Read when: a graph is rejected, a job hangs, output looks wrong, VRAM misbehaves
 | `UMA Box` `+4 GiB RssAnon` spike on load, or `SIGSEGV` / disk corruption on patch | `/proc/self/maps` mode (`r--p` CoW or `rw-s` writable shared) | Map with `MAP_SHARED \| PROT_READ` (`r--s`) + `ReadOnlyMmapTensor` (`lab/perf/safetensors_prot_read.py`) |
 | `A-B-A` `ctl_2` finishes in `0.07 s`, or `ctl_1` is `~1.4 s` slower than `cand` | `execution_cached` messages on sampler or asymmetric `CLIPTextEncode` | Run `lab/perf/comfy_ab_harness.py --strict-cache --a2-seed-offset 100000` |
 
-Version note: cache/history and object-patch findings are from 0.27.1 / 0.33.1; not re-checked on 0.42.1. Rows marked 0.46.0 were measured on 2026-11-25 (`comfy-kitchen 0.2.41`, `comfy-aimdo 0.6.0`).
+Version note: cache/history and object-patch findings are from 0.27.1 / 0.33.1; not re-checked on 0.42.1. Rows marked 0.46.0 were measured on that version (`comfy-kitchen 0.2.41`, `comfy-aimdo 0.6.0`).
 
 ## Silent-failure rules
 
@@ -54,7 +54,7 @@ Version note: cache/history and object-patch findings are from 0.27.1 / 0.33.1; 
 
 ## Shared-box etiquette while debugging
 
-- Box A is the owner's gaming PC. Probe VRAM and an empty queue before any test submission.
+- A person may be using the box. Probe VRAM and an empty queue before any test submission.
 - Restarting a shared main server needs an empty queue. If the owner said "don't run", stop.
 - Test images are deleted after the verdict. Remote cleanup goes to a quarantine folder (see `windows-gpu-box.md`).
 

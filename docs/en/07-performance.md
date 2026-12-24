@@ -4,23 +4,23 @@ English | [中文](../zh/07-performance.md)
 
 This page answers: how do I tell whether a speed-up is real, where does render time actually
 go, and which quantization and distillation choices held up on 16 GB consumer cards and a 128 GB
-unified-memory node? Every number carries its date, box and ComfyUI version. Numbers from 0.27.1
-or 0.33.1 were not re-measured on 0.42.1 (which both render boxes ran from 2026-10-20) unless a
-re-measure is noted; the 2026-11-25 re-measurements ran on `ComfyUI 0.46.0` (`torch 2.10.0+cu130`,
-`comfy-kitchen 0.2.41`, `comfy-aimdo 0.6.0`).
+unified-memory node? Box A has an RTX 5080 16 GB, Box B an RTX 4060 Ti 16 GB, and UMA Box is an
+NVIDIA GB10 with 128 GB of unified memory. Every number carries its box and ComfyUI version. Numbers
+from 0.27.1 or 0.33.1 were not re-measured on 0.42.1 unless a re-measure is noted. Numbers from
+`ComfyUI 0.46.0` ran with `torch 2.10.0+cu130`, `comfy-kitchen 0.2.41` and `comfy-aimdo 0.6.0`.
 
 > **TL;DR**
 > - Measure before tuning. On the quality line every intuitive cause (network, model loading, polling) was wrong; detailer resampling was the cost.
 > - A/B as A-B-A, with an explicit off arm, warm runs, at least 3 seeds, median. One SDXL pipeline showed 24% seed variance, so a single-sample A/B cannot resolve differences under about 20%.
 > - Change the biggest lever first, then re-measure the rest. Borrowed numbers are hypotheses.
 > - Adopted: mxfp8 weights plus INT8 attention (2.11x on Anima 3.8B on an RTX 50 card, quality intact; mxfp8 speeds up Blackwell cards only). Collapsed: uncalibrated nvfp4. Rejected: fp8 matmul on Box B, a few-step video distill.
-> - Quality tiers are judged by me, not the agent. Speed from weight format and kernels cannot be packaged as a LoRA.
+> - Quality tiers are judged by the owner, not the agent. Speed from weight format and kernels cannot be packaged as a LoRA.
 > - A speed-up you cannot run can still be bounded: split the profiled kernels by accumulator type and apply T' = T - A(1 - 1/s). A GeForce unlock is worth at most 1.00 to 1.14x on the Box B lines in use, so it is not pursued.
 
 ## Rules
 
 1. **Measure where the time goes before changing anything.**
-   Why: Box A's SDXL quality line (2026-09-01, ComfyUI 0.33.1 era, 1024x1536 upscaled to
+   Why: Box A's SDXL quality line (ComfyUI 0.33.1, 1024x1536 upscaled to
    2048x3072) ran at 99% GPU utilisation, 29 to 35% memory-bandwidth utilisation, no throttle
    reasons, 329 to 337 W of a 385 W limit. One render is four samplings: a 32-step main pass,
    a 2x model upscale, a face detailer on a 1833x1814 crop (nearly a full redraw) and two eye
@@ -36,7 +36,7 @@ re-measure is noted; the 2026-11-25 re-measurements ran on `ComfyUI 0.46.0` (`to
    beats hand kernels. The fusable parts (elementwise, norm, rope, other) are about 14% on
    SDXL and 10% on the Anima DiT, worth about 5% end to end. The often-quoted "attention is
    40 to 70%" comes from video and FLUX-class models and is false for both lines here.
-   Measured exception (Box B, 2026-10-29): with FP16 accumulation under the card's 165 W power
+   Measured exception (Box B): with FP16 accumulation under the card's 165 W power
    cap, a short Triton matmul ran 1.11 to 1.20x faster than cuBLAS on three DiT layer shapes in
    isolation, so "the vendor library beats hand kernels" does not hold there. It has not run in
    a render and is not adopted; see [Kernel choice under a power cap](#kernel-choice-under-a-power-cap).
@@ -45,8 +45,8 @@ re-measure is noted; the 2026-11-25 re-measurements ran on `ComfyUI 0.46.0` (`to
 4. **Time warm runs, at least 3 repeats, report the median, drop the cold start.**
    Why: the same SDXL recipe varied 24% across seeds (81.36 to 100.73 s). A claimed -19.4%
    phase gain (109.8 to 88.55 s) was one sample against one sample and sat inside that band.
-   A pre-distilled checkpoint first timed at 3.8 s was re-measured on 2026-09-30 at 2.1 s
-   and the old figure deleted. One-off calls include Triton warm-up; do not compare them with
+   A pre-distilled checkpoint first timed at 3.8 s was re-measured at 2.1 s and
+   the old figure deleted. One-off calls include Triton warm-up; do not compare them with
    a resident worker.
 
 5. **Measure variance per pipeline; do not borrow it.**
@@ -58,13 +58,12 @@ re-measure is noted; the 2026-11-25 re-measurements ran on `ComfyUI 0.46.0` (`to
    the same on and unset; only the off arm showed there was nothing to cache.
 
 7. **Alternate arms in the same time window on the same box: A-B-A or ABBA.**
-   Why: standing method. All Box B lever tests (2026-09-30) used A-B-A or ABBA, and the mxfp8
-   production swap on Box A alternated arms in one window.
+   The Box B lever tests below all did, and so did the mxfp8 production swap on Box A.
 
 8. **Change the biggest lever first, then re-measure the rest.**
    Why: replacing GGUF Q8_0 dequantisation with a true W8A8 int8 convrot kernel took a
    Qwen-Image 2.1 step from 0.657 s to 0.210 s. The INT8 attention backend was worth 5 to 7% on
-   the GGUF base and 14 to 21% after the switch (Box A, 0.37.0 sidecar, 2026-09-21). Measured
+   the GGUF base and 14 to 21% after the switch (Box A, ComfyUI 0.37.0). Measured
    in the wrong order, every later lever looks smaller than it is.
 
 9. **Borrowed measurements carry their boundary; across models they are hypotheses.**
@@ -76,16 +75,15 @@ re-measure is noted; the 2026-11-25 re-measurements ran on `ComfyUI 0.46.0` (`to
     and poses, with mean pixel differences of 11 to 19 and small items (jewellery, neon glyphs)
     drifting.
 
-11. **Quality tiers are judged by me. The agent reports only technical breakage.**
-    Why: on Qwen-Image the agent judged 8 steps usable; I judged 16 steps the floor. That
+11. **Quality tiers are judged by the owner. The agent reports only technical breakage.**
+    Why: on Qwen-Image the agent judged 8 steps usable; the owner judged 16 steps the floor. That
     doubled every payback calculation built on the agent's call. Technical breakage means
     garbled text, collapsed structure, under-denoising.
 
 12. **Keep models resident; unload on model switch or when done.**
-    Why: the old rule "POST /free after every run" is obsolete since 2026-09-22. A free cost a
-    1.9 s remote round trip and truly evicted weights. On Box B (0.27.1) dropping the per-pass
-    free saved 1.34 s (11%) per WAI cut and 0.35 s (1%) per Anima cut: not a speed lever. The
-    intent router now leases VRAM and an idle reaper frees it.
+    Why: a `POST /free` after every run cost a 1.9 s remote round trip and evicted the weights. On
+    Box B (0.27.1) dropping the per-pass free saved 1.34 s (11%) per WAI cut and 0.35 s (1%) per
+    Anima cut: not a speed lever. Free the VRAM after an idle period instead.
 
 13. **Bake quantization metadata into the checkpoint and verify the native path.**
     Why: the loader's dtype menu only offers fp8 variants; nvfp4 and mxfp8 need per-layer
@@ -127,8 +125,8 @@ nvfp4 0.071 ms (4.38x, relative error 0.134).
    sampling time and wall time separately.
 7. Report the median and the spread. If the difference is inside the measured seed variance,
    the verdict is "not resolved".
-8. Quality: compare pixel difference and composition, then put the images in front of me.
-   My verdict sets the tier.
+8. Quality: compare pixel difference and composition, then put the images in front of the owner.
+   Their verdict sets the tier.
 9. Record date, box, ComfyUI version, torch version and launch flags with the numbers.
 
 ## Quantization verdicts
@@ -156,7 +154,7 @@ Anima 3.8B, Box A, 30 steps, CFG 4.5, 1024x1536, same seed, in-process worker on
 
 Pre-distilled Anima 2.9B moved into the production server as mxfp8 (Box A, 0.33.1,
 2026-09-30, arms alternated in one window): 8 steps 1.6 s against 2.1 s bf16, 30 steps 11.3 s
-against 14.5 s, 22 to 24% faster. I approved it on 2026-10-01. In a resident worker with INT8
+against 14.5 s, 22 to 24% faster. Adopted. In a resident worker with INT8
 attention and fused kernels: 30 steps 6.42 s, 8 steps 0.88 s sampling.
 
 Box B levers (RTX 4060 Ti, PyTorch 2.10.0+cu130, ComfyUI 0.27.1, 2026-09-30, A-B-A / ABBA):
@@ -181,19 +179,19 @@ unaffected (10.58 against 10.57 s). SageAttention was not re-measured.
 ## Distillation and step-count verdicts
 
 - **Pre-distilled Anima 2.9B, 8 steps, CFG 1:** 2.1 s warm against 14.2 s for 30 steps at CFG 4
-  (Box A, 0.33.1, 896x1152, 2026-09-30). Adopted for the fast line; the recommended fast line on
-  both boxes has since moved to a 28-block merged base with the turbo LoRA below. At CFG 1 the negative
+  (Box A, 0.33.1, 896x1152, 2026-09-30). Adopted for the fast line, which has since
+  moved to a 28-block merged base with the turbo LoRA below. At CFG 1 the negative
   prompt is inert; CFG above 1 runs two forwards and costs 40 to 60% more.
 - **Turbo LoRA at 0.9 on a base model, 10 steps:** about 2.5 s warm, 7 s cold. Do not stack a
   turbo LoRA on a model that is already distilled.
 - **Qwen-Image 2.1 step tiers** (Box A, 0.37.0 sidecar, 2026-09-21; 0.42.1 gives pixel-identical
   output): 1024x1024 at 16 steps 4.04 s, at 30 steps 7.58 s; 2048x2048 at 16 steps 21.45 s;
-  768x768 2.53 s. Cost follows pixel count; 2K is superlinear. I set 16 steps as the tier.
+  768x768 2.53 s. Cost follows pixel count; 2K is superlinear. The chosen tier is 16 steps.
   Few-step distillation and a self-baked mxfp8 for this model were not pursued on payback.
 - **A few-step distillation LoRA for a video model (8 steps):** 30.9 s against 46.3 s total, only
   about 1.5x, because each step got slower with the LoRA attached (2.62 s against 1.81 s).
-  Motion energy fell from 0.47 to 0.30 with stop-and-jump frames; audio -56 against -45 dB. Rejected
-  on 2026-10-21. Single seed, single prompt, ComfyUI 0.30.0 runtime.
+  Motion energy fell from 0.47 to 0.30 with stop-and-jump frames; audio -56 against -45 dB. Rejected.
+  Single seed, single prompt, ComfyUI 0.30.0 runtime.
 
 ## Bounding a speed-up you cannot run
 
@@ -201,8 +199,8 @@ GeForce cards run tensor-core math with FP16 or BF16 inputs and FP32 accumulatio
 rate of the professional parts. Community unlock tools
 ([gpu-unlock](https://github.com/Zagitta/gpu-unlock),
 [gpu-unlock-ada](https://github.com/JustAResearcher/gpu-unlock-ada)) lift that cap. The RTX 4060
-Ti (AD106) has only a Linux kernel module and Box B runs Windows, so on 2026-10-29 I bounded the
-gain instead of measuring it:
+Ti (AD106) has only a Linux kernel module and Box B runs Windows, so the gain is bounded here
+instead of measured:
 
 1. Profile one warm render per workload, device kernels only (rule 2).
 2. Put every kernel in a class by accumulator type with
@@ -239,7 +237,7 @@ end s = 2.0:
   convolution with FP32 accumulation) and exact attention.
 - Only a model computed in BF16 gains much, because BF16 GEMMs can only accumulate in FP32. The
   custom FP16 loader already takes most of that without an unlock: 1.42x faster per step than
-  the stock loader on Box B, both with exact attention (measured 2026-10-21).
+  the stock loader on Box B, both with exact attention.
 - Verdict: switching Box B to Linux for an unlock is not worth it for the lines in use.
 - Not verified: no render ran on an unlocked card. Convolution and attention are assumed to gain
   the GEMM s (issue #98 measured 1.63 to 1.66x for SDPA attention). The comfy-kitchen INT8
@@ -278,7 +276,7 @@ run the same day agreed within 2.4%, with the same kernels and errors.
 
 ## Multi-model resident hot-swapping on one 16 GB card
 
-Box A (`RTX 5080 16 GB`, Ryzen 9800X3D, `48 GB` DDR5 with `47.2 GiB` usable, PCIe Gen5 x16, Windows,
+Box A (`RTX 5080 16 GB`, `48 GB` DDR5 with `47.2 GiB` usable, PCIe Gen5 x16, Windows,
 `ComfyUI 0.46.0`, `torch 2.10.0+cu130`, `comfy-aimdo 0.6.0`, `comfy-kitchen 0.2.41`), measured
 2026-11-25.
 
@@ -319,7 +317,7 @@ load, `791.5 GB/s` D2D copy) and `UMA Box` (`NVIDIA GB10`, `SM 12.1`, `128 GB` u
 - **SM 12.0 INT8 roofline (`MOSS-Image` 5B INT8 ConvRot on Box A):** dense INT8 GEMM runs at
   `355 to 358` of `410 TOPS` (`89%`) and INT8 attention runs at `290` of `302 TOPS` (`96%`). Both
   sit against the hardware ceiling, leaving no room for custom GEMM or attention kernels at INT8.
-- **Updated INT8 LoRA verdict (supersedes 2026-09-18):** on `0.46.0`, stock `LoraLoaderModelOnly`
+- **INT8 LoRA verdict:** on `0.46.0`, stock `LoraLoaderModelOnly`
   runs GPU INT8 requantization in `+0.50 to 0.67 s` (`1.52 s` warm 8-step `1024x1024` with cached
   text encoding, `2.02 s` when switching between two stacked LoRA pairs, zero VRAM leak). A
   Python-dispatched BF16 low-rank bypass (`relL2 = 0.0015` on `ffn_down` after `situ` and `0.0016`
@@ -346,7 +344,7 @@ load, `791.5 GB/s` D2D copy) and `UMA Box` (`NVIDIA GB10`, `SM 12.1`, `128 GB` u
 | Combined ROI crop + KV reuse | `6.48 s` | `2.08 s` | `3.12x` | `0.883x` | Rejected: compounds softening and crop edge artifacts |
 
 - **Auxiliary ONNX segmentation (`isnet-anime.onnx`, `1024x1024` FP32, Box A, `n=6` `A-B-A`):**
-  Ryzen 9800X3D `CPUExecutionProvider` runs in `0.314 s` warm (`0.514 s` cold). `CUDAExecutionProvider`
+  `CPUExecutionProvider` on Box A's desktop CPU runs in `0.314 s` warm (`0.514 s` cold). `CUDAExecutionProvider`
   with a `1536 MiB` BFC arena cap runs in `0.052 s` warm (`6.07x`, alpha MAE `0.058 / 255`,
   `+1.76 GiB` VRAM; a `512 MiB` arena cap OOMs at `Conv_83` requesting `134 MiB` cuDNN workspace),
   but pays `6.27 s` of cold cuDNN autotune init. One-shot CLI calls belong on CPU; resident daemons
@@ -369,18 +367,18 @@ launch flags. The only LoRA-shaped speed-up is a step-reducing turbo LoRA.
 
 ## Real cases
 
-- **2026-09-01, quality line "slow".** Network, loading and polling were blamed. Server logs
+- **Quality line "slow".** Network, loading and polling were blamed. Server logs
   showed four samplings and a near-full-frame face detailer. Rule: profile first.
-- **2026-09-03, training gradient checkpointing.** "Only 40% VRAM used" suggested turning it
+- **Training gradient checkpointing.** "Only 40% VRAM used" suggested turning it
   off. Result: 15899 of 16380 MiB, power fell to 53 W, about 9x slower (Box B). Rule: peak
   memory with checkpointing on does not predict peak with it off.
-- **2026-09-17, nvfp4.** Technically valid (520 layers detected as native nvfp4, weights on GPU
+- **nvfp4.** Technically valid (520 layers detected as native nvfp4, weights on GPU
   6984 MB to 2671 MB, 1.65x), visually collapsed. A real bug surfaced too: the quantized DiT
   could not be partly offloaded and VAE decode ran out of memory; fixed by explicit unload
   before decode.
-- **2026-09-21, 8 steps against 16.** The agent's "8 is fine" was overruled; the payback
+- **8 steps against 16.** The agent's "8 is fine" was overruled; the payback
   maths doubled.
-- **2026-10-29, one layer on a slow kernel.** The in-situ s of the custom FP16 loader for
+- **One layer on a slow kernel.** The in-situ s of the custom FP16 loader for
   MOSS-Image came out at 1.34, against 1.52 to 1.63 for WAI and Anima. The first explanation, the
   h1688 kernel choice, was wrong. Splitting the profile per layer found the cause: the loader's
   fast mode sends the FFN down-projection through a hook in ComfyUI's ops to a comfy-kitchen
@@ -395,7 +393,7 @@ launch flags. The only LoRA-shaped speed-up is a step-reducing turbo LoRA.
   after 25 steps measures trajectory divergence, not accumulator error (rule 10). Acceptance needs
   the loader's original checks, single-forward error against FP32 and 16 prompt pairs. Not
   adopted. Rule: split a low aggregate ratio per layer before naming a cause.
-- **2026-10-29, preview files overwrote each other.** ComfyUI's PreviewImage reuses a file name
+- **Preview files overwrote each other.** ComfyUI's PreviewImage reuses a file name
   within one process once earlier previews have left its temp folder. Test previews moved into a
   holding folder by name kept 16 of 115, and the first A/B run's image comparisons read the same
   file on both sides. Timings were unaffected. Fix: move each preview to a unique path and record
@@ -410,10 +408,10 @@ launch flags. The only LoRA-shaped speed-up is a step-reducing turbo LoRA.
 - fp8 matmul on Box B: Anima's MLP feeds 5-D tensors, which the fp8 path silently routes to
   the fallback, and input conversion ate the 13% matmul gain.
 - Per-pass `/free` removal as a speed lever.
-- Box B LoRA-training levers (2026-09-03): gradient checkpointing off, batch 2 (9.5% slower),
+- Box B LoRA-training levers: gradient checkpointing off, batch 2 (9.5% slower),
   compile (no effect: LoRA injection by forward monkey-patch breaks the graph), full AdamW
   (same steady state). 2.9 to 3.0 s/it at 1024 px is the card's level.
-- Distributed training across the two Windows boxes: no NCCL, 2.5 GbE link.
+- Distributed training across two Windows boxes: no NCCL.
 - A cache node on Qwen-Image text-to-image: no effect.
 - Calibrated static `nvfp4` (`CentriQ + ConvRot256 + SVD-64`, `0.117` single-layer `relL2`) and step-split `nvfp4 -> INT8` runtime weight swapping (early `E2M1` trajectory drift integrates forward).
 - Python-dispatched BF16 LoRA bypass as a speed lever on `ComfyUI 0.46.0` (`+165 ms/step`, slower than stock `+0.50 s` GPU INT8 requantization; kept only for zero-requant fidelity).

@@ -9,7 +9,7 @@
     "pack": "ComfyUI-Easy-Use",
     "repo": "https://github.com/yolain/ComfyUI-Easy-Use",
     "role": "easy cleanGpuUsed VRAM Flush Gate, easy anythingIndexSwitch (lazy), wildcards, promptConcat",
-    "anti_lag_role": "Forces GPU weight eviction between heavy DiT engines and Detailer/Upscaler/Video"
+    "anti_lag_role": "Clears GPU memory after the detailer and upscaler, before film effects and video"
   },
   {
     "pack": "ComfyUI-KJNodes",

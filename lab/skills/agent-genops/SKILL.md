@@ -16,10 +16,9 @@ job from a canvas tool.
    below on this machine, where the repo clone is, and the budgets. Its facts beat the defaults
    in this skill. Its template is `templates/LOCAL.example.md` in the repo.
 2. Command names in the references (a router's `--probe`, a model index's `refresh` and
-   `lookup`, `--keep-into`) come from the author's setup. They stand for roles; none of them
-   ship with this skill. Without LOCAL.md, find the project's own entry points (an intent router
-   CLI, an MCP server, a script catalogue, runbooks), then use the fallbacks below. Do not invent
-   commands.
+   `lookup`, `--keep-into`) stand for roles; none of them ship with this skill. Without LOCAL.md,
+   find the project's own entry points (an intent router CLI, an MCP server, a script catalogue,
+   runbooks), then use the fallbacks below. Do not invent commands.
 3. Treat every state note you read (memory, STATE files, handoffs) as a dated snapshot. Check
    it against git or the live machine before you rely on it.
 4. For an unfamiliar term, read `references/glossary.md`.

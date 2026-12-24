@@ -63,6 +63,8 @@ Full text and reasons: `docs/en/10-prompting-and-review.md` § "Removing the AI 
 
 ## Midjourney
 
+Measured on V8.2 and Niji 7, and not repeated on V9 and Niji 8, the current defaults.
+
 - Full sentences: subject, action, setting, medium, light, composition, parameters last.
 - No quality words. Ask for quality by naming a concrete medium and technique. `::` weights are dead.
 - Write wanted things positively; `--no` words are moderated individually.
@@ -84,13 +86,13 @@ Full text and reasons: `docs/en/10-prompting-and-review.md` § "Removing the AI 
 7. Run every item through the client dry run before rendering.
 8. Lint fails: return to the author for rewrite. Never hand-edit wording to pass.
 
-| Brief type | Author in the 2026-07-17 tournament (outdated) |
+| Brief type | Author in our last tournament (outdated) |
 |---|---|
 | Emotional or narrative single figure | Claude Sonnet (subagent) |
-| Composition-sensitive batch | Grok (paused since 2026-10-13) |
+| Composition-sensitive batch | Grok |
 | Fallback | Codex |
 
-This selection is outdated: Grok workers are paused and the Codex channel now serves image generation only. Route new prompt-writing lanes through the dispatch rules in `dispatch.md` (default external worker: Cursor Composer 2.5), and re-run the blind tournament before trusting a ranking on a new channel or model version.
+This selection is outdated. Route new prompt-writing lanes through the dispatch rules in `dispatch.md` (default external worker: Cursor Composer 2.5), and re-run the blind tournament before trusting a ranking on a new channel or model version.
 
 Author channel quirks: Codex may hang on a model cache (kill, retry once); close stdin for background Codex; Sonnet may append `Negative:` instead of a JSON field (split it).
 
