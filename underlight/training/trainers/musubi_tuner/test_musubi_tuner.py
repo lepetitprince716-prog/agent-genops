@@ -81,6 +81,14 @@ class MusubiTuner(Place):
             self.assertEqual((told["optimizer_type"], told["optimizer_args"], told["learning_rate"]), ("adafactor", handed, 1e-4))
         self.assertNotIn("optimizer_args", self.settings(self.plan())[1])
 
+    def test_what_counts_only_with_another_way_to_choose_timesteps_is_said_to_be_left_out(self):
+        for values, left_out in (
+            ({}, ()), ({"timestep_scale": 1.4}, ()), ({"weighting": "cosmap"}, ()), ({"timesteps": "sigma", "shift": 1.0, "weighting": "logit_normal"}, ()),
+            ({"timesteps": "krea2_shift"}, ("shift",)), ({"timesteps": "sigma"}, ("shift",)), ({"timesteps": "uniform", "shift": 1.0, "timestep_scale": 1.4}, ("timestep_scale",)), ({"weighting": "mode"}, ("weighting",)),
+        ):
+            plan = self.plan(source=str(self.copy()))
+            self.assertEqual(handing.hand(replace(plan, values={**plan.values, **values})).left_out, left_out, values)
+
     def test_the_word_list_of_comfyui_is_laid_where_the_trainer_looks(self):
         for name in connect._FROM_COMFY:
             self.text(f"comfy_here/comfy/text_encoders/qwen25_tokenizer/{name}", name)

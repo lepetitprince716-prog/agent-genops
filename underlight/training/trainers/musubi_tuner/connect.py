@@ -28,6 +28,17 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     return files
 
 
+def leaves_out(plan: Plan) -> list[str]:
+    """What it takes without a word and never looks at, because timesteps are chosen in another way. A shift or scale of 1 asks for nothing."""
+    way, now = plan.values.get("timesteps"), plan.values
+    idle = {
+        "shift": way != "shift" and now.get("shift", 1) != 1,
+        "timestep_scale": way in ("uniform", "sigma") and now.get("timestep_scale", 1) != 1,
+        "weighting": way != "sigma" and now.get("weighting") in ("logit_normal", "mode"),
+    }
+    return [word for word, counts_for_nothing in idle.items() if counts_for_nothing]
+
+
 def runs(plan: Plan, runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """After a pause the pictures and words of the first start still lie there prepared."""
     return [run for run in runs if run["does"] == "train"] if plan.resume else runs
