@@ -59,3 +59,8 @@ class MossThinCore(Place):
         full, short = self.told(precision="full"), self.told()
         self.assertEqual((full["stream"], full["save_dtype"]), ("fp32", "fp32"))
         self.assertEqual((short.get("stream"), short["save_dtype"]), (None, "bf16"))
+
+    def test_lokr_has_no_rank_to_choose_and_that_is_told(self):
+        plan = self.plan()
+        for values, left_out in (({}, ()), ({"network": "lokr"}, ("rank",)), ({"network": "lokr", "alpha": 16}, ("rank", "alpha"))):
+            self.assertEqual(handing.hand(replace(plan, values={**plan.values, **values})).left_out, left_out)

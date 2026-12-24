@@ -20,6 +20,12 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
     return files
 
 
+def leaves_out(plan: Plan) -> list[str]:
+    """Its LoKr always has the full rank, whatever number it is given."""
+    now = plan.values
+    return ["rank", *(["alpha"] if now.get("alpha") != now.get("rank") else [])] if now.get("network") == "lokr" else []
+
+
 def seen(plan: Plan, place: Path, part: int) -> Seen:
     out = place / "run" / "all"
     rows = _last_rows(out / "progress.jsonl")
