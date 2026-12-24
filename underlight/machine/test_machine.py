@@ -296,8 +296,9 @@ class Cards(Case):
 
     def test_a_real_slow_command_is_killed(self):
         begun, really = [], subprocess.Popen
-        with mock.patch.object(subprocess, "Popen", lambda *words, **more: begun.append(really(*words, **more)) or begun[-1]), self.assertRaises(subprocess.TimeoutExpired):
+        with mock.patch.object(subprocess, "Popen", lambda *words, **more: begun.append(really(*words, **more)) or begun[-1]), self.assertRaises(subprocess.TimeoutExpired) as raised:
             Host.run(self.host, [sys.executable, "-c", "import time; time.sleep(60)"], 0.5)
+        self.assertEqual(raised.exception.timeout, 0.5)
         self.assertNotEqual(begun[0].wait(20), 0, "it did not end by itself")
 
     def test_build_table_limits(self):
@@ -593,10 +594,15 @@ class Whole(Case):
 class ThisComputer(unittest.TestCase):
     def test_runs_in_time_and_names_nobody(self):
         until, really, began = {}, survey._Probe.result, time.monotonic()
-        with mock.patch.object(survey._Probe, "result", lambda probe, deadline: until.setdefault(probe.what, deadline) and really(probe, deadline)):
+
+        def waited(probe, deadline):
+            until[probe.what] = deadline - max(began + 9, time.monotonic())
+            return really(probe, deadline)
+
+        with mock.patch.object(survey._Probe, "result", waited):
             result = look()
-        until.pop("possible problems")
-        self.assertLess(max(until.values()) - began, 10, "nobody is waited for any longer")
+        self.assertIn("possible problems", until)
+        self.assertLess(max(until.values()), 1, "nobody is waited for any longer than ten seconds, and the last one, who begins after the others, for a moment")
         self.assertIsInstance(result, machine.Machine)
         text = result.to_json().lower()
         json.loads(text)
