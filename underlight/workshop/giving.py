@@ -91,6 +91,7 @@ def read(inside: Any) -> dict[str, Any]:
         cards = {_id(id): _checked(one) for id, one in inside["cards"].items()}
         if inside["card"] not in cards or len(json.dumps(cards)) > _LARGEST:
             raise ValueError("no such card")
+        _no_circle(cards)
         return {"card": inside["card"], "cards": cards}
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise Trouble("card_damaged", detail=str(error)[:120]) from None
@@ -100,6 +101,20 @@ def _id(id: str) -> str:
     if not re.fullmatch(r"[a-z0-9_]{1,60}", id):
         raise ValueError(f"a card called {id[:40]}")
     return id
+
+
+def _steps(own: dict[str, Any]) -> list[dict[str, Any]]:
+    return [*own.get("steps", ()), *own.get("then", ())]
+
+
+def _no_circle(cards: dict[str, dict[str, Any]]) -> None:
+    """A card that is a step of itself, straight or over another, would never be done."""
+    left = {id: {step["card"] for step in _steps(one["card"]["own"])} for id, one in cards.items()}
+    while done := [id for id, needs_first in left.items() if not needs_first & left.keys()]:
+        for id in done:
+            del left[id]
+    if left:
+        raise ValueError(f"a step of itself: {', '.join(sorted(left))[:80]}")
 
 
 def _checked(one: dict[str, Any]) -> dict[str, Any]:
@@ -120,7 +135,9 @@ def _checked(one: dict[str, Any]) -> dict[str, Any]:
             for place in bind[name]:
                 node, _, port = place.rpartition(".")
                 graph[node]["inputs"][port]
-    elif not all(isinstance(step["card"], str) and isinstance(step["settings"], dict) for step in own["steps"]):
+    elif not own["steps"]:
+        raise ValueError("no steps")
+    if not all(isinstance(step["card"], str) and isinstance(step["model"], str) and isinstance(step["settings"], dict) for step in _steps(own)):
         raise ValueError("no steps")
     return one
 

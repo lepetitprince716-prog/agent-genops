@@ -8,6 +8,7 @@ from typing import Any
 
 from ..canvas import CwcError, load_canvas
 from ..hub import Trouble, parsing, pictures
+from . import grouped
 
 _MEDIA = {".mp4", ".webm", ".mkv", ".mov", ".gif", ".flac", ".mp3", ".opus", ".ogg", ".wav"}
 _PICTURES = {".png", ".webp", ".jpg", ".jpeg"}
@@ -76,15 +77,29 @@ def _job(given: Any) -> dict[str, Any] | None:
 
 def _checked(document: dict[str, Any]) -> dict[str, Any]:
     """Files of other versions leave out what the reader needs, and some hold what no editor could open."""
-    links = [link for link in document.get("links") or [] if link]
-    if any(isinstance(link, dict) for link in links):
-        links = [[link["id"], link["origin_id"], link["origin_slot"], link["target_id"], link["target_slot"], link.get("type", "*")] if isinstance(link, dict) else link for link in links]
-    nodes = [{**node, "pos": node.get("pos") or [0, 0], "size": node.get("size") or [210, 100], "mode": node.get("mode") or 0} for node in document["nodes"] if isinstance(node, dict)]
-    whole = {**document, "version": 0.4, "nodes": nodes, "links": links, "groups": document.get("groups") or [], "extra": document.get("extra") or {}}
     try:
+        links = [link for link in document.get("links") or [] if link]
+        if any(isinstance(link, dict) for link in links):
+            links = [[link["id"], link["origin_id"], link["origin_slot"], link["target_id"], link["target_slot"], link.get("type", "*")] if isinstance(link, dict) else link for link in links]
+        nodes = [{**node, "pos": node.get("pos") or [0, 0], "size": node.get("size") or [210, 100], "mode": node.get("mode") or 0} for node in document["nodes"] if isinstance(node, dict)]
+        _whole_inside(document)
+        whole = {**document, "version": 0.4, "nodes": nodes, "links": links, "groups": document.get("groups") or [], "extra": document.get("extra") or {}}
         return load_canvas(json.dumps(whole, ensure_ascii=False).encode("utf-8")).raw
     except CwcError as error:
         raise Trouble("workflow_damaged", detail="; ".join(each.message for each in error.findings)[:300]) from None
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        raise Trouble("workflow_damaged", detail=f"{type(error).__name__}: {error}"[:300]) from None
+
+
+def _whole_inside(document: dict[str, Any]) -> None:
+    """The sheets inside and the group nodes are not looked at by `load_canvas`: what the reader takes from them has to be there."""
+    for sheet in (document.get("definitions") or {}).get("subgraphs") or []:
+        for node in sheet.get("nodes") or []:
+            node["id"], node["type"]
+        for link in sheet.get("links") or []:
+            if isinstance(link, dict):
+                link["id"], link["origin_id"], link["origin_slot"], link["target_id"], link["target_slot"]
+    grouped.kinds(document)
 
 
 def _parsed(said: str | Path) -> Any:

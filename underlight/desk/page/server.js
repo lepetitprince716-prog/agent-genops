@@ -2,12 +2,43 @@ let language = ''
 let texts = {}
 const heard = {}
 
+/** Null for no answer and for one that is no JSON, such as the page of an error of a proxy. */
+const got = path => fetch(path).then(answer => answer.json()).catch(() => null)
+
+/** False when the texts did not come. What was heard before stays. */
 export async function speak(wanted) {
-  const answer = await (await fetch(`/underlight/texts/${wanted}`)).json()
+  const answer = await got(`/underlight/texts/${wanted}`)
+  if (!answer?.texts) return false
   language = answer.language
   texts = answer.texts
   document.documentElement.lang = language
+  document.getElementById?.('unread')?.remove()
+  return true
 }
+
+/** `desk.answer_broken` once more, for a page that never got its texts. */
+export const UNREAD = {
+  "en": "ComfyUI is running, but it answered with an error. The check says what is wrong.",
+  "zh-Hans": "ComfyUI 开着，但它回了一个错误。检查一下这台电脑，就知道哪里不对。",
+  "zh-Hant": "ComfyUI 開著，但它回了一個錯誤。檢查一下這台電腦，就知道哪裡不對。",
+  "ja": "ComfyUI は動いていますが、エラーが返ってきました。このパソコンを調べると原因が分かります。",
+  "ko": "ComfyUI는 켜져 있지만 오류로 답했어요. 이 컴퓨터를 점검하면 원인을 알 수 있어요."
+}
+
+export function unread(wanted) {
+  const [tongue, ...rest] = String(wanted || navigator.language).split('-')
+  const theirs = tongue === 'zh' ? rest.some(part => ['Hant', 'TW', 'HK', 'MO'].includes(part)) ? 'zh-Hant' : 'zh-Hans' : tongue
+  let note = document.getElementById('unread')
+  if (!note) {
+    note = Object.assign(document.createElement('p'), { id: 'unread', role: 'alert', onclick: () => note.remove() })
+    note.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(32em,90vw);height:max-content;text-align:center;z-index:99'
+    document.body.append(note)
+  }
+  note.textContent = UNREAD[theirs] ?? UNREAD.en
+  document.body.classList.remove('opening')
+}
+
+export const broken = () => ({ code: 'answer_broken', facts: {}, say: say('desk.answer_broken'), repairs: [{ do: 'check_computer', with: {}, say: say('desk.title.computer') }] })
 
 export const spoken = () => language
 
@@ -58,7 +89,7 @@ export async function ask(name, given = {}) {
     const answer = await fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
       method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given)
     })
-    return await answer.json().catch(() => ({ ok: false, trouble: { code: 'answer_broken', facts: {}, say: say('desk.answer_broken'), repairs: [{ do: 'check_computer', with: {}, say: say('desk.title.computer') }] } }))
+    return await answer.json().catch(() => ({ ok: false, trouble: broken() }))
   } catch {
     return { ok: false, closed: true, trouble: { code: 'comfy_not_running', facts: {}, say: say('desk.closed'), repairs: [] } }
   } finally {
@@ -68,7 +99,11 @@ export async function ask(name, given = {}) {
   }
 }
 
-export const offered = async () => new Set((await (await fetch('/underlight/operations')).json()).map(operation => operation.name))
+/** Null when the list did not come. */
+export const offered = async () => {
+  const answer = await got('/underlight/operations')
+  return Array.isArray(answer) ? new Set(answer.map(operation => operation.name)) : null
+}
 
 export function hear(kind, act) { heard[kind] = act }
 

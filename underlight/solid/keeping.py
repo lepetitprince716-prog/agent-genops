@@ -45,7 +45,7 @@ def _read(path: Path, _: int) -> Solid:
     try:
         return with_looks(read(path))
     except NotRead as error:
-        raise Trouble("solid_not_read", file=path.name, detail=str(error)[:160]) from None
+        raise Trouble("solid_not_read", file=path.name, detail={"text": error.why} if error.why else str(error)[:160]) from None
 
 
 def size_of(of: str) -> tuple[float, float, float]:

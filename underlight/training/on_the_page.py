@@ -25,7 +25,7 @@ def open_training(
     blank: Annotated[bool, "A new one is wanted."] = False,
 ) -> Answer:
     """Everything the training page shows, in one answer."""
-    jobs = state.recent(call)
+    jobs, damaged = state.every(call)
     job = None if blank else next((job for job in jobs if job.id == training), None) or (state.read(call, training) if training else jobs[0] if jobs else None)
     busy = _busy(job) if job else None
     tried = _tried(call, job) if job else None
@@ -33,15 +33,16 @@ def open_training(
     if known and known == mark:
         return Answer({"same": True})
     told: dict[str, Any] = {"mark": mark, "language": settings.language(call), **running.rehearsed(call, job), "others": [{"id": other.id, "name": other.name, "stage": other.stage, "at": other.changed_at} for other in jobs]}
+    damaged = damaged[0].told(call.language) if damaged else None
     if job is None:
-        return Answer({**told, "cannot": _cannot(call), "wanted": {aim: next(recipe.pictures for recipe in recipes().values() if recipe.aim == aim) for aim in ("style", "character")}})
+        return Answer({**told, "trouble": damaged, "cannot": _cannot(call), "wanted": {aim: next(recipe.pictures for recipe in recipes().values() if recipe.aim == aim) for aim in ("style", "character")}})
     place = state.folder(call, job.id)
     pictures = [_picture(call, job, picture) for picture in job.pictures]
     there = {picture.number for picture in job.pictures}
     kept, wanted = len(job.kept_pictures), job.recipe["pictures"]
     amount = "none" if not kept else "few" if kept < wanted["fewest"] else "some" if kept < wanted["enough"] else "enough"
     return Answer({
-        **told, "id": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "busy": busy, "trouble": _went_wrong(job), "pictures": pictures, "kept": kept, "amount": call.say(f"training.amount.{job.aim}.{amount}", kept=kept, **wanted),
+        **told, "id": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "busy": busy, "trouble": _went_wrong(job) or damaged, "pictures": pictures, "kept": kept, "amount": call.say(f"training.amount.{job.aim}.{amount}", kept=kept, **wanted),
         "doubts": [{"number": f.number, "code": f.code, "like": f.like, "why": call.say(f"training.found.{f.code}", like=f.like)} for f in _findings(place, job) if f.number in there and (not f.like or f.like in there)],
         "refused": choosing.refusals(call, job),
         "may_be_seen": job.may_be_seen, "shared": job.shared, "shared_means": job.shared_means, "describer": job.recipe["words"]["form"] == "tags", "notes": describing.notes(call, job, job.recipe["words"]["form"]),
@@ -269,7 +270,7 @@ def _tried(call: Call, job: state.Training) -> dict[str, Any] | None:
     if job.run or job.stage != "train":
         return None
     there = state.folder(call, job.id) / state.TRY
-    if (there / "job.json").is_file() and (run := state.load(there).run).state != "paused":
+    if (tried := state.found(there)) and (run := tried.run).state != "paused":
         if run.state not in running.ACTIVE:
             return {"state": "ended"}
         measuring = run.state == "training" and run.step

@@ -5,9 +5,10 @@ import secrets
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
-from functools import reduce
+from functools import lru_cache, reduce
 from pathlib import Path
-from typing import Any, Literal
+from types import UnionType
+from typing import Any, Literal, Union, get_args, get_origin, get_type_hints
 
 from ..hub import Call, Repair, Trouble
 from .files import alone, is_held, read_json, write_json
@@ -233,14 +234,32 @@ def read(call: Call, training: str = "") -> Training:
 
 
 def recent(call: Call) -> list[Training]:
-    paths = sorted(home(call).glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return [load(path.parent) for path in paths]
+    return every(call)[0]
+
+
+def every(call: Call) -> tuple[list[Training], list[Trouble]]:
+    """The newest first, and what is wrong with the records that cannot be read. Those stay on disk as they are."""
+    jobs, damaged = [], []
+    for path in sorted(home(call).glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            jobs.append(load(path.parent))
+        except Trouble as trouble:
+            damaged.append(trouble)
+    return jobs, damaged
+
+
+def found(place: Path) -> Training | None:
+    """For a record beside the one in hand: a damaged one counts as none."""
+    try:
+        return load(place) if (place / "job.json").is_file() else None
+    except Trouble:
+        return None
 
 
 def load(place: Path) -> Training:
-    training = _of(read_json(place / "job.json"))
+    training = _read(place)
     if _going(training) and not is_held(place / "keeper.lock"):
-        training = _of(read_json(place / "job.json"))  # the keeper may have finished between the first reading and the lock
+        training = _read(place)  # the keeper may have finished between the first reading and the lock
         if _going(training):
             training = replace(training, run=replace(training.run, state="paused", why="cut_off"))
     return training
@@ -265,14 +284,46 @@ def save(place: Path, training: Training) -> Training:
     return training
 
 
+def _read(place: Path) -> Training:
+    try:
+        return _of(read_json(place / "job.json"))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise Trouble("training_damaged", folder=str(place)) from None
+
+
 def _of(data: dict[str, Any]) -> Training:
-    pictures = tuple(Picture(**{**p, "changes": tuple(p["changes"])}) for p in data.pop("pictures"))
-    run = data.pop("run")
+    pictures = tuple(_made(Picture, p, changes=tuple(p["changes"])) for p in data["pictures"])
+    run = data["run"]
     if run:
-        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"]), "samples": tuple(Sample(**s) for s in run.get("samples", ())), "eased": tuple(run.get("eased", ()))})
-    sheets = {name: sheet and Comparison(**{**sheet, "columns": tuple(sheet["columns"]), "rows": tuple(sheet["rows"])})
-              for name in ("comparison", "strengths") for sheet in [data.pop(name)]}
-    return Training(**{**data, "refused": tuple(data["refused"])}, pictures=pictures, run=run, **sheets)
+        run = _made(Run, run, versions=tuple(_made(Version, v) for v in run["versions"]), samples=tuple(_made(Sample, s) for s in run.get("samples", ())), eased=tuple(run.get("eased", ())))
+    sheets = {name: sheet and _made(Comparison, sheet, columns=tuple(sheet["columns"]), rows=tuple(sheet["rows"]))
+              for name in ("comparison", "strengths") for sheet in [data[name]]}
+    return _made(Training, data, refused=tuple(data["refused"]), pictures=pictures, run=run, **sheets)
+
+
+def _made(kind: type, data: dict[str, Any], **inner: Any) -> Any:
+    """Fields that a later version of this pack added are left out. A value of another sort than the field holds is refused."""
+    made = kind(**{**{name: value for name, value in data.items() if name in kind.__dataclass_fields__}, **inner})
+    for name, sorts in _sorts(kind).items():
+        if not isinstance(getattr(made, name), sorts):
+            raise ValueError(f"{kind.__name__}.{name}")
+    return made
+
+
+@lru_cache(maxsize=None)
+def _sorts(kind: type) -> dict[str, tuple[type, ...]]:
+    return {name: _sort(hint) for name, hint in get_type_hints(kind).items()}
+
+
+def _sort(hint: Any) -> tuple[type, ...]:
+    origin = get_origin(hint)
+    if origin is Literal:
+        return (str,)
+    if origin in (Union, UnionType):
+        return tuple(sort for one in get_args(hint) for sort in _sort(one))
+    plain = origin or hint
+    # JSON has no tuples, and a trainer's count of steps or seconds may come either way.
+    return (list, tuple) if plain is tuple else (int, float) if plain in (int, float) else (plain,)
 
 
 def given_up(eased: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:

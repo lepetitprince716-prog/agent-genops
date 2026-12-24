@@ -1,6 +1,6 @@
 import { put } from '/underlight/fonts/speaks.js'
 import { $, fill, h, putWordsWith } from '../dom.js'
-import { ask, hear, listen, say, speak, spoken, told } from '../server.js'
+import { ask, hear, listen, say, speak, spoken, told, unread } from '../server.js'
 import { STEPS, again, hearQuestions, refresh, reload, reply, school, act, show, start, stepOf, upwards, view } from './state.js'
 import * as choose from './choose.js'
 import * as look from './look.js'
@@ -94,7 +94,7 @@ school.mend = async repair => {
   await act(repair.do, repair.with)
 }
 
-hear('open', () => { if (school.closed) reload(); hearQuestions() })
+hear('open', () => { if (!spoken()) return open(); if (school.closed) reload(); hearQuestions() })
 hear('close', () => { school.closed = true; show() })
 hear('task', refresh)
 hear('request', hearQuestions)
@@ -104,7 +104,8 @@ addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id
 
 async function open() {
   const first = await ask('open_page', { language: asked ?? '' })
-  await speak(first.ok ? first.result.language : asked ?? navigator.language)
+  const wanted = first.ok ? first.result.language : asked ?? navigator.language
+  if (!await speak(wanted) && !spoken()) return unread(wanted)
   await start(location.hash.slice(1))
   document.body.classList.remove('opening')
   addEventListener('resize', show)

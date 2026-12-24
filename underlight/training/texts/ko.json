@@ -51,6 +51,7 @@
  "trouble.training_none_yet": "아직 만든 화풍이 없습니다.",
  "trouble.training_none_yet.train_pictures": "그림을 골라 시작하기",
  "trouble.training_unknown": "그 학습은 이 컴퓨터에 없습니다. 최근 것: {known}.",
+ "trouble.training_damaged": "{folder}에 있는 학습 기록을 읽을 수 없습니다. 그대로 두었습니다.",
  "trouble.training_no_folder": "{given} 폴더를 찾을 수 없습니다. 전체 경로를 적어 주세요.",
  "trouble.training_no_pictures": "{folder}에 그림이 없습니다.",
  "trouble.training_no_pictures_yet": "“{name}”에 아직 그림이 없습니다.",

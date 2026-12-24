@@ -51,6 +51,7 @@
  "trouble.training_none_yet": "まだ画風を作っていません。",
  "trouble.training_none_yet.train_pictures": "絵を選んで始める",
  "trouble.training_unknown": "その学習はこのパソコンにありません。最近のもの：{known}。",
+ "trouble.training_damaged": "{folder} にある学習の記録は読めません。そのまま残してあります。",
  "trouble.training_no_folder": "フォルダー {given} が見つかりません。省略せずにパスを書いてください。",
  "trouble.training_no_pictures": "{folder} に絵がありません。",
  "trouble.training_no_pictures_yet": "「{name}」にはまだ絵がありません。",

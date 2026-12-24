@@ -1,6 +1,6 @@
 import { put } from '/underlight/fonts/speaks.js'
 import { $, putWordsWith } from './dom.js'
-import { ask, hear, listen, offered, speak, spoken } from './server.js'
+import { ask, broken, hear, listen, offered, speak, spoken, unread } from './server.js'
 import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
 import { flip, lay, lift, received, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
@@ -36,17 +36,28 @@ async function open() {
   const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '', language: asked ?? '' })
   if (mine !== openings) return
   if (!answer.ok) {
+    const wanted = asked ?? navigator.language
+    if (!answer.closed && !spoken() && !await speak(wanted)) return unread(wanted)
     desk.closed = Boolean(answer.closed)
     desk.trouble = answer.closed ? null : answer.trouble
+    document.body.classList.remove('opening')
     return show()
   }
   const page = answer.result
   const offers = await offered()
   if (mine !== openings) return
-  desk.offers = offers
   // the names of the cards came in the language that was asked in
   const other = page.language !== (spoken() || navigator.language)
-  await speak(page.language)
+  if (!await speak(page.language) && !spoken()) return unread(page.language)
+  if (!offers && !desk.opened) {
+    desk.trouble = broken()
+    document.body.classList.remove('opening')
+    return show()
+  }
+  if (offers) {
+    desk.offers = offers
+    if (desk.trouble?.code === 'answer_broken') desk.trouble = null
+  }
   if (page.sheet) desk.heard[page.sheet.id] = page.sheet
   if (!desk.opened) Object.assign(desk, { cards: page.cards }), takeAgain(page.sheet)
   Object.assign(desk, {

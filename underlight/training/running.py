@@ -146,7 +146,7 @@ def _taken(call: Call, job: state.Training) -> Trouble:
     """Who has the card. What another ComfyUI on this computer trains is nothing this one can lead to."""
     for other in state.recent(call):
         there = state.folder(call, other.id) / state.TRY
-        run = state.load(there).run if (there / "job.json").is_file() else other.run
+        run = tried.run if (tried := state.found(there)) else other.run
         if other.id != job.id and run and run.state in ("starting", "training"):
             minutes = round((run.total - run.step) * run.seconds_per_step / 60)
             left = {"text": "training.card.minutes", "minutes": max(1, minutes)} if run.step and run.seconds_per_step else {"text": "training.card.soon"}
@@ -265,8 +265,8 @@ def make_room(call: Call) -> None:
     """The person draws: a training on the card saves and lets go first."""
     for job in state.recent(call)[:3]:
         place = state.folder(call, job.id)
-        if (place / state.TRY / "job.json").is_file() and state.load(place / state.TRY).run.state in ("starting", "training"):
-            place, job = place / state.TRY, state.load(place / state.TRY)
+        if (tried := state.found(place / state.TRY)) and tried.run.state in ("starting", "training"):
+            place, job = place / state.TRY, tried
         if job.run and job.run.state in ("starting", "training"):
             order(place, "aside")
             if until(place, lambda run: run.state not in ("starting", "training"), 35).run.state in ("starting", "training"):

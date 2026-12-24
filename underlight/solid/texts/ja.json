@@ -4,6 +4,8 @@
  "hub.doing.see_solid": "すべての面を見ています",
  "trouble.solid_gone": "3Dモデル {file} が ComfyUI の出力フォルダーに見つかりません。",
  "trouble.solid_not_read": "{file} を3Dモデルとして開けませんでした。（{detail}）",
+ "solid.why.compressed": "データを縮めて保存してあるので、縮めずに保存し直してください",
+ "solid.why.elsewhere": "データが別のファイルにあるので、1つの GLB ファイルとして保存してください",
  "trouble.no_solid_here": "「{sheet}」にはまだ3Dモデルがありません。",
  "trouble.no_solid_here.make": "先に3Dモデルにする",
  "trouble.no_joints_here": "「{name}」にはまだ関節がないので、元のポーズのままです。",

@@ -4,15 +4,18 @@ from __future__ import annotations
 import copy
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from ..canvas import HOST_VALUES, Canvas, NodeDefs, NodeMode, ResolveError, WidgetKind, canvas_to_prompt, flatten_subgraphs, subgraph_definitions, widget_layout
+from ..hub import Trouble
 from . import grouped
 
 Graph = dict[str, dict[str, Any]]
 Document = dict[str, Any]
 
 _DEEPEST = 12
+_MOST_NODES = 10_000
 _TOLD = "told"
 _UNKNOWN = ...
 _NOTES = {"Note", "MarkdownNote"}
@@ -45,6 +48,16 @@ class Read:
 
 
 def read(document: Document, definitions: dict[str, Any]) -> Read:
+    try:
+        return _read(document, definitions)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as error:
+        raise Trouble("workflow_damaged", detail=f"{type(error).__name__}: {error}"[:300]) from None
+
+
+def _read(document: Document, definitions: dict[str, Any]) -> Read:
+    # Sheets and group nodes inside one another multiply: a small file can stand for more nodes than any computer holds.
+    if _unfolds_to(document) > _MOST_NODES:
+        raise Trouble("workflow_too_large", most=_MOST_NODES)
     kinds = _kinds(document) | grouped.kinds(document)
     defs = NodeDefs.load(object_info={name: definitions[name] for name in sorted(kinds & definitions.keys())}, only=kinds)
     flat = _without_editor_nodes(_flattened(grouped.unfolded(document, defs), defs))
@@ -63,6 +76,18 @@ def read(document: Document, definitions: dict[str, Any]) -> Read:
             inputs.update({name: value for name, value in _by_name(node).items() if not isinstance(inputs.get(name), list)})
             inputs.update({name: value for name, value in node.get(_TOLD, {}).items() if name not in inputs and value is not _UNKNOWN})
     return Read({name: {"class_type": node["class_type"], "inputs": node["inputs"], "_meta": node["_meta"]} for name, node in graph.items()}, flat, strangers, doubtful, tuple(_rolling(alive, defs)))
+
+
+def _unfolds_to(document: Document) -> int:
+    """How many nodes it is once every sheet and group node is laid out, counted without laying any out."""
+    inside = {sheet["id"]: sheet.get("nodes") or [] for sheet in (document.get("definitions") or {}).get("subgraphs") or [] if sheet.get("id")}
+    inside |= grouped.inside(document)
+
+    @lru_cache(maxsize=None)
+    def count(kind: str, deep: int) -> int:
+        return max(1, sum(count(node["type"], deep + 1) for node in inside[kind])) if kind in inside and deep < _DEEPEST else 1
+
+    return sum(count(node["type"], 0) for node in document["nodes"])
 
 
 def _rolling(alive: list[dict[str, Any]], defs: NodeDefs) -> Iterator[str]:

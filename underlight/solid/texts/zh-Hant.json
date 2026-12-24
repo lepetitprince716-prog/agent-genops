@@ -4,6 +4,8 @@
  "hub.doing.see_solid": "正在看每一面",
  "trouble.solid_gone": "3D 模型 {file} 已經不在 ComfyUI 的輸出資料夾裡了。",
  "trouble.solid_not_read": "{file} 無法當作 3D 模型開啟。（{detail}）",
+ "solid.why.compressed": "它是壓縮過的，請不壓縮另存一份",
+ "solid.why.elsewhere": "它的資料在另一個檔案裡，請存成單一 GLB 檔案",
  "trouble.no_solid_here": "「{sheet}」還沒有 3D 模型。",
  "trouble.no_solid_here.make": "先變成 3D 模型",
  "trouble.no_joints_here": "「{name}」還沒有關節，只能維持原來的姿勢。",

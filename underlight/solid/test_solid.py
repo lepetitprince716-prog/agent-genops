@@ -161,6 +161,37 @@ class Files(unittest.TestCase):
         with self.assertRaises(glb.NotRead):
             glb.read(glb._whole(document, data))
 
+    def test_a_broken_model_file_is_refused_with_its_reason(self) -> None:
+        document, data = glb._parts(glb.told(self.jug, "thing"))
+
+        def spoilt(spoil) -> bytes:
+            copy = json.loads(json.dumps(document))
+            spoil(copy)
+            return glb._whole(copy, data)
+
+        points = document["meshes"][0]["primitives"][0]["attributes"]["POSITION"]
+        for name, raw in (
+            ("half a text", b"glTF" + struct.pack("<II", 2, 24) + struct.pack("<I4s", 4, b"JSON") + b"{bad"),
+            ("cut short", glb._whole(document, data)[:-100]),
+            ("Draco", spoilt(lambda told: told.update(extensionsRequired=["KHR_draco_mesh_compression"]))),
+            ("another file", spoilt(lambda told: told["buffers"][0].update(uri="thing.bin"))),
+            ("no points", spoilt(lambda told: told["accessors"][points].update(count=0))),
+            ("points that are not there", spoilt(lambda told: told["accessors"][points].update(count=3))),
+        ):
+            with self.subTest(name):
+                (self.folder / "spoilt.glb").write_bytes(raw)
+                with self.assertRaises(Trouble) as said:
+                    keeping.kept("spoilt.glb")
+                self.assertEqual(said.exception.code, "solid_not_read")
+                if name in ("Draco", "another file"):
+                    self.assertNotIn("text", said.exception.told("ja")["say"])
+
+        with self.subTest("a huge picture"), mock.patch("PIL.Image.MAX_IMAGE_PIXELS", 1):
+            (self.folder / "huge.glb").write_bytes(glb.told(self.jug, "thing"))
+            with self.assertRaises(Trouble) as said:
+                keeping.kept("huge.glb")
+            self.assertEqual(said.exception.code, "solid_not_read")
+
     def test_another_name_changes_nothing_else(self) -> None:
         raw = (self.folder / "jug.glb").read_bytes()
         other = glb.named(raw, "水壶")

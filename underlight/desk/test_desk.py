@@ -423,6 +423,43 @@ class Page(unittest.TestCase):
         """)
         self.assertEqual(said, [[1, 0], [1, 1, 0], [1, 0], [1, 0], [0]])
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_page_of_an_error_in_place_of_an_answer_ends_in_a_sentence(self):
+        said = self.played("""
+            const classes = new Set(['opening']), body = [], note = () => body.find(one => !one.gone)
+            globalThis.document = { documentElement: {}, getElementById: () => note() ?? null, createElement: () => ({ style: {}, remove() { this.gone = true } }), body: { append: one => body.push(one), classList: { remove: name => classes.delete(name) } } }
+            globalThis.fetch = async () => ({ json: async () => JSON.parse('<html>502 Bad Gateway') })
+            const { offered, speak, unread, UNREAD } = await import('./server.js')
+            const heard = [await offered(), await speak('en')]
+            unread('zh-TW')
+            console.log(JSON.stringify([...heard, note().textContent === UNREAD['zh-Hant'], [...classes], UNREAD]))
+        """)
+        texts = Path(opening.__file__).parent / "texts"
+        self.assertEqual(said[:4], [None, False, True, []])
+        self.assertEqual(said[4], {language: json.loads((texts / f"{language}.json").read_text("utf-8"))["desk.answer_broken"] for language in ("en", "zh-Hans", "zh-Hant", "ja", "ko")})
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_neither_page_stays_blank_when_an_answer_is_none(self):
+        def opens(script):
+            return re.search(r"^async function open\(\) \{.*?^\}", (self.PAGE / script).read_text("utf-8"), re.M | re.S)[0]
+
+        code = """
+            const run = async (body, given) => {
+                const classes = new Set(['opening'])
+                const all = { document: { body: { classList: { remove: name => classes.delete(name) } }, documentElement: {} }, location: { hash: '', search: '' }, navigator: { language: 'en' }, URLSearchParams, addEventListener() {}, show() {}, unread: () => classes.delete('opening'), broken: () => ({ code: 'answer_broken' }), ...given }
+                await new Function(...Object.keys(all), `let openings = 0; ${body}; return open()`)(...Object.values(all))
+                return [...classes]
+            }
+            const trouble = { ok: false, trouble: { code: 'x' } }, page = { ok: true, result: { language: 'en' } }
+            console.log(JSON.stringify([
+                await run(DESK, { desk: {}, ask: async () => trouble, spoken: () => 'en', speak: async () => false }),
+                await run(DESK, { desk: {}, ask: async () => page, offered: async () => null, spoken: () => 'en', speak: async () => true }),
+                await run(DESK, { desk: {}, ask: async () => page, offered: async () => null, spoken: () => '', speak: async () => false }),
+                await run(SCHOOL, { asked: null, ask: async () => trouble, spoken: () => '', speak: async () => false })
+            ]))
+        """
+        self.assertEqual(self.played(code.replace("DESK", json.dumps(opens("desk.js"))).replace("SCHOOL", json.dumps(opens("training/school.js")))), [[], [], [], []])
+
     def played(self, code, instead={}):  # noqa: B006
         """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""
         with tempfile.TemporaryDirectory() as folder:

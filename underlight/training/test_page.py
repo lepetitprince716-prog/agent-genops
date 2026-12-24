@@ -82,6 +82,25 @@ class Page(Home):
         with self.assertRaises(Trouble):
             on_the_page.train_dropped(self.page, "../../pictures", "x")
 
+    def test_a_record_that_cannot_be_read_is_named_and_the_others_stay(self):
+        job = self.job()
+        record = state.folder(self.page, job.id) / "job.json"
+        newer = json.loads(record.read_text("utf-8"))
+        newer["of_a_later_version"] = newer["pictures"][0]["of_a_later_version"] = 1
+        record.write_text(json.dumps(newer), encoding="utf-8")
+        spoilt = {"cut": '{"id": "cu', "sort": json.dumps({**newer, "pictures": "none"}), "short": "{}"}
+        for name, text in spoilt.items():
+            (state.home(self.page) / name).mkdir()
+            (state.home(self.page) / name / "job.json").write_text(text, encoding="utf-8")
+        self.assertEqual([one.id for one in state.recent(self.page)], [job.id])
+        for blank in (False, True):
+            told = on_the_page.open_training(self.page, blank=blank).result
+            self.assertEqual((told["trouble"]["code"], [one["id"] for one in told["others"]]), ("training_damaged", [job.id]))
+        with self.assertRaises(Trouble) as said:
+            state.read(self.page, "cut")
+        self.assertEqual(said.exception.code, "training_damaged")
+        self.assertEqual({name: (state.home(self.page) / name / "job.json").read_text("utf-8") for name in spoilt}, spoilt)
+
     def test_nothing_new_is_told_in_one_word(self):
         job = self.job()
         mark = self.shown(job)["mark"]

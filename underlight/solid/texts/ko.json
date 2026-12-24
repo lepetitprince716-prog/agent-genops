@@ -4,6 +4,8 @@
  "hub.doing.see_solid": "모든 면을 살펴보는 중",
  "trouble.solid_gone": "3D 모델 {file}이(가) ComfyUI 출력 폴더에 더는 없어요.",
  "trouble.solid_not_read": "{file}을(를) 3D 모델로 열 수 없어요. ({detail})",
+ "solid.why.compressed": "압축되어 있어요. 압축 없이 다시 저장하세요",
+ "solid.why.elsewhere": "데이터가 다른 파일에 있어요. GLB 파일 하나로 저장하세요",
  "trouble.no_solid_here": "‘{sheet}’에는 아직 3D 모델이 없어요.",
  "trouble.no_solid_here.make": "먼저 3D 모델로 만들기",
  "trouble.no_joints_here": "‘{name}’에는 아직 관절이 없어 처음 자세 그대로예요.",

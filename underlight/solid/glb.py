@@ -10,12 +10,18 @@ from typing import Any
 
 import numpy as np
 
+from ..hub import parsing
+
 _KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 _WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
 class NotRead(ValueError):
-    """The file is no GLB, or holds nothing that could be shown."""
+    """The file is no GLB, or holds nothing that could be shown. `why` names a text of ours, where there is one for the reason."""
+
+    def __init__(self, said: str, why: str = "") -> None:
+        super().__init__(said)
+        self.why = why
 
 
 @dataclass(frozen=True)
@@ -129,11 +135,13 @@ def _packed(picture: np.ndarray) -> bytes:
 
 def read(source: Path | bytes, pictures: bool = True) -> Solid:
     """Everything in the file as one thing with one skin."""
-    raw = source if isinstance(source, bytes) else source.read_bytes()
     try:
+        raw = source if isinstance(source, bytes) else source.read_bytes()
         document, data = _parts(raw)
         return _Reading(document, data).solid(pictures)
-    except (KeyError, IndexError, struct.error, UnicodeDecodeError, TypeError) as error:
+    except NotRead:
+        raise
+    except Exception as error:  # noqa: BLE001 - Pillow alone raises several kinds for a broken or a huge picture
         raise NotRead(f"{type(error).__name__}: {error}") from None
 
 
@@ -143,13 +151,19 @@ def _parts(raw: bytes) -> tuple[dict[str, Any], bytes]:
     at, document, data = 12, None, b""
     while at + 8 <= len(raw):
         long, kind = struct.unpack_from("<I4s", raw, at)
+        if at + 8 + long > len(raw):
+            raise NotRead("cut short")
         if kind == b"JSON":
-            document = json.loads(raw[at + 8 : at + 8 + long])
+            document = parsing.parsed(raw[at + 8 : at + 8 + long])
         elif kind[:3] == b"BIN":
             data = raw[at + 8 : at + 8 + long]
         at += 8 + long
     if document is None or not document.get("meshes"):
         raise NotRead("nothing in it")
+    if packed := {"KHR_draco_mesh_compression", "EXT_meshopt_compression"} & {*document.get("extensionsRequired", ())}:
+        raise NotRead(f"compressed with {', '.join(sorted(packed))}", "solid.why.compressed")
+    if any(buffer.get("uri") for buffer in document.get("buffers", ())):
+        raise NotRead("its data lies in another file", "solid.why.elsewhere")
     return document, data
 
 
@@ -163,6 +177,9 @@ class _Reading:
         view = self.document["bufferViews"][told["bufferView"]]
         kind, wide = np.dtype(_KIND[told["componentType"]]).newbyteorder("<"), _WIDE[told["type"]]
         start, step = view.get("byteOffset", 0) + told.get("byteOffset", 0), view.get("byteStride") or kind.itemsize * wide
+        # as_strided looks wherever it is sent, also outside the file
+        if told["count"] < 1 or step < kind.itemsize * wide:
+            raise NotRead("an empty or impossible list of numbers")
         rows = np.lib.stride_tricks.as_strided(np.frombuffer(self.data, np.uint8, (told["count"] - 1) * step + kind.itemsize * wide, start), (told["count"], kind.itemsize * wide), (step, 1))
         found = np.frombuffer(rows.tobytes(), kind).reshape(told["count"], wide)
         if told.get("normalized"):
@@ -213,6 +230,8 @@ class _Reading:
         points = self.values(has["POSITION"]).astype(np.float64)
         faces = self.values(part["indices"]).reshape(-1, 3).astype(np.int64) if "indices" in part else np.arange(len(points)).reshape(-1, 3)
         looks = self.values(has["NORMAL"]).astype(np.float64) if "NORMAL" in has else None
+        if not faces.size or faces.min() < 0 or faces.max() >= len(points):
+            raise NotRead("a surface names points that are not there")
         turned = np.linalg.inv(stand[:3, :3]).T
         if np.linalg.det(stand[:3, :3]) < 0:
             faces = faces[:, ::-1]

@@ -51,6 +51,7 @@
  "trouble.training_none_yet": "No training has been started yet.",
  "trouble.training_none_yet.train_pictures": "Choose pictures for one",
  "trouble.training_unknown": "That training is not on this computer. The last ones: {known}.",
+ "trouble.training_damaged": "The record of the training in {folder} cannot be read. It was left as it is.",
  "trouble.training_no_folder": "There is no folder {given}. Give its full path.",
  "trouble.training_no_pictures": "There are no pictures in {folder}.",
  "trouble.training_no_pictures_yet": "“{name}” has no pictures yet.",

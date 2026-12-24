@@ -14,6 +14,11 @@ def kinds(document: dict[str, Any]) -> set[str]:
     return {_part(each)["type"] for one in _known(document).values() for each in one.get("nodes") or []}
 
 
+def inside(document: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """The nodes each kind of group node stands for, by the kind a node of it has."""
+    return {f"{begin}{name}": [_part(each) for each in one.get("nodes") or []] for name, one in _known(document).items() for begin in _BEGINS}
+
+
 def unfolded(document: dict[str, Any], defs: NodeDefs) -> dict[str, Any]:
     """The document with their parts in their place. One that does not fit its own description stays, and is then a node nobody knows."""
     known = _known(document)

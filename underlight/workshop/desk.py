@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import shutil
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -363,18 +364,36 @@ def put_away_cards(call: Call) -> Answer:
 def _taken_in(call: Call, inside: dict[str, Any], name: str) -> Answer:
     """Each card gets a free name here, and the steps follow it."""
     new = {id: free_id(id) if id in shelf.cards() else id for id in inside["cards"]}
-    for id, one in inside["cards"].items():
-        own = one["card"]["own"]
-        for step in [*own.get("steps", ()), *own.get("then", ())]:
-            step["card"] = new.get(step["card"], step["card"])
-        if id == inside["card"] and name.strip(" ."):
-            own["name"] = name.strip()
-        own["name"] = free_name(own["name"])
-        keep(call, new[id], {**one["card"], "id": new[id]}, one.get("graph"))
-    if new[inside["card"]] not in shelf.cards():
-        told = giving.told(call, inside)
-        raise Trouble("own_card_lacks_cards", card=told["name"], cards=", ".join(told["missing_cards"]) or "?")
-    return _made(call, new[inside["card"]])
+    for id in new:
+        while (call.places.data / FOLDER / new[id]).exists():  # a folder that holds no card is still the person's
+            new[id] = f"{id[:32]}_{secrets.token_hex(2)}"
+    try:
+        for id, one in inside["cards"].items():
+            own = one["card"]["own"]
+            for step in [*own.get("steps", ()), *own.get("then", ())]:
+                step["card"] = new.get(step["card"], step["card"])
+            if id == inside["card"] and name.strip(" ."):
+                own["name"] = name.strip()
+            own["name"] = free_name(own["name"])
+            keep(call, new[id], {**one["card"], "id": new[id]}, one.get("graph"))
+        if not all(map(_sound, new.values())):
+            told = giving.told(call, inside)
+            if told["missing_cards"] or new[inside["card"]] not in shelf.cards():
+                raise Trouble("own_card_lacks_cards", card=told["name"], cards=", ".join(told["missing_cards"]) or "?")
+            raise Trouble("card_damaged", detail={"text": "workshop.card.unreadable"})
+        return _made(call, new[inside["card"]])
+    except BaseException:
+        for id in new.values():  # none of these folders was there before
+            shutil.rmtree(call.places.data / FOLDER / id, ignore_errors=True)
+        look_again()
+        events.tell("cards", card=new[inside["card"]])
+        raise
+
+
+def _sound(id: str) -> bool:
+    """It is on the shelf, and every step whose card is there names a model of that card."""
+    cards = shelf.cards()
+    return id in cards and all(step["model"] in {choice.id for choice in cards[step["card"]].choices} for step in getattr(cards[id], "steps", ()) if step["card"] in cards)
 
 
 def _show(call: Call, id: str, paper: sheets.Sheet, version: str, brought: sheets.Version | None) -> None:

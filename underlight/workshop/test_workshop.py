@@ -143,6 +143,26 @@ class Reading(Bench):
         with self.assertRaises(Trouble):
             desk.read_workflow(self.chat, str(self.root / "broken.json"))
 
+    def test_sheets_that_multiply_are_counted_and_not_laid_out(self):
+        node = {"id": 1, "type": "KSampler"}
+        sheets = [{"id": f"s{deep}", "nodes": [{"id": place, "type": f"s{deep + 1}" if deep < 9 else "KSampler"} for place in range(4)]} for deep in range(10)]
+        group = {"extra": {"groupNodes": {"many": {"nodes": [{"type": "KSampler"}] * 200}}}, "nodes": [{"id": place, "type": "workflow>many"} for place in range(200)]}
+        with mock.patch.object(job, "flatten_subgraphs", side_effect=AssertionError("laid out")), mock.patch.object(job.grouped, "unfolded", side_effect=AssertionError("unfolded")):
+            for document in ({"nodes": [{**node, "type": "s0"}], "definitions": {"subgraphs": sheets}}, group):
+                with self.assertRaises(Trouble) as told:
+                    job.read(document, self.nodes)
+                self.assertEqual(told.exception.code, "workflow_too_large")
+
+    def test_a_link_that_leaves_something_out_is_damage_and_is_said(self):
+        inner = heron()["definitions"]
+        wire, part = copy.deepcopy(inner), copy.deepcopy(inner)
+        wire["subgraphs"][0]["links"][0] = {"id": 1}
+        del part["subgraphs"][0]["nodes"][0]["type"]
+        for spoil in ({"links": [{"id": 1}]}, {"links": 5}, {"definitions": wire}, {"definitions": part}):
+            with self.subTest(spoil=str(spoil)[:60]), self.assertRaises(Trouble) as told:
+                desk.read_workflow(self.chat, self.file({**heron(), **spoil}))
+            self.assertEqual(told.exception.code, "workflow_damaged")
+
     def test_a_file_is_read_however_its_program_wrote_letters_and_numbers(self):
         text = json.dumps(heron()).replace('"a heron in the reeds"', r'"a heron, NaN, \ud83e, 1e999"').replace("[768, 512, 1]", "[768, 512, 1e999]").replace("[0.5, 24]", "[NaN, 24]")
         for coded in ("utf-8", "utf-8-sig", "utf-16"):
@@ -694,6 +714,35 @@ class Giving(Bench):
         inside["card"] = "../../evil"
         with self.assertRaises(Trouble):
             desk.read_workflow(self.chat, self.file(document, "bad.json"))
+
+    def test_a_card_that_would_not_load_leaves_no_folder_behind(self):
+        first = self.private()
+        _, text = self.give(first)
+        cards, kept = self.where.data / "cards", sorted(path.name for path in (self.where.data / "cards").iterdir())
+        half = cards / "heron_too" / "card.json"
+        half.parent.mkdir()
+        half.write_text("{", encoding="utf-8")
+
+        def spoilt(**changes):
+            document = json.loads(text)
+            inside = document["extra"]["underlight_card"]
+            one = inside["cards"].pop(inside["card"])
+            inside["card"], one["card"]["id"] = "heron_too", "heron_too"
+            one["card"]["own"].update(changes)
+            inside["cards"]["heron_too"] = one
+            return self.file(document, "bad.json")
+
+        then = {"card": "circle_it", "model": "nothing", "settings": {}}
+        for changes in ({"then": [{**then, "card": "heron_too"}]}, {"then": [{"card": "circle_it", "settings": {}}]}, {"kind": "steps", "steps": []}):
+            with self.assertRaises(Trouble) as told:
+                desk.read_workflow(self.chat, spoilt(**changes))
+            self.assertEqual(told.exception.code, "card_damaged")
+        for changes, code in (({"then": [then]}, "card_damaged"), ({"kind": "steps", "steps": [{**then, "card": "nobody_has_it"}]}, "own_card_lacks_cards")):
+            read = desk.read_workflow(self.chat, spoilt(**changes)).result["workflow"]
+            with self.assertRaises(Trouble) as told:
+                desk.make_card(self.chat, name="Too", workflow=read)
+            self.assertEqual(told.exception.code, code)
+        self.assertEqual((sorted(path.name for path in cards.iterdir()), half.read_text("utf-8")), (sorted([*kept, "heron_too"]), "{"))
 
     def test_a_card_of_steps_brings_the_own_cards_that_do_them(self):
         first = self.private()

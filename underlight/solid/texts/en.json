@@ -4,6 +4,8 @@
  "hub.doing.see_solid": "is looking at all sides",
  "trouble.solid_gone": "The 3D model {file} is no longer in ComfyUI’s output folder.",
  "trouble.solid_not_read": "{file} could not be opened as a 3D model. ({detail})",
+ "solid.why.compressed": "it is compressed, so save it without compression",
+ "solid.why.elsewhere": "its data lies in another file, so save it as one GLB file",
  "trouble.no_solid_here": "“{sheet}” has no 3D model yet.",
  "trouble.no_solid_here.make": "Make it 3D first",
  "trouble.no_joints_here": "{name} has no joints yet, so it stays in the pose it was made in.",

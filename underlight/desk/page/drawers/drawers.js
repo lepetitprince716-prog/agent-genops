@@ -1,5 +1,5 @@
 import { h } from '../dom.js'
-import { ask, offered, say, speak, spoken, told } from '../server.js'
+import { ask, offered, say, speak, spoken, told, unread } from '../server.js'
 import { tiles } from './tiles.js'
 import { about } from './about.js'
 import { putAway } from './lists.js'
@@ -24,11 +24,13 @@ export const lookAgain = on => again?.(on)
  */
 export async function openDrawers(given) {
   host?.remove()
-  const [offers] = await Promise.all([offered(), given.language && given.language !== spoken() ? speak(given.language) : spoken() || speak(document.documentElement.lang || navigator.language)])
+  const wanted = given.language || document.documentElement.lang || navigator.language
+  const [offers] = await Promise.all([offered(), given.language && given.language !== spoken() ? speak(given.language) : spoken() || speak(wanted)])
+  if (!spoken()) return unread(wanted)
   host = document.createElement('div')
   host.classList.toggle('day', document.documentElement.classList.contains('lit'))
   document.body.append(host)
-  drawer(host, { styles: [], sheet: '', model: '', ...given }, offers)
+  drawer(host, { styles: [], sheet: '', model: '', ...given }, offers ?? new Set())
 }
 
 function drawer(host, given, offers) {

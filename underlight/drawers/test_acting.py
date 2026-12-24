@@ -103,6 +103,16 @@ class PuttingAway(Pictures):
             self.assertEqual(raised.exception.code, "unknown_thing", given)
 
 
+class DrawnElsewhere(Pictures):
+    def test_a_picture_whose_workflow_is_nonsense_does_not_say_how(self):
+        for number, said in enumerate(("[]", "{}", '{"1": {"class_type": "KSampler"}}', '{"1": 5}', "[" * 100_000 + "]" * 100_000)):
+            with self.subTest(said[:40]):
+                thing = self.picture(f"{number}.png", {"prompt": said})
+                with self.assertRaises(Trouble) as raised:
+                    acting.use_thing(self.page, thing.id, "again")
+                self.assertEqual(raised.exception.code, "does_not_say_how")
+
+
 class Wearing(Shelf):
     def setUp(self):
         super().setUp()

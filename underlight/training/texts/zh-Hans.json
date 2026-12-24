@@ -51,6 +51,7 @@
  "trouble.training_none_yet": "还没有训练过画风。",
  "trouble.training_none_yet.train_pictures": "选图开始",
  "trouble.training_unknown": "这台电脑上没有这次训练。最近的：{known}。",
+ "trouble.training_damaged": "{folder} 里的训练记录读不出来，原样留着没有动。",
  "trouble.training_no_folder": "找不到文件夹 {given}。请给出完整路径。",
  "trouble.training_no_pictures": "{folder} 里没有图。",
  "trouble.training_no_pictures_yet": "“{name}”还没有图。",
