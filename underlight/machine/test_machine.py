@@ -275,6 +275,16 @@ class Cards(Case):
         self.assertIsInstance(result.gpus[0].vram_total_mb, Unknown)
         self.assertIsInstance(result.gpus[0].torch_builds, Unknown)
 
+    def test_a_card_on_the_driver_that_comes_with_windows_is_there(self):
+        self.host.cards = [
+            Adapter(NVIDIA, 0x2882, "Microsoft Basic Display Adapter", None, "10.0.26100.1"),
+            Adapter(INTEL, 0xA780, "Intel(R) UHD Graphics 770", 128, "31.0.101.5186"),
+        ]
+        self.host.smi = None
+        result = self.only()
+        self.assertEqual([c.vendor for c in result.gpus], ["nvidia", "intel"])
+        self.assertIn("driver is not installed", result.problems[0])
+
     def test_tool_fails_in_chinese(self):
         self.host.smi_code = 9
         self.host.smi_raw = "NVIDIA-SMI 无法运行，因为无法与驱动程序通信。\r\n".encode("gbk")

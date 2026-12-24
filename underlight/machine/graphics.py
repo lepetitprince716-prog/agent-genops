@@ -208,7 +208,8 @@ def graphics(host: Host, timeout: float = 5.0) -> Graphics | Unknown:
             capability = Unknown(reason) if value is None else f"{value:.1f}"
             builds = Unknown(reason)
             driver = Unknown(reason)  # the Windows number is not the NVIDIA release number
-        if "Basic Display" in adapter.name or "Basic Render" in adapter.name:
+        # Windows also calls a real card so while its own driver is missing
+        if vendor != "nvidia" and ("Basic Display" in adapter.name or "Basic Render" in adapter.name):
             continue
         others.append(
             Gpu(
