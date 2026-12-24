@@ -534,6 +534,25 @@ class Packages(unittest.TestCase):
             self.assertEqual(caught.exception.code, code)
 
 
+class Shared(unittest.TestCase):
+    def test_a_package_with_a_dash_in_its_name_is_there_once_for_all(self):
+        wheel = types.SimpleNamespace(name="lazy-loader", version="0.6", folder="lazy-loader-0.6-aaaaaaaa", module="lazy_loader")
+        offer = an_offer(needs=["lazy-loader"], python={"3.13": {"expects": {}, "wheels": [{"file": "a", "range": ">=0.4"}]}})
+        with mock.patch.object(packages, "wheels", return_value={"a": wheel}), mock.patch.object(packages, "this_python", return_value="3.13"), mock.patch.object(packages, "os", types.SimpleNamespace(name="nt")):
+            self.assertEqual(packages.needed(Path("nowhere"), offer, ["lazy-loader-0.5-bbbbbbbb"], lambda _: "", lambda _: False), ["lazy-loader-0.5-bbbbbbbb"])
+
+
+class Told(unittest.TestCase):
+    def test_a_piece_of_news_is_told_once_and_leaves_the_others(self):
+        state = {"news": [{"code": "a", "at": ""}, {"code": "b", "at": ""}]}
+        at_start.tell(state, "b", pack="Lens")
+        self.assertEqual([(one["code"], one.get("pack")) for one in state["news"]], [("a", None), ("b", "Lens")])
+
+    def test_the_size_is_told_as_a_person_reads_it(self):
+        with mock.patch.object(operations, "_bytes", return_value=2 * 10**6):
+            self.assertEqual(operations.size_of(mock.Mock(), an_offer()), operations.told_size(2 * 10**6))
+
+
 class Registry(InAFolder):
     def ask(self, status, reason=""):
         answer = mock.MagicMock()
