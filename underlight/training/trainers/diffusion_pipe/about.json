@@ -58,7 +58,7 @@
    "save_dtype": "bfloat16",
    "model": {"dtype": "bfloat16"},
    "adapter": {"type": "lora", "dtype": "bfloat16"},
-   "optimizer": {}
+   "optimizer": {"type": "adamw"}
   }
  },
  "runs": [
@@ -68,7 +68,7 @@
   "rank": "adapter.rank",
   "learning_rate": "optimizer.lr",
   "network": {"to": "adapter.type", "as": {"lora": "lora", "lokr": "lokr"}},
-  "optimizer": {"to": "optimizer.type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "automagic": "automagic"}},
+  "optimizer": {"to": "optimizer.type", "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "lion": "Lion", "prodigy": "Prodigy", "came": "CAME", "automagic": "automagic"}},
   "scheduler": {"to": "lr_scheduler", "as": {"constant": "constant", "constant_with_warmup": "constant", "linear": "linear", "cosine": "cosine"}},
   "warmup": {"to": "warmup_steps", "unless": [0]},
   "timesteps": {"to": "model.timestep_sample_method", "as": {"uniform": "uniform", "sigmoid": "logit_normal", "logit_normal": "logit_normal", "shift": "logit_normal"}},

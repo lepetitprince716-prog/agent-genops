@@ -55,6 +55,12 @@ class DiffusionPipe(Place):
         plan = self.plan()
         self.assertEqual(set(handing.hand(replace(plan, values={**plan.values, "alpha": 16})).left_out), {"alpha", "seed"})
 
+    def test_the_optimizer_always_has_a_name(self):
+        plan = self.plan()
+        for chosen, named in (("adamw8bit", "adamw8bit"), ("prodigy", "Prodigy"), ("muon", "adamw")):
+            handed = handing.hand(replace(plan, values={**plan.values, "optimizer": chosen}))
+            self.assertEqual((handed.files["settings.toml"]["optimizer"]["type"], "optimizer" in handed.left_out), (named, chosen == "muon"), "it ends with KeyError: 'type' where there is none")
+
     def test_a_copy_is_asked_for_words_between_brackets_too(self):
         words = "output_dir dataset max_steps save_every_n_steps epochs micro_batch_size_per_gpu"
         self.text("d/train.py", "".join(f"config['{name}']\n" for name in words.split()) + "if 'type' in config: pass\nconfig.get('rank', 1)\n")
