@@ -166,7 +166,7 @@ try {
                     elseif ($way -eq 'thirds') { $stream.Write($body, $from, [math]::Min(1000000, $body.Length - $from)) }
                     elseif ($way -eq 'restarts') { $stream.Write($body, 0, 2900000) }
                     elseif ($way -eq 'resets') { $stream.Write($body, $from, 1000000); $client.Client.LingerState = New-Object Net.Sockets.LingerOption $true, 0; $client.Client.Close() }
-                    elseif ($way -eq 'steady') { for ($at = $from; $at -lt $body.Length; $at += 100000) { $stream.Write($body, $at, [math]::Min(100000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
+                    elseif ($way -eq 'steady') { for ($at = $from; $at -lt $body.Length; $at += 100000) { for ($n = 0; $at -ge 1500000 -and $asked.Count -lt 2 -and $n -lt 400; $n++) { [Threading.Thread]::Sleep(50) }; $stream.Write($body, $at, [math]::Min(100000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
                     else { $stream.Write($body, $from, $body.Length - $from) }
                     $stream.Flush()
                 } catch { } finally { $client.Close() }
