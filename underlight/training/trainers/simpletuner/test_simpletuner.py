@@ -47,6 +47,14 @@ class SimpleTuner(Place):
         self.assertEqual(handing.hand(plan).files["config.json"]["pretrained_vae_model_name_or_path"], plan.files["checkpoint"])
         self.assertIn("folder", trainers.about.everyone()["SimpleTuner"].bases["illustrious"].files)
 
+    def test_a_picture_whose_shape_no_other_has_does_not_end_the_training(self):
+        """It wants a whole batch of every shape, and pads one only when it may and nobody named a number of repeats."""
+        plan = self.plan(f"{WORDS} allow_dataset_oversubscription")
+        Path(plan.here).mkdir(parents=True)
+        files = handing.hand(plan).files
+        self.assertIs(files["config.json"]["allow_dataset_oversubscription"], True)
+        self.assertNotIn("repeats", files["pictures.json"][0])
+
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
         style = Path(plan.here) / "style"

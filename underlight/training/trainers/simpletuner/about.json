@@ -28,8 +28,7 @@
     "caption_strategy": "textfile",
     "resolution": "{resolution}",
     "resolution_type": "pixel_area",
-    "cache_dir_vae": "{run}/prepared/pictures",
-    "repeats": 0
+    "cache_dir_vae": "{run}/prepared/pictures"
    },
    {"id": "words", "type": "local", "dataset_type": "text_embeds", "default": true, "cache_dir": "{run}/prepared/words"}
   ],
@@ -38,6 +37,7 @@
    "lora_type": "standard",
    "lora_format": "comfyui",
    "data_backend_config": "{here}/pictures.json",
+   "allow_dataset_oversubscription": true,
    "output_dir": "{here}/style",
    "tracker_run_name": "{name}",
    "report_to": "none",
