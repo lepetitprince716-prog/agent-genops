@@ -65,6 +65,29 @@ class SimpleTuner(Place):
         without = handing.hand(replace(plan, values={name: value for name, value in plan.values.items() if name != "noise_offset"} | {"leave_out_words": 0.1})).files["config.json"]
         self.assertEqual((without["noise_offset"], without["caption_dropout_probability"]), (0, 0.1))
 
+    def test_a_cosine_comes_down_once_and_ends_with_the_training(self):
+        """It takes the steps of the warm-up for the length of one swing, so nothing can warm up before it. Its cosine with restarts stands still or ends the training."""
+        plan = self.plan(f"{WORDS} lr_warmup_steps")
+        Path(plan.here).mkdir(parents=True)
+
+        def handed(**values):
+            now = handing.hand(replace(plan, values={**plan.values, **values}))
+            return *(now.files["config.json"].get(name) for name in ("lr_scheduler", "lr_warmup_steps")), {*now.left_out} & {"scheduler", "warmup"}
+
+        self.assertEqual(handed(scheduler="cosine"), ("cosine", plan.total, set()))
+        self.assertEqual(handed(scheduler="cosine", warmup=20), ("cosine", plan.total, {"warmup"}))
+        self.assertEqual(handed(scheduler="constant", warmup=20)[2], {"warmup"})
+        for name in ("linear", "polynomial", "constant_with_warmup"):
+            self.assertEqual(handed(scheduler=name, warmup=20), (name, 20, set()))
+        self.assertEqual(handed(scheduler="cosine_with_restarts"), (None, None, {"scheduler"}))
+
+    def test_an_optimizer_that_takes_no_scheduler_is_not_said_to_have_one(self):
+        plan = self.plan(f"{WORDS} lr_warmup_steps")
+        Path(plan.here).mkdir(parents=True)
+        for scheduler, left_out in (("cosine", True), ("constant", False)):
+            handed = handing.hand(replace(plan, values={**plan.values, "optimizer": "adamw_schedulefree", "scheduler": scheduler, "warmup": 20}))
+            self.assertEqual(("scheduler" in handed.left_out, "warmup" in handed.left_out, handed.files["config.json"]["lr_warmup_steps"]), (left_out, False, 20))
+
     def test_a_version_in_a_folder_of_its_own_is_found(self):
         plan = self.plan()
         style = Path(plan.here) / "style"
