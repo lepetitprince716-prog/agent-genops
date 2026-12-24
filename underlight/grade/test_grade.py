@@ -130,6 +130,7 @@ class WorkTest(unittest.TestCase):
         with mock.patch.object(rule, "graded", wraps=rule.graded) as graded, mock.patch.object(rule, "_filled", wraps=rule._filled) as searched, mock.patch.object(cube.Cube, "on", autospec=True, side_effect=cube.Cube.on) as looked_up:
             Grade(TOGETHER["all at once"], table).on(picture)
         self.assertEqual(sum(call.args[0].size // 3 for call in graded.call_args_list), colours)
+        self.assertLess(graded.call_count, 100, "pieces")
         self.assertEqual(sum(call.args[1].size // 3 for call in looked_up.call_args_list), colours)
         self.assertLess(sum(call.args[0].shape[1] for call in searched.call_args_list) * rule._HALVINGS / colours, 18, "steps of the long search for a colour")
 
