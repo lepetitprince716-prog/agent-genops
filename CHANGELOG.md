@@ -2,6 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
+- 2026-12-24: the secret scan of the whole history reads each object once. It copied the rest of the output for every object, and at 12,626 file versions (158 MB) that step alone ran past the 10-minute limit of the Privacy scan workflow; it now takes under 0.1 s. What is scanned does not change.
 - 2026-12-22: the privacy guard no longer takes the four-part version in a Python wheel file name for an IPv4 address. Only the version of a complete wheel name is spared; private-range addresses are refused there too, and every other address is still found.
 - 2026-12-22: the privacy guard accepts WOFF2 web fonts, so a page can carry the small font its titles are lettered with. Every byte of the file must belong to the header, the table directory, the compressed data or at most 3 zero bytes of padding; metadata, private data, font collections and renamed files are refused.
 - 2026-12-22: the doc-links step of `./check changed` also checks the heading a link names, by GitHub's anchor rules, and reads every Markdown file, because a renamed heading breaks links in files that did not change. It finds the 8 dead links below and skips code blocks.
