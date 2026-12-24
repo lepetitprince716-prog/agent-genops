@@ -47,13 +47,13 @@ export function pictureUnder(version) {
 }
 
 /** Whether this version was to become a picture and did not. */
+export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 /** The one button already draws a broken picture again, so the message on it does not offer the same a second time. */
 export const leftToSay = (version, trouble) => desk.cards.some(({ id }) => id === version.card) ? { ...trouble, repairs: trouble.repairs.filter(repair => repair.do !== 'draw_again') } : trouble
-export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 
-/** Whether this version is a wall of drafts, with nobody chosen yet. */
 /** A grey picture is a stage. */
 export const isBare = version => Boolean(version?.settings?.stage) && !version.card
+/** Whether this version is a wall of drafts, with nobody chosen yet. */
 export const isWall = version => version?.pieces?.length > 1 && desk.cards.find(card => card.id === version.card)?.gives === 'drafts'
 
 /** What was turned on a version since it was drawn, by whom and why. */

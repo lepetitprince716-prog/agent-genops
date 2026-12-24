@@ -12,6 +12,7 @@ from ..models import called, terms, told_size
 from . import known_messages, model_files, silent
 from .around import Around
 from .at_work import home_of
+from .folders import drive_of
 from .graphs import Graph, drawings, is_larger
 from .last_run import last_run
 
@@ -131,12 +132,12 @@ def memory_full(around: Around, failure: jobs.Failure, found: re.Match) -> Troub
 
 @says(r"No space left on device|WinError 112|not enough space on the disk|Errno 28")
 def disk_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
-    where = around.call.places.output
+    drive, name = drive_of(around.call.places.output)
     try:
-        free = told_size(shutil.disk_usage(where).free)
+        free = told_size(shutil.disk_usage(drive).free)
     except OSError:
         free = "0 GB"
-    return Trouble("disk_full", drive=where.drive or "/", free=free)
+    return Trouble("disk_full", drive=name, free=free)
 
 
 @says(r"extends past the end of the file|header is incomplete|corrupt or invalid|corrupt/incomplete|MetadataIncompleteBuffer|HeaderTooSmall|InvalidHeader|incomplete metadata|invalid header length|PytorchStreamReader failed|header too large")

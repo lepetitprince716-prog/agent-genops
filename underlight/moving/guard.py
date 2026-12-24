@@ -9,6 +9,7 @@ from typing import Any
 FEWEST_FREE = 0.6
 """GB. Below this Windows writes to the disk instead of working, and the mouse stands still."""
 _HALF = re.compile(r"(?<![a-z])(high|low)(?![a-z])|(high|low)(?=noise)", re.IGNORECASE)
+_PACKING = re.compile(r"(?<![a-z0-9])(fp\d+|bf16|int\d|nf4|e\dm\d(fn)?|scaled|mixed|q\d(_[a-z0-9])*|rank_?\d+|kj|comfyui|v(?=\d))(?![a-z])")
 
 
 class MemoryRanOut(RuntimeError):
@@ -21,7 +22,8 @@ def half_of(name: str) -> str:
 
 
 def _family(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", _HALF.sub("", PurePath(name.replace("\\", "/")).stem.lower()))
+    """Whose model it is and what for. The two files of a pair may be made small in different ways and come from different days, so numbers do not count."""
+    return re.sub(r"[^a-z]", "", _PACKING.sub("", _HALF.sub("", PurePath(name.replace("\\", "/")).stem.lower())))
 
 
 def wrong_pair(first: str, second: str) -> str:

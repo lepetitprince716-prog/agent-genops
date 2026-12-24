@@ -1061,6 +1061,11 @@ class Page(unittest.TestCase):
                     self.fail(f"{path.name} imports {place}, which is not there")
         self.assertGreater(asked, 60)
 
+    def test_what_is_said_about_a_function_stands_over_it(self):
+        """Two descriptions in a row leave one of them over something else."""
+        for path in self.PAGE.rglob("*.js"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)\*/\n\s*/\*\*", path.name)
+
     def test_words_on_a_slip_can_be_read_while_the_sheet_is_dark(self):
         """A question takes the lamp away from the sheet. So words follow the colour of the sheet, and only what has a light ground of its own keeps dark ink."""
         for name in ("saving", "lettering"):

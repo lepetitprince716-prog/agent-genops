@@ -670,6 +670,15 @@ class Whole(Case):
         self.assertEqual(redactor.text("D:/Users/example/x"), "D:/Users/<user>/x")
 
 
+class Report(Case):
+    def test_it_starts_as_its_help_says_also_with_the_python_of_the_portable(self):
+        # That Python is isolated: it finds nothing in the folder it is started in.
+        pack = Path(machine.__file__).resolve().parents[1]
+        done = subprocess.run([sys.executable, "-I", "-B", "machine", "--help"], cwd=pack, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("usage: python machine ", done.stdout)
+
+
 class ThisComputer(unittest.TestCase):
     def test_runs_in_time_and_names_nobody(self):
         until, really, began = {}, survey._Probe.result, time.monotonic()

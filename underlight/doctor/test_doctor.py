@@ -1,6 +1,10 @@
 import json
+import os
 import re
+import shutil
 import struct
+import subprocess
+import sys
 import unittest
 import uuid
 from dataclasses import replace
@@ -486,6 +490,32 @@ class Computer(Stage):
         self.assertEqual([one.trouble.facts["package"] for one in computer.engine(around)], ["whole-1"])
 
 
+class Folders(Stage):
+    def on_a_drive_of_its_own(self, folder: Path, free: float):
+        """This folder lies on another drive with so many bytes left; the first drive has room."""
+        self.during(mock.patch.object(os.path, "ismount", lambda path: Path(path) in (folder, Path(folder.anchor))))
+        self.during(mock.patch.object(shutil, "disk_usage", lambda path: SimpleNamespace(free=free if Path(path) == folder else 9e11)))
+
+    def test_a_full_drive_is_found_where_the_pictures_lie(self):
+        self.on_a_drive_of_its_own(self.places.output, 2e8)
+        wrong = self.codes()["disk_full"]
+        self.assertEqual(wrong["weight"], "stops")
+        self.assertIn(str(self.places.output), wrong["say"])
+        said = jobs.explained(self.call, jobs.Failure("OSError", "[Errno 28] No space left on device", "SaveImage")).told("en")["say"]
+        self.assertEqual(said, wrong["say"])
+
+    def test_a_full_drive_with_models_only_stops_no_picture(self):
+        self.on_a_drive_of_its_own(self.root / "models", 2e8)
+        told = self.codes()
+        self.assertNotIn("disk_full", told)
+        self.assertEqual(told["disk_nearly_full"]["weight"], "watch")
+
+    def test_a_folder_of_models_that_is_gone_is_told_before_the_first_start(self):
+        (self.root / "extra_model_paths.yaml").write_text(f"mine:\n  base_path: {self.root / 'gone'}\n  vae: vae\n", encoding="utf-8")
+        (self.root / "last_start.json").unlink()
+        self.assertIn("models_folder_gone", self.codes())
+
+
 class Report(Stage):
     def test_nothing_private_is_in_the_bytes(self):
         home = Path.home()
@@ -523,6 +553,23 @@ class OnlyABench(unittest.TestCase):
         for url, arguments in (("http://127.0.0.1:8188", ("main.py", "--base-directory", "x")), ("http://127.0.0.1:8188/", ("main.py", "--base-directory", "x")), ("http://127.0.0.1:8299", ("main.py",))):
             with self.subTest(url), mock.patch.object(places, "last_start", return_value=SimpleNamespace(url=url, arguments=arguments, places=None)), self.assertRaises(SystemExit):
                 break_it._bench()
+
+
+class Alone(unittest.TestCase):
+    def test_the_scripts_the_readme_names_lie_where_it_says(self):
+        for named in re.findall(r"python ([\w/]+\.py)", (HERE / "README.md").read_text(encoding="utf-8")):
+            self.assertTrue((HERE.parent / named).is_file(), named)
+
+    def test_without_the_toolbox_copying_says_where_a_message_goes(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder, "piece", "doctor", "copy_known.py")
+            script.parent.mkdir(parents=True)
+            shutil.copy(copy_known.__file__, script)
+            done = subprocess.run([sys.executable, "-B", str(script)], capture_output=True, encoding="utf-8", check=False)
+        self.assertEqual(done.returncode, 1)
+        self.assertRegex(done.stderr, r"^The list .*/known_messages\.json yourself\.$")
 
 
 class Headers(unittest.TestCase):

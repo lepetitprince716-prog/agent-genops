@@ -1,4 +1,4 @@
-"""Bring what the toolbox knows of ComfyUI's messages into the doctor, which has to work without it: `python underlight/doctor/copy_known.py`."""
+"""Bring what the toolbox knows of ComfyUI's messages into the doctor, which has to work without it: `python doctor/copy_known.py`."""
 import json
 import sys
 from pathlib import Path
@@ -16,4 +16,6 @@ def copied() -> str:
 
 
 if __name__ == "__main__":
+    if not SOURCE.exists():
+        raise SystemExit("The list this copies lies beside the pack only in the repository. Here write the pattern into doctor/known_messages.json yourself.")
     PACK.joinpath("doctor", "known_messages.json").write_text(copied(), encoding="utf-8", newline="\n")

@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -76,6 +77,18 @@ class List(unittest.TestCase):
         with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE_PACKS": "nowhere.json"}):
             os.environ.pop("UNDERLIGHT_DEV", None)
             self.assertEqual(offers()["gguf"].registry, "ComfyUI-GGUF")
+
+
+class ByHand(InAFolder):
+    def test_the_tools_of_who_builds_on_this_find_the_pack_in_a_folder_of_any_name(self):
+        piece = self.root / "underlight-piece"
+        shutil.copytree(HERE / "stories", piece / "packs" / "stories")
+        shutil.copy(HERE / "renew.py", piece / "packs")
+        for name, text in {"__init__": "", "packs/__init__": "", "packs/archive": "contents_of = read_archive = None", "packs/room": "free_port = None", "packs/theirs": "plain = None"}.items():
+            (piece / f"{name}.py").write_text(text)
+        for words in ((str(piece / "packs" / "stories"), "--help"), ("-c", f"import runpy; runpy.run_path({str(piece / 'packs' / 'renew.py')!r})")):
+            done = subprocess.run([sys.executable, "-B", *words], cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class Finding(InAFolder):

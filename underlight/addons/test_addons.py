@@ -1,4 +1,5 @@
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,22 @@ def pretend_hello(call: Call) -> Answer:
 def cards():
     return []
 '''
+WITH_A_CARD = '''
+from pathlib import Path
+from ..outside import OutsideCard, read_card
+
+def cards():
+    return [OutsideCard(**read_card(Path(__file__).parent)[0])]
+'''
+CARD = {
+    "id": "pretend", "envelope": "draw", "takes": {"idea": "words"}, "gives": "picture",
+    "controls": [{"id": "shape", "kind": "choice", "options": {"wide": {"paper": "A4"}}}, {"id": "border", "kind": "switch", "default": False}],
+    "choices": [{
+        "id": "by_hand", "graph": "scissors", "model": "", "writing": "by_hand", "tested": {"paper": "A4", "steps": 3}, "offers": {"paper": ["A4", "A5"]},
+        "dials": [{"id": "paper", "tried": ["A4"]}, {"id": "steps", "low": 1, "high": 9, "step": 1}],
+    }],
+}
+ITS_WORDS = [f"card.pretend.{name}" for name in ("name", "line", "asks", "shape", "shape.wide", "border", "knob.paper", "model.by_hand")]
 
 
 def state():
@@ -98,6 +115,46 @@ class Switching(trying.Desk):
             loading.begin(["pretend"])
         self.assertEqual(state(), before)
         self.assertNotIn("addons", settings.read(self.call()))
+
+    def test_what_a_language_lacks_is_said_in_english(self):
+        (self.home / "words" / "ko.json").unlink()
+        self.assertEqual(self.do("list_addons", language="ko")["addons"][0]["line"], "It costs.")
+        self.do("switch_addon", addon="pretend", on=True)
+        self.assertEqual(self.do("pretend_hello", language="ko")["said"], "hello en")
+        self.assertEqual([texts.everything(language)["pretend.hello"] for language in ("ko", "ja")], ["hello en", "hello ja"])
+
+    def test_changed_words_come_with_off_and_on(self):
+        self.do("switch_addon", addon="pretend", on=True)
+        self.write("words/en.json", json.dumps({"pretend.hello": "good evening"}))
+        self.assertEqual(self.do("pretend_hello")["said"], "hello en")
+        self.do("switch_addon", addon="pretend", on=False)
+        self.do("switch_addon", addon="pretend", on=True)
+        self.assertEqual(self.do("pretend_hello")["said"], "good evening")
+
+    def test_one_with_broken_words_hides_no_other_and_says_what_is_wrong(self):
+        shutil.copytree(self.home, self.home.with_name("another"))
+        self.write("words/ja.json", "{")
+        self.assertEqual([(one["id"], one["name"]) for one in self.do("list_addons")["addons"]], [("another", "another"), ("pretend", "pretend")])
+        with self.assertLogs("underlight"):
+            self.assertIn("ja.json", self.trouble("switch_addon", addon="pretend", on=True)["say"])
+
+    def test_a_card_that_lacks_a_text_is_refused_by_the_name_of_the_text(self):
+        (self.home / "writing").mkdir()
+        self.write("writing/by_hand.md", "Name the shapes.")
+        self.write("card.json", json.dumps(CARD))
+        self.write("__init__.py", WITH_A_CARD)
+        known = json.loads((self.home / "words" / "en.json").read_text(encoding="utf-8")) | {key: key for key in ITS_WORDS}
+        for lost in ITS_WORDS:
+            with self.subTest(lost), self.assertLogs("underlight"):
+                self.write("words/en.json", json.dumps({key: text for key, text in known.items() if key != lost}))
+                self.assertIn(f"no words for {lost})", self.trouble("switch_addon", addon="pretend", on=True)["say"])
+                self.assertNotIn("pretend", shelf.cards())
+        self.write("words/en.json", json.dumps(known))
+        self.do("switch_addon", addon="pretend", on=True)
+        for door in ("page", "chat"):
+            self.do("list_cards", door, "ja", card="pretend")
+            self.do("make", door, "ja", card="pretend", idea="a boat", prompt="a boat")
+        self.assertIn("pretend", [card["id"] for card in self.do("open_page", language="ja")["cards"]])
 
     def test_what_it_keeps_goes_with_one_click_on_or_off(self):
         kept = self.root / "user" / "underlight" / "addons" / "pretend"
