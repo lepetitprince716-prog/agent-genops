@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 from aiohttp import web
 
-from . import jobs, operations, pictures, places, requests, texts
+from . import jobs, operations, paths, pictures, places, requests, texts
 from .call import Call, Door, Missed, Talk
 from .comfy import Comfy
 from .troubles import Trouble
@@ -125,13 +125,16 @@ def open_door(server: Any) -> None:
 
 
 def ours(handler: Handler) -> Handler:
-    """Turn away other websites. One that points its own name at this computer gives itself away by the name; every other one by its origin."""
+    """Turn away other websites. One that points its own name at this computer gives itself away by the name; every other one by its origin.
+    An address that names a place on another computer leads nowhere."""
 
     @wraps(handler)
     async def guarded(request: web.Request) -> web.StreamResponse:
         host, origin = request.headers.get("Host", ""), request.headers.get("Origin")
         if not _is_this_computer(urlsplit(f"//{host}").hostname or "") or (origin is not None and urlsplit(origin).netloc.lower() != host.lower()):
             raise web.HTTPForbidden(text="this desk answers only to its own page")
+        if paths.elsewhere([*request.match_info.values()]):
+            raise web.HTTPNotFound()
         return await handler(request)
 
     return guarded

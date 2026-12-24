@@ -1,4 +1,6 @@
 """What another device in the network may do, what an AI may name, and what a file cannot say in our place."""
+import asyncio
+import contextlib
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
@@ -60,6 +62,24 @@ class AnotherDevice(Fetching):
         for path in ("C:/Users", "/etc/passwd", "~/x.png", "..\\x.png", "a/../../x.png", "\\\\nas\\x", "file:///x"):
             self.assertEqual(paths.whole({"settings": {"picture": path}}), path)
         self.assertEqual(paths.whole({"file": "pasted/a..b.png", "prompt": "~ a tram", "size": 3}), "")
+
+    def test_an_address_is_looked_up_on_this_computer_alone(self):
+        try:
+            from aiohttp import web
+            from underlight.hub import http_door
+        except ImportError:
+            self.skipTest("needs aiohttp")
+        looked = []
+
+        @http_door.ours
+        async def part(request):
+            looked.append(request.match_info["path"])
+            return web.Response()
+
+        for path in ("desk.js", "wall/place.js", "\\\\nas\\family\\a.js", "//nas/family/a.js", "\\/nas/a.js", "\\\\?\\UNC\\nas\\a.js"):
+            with contextlib.suppress(web.HTTPNotFound):
+                asyncio.run(part(SimpleNamespace(headers={"Host": "localhost:8188"}, match_info={"folder": "page", "path": path})))
+        self.assertEqual(looked, ["desk.js", "wall/place.js"])
 
     def test_who_asks_is_told_by_the_connection(self):
         try:
