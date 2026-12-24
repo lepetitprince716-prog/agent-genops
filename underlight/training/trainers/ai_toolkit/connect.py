@@ -104,9 +104,14 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
 
 
 def _lost(said: str) -> bool:
-    """It writes that the loss is no number, takes 0 instead and goes on, to an end that looks well. Five steps in a row do not come back."""
-    steps = re.split(r"\rstyle:[^\r\n]*?\| *\d+/\d+ \[[^\r\n]*?loss:", said)
-    return len(steps) > 6 and all("loss is nan" in step for step in steps[-6:-1])
+    """It writes that the loss is no number, takes 0 instead and goes on, to an end that looks well. Five steps in a row do not come back.
+
+    It draws its bar twice for a step, first with the new loss and then with the new number: what counts is the number, not the bar."""
+    parts = re.split(r"\rstyle:[^\r\n]*?\| *(\d+)/\d+ \[[^\r\n]*?loss:", said)
+    lost: dict[str, bool] = {}
+    for before, step in zip(parts[::2], parts[1::2]):
+        lost[step] = lost.get(step, False) or "loss is nan" in before
+    return len(lost) > 5 and all(list(lost.values())[-6:-1])
 
 
 def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:

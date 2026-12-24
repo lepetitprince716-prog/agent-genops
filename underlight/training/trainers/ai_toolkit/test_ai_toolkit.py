@@ -192,6 +192,16 @@ class AiToolkit(Place):
         self.assertEqual(self.heard(self.plan(), good + "".join("\nloss is nan\n" + step.format(n, "0.000e+00") for n in range(9, 17))).error, "not a number")
         self.assertIn("out of memory", self.heard(self.plan(), good + "\nOOM during training step 3 times in a row, aborting training").error)
 
+    def test_a_lost_loss_is_noticed_though_the_bar_is_drawn_twice_for_every_step(self):
+        """Once with the new loss and once with the new number, as in the log that a card left."""
+        def steps(numbers, said=""):
+            bar = f"\rstyle:  1%|x| {{}}/900 [00:01<00:01,  1.00s/it, lr: 1.0e-04 loss: {'0.000e+00' if said else '1.0e-01'}]"
+            return "".join(said + bar.format(n) + bar.format(n + 1) for n in numbers)
+
+        good, lost = steps(range(8)), "loss is nan\nloss is nan\n"
+        self.assertEqual(self.heard(self.plan(), good + steps(range(8, 14), lost)).error, "not a number")
+        self.assertEqual(self.heard(self.plan(), good + "".join(steps([n], lost if n % 2 else "") for n in range(8, 20))).error, "")
+
     def test_a_file_that_was_cut_off_is_laid_aside_before_it_goes_on(self):
         folder = self.place / "run" / "all" / "style"
         folder.mkdir(parents=True)
