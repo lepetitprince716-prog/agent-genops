@@ -358,6 +358,14 @@ class Desk(unittest.TestCase):
             told = desk.find_parts(self.chat)
         self.assertEqual((told.result["version"], told.next.given["settings"]["picture"]), (worn.id, worn.id))
 
+    def test_a_grey_picture_of_sixteen_bits_is_looked_at_as_it_is(self):
+        grey = np.linspace(0, 65535, 600).astype(np.uint16)[None].repeat(400, 0)
+        Image.fromarray(grey).save(self.root / "output" / "deep.png")
+        sheets.change(self.page, self.sheet, "v1", picture="deep.png")
+        with mock.patch.object(desk, "_seen", return_value=[]) as looked:
+            desk.find_parts(self.chat)
+        np.testing.assert_allclose(np.asarray(looked.call_args.args[1])[0], np.rint(grey[0] / 257)[:, None].repeat(3, 1), atol=1)
+
     def test_others_can_ask_how_many_faces_are_too_small_to_grow(self):
         self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]
         worn = self.lettered()
