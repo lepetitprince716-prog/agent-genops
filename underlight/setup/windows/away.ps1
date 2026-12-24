@@ -82,7 +82,12 @@ function Remove-Everything([string]$Folder) {
         $to = ''; if ($found.pictures) { $to = (Invoke-Pack $python $Pack 'save_the_pictures' @{ folder = $Folder }).result.to }
         Close-OurPrograms $found.folder $python $found.pack
         while (-not (Test-Free $found.folder)) { if (-not (Show-Told (Say 'setup.away.open' @{ folder = $found.folder }) 'RetryCancel' 'Warning')) { return } }
-        if ($found.pack) { [void](Invoke-Pack $python $found.pack 'remove_underlight'); $found = (Invoke-Pack $python $Pack 'what_goes' @{ folder = $Folder }).result }
+        if ($found.pack) {
+            $moved = (Invoke-Pack $python $found.pack 'remove_underlight').result.moved_to
+            # An AI starts this from the installed pack, and that has just moved itself.
+            $here = $Pack; if (-not (Test-Path -LiteralPath $here)) { $here = $moved }
+            $found = (Invoke-Pack $python $here 'what_goes' @{ folder = $Folder }).result
+        }
         if (Send-ToBin $found.goes) { $end = 'setup.away.done' } else { $end = 'setup.away.broke' }
         $words = @(Say $end @{ folder = $found.folder })
         if ($to) { $words += Say 'setup.away.saved' @{ to = $to } }

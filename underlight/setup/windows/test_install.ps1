@@ -126,7 +126,24 @@ try {
     Assert-Equal 'False' (Test-Free $ours 1) 'what a program holds open is noticed before anything goes'
     $held.Dispose()
     Assert-Equal 'True True' "$(Test-Free $ours 5) $(Test-Path "$ours\a.txt")" 'and the look itself changes nothing'
-    . (Join-Path $PSScriptRoot 'background.ps1')
+
+    $Pack = Join-Path $Home1 'installed'; [void][IO.Directory]::CreateDirectory($Pack); $asked = $said = $gone = ''; $yes = $false; $at = Get-Location
+    function Find-Python { 'python' }
+    function Close-OurPrograms { }
+    function Show-Question([string]$Words) { $script:asked = $Words; $script:yes }
+    function Show-Told([string]$Words) { $script:said = $Words }
+    function Send-ToBin([string[]]$Paths) { $script:gone = "$Paths"; $true }
+    function Invoke-Pack([string]$Python, [string]$From, [string]$Operation) {
+        if (-not (Test-Path -LiteralPath $From)) { throw "nothing is in $From" }
+        if ($Operation -eq 'remove_underlight') { [IO.Directory]::Move($From, "$From.disabled"); return [pscustomobject]@{ result = [pscustomobject]@{ moved_to = "$From.disabled" } } }
+        $still = ''; if (Test-Path -LiteralPath $Pack) { $still = $Pack }
+        [pscustomobject]@{ result = [pscustomobject]@{ folder = $ours; size = '4.8 GB'; pictures = 0; stays = @('my taxes.txt'); pack = $still; goes = @("$ours\a.txt") } }
+    }
+    Remove-Everything $ours
+    Assert-Equal "True True  " "$($asked.Contains('my taxes.txt')) $(Test-Path -LiteralPath $Pack) $gone $said" 'after a no nothing has changed, and the question named what is not from us'
+    $yes = $true; Remove-Everything $ours; Set-Location $at
+    Assert-Equal "$ours\a.txt True" "$gone $($said.StartsWith((Say 'setup.away.done' @{ folder = $ours })))" 'begun from the installed pack, which moves itself on the way, it still comes to the end'
+    foreach ($part in 'report', 'computer', 'background', 'away') { . (Join-Path $PSScriptRoot "$part.ps1") }
 
     $hold = Join-Path $Home1 'hold'; [IO.File]::WriteAllText($hold, '')
     $caller = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -Command `". '$PSScriptRoot\background.ps1'; Start-Apart '-NoProfile -Command while (Test-Path ''$hold'') { Start-Sleep 1 }'`""
