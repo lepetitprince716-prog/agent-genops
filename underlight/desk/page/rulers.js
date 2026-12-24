@@ -5,7 +5,7 @@ import { act, choose, draw, putOnTop, sendOrKeep, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
 import { canTry, giveBack, nameOfDial, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
 import { writings } from './controls.js'
-import { drawers, wornBase } from './wearing.js'
+import { drawers, modelRow } from './wearing.js'
 import { widest } from './table.js'
 import { sample } from './models.js'
 import { canGive, give } from './given.js'
@@ -189,7 +189,8 @@ export const door = {
   openStyles: () => drawers('style'),
   wearsStyles: () => !desk.card.page,
   others: () => desk.card.page ? [] : [desk.offers.has('open_training') && { name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }, canGive(desk.card) && { name: say('desk.give'), act: () => give(desk.card, model()) }].filter(Boolean),
-  extra: () => [...writings(), ...wornBase()]
+  first: modelRow,
+  extra: writings
 }
 
 const whileTurning = { ...door, heed: act => view(() => { if (desk.turning && desk.card) act() }), key: () => desk.turning && door.button }

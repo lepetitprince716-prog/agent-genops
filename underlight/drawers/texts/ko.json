@@ -57,6 +57,7 @@
  "drawers.group.fits": "{model}에 맞음",
  "drawers.group.unsure": "맞는지 알 수 없음",
  "drawers.group.other": "다른 모델용",
+ "drawers.group.helper": "모델을 돕는 파일, 화풍 아님",
  "drawers.group.all": "전체",
  "drawers.group.in_hand": "지금 쓰는 모델",
  "drawers.group.ready": "바로 그릴 수 있음",

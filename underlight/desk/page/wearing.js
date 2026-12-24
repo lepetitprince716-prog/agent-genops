@@ -1,6 +1,6 @@
 import { h } from './dom.js'
-import { say } from './server.js'
-import { desk, drawnFromWords, show, top, turnedSince } from './state.js'
+import { ask, say, spoken } from './server.js'
+import { desk, drawnFromWords, model, show, top, turnedSince } from './state.js'
 import { turn } from './live.js'
 import { differs } from './dials.js'
 import { fileName } from './names.js'
@@ -11,13 +11,48 @@ import { packs } from './packs.js'
 
 const worn = name => desk.touched[name] ?? turnedSince(drawnFromWords(top()))[name]?.to ?? drawnFromWords(top())?.settings[name]
 
+const titles = new Map()
+/** The name the shelf has for a file. Until it is told, the file's own. */
+function titleOf(file) {
+  const key = `${spoken()} ${file}`
+  if (!titles.has(key)) {
+    titles.set(key, fileName(file).replaceAll('_', ' '))
+    ask('about_thing', { id: file }).then(({ ok, result }) => { if (ok) { titles.set(key, result.name); show() } })
+  }
+  return titles.get(key)
+}
+
+/** What draws now: the model and the styles, each with its shelf, whether the person set it, and else who did. */
+export function drawsWith() {
+  if (!desk.card || desk.card.page || !desk.offers.has('open_drawer')) return []
+  const turned = turnedSince(drawnFromWords(top())), base = worn('base'), styles = worn('styles') ?? [], choice = desk.card.models.find(({ id }) => id === model())
+  if (!choice?.called) return []
+  const setBy = (mine, ...names) => ({ mine, by: mine ? '' : names.map(name => turned[name]).find(its => its && !its.held && its.by !== 'person')?.by ?? '' })
+  return [
+    { on: 'base', name: base ? titleOf(base) : choice.called, ...setBy(Boolean(desk.model || desk.touched.base), 'base', 'model') },
+    { on: 'style', name: styles.length ? `${titleOf(styles[0].name)}${styles.length > 1 ? ` +${styles.length - 1}` : ''}` : say('desk.no_style'), ...setBy('styles' in desk.touched, 'styles') }
+  ]
+}
+
+/** Each opens exactly its shelf. */
+export function drawsWithActs() {
+  const both = drawsWith().map(({ on, name, mine, by }) => {
+    const words = by ? `${by}${say('knobs.colon')}${name}` : name
+    return h('button', { type: 'button', class: 'act draws', title: words, 'aria-label': `${say(`drawers.${on}`)}${say('knobs.colon')}${words}`, onclick: () => drawers(on) }, h('span', { class: mine ? 'mine' : '' }, words), icon('more'))
+  })
+  return both.length > 0 && h('div', { class: 'with' }, ...both)
+}
+
 let base = null
-/** The base model somebody chose instead of the card's own. The styles are rulers. */
-export function wornBase() {
-  const name = worn('base')
-  if (!name || !desk.offers.has('open_drawer')) return []
-  base ??= h('button', { type: 'button', class: 'act', onclick: () => drawers('base') }, icon('more'), h('span'))
-  base.lastChild.textContent = `${say('drawers.base')}  ${fileName(name)}`
+/** The model above the values. The styles are rulers there. */
+export function modelRow() {
+  const [its] = drawsWith()
+  if (!its) return []
+  base ??= h('button', { type: 'button', class: 'act draws', onclick: () => drawers('base') }, h('span', { class: 'quiet' }), h('span'), icon('more'))
+  const [what, name] = base.children
+  what.textContent = say('drawers.base')
+  name.textContent = its.name
+  name.className = its.mine ? 'mine' : ''
   return [base]
 }
 

@@ -112,7 +112,7 @@ def let_ai_read_pictures(call: Call, yes: Annotated[bool, "What the person chose
 def _style(style: order.Style, face: bool) -> dict[str, Any]:
     facts = style.thing.facts
     return {
-        **_model(style.thing, face, style.used), "state": style.fit.state, "needs": style.fit.needs, "worn": style.worn is not None, "trigger": trigger(style.thing),
+        **_model(style.thing, face, style.used), "state": style.fit.state, "needs": style.fit.needs, "helper": facts.helper, "worn": style.worn is not None, "trigger": trigger(style.thing),
         "strength": style.worn if style.worn is not None else facts.strength or 1, "made_for": facts.made_for if facts.made_for != style.fit.needs else "",
     }
 

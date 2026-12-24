@@ -57,6 +57,7 @@
  "drawers.group.fits": "{model} に合う",
  "drawers.group.unsure": "合うか不明",
  "drawers.group.other": "ほかのモデル用",
+ "drawers.group.helper": "モデルを助けるファイル（画風ではありません）",
  "drawers.group.all": "すべて",
  "drawers.group.in_hand": "いま使っているモデル",
  "drawers.group.ready": "すぐ描ける",

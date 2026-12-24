@@ -92,6 +92,8 @@
  "desk.connect": "Connect my AI",
  "desk.connected": "{who} connected",
  "desk.set": "Appearance and language",
+ "desk.shelves": "Models and styles",
+ "desk.no_style": "No LoRA",
  "desk.light": "Appearance",
  "desk.light.night": "Night",
  "desk.light.lit": "Daylight",

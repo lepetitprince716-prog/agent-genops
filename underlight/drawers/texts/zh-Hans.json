@@ -57,6 +57,7 @@
  "drawers.group.fits": "适合 {model}",
  "drawers.group.unsure": "不一定合用",
  "drawers.group.other": "给别的模型用的",
+ "drawers.group.helper": "帮模型做事的文件，不是画风",
  "drawers.group.all": "全部",
  "drawers.group.in_hand": "正在用它画",
  "drawers.group.ready": "可以直接画",

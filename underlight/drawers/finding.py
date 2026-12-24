@@ -34,7 +34,7 @@ def find_things(
         return Answer(_page(told, len(found), after, unread))
     found, unread = order.styles(call, lib, hand, words, 8)
     told = [_style(style) for style in found[after : after + BEST]]
-    best = found[after] if found[after : after + 1] and found[after].fit.state == "fits" and words else None
+    best = found[after] if found[after : after + 1] and found[after].fit.state == "fits" and not found[after].thing.facts.helper and words else None
     wear = {"idea": "...", "prompt": "...", **({"model": hand.choice} if hand.choice else {}), "settings": {"styles": [{"id": best.thing.file.id}]}} if best else {}
     return Answer({"for": hand.kind, **_page(told, len(found), after, unread)}, Next("make", wear, call.say("drawers.next.wear")) if best else None)
 
@@ -47,7 +47,7 @@ def _page(told: list[dict[str, Any]], total: int, after: int, unread: int) -> di
 def _style(style: order.Style) -> dict[str, Any]:
     told, fit = style.thing.facts, style.fit
     return {
-        "id": style.thing.file.id, "name": style.thing.title, "fits": "yes" if fit.state == "fits" else f"no, made for {fit.needs or 'another model'}" if fit.state == "other" else "not sure",
+        "id": style.thing.file.id, "name": style.thing.title, "fits": "no, this is a helper file and no style" if told.helper else "yes" if fit.state == "fits" else f"no, made for {fit.needs or 'another model'}" if fit.state == "other" else "not sure",
         **({"trigger": trigger(style.thing)} if told.triggers else {}), **({"strength": told.strength} if told.strength else {}),
         **({"made_for": told.made_for} if told.made_for and told.made_for != fit.needs else {}), **({"on_the_sheet": style.worn} if style.worn is not None else {}),
     }

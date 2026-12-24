@@ -38,7 +38,7 @@ class Base:
 
 
 def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Style], int]:
-    """Worn ones first, then those that fit, then the rest. Among equals the better answer to the words, then the last used, those with a picture, the newest."""
+    """Worn ones first, then those that fit, then the rest, and last what is no style. Among equals the better answer to the words, then the last used, those with a picture, the newest."""
     things, unread = lib.look(call, "style", patience)
     # A node of the graph loads files only; the desk also knows styles that are words.
     things = [*things, *(style for style in word_styles(call) if hand.card and hand.fit(lib, style).state == "fits")]
@@ -50,7 +50,7 @@ def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, sh
         if not score:
             continue
         style = Style(thing, hand.fit(lib, thing), worn.get(same(thing.file.name)), lib.used(thing.file.name))
-        found.append(((style.worn is None, _STATES[style.fit.state], not thing.read, -score, -style.used, not shown(thing), -thing.file.changed), style))
+        found.append(((style.worn is None, thing.facts.helper, _STATES[style.fit.state], not thing.read, -score, -style.used, not shown(thing), -thing.file.changed), style))
     return [style for _, style in sorted(found, key=lambda one: one[0])], unread
 
 

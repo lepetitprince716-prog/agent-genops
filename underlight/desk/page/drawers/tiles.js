@@ -3,7 +3,7 @@ import { say, spoken } from '../server.js'
 
 export const face = (item, width) => `/underlight/drawers/face/${item.id}?width=${width}&at=${item.face}`
 
-const groupOf = { style: item => item.worn ? 'worn' : item.state, base: item => item.way }
+const groupOf = { style: item => item.worn ? 'worn' : item.helper ? 'helper' : item.state, base: item => item.way }
 
 /** One drawer full of pictures, with a heading wherever another group begins. */
 export function tiles(place, state, { pick, more, node, allow, away, teach }) {
@@ -13,10 +13,10 @@ export function tiles(place, state, { pick, more, node, allow, away, teach }) {
     const title = picture ? item.begins && when(item.made) : heading(state, groupOf[state.on](item), node)
     const begins = title && title !== group
     if (title) group = title
-    // Beside the styles somebody could take, never among those that are worn.
+    // Beside the styles somebody could take, never among those that are worn or are none.
     const first = begins && !item.worn && own
     if (first) own = null
-    return [begins && h('h3', {}, title), first, picture ? painting(item, pick) : tile(item, state.on, pick)].filter(Boolean)
+    return [first && item.helper && first, begins && h('h3', {}, title), !item.helper && first, picture ? painting(item, pick) : tile(item, state.on, pick)].filter(Boolean)
   })
   if (own) parts.push(own)
   const end = h('div', { class: 'end' },
@@ -33,7 +33,7 @@ export function tiles(place, state, { pick, more, node, allow, away, teach }) {
 
 function heading({ on, hand }, group, node) {
   if (group === 'worn' && node) return say('drawers.group.here')
-  if (on === 'style' && !hand.known && group !== 'worn') return say('drawers.group.all')
+  if (on === 'style' && !hand.known && !['worn', 'helper'].includes(group)) return say('drawers.group.all')
   if (on === 'base' && node && group !== 'in_hand') return say('drawers.group.all')
   return say(`drawers.group.${group}`, { model: hand.name })
 }

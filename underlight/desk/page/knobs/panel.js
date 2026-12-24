@@ -23,9 +23,9 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 /** Everything that can be turned on the sheet in front. What a door is stands in the README. */
 export function panel(door) {
   const { say } = door
-  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizeSays = el('div', 'knob-brought'), sizes = el('div', 'knob-sizes', shapes, sideRow, sizeSays), lists = el('div', 'knob-lists'), listsSay = el('div', 'knob-brought'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
+  const first = el('div', 'knob-extra'), rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizeSays = el('div', 'knob-brought'), sizes = el('div', 'knob-sizes', shapes, sideRow, sizeSays), lists = el('div', 'knob-lists'), listsSay = el('div', 'knob-brought'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
   const lamps = several({ door, pick, turn: (values, still) => door.turn(values, { still }), letGo: () => door.letGo() })
-  const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, rulers, extra, sizes, lists, listsSay, others, foot))
+  const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, first, rulers, extra, sizes, lists, listsSay, others, foot))
   const made = new Map()
   let known = '', now = {}, knobs = []
 
@@ -220,9 +220,10 @@ export function panel(door) {
     foot.hidden = !key && !when.childElementCount
     if (lamps.busy() || wanted.some(({ its }) => its.busy())) return
     // a row that comes or goes would move the ruler away from under the hand
-    const more = door.extra?.() ?? []
-    extra.hidden = !more.length
-    if (more.length !== extra.childElementCount || more.some((one, place) => extra.children[place] !== one)) extra.replaceChildren(...more)
+    for (const [place, more] of [[first, door.first?.() ?? []], [extra, door.extra?.() ?? []]]) {
+      place.hidden = !more.length
+      if (more.length !== place.childElementCount || more.some((one, n) => place.children[n] !== one)) place.replaceChildren(...more)
+    }
   }
   door.heed(show)
   return element

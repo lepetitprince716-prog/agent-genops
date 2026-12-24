@@ -22,7 +22,7 @@ export const envelopes = () => NAMES.map(id => ({ id, name: say(`desk.envelope.$
 /** What takes the whole table goes when an envelope opens over it. What was begun with it waits. */
 const WHOLE_TABLE = ['savingOn', 'lettersOn']
 
-export const openEnvelope = id => settle(() => { if (WHOLE_TABLE.includes(toolOn())) putAway(); Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
+export const openEnvelope = id => settle(() => { if (WHOLE_TABLE.includes(toolOn())) putAway(); Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: '' }); show(); return Promise.resolve() })
 
 const nameOn = card => card.id === 'own' && narrow.matches ? say('desk.title.snap') : card.name
 

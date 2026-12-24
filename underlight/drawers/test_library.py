@@ -1,5 +1,7 @@
+import contextlib
 import json
 import os
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -9,8 +11,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from underlight import models
 from underlight.cards import shelf
-from underlight.drawers import blocks, families, files, fit, gallery, hand, header, library, made_up, order, search
+from underlight.drawers import blocks, facts, families, files, fit, gallery, hand, header, library, made_up, order, ours, search
 from underlight.hub import places
 from underlight.hub.call import Call
 
@@ -155,6 +158,38 @@ class Listing(Shelf):
         os.utime(path, (1, 1))
         library.library(self.page).look_again()
         self.assertEqual(library.library(self.page).family(self.look("style")[0]).id, "sdxl")
+
+    def test_a_file_that_helps_a_model_is_no_style_and_comes_last(self):
+        self.style("anima_ref_adapter_v2", notes={"anima_ref_adapter": "v2"})
+        self.style("depth", notes={"hayate_control": "1"})
+        self.style("change it", notes={"adapter_config": '{"format": "moss-edit-lora"}'})
+        self.style("openpose_controlnet")
+        self.style("controlled chaos", notes={"ss_control": "0"})
+        self.style("ink", "krea2")
+        found, _ = order.styles(self.page, library.library(self.page), hand.Hand(), "", 20)
+        self.assertEqual({style.thing.title for style in found if style.thing.facts.helper}, {"anima ref adapter v2", "depth", "change it", "openpose controlnet"})
+        self.assertEqual({style.thing.title for style in found[:2]}, {"ink", "controlled chaos"})
+
+    def test_a_file_of_our_list_that_no_style_names_is_a_helper(self):
+        known = models.catalogue()
+        named = {id for style in known["styles"].values() for id in style["files"]}
+        for id, one in known["files"].items():
+            if one["folder"] == "loras":
+                file = mock.Mock(kind="style", size=one["bytes"], path=Path(one["name"]), notes=())
+                self.assertEqual(ours.told(file, facts.Facts()).helper, id not in named, id)
+
+    def test_an_index_from_before_helpers_were_told_reads_the_styles_again_and_keeps_the_rest(self):
+        self.style("s", notes={"hayate_control": "1"})
+        self.look("style")
+        library.close_all()
+        [index] = self.root.rglob("seen.db")
+        with contextlib.closing(sqlite3.connect(index)) as old, old:
+            old.execute("update files set facts = '{}'")
+            old.execute("insert into used values ('kept', 5)")
+            old.execute("pragma user_version = 1")
+        self.assertEqual([thing.facts.helper for thing in self.look("style")], [True])
+        self.assertEqual(library.library(self.page).used("kept"), 5)
+        self.assertFalse(list(self.root.rglob("seen-damaged-*")))
 
     def test_a_file_from_before_1970_comes_last_and_the_drawer_opens(self):
         for name, date in ("new", 2_000_000_000), ("old", -1_000_000_000), ("begun", 0):

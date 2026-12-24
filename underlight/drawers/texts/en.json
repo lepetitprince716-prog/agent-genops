@@ -57,6 +57,7 @@
  "drawers.group.fits": "Fit {model}",
  "drawers.group.unsure": "May or may not fit",
  "drawers.group.other": "For other models",
+ "drawers.group.helper": "Helper files, not styles",
  "drawers.group.all": "All",
  "drawers.group.in_hand": "Drawing with this one",
  "drawers.group.ready": "Ready to draw",

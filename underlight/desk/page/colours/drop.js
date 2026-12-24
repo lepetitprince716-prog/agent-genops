@@ -20,7 +20,7 @@ const way = () => ['bring_drawing', 'bring_picture'].find(one => desk.offers.has
 async function bring(file) {
   if (!file || desk.bringing || desk.closed || await desk.speaks?.bring?.(file) || await desk.outside?.bring(file) || await desk.workflows?.bring(file)) return
   const title = file.name.replace(/\.\w+$/, ''), address = URL.createObjectURL(file)
-  Object.assign(desk, { bringing: { address, title }, open: '', turning: false, connecting: false, menu: false, trouble: null })
+  Object.assign(desk, { bringing: { address, title }, open: '', turning: false, connecting: false, menu: '', trouble: null })
   show()
   try {
     if (!await canBeRead(file)) return void (desk.trouble = { code: 'file_not_read', facts: {}, say: say('desk.file_not_read', { file: file.name }), repairs: [] })

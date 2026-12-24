@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 log = logging.getLogger("underlight")
-_SHAPE = 1
+_SHAPE = 2
+"""Since 2 a file also says whether it is a helper and no style. What was read of the files before that is read once more, the rest stays."""
 _TABLES = """
 create table if not exists files (path text primary key, kind text not null, stamp text not null, sizes text not null, facts text not null);
 create table if not exists sizes (id text primary key, blocks text not null);
@@ -39,11 +40,15 @@ class Store:
     def _open(self) -> None:
         self._known = sqlite3.connect(self._path, check_same_thread=False, timeout=10)
         try:
-            if self._known.execute("pragma user_version").fetchone()[0] not in (0, _SHAPE):
+            before = self._known.execute("pragma user_version").fetchone()[0]
+            if before not in (0, 1, _SHAPE):
                 raise sqlite3.DatabaseError("written by another version")
             self._known.execute("pragma journal_mode = wal")
             self._known.execute("pragma synchronous = normal")
             self._known.executescript(_TABLES)
+            if before == 1:
+                with self._known:
+                    self._known.execute("delete from files where kind = 'style'")
             self._known.execute(f"pragma user_version = {_SHAPE}")
             self._known.execute("select count(*) from files").fetchone()
         except sqlite3.DatabaseError:

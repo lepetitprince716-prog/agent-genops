@@ -5,6 +5,7 @@ import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, redraw, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
+import { drawsWith, drawsWithActs } from './wearing.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
@@ -167,7 +168,7 @@ const deeper = depth => { if ((desk.depth === 'first') !== (depth === 'first')) 
 function tune() {
   const door = act('tune', say('desk.tune'), { onclick: () => { if (isTraced(top())) return take(top().card); if (mover(top())) { deeper('more'); return take(top().card) } Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } })
   door.append(...undrawnValues().slice(0, SEEN).map(({ name, was, to, by }) => h('b', { class: by ? '' : 'mine' }, `${name} ${was === '' ? '' : `${was} → `}${to}`)))
-  return h('div', { class: 'acts hold' }, door)
+  return h('div', { class: 'acts hold' }, door, drawsWithActs())
 }
 const SEEN = 3
 
@@ -204,7 +205,7 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape)), fetches = Boolean(lack?.bytes && ['rest', 'hand'].includes(kind))
   fill(givePlace, [spoken(), kind, card, tool, desk.kind, desk.given?.card], () => [given(kind, card, tool)].filter(Boolean))
-  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card], () => tops(kind, card, tool, version, begun, fetches))
+  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card, drawsWith()], () => tops(kind, card, tool, version, begun, fetches))
   // an own picture that stands upright has its cards beside it: there the one that fits comes first
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
   if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
@@ -268,7 +269,7 @@ view(() => {
   const onTop = kind === 'hand' && shows.next
   if (onTop !== (next.place.parentElement !== say_)) onTop ? givePlace.before(next.place) : say_.prepend(next.place)
   if (onTop) say_.hidden = true
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version)], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && (begun || isTraced(version)) && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version), drawsWith()], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && (begun || isTraced(version)) && tune(), button()])
   const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
   anewPlace.hidden = !anew
   fill(anewPlace, anew && [spoken()], () => anew ? [act('pen', say('desk.draw_new'), { onclick: drawNew })] : [])

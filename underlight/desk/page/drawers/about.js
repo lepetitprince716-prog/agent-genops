@@ -19,6 +19,8 @@ function style(item, { act, given, state, wear, choose, back, drawWith }) {
   const worn = state.styles.find(known => known.name === item.file)
   const strength = h('input', { type: 'range', min: '0', max: '2', step: '0.05', value: String(worn?.strength ?? item.strength ?? 1), id: 'strength', oninput: () => { shown.value = Number(strength.value).toFixed(2); if (worn) wear(item, Number(strength.value)) } })
   const shown = h('output', { for: 'strength' }, Number(strength.value).toFixed(2))
+  // on the desk a file that is no style has no use; a node of ComfyUI may load it
+  if (item.helper && !given.choose && !worn) return [h('h2', {}, item.name), h('p', {}, say('drawers.group.helper')), ...file(item, act, given)]
   const fits = item.state !== 'other'
   return [
     h('h2', {}, item.name),

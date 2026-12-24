@@ -92,6 +92,8 @@
  "desk.connect": "连上我的 AI",
  "desk.connected": "{who} 已连上",
  "desk.set": "外观和语言",
+ "desk.shelves": "模型和画风",
+ "desk.no_style": "不用 LoRA",
  "desk.light": "外观",
  "desk.light.night": "夜里",
  "desk.light.lit": "白天",

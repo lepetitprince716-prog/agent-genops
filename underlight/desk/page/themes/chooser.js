@@ -27,7 +27,7 @@ async function send(change, sent) {
 const styles = document.head.appendChild(h('style', {}))
 async function dress() {
   const { when, own } = chosen(), wanted = JSON.stringify([when, own])
-  if (!desk.menu || shown === wanted) return
+  if (desk.menu !== 'look' || shown === wanted) return
   shown = wanted
   const css = await colours(chosen(), '&pieces')
   if (css && shown === wanted) styles.textContent = css

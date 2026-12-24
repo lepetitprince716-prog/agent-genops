@@ -253,6 +253,12 @@ class Wearing(Shelf):
         found = finding.find_things(self.chat, "style", model="krea2").result["found"]
         self.assertEqual([(one["name"], one["fits"]) for one in found], [("fog", "yes"), ("rain", "no, made for Anima")])
 
+    def test_the_ai_is_told_that_a_helper_file_is_no_style(self):
+        self.style("reed controlnet")
+        answer = finding.find_things(self.chat, "style", words="reed", model="anima")
+        self.assertEqual([one["fits"] for one in answer.result["found"]], ["no, this is a helper file and no style"])
+        self.assertIsNone(answer.next)
+
     def test_again_draws_with_the_same_words_and_styles(self):
         told = self.make(settings={"styles": [{"id": self.id("rain"), "strength": 0.6}], "seed": 7}).result
         made_up.picture(self.root / "output" / "a.png")

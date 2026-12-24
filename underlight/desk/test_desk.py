@@ -884,6 +884,30 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [False, True, [["LoRA", "ink 0.8", "desk.none"]]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_what_draws_now_is_named_and_only_what_the_person_chose_counts_as_theirs(self):
+        code = self.ROOM + """
+            globalThis.addEventListener = () => {}
+            const { drawsWith } = await import('./wearing.js'), told = []
+            const say = () => told.push(drawsWith().map(({ on, name, mine, by }) => [on, name, mine, by]))
+            Object.assign(desk, { offers: new Set(['open_drawer']), model: '', touched: {} })
+            Object.assign(desk.card, { page: '', models: [{ id: 'a', called: 'Anima Turbo' }, { id: 'b', called: 'Krea 2 Turbo' }] })
+            desk.sheet = paper('a', { card: desk.card.id, choice: 'a', settings: {} })
+            say()
+            desk.sheet = paper('a', { card: desk.card.id, choice: 'a', settings: {}, turned: { styles: { was: [], to: [{ name: 'mine/ink.safetensors', strength: 0.8 }], by: 'Claude' } } })
+            say()
+            Object.assign(desk, { model: 'b', touched: { styles: [] } })
+            say()
+            console.log(JSON.stringify(told))
+            process.exit(0)
+        """
+        instead = {"drawers/drawers.js": "export const openDrawers = () => {}, lookAgain = () => {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = 0, unfinished = 0"}
+        self.assertEqual(self.played(code, instead), [
+            [["base", "Anima Turbo", False, ""], ["style", "desk.no_style", False, ""]],
+            [["base", "Anima Turbo", False, ""], ["style", "ink", False, "Claude"]],
+            [["base", "Krea 2 Turbo", True, ""], ["style", "desk.no_style", True, ""]],
+        ])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_value_only_one_card_has_is_called_as_on_that_card_and_never_by_its_key(self):
         code = self.ROOM + """
             const { nameOfDial } = await import('./dials.js')

@@ -190,6 +190,9 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   .held .words { margin-top: auto }
   .rest .words { padding: 16px var(--space-sheet) 20px; gap: 10px }
   :is(.rest, .taken) .top { flex-wrap: wrap; gap: 0 14px }
+  /* the way back stands beside the title, what draws has the line below for itself */
+  .rest .top .acts:has(> .hold) { display: contents; & > .act { order: 1 } & > .hold { order: 2; flex: 1 1 100%; margin: 0 } }
+  .rest .top:has(.hold) h2 { flex: 1 }
   .rest .foot { flex-wrap: wrap; gap: 6px 10px }
   .rest .foot .key { flex: 1 0 auto }
   .rest .words .slip.first { --slip-by: 12px }
@@ -210,6 +213,17 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .tall .hold .act { justify-content: flex-start }
 .hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
 .hold .act b { white-space: nowrap }
+/* what draws now stands beside the values: its name, and yellow under it where the person chose it */
+.draws, .hold .draws { min-width: 0; max-width: 100%; flex-wrap: nowrap; white-space: nowrap; gap: 3px }
+.draws span { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.draws .mine { background: var(--yours); color: var(--you-ink); padding: 0 7px; border-radius: 2px }
+.draws .quiet { flex: none; margin-right: 7px }
+.hold:has(> .with) { flex-wrap: wrap; gap: 0 16px }
+.top .hold:has(> .with), .say .hold:has(> .with) { align-items: flex-start }
+.with { display: flex; flex-wrap: wrap; gap: 0 16px; flex: 1 1 165px; min-width: 0 }
+.top.wraps .hold:has(> .with) { flex: 1 1 100% }
+.say .hold:has(> .with) { flex: 1 1 240px; min-width: 0 }
+.top.wraps .with .act svg { display: block }
 /* a card that asks for much: what one chooses scrolls, its button stays */
 .tall.taken .words > .before { grid-template-columns: minmax(0, 1fr) }
 .tall.taken .before > * { grid-area: auto; justify-self: start }

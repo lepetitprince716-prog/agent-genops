@@ -16,13 +16,17 @@ _LONGEST_NOTE = 4_000_000
 _IN_EVERY_PICTURE = 0.98
 _SAYS_NOTHING = re.compile(r"^(?:\d+(?:girl|boy|other)s?|solo|highres|absurdres|masterpiece|(?:best|high|good|normal|low|worst) quality|very aesthetic|aesthetic|newest|recent|safe|general|simple background|white background|looking at viewer)$")
 
+_HELPS = re.compile(r"(?:^|_)(?:ref_adapter|control|control_channels)$")
+_FOR_EDITING = re.compile(r'"format"\s*:\s*"[\w-]*(?:edit|control|adapter)')
+
 
 @dataclass(frozen=True)
 class Facts:
     """What a file and the notes beside it say. An empty field means that nobody says it.
 
     `triggers_sure` is False when the words are only what every training picture had in common. `page` is where its maker
-    published it; a file without one is private to this person.
+    published it; a file without one is private to this person. `helper`: it lies among the styles and is none, a model
+    loads it to follow a pose, to look at another picture or to draw in fewer steps.
     """
 
     title: str = ""
@@ -37,6 +41,7 @@ class Facts:
     changes_reader: bool = False
     has_picture: bool = False
     readable: bool = True
+    helper: bool = False
 
     def told(self) -> dict[str, Any]:
         return {name: value for name, value in asdict(self).items() if value != getattr(_NOTHING, name)}
@@ -94,6 +99,7 @@ def _from_header(notes: dict[str, str]) -> dict[str, Any]:
         "mark": _line(notes.get("sshs_model_hash") or notes.get("modelspec.hash_sha256")).removeprefix("0x").lower()[:12],
     }
     known["has_picture"] = notes.get("modelspec.thumbnail", "").startswith("data:image/")
+    known["helper"] = any(_HELPS.search(name) and value not in ("", "0", "false") for name, value in notes.items()) or bool(_FOR_EDITING.search(notes.get("adapter_config", "")))
     if said := _listed(notes.get("modelspec.trigger_phrase")):
         known["triggers"] = said
     elif shared := _in_every_picture(notes):

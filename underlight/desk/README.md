@@ -30,7 +30,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/live.js`, `hands.js` | what is turned on the sheet by a person or an AI before it is drawn; `hands.js` is used by ComfyUI's editor too |
 | `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; what one writes on a card, and what is turned and not drawn yet |
 | `page/knobs/`, `rulers.js` | everything that can be turned, the same as in ComfyUI's editor, and the page's side of it. `knobs/README.md` says what it needs |
-| `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
+| `page/wearing.js` | opens the drawers with what is in hand, and says beside the values which model draws and which styles it wears |
 | `page/pictures_for_ai.js` | after the words for an AI are copied, the pictures they speak of. A tool that has some names them in `desk.speaks.pictures()` |
 | `page/outside.js` | the sheet of a card whose picture comes from outside; `page/services.js` switches such add-ons on and off below the node packs |
 | `page/themes/` | where the look is chosen, in the menu at the top right, and the papers of the themes |
