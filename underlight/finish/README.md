@@ -61,5 +61,5 @@ A photo is searched by the network for photos alone, because the one for drawing
 - A chat program and a terminal load the pack without ComfyUI. A part whose steps they should know has to stand in `underlight/__init__.py`, not only in `nodes.py`.
 
 This part alone enlarges a picture and makes its faces and hands clearer.
-Along come the page and the chat with New picture, and what it leans on: `circle`, `keep`, `poster`.
+Along come the page and the chat with Text to image, and what it leans on: `circle`, `keep`, `poster`.
 `python cli.py take finish --into <ComfyUI>`

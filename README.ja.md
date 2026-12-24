@@ -26,19 +26,19 @@
 <p>
   <img alt="線画。靴下の絵と、それを白黒の線画にしたもの。" src="assets/underlight/envelope-lines-ja.webp" width="49%">
   <img alt="着色。線画と、区切りごとに平らな色を置いたもの。" src="assets/underlight/envelope-colour-ja.webp" width="49%">
-  <img alt="直す。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="49%">
-  <img alt="動かす。止まった絵と、風が吹きはじめた同じ絵。" src="assets/underlight/envelope-motion-ja.webp" width="49%">
+  <img alt="編集。一か所を黄色い丸で囲んだ絵と、そこだけが変わった絵。" src="assets/underlight/envelope-change-ja.webp" width="49%">
+  <img alt="動画。止まった絵と、風が吹きはじめた同じ絵。" src="assets/underlight/envelope-motion-ja.webp" width="49%">
   <img alt="3D。絵の中の靴下と、少し回して見た靴下の 3D モデル。" src="assets/underlight/envelope-3d-ja.webp" width="49%">
-  <img alt="使う。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
+  <img alt="書き出し。元の絵と、題名と日時を入れたポスター。" src="assets/underlight/envelope-use-ja.webp" width="49%">
 </p>
 
-- **描く**：すぐに一枚描くか、先に小さな絵を 32 枚見て選びます。
+- **生成**：すぐに一枚描くか、先に小さな絵を 32 枚見て選びます。
 - **線画**：写真、下描き、完成した絵を、白黒の線画にします。
 - **着色**：線画の区切りごとに、平らな色を置きます。色は区切りごとに変えられます。
-- **直す**：丸で囲んで、どうしたいかを書きます。ほかの部分は元のままです。51 通りの直しを一度ずつ試して、うまくいったのは 36。服、色、顔はほとんど成功し、物の追加や入れ替えは半分、手と窓の外の景色は一つも成功しませんでした。
-- **動かす**：雨、風、髪、光が、数秒のあいだ動きます。
+- **編集**：丸で囲んで、どうしたいかを書きます。ほかの部分は元のままです。51 通りの直しを一度ずつ試して、うまくいったのは 36。服、色、顔はほとんど成功し、物の追加や入れ替えは半分、手と窓の外の景色は一つも成功しませんでした。
+- **動画**：雨、風、髪、光が、数秒のあいだ動きます。
 - **3D**：絵の中のものを、回して見たり 3D プリントしたりできるモデルにします。絵に描かれていない裏側は推測です。
-- **使う**：題名を入れる、拡大する、印刷所に渡すファイルを作る。
+- **書き出し**：題名を入れる、拡大する、印刷所に渡すファイルを作る。
 
 題名の文字は、画像モデルが描いたものではありません。本物のフォントで、日時や場所と一緒に組みます。
 
@@ -71,7 +71,7 @@
 
 RTX 5080 では、二枚目から、Anima Turbo が約 2 秒、MOSS-Image Turbo 1.1 が約 3 秒、Krea 2 Turbo が約 5 秒で一枚を描きます。一か所を直すのは約 4 秒。3 秒の動画は、三本まとめて、モデルの読み込みも入れて 2 分 40 秒でした。
 
-どれも Windows 11 と、この一枚のグラフィックボードで試した結果です。「新しい一枚」と「一か所直す」は、使えるビデオメモリを 8 GB に抑えても動きましたが、本物の 8 GB のグラフィックボードでは試していません。Windows 10、AMD、Mac、Linux、ComfyUI のデスクトップ版、Stability Matrix も未確認です。
+どれも Windows 11 と、この一枚のグラフィックボードで試した結果です。「画像生成」と「インペイント」は、使えるビデオメモリを 8 GB に抑えても動きましたが、本物の 8 GB のグラフィックボードでは試していません。Windows 10、AMD、Mac、Linux、ComfyUI のデスクトップ版、Stability Matrix も未確認です。
 
 <p>
   <img alt="床屋の椅子に座ったライオンが、たてがみを乾かしてもらっています。" src="assets/underlight/lion.webp" width="32%">
@@ -115,7 +115,7 @@ Underlight も ComfyUI も無料で、自分のパソコンで描くのに料金
 
 ## ComfyUI を使っている方へ
 
-全部を入れずに、欲しいものだけを加えられます。zip を展開し、`underlight` フォルダーでターミナルを開いて、いまの ComfyUI の Python でこの一行を実行します。題名を入れる機能が入ります。
+全部を入れずに、欲しいものだけを加えられます。zip を展開し、`underlight` フォルダーでターミナルを開いて、いまの ComfyUI の Python でこの一行を実行します。文字入れの機能が入ります。
 
 ```
 E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
@@ -130,10 +130,10 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | `light` | 絵にランプの光をあてる |
 | `doctor` | ComfyUI の不調の原因を調べ、直せるものは直す |
 | `training` | 自分の絵から画風の LoRA を作る |
-| `cards` | 「新しい一枚」と「まず 32 枚」。ワークフローのファイルとして人に渡せます |
+| `cards` | 「画像生成」と「ラフ」。ワークフローのファイルとして人に渡せます |
 | `skills` | 画像モデル向けの書き方をまとめた、AI 用の説明書だけ |
 
-ComfyUI を起動し直すと、`http://127.0.0.1:8188/underlight/` で開きます。どれも約 16 MB で、ページと「新しい一枚」が付いてきます。`skills` は 125 KB の文章だけなので、起動し直す必要はありません。
+ComfyUI を起動し直すと、`http://127.0.0.1:8188/underlight/` で開きます。どれも約 16 MB で、ページと「画像生成」が付いてきます。`skills` は 125 KB の文章だけなので、起動し直す必要はありません。
 
 **学習には、いま使っている学習ツールを使います。** sd-scripts では、40 枚の絵から Anima の画風を、RTX 5080 で 23 分で最後まで学習しました。musubi-tuner では、40 枚の絵で Krea 2 も最後まで学習しました。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio、Fizgig は 30～80 ステップだけ試しました。SimpleTuner、diffusion-pipe は、つながりますがまだ動かしていません。ZenTrainer は、ここからは始めません。それで仕上げた画風は、持ってきて使えます。
 

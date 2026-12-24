@@ -47,5 +47,5 @@ A title is one sentence in one size, in every script. In one across, a single sm
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.
 
 This part alone puts words on a picture, with letters that stay sharp.
-Along come the page and the chat with New picture, and what it leans on: `circle`.
+Along come the page and the chat with Text to image, and what it leans on: `circle`.
 `python cli.py take poster --into <ComfyUI>`

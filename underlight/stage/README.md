@@ -93,5 +93,5 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - When the person moves something, their own stage is changed where it lies. One that an AI or Blender set, or that something was drawn from, stays, and the change is a new version.
 
 This part alone sets shapes, people, a camera and a lamp, and draws the picture from them.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take stage --into <ComfyUI>`

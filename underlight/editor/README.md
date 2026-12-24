@@ -89,7 +89,7 @@ For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phas
 - **What lies outside changes the file later.** While the rulers stand, laying out others changes only the panel. Which fields ComfyUI shows outside follows when the sheet is opened the next time, so that no sheet blinks. Without the rulers the sheet is laid again at once.
 - **Files and formats.** On a sheet that takes or gives a picture its rows for files and formats come out only when somebody asked for the values; the word in its head opens ComfyUI's own file picker.
 - **ComfyUI's red** is hidden only where the line in `trouble.js` says the same. A file without a card of ours names the missing model and leads to ComfyUI's own list, which knows where it comes from. A trouble it does not know of keeps its frame and its notice.
-- **Change a spot** opens `/underlight/?card=circle_it#<sheet>` after it has put this version on top.
+- **Inpaint** opens `/underlight/?card=circle_it#<sheet>` after it has put this version on top.
 
 ### Colours on a sheet
 
@@ -188,6 +188,6 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - When the person switches back to the old nodes, a sheet still works and keeps its colours, wires and words. The peg holes, the lettering, the yellow marks and the glow need the new ones.
 - `node_title_color` and the wire colours live in the canvas, not in CSS. `look.js` writes down what was there and puts it back.
 
-This part alone opens New picture as a sheet in ComfyUI's editor and takes back what is drawn there.
-Along come the page and the chat with New picture.
+This part alone opens Text to image as a sheet in ComfyUI's editor and takes back what is drawn there.
+Along come the page and the chat with Text to image.
 `python cli.py take editor --into <ComfyUI>`

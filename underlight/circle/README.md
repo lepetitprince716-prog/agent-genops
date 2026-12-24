@@ -87,5 +87,5 @@ place.append(laid, laid.words)
 - `Put back what changed` tells how far it went as `ui={"underlight_facts": [...]}`. The hub keeps such facts with the picture, and `look` says them.
 
 This part alone changes one marked place in a picture and leaves the rest as it was.
-Along come the page and the chat with New picture, and what it leans on: `finish`, `keep`, `poster`.
+Along come the page and the chat with Text to image, and what it leans on: `finish`, `keep`, `poster`.
 `python cli.py take circle --into <ComfyUI>`

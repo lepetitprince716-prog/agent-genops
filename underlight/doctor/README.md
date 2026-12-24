@@ -87,5 +87,5 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 - `repair` says `fine` and `repaired` only when every check it depends on was in time.
 
 This part alone checks the computer and ComfyUI, and repairs what it can.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take doctor --into <ComfyUI>`

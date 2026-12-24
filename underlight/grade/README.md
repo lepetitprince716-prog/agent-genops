@@ -43,5 +43,5 @@ A `.cube` holds what the whole picture does. What was circled does not go into i
 - A browser keeps few WebGL drawings at a time. `Graded.close()` gives one back.
 
 This part alone grades pictures and clips, and wears a look from a cube file.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `export`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `drawings`, `export`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
 `python cli.py take grade --into <ComfyUI>`

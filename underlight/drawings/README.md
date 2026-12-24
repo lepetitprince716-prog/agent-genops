@@ -37,5 +37,5 @@ The page part is `desk/page/colours/`; `beside.js` is the second picture whose c
 `python underlight/check.py drawings`
 
 This part alone brings a drawing from paper, gives it colours, and makes lines of a picture.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
 `python cli.py take drawings --into <ComfyUI>`

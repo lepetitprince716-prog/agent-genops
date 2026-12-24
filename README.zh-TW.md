@@ -26,19 +26,19 @@
 <p>
   <img src="assets/underlight/envelope-lines-zh-Hant.webp" width="49%" alt="線稿：畫裡的襪子，和同一張圖的黑白線稿。">
   <img src="assets/underlight/envelope-colour-zh-Hant.webp" width="49%" alt="上色：線稿，和每一塊都鋪上平整顏色的同一張圖。">
-  <img src="assets/underlight/envelope-change-zh-Hant.webp" width="49%" alt="改圖：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
-  <img src="assets/underlight/envelope-motion-zh-Hant.webp" width="49%" alt="動起來：靜止的圖，和起了風的同一張圖。">
+  <img src="assets/underlight/envelope-change-zh-Hant.webp" width="49%" alt="編輯：黃圈圈住畫裡的一處，旁邊那張只有那樣東西變了。">
+  <img src="assets/underlight/envelope-motion-zh-Hant.webp" width="49%" alt="影片：靜止的圖，和起了風的同一張圖。">
   <img src="assets/underlight/envelope-3d-zh-Hant.webp" width="49%" alt="3D：畫裡的襪子，和轉了一點角度的襪子立體模型。">
-  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="拿去用：原本的圖，和加上標題、時間之後的海報。">
+  <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="匯出：原本的圖，和加上標題、時間之後的海報。">
 </p>
 
-- **畫圖**：直接畫一張，或先看 32 張小圖，挑一張。
+- **生成**：直接畫一張，或先看 32 張小圖，挑一張。
 - **線稿**：照片、草圖、畫好的圖，都能變成黑白線稿。
 - **上色**：替線稿的每一塊鋪上平整的顏色，點哪塊就換哪塊。
-- **改圖**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 36 個：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景一個也沒對。
-- **動起來**：雨、風、頭髮、燈光，動上幾秒。
+- **編輯**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 36 個：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景一個也沒對。
+- **影片**：雨、風、頭髮、燈光，動上幾秒。
 - **3D**：把畫裡的東西變成可以轉著看、能拿去列印的模型。背面在畫裡看不到，是猜的。
-- **拿去用**：加標題、放大，或匯出印刷用的檔案。
+- **匯出**：加標題、放大，或匯出印刷用的檔案。
 
 海報上的字不是繪圖模型畫的，是用真正的字型排的，時間和地點也一起排好：
 
@@ -69,9 +69,9 @@
 - 電腦的記憶體 16 GB 以上，較大的模型要 24 或 32 GB。
 - 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：用一句話改圖的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
-在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。圈一處改約 4 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
+在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。局部重繪約 4 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
 
-這些都是在 Windows 11 和這一張卡上試的。把它的顯示記憶體限制在 8 GB，「新的一張」和「圈一處改」也跑得完，真正的 8 GB 顯示卡還沒試過。Windows 10、AMD 顯示卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都還沒試過。
+這些都是在 Windows 11 和這一張卡上試的。把它的顯示記憶體限制在 8 GB，「文生圖」和「局部重繪」也跑得完，真正的 8 GB 顯示卡還沒試過。Windows 10、AMD 顯示卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都還沒試過。
 
 <p>
   <img src="assets/underlight/lion.webp" width="32%" alt="獅子坐在理髮椅上，讓人吹乾鬃毛。">
@@ -126,14 +126,14 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | 名字 | 拿到什麼 |
 |---|---|
 | `poster` | 替圖加上標題、時間、地點，用真正的字型排 |
-| `circle` | 圈一處改 |
+| `circle` | 局部重繪 |
 | `light` | 一盞燈，照在圖上 |
 | `doctor` | 檢查 ComfyUI 哪裡壞了，能修的就修 |
 | `training` | 用自己的圖訓練畫風 |
-| `cards` | 「新的一張」和「先看 32 張」，也能存成工作流程檔給別人 |
+| `cards` | 「文生圖」和「草圖」，也能存成工作流程檔給別人 |
 | `skills` | 只有給 AI 讀的說明：怎麼替繪圖模型寫提示詞 |
 
-重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 16 MB，網頁和「新的一張」會一起帶上。`skills` 只有 125 KB 文字，不用重新啟動。
+重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 16 MB，網頁和「文生圖」會一起帶上。`skills` 只有 125 KB 文字，不用重新啟動。
 
 **訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA；用 musubi-tuner，四十張圖也為 Krea 2 完整訓練過一次。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner 和 diffusion-pipe 已接上，還沒跑過。ZenTrainer 不從這裡啟動，用它練好的畫風可以帶進來接著用。
 

@@ -53,5 +53,5 @@ Two things are changed on purpose. Parts whose work nobody uses are left out, as
 - Names of cards are texts of the person. They go through `texts.bring`, never into `texts/`.
 
 This part alone makes cards of steps and of workflows somebody found.
-Along come the page and the chat with New picture, and what it leans on: `packs`.
+Along come the page and the chat with Text to image, and what it leans on: `packs`.
 `python cli.py take workshop --into <ComfyUI>`

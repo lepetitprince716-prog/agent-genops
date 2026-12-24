@@ -30,5 +30,5 @@ Every thing comes off on a sheet of its own, and what was hidden behind it is pa
 - The PSD holds 8 bits per colour. The PNG beside it keeps all the bits of the original.
 
 This part alone takes a picture apart into sheets and saves them as they lie on each other.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `light`, `moving`, `poster`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `light`, `moving`, `poster`, `trace`.
 `python cli.py take apart --into <ComfyUI>`

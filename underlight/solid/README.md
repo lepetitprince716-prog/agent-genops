@@ -43,5 +43,5 @@ On an RTX 5080 with 16 GB, in one job with the model loaded: 60 to 76 s for a mo
 - A picture in flat colours holds no depth for an eyeball. Faces of people drawn that way come out blank; a toy with light and shadow on it kept its eyes.
 
 This part alone makes a closed model of a thing in a picture and gives it bones.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `export`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `stage`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `drawings`, `export`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `stage`, `trace`.
 `python cli.py take solid --into <ComfyUI>`

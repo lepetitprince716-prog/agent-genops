@@ -45,5 +45,5 @@ The encoder is small and invents what it does not know: without the list, bubble
 - On an RTX 5080 a sentence costs about a second, on a processor alone 5 to 30 seconds. One that is asked for again costs that much more.
 
 This part alone turns words in another language into English for models that read only that.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take words --into <ComfyUI>`

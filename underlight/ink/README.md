@@ -28,5 +28,5 @@ The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2
 `python underlight/check.py ink`
 
 This part alone draws a line drawing from words, with only the ink left.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
 `python cli.py take ink --into <ComfyUI>`

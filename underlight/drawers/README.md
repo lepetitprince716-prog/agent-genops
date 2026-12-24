@@ -48,6 +48,6 @@ In the pack's folder, `python drawers learn <id> <name> <model file>` reads the 
 - Windows checks a file at its first opening: about 7 ms, later under 1 ms. So files are read several at once, and a second run says nothing about the first.
 - Editing `texts` needs a restart of ComfyUI.
 
-This part alone looks through styles, models and pictures, and draws New picture with them.
-Along come the page and the chat with New picture.
+This part alone looks through styles, models and pictures, and draws Text to image with them.
+Along come the page and the chat with Text to image.
 `python cli.py take drawers --into <ComfyUI>`

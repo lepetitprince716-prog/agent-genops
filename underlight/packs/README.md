@@ -42,5 +42,5 @@ python packs/stories --comfyui <a copy> --work <new folder> untouched        eve
 - `standing.py` asks api.comfy.org about the offered versions when the list opens or ComfyUI starts with a pack of ours, once a day at most, and before each adding. It answers for a version, not a pack. A version can be withdrawn after it was added: the desk then asks whether to take it back.
 
 This part alone fetches node packs made by others and tries each one first.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take packs --into <ComfyUI>`

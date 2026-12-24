@@ -46,5 +46,5 @@ On an RTX 5080 three clips with `draft`, made in one run, took 160 s with loadin
 - A clip on a sheet has two pieces: the picture that stands for it, from its middle, and the film.
 
 This part alone makes clips from words, from a picture, and between several pictures.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take moving --into <ComfyUI>`

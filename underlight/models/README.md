@@ -42,6 +42,6 @@ Write its new `name`, `bytes`, `sha256` and `sources` into a small JSON file and
 - `missing` compares sizes only, so it is quick. The hash is read once after a download, and in `check_model_files(call, hashes=True)`.
 - With `UNDERLIGHT_DEV=1`, `UNDERLIGHT_PRETEND` describes another computer: `{"card_gb": 8, "memory_gb": 16, "model_folders": []}`. An empty `model_folders` hides other installations, a `card_gb` of 0 is a computer without a card, and `free_gb` is the room on every disk. `UNDERLIGHT_PRACTICE_MODELS` names another list to use instead of `models.json`, for example one with small files on a local server.
 
-This part alone finds, fetches and checks models for New picture.
-Along come the page and the chat with New picture.
+This part alone finds, fetches and checks models for Text to image.
+Along come the page and the chat with Text to image.
 `python cli.py take models --into <ComfyUI>`

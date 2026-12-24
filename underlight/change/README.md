@@ -48,5 +48,5 @@ A graph with this beginning and end, a choice in `card.json`, a writing card. If
 - A new wish begins with the picture on top; the same wish again, with other settings or another seed, with the picture it began with.
 
 This part alone changes a whole picture by a sentence.
-Along come the page and the chat with New picture, and what it leans on: `circle`, `finish`, `keep`, `poster`.
+Along come the page and the chat with Text to image, and what it leans on: `circle`, `finish`, `keep`, `poster`.
 `python cli.py take change --into <ComfyUI>`

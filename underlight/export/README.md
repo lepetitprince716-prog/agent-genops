@@ -44,5 +44,5 @@ A place is also any size, 2 cm to 1.5 m, with who prints it behind: `30x40cm`, `
 - `mine` writes the bytes of a PNG as they are. Anything that changes them loses the workflow inside.
 
 This part alone saves a picture for the place it goes to: a screen, a paper, a printer.
-Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+Along come the page and the chat with Text to image, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
 `python cli.py take export --into <ComfyUI>`

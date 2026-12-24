@@ -27,5 +27,5 @@ Puts Underlight on a computer, starts it, and takes it out again.
 `python underlight/check.py setup` tests all of it without a download.
 
 This part alone puts the desk on a computer and starts it.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take setup --into <ComfyUI>`

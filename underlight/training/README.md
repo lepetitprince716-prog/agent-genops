@@ -104,5 +104,5 @@ It fetches what is missing, describes the pictures truthfully, trains, draws the
 Tests: `python underlight/check.py training`.
 
 This part alone teaches a model a style or a character from your own pictures.
-Along come the page and the chat with New picture, and what it leans on: `circle`, `poster`.
+Along come the page and the chat with Text to image, and what it leans on: `circle`, `poster`.
 `python cli.py take training --into <ComfyUI>`

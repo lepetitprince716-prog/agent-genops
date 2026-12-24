@@ -24,21 +24,21 @@ Some of what the AI wrote from that one line:
 ## What you can do with it
 
 <p>
-  <img src="assets/underlight/envelope-lines-en.webp" width="49%" alt="Lines. The painted sock, and the same picture as a black line drawing.">
+  <img src="assets/underlight/envelope-lines-en.webp" width="49%" alt="Line art. The painted sock, and the same picture as a black line drawing.">
   <img src="assets/underlight/envelope-colour-en.webp" width="49%" alt="Colour. The line drawing, and the same drawing with an even colour in each part.">
-  <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Change. A yellow ring around one place in the picture, and the picture with only that thing changed.">
-  <img src="assets/underlight/envelope-motion-en.webp" width="49%" alt="Motion. The still picture, and the same picture with wind in it.">
+  <img src="assets/underlight/envelope-change-en.webp" width="49%" alt="Edit. A yellow ring around one place in the picture, and the picture with only that thing changed.">
+  <img src="assets/underlight/envelope-motion-en.webp" width="49%" alt="Video. The still picture, and the same picture with wind in it.">
   <img src="assets/underlight/envelope-3d-en.webp" width="49%" alt="3D. The sock in the picture, and the sock as a solid model, turned to the side.">
-  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Use it. The picture, and the poster made from it with a title and a time.">
+  <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Export. The picture, and the poster made from it with a title and a time.">
 </p>
 
-- **Draw.** One picture at once, or 32 small ones first, to choose from.
-- **Lines.** A photo, a sketch or a painting becomes a black line drawing.
+- **Create.** One picture at once, or 32 small ones first, to choose from.
+- **Line art.** A photo, a sketch or a painting becomes a black line drawing.
 - **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
-- **Change.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 36 came out right: nearly all for clothes, colours and faces, half when something was added or replaced, none for hands or the view through a window.
-- **Motion.** Rain, wind, hair or light moves for a few seconds.
+- **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 36 came out right: nearly all for clothes, colours and faces, half when something was added or replaced, none for hands or the view through a window.
+- **Video.** Rain, wind, hair or light moves for a few seconds.
 - **3D.** A thing from the picture becomes a model you can turn or print. Its back, which the picture does not show, is a guess.
-- **Use it.** Add a title, enlarge the picture, or get the right file for a print shop.
+- **Export.** Add a title, enlarge the picture, or get the right file for a print shop.
 
 The titles are not drawn by the image model. They are set in real typefaces, with the time and the place:
 
@@ -71,7 +71,7 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 
 On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
 
-All of this was tried on Windows 11 with that one card. "New picture" and "Change a spot" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
+All of this was tried on Windows 11 with that one card. "Text to image" and "Inpaint" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
 <p>
   <img src="assets/underlight/lion.webp" width="32%" alt="A lion in a barber's chair has its mane blown dry.">
@@ -130,10 +130,10 @@ Put your own folder in both places. For another piece, change `poster`:
 | `light` | A lamp to hold over a picture |
 | `doctor` | What is wrong with your ComfyUI, and a repair where there is one |
 | `training` | A style learnt from your own pictures |
-| `cards` | "New picture" and "See 32 first", which you can pass on as workflow files |
+| `cards` | "Text to image" and "Drafts", which you can pass on as workflow files |
 | `skills` | Only the pages an AI reads before it writes for an image model |
 
-Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "New picture" in it; `skills` is 125 KB of text and needs no restart.
+Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "Text to image" in it; `skills` is 125 KB of text and needs no restart.
 
 **Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080; with musubi-tuner, forty drawings were also trained to the end for Krea 2. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner and diffusion-pipe are connected and have not been run. ZenTrainer is not started from here; a style made with it can be brought in.
 

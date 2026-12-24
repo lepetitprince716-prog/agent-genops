@@ -91,6 +91,6 @@ In the folder of the pack, or a piece with `--tests`, `python check.py canvas` t
 
 The compiler itself is in `cwc/`, with its own `README.md`.
 
-This part alone lays a graph as a sheet for ComfyUI's editor, which is how New picture gets there.
-Along come the page and the chat with New picture.
+This part alone lays a graph as a sheet for ComfyUI's editor, which is how Text to image gets there.
+Along come the page and the chat with Text to image.
 `python cli.py take canvas --into <ComfyUI>`

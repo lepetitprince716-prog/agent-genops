@@ -26,19 +26,19 @@
 <p>
   <img src="assets/underlight/envelope-lines-ko.webp" width="49%" alt="선화. 채색된 양말 그림과, 같은 그림을 검은 선으로 바꾼 것.">
   <img src="assets/underlight/envelope-colour-ko.webp" width="49%" alt="채색. 선화와, 칸마다 밑색을 깐 같은 그림.">
-  <img src="assets/underlight/envelope-change-ko.webp" width="49%" alt="고치기. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
-  <img src="assets/underlight/envelope-motion-ko.webp" width="49%" alt="움직임. 멈춰 있는 그림과, 바람이 부는 같은 그림.">
+  <img src="assets/underlight/envelope-change-ko.webp" width="49%" alt="편집. 한 곳에 노란 동그라미를 친 그림과, 그것만 바뀐 그림.">
+  <img src="assets/underlight/envelope-motion-ko.webp" width="49%" alt="영상. 멈춰 있는 그림과, 바람이 부는 같은 그림.">
   <img src="assets/underlight/envelope-3d-ko.webp" width="49%" alt="3D. 그림 속 양말과, 옆으로 살짝 돌린 양말 3D 모델.">
-  <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="활용. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
+  <img src="assets/underlight/envelope-use-ko.webp" width="49%" alt="내보내기. 그림과, 거기에 제목과 시간을 넣어 만든 포스터.">
 </p>
 
-- **그리기:** 바로 한 장을 그리거나, 작은 그림 32장을 먼저 보고 골라요.
+- **생성:** 바로 한 장을 그리거나, 작은 그림 32장을 먼저 보고 골라요.
 - **선화:** 사진, 스케치, 채색한 그림을 흑백 선화로 바꿔요.
 - **채색:** 선으로 나뉜 부분마다 밑색을 깔아요. 한 부분을 누르면 그 색만 바꿀 수 있어요.
-- **고치기:** 한 곳에 동그라미를 치고 어떻게 바꿀지 말하세요. 나머지는 그대로예요. 서로 다른 수정 51가지를 한 번씩 해 봤더니 36가지가 제대로 됐어요. 옷, 색, 얼굴은 거의 다 됐고, 무언가를 넣거나 바꾸는 일은 절반, 손과 창밖 풍경은 하나도 안 됐어요.
-- **움직임:** 비, 바람, 머리카락, 빛이 몇 초 동안 움직여요.
+- **편집:** 한 곳에 동그라미를 치고 어떻게 바꿀지 말하세요. 나머지는 그대로예요. 서로 다른 수정 51가지를 한 번씩 해 봤더니 36가지가 제대로 됐어요. 옷, 색, 얼굴은 거의 다 됐고, 무언가를 넣거나 바꾸는 일은 절반, 손과 창밖 풍경은 하나도 안 됐어요.
+- **영상:** 비, 바람, 머리카락, 빛이 몇 초 동안 움직여요.
 - **3D:** 그림 속 물건을 돌려 보고 3D 프린터로 출력할 수 있는 모델로 만들어요. 그림에 안 보이는 뒷면은 짐작해서 채워요.
-- **활용:** 제목을 넣고, 크게 키우고, 인쇄용 파일로 저장해요.
+- **내보내기:** 제목을 넣고, 크게 키우고, 인쇄용 파일로 저장해요.
 
 제목 글자는 이미지 모델이 그린 것이 아니에요. 진짜 폰트로 시간, 장소와 함께 넣어요.
 
@@ -69,9 +69,9 @@
 - 컴퓨터 메모리(RAM) 16GB. 큰 모델은 24GB나 32GB가 필요해요.
 - 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. 말로 그림을 고치는 모델은 8.4GB, MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
 
-RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 한 곳 고치기는 약 4초예요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
+RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 인페인트는 약 4초예요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
 
-모두 Windows 11과 이 카드 한 장으로 해 본 결과예요. ‘새 그림’과 ‘한 곳 고치기’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
+모두 Windows 11과 이 카드 한 장으로 해 본 결과예요. ‘이미지 생성’과 ‘인페인트’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
 
 <p>
   <img src="assets/underlight/lion.webp" width="32%" alt="사자가 이발소 의자에 앉아 갈기를 드라이어로 말리고 있어요.">
@@ -115,7 +115,7 @@ NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트�
 
 ## 이미 ComfyUI를 쓰고 있다면
 
-전부 설치하지 않고 기능 하나만 가져갈 수 있어요. ZIP 압축을 풀고 `underlight` 폴더에서 터미널을 연 다음, 쓰던 ComfyUI의 Python으로 이 한 줄을 실행하세요. 제목 넣기가 들어가요.
+전부 설치하지 않고 기능 하나만 가져갈 수 있어요. ZIP 압축을 풀고 `underlight` 폴더에서 터미널을 연 다음, 쓰던 ComfyUI의 Python으로 이 한 줄을 실행하세요. 글자 넣기가 들어가요.
 
 ```
 E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
@@ -130,10 +130,10 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | `light` | 그림에 램프 비추기 |
 | `doctor` | ComfyUI가 왜 안 되는지 찾고, 고칠 수 있는 것은 고치기 |
 | `training` | 내 그림으로 화풍 LoRA 학습하기 |
-| `cards` | ‘새 그림’과 ‘먼저 32장’. 워크플로 파일로 저장해 나눌 수도 있어요 |
+| `cards` | ‘이미지 생성’과 ‘초안’. 워크플로 파일로 저장해 나눌 수도 있어요 |
 | `skills` | AI가 이미지 프롬프트를 쓰기 전에 읽는 글만 |
 
-ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘새 그림’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 125KB이고, 다시 켤 필요도 없어요.
+ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘이미지 생성’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 125KB이고, 다시 켤 필요도 없어요.
 
 **학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. musubi-tuner로는 그림 40장으로 Krea 2도 끝까지 학습해 봤어요. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner와 diffusion-pipe는 연결만 해 두었고 아직 돌려 보지 않았어요. ZenTrainer는 여기서 시작하지 않아요. 그걸로 완성한 화풍은 가져와서 쓸 수 있어요.
 

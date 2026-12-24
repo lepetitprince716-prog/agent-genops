@@ -1,6 +1,6 @@
 # cards: what the desk can do
 
-A card does one thing. "New picture" is the first. The page, a chat and ComfyUI's editor all run the same graph for the same sheet, byte for byte; only the seed changes from try to try.
+A card does one thing. "Text to image" is the first. The page, a chat and ComfyUI's editor all run the same graph for the same sheet, byte for byte; only the seed changes from try to try.
 
 | File | What it does |
 |---|---|
@@ -133,5 +133,5 @@ A new version keeps the values of the one before it as long as the model is the 
 - The first picture here may hold the loading of the model. So a single one is told as such, or gives way to `seconds` of the same graphics card, and from the second on this computer's own time counts.
 
 This part alone draws a new picture from words, and a wall of 32 small ones to choose from.
-Along come the page and the chat with New picture.
+Along come the page and the chat with Text to image.
 `python cli.py take cards --into <ComfyUI>`

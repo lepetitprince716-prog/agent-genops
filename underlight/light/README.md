@@ -36,5 +36,5 @@ It adds light and shade; it does not take away light that is painted in. A noon 
 - Out of doors the lamp ends a little behind what is nearest. In a room it reaches the back wall.
 
 This part alone lights a picture anew with one or two lamps.
-Along come the page and the chat with New picture, and what it leans on: `circle`, `keep`.
+Along come the page and the chat with Text to image, and what it leans on: `circle`, `keep`.
 `python cli.py take light --into <ComfyUI>`

@@ -16,11 +16,11 @@ python cli.py take poster --into "E:\ComfyUI_windows_portable"
 
 Then start ComfyUI again and open `http://127.0.0.1:8188/underlight/`. The piece brings what it needs. More pieces taken later join it, and what you built on it yourself stays. `--tests` brings the tests along.
 
-Every piece with a page is 15 to 17 MB and holds the desk, New picture, the doctor and the downloads. "Also brings" names what comes on top of that.
+Every piece with a page is 15 to 17 MB and holds the desk, Text to image, the doctor and the downloads. "Also brings" names what comes on top of that.
 
 | Piece | What it does | Also brings |
 |---|---|---|
-| `cards` | New picture, and 32 small ones to choose from | |
+| `cards` | Text to image, and Drafts: 32 small ones to choose from | |
 | `circle` | changes one circled place, every other pixel stays | `finish` `keep` `poster` |
 | `change` | changes a whole picture by one sentence | `circle` `finish` `keep` `poster` |
 | `beyond` | lays larger paper around a picture and draws on into it | `circle` `finish` `keep` `poster` |
