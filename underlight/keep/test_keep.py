@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import affine_transform, gaussian_filter
 
-from underlight.keep import align, carry_light, drift, keep_lines, moved, settle
+from underlight.keep import align, carry_light, centreline, drift, keep_lines, moved, settle
 
 INK = (0.14, 0.1, 0.16)
 SKIN, HAIR, COAT, WALL = (0.98, 0.86, 0.78), (0.9, 0.55, 0.3), (0.25, 0.3, 0.42), (0.75, 0.85, 0.9)
@@ -213,6 +213,17 @@ class KeepLinesTest(unittest.TestCase):
     def test_empty_lines_change_nothing(self) -> None:
         _, _, coloured, ink = self.two_colours()
         self.assertTrue(np.array_equal(keep_lines(rgba(ink * 0), coloured).merged, coloured))
+
+
+class CentrelineTest(unittest.TestCase):
+    def test_a_bar_becomes_a_line_whichever_way_its_mask_lies_in_memory(self) -> None:
+        bar = np.zeros((40, 60), bool)
+        bar[10:21, 5:55] = True
+        for mask in (bar, bar.T, np.asfortranarray(bar), bar[::-1, ::-1]):
+            middle = centreline(mask)
+            self.assertFalse((middle & ~mask).any())
+            self.assertGreater(middle.sum(), 35)
+            self.assertEqual(min(middle.sum(0).max(), middle.sum(1).max()), 1)
 
 
 class DriftTest(unittest.TestCase):
