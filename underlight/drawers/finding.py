@@ -108,6 +108,8 @@ def asks_for_words(call: Call, picture: Picture) -> dict[str, Any] | None:
 
 def asks_for_words_in(call: Call, file: Path) -> dict[str, Any] | None:
     """The same for a picture or clip that may lie anywhere."""
+    if not file.is_file():
+        return None
     output = call.places.output.resolve()
     name = file.relative_to(output).as_posix() if file.is_relative_to(output) else ""
     return asks_for_words(call, with_sheet(call, Picture("", file, name, 0, "", memory.understand(picture_file.read(file).texts))))
