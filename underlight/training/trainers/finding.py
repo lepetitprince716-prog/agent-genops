@@ -59,7 +59,9 @@ def roots() -> list[Path]:
     home = Path.home()
     near = [home, *(home / name for name in ("Desktop", "Documents", "Downloads", "OneDrive/Desktop", "OneDrive/Documents"))]
     if os.name != "nt":
-        return [*near, Path("/opt"), Path("/workspace"), *_folders(Path("/mnt"))]
+        # A desktop puts a second disk below the name of whoever opened it.
+        opened = [disk for place in ("/media", "/run/media") for person in _folders(Path(place)) for disk in _folders(person)]
+        return [*near, Path("/opt"), Path("/workspace"), *_folders(Path("/mnt")), *opened]
     import ctypes
 
     fixed, there = 3, ctypes.windll.kernel32.GetLogicalDrives()

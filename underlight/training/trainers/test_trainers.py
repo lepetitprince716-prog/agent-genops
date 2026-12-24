@@ -210,6 +210,12 @@ class Asked(Place):
             self.assertEqual((found.name, found.folder, found.python), ("kohya_ss 25.2.1", self.base / "k", None), folder)
         self.assertEqual(copies.at(about.everyone(), self.base / "job"), [])
 
+    def test_a_disk_that_a_linux_desktop_opened_is_one_of_the_usual_places(self):
+        there = {"/mnt": ["/mnt/c"], "/media": ["/media/me"], "/media/me": ["/media/me/Big 盘"], "/run/media": ["/run/media/me"], "/run/media/me": ["/run/media/me/Data"]}
+        with mock.patch.object(finding, "os", mock.Mock()) as system, mock.patch.object(finding, "_folders", lambda place: [Path(name) for name in there.get(place.as_posix(), ())]):
+            system.name = "posix"
+            self.assertEqual([place.as_posix() for place in finding.roots()][-3:], ["/mnt/c", "/media/me/Big 盘", "/run/media/me/Data"])
+
 
 SDXL = "sdxl_train_network.py", "train_network.py"
 OLDER = *SDXL, "anima_train_network.py"
