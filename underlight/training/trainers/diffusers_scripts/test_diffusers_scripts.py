@@ -1,7 +1,8 @@
 import unittest
 
-from underlight.training import layers
+from underlight.training import bringing_back, layers
 from underlight.training.test_outside import lora, pairs
+from underlight.training.test_training import Home
 from underlight.training.trainers import about, copies
 from underlight.training.trainers.test_trainers import Place
 
@@ -42,6 +43,18 @@ class Finished(Place):
                 found = layers.read(lora(self.base / "a.safetensors", {**drawing, **pairs(f"{reader}.layers.0.self_attn.k_proj", 768, "lora_linear_layer.down.weight", "lora_linear_layer.up.weight", False)}))
                 self.assertEqual((found.base, found.count, found.reader), ("illustrious", 1, True))
         self.assertFalse(layers.read(lora(self.base / "b.safetensors", drawing)).reader)
+
+
+class Back(Home):
+    def test_a_kept_state_that_was_named_too_is_not_said_to_be_left_lying(self):
+        layer = pairs("unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k", 2048, "lora.down.weight", "lora.up.weight", False)
+        last, five, ten = (lora(self.base / "out" / file, layer, fill=fill) for fill, file in enumerate(("pytorch_lora_weights.safetensors", "checkpoint-5/pytorch_lora_weights.safetensors", "checkpoint-10/pytorch_lora_weights.safetensors"), 1))
+        lora(ten.with_name("another.safetensors"), layer, fill=4)
+        for named, count, left in (([last.parent], 1, "checkpoint-10, checkpoint-5"), ([last.parent, five.parent], 2, "checkpoint-10"), ([last.parent, five, ten], 3, "checkpoint-10"), ([last.parent, five, ten.parent], 4, "")):
+            with self.subTest(named=named):
+                told = bringing_back.train_bring_back(self.call, [str(path) for path in named], trigger="@dots7").result
+                self.assertEqual(len(told["versions"]), count)
+                self.assertEqual([note for note in told["notes"] if "checkpoint-" in note], [self.call.say("training.back.note.deeper", names=left)] if left else [])
 
 
 if __name__ == "__main__":

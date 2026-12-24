@@ -88,19 +88,19 @@ def train_bring_back(
 def _paths(given: list[str]) -> tuple[list[Path], list[str]]:
     """The files, and the folders below a named one that hold more of them and were not opened."""
     found: list[Path] = []
-    deeper: list[str] = []
+    deeper: dict[Path, str] = {}
     for one in given:
         path = Path(one.strip().strip('"'))
         if not path.is_absolute() or not path.exists():
             raise Trouble("training_no_such_file", given=one)
         here, below = _in(path) if path.is_dir() else ([path], [])
         found += here
-        deeper += below
+        deeper |= {path / name: name for name in below}
     if not found:
         raise Trouble("training_no_files_there", given=", ".join(given)[:200])
     if len(found) > _AT_MOST:
         raise Trouble("training_too_many_files", count=len(found), most=_AT_MOST)
-    return list(dict.fromkeys(found)), deeper
+    return list(dict.fromkeys(found)), [name for folder, name in deeper.items() if not set(folder.glob("*.safetensors")) <= set(found)]
 
 
 def _in(folder: Path) -> tuple[list[Path], list[str]]:
