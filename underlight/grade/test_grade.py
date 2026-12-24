@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -13,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.cards import shelf
 from underlight.circle.pixels import Pixels
 from underlight.flats.colour import oklab
-from underlight.grade import cube, numbers, pretend, rule
+from underlight.grade import cube, numbers, pretend, rule, work
 from underlight.grade.work import Grade
 from underlight.hub.places import ForNow
 from underlight.poster import SYSTEM_FLAGS, BrowserNotFound, find_browser
@@ -126,9 +127,19 @@ class WorkTest(unittest.TestCase):
         import time
 
         picture = np.random.default_rng(1).random((1000, 1500, 3), np.float32)
-        began = time.process_time()
-        Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33)).on(picture)
-        self.assertLess((time.process_time() - began) * 16, 30, "seconds of the processor for 24 megapixels")
+        grade = Grade(TOGETHER["all at once"], cube.of(lambda colours: colours, 33))
+
+        def least(act) -> float:
+            """Seconds of the processor, the fewest of three."""
+            began = [time.process_time()]
+            for _ in range(3):
+                act()
+                began.append(time.process_time())
+            return min(after - before for before, after in zip(began, began[1:]))
+
+        with mock.patch.object(work, "_HANDS", 1):
+            takes = least(lambda: grade.on(picture))
+        self.assertLess(takes, 5 * least(lambda: [np.cbrt(picture) for _ in range(10)]), "less work than fifty cube roots of every number")
 
 
 class CubeTest(unittest.TestCase):
