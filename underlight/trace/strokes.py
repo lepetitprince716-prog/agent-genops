@@ -35,6 +35,48 @@ def rim_of_black(light: np.ndarray, scale: Scale) -> np.ndarray:
 
 
 def recover_strokes(rgb: np.ndarray, detail: float, guide: np.ndarray | None = None) -> np.ndarray:
+    """Pencil and charcoal catch only the top of the paper, and every stroke crumbles into its grain. Such a drawing is looked at from further away, where a stroke is whole again; whoever asks for every small thing gets the grain."""
+    lines = _strokes(rgb, detail, guide)
+    if detail >= 0.8 or _crumbs(lines) < 0.5:
+        return lines
+    away = 1.5 * Scale.of(rgb.shape).unit
+    whole = _strokes(np.stack([soften(rgb[..., i], away) for i in range(3)], -1), detail, guide)
+    if _crumbs(whole) >= _crumbs(lines):
+        return lines
+    # What stands small beside the figure, such as a signature, would dissolve from afar.
+    labels, long = _pieces(whole)
+    empty, _ = ndi.label(ndi.distance_transform_edt(~long[labels]) > 25 * Scale.of(rgb.shape).unit)
+    beside = np.setdiff1d(np.concatenate([empty[0], empty[-1], empty[:, 0], empty[:, -1]]), [0])
+    return _without_dents(np.where(np.isin(empty, beside), lines, whole))
+
+
+def _pieces(lines: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The connected pieces, and which of them are long."""
+    labels, _ = ndi.label(lines > 0.3, np.ones((3, 3)))
+    reach = [np.hypot(box[0].stop - box[0].start, box[1].stop - box[1].start) for box in ndi.find_objects(labels)]
+    return labels, np.array([False, *(one >= 40 * Scale.of(lines.shape).unit for one in reach)])
+
+
+def _crumbs(lines: np.ndarray) -> float:
+    """The share of the ink that lies in short pieces."""
+    labels, long = _pieces(lines)
+    size = np.bincount(labels.ravel())
+    return float(size[1:][~long[1:]].sum() / max(size[1:].sum(), 1))
+
+
+def _without_dents(lines: np.ndarray) -> np.ndarray:
+    """The edge of an old sheet is wavy and throws short shadows inwards."""
+    labels, count = ndi.label(ndi.binary_dilation(lines > 0.1, iterations=max(1, Scale.of(lines.shape).px(2))), np.ones((3, 3)))
+    if not count:
+        return lines
+    (height, width), rim = lines.shape, max(2, round(0.01 * max(lines.shape)))
+    dent = [False, *(
+        (box[0].start < rim or box[1].start < rim or box[0].stop > height - rim or box[1].stop > width - rim) and max(box[0].stop - box[0].start, box[1].stop - box[1].start) < 0.16 * max(lines.shape)
+        for box in ndi.find_objects(labels))]
+    return np.where(np.array(dent)[labels], 0, lines).astype(np.float32)
+
+
+def _strokes(rgb: np.ndarray, detail: float, guide: np.ndarray | None) -> np.ndarray:
     scale = Scale.of(rgb.shape)
     light = rgb @ LUMA
     calm = soften(light, 0.45 * scale.unit)

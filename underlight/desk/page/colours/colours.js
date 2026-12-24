@@ -148,6 +148,7 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
   function take(colour) {
     now = colour
     picking(false)
+    closing(false)
     lay()
   }
 
@@ -194,8 +195,9 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
     const number = areas.at(...at(event))
     if (!number) return
     if (does('#pick') || event.altKey) return take(areas.colour(number))
-    if (areas.colour(number) === now) return
-    areas.paint([number], now, filling)
+    const meant = areas.around(...at(event)).filter(one => areas.colour(one) !== now)
+    if (!meant.length) return
+    areas.paint(meant, now, filling)
     if (filling === null) tell(areas.leaks(...at(event)) ? 'colours.leaks' : '')
     filling ??= areas.steps
     areas.hover(number, now)

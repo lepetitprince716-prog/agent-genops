@@ -291,5 +291,28 @@ class Network(unittest.TestCase):
             self.assertEqual(trace(picture, "drawn", weights=folder).shape, (130, 97))
 
 
+class Pencil(unittest.TestCase):
+    """Strokes on rough paper: only the top of the grain takes the pencil."""
+
+    def setUp(self):
+        size = 900
+        down, across = np.mgrid[:size, :size]
+        grain = np.random.default_rng(3).random((size, size)) * 0.5 + 0.5 * (across % 5 > 1)
+        away = np.abs(np.hypot(down - 450, across - 450) - 260)
+        self.stroke = away < 3
+        drawn = np.clip(1 - away / 6, 0, 1) * (grain > 0.45)
+        dent = (np.abs(down - 300) < 3) & (across > size - 60)
+        self.picture = np.repeat((1 - 0.8 * np.maximum(drawn, dent))[..., None], 3, 2).astype(np.float32)
+
+    def test_a_stroke_that_the_paper_breaks_is_one_line_again(self):
+        lines = trace(self.picture, "drawn") > 0.3
+        _, pieces = ndi.label(lines[150:750, 150:750], np.ones((3, 3)))
+        self.assertLess(pieces, 12)
+        self.assertGreater((lines & self.stroke).sum() / self.stroke.sum(), 0.5)
+
+    def test_the_wavy_edge_of_the_sheet_is_no_line(self):
+        self.assertFalse((trace(self.picture, "drawn")[280:320, 850:] > 0.3).any())
+
+
 if __name__ == "__main__":
     unittest.main()

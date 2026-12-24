@@ -1,6 +1,9 @@
 const hex = value => `#${value.toString(16).padStart(6, '0')}`
 const number = colour => parseInt(colour.slice(1), 16)
 
+/** Eyes and fingers bring up to eleven small areas together. */
+const SLIVERS = 12
+
 async function picture(address) {
   const answer = await fetch(address)
   if (!answer.ok) throw new Error(`${address}: ${answer.status}`)
@@ -102,6 +105,20 @@ export class Areas {
   at(x, y) {
     if (x < 0 || y < 0 || x >= 1 || y >= 1) return 0
     return this.numbers[Math.floor(y * this.height) * this.width + Math.floor(x * this.width)]
+  }
+
+  /** What a touch at this point means. Shading in pencil cuts a coat into hundreds of slivers, and nobody means a single one of them: there it is all that lie under the fingertip. */
+  around(x, y) {
+    const { numbers, width, height } = this, one = this.at(x, y), least = numbers.length * 0.002
+    if (!one || this.shares[one] >= least) return one ? [one] : []
+    const reach = Math.round(Math.max(width, height) * 0.022), step = Math.max(1, Math.round(reach / 16)), found = new Set([one])
+    for (let down = -reach; down <= reach; down += step) for (let across = -reach; across <= reach; across += step) {
+      const column = Math.floor(x * width) + across, row = Math.floor(y * height) + down
+      if (across * across + down * down > reach * reach || column < 0 || row < 0 || column >= width || row >= height) continue
+      const other = numbers[row * width + column]
+      if (other && this.shares[other] < least) found.add(other)
+    }
+    return found.size < SLIVERS ? [one] : [...found]
   }
 
   colour(one) { return hex(this.now[one]) }

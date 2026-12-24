@@ -560,6 +560,23 @@ class Page(unittest.TestCase):
     """
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_touch_on_shading_colours_all_that_lies_under_the_finger_and_an_eye_stays_single(self):
+        code = """
+            import { Areas } from './colours/areas.js'
+            const width = 500, height = 500, numbers = new Uint32Array(width * height).fill(1)
+            // Hatching: slivers of 2 x 20 points on the left. An eye of 12 x 12 on the right.
+            for (let row = 100; row < 400; row++) for (let column = 50; column < 200; column++) numbers[row * width + column] = 3 + Math.floor((row - 100) / 20) * 75 + Math.floor((column - 50) / 2)
+            for (let row = 200; row < 212; row++) for (let column = 400; column < 412; column++) numbers[row * width + column] = 2
+            const shares = new Uint32Array(1200)
+            for (const one of numbers) shares[one]++
+            const areas = Object.assign(Object.create(Areas.prototype), { width, height, numbers, shares })
+            console.log(JSON.stringify([areas.around(0.25, 0.5).length, areas.around(0.812, 0.412), areas.around(0.02, 0.02)]))
+        """
+        slivers, eye, paper = self.played(code, {"colours/areas.js": (self.PAGE / "colours/areas.js").read_text("utf-8")})
+        self.assertGreater(slivers, 12)
+        self.assertEqual((eye, paper), ([2], [1]))
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_new_picture_moves_onto_the_table_but_never_over_a_tool_in_the_hand(self):
         code = self.ROOM + """
             let moves = 0
