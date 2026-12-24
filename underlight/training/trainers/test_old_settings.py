@@ -97,6 +97,11 @@ save_model_as = "safetensors"\nsave_precision = "fp16"\nseed = 42\ntrain_batch_s
         self.assertEqual((read.steps, read.taken["looks"]), (800, 20))
         self.assertNotIn("save_after_looks", read.taken)
 
+    def test_a_length_that_is_no_number_is_refused_and_the_rest_is_read(self):
+        for steps, every in (('"many"', '"often"'), ("inf", "nan")):
+            read = old_settings.read(self.text("ink.toml", f"network_module = 'networks.lora'\nnetwork_dim = 8\ncache_latents = true\nmax_train_steps = {steps}\nsave_every_n_steps = {every}\n"), about.everyone(), 40)
+            self.assertEqual((read.refused, read.taken["rank"], read.steps), ({"looks": steps.strip('"'), "save_after_looks": every.strip('"')}, 8, 0))
+
     def test_how_often_a_version_was_kept_says_nothing_of_the_length(self):
         read = self.read("ink.toml", "network_module = 'networks.lora'\nnetwork_dim = 8\ncache_latents = true\nsave_every_n_epochs = 2\n")
         self.assertEqual((read.steps, read.taken["save_after_looks"]), (0, 2))

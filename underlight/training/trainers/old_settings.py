@@ -278,7 +278,7 @@ def _ours(raw: dict[str, Any], resolution: Any) -> tuple[dict[str, Any], dict[st
         if word.kind in ("whole", "number"):
             said = _numbers(resolution if name == "resolution" and resolution is not None else given)
             value = _side(given) if name == "resolution" else max(_numbers(given), default=given)
-            if name in _IN_STEPS:
+            if name in _IN_STEPS and said:
                 value = min(max(word.least, value), word.most)
             value = int(value) if word.kind == "whole" and isinstance(value, float) and value.is_integer() else value
         elif word.kind == "choice":
@@ -309,6 +309,6 @@ def _numbers(given: Any) -> list[float]:
 
 def _number(given: Any, otherwise: Any) -> Any:
     try:
-        return float(given) if not isinstance(given, bool) else otherwise
+        return float(given) if not isinstance(given, bool) and math.isfinite(float(given)) else otherwise
     except (TypeError, ValueError):
         return otherwise
