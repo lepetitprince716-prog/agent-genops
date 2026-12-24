@@ -89,5 +89,6 @@
  "trouble.no_card_put_away": "しまってあるカードはありません。",
  "workshop.next.take_out": "いつでも戻せます。",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "拡大方法"
+ "workshop.knob.upscale_method": "拡大方法",
+ "ask.read_workflow": "{what}"
 }

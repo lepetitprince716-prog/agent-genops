@@ -89,5 +89,6 @@
  "trouble.no_card_put_away": "No card has been put away.",
  "workshop.next.take_out": "It can come back at any time.",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "Upscale method"
+ "workshop.knob.upscale_method": "Upscale method",
+ "ask.read_workflow": "{what}"
 }

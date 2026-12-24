@@ -25,7 +25,14 @@ def list_own_cards(call: Call) -> Answer:
     return Answer({"own_cards": [{"id": card.id, "name": card.own["name"], "envelope": card.envelope, "takes": card.takes, "from": card.own.get("from", {}).get("title", "")} for card in own], **({"put_away": away} if (away := cards_put_away(call)) else {})})
 
 
-@operation()
+def _tells_words(call: Call, file: str = "", **_: Any) -> dict[str, Any] | None:
+    """A picture of the person's own holds their words, and those are asked for wherever they are read."""
+    from ..drawers import finding
+
+    return finding.asks_for_words_in(call, _found(call, file)) if file else None
+
+
+@operation(asks=_tells_words)
 def read_workflow(
     call: Call,
     file: Annotated[str, "Full path of a workflow (.json), or of a picture or clip that carries one."] = "",
@@ -40,7 +47,7 @@ def read_workflow(
     found = work.read(call, carried.open_file(_found(call, file))) if file else work.again(call, workflow)
     if found.card:
         return Answer({"workflow": found.id, "card": giving.told(call, found.card)}, Next("make_card", {"workflow": found.id, "name": found.card["cards"][found.card["card"]]["card"]["own"]["name"]}, call.say("workshop.next.take")))
-    if call.door == "page":
+    if call.door == "page" and not call.agreed:
         return Answer({**gist.facts(found, call.language), "envelope": making.envelope(found), "outside": making_ids(found)})
     return Answer({"workflow": found.id, "gist": gist.told(found)}, Next("make_card", {"workflow": found.id, "name": "...", "outside": making_ids(found)}, call.say("workshop.next.choose")))
 

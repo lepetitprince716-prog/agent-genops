@@ -89,5 +89,6 @@
  "trouble.no_card_put_away": "치워 둔 카드가 없습니다.",
  "workshop.next.take_out": "언제든 다시 꺼낼 수 있습니다.",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "확대 방식"
+ "workshop.knob.upscale_method": "확대 방식",
+ "ask.read_workflow": "{what}"
 }

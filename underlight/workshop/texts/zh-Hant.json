@@ -89,5 +89,6 @@
  "trouble.no_card_put_away": "沒有收起來的卡片。",
  "workshop.next.take_out": "隨時可以放回來。",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "放大方法"
+ "workshop.knob.upscale_method": "放大方法",
+ "ask.read_workflow": "{what}"
 }

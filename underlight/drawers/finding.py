@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Trouble, lying, operation, operations, settings, sheets
@@ -59,7 +60,7 @@ def _way(base: order.Base) -> str:
 
 
 def _pictures(call: Call, words: str, after: int) -> Answer:
-    page, total, unread = gallery(call).newest(words, after, BEST)
+    page, total, unread = gallery(call).newest(words, after, BEST, lambda picture: may_tell(call, with_sheet(call, picture)))
     told = [_picture(call, with_sheet(call, picture)) for picture in page]
     result = _page(told, total, after, unread if search.words(words) else 0)
     if total or not words.strip() or not operations.takes("bring_picture", "file"):
@@ -98,6 +99,16 @@ def _title(call: Call, sheet: str) -> dict[str, str]:
 def may_tell(call: Call, picture: Picture) -> bool:
     """What was made on the desk is known to the person's AI already. Words in other pictures leave this computer only when the person says so."""
     return call.door != "chat" or bool(picture.memory and picture.memory.made_by == "desk") or may_tell_all(call)
+
+
+def asks_for_words(call: Call, picture: Picture) -> dict[str, Any] | None:
+    """The question before an AI hears them, or None."""
+    return None if may_tell(call, picture) else {"what": {"text": "drawers.ask.words"}}
+
+
+def asks_for_words_in(call: Call, file: Path) -> dict[str, Any] | None:
+    picture = gallery(call).find(str(file))
+    return asks_for_words(call, with_sheet(call, picture)) if picture else None
 
 
 def may_tell_all(call: Call) -> bool:

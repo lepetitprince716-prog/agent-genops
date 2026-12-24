@@ -4,6 +4,7 @@ import json
 import os
 import threading
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,11 +48,15 @@ class Gallery:
         self._closed = False
         self._reader: threading.Thread | None = None
 
-    def newest(self, wanted: str = "", after: int = 0, count: int = 60) -> tuple[list[Picture], int, int]:
-        """A page of pictures, how many there are, and how many are still to be read before a search has seen them all."""
+    def newest(self, wanted: str = "", after: int = 0, count: int = 60, may_tell: Callable[[Picture], bool] | None = None) -> tuple[list[Picture], int, int]:
+        """A page of pictures, how many there are, and how many are still to be read before a search has seen them all.
+        `may_tell`: whose words may answer the search. Of the others only the name of the file does, or each word could be guessed."""
         found = self._list()
         if wanted.strip():
             found = self._search(found, wanted)
+            if may_tell:
+                parts = search.words(wanted)
+                found = [picture for picture in found if all(part in search.plain(picture.file.replace("_", " ")) for part in parts) or may_tell(self._with_memory(picture))]
         page = [self._with_memory(picture) for picture in found[after : after + count]]
         self._read_behind()
         return page, len(found), self._unread()

@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 from ..cards import drawing, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from . import away, picture_file, sharing
-from .finding import may_tell
+from .finding import asks_for_words
 from .gallery import Picture, gallery
 from .library import Thing, library
 from .on_sheets import with_sheet
@@ -17,16 +17,14 @@ from .on_sheets import with_sheet
 Deed = Literal["again", "carry_on", "share", "put_away", "bring_back"]
 
 
-def _asks(call: Call, id: str, do: Deed, **_: Any) -> dict[str, Any] | None:
+def _asks(call: Call, id: str, do: Deed, with_words: bool = False, **_: Any) -> dict[str, Any] | None:
     if do == "bring_back":
         return None
     thing = the(call, id)
     # The person reads this in the language of the page, whichever one the asking AI speaks.
     if do == "put_away":
         return {"what": {"text": "drawers.ask.put_away_picture"} if isinstance(thing, Picture) else {"text": "drawers.ask.put_away", "name": thing.title}}
-    if isinstance(thing, Picture) and do in ("again", "carry_on") and not may_tell(call, thing):
-        return {"what": {"text": "drawers.ask.words"}}
-    return None
+    return asks_for_words(call, thing) if isinstance(thing, Picture) and (do in ("again", "carry_on") or do == "share" and with_words) else None
 
 
 @operation(writes=True, asks=_asks)
