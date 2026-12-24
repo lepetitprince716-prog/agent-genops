@@ -134,7 +134,7 @@ ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페�
 
 각 부분이 어떻게 맞물리는지는 [ARCHITECTURE](underlight/ARCHITECTURE.md)(영어)에 있어요.
 
-## 에이전트로 이미지 모델을 운영한다면
+## 이미지 모델용 에이전트 도구
 
 이 저장소에는 코딩 에이전트로 ComfyUI와 서버를 관리하는 도구 모음과 안내서도 있어요. [영어 README](README.md#for-people-who-run-image-models-with-agents)에서 볼 수 있어요.
 

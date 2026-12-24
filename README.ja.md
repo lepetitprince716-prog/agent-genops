@@ -108,7 +108,7 @@ Underlight も ComfyUI も無料で、自分のパソコンで描くのに料金
 
 <p><img alt="狐の耳の女の子が、通りに渡した紐に R、A、I、N の文字を洗濯物のように干しています。" src="assets/underlight/rain.webp" width="100%"></p>
 
-## ComfyUI をもう使っている方へ
+## ComfyUI を使っている方へ
 
 全部を入れずに、欲しいものだけを加えられます。zip を展開し、`underlight` フォルダーでターミナルを開いて、いまの ComfyUI の Python でこの一行を実行します。題名を入れる機能が入ります。
 
