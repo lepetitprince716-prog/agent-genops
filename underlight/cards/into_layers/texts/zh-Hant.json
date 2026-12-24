@@ -1,7 +1,7 @@
 {
  "card.into_layers.name": "拆成圖層",
  "card.into_layers.line": "每樣東西各佔一張，背後的牆也補齊。",
- "card.into_layers.example": "把她和檯燈拆成兩個圖層",
+ "card.into_layers.example": "把襪子和每個人拆成單獨的圖層",
  "card.into_layers.doing": "正在拆圖層",
  "card.into_layers.model.anima": "補畫被擋住的地方（Anima Inpainting）",
  "card.into_layers.how": "settings.things 是一份清單，例如 [{{\"name\": \"貓\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]：用對方的語言寫短名字，框比整樣東西略大，用占整張圖的比例寫。先呼叫 find_layers，看每樣東西到哪裡為止。不給 things，就取自己跳出來的東西。誰在前面會自動判斷。圖層疊回去和原圖逐位元組相同。用 save_as、place 設為 layers，把 PSD 交給對方。",

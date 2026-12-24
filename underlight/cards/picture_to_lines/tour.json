@@ -3,7 +3,7 @@
   "picture_to_lines/from.webp"
  ],
  "make": {
-  "idea": "This boat in lines"
+  "idea": "This evening in lines"
  },
  "page": [["press", "#work .two-rulers .half:first-child [role=slider]"], ["press", "#work .key"]]
 }

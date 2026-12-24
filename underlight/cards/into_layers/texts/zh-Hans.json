@@ -1,7 +1,7 @@
 {
  "card.into_layers.name": "拆成图层",
  "card.into_layers.line": "每样东西各占一张，背后的墙也补全。",
- "card.into_layers.example": "把她和台灯拆成两个图层",
+ "card.into_layers.example": "把袜子和每个人拆成单独的图层",
  "card.into_layers.doing": "正在拆图层",
  "card.into_layers.model.anima": "补画被挡住的地方（Anima Inpainting）",
  "card.into_layers.how": "settings.things 是一个清单，例如 [{{\"name\": \"猫\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]：用对方的语言写短名字，框比整样东西略大，用占整张图的比例写。先调用 find_layers，看每样东西到哪里为止。不给 things，就取自己跳出来的东西。谁在前面会自动判断。图层叠回去和原图逐字节相同。用 save_as、place 为 layers，把 PSD 交给对方。",

@@ -1,7 +1,7 @@
 {
  "card.set_the_stage.name": "Set a stage",
  "card.set_the_stage.line": "Place grey blocks and the camera, then draw it.",
- "card.set_the_stage.example": "Two people at a counter, seen from behind",
+ "card.set_the_stage.example": "Three people push a sock as big as a house",
  "card.set_the_stage.doing": "is setting up the stage",
  "hub.doing.set_stage": "is setting up the stage",
  "card.set_the_stage.kind": "What kind of picture",

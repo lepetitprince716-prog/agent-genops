@@ -1,7 +1,7 @@
 {
  "card.pose_first.name": "先にポーズ",
  "card.pose_first.line": "一人のポーズを決めてから、その絵を描きます。",
- "card.pose_first.example": "右足を高く上げた踊り子、低い所から",
+ "card.pose_first.example": "おばあさんが針を槍のように投げる",
  "card.pose_first.doing": "ポーズを付けています",
  "card.pose_first.words": "だれが、どこにいますか",
  "card.pose_first.next": "一人のポーズを作り、見て、言われた通りになるまで関節を直します。",

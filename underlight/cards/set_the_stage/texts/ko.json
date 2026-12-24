@@ -1,7 +1,7 @@
 {
  "card.set_the_stage.name": "무대 꾸미기",
  "card.set_the_stage.line": "회색 블록과 카메라를 먼저 놓고, 그대로 그려요.",
- "card.set_the_stage.example": "계산대 앞 두 사람, 뒤에서 본 모습",
+ "card.set_the_stage.example": "집채만 한 양말을 둘러싼 세 사람",
  "card.set_the_stage.doing": "무대를 꾸미는 중",
  "hub.doing.set_stage": "무대를 꾸미는 중",
  "card.set_the_stage.kind": "어떤 그림으로",

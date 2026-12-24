@@ -1,7 +1,7 @@
 {
  "card.draw_beyond.name": "往外画",
  "card.draw_beyond.line": "拉一下边，画面就接着往外长，原来的部分不动。",
- "card.draw_beyond.example": "做成手机壁纸",
+ "card.draw_beyond.example": "把整座山坡和天空也画出来",
  "card.draw_beyond.doing": "正在往外画",
  "card.draw_beyond.how": "settings.paper says how much more: {{\"top\": 0.5}} is half the picture above it, {{\"right\": 400}} pixels, {{\"all\": 0.3}} a step back on every side, or a shape: {{\"shape\": \"phone\", \"at\": [0.5, 1]}}, where at says where the picture lies, 0 left or top, 1 right or bottom. Shapes: square, print, classic, post, screen, story, phone, cinema, or any such as 21:9. lay_paper shows it before anything is drawn. Think of what somebody needs: feet are missing, so bottom; a wallpaper has its clock at the top, so a calm place there. The same paper with other words begins with the same picture again; new paper goes on from the one on top.",
  "card.draw_beyond.model.anima": "从边上接着画（Anima Inpainting）",

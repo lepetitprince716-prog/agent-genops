@@ -1,7 +1,7 @@
 {
  "card.into_layers.name": "Into layers",
  "card.into_layers.line": "Each thing on a sheet of its own, and the wall goes on behind it.",
- "card.into_layers.example": "Put her and the lamp on separate layers",
+ "card.into_layers.example": "Put the sock and each person on separate layers",
  "card.into_layers.doing": "is taking the picture apart",
  "card.into_layers.model.anima": "Paints what was hidden (Anima Inpainting)",
  "card.into_layers.how": "settings.things is a list from anywhere in the picture, for example [{{\"name\": \"the cat\", \"box\": [0.4, 0.1, 0.6, 0.3]}}]: a short name in the person's language and a box a little larger than the whole thing, as shares of the picture. Call find_layers first: it shows how far each one reaches. Without things, what stands out by itself is taken. Which one lies in front is worked out. Put together again the layers are the same picture, byte for byte. save_as with place layers gives the person the PSD.",

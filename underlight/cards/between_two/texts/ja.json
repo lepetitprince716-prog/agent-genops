@@ -1,7 +1,7 @@
 {
  "card.between_two.name": "二枚をつなぐ",
  "card.between_two.line": "最初と最後の絵から、間の動きを描きます。",
- "card.between_two.example": "立ち上がって、傘を開く",
+ "card.between_two.example": "穴がひと針ずつふさがる",
  "card.between_two.doing": "絵をつないでいます",
  "card.between_two.row": "順に並べた絵",
  "card.between_two.part.begin": "一枚から次の一枚へ",

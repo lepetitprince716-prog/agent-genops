@@ -1,7 +1,7 @@
 {
  "make": {
-  "idea": "A girl running after her hat",
-  "prompt": "A girl with two short braids runs down a steep street with both arms stretched out, her wide straw hat rolls on its brim just ahead of her, a dog looks after them. Empty ground around them."
+  "idea": "The giant's mitten on the washing line",
+  "prompt": "Seen from low down in a meadow. Across the upper third a washing line is stretched from one edge to the other, and on it hangs one giant knitted mitten, as large as a house, held by two wooden pegs. Out of the mitten's cuff a small boy looks down, and below him his grandmother stands with an empty laundry basket and shakes her fist. The rest is blank."
  },
  "page": [["type", "#words"], ["press", "#work .key"]]
 }

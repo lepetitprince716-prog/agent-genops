@@ -1,7 +1,7 @@
 {
  "card.set_the_stage.name": "搭个场景",
  "card.set_the_stage.line": "先用灰方块摆好谁站哪、从哪看，再照着画。",
- "card.set_the_stage.example": "柜台边两个人，从背后看",
+ "card.set_the_stage.example": "三个人围着一只房子那么大的袜子",
  "card.set_the_stage.doing": "正在搭场景",
  "hub.doing.set_stage": "正在搭场景",
  "card.set_the_stage.kind": "想要哪种图",

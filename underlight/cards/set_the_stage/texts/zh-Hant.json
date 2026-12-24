@@ -1,7 +1,7 @@
 {
  "card.set_the_stage.name": "搭個場景",
  "card.set_the_stage.line": "先用灰色方塊擺好誰站哪裡、從哪裡看，再照著畫。",
- "card.set_the_stage.example": "櫃檯邊兩個人，從背後看",
+ "card.set_the_stage.example": "三個人圍著一隻房子那麼大的襪子",
  "card.set_the_stage.doing": "正在搭場景",
  "hub.doing.set_stage": "正在搭場景",
  "card.set_the_stage.kind": "想要哪種圖",

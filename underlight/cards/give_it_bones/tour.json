@@ -8,7 +8,7 @@
    {
     "card": "make_it_solid",
     "sheet": "{sheet}",
-    "idea": "The fox as a figure",
+    "idea": "The child as a figure",
     "settings": {
      "longest_side": 20,
      "faces": 20000,
@@ -18,7 +18,7 @@
   ]
  ],
  "make": {
-  "idea": "Let the little fox walk"
+  "idea": "Let the child wave"
  },
  "page": [["press", "#work .key"]]
 }

@@ -1,7 +1,7 @@
 {
  "card.between_two.name": "두 장 잇기",
  "card.between_two.line": "처음과 끝 그림을 주면 그 사이 움직임을 그려요.",
- "card.between_two.example": "일어나서 우산을 편다",
+ "card.between_two.example": "구멍이 한 땀 한 땀 메워진다",
  "card.between_two.doing": "그림을 잇고 있어요",
  "card.between_two.row": "순서대로 놓은 그림",
  "card.between_two.part.begin": "한 장에서 다음 장으로",

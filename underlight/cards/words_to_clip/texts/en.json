@@ -1,7 +1,7 @@
 {
  "card.words_to_clip.name": "Words to clip",
  "card.words_to_clip.line": "No picture needed: a line becomes a few seconds of film.",
- "card.words_to_clip.example": "A crocodile and a granny share an umbrella, rain pours down",
+ "card.words_to_clip.example": "Grandma rocks behind the round window, smoke drifts away",
  "card.words_to_clip.doing": "is making a clip",
  "card.words_to_clip.part.begin": "Blank film behind the picture",
  "card.words_to_clip.how": "It draws the first picture and lets it move, in one go. One prompt serves both: first the picture at its first instant, then what happens from there. It is quicker and better to draw the picture alone first, until the person likes it, and then to take make_it_move: do that when they care how it looks. Here a wrong first picture costs the whole clip.",

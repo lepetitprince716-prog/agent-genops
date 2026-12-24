@@ -1,7 +1,7 @@
 {
  "card.words_to_clip.name": "한마디로 영상",
  "card.words_to_clip.line": "그림이 없어도 한마디가 몇 초짜리 영상이 돼요.",
- "card.words_to_clip.example": "악어가 할머니에게 우산을 씌워 주고 비가 쏟아진다",
+ "card.words_to_clip.example": "둥근 창 안에서 흔들의자가 흔들리고 연기가 밤하늘로 흐른다",
  "card.words_to_clip.doing": "영상을 만들고 있어요",
  "card.words_to_clip.part.begin": "그림 뒤에 빈 필름 잇기",
  "card.words_to_clip.how": "It draws the first picture and lets it move, in one go. One prompt serves both: first the picture at its first instant, then what happens from there. It is quicker and better to draw the picture alone first, until the person likes it, and then to take make_it_move: do that when they care how it looks. Here a wrong first picture costs the whole clip.",

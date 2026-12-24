@@ -1,11 +1,11 @@
 {
  "brings": [
-  "make_it_move/from.webp",
-  "make_it_move/to.webp"
+  "between_two/from.webp",
+  "between_two/to.webp"
  ],
  "make": {
-  "idea": "The gull flies off with the biscuit",
-  "prompt": "The gull beats its wings and flies away to the left, the girl runs after it with her arm stretched out.",
+  "idea": "The hole in the sock closes",
+  "prompt": "The torn edge of the hole draws together and the dark red patch closes over it, loop by loop. The camera stays still.",
   "settings": {
    "size": "480p",
    "poses": [

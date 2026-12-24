@@ -1,10 +1,10 @@
 {
  "brings": [
-  "give_it_bones/from.webp"
+  "same_person/from.webp"
  ],
  "make": {
-  "idea": "Waiting in the snow for the last bus",
-  "prompt": "The little fox in the yellow raincoat sits on a bench at a bus stop at night, snow falls thickly, one street lamp above.",
+  "idea": "Grandma flies a kite",
+  "prompt": "A gouache painting on matt paper: opaque colour with visible brush edges, clear simple shapes, people drawn with a fine line. The same old woman with her white bun, red cheeks and dark green coat stands in a windy green meadow and holds the string of a red kite with both hands, her coat flies back. She is large in the picture, seen from the side, to the knees. The red kite is small, high up at the right. The sky is pale blue.",
   "settings": {
    "cast": [
     "{sheet}"

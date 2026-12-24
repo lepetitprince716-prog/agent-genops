@@ -3,50 +3,38 @@
   [
    "set_stage",
    {
-    "idea": "A dancer, right leg high, seen from below",
+    "idea": "Grandma throws the needle like a spear",
     "stage": {
      "size": [
-      832,
-      1216
+      1152,
+      864
      ],
      "things": [
       {
-       "name": "dancer",
+       "name": "grandmother",
        "shape": "figure",
-       "pose": "high_kick",
-       "turn": -40,
-       "joints": {
-        "right_leg": [
-         20,
-         135,
-         40
-        ],
-        "right_knee": [
-         4
-        ],
-        "right_foot": [
-         55
-        ],
-        "left_arm": [
-         20,
-         95,
-         0
-        ]
-       }
+       "build": "woman",
+       "height": 1.6,
+       "pose": "throw",
+       "turn": -50
       }
      ],
      "camera": {
-      "looks_at": "dancer",
-      "shows": "everything",
-      "height": 0.25
+      "looks_at": "grandmother",
+      "shows": "whole",
+      "height": 0.35
+     },
+     "lamp": {
+      "comes_from": "left",
+      "height": 25
      }
     }
    }
   ]
  ],
  "make": {
-  "idea": "A dancer, right leg high, seen from below",
-  "prompt": "1girl, solo, a dancer in a red dress kicks her right leg high beside her head, seen from below, full body, barefoot, an empty stage with a dark blue curtain, one bright light from above."
+  "idea": "Grandma throws the needle like a spear",
+  "prompt": "A hand-painted gouache illustration with visible brush edges. Seen from low down: an old woman with a white bun, a dark green coat, grey trousers and black boots stands on the snow, leans back and lifts a steel darning needle as long as a spear over her shoulder, ready to throw it. A dark red woollen thread flies from its eye in a wide bow. Behind her a wide pale blue winter sky and, soft and far, a giant grey knitted sock on a snowy hill. Low golden sun from the left."
  },
  "page": [["type", "#words"], ["press", "#draw"]]
 }
