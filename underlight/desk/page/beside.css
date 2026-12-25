@@ -32,7 +32,7 @@
 .thumb { position: static; flex: none; width: var(--thumb); height: var(--thumb); display: grid; grid-template: 100% / 100% }
 .thumb > * { grid-area: 1 / 1 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 2px; background: var(--press, #E3EEEB); filter: brightness(var(--peek)); box-shadow: 0 1px 4px rgb(0 20 24 / .35) }
-.thumb svg { place-self: center; width: 16px; height: 16px; padding: 3px 2px 3px 4px; border-radius: 8px; background: #F1FBF7; color: #17262A; z-index: 1 }
+.thumb svg { place-self: center; width: 16px; height: 16px; padding: 3px 2px 3px 4px; border-radius: 8px; background: #F1FBF7; color: #162727; z-index: 1 }
 .step[aria-current] { color: var(--here) }
 .step > .theirs { font: var(--type-line) }
 .step[aria-current] img { filter: none; box-shadow: var(--now-ring) }

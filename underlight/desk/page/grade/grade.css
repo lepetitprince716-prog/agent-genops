@@ -5,7 +5,7 @@
 .look > :is(canvas, img, i) { display: block; width: 100%; aspect-ratio: var(--shape, 1.5); object-fit: cover; border-radius: 2px }
 .look > span { position: relative; justify-self: center; align-self: start; padding: 2px 8px 3px; margin-inline: -8px }
 .look:not([aria-pressed=true]) .pen { display: none }
-.look:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 3px }
+.look:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 3px }
 .look.another > i { display: grid; place-items: center; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
 .look.another svg { width: 24px; height: 24px }
 .lending { justify-content: start; grid-auto-columns: 92px }
@@ -32,8 +32,8 @@
 .discs { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center }
 .tone { display: grid; justify-items: center; gap: 3px }
 .disc { position: relative; width: var(--disc, 88px); height: var(--disc, 88px); border-radius: 50%; cursor: crosshair; touch-action: none; background: radial-gradient(closest-side, var(--leaf) 6%, color-mix(in srgb, var(--leaf) 55%, transparent) 45%, transparent 88%), conic-gradient(from 90deg, oklch(.7 .15 360), oklch(.7 .15 315), oklch(.7 .15 270), oklch(.72 .13 225), oklch(.76 .13 180), oklch(.8 .15 135), oklch(.86 .15 95), oklch(.75 .15 50), oklch(.7 .15 0)) }
-.disc:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
-.disc i { position: absolute; left: calc(50% - 9px + var(--x, 0) * (50% - 10px)); top: calc(50% - 9px + var(--y, 0) * (50% - 10px)); width: 18px; height: 18px; border-radius: 50%; border: 3px solid #17242A; background: #FFFFFF; cursor: grab }
+.disc:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+.disc i { position: absolute; left: calc(50% - 9px + var(--x, 0) * (50% - 10px)); top: calc(50% - 9px + var(--y, 0) * (50% - 10px)); width: 18px; height: 18px; border-radius: 50%; border: 3px solid #152526; background: #FFFFFF; cursor: grab }
 .disc i::before { content: ''; position: absolute; inset: -14px }
 .disc.pulled i { background: var(--you) }
 .tone-name { padding: 1px 8px }

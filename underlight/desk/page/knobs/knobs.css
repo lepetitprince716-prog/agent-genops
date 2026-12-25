@@ -220,7 +220,7 @@
 /* one low row for the tools on a picture; they lay it out */
 .knob-slim { --knob-paper: var(--leaf, #F1FBF7); --knob-mark: currentColor; --knob-tick: color-mix(in srgb, currentColor 42%, transparent); --knob-yellow: var(--you, #FFD84A); --knob-youink: var(--you-ink, #3A2C00) }
 .knob-slim .knob-scale { height: 20px; margin: 0; flex: 1; align-self: center; box-sizing: border-box }
-.knob-slim .knob-scale:focus-visible { box-shadow: 0 0 0 2px var(--pencil, #2F6FD6) }
+.knob-slim .knob-scale:focus-visible { box-shadow: 0 0 0 2px var(--focus, #2F6FD6) }
 .knob-slim .knob-grip { height: 20px }
 .knob-slim .knob-grip::before { height: 20px; left: -5px; width: 10px }
 .knob-slim .number { display: block; min-width: 0 }

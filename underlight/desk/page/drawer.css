@@ -1,4 +1,4 @@
-dialog { --on: 0; border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--sheet); color: var(--text); box-shadow: -20px 0 60px var(--shadow); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--sheet); color: var(--text); box-shadow: -20px 0 60px var(--shadow); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
 dialog:focus-visible { outline: 0 }
 dialog[open] { animation: slide .2s ease-out }
 dialog::backdrop { background: var(--veil) }

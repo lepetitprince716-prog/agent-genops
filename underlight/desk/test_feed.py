@@ -132,10 +132,10 @@ class Feed(unittest.TestCase):
             desk.offers = new Set(['list_sets', 'keep_set'])
             await learn()
             const all = one => [one, ...(one.inside ?? []).flatMap(all)]
-            const told = [], look = () => { const shown = all(sets(keptSets())); told.push([shown.filter(({ given }) => given?.class?.startsWith('menu-set now')).map(({ given }) => given['data-id']), shown.some(({ given }) => given?.class === 'menu-keep'), JSON.stringify(setsKey())]) }
+            const told = [], look = () => { const shown = all(sets(keptSets())); told.push([shown.filter(({ given }) => given?.class?.startsWith('menu-set now')).map(({ given }) => given['data-id']), shown.some(({ given }) => given?.class?.includes('menu-keep')), JSON.stringify(setsKey())]) }
             look()
             desk.touched = { count: 2 }; look()
-            await all(sets(keptSets())).find(({ given }) => given?.class === 'menu-keep').given.onclick(); look()
+            await all(sets(keptSets())).find(({ given }) => given?.class?.includes('menu-keep')).given.onclick(); look()
             desk.touched = { count: 2, steps: 12 }; look()
             all(sets(keptSets())).filter(({ given }) => given?.class === 'menu-lay')[0].given.onclick(); look()
             console.log(JSON.stringify({ told, touched: desk.touched }))

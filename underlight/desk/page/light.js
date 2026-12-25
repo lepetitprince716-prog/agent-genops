@@ -4,7 +4,7 @@ let due = 0, watched = new Set()
 
 const within = (value, low, high) => Math.min(high, Math.max(low, value))
 
-/** One lamp for the whole table. It lies under the sheet or the card with `data-lamp`, 0 to 1, and lights the near edges of the other sheets. */
+/** One lamp for the whole table. It lies under the sheet or the card with `data-lamp`, 0 to 1, shines out round it and lights the near edges of the other sheets. */
 function shine() {
   const sheets = [...document.querySelectorAll('.sheet')].filter(sheet => sheet.getClientRects().length)
   const lit = [...document.querySelectorAll('[data-lamp]')].filter(sheet => sheet.getClientRects().length).at(-1)
@@ -23,7 +23,6 @@ function shine() {
     const box = sheet.getBoundingClientRect(), set = (name, value) => sheet.style.setProperty(name, value)
     const beside = Math.max(at.left - box.right, box.left - at.right, 0), below = Math.max(at.top - box.bottom, box.top - at.bottom, 0)
     const right = box.left + box.width / 2 - across, under = box.top + box.height / 2 - down, long = Math.hypot(right, under) || 1
-    set('--on', sheet === lit ? 1 : 0)
     set('--dx', (right / long).toFixed(3))
     set('--dy', (under / long).toFixed(3))
     set('--nx', `${within(across, box.left, box.right) - box.left}px`)

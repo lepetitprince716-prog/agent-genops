@@ -1,6 +1,7 @@
 {
  "batch.which": "{number}번",
  "batch.lie": "{count}장",
+ "batch.single": "1장",
  "batch.took": "{count}초",
  "batch.comma": ", ",
  "batch.coming": "{count}장 중 {done}장 완성",

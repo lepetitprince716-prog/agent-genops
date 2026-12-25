@@ -11,7 +11,7 @@
 .solid .peek > .face { object-position: 50% 8% }
 .peek > .back { right: 0; top: 5px; rotate: 2.2deg; filter: brightness(calc(var(--peek) * .78)) }
 .peek > .face { left: 0; top: 0; rotate: -1.2deg }
-.peek i { inset: 0 6% 0 0; background: var(--press, #E3EEEB); color: #17262A; display: grid; place-items: center; padding-bottom: 14px; filter: brightness(var(--peek)) }
+.peek i { inset: 0 6% 0 0; background: var(--press, #E3EEEB); color: #162727; display: grid; place-items: center; padding-bottom: 14px; filter: brightness(var(--peek)) }
 .peek i.back { inset: 5px 0 0 6%; filter: brightness(calc(var(--peek) * .78)) }
 .peek i svg { width: clamp(18px, 26%, 30px); height: auto }
 .front {
@@ -30,8 +30,8 @@
 .peek, .front { pointer-events: none }
 .names button { pointer-events: auto }
 .opener:focus-visible { outline: 0 }
-.bag:has(.opener:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 3px }
-.bag.open { z-index: -1; translate: 0 -10px; --bag: var(--lit); --bag-side: var(--open-side); --bag-soft: var(--ink-soft); --bag-text: var(--ink); --soft: var(--ink-soft); --text: var(--ink); color: var(--ink) }
+.bag:has(.opener:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 3px }
+.bag.open { z-index: -1; translate: 0 -10px; --bag: var(--open); --bag-side: var(--open-side) }
 .bag.open .peek { visibility: hidden }
 .bag.open::before { margin: -2px 0 -10px; background: var(--open-in); box-shadow: var(--open-halo) }
 .bag.open .front { margin-bottom: -10px }
@@ -58,18 +58,16 @@
 #spread { flex: none; margin-bottom: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; animation: out .18s ease-out }
 @keyframes out { from { translate: 0 24px; opacity: 0 } }
 .card {
-  --on: 1; --quiet: var(--ink-soft); --mark: var(--lead-lit); --blue: #2F6FE0; --focus: #2F6FD6; position: relative; isolation: isolate; border-radius: 3px; background: var(--lit); color: var(--ink); transition: translate .15s, background-color .2s, color .2s;
+  --quiet: var(--soft); --mark: var(--lead-off); --blue: var(--blue-off); position: relative; isolation: isolate; border-radius: 6px; background: var(--card); color: var(--text); transition: translate .15s, background-color .2s, color .2s;
   box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .6); display: grid; grid-template-columns: var(--row, 174px) auto 1fr; align-content: start; gap: 4px 12px; padding: 12px
 }
-.card:hover { translate: 0 -3px }
-/* one lamp: at night the cards of an open envelope lie beside it until one is pointed at. By day all of them are bright */
-#spread .card:not([data-lamp], :hover, :focus-visible) { --on: var(--bright); --ink: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --blue: var(--blue-off); background: var(--card); color: var(--text) }
+.card:is(:hover, :focus-visible) { translate: 0 -3px; background: color-mix(in srgb, var(--card) 88%, var(--text)) }
 .card::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .4; pointer-events: none }
 .pair { grid-row: 1 / 4; align-self: start; display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center }
 .pair img, .mini { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px }
 .pair img { box-shadow: 0 1px 4px rgb(0 20 24 / .35) }
 .out { position: relative }
-:is(.out, .by-model) .plays { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 17px; background: #F1FBF7; color: #17262A; display: grid; place-items: center }
+:is(.out, .by-model) .plays { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 17px; background: #F1FBF7; color: #162727; display: grid; place-items: center }
 .plays svg { width: 16px; height: 16px; margin-left: 2px }
 .mini { display: grid; place-items: center; text-align: center; padding: 4px; background: var(--you); color: var(--you-ink); font: var(--type-line); text-wrap: balance }
 /* two words stand on a line of a small slip */
@@ -83,7 +81,7 @@
 .card p { grid-area: 2 / 2 / 3 / 4; font: var(--type-word); text-wrap: pretty }
 .cost { grid-area: 1 / 3; justify-self: end; white-space: nowrap; font: var(--type-scale); padding-top: 6px; color: var(--quiet) }
 .cost.long { grid-area: 3 / 2 / 4 / 4; justify-self: start; padding-top: 0; white-space: normal }
-.cost .act { min-height: 0; font: var(--type-scale); gap: 4px; color: var(--ink) }
+.cost .act { min-height: 0; font: var(--type-scale); gap: 4px; color: var(--text) }
 .cost svg { width: 15px; height: 15px }
 
 /* what lies in the drawer of one's own pictures */
@@ -94,7 +92,7 @@
 .pile { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px }
 .laid { position: relative; background: var(--sheet); border-radius: 3px; padding: 6px; text-align: center; box-shadow: 0 6px 14px -4px var(--shadow); transition: translate .15s; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start }
 .laid:hover { translate: 0 -3px }
-.laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: var(--press, #E3EEEB); color: #17262A }
+.laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: var(--press, #E3EEEB); color: #162727 }
 .laid i svg { width: 26px; height: 26px }
 .laid span { display: block; font: var(--type-small); padding-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance }
 

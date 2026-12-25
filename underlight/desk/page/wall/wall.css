@@ -21,12 +21,12 @@
 .looking .draft:has(.ring):not(.on) .film { filter: brightness(.8) }
 .draft.on .film { box-shadow: 0 0 0 3px #FFFFFF, 0 0 26px 6px rgb(255 255 255 / .55) }
 .draft:focus-visible { outline: none }
-.draft:focus-visible .film { outline: 3px solid var(--focus); outline-offset: 3px }
+.draft:focus-visible .film { outline: 2px solid var(--focus); outline-offset: 3px }
 .draft .ring { position: absolute; inset: -5px -5px 17px; pointer-events: none }
 .draft .ring-line path { stroke: var(--you); stroke-width: 4.5 }
 
 /* the large one, on the half where the hand is not */
-.loupe { position: absolute; z-index: 3; top: calc(var(--from, 0px) + var(--high) / 2); translate: 0 -50%; display: grid; width: max-content; border-radius: 3px; background: #FBFFFD; color: #17242A; --quiet: #465A60; --here: #17242A; pointer-events: none; box-shadow: 0 10px 40px 4px rgb(0 0 0 / .5); animation: up .16s ease-out }
+.loupe { position: absolute; z-index: 3; top: calc(var(--from, 0px) + var(--high) / 2); translate: 0 -50%; display: grid; width: max-content; border-radius: 3px; background: #FBFFFD; color: #152526; --quiet: #455B5B; --here: #152526; pointer-events: none; box-shadow: 0 10px 40px 4px rgb(0 0 0 / .5); animation: up .16s ease-out }
 .loupe.taken { pointer-events: auto }
 @keyframes up { from { opacity: 0; scale: .96 } }
 .loupe .whole-one { width: var(--across); border-radius: 2px 2px 0 0 }
@@ -38,7 +38,7 @@
 .said-of span { font: var(--type-line) }
 .loupe.taken { --clamp: 3 }
 .loupe .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px }
-.loupe .key { min-height: 44px; padding: 0 18px; font: var(--type-word); background: #17242A; color: #F1FBF7 }
+.loupe .key { min-height: 44px; padding: 0 18px; font: var(--type-word); background: #152526; color: #F1FBF7 }
 .loupe .choices .act { min-height: 40px }
 .loupe p.quiet { font: var(--type-small) }
 .loupe.right { right: 14px }

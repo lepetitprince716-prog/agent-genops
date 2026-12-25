@@ -10,7 +10,7 @@ import { listRow, openList } from '../knobs/list.js'
 import { slim } from '../knobs/slim.js'
 import { sign } from '../knobs/pencil.js'
 import { takes } from '../taking.js'
-import { batchOf, COUNTS, countNow, isDraft, qualityNow, valueNow } from './values.js'
+import { batchOf, COUNTS, countNow, isDraft, valueNow } from './values.js'
 import { again, enlarge, finish, larger, onto, vary } from './going_on.js'
 import { isBatch, picturesOf } from '../brothers.js'
 import { tip } from './tip.js'
@@ -25,7 +25,9 @@ const row = (name, why, inside, value = '', { by = '', mine = [] } = {}) => h('d
   mine.length ? h('button', { type: 'button', class: 'name', title: say('batch.usual', { name }), onclick: () => door.giveBack(mine) }, name) : h('span', { class: 'name' }, name, by && h('small', {}, by)),
   why ? tip(why, name) : h('span'), h('div', { class: 'control' }, ...[inside].flat()), typeof value === 'string' ? h('span', { class: 'value' }, value) : value)
 const mineOf = (...names) => names.filter(name => name in desk.touched && !desk.tuned?.names.includes(name))
-const pick = (words, on, act_, given = {}) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(Boolean(on)), onclick: act_, ...given }, typeof words === 'string' ? h('span', {}, words) : words)
+const pick = (inside, on, act_, given = {}) => h('button', { type: 'button', class: 'opt', 'aria-pressed': String(Boolean(on)), onclick: act_, ...given }, h('span', { 'data-pen': 'ring' }, ...[inside].flat()))
+/** Words that say by themselves what they are stand in columns of one width, with no name before them. `more` opens what has no column. */
+const columns = (name, options, more = null) => h('div', { class: 'deal columns', role: 'group', 'aria-label': name, style: `--columns:${options.length}` }, ...options, more)
 
 /** Who turned it, when that was not the person. */
 const by = (...names) => names.some(name => desk.tuned?.names.includes(name) && name in desk.touched) ? desk.tuned.who : names.map(name => turnedSince(drawnFromWords(top()))[name]).find(its => its && !its.held && its.by !== 'person')?.by
@@ -35,11 +37,11 @@ const by = (...names) => names.some(name => desk.tuned?.names.includes(name) && 
 function shapes() {
   const preset = presets().find(({ id }) => id === 'shape')
   if (!preset) return null
-  const all = Object.keys(preset.stands_for), now = wordOf(preset), more = all.slice(LYING)
-  const frame = option => { const { width, height } = preset.stands_for[option], long = 27 / Math.max(width, height); return h('i', { style: `width:${Math.round(width * long)}px;height:${Math.round(height * long)}px` }) }
+  const all = Object.keys(preset.stands_for), now = wordOf(preset), first = all.slice(0, LYING), wide = valueOf('width'), high = valueOf('height'), other = Boolean(wide && high) && !first.includes(now)
+  const drawn = (width, height) => { const long = 21 / Math.max(width, height); return [h('i', { style: `width:${Math.round(width * long)}px;height:${Math.round(height * long)}px` }), ratioOf(width, height)] }
   const turnTo = option => set({ ...preset.stands_for[option] })
-  const opens = more.length > 0 && pick(more.includes(now) ? frame(now) : sign('more'), more.includes(now), () => openList(opens, preset.name, ({ close }) => more.map(option => listRow({ name: preset.options[option], value: `${preset.stands_for[option].width} × ${preset.stands_for[option].height}`, on: option === now, act() { close(); turnTo(option) } }))), { 'aria-label': say('batch.more_shapes') })
-  return row(preset.name, '', [...all.slice(0, LYING).map(option => pick(frame(option), option === now, () => turnTo(option), { 'aria-label': preset.options[option], title: preset.options[option], class: 'opt frame-of' })), opens], ratioOf(valueOf('width'), valueOf('height')), { by: by('width', 'height'), mine: mineOf('width', 'height') })
+  const opens = (other || all.length > LYING) && pick([...other ? drawn(wide, high) : [], sign('more')], other, () => openList(opens, preset.name, ({ close }) => all.slice(LYING).map(option => listRow({ name: preset.options[option], value: `${preset.stands_for[option].width} × ${preset.stands_for[option].height}`, on: option === now, act() { close(); turnTo(option) } }))), { class: 'opt opens-more', 'aria-label': say('batch.more_shapes') })
+  return columns(preset.name, first.map(option => pick(drawn(preset.stands_for[option].width, preset.stands_for[option].height), option === now, () => turnTo(option), { 'aria-label': preset.options[option], title: preset.options[option] })), opens || null)
 }
 
 /** A ruler keeps its element, or the hand would lose it while it turns. */
@@ -95,10 +97,10 @@ export const unfold = on => unfolded = on
 /** What a new press is made with, apart from its model and its styles, which have menus of their own. */
 function newRows() {
   const batch = batchOf(), quality = valueNow('quality'), made = []
-  if (batch?.quality) made.push(row(batch.quality.name, '', batch.quality.tried.map(one => pick(one.name, one.id === quality, () => set({ quality: one.id }))), shortSize(qualityNow()?.size), { by: by('quality'), mine: mineOf('quality') }))
-  if (batch?.count) made.push(row(batch.count.name, '', (isDraft() ? COUNTS.draft : batch.count.tried).map(count => pick(String(count), count === countNow(), () => set({ count }))), '', { by: by('count'), mine: mineOf('count') }))
+  if (batch?.quality) made.push(columns(batch.quality.name, batch.quality.tried.map(one => pick([one.name, shortSize(one.size) && h('small', {}, shortSize(one.size))], one.id === quality, () => set({ quality: one.id })))))
+  if (batch?.count) made.push(columns(batch.count.name, (isDraft() ? COUNTS.draft : batch.count.tried).map(count => pick(count === 1 ? say('batch.single') : say('batch.lie', { count }), count === countNow(), () => set({ count })))))
   made.push(shapes())
-  if (batch?.variety && countNow() > 1 && !isDraft()) made.push(dialRow('variety', batch.variety, 'variety'))
+  if (batch?.variety && countNow() > 1) made.push(dialRow('variety', batch.variety, 'variety'))
   if (unfolded) made.push(...dials().map(knob => knob.kind === 'number' ? dialRow(knob.id, knob) : knob.kind === 'choice' ? choices(knob) : null), ...numbers(), ...writings())
   return h('div', { class: 'deals' }, ...made.filter(Boolean))
 }

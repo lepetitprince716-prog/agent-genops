@@ -17,7 +17,7 @@
 .run.unsure { clip-path: none; animation: along 2.4s ease-in-out infinite }
 @keyframes along { 0% { clip-path: inset(1px 100% 1px 0) } 50% { clip-path: inset(1px 0 1px 0) } 100% { clip-path: inset(1px 0 1px 100%) } }
 .run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
-.told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; background: var(--lit); --on: 1; text-wrap: balance }
+.told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; background: var(--draw-far); color: var(--draw-ink); text-wrap: balance }
 .told-so .key { max-width: 100%; padding-block: 8px; white-space: normal }
 .told-so .key.low { color: inherit }
 /* the message lies over the strip where the picture before is compared, for there is nothing to compare */
@@ -41,7 +41,7 @@
 @container head (max-width: 200px) { body .head .acts { display: none } body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: block } }
 
 /* a tool on the picture brings its own controls along: `--tool` is their height */
-.with-tool { padding: 14px var(--space-sheet) 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 40px) }
+.with-tool { padding: 14px var(--space-sheet) 16px; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 40px) }
 .with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 40px)) }
 .with-tool:is(.lamped, .coloured) { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100% }
 .with-tool.coloured { min-width: min(100cqw, 736px) }
@@ -75,7 +75,7 @@
 .first .menu .doors { display: none }
 #first h2 { text-align: center; white-space: normal; text-wrap: balance }
 .likes { display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 40px); width: 100% }
-.likes label { flex: 0 1 min(420px, 50vh); position: relative; padding: 10px 10px 0; border-radius: 3px; cursor: pointer; background: var(--lit); box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .4); transition: transform .2s }
+.likes label { flex: 0 1 min(420px, 50vh); position: relative; padding: 10px 10px 0; border-radius: 3px; cursor: pointer; background: var(--print); color: var(--print-ink); box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .4); transition: transform .2s }
 .likes label:nth-child(1) { transform: rotate(-1.2deg) }
 .likes label:nth-child(2) { transform: rotate(.6deg) }
 .likes label:nth-child(3) { transform: rotate(1.4deg) }
@@ -85,7 +85,7 @@
 .likes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
 .likes label:has(:checked) { background: var(--you); color: var(--you-ink) }
 .likes label:has(:checked) span::after { content: ''; float: inline-end; width: 9px; height: 17px; border: solid var(--you-ink); border-width: 0 3px 3px 0; transform: rotate(42deg) translate(-3px, 1px) }
-.likes label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px }
+.likes label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px }
 .proposal { min-height: 132px; width: min(100%, 1180px); display: flex; justify-content: center; align-items: flex-start; gap: 20px 48px }
 .proposal .base { flex: 1 1 0; max-width: 460px }
 .proposal h3 { font: var(--type-name) }
@@ -160,7 +160,7 @@
   .circling .before .foot { display: contents }
   .circling .before .key { position: sticky; z-index: 1; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 100vmax var(--foot-cover, var(--leaf)); clip-path: inset(-8px -100vmax -40px) }
   /* half see-through, it would let what scrolls below it shine through with its ground */
-  .circling .before .key:disabled { opacity: 1; background: color-mix(in srgb, #17242A 50%, var(--leaf)) }
+  .circling .before .key:disabled { opacity: 1; background: color-mix(in srgb, #152526 50%, var(--leaf)) }
   .with-tool { padding: 8px var(--space-sheet) 14px; width: 100cqw }
   .tall #table { --wide: min(52.4vw, max(204px, (100dvh - 460px) * var(--ratio))); grid-template-columns: var(--wide) minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
@@ -230,7 +230,9 @@
 .slim #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
 .slim .bag { grid-area: auto; display: block; height: 46px }
 .slim :is(.peek, .names), .slim .bag::before { display: none }
-.slim .front { height: 46px; margin: 0; min-height: 0; padding: 10px 0 0; clip-path: none; background: var(--bag-side); border-radius: 10px 10px 0 0 }
+.slim .front b { font: var(--type-word); font-family: var(--hand); font-weight: 600 }
+.slim .bag.open { translate: none }
+.slim .front.front { height: 46px; margin: 0; min-height: 0; padding: 11px 0 0; clip-path: none; background: var(--bag-side); border-radius: 10px 10px 0 0 }
 .slim .front::before { content: ''; display: block; inset: 5px 8px auto; height: 0; opacity: .5; background: none; mask: none; border-top: 1.6px dashed var(--bag-soft) }
 @media (min-width: 681px) and (max-width: 1100px) {
   .dials #table { --h: calc(100dvh - var(--high) - var(--bags-now, 46px) - var(--gap)) }

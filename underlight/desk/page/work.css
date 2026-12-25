@@ -2,13 +2,16 @@
 .top:has(> .contents:empty):not(:has(> :not(.contents, [hidden]))) { display: none }
 :where(.words) textarea { display: block; border: 0; background: none; resize: none; width: 100%; padding: 0; field-sizing: content; scrollbar-width: thin }
 .words textarea:focus-visible { outline: none }
-.said { position: relative; background: var(--yours); color: var(--you-ink); padding: var(--slip-by, 8px) var(--space-reach); border-radius: 8px; font: var(--type-sentence); box-shadow: 0 1px 2px rgb(20 40 44 / .3); min-width: 0; white-space: pre-line }
+/* beside its picture the sentence is only written there; in the hand it is a note again */
+.said { position: relative; color: var(--here); padding: var(--slip-by, 8px) var(--space-reach); border-radius: 8px; font: var(--type-sentence); min-width: 0; white-space: pre-line; transition: background-color .15s, color .15s }
+.said:has(textarea):hover { background: color-mix(in srgb, var(--here) 9%, transparent) }
+.said.said:focus-within { background: var(--you); color: var(--you-ink) }
 .said :is(textarea, .ul-read) { font: var(--type-sentence) }
 .said textarea { width: auto; min-width: 2em; max-width: 100%; max-height: 5lh }
 .said .ul-read { max-height: 5lh }
 body:not(.rest) .words > .top > .said { margin-inline-start: calc(-1 * var(--space-reach)) }
 .tall:not(.dials) .words > .top > .said { flex: 1 0 calc(100% + 2 * var(--space-reach)); margin-inline-end: calc(-1 * var(--space-reach)); & textarea { width: 100% } }
-.said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
+.said:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px }
 .told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px }
 .told .quiet { font: var(--type-small) }
 .beneath { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px }
@@ -138,8 +141,6 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .tall .say > .line + .key.low { align-self: flex-start; min-height: 32px; padding-inline: 0 }
 .tall .top.wraps { flex-wrap: wrap }
 .dials .words { --lines: 3 }
-/* beside a picture the paper is a little quieter than the picture */
-.dials:not(.rest) .words { --lit: var(--lit-quiet); --tick-lit: var(--tick-quiet) }
 .dials .words .said { margin-inline: calc(-1 * var(--space-reach)); max-width: none; flex: 1 0 calc(100% + 2 * var(--space-reach)); & textarea { width: 100% } }
 .dials .top:has(> .said) > .acts { margin-inline-start: 0 }
 .dials .top.wraps { flex-wrap: wrap; gap: 6px 20px }

@@ -1,9 +1,9 @@
-:host { display: block; font: var(--type-word); color: var(--here, #1B2A2E); container-type: inline-size }
+:host { display: block; font: var(--type-word); color: var(--here, #1B2B2B); container-type: inline-size }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
 button:disabled { opacity: .5; cursor: default }
-:focus-visible { outline: 3px solid var(--focus, #2F6FD6); outline-offset: 2px; border-radius: 3px }
+:focus-visible { outline: 2px solid var(--focus, #2F6FD6); outline-offset: 2px; border-radius: 3px }
 
 .tools { height: var(--head, 44px); padding: 5px var(--space-sheet) 0; display: flex; align-items: center; gap: 10px }
 .tools .opt { flex-direction: row; min-width: 0; height: 34px; padding: 2px 14px; justify-content: center; gap: 7px }

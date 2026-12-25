@@ -1,100 +1,113 @@
 {
  "underlight": {
   "colours": {
-   "room": "#121C20",
-   "paper": "#F1FBF7",
-   "light": "#C8ECE2",
+   "room": "#111D1D",
+   "paper": "#F6F0E3",
+   "light": "#F4E2B8",
    "touch": "#FFD84A"
   },
   "grain": "paper",
   "day": {
    "set": {
-    "lit": "#FFFFFF",
-    "ink": "#17242A",
-    "ink-soft": "#3F5157",
-    "glow": "#B9CBCB",
-    "ground": "#9FB5B7",
-    "rim": "#A3B8BA",
-    "sheet": "#FCFDFC",
-    "text": "#17242A",
-    "soft": "#3F5157",
-    "shadow": "rgb(24 50 56 / .3)",
+    "slip-empty-ink": "#46534F",
+    "raised": "#F6F1E6",
+    "lit": "#FFFDF8",
+    "ink": "#1B2C2C",
+    "ink-soft": "#46534F",
+    "glow": "#EFEADE",
+    "ground": "#E3DDCF",
+    "rim": "#D7D0C0",
+    "sheet": "#FDFBF5",
+    "text": "#1B2C2C",
+    "soft": "#46534F",
+    "shadow": "rgb(84 70 40 / .24)",
     "wrong": "#A8281A",
-    "lead-off": "#2F4248",
-    "tick-off": "#7F9698",
-    "tick-lit": "#7F9698",
-    "draw-near": "#FFFFFF",
-    "draw-far": "#DCE6E4",
-    "draw-ink": "#17242A",
-    "draw-line": "#6E8488",
-    "slip-off": "#FFD84A",
-    "slip-empty": "#F5EBD5", "print": "#FBF4E4", "note": "#FFD84A",
+    "lead-off": "#3C4A4A",
+    "tick-off": "#8A816C",
+    "tick-lit": "#8A816C",
+    "draw-near": "#FFFDF8",
+    "draw-far": "#E9E2D3",
+    "draw-ink": "#1B2C2C",
+    "draw-line": "#847A64",
+    "slip-off": "#F3DC93",
+    "slip-empty": "#F0EBDF",
+    "print": "#FFFDF8",
+    "print-ink": "#1B2C2C",
+    "print-halo": "0 0 0 2px #E0BC55, 0 8px 22px rgb(84 70 40 / .16)",
+    "open": "#FFFDF8",
     "side": "255 255 255",
     "side-by": "0",
-    "key": "#FFFFFF",
-    "key-off-ink": "#F1FBF7",
-    "key-off": "#17262A",
-    "blue": "#1F5FCB",
-    "run": "#1F5FCB",
-    "bag": "#F4F7F5",
-    "bag-side": "#E6EDEB",
-    "bag-in": "#C3D1D0",
+    "key-off-ink": "#FFFDF8",
+    "key-off": "#1B2C2C",
+    "blue": "#17666B",
+    "run": "#17666B",
+    "bag": "#F1ECE0",
+    "bag-side": "#E6DFD0",
+    "bag-in": "#CFC7B5",
     "peek": "1",
-    "bar": "#0F1C20",
-    "focus": "#1450B4",
-    "halo": "0 0 0 1px #FFFFFF, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3)",
-    "lit-quiet": "#FFFFFF",
-    "tick-quiet": "#7F9698",
-    "name": "#0F1C20",
-    "soft-out": "#33454B",
-    "sign": "#1450B4",
+    "bar": "#152526",
+    "focus": "#17666B",
+    "halo": "0 0 0 2px #E0BC55, 0 8px 22px rgb(84 70 40 / .16)",
+    "name": "#152526",
+    "soft-out": "#46534F",
+    "sign": "#17666B",
     "bright": "1",
-    "open-side": "#F1F8F5",
-    "open-in": "#B9CDC9",
-    "open-halo": "0 0 0 1px #FFFFFF, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3)",
-    "now-ring": "0 0 0 3px #17242A",
-    "veil": "rgb(24 50 56 / .35)",
-    "bag-text": "#17242A",
-    "bag-soft": "#3F5157",
-    "blue-off": "#2F6FE0",
-    "card": "#FFFFFF",
-    "caret": "#2E2300"
+    "open-side": "#F5F0E5",
+    "open-in": "#D8D0BF",
+    "open-halo": "0 10px 34px rgb(84 70 40 / .22)",
+    "now-ring": "0 0 0 2px #B98A1E",
+    "veil": "rgb(60 52 34 / .35)",
+    "bag-text": "#1B2C2C",
+    "bag-soft": "#46534F",
+    "blue-off": "#17666B",
+    "card": "#FFFDF8",
+    "caret": "#1B2C2C",
+    "tape": "rgb(206 194 164 / .6)",
+    "press": "#EFE9DC",
+    "press-over": "#E5DECE",
+    "over": "#E9E2D3",
+    "mat": "#EBE8E1"
    },
    "training": {
-    "room": "#9FB5B7",
-    "deep": "#A3B8BA",
-    "slate": "#F4F7F5",
-    "slate-up": "#FFFFFF",
-    "text": "#17242A",
-    "soft": "#33454B",
-    "pencil-lit": "#1450B4",
-    "glow": "#B9CBCB",
-    "folded": "#E6EDEB",
-    "coming": "#B4C5C5",
-    "coming-ink": "#3F5157",
-    "done-ink": "#17242A",
-    "peg": "#7F9698",
-    "side-shadow": "rgb(24 50 56 / .2)",
-    "lit": "#FCFDFC",
-    "halo": "0 0 0 1px #FFFFFF, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3)",
-    "ink": "#1F2D33",
-    "glass": "#EDF8F4",
+    "room": "#E3DDCF",
+    "deep": "#D7D0C0",
+    "slate": "#F1ECE0",
+    "slate-up": "#FFFDF8",
+    "text": "#1B2C2C",
+    "soft": "#46534F",
+    "pencil": "#17666B",
+    "glow": "#EFEADE",
+    "folded": "#F1ECE0",
+    "coming": "#D9D2C2",
+    "coming-ink": "#4F564E",
+    "done-ink": "#1B2C2C",
+    "side-shadow": "rgb(84 70 40 / .16)",
+    "lit": "#FFFDF8",
+    "lit-soft": "#46534F",
+    "page": "#F4EFE4",
+    "key": "#1B2C2C",
+    "key-ink": "#FFFDF8",
+    "rule": "#3C4A4A",
+    "warn": "#8A3B12",
+    "slip-off": "#F3DC93",
+    "halo": "0 0 0 2px #E0BC55, 0 8px 22px rgb(84 70 40 / .16)",
+    "ink": "#1B2C2C",
     "you-ink": "#3A2C00"
    },
    "drawers": {
-    "room": "#E1EAE8",
-    "slate": "#FCFDFC",
-    "slate-up": "#F4F7F5",
-    "raised": "#DCE6E4",
-    "text": "#17242A",
-    "soft": "#3F5157",
-    "lit": "#1450B4",
-    "over": "#C9D8D5",
-    "bare": "#EDF2F1",
-    "main": "#17262A",
-    "main-over": "#2F4248",
-    "main-ink": "#F1FBF7",
-    "here": "#17242A"
+    "room": "#EFEADE",
+    "slate": "#FFFDF8",
+    "slate-up": "#F6F1E6",
+    "raised": "#E9E2D3",
+    "text": "#1B2C2C",
+    "soft": "#46534F",
+    "lit": "#17666B",
+    "over": "#DCD4C3",
+    "bare": "#F4EFE4",
+    "main": "#1B2C2C",
+    "main-over": "#33494A",
+    "main-ink": "#FFFDF8",
+    "here": "#1B2C2C"
    }
   }
  },
@@ -103,19 +116,16 @@
    "room": "#2C0E0B",
    "paper": "#FBF9F6",
    "light": "#FF3A22",
-   "touch": "#C6F07C"
+   "touch": "#D3EB8C"
   },
   "grain": "silver",
   "night": {
-   "air": "radial-gradient(ellipse 1000px 760px at 104% -8%, rgb(255 44 22 / .46), rgb(255 44 22 / .13) 46%, transparent 78%), radial-gradient(ellipse 700px 300px at -4% 104%, rgb(255 44 22 / .1), transparent 75%)",
+   "air": "radial-gradient(ellipse 1100px 820px at 104% -8%, rgb(255 60 34 / .24), rgb(255 60 34 / .07) 46%, transparent 78%)",
    "set": {
-    "halo": "0 0 8px 1px rgb(255 248 240 / .5), 0 0 46px 8px rgb(255 226 210 / .2)",
-    "side-by": ".34",
     "sheet": "#35201D",
     "bag": "#2C1815",
     "bag-side": "#261411",
     "bag-in": "#120706",
-    "slip-empty": "#D9D0CB",
     "key-off": "#D0C5BF"
    }
   },
@@ -124,11 +134,6 @@
     "room": "#D2CBC8"
    },
    "set": {
-    "bag": "#2A2423",
-    "bag-side": "#231E1D",
-    "bag-in": "#120E0D",
-    "bag-text": "#F4ECE8",
-    "bag-soft": "#CFC4BF",
     "key-ink": "#7D1A10",
     "key-off": "#7D1A10",
     "key-off-ink": "#FFFFFF"
@@ -140,12 +145,14 @@
    "room": "#0E3A66",
    "paper": "#F6FAFD",
    "light": "#BFDDFF",
-   "touch": "#FF9E57"
+   "touch": "#FFBE85"
   },
   "grain": "wash",
   "night": {
    "air": "radial-gradient(ellipse 1200px 900px at 0% 110%, rgb(70 140 214 / .3), transparent 70%)",
-   "set": {}
+   "set": {
+    "wrong": "#FFB4C6"
+   }
   },
   "day": {
    "air": "radial-gradient(ellipse 1300px 900px at 0% -10%, rgb(255 255 255 / .85), transparent 70%)",
@@ -153,13 +160,9 @@
     "room": "#BFD3E6"
    },
    "set": {
-    "bag": "#1F4F88",
-    "bag-side": "#194374",
-    "bag-in": "#0F2D50",
-    "bag-text": "#F6FAFD",
-    "bag-soft": "#CBDDF0",
     "key-ink": "#123A68",
-    "key-off": "#123A68"
+    "key-off": "#123A68",
+    "key-off-ink": "#F6FAFD"
    }
   }
  },
@@ -173,21 +176,14 @@
   "grain": "tooth",
   "night": {
    "air": "radial-gradient(ellipse 900px 700px at -6% -8%, rgb(255 233 204 / .2), transparent 72%)",
-   "set": {
-    "halo": "0 0 26px 2px rgb(255 244 228 / .28), 18px 26px 46px 0 rgb(0 0 0 / .5)"
-   }
+   "set": {}
   },
   "day": {
    "air": "radial-gradient(ellipse 1300px 1000px at -6% -10%, rgb(255 255 255 / .7), transparent 72%)",
    "colours": {
     "room": "#CACACA"
    },
-   "set": {
-    "halo": "0 0 0 1px #FFFFFF, 0 0 22px 6px rgb(255 255 255 / .7), 14px 20px 40px 0 rgb(40 40 44 / .28)",
-    "bag": "#B4B4B5",
-    "bag-side": "#A9A9AB",
-    "bag-in": "#8C8C8F"
-   }
+   "set": {}
   }
  },
  "vermilion": {
@@ -202,7 +198,6 @@
    "air": "linear-gradient(168deg, transparent 58%, rgb(255 236 214 / .07) 100%)",
    "set": {
     "wrong": "#FFC271",
-    "halo": "0 0 6px 1px rgb(255 250 242 / .45), 0 0 40px 4px rgb(255 240 222 / .16)",
     "sheet": "#2A2624",
     "bag": "#211D1B",
     "bag-side": "#1B1816",
@@ -214,11 +209,9 @@
     "room": "#D9D7D3"
    },
    "set": {
-    "wrong": "#7F4600",
-    "bag": "#FBFAF8",
-    "bag-side": "#EFEDEA"
+    "wrong": "#7F4600"
    },
-   "air": "linear-gradient(174deg, transparent 52%, rgb(46 42 40 / .1) 66%, rgb(46 42 40 / .3) 100%)"
+   "air": "linear-gradient(174deg, transparent 52%, rgb(46 42 40 / .05) 66%, rgb(46 42 40 / .13) 100%)"
   }
  }
 }

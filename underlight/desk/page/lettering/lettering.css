@@ -1,4 +1,4 @@
-:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1F2D33)); font: var(--type-word) }
+:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1E2E2F)); font: var(--type-word) }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
@@ -11,14 +11,14 @@
 .foot { grid-row: 6 }
 .bench > .slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-step) var(--space-sheet); padding: var(--space-beside) var(--space-reach) var(--space-apart) }
 /* yellow is only what somebody wrote */
-.bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4) }
-.bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid color-mix(in srgb, var(--you-ink, #3A2C00) 30%, transparent); padding: 10px 0 6px; align-self: end }
-.bench > .slip textarea:focus { border-bottom-color: var(--you-ink) }
+.bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4); color: var(--slip-empty-ink); box-shadow: none }
+.bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid color-mix(in srgb, currentColor 30%, transparent); padding: 10px 0 6px; align-self: end }
+.bench > .slip textarea:focus { border-bottom-color: currentColor }
 .bench > .slip .title { font: var(--type-sentence); padding: 6px 0 4px }
 
-.told { min-height: 0; color: var(--quiet, var(--ink-soft, #4B5E65)); text-wrap: pretty }
+.told { min-height: 0; color: var(--quiet, var(--ink-soft, #4A5F60)); text-wrap: pretty }
 .told:empty { display: none }
-.told.going { padding-bottom: 8px; background: linear-gradient(var(--ink, #1F2D33) 0 0) left bottom / calc(var(--share) * 100%) 3px no-repeat, linear-gradient(var(--press-over, #C6D6D2) 0 0) left bottom / 100% 3px no-repeat }
+.told.going { padding-bottom: 8px; background: linear-gradient(var(--here, var(--ink, #1E2E2F)) 0 0) left bottom / calc(var(--share) * 100%) 3px no-repeat, linear-gradient(var(--press-over, #C6D6D2) 0 0) left bottom / 100% 3px no-repeat }
 
 .wall { display: flex; gap: 20px; align-items: center; justify-content: safe center; padding: 4px 0 }
 .frame { width: min((100cqw - (var(--count, 1) - 1) * 20px) / var(--count, 1), (100cqh - 12px) * var(--ratio)) }
@@ -42,7 +42,7 @@
 .stage .letters > span { padding: 0 .06em; margin: 0 -.06em }
 .mark { position: absolute; z-index: -1; box-shadow: 0 0 0 calc(3px / var(--zoom, 1)) var(--you, #FFD84A), 0 0 0 calc(4px / var(--zoom, 1)) rgb(31 45 51 / .5); border-radius: 4px; pointer-events: none }
 .moving .mark { display: none }
-.letters:focus-visible .mark { box-shadow: 0 0 0 4px var(--pencil, #2F6FD6) }
+.letters:focus-visible .mark { box-shadow: 0 0 0 4px var(--focus, #2F6FD6) }
 
 .hand { display: flex; flex-wrap: wrap; gap: var(--space-beside) var(--space-sheet); align-items: center }
 .hand .slip { flex: 1 0 calc(100% + 2 * var(--space-reach)); margin-inline: calc(-1 * var(--space-reach)) }
@@ -57,11 +57,11 @@
 .inks .any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .inks .opt::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
 
-:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
+:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1E2E2F); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
 .key:disabled { opacity: .5; cursor: default }
 .foot { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-step) var(--space-sheet) }
 .foot > .key { margin-inline-end: calc(-1 * var(--space-reach)); padding-inline: var(--space-reach) }
-button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+button:focus-visible { outline: 2px solid var(--focus, #2F6FD6); outline-offset: 2px }
 
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 4em; align-items: center; column-gap: 8px; min-height: 40px }
 .line { display: flex; align-items: center }

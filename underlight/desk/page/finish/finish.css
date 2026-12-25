@@ -11,7 +11,7 @@
 .spot[aria-pressed=true]::before { border: 3.5px solid #FFFFFF; filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .75)) }
 .spot b { position: absolute; left: 50%; top: calc(100% + 9px); translate: -50% 0; min-width: 24px; padding: 0 6px; border-radius: 12px; font: var(--type-scale); font-weight: 600; text-align: center; background: rgb(18 28 32 / .82); color: #FFFFFF }
 .spot.high b { top: auto; bottom: calc(100% + 9px) }
-.spot[aria-pressed=true] b { background: #FFFFFF; color: #17242A }
+.spot[aria-pressed=true] b { background: #FFFFFF; color: #152526 }
 .spot.mine[aria-pressed=true]::before { border-color: var(--you) }
 .spot.mine[aria-pressed=true] b { background: var(--you); color: var(--you-ink) }
 
@@ -37,10 +37,10 @@
 .glass { position: absolute; left: 0; top: 0; width: var(--across); height: var(--across); border-radius: 50%; overflow: hidden; cursor: grab; touch-action: none; background: #FFFFFF; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5px rgb(0 0 0 / .25), 0 10px 34px 4px rgb(0 0 0 / .5) }
 .glass.glides, .glass.glides img { transition: translate .4s ease-out }
 .glass:active { cursor: grabbing }
-.glass:focus-visible { outline: 3px solid var(--focus); outline-offset: 7px; border-radius: 50% }
+.glass:focus-visible { outline: 2px solid var(--focus); outline-offset: 7px; border-radius: 50% }
 .view .glass img { position: absolute; left: 0; top: 0; max-width: none; object-fit: fill }
 .glass > div { position: absolute; inset: 0 50% 0 0; overflow: hidden; background: #FFFFFF; box-shadow: 2px 0 0 #FFFFFF }
-.glass > span { position: absolute; bottom: 9%; padding: 2px 9px 3px; background: #FFFFFF; color: #17242A; font: var(--type-small); white-space: nowrap }
+.glass > span { position: absolute; bottom: 9%; padding: 2px 9px 3px; background: #FFFFFF; color: #152526; font: var(--type-small); white-space: nowrap }
 .glass > div + span { right: 50%; border-radius: 3px 0 0 3px }
 .glass > span:last-child { left: calc(50% + 2px); border-radius: 0 3px 3px 0 }
 @media (max-width: 560px) { #work > .before:has(> .choosing) { flex: 1 1 auto; display: flex; flex-direction: column } .before > .choosing { flex: 1 0 auto; display: flex; flex-direction: column } .choosing > .foot { margin-top: auto } }

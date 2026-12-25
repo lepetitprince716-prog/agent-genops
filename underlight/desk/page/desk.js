@@ -25,6 +25,7 @@ import './workshop/mount.js'
 import { people } from './cast/cast.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
+import './skins/seen.js'
 import { standsNew } from './stage/mount.js'
 import { given as lookGiven, heard as lookHeard } from './themes/look.js'
 

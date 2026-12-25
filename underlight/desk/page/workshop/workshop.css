@@ -1,7 +1,7 @@
 #spread.alone { display: block; flex: 0 1 auto; min-height: 0; max-height: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - 2 * var(--gap)); overflow-y: auto; overflow-x: clip; scrollbar-width: thin }
 #spread.many:has(.yours-sign) { max-height: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - 150px); overflow-y: auto; padding: 8px; margin: -8px -8px -4px; scrollbar-width: thin }
 .rest #spread.many:has(.yours-sign) { max-height: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - 236px) }
-.reading, .keeping, .changing { --on: 1 !important; --quiet: var(--ink-soft); --blue: #2F6FE0; --focus: #2F6FD6; color: var(--ink); padding: 14px var(--space-sheet) 16px; display: grid; gap: 16px }
+.reading, .keeping, .changing { padding: 14px var(--space-sheet) 16px; display: grid; gap: 16px }
 :is(.reading, .keeping, .changing) .slip textarea { border: 0; background: none; resize: none; width: 100%; padding: 0; outline: 0; color: inherit; overflow: hidden }
 #spread.alone .top { flex-wrap: nowrap; gap: 16px }
 #spread.alone .top .acts { margin-left: auto; align-self: start }
@@ -57,7 +57,7 @@
 }
 @media (max-width: 560px) {
   .reading, .keeping, .changing { padding: 12px var(--space-sheet); gap: 10px }
-  #spread.alone .say { flex-wrap: wrap; position: sticky; bottom: 0; z-index: 1; background: var(--lit); margin: 0 calc(-1 * var(--space-sheet)); padding: 8px var(--space-sheet) }
+  #spread.alone .say { flex-wrap: wrap; position: sticky; bottom: 0; z-index: 1; background: var(--leaf); margin: 0 calc(-1 * var(--space-sheet)); padding: 8px var(--space-sheet) }
   #spread.alone .say .slip { flex: 1 0 100% }
   #spread.alone .say .key { flex: 1 }
   .in-and-out { gap: 6px 8px }

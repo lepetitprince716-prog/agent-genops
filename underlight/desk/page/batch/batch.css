@@ -38,8 +38,9 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 /* one alone lies on paper as large as the picture with its lines, and the room is dark around it */
 .batch #stage { container-type: size; display: flex; justify-content: center; align-items: flex-start }
 .batch #stage > .contact.one { --lies: max(min(100cqw - 2 * var(--edge), (100cqh - 82px) * var(--ratio)), min(100cqw - 2 * var(--edge), 380px)); width: calc(var(--lies) + 2 * var(--edge)); height: auto; max-height: 100%; align-self: flex-start }
+.contact.one { --leaf: var(--print); --here: var(--print-ink); --quiet: var(--print-ink) }
 .contact.one .mat { flex: none }
-.contact.one::after { content: ''; position: absolute; z-index: 2; left: calc(50% - 44px); top: -12px; width: 88px; height: 25px; rotate: -2deg; background: repeating-linear-gradient(115deg, rgb(255 255 255 / .26) 0 6px, transparent 6px 13px), var(--tape); opacity: .94; pointer-events: none; clip-path: polygon(0 0, 3% 16%, 0 33%, 3% 50%, 0 66%, 3% 83%, 0 100%, 100% 100%, 97% 83%, 100% 66%, 97% 50%, 100% 33%, 97% 16%, 100% 0) }
+.contact.one::after { content: ''; position: absolute; z-index: 2; left: calc(50% - 44px); top: -12px; width: 88px; height: 25px; rotate: -2deg; background: var(--tape); pointer-events: none; clip-path: polygon(0 0, 3% 16%, 0 33%, 3% 50%, 0 66%, 3% 83%, 0 100%, 100% 100%, 97% 83%, 100% 66%, 97% 50%, 100% 33%, 97% 16%, 100% 0) }
 .contact.one .cells { grid-template-columns: var(--lies, 100%); justify-items: center; & > * { width: 100% } & > .view { width: min(100%, (100cqh - 82px) * var(--ratio)) } }
 .contact.one .view { aspect-ratio: var(--ratio); border-radius: 2px; touch-action: pan-y pinch-zoom; background: radial-gradient(ellipse 90% 130% at 50% 40%, var(--draw-near), var(--draw-far)) }
 .contact.one .view:focus-visible { outline-offset: 2px }
@@ -89,8 +90,12 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .dealt .opt { flex: none; min-width: 0; height: 36px; padding: 4px 11px; justify-content: center }
 .dealt .control > .opt:first-child { margin-inline-start: -11px }
 .dealt .opt:is(:hover, [aria-pressed=true]) { color: var(--here) }
-.dealt .frame-of { padding-inline: 9px }
-.dealt .control > .frame-of:first-child { margin-inline-start: -9px }
+/* what says by itself what it is has no name before it and stands in columns of one width, before the place where others have their number */
+.dealt .columns { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)) minmax(36px, max-content) }
+.columns .opt { padding: 0; justify-content: center; & > span { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding-inline: 14px; max-width: 100% } & i { margin: 0; border-width: 1.8px } & small { font: var(--type-small) } & svg:not(.pen) { width: 16px; height: 16px } }
+.columns .opt:not([aria-pressed=true]) .pen { display: none }
+.columns .opens-more { justify-content: end; & > span { padding-inline: 9px; margin-inline-end: -9px } }
+.dealt .deal:not(.columns):where(.columns + *) { margin-top: 4px }
 .dealt .chip { flex: 0 1 auto; & span { overflow: hidden; text-overflow: ellipsis; max-width: 100% } }
 .dealt .plus { justify-self: end; width: 40px; height: 40px; margin-inline-end: -11px; display: grid; place-items: center; border-radius: 3px }
 .dealt .control:has(> .act + .act) { flex-wrap: wrap }
@@ -105,7 +110,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .dealt .deal > .number { justify-self: end; width: 38px; margin: 0; padding: 0; text-align: end; background: none; font: var(--type-number); & input { width: 100%; min-width: 0; padding: 0; margin: 0; text-align: end } }
 .tip-sign { justify-self: start; margin-inline-start: -2px; width: 24px; height: 36px; display: grid; place-items: center; color: var(--quiet); & > span { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: var(--type-scale) } }
 .tip-sign:is(:hover, [aria-expanded=true]) { color: var(--here) }
-.tip-note { position: fixed; text-align: start; inset: auto; margin: 0; border: 0; width: max-content; max-width: min(276px, 100vw - 16px); padding: 11px 14px 13px; background: var(--lit); color: var(--ink); border-radius: 3px; font: var(--type-small); text-wrap: pretty; box-shadow: 0 2px 4px rgb(0 10 14 / .5), 0 16px 30px -6px rgb(0 10 14 / .7) }
+.tip-note { position: fixed; text-align: start; inset: auto; margin: 0; border: 0; width: max-content; max-width: min(276px, 100vw - 16px); padding: 11px 14px 13px; background: var(--raised); color: var(--text); border-radius: 10px; font: var(--type-small); text-wrap: pretty; box-shadow: 0 2px 4px rgb(0 10 14 / .5), 0 16px 30px -6px rgb(0 10 14 / .7) }
 .tip-note b { display: block; font: var(--type-word); font-weight: 600; margin-bottom: 3px }
 .tip-note .at { display: grid; grid-template-columns: 34px 1fr; font-variant-numeric: tabular-nums }
 
@@ -114,7 +119,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .brothers button { opacity: 1; display: grid; justify-items: center; padding: 4px 4px 0; border-radius: 4px; background: var(--print); color: var(--print-ink); font: var(--type-small); font-family: var(--hand); box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 8px 14px -6px rgb(0 8 12 / .6); transition: translate .2s cubic-bezier(.3, 1.7, .5, 1) }
 @media (hover: hover) { .brothers button:hover { translate: 0 -3px } }
 .brothers :is(img, i) { width: 100%; aspect-ratio: max(var(--ratio), .68); object-fit: cover; border-radius: 2px; filter: brightness(var(--peek)); background: var(--draw-far) }
-.brothers [aria-current] { background: var(--lit); color: var(--ink); box-shadow: var(--now-ring); & img { filter: none } }
+.brothers [aria-current] { box-shadow: var(--now-ring); & img { filter: none } }
 
 /* the way of the sheet: small, in one row over the panel */
 .batch .goes { --thumb: 44px; overflow: auto hidden }

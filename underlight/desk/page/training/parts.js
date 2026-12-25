@@ -44,7 +44,7 @@ export const slip = (given, value = '') => {
 }
 
 /** Drawing paper before anything is on it. */
-export const paper = (...inside) => h('div', { class: 'paper' }, h('div', { class: 'ticks' }), h('div', {}, ...inside))
+export const paper = (...inside) => h('div', { class: 'paper' }, h('div', {}, ...inside))
 
 export async function copy(text) {
   try {

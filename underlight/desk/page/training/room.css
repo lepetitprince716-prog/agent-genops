@@ -1,13 +1,16 @@
 /* Underlight by night. Every other look comes from `/underlight/theme.css` and changes only what stands here: `../../themes.py` */
 :root {
   color-scheme: dark;
-  --room: #131E22; --deep: #0A1113; --slate: #2B3E45; --slate-up: #3A5058;
-  --glass: #EDF8F4; --ink: #1F2D33;
-  --text: #E6F0EE; --soft: #A9BFBF;
-  --you: #FFD84A; --you-ink: #3A2C00; --pencil: #2F6FD6; --pencil-lit: #8CBBFF;
-  --glow: #2C464C; --folded: #2F4149; --coming: #1D2A2F; --coming-ink: #8FA5A7; --done-ink: #FFFFFF; --peg: #0F181B; --side-shadow: rgb(4 12 14 / .45);
-  --lit: #F1FBF7; --lit-soft: #46595F; --slip-off: #F0C843; --paper-far: #C9D8D4; --rule: #2F4248;
-  --halo: 0 0 20px 4px rgb(216 255 243 / .8), 0 0 84px 26px rgb(186 238 226 / .36);
+  --room: #111D1D; --deep: #090F10; --slate: #2A3D3E; --slate-up: #3B4E4E;
+  --text: #ECEBE1; --soft: #BFC5BD;
+  --you: #FFD84A; --you-ink: #2E2300; --slip-off: #EAC769; --pencil: #FFEEC4;
+  --glow: #294344; --folded: #2A3D3E; --coming: #1B2A2A; --coming-ink: #97A59F; --done-ink: #F6F0E3; --side-shadow: rgb(0 8 12 / .4);
+  --lit: #364D4D; --ink: #ECEBE1; --lit-soft: #CBD0C8; --page: #2A3D3E; --key: #E2DAC8; --key-ink: #1B2B2B; --rule: #D3CFC2;
+  --warn: #FFB4A6;
+  --halo: 0 0 14px 1px rgb(255 232 186 / .34), 0 0 70px 14px rgb(255 226 166 / .16);
+}
+:root {
+  --pressed: color-mix(in srgb, var(--ink) 11%, transparent); --pressed-more: color-mix(in srgb, var(--ink) 19%, transparent); --tick: color-mix(in srgb, var(--ink) 36%, transparent); --you-soft: color-mix(in srgb, var(--you-ink) 74%, var(--you));
 }
 
 * { box-sizing: border-box; margin: 0; min-width: 0 }
@@ -30,15 +33,14 @@ button, .button {
 }
 button:hover:not(:disabled), .button:hover { background: var(--slate-up) }
 button:disabled { cursor: default; opacity: .5 }
-.main { background: var(--glass); color: var(--ink); min-height: var(--space-press) }
-.main:hover:not(:disabled) { background: #FFFFFF }
-:focus-visible { outline: 3px solid var(--pencil-lit); outline-offset: 3px }
-.sheet :focus-visible, .note :focus-visible, .slip :focus-visible { outline-color: var(--pencil) }
+.main { background: var(--key); color: var(--key-ink); min-height: var(--space-press) }
+.main:hover:not(:disabled) { background: color-mix(in srgb, var(--key) 86%, var(--slate)) }
+:focus-visible { outline: 2px solid var(--pencil); outline-offset: 3px }
 
 select { background: transparent; border: 0; padding: 4px 0; min-height: 32px; color: var(--soft); cursor: pointer }
 option { background: var(--room) }
 
-.line { height: 5px; border-radius: 3px; background: rgb(140 187 255 / .22); overflow: hidden }
-.line::before { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--pencil-lit); transform-origin: left; transform: scaleX(var(--share, 0)); transition: transform .4s linear }
+.line { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--pencil) 20%, transparent); overflow: hidden }
+.line::before { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--pencil); transform-origin: left; transform: scaleX(var(--share, 0)); transition: transform .4s linear }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }

@@ -1,6 +1,7 @@
 {
  "batch.which": "{number} 枚目",
  "batch.lie": "{count} 枚",
+ "batch.single": "1 枚",
  "batch.took": "{count} 秒",
  "batch.comma": "、",
  "batch.coming": "{count} 枚中 {done} 枚できました",

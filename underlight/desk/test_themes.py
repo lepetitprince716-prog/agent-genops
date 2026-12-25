@@ -49,6 +49,15 @@ class Colours(unittest.TestCase):
                 if name in known:
                     self.assertLess(colour.seen(known[name])[1], most, f"{name} {known[name]}")
 
+    def test_a_room_in_the_hue_of_the_pictures_stays_readable_and_calm(self):
+        most = float(re.search(r"MOST = (\.\d+)", (PAGE / "skins" / "seen.js").read_text("utf-8"))[1])
+        for name, hour, known in self.every():
+            much = {one: float(re.search(r"--seen-a\) \* ([\d.]+)", said)[1]) for one, said in palette.by_the_pictures(known).items()}
+            for hue in range(0, 360, 30):
+                room = {one: colour.made(colour.seen(known[one])[0], most * share, hue) for one, share in much.items()}
+                self.assertEqual(palette.faint_ones({**known, **room}), [], f"{name} by {hour}, pictures of hue {hue}")
+                self.assertLess(colour.seen(room["glow"])[1], 0.036, f"{name} by {hour}, pictures of hue {hue}")
+
     def test_the_colour_of_the_person_is_that_of_no_other_thing(self):
         for name, hour, known in self.every():
             for other in ("sheet", "lit", "bag", "key-ink", "key-off", "pencil", "wrong", "ground"):

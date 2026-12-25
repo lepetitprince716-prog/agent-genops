@@ -19,7 +19,7 @@ const asked = new URLSearchParams(location.search).get('language')
 const sheets = Object.fromEntries(STEPS.map(step => {
   const small = h('button', { type: 'button', class: 'edge', onclick: () => { school.here = step; show() } })
   const inside = h('div', { class: 'inside' })
-  const sheet = h('section', { class: 'sheet', 'data-step': step }, h('div', { class: 'pegs' }, h('i'), h('i'), h('i')), small, inside)
+  const sheet = h('section', { class: 'sheet', 'data-step': step }, small, inside)
   $('steps').append(sheet)
   return [step, { sheet, small, inside }]
 }))

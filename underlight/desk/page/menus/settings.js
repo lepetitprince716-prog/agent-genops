@@ -2,7 +2,9 @@ import { h } from '../dom.js'
 import { say, spoken } from '../server.js'
 import { desk, show } from '../state.js'
 import { layRows, place, unfold } from '../batch/rows.js'
-import { onSlip } from '../feed/set.js'
+import { onSlip, ratioOf } from '../feed/set.js'
+import { valueOf } from '../dials.js'
+import { qualityNow } from '../batch/values.js'
 import { icon } from '../icons.js'
 import { newest } from '../feed/feed.js'
 import { canKeep, keptSets } from './server_side.js'
@@ -10,14 +12,16 @@ import { stageKey } from '../asking/asking.js'
 import { tuning, tuneAct, tunedKey } from './tuning.js'
 import { nowSet, sets, setsKey } from './sets.js'
 
-const isSetting = ({ names }) => !names.includes('styles') && !names.includes('model') && !names.includes('base')
-/** What stands beside the word on the slip: the set that lies there, or what was changed. */
-export const changed = () => nowSet() ? [nowSet().name] : onSlip().filter(isSetting).map(({ words }) => words)
+const ELSEWHERE = ['styles', 'model', 'base', 'quality', 'width']
+/** What the next press is made with, on the slip: the set that lies there, else the quality and the shape. */
+export const name = () => nowSet()?.name || [qualityNow()?.name, ratioOf(valueOf('width'), valueOf('height'))].filter(Boolean).join(' ') || say('feed.settings')
+/** What else was turned by hand. */
+export const changed = () => nowSet() ? [] : onSlip().filter(({ names }) => !names.some(name => ELSEWHERE.includes(name))).map(({ words }) => words)
 
 let more = false
 const sheet = h('div', { class: 'menu-rows' })
 export const menu = {
-  wide: 430,
+  wide: 372,
   opens() {},
   key: () => [spoken(), canKeep(), setsKey(), stageKey('tune'), tunedKey()],
   make: () => [canKeep() && sets(keptSets()), sheet, tuning()],

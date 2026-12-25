@@ -1,6 +1,7 @@
 {
  "batch.which": "第 {number} 張",
  "batch.lie": "{count} 張",
+ "batch.single": "1 張",
  "batch.took": "{count} 秒",
  "batch.comma": "，",
  "batch.coming": "{done} 張已完成，共 {count} 張",

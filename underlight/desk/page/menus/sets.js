@@ -65,22 +65,23 @@ function step(event, one) {
 const named = one => h('input', { type: 'text', value: one.name, maxlength: 40, 'aria-label': say('menus.set.name'), autocomplete: 'off', spellcheck: false, onblur: event => call(one, event.target.value),
   onkeydown: event => { event.stopPropagation(); if (event.key === 'Enter' && !composes(event)) call(one, event.target.value); if (event.key === 'Escape') call(one, '') } })
 
+/** The one that lies there needs no words about what it holds, that stands below. Its place is for the signs then. */
 function chip(one) {
-  const on = nowSet()?.id === one.id, small = one.lacks.length ? say('menus.set.lacks') : one.holds.slice(0, 2).join('\u2002')
-  const said = [naming === one.id ? named(one) : h('b', {}, one.name), h('small', {}, small)]
-  return h('div', { class: `menu-set ${on ? 'now' : ''} ${one.lacks.length ? 'lacks' : ''}`, 'data-id': one.id, draggable: naming !== one.id ? 'true' : null,
+  const on = nowSet()?.id === one.id, lacks = one.lacks.length > 0, signs = (on || lacks) && naming !== one.id
+  const said = [naming === one.id ? named(one) : h('b', { 'data-pen': 'ring' }, one.name), !signs && h('small', {}, one.holds.slice(0, 2).join('\u2002'))]
+  return h('div', { class: `menu-set ${on ? 'now' : ''} ${lacks ? 'lacks' : ''}`, 'data-id': one.id, draggable: naming !== one.id ? 'true' : null,
     ondragstart: event => { dragged = one.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', one.name) },
     ondragover: event => { if (dragged) event.preventDefault() },
     ondrop: event => { event.preventDefault(); const { left, width } = event.currentTarget.getBoundingClientRect(), all = keptSets().map(({ id }) => id); move(dragged, event.clientX < left + width / 2 ? one.id : all[all.indexOf(one.id) + 1] ?? ''); dragged = '' },
     ondragend: () => { dragged = '' }
   },
-  naming === one.id ? h('span', { class: 'menu-lay' }, ...said) : h('button', { type: 'button', class: 'menu-lay', 'aria-pressed': String(on), title: one.holds.join('\u2002'), disabled: one.lacks.length > 0, onclick: () => lay(one), onkeydown: event => step(event, one) }, ...said),
-  (on || one.lacks.length > 0) && naming !== one.id && h('span', { class: 'menu-set-signs' },
+  naming === one.id ? h('span', { class: 'menu-lay' }, ...said) : h('button', { type: 'button', class: 'menu-lay', 'aria-pressed': String(on), title: one.holds.join('\u2002'), disabled: lacks, onclick: () => lay(one), onkeydown: event => step(event, one) }, ...said),
+  signs && h('span', { class: 'menu-set-signs' }, lacks && h('small', {}, say('menus.set.lacks')),
     h('button', { type: 'button', 'aria-label': say('menus.set.rename'), title: say('menus.set.rename'), onclick: () => write(one.id) }, icon('pen')),
     h('button', { type: 'button', 'aria-label': say('menus.set.away', { name: one.name }), title: say('menus.set.away', { name: one.name }), onclick: () => forget(one) }, icon('close'))))
 }
 
-/** The sets the person keeps, the one that lies there set apart, and a place to keep what stands on the slip now. */
+/** The sets the person keeps, the one that lies there set apart. At the end is the place to keep what stands on the slip now, or to bring back what was just taken away; its room is always there, so that nothing moves when it comes. */
+const atTheEnd = (sign, words, go) => h('button', { type: 'button', class: 'menu-sign menu-keep', title: words, 'aria-label': words, onclick: go }, icon(sign))
 export const sets = all => h('div', { class: 'menu-sets', role: 'group', 'aria-label': say('menus.sets') }, ...all.map(chip),
-  gone ? h('button', { type: 'button', class: 'menu-keep', onclick: putBack }, icon('undo'), h('span', {}, say('menus.set.back', { name: gone.name }))) : null,
-  !nowSet() && isChanged() && h('button', { type: 'button', class: 'menu-keep', onclick: keep }, icon('plus'), h('span', {}, say('menus.keep'))))
+  gone ? atTheEnd('undo', say('menus.set.back', { name: gone.name }), putBack) : !nowSet() && isChanged() && atTheEnd('plus', say('menus.keep'), keep))

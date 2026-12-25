@@ -16,15 +16,15 @@ PICKED = ("room", "paper", "light", "touch")
 
 WORDS = (
     ("text", "sheet"), ("soft", "sheet"), ("text", "ground"), ("text", "glow"), ("text", "rim"), ("soft-out", "ground"), ("soft-out", "glow"), ("bar", "ground"), ("bar", "glow"), ("bar", "rim"), ("name", "ground"), ("name", "glow"),
-    ("ink", "lit"), ("ink-soft", "lit"), ("ink", "lit-quiet"), ("ink-soft", "lit-quiet"), ("you-ink", "you"), ("you-ink", "slip-off"), ("you-ink", "note"), ("print-ink", "print"), ("slip-empty-ink", "slip-empty"), ("ink-soft", "slip-empty"),
-    ("key", "key-ink"), ("key-off-ink", "key-off"), ("bag-text", "bag"), ("bag-text", "bag-side"), ("bag-soft", "bag"), ("bag-soft", "bag-side"), ("ink", "open-side"), ("ink-soft", "open-side"),
-    ("draw-ink", "draw-near"), ("draw-ink", "draw-far"), ("wrong", "sheet"), ("ink", "press"), ("ink", "press-over"),
+    ("ink", "lit"), ("ink-soft", "lit"), ("you-ink", "you"), ("you-ink", "slip-off"), ("print-ink", "print"), ("print-ink", "card"), ("soft", "print"), ("slip-empty-ink", "slip-empty"),
+    ("key-off-ink", "key-off"), ("bag-text", "bag"), ("bag-text", "bag-side"), ("bag-soft", "bag"), ("bag-soft", "bag-side"), ("bag-text", "open"), ("bag-text", "open-side"), ("text", "card"), ("soft", "card"),
+    ("draw-ink", "draw-near"), ("draw-ink", "draw-far"), ("wrong", "sheet"), ("wrong", "print"), ("ink", "press"), ("ink", "press-over"),
     ("school-soft", "ground"), ("school-soft", "glow"), ("school-soft", "folded"), ("text", "folded"), ("coming-ink", "coming"), ("text", "raised"), ("text", "over"), ("soft", "drawer-room"), ("text", "drawer-room"), ("text", "bare"), ("soft", "bare"),
 )
 """What is read, and what it stands on: 4.5 to 1."""
 SIGNS = (
-    ("lead-off", "sheet"), ("lead-lit", "lit"), ("focus", "ground"), ("focus", "glow"), ("focus", "sheet"), ("focus", "drawer-room"), ("pencil", "lit"), ("pencil", "slip-empty"), ("key-off", "sheet"), ("key-ink", "lit"),
-    ("blue", "sheet"), ("sign", "ground"), ("sign", "glow"), ("run", "lit"), ("draw-line", "draw-far"),
+    ("lead-off", "sheet"), ("lead-lit", "lit"), ("focus", "ground"), ("focus", "glow"), ("focus", "sheet"), ("focus", "drawer-room"), ("pencil", "lit"), ("key-off", "sheet"), ("key-ink", "lit"),
+    ("blue", "sheet"), ("sign", "ground"), ("sign", "glow"), ("run", "print"), ("draw-line", "draw-far"),
 )
 """What is pressed, turned or followed with the eye: 3 to 1."""
 _WORD, _SIGN = 4.6, 3.1
@@ -55,7 +55,6 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
         return t[name]
 
     put("lit", made(_within(lit_l, 0.95, 1), min(lit_c, 0.018), lit_h))
-    put("lit-quiet", mixed(t["lit"], made(0.86, faint, hue), 0.6) if night else t["lit"])
     put("ground", made(deep, strong, hue))
     put("rim", made(deep - 0.055 if night else deep + 0.012, strong * 0.8, hue))
     # beside the picture: the light of the room, never its colour
@@ -67,10 +66,11 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     put("press", made(0.925, faint * 0.8, hue))
     put("press-over", made(0.88, faint, hue))
     put("ink", made(0.255, faint * 0.8, hue), "press-over", least=7)
-    # what waits for words, and what a picture was printed on: the same paper, only not under the lamp
-    put("print", made(0.885 if night else 0.955, min(lit_c * 1.5 + 0.004, 0.022), lit_h))
-    put("slip-empty", t["print"])
-    put("ink-soft", made(0.44, faint, hue), "lit", "lit-quiet", "slip-empty", "press")
+    # what waits for words: by day the same paper without a light, by night a hollow in the sheet
+    put("slip-empty", made(deep + 0.055, strong * 0.8, hue) if night else made(0.955, min(lit_c * 1.5 + 0.004, 0.022), lit_h))
+    # a print at night is of the colour of the room and written on in that of the paper, so that nothing round a picture is lighter than the picture
+    put("print", made(min(deep + 0.185, 0.42), min(strong * 0.8, 0.05), hue) if night else t["lit"])
+    put("ink-soft", made(0.44, faint, hue), "lit", "press")
     put("text", made(0.955, faint * 0.4, hue) if night else t["ink"], "ground", "glow", "rim", "sheet", "raised", "over")
     put("soft", made(0.87, faint * 0.6, hue) if night else t["ink-soft"], "sheet", "raised", least=5.6)
     put("bar", made(0.91, faint * 0.5, hue) if night else made(0.22, faint * 0.8, hue), "ground", "glow", "rim")
@@ -82,56 +82,62 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     you_l, you_c, you_h = seen(t["you"])
     on_it = max((ink_dark, "#1A1406", "#FFFFFF"), key=lambda ink: (contrast(ink, t["you"]) >= 6.5, ink == ink_dark, contrast(ink, t["you"])))
     put("you-ink", on_it)
-    put("slip-off", made(you_l - (0.035 if contrast("#000000", t["you-ink"]) < 4 else 0.02), you_c, you_h) if night else t["you"])
+    # an accent beside pictures: the colour of the person in full only where their words lie or a light runs
+    put("slip-off", readable(made(you_l - 0.05, you_c * 0.74, you_h) if night else made(min(you_l + 0.01, 0.95), you_c * 0.6, you_h), [t["you-ink"]], _WORD))
     put("you-soft", mixed(t["you-ink"], t["you"], 0.82))
     put("peg-lit", f"rgb({triple(t['press-over'])} / .9)")
-    put("slip-empty-ink", made(0.34, faint * 0.8, hue), "slip-empty", least=6.5)
-    put("print-ink", t["ink"], "print", least=7)
-    put("note", mixed(t["you"], t["ground"], 0.92) if night else t["you"])
-    for name, turn in (("tape", 100), ("tape-two", 190), ("tape-three", 280)):
-        put(name, made(0.78 if night else 0.8, 0.075, (you_h + turn) % 360))
+    put("slip-empty-ink", t["soft"] if night else made(0.34, faint * 0.8, hue), "slip-empty", least=6.5)
+    put("print-ink", made(0.91, min(lit_c * 1.5 + 0.01, 0.03), lit_h) if night else t["ink"], "print", least=7)
+    put("tape", f"rgb({triple(t['print-ink'])} / .5)" if night else f"rgb({triple(made(0.81, min(0.02 + lit_c * 1.5, 0.04), lit_h if lit_c > 0.004 else hue))} / .6)")
 
-    put("caret", t["slip-empty-ink"])
+    put("caret", t["slip-off"] if night else t["slip-empty-ink"])
     put("lead-lit", made(0.36, faint * 0.8, hue), "lit", least=7)
     put("lead-off", t["soft"] if night else t["lead-lit"], "sheet", least=_SIGN)
     put("tick-lit", made(0.65, faint * 0.8, hue))
     put("tick-off", made(deep + 0.38, faint, hue) if night else t["tick-lit"])
-    put("tick-quiet", made(0.59, faint * 0.8, hue) if night else t["tick-lit"])
     put("key-ink", made(0.255, faint * 0.8, hue))
-    put("key", t["lit"], "key-ink")
     put("key-off", made(0.86, faint * 0.6, hue) if night else t["key-ink"], "sheet", least=_SIGN)
     put("key-off-ink", t["key-ink"] if night else t["lit"], "key-off")
-    put("bag", mixed(t["sheet"], "#FFFFFF", 0.96) if night else made(0.975, min(strong * 0.2, 0.006), hue))
-    put("bag-side", t["sheet"] if night else made(0.94, faint * 0.5, hue))
+    put("bag", mixed(t["sheet"], "#FFFFFF", 0.96) if night else made(deep + 0.045, strong * 0.8, hue))
+    put("bag-side", t["sheet"] if night else made(deep + 0.01, strong * 0.9, hue))
     put("bag-in", made(deep + 0.02 if night else deep - 0.06, strong * 0.8, hue))
     put("bag-text", t["text"], "bag", "bag-side")
     put("bag-soft", t["soft"], "bag", "bag-side")
-    put("open-side", made(0.925, faint * 0.6, hue) if night else mixed(t["lit"], t["press"], 0.5), )
-    put("open-in", made(0.83, faint * 0.8, hue))
-    put("draw-near", made(min(deep + 0.29, 0.5), faint, hue) if night else t["lit"])
-    put("draw-far", made(deep + 0.18, faint, hue) if night else t["press"])
+    # an open one is a little lighter than the others, whichever kind of paper they are of
+    bag_l, bag_c, bag_h = seen(t["bag"])
+    dark = bag_l < 0.6
+    put("open", made(bag_l + 0.09, bag_c, bag_h) if dark else t["lit"])
+    put("open-side", made(bag_l + 0.055, bag_c, bag_h) if dark else mixed(t["lit"], t["press"], 0.5))
+    put("open-in", made(bag_l - 0.08, bag_c, bag_h) if dark else made(0.83, faint * 0.8, hue))
+    put("draw-near", made(min(deep + 0.29, 0.5), min(strong * 0.7, 0.05), hue) if night else t["lit"])
+    put("draw-far", made(deep + 0.18, min(strong * 0.8, 0.05), hue) if night else t["press"])
     put("draw-ink", t["lit"] if night else t["ink"], "draw-near", "draw-far")
     put("draw-line", made(0.8, faint * 0.8, hue) if night else made(0.58, faint, hue), "draw-far", least=_SIGN)
 
-    # drawing, arrows and the keyboard are blue in every theme, so they never look like something a person touched
-    put("pencil", "#2F6FD6", "lit", "slip-empty", least=_SIGN)
-    put("run", "#2F6FE0" if night else "#1F5FCB", "lit", least=_SIGN)
-    put("focus", "#8CBBFF" if night else "#1450B4", "ground", "glow", "sheet", least=3.8)
-    put("blue", "#7FB2FF" if night else "#1F5FCB", "sheet", least=3.8)
+    # what is drawn on a picture is blue in every theme, so it never looks like something a person touched. All else is written in the light by night and in the ink by day
+    put("pencil", "#2F6FD6", "lit", least=_SIGN)
+    put("run", t["you"] if night else t["key-off"], "print", least=_SIGN)
+    put("focus", made(0.95, min(lamp_c, 0.06), lamp_h) if night else t["key-off"], "ground", "glow", "sheet", least=3.8)
+    put("blue", t["soft"] if night else t["key-off"], "sheet", least=3.8)
     put("blue-off", t["blue"])
     put("card", t["sheet"] if night else t["lit"])
-    put("sign", t["blue"], "ground", "glow", least=_SIGN)
+    put("sign", t["slip-off"] if night else t["blue"], "ground", "glow", least=_SIGN)
     # trouble is red, and amber where red is what the person touched
     red, amber = ("#FF9C8E", "#FFC271") if night else ("#A8281A", "#7F4600")
     put("wrong", max((red, amber), key=lambda one: min(far_from(one, t["you"]), 0.15)), "sheet", least=5.6)
+    t["wrong"] = own.get("wrong") or readable(t["wrong"], [t["print"]], _WORD)
 
     calm = made(max(lamp_l, 0.88), min(lamp_c, CALM), lamp_h)
     put("side", triple(picked["light"] if night else "#FFFFFF"))
-    put("side-by", ".2" if night else "0")
+    put("side-by", ".1" if night else "0")
     put("shadow", "rgb(0 0 0 / .55)" if night else f"rgb({triple(made(0.3, faint, hue))} / .3)")
-    put("halo", f"0 0 10px 1px rgb({triple(mixed(calm, '#FFFFFF', 0.4))} / .62), 0 0 58px 12px rgb({triple(calm)} / .3)" if night else f"0 0 0 1px {t['lit']}, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3)")
-    put("now-ring", f"0 0 0 3px {t['lit']}, 0 0 16px 5px rgb({triple(calm)} / .5)" if night else f"0 0 0 3px {t['ink']}")
-    put("open-halo", "none" if night else t["halo"])
+    lies = triple(made(0.3, faint, hue))
+    edge = readable(t["you"], [t["lit"]], _SIGN) if not night else ""
+    put("halo", f"0 0 14px 1px rgb({triple(mixed(calm, '#FFFFFF', 0.4))} / .34), 0 0 70px 14px rgb({triple(calm)} / .16)" if night else f"0 0 0 2px {t['slip-off']}, 0 8px 22px rgb({lies} / .16)")
+    put("now-ring", f"0 0 0 2px {t['print-ink']}, 0 0 14px 3px rgb({triple(calm)} / .4)" if night else f"0 0 0 2px {edge}")
+    warm = triple(mixed(calm, "#FFFFFF", 0.7))
+    put("print-halo", f"0 0 0 1.5px rgb({warm} / .8), 0 0 14px 2px rgb({warm} / .4), 0 0 70px 18px rgb({triple(calm)} / .22)" if night else t["halo"])
+    put("open-halo", "none" if night else f"0 10px 34px rgb({lies} / .22)")
     put("veil", f"rgb({triple(t['rim'])} / .6)" if night else f"rgb({triple(made(0.3, faint, hue))} / .35)")
     put("peek", ".84" if night else "1")
     put("bright", "0" if night else "1")
@@ -147,6 +153,19 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     t["soft"] = own.get("soft") or readable(t["soft"], [t["sheet"], t["raised"], t["drawer-room"], t["bare"]], _WORD)
     t["focus"] = own.get("focus") or readable(t["focus"], [t[name] for name in ("ground", "glow", "sheet", "drawer-room")], _SIGN)
     return {**t, **{name: value for name, value in own.items() if name not in t}}
+
+
+FOLLOWS = {"ground": 0.5, "glow": 0.85, "rim": 0.35, "sheet": 0.7, "raised": 0.7, "over": 0.7, "card": 0.7, "folded": 0.7, "coming": 0.6, "bare": 0.6, "drawer-room": 0.5, "draw-near": 0.5, "draw-far": 0.5, "print": 0.7, "bag": 0.7, "bag-side": 0.7}
+"""What takes the hue of the pictures in a skin whose room goes by them, and how much of it."""
+
+
+def by_the_pictures(known: Tokens) -> Tokens:
+    """The room in the hue `--seen-a`, `--seen-b` of the pictures in sight, as far as `--seen` says. How light a thing is stays, and what is nearly white stays white."""
+    said = {}
+    for name, much in FOLLOWS.items():
+        share = round(much * min(1.0, (1 - seen(known[name])[0]) * 4), 3)
+        said[name] = f"oklab(from {known[name]} l calc(a * (1 - var(--seen)) + var(--seen-a) * {share}) calc(b * (1 - var(--seen)) + var(--seen-b) * {share}))"
+    return said
 
 
 def _stands_out(touch: str, beside: Iterable[str], ink: str) -> str:

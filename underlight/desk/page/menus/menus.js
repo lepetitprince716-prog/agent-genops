@@ -1,5 +1,4 @@
 import { fill, h, remember, remembered } from '../dom.js'
-import { act } from '../sign.js'
 import { say, spoken } from '../server.js'
 import { desk, model, show } from '../state.js'
 import { icon } from '../icons.js'
@@ -42,13 +41,13 @@ export function openMenu(name) {
 }
 const close = () => openMenu('')
 
-/** A word on the slip with what it stands for now. */
-export const opener = (name, words, small = []) => h('button', { type: 'button', class: 'opens', 'data-menu': name, 'aria-label': words, 'aria-expanded': String(open === name),
+/** A word on the slip with what it stands for now; `called` is what the words themselves do not say. */
+export const opener = (name, words, small = [], called = '') => h('button', { type: 'button', class: 'opens', 'data-menu': name, title: called, 'aria-label': [called, words].filter(Boolean).join(' '), 'aria-expanded': String(open === name),
   onclick: event => { openMenu(open === name ? '' : name); if (open && !event.detail) (body.querySelector('[aria-pressed=true]') ?? body.querySelector('button'))?.focus() },
   onpointerenter: event => { if (event.pointerType === 'mouse' && open && open !== name) soon = setTimeout(() => openMenu(name), NEIGHBOUR) }, onpointerleave: () => clearTimeout(soon) },
 name === 'settings' && icon('tune'), h('span', {}, words), ...small.slice(0, 3).map(one => h('small', {}, one)), small.length > 0 && h('i', { class: 'was-set' }), icon('more'))
-export const openers = () => [opener('base', base.name()), opener('style', style.name(), style.more()), opener('settings', say('feed.settings'), settings.changed())]
-export const openersKey = () => [open, base.name(), style.name(), style.more(), settings.changed()]
+export const openers = () => [opener('base', base.name()), opener('style', style.name(), style.more()), opener('settings', settings.name(), settings.changed(), say('feed.settings'))]
+export const openersKey = () => [open, base.name(), style.name(), style.more(), settings.name(), settings.changed()]
 
 addEventListener('pointerdown', event => { if (open && !event.target.closest?.(HOLDS)) close() }, true)
 addEventListener('keydown', event => {
@@ -76,7 +75,10 @@ function lay(menu) {
   const now = `${open} ${lies()}`
   if (now === laidFor) return
   laidFor = now
-  if (lies()) return void (glass.style.cssText = `top:${document.getElementById('bar').getBoundingClientRect().bottom + 4}px;bottom:${document.documentElement.clientHeight - document.getElementById('bags').getBoundingClientRect().top + 8}px`)
+  if (lies()) {
+    const top = document.getElementById('bar').getBoundingClientRect().bottom + 4
+    return void (glass.style.cssText = `top:${top}px;max-height:${document.getElementById('bags').getBoundingClientRect().top - 8 - top}px`)
+  }
   if (!word || phone.matches) return void (glass.style.cssText = '')
   // the glass lies beside the slip and not in it: a surrounding that is a layer of its own would keep the pictures from it
   const form = glass.offsetParent.getBoundingClientRect(), slip = glass.previousElementSibling.getBoundingClientRect(), its = word.getBoundingClientRect(), wide = Math.min(menu.wide, document.documentElement.clientWidth - 2 * EDGE)
@@ -105,6 +107,6 @@ export function showMenus(there) {
   if (head.firstElementChild !== search) head.replaceChildren(...search ? [search] : [])
   if (!menu.busy?.() && fill(body, [shown, ...menu.key()], () => menu.make(close))) body.scrollTop = at
   menu.after?.(body)
-  fill(foot, [spoken(), shown, menu.footKey?.(), lies(), roomy.matches], () => [...menu.foot(close), shown === 'settings' && roomy.matches && act('pin', say(pinned ? 'menus.unpin' : 'menus.pin'), { class: 'pins', 'aria-pressed': String(pinned), onclick: pin })])
+  fill(foot, [spoken(), shown, menu.footKey?.(), lies(), roomy.matches], () => [...menu.foot(close), shown === 'settings' && roomy.matches && h('button', { type: 'button', class: 'menu-sign pins', 'aria-pressed': String(pinned), title: say(pinned ? 'menus.unpin' : 'menus.pin'), 'aria-label': say('menus.pin'), onclick: pin }, icon('pin'))])
   lay(menu)
 }

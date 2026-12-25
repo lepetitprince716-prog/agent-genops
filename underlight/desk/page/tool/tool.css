@@ -9,7 +9,7 @@
 .acts { display: flex; align-items: center; gap: 20px; margin-left: auto }
 .key {
   flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 116px; min-height: 52px; padding: 0 18px; border-radius: 12px; font: var(--type-name); white-space: nowrap; transition: filter .15s, scale .12s;
-  background: color-mix(in srgb, var(--key-ink) calc(var(--on) * 100%), var(--key-off)); color: color-mix(in srgb, var(--key) calc(var(--on) * 100%), var(--key-off-ink))
+  background: var(--key-off); color: var(--key-off-ink)
 }
 .key:hover:not(:disabled) { filter: brightness(1.14) }
 .key.low { background: none; color: var(--here); font: var(--type-word); padding: 0 6px; min-width: 0 }
@@ -24,7 +24,7 @@
 .slip > .ul-read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
 .slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; resize: none; padding: 0; margin: 0; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
 .slip textarea:focus-visible { outline: none }
-.slip:has(textarea:focus-visible) { outline: 3px solid var(--slip-focus, var(--focus)); outline-offset: 2px }
+.slip:has(textarea:focus-visible) { outline: 2px solid var(--slip-focus, var(--focus)); outline-offset: 2px }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }
 
 .opt { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 72px; height: 60px; padding: 9px 10px 4px; color: var(--quiet); white-space: nowrap; cursor: pointer }
@@ -32,7 +32,7 @@
 .opt:has(:checked), .opt[aria-pressed=true] { color: var(--here); background: var(--chosen, none); border-radius: var(--chosen-round, 0) }
 .opt:hover { color: var(--here) }
 .opt input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
-.opt:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 3px }
+.opt:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 3px }
 .pen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
 .ring-line { display: var(--ring, block) }
 .ring-line path { fill: none; stroke: var(--mark); stroke-width: 2.2; stroke-linecap: round; filter: url(#lead) }
@@ -40,7 +40,7 @@
 .several .opt:has(.for-what) { display: flex; flex-flow: row wrap; align-items: baseline; justify-content: flex-start; gap: 0 7px; height: auto; min-height: 40px; padding-block: 7px; white-space: normal; text-align: start; & > .for-what { flex: 0 0 100% } }
 .several, .shapes { display: flex; flex-wrap: wrap; gap: 4px }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */
-.slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink) }
+.slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink); box-shadow: none }
 .key { flex-direction: column }
 .key small { font: var(--type-small) }
 .key small:empty { display: none }

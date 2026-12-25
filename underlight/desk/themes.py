@@ -17,7 +17,7 @@ from typing import Any, Literal
 from ..hub import Call, settings
 from . import wallpaper
 from .colour import written
-from .palette import PICKED, Hour, Tokens, follow
+from .palette import Hour, PICKED, Tokens, by_the_pictures, follow
 
 When = Literal["night", "day", "system"]
 FIRST, OWN = "underlight", "own"
@@ -25,12 +25,15 @@ WHENS: tuple[When, ...] = ("night", "day", "system")
 PAGE = Path(__file__).with_name("page")
 HANDMADE = "handmade"
 SKINS = (HANDMADE, *sorted(path.stem for path in (PAGE / "skins").glob("*.css")))
+FOLLOWS = "--follows: pictures"
+"""A skin that says this has a room in the hue of the pictures in sight. `page/skins/seen.js` looks at them."""
 _NAME = 40
 RESTS = {"dim": 10, "blur": 0}
 """Where a picture behind the desk begins: as it is, and only a little paler."""
 
 _TRAINING = {
-    "room": "ground", "deep": "rim", "slate": "sheet", "slate-up": "over", "glass": "lit", "soft": "school-soft", "pencil-lit": "focus", "done-ink": "text", "side-shadow": "shadow", "lit-soft": "ink-soft", "paper-far": "slip-empty", "rule": "lead-lit",
+    "room": "ground", "deep": "rim", "slate": "sheet", "slate-up": "over", "soft": "school-soft", "pencil": "focus", "done-ink": "text", "side-shadow": "shadow", "warn": "wrong",
+    "lit": "print", "ink": "print-ink", "lit-soft": "soft", "rule": "print-ink", "page": "card", "key": "key-off", "key-ink": "key-off-ink",
 }
 _DRAWERS = {
     "room": "drawer-room", "slate": "sheet", "slate-up": "raised", "glass": "lit", "ink": "ink", "text": "text", "soft": "soft", "lit": "focus", "main": "key-off", "main-over": "key-off", "main-ink": "key-off-ink", "here": "text",
@@ -148,8 +151,20 @@ def sheet(now: Look, pieces: bool = False) -> str:
     if now.wallpaper:
         said.append((PAGE / "themes" / "wallpaper.css").read_text(encoding="utf-8"))
     if now.skin != HANDMADE:
-        said.append((PAGE / "skins" / f"{now.skin}.css").read_text(encoding="utf-8"))
+        skin = (PAGE / "skins" / f"{now.skin}.css").read_text(encoding="utf-8")
+        if FOLLOWS in skin:
+            said.append(_by_the_pictures(now))
+        said.append(skin)
     return "\n".join(filter(None, said))
+
+
+def _by_the_pictures(now: Look) -> str:
+    """The room in the hue of the pictures in sight, for a browser that can make one colour out of another."""
+    def ruled(hour: Hour) -> str:
+        room = by_the_pictures(tokens(now, hour))
+        return f":root {{ {_lines(room)} }}\n:root .drawers {{ {_lines({name: room[theirs] for name, theirs in _DRAWERS.items() if theirs in room} | {'raised': room['raised'], 'over': room['over'], 'bare': room['bare']})} }}"
+    said = ruled(now.when) if now.when != "system" else "\n".join((ruled("night"), "@media (prefers-color-scheme: light) {", ruled("day"), "}"))
+    return f"@supports (color: oklab(from red l a b)) {{\n{said}\n}}"
 
 
 def _by_the_hour(now: Look, where: str, alone: bool) -> str:

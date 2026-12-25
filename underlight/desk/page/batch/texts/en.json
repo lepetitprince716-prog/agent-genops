@@ -1,6 +1,7 @@
 {
  "batch.which": "Image {number}",
  "batch.lie": "{count} images",
+ "batch.single": "1 image",
  "batch.took": "{count} s",
  "batch.comma": ", ",
  "batch.coming": "{done} of {count} done",
