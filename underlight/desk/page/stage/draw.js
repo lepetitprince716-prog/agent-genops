@@ -65,7 +65,7 @@ const DARK = `#version 300 es
 precision mediump float; void main() {}`
 
 export function drawer(canvas, setting) {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false })
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, preserveDrawingBuffer: false })
   return gl ? new Drawn(gl, canvas, setting) : new Flat(canvas, setting)
 }
 
@@ -103,7 +103,7 @@ class Drawn {
     gl.enable(gl.SCISSOR_TEST)
     gl.scissor(x, y, width, height)
     const sky = bare ? null : 0.5 + 0.12 * stage.lamp.strength
-    gl.clearColor(...bare ? ofTheme('--press', '#DCEAE6') : ground ?? [sky, sky, sky], 1)
+    gl.clearColor(...bare ? [0, 0, 0, 0] : [...ground ?? [sky, sky, sky], 1])
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     const { program, at } = this.main
     gl.useProgram(program)
@@ -207,8 +207,9 @@ export class Flat {
     }
     pen.save()
     pen.beginPath(); pen.rect(left, top, width, height); pen.clip()
-    pen.fillStyle = bare ? `rgb(${ofTheme('--press', '#DCEAE6').map(part => Math.round(part * 255))})` : `rgb(${Array(3).fill(255 * (.5 + .12 * strong))})`
-    pen.fillRect(left, top, width, height)
+    pen.fillStyle = `rgb(${Array(3).fill(255 * (.5 + .12 * strong))})`
+    if (bare) pen.clearRect(left, top, width, height)
+    else pen.fillRect(left, top, width, height)
     const horizon = top + height / 2 + eyes.ahead[1] / Math.hypot(eyes.ahead[0], eyes.ahead[2]) * zoom
     if (!bare && horizon < top + height) { pen.fillStyle = `rgb(${Array(3).fill(tone([0, 1, 0], .62, 5))})`; pen.fillRect(left, Math.max(horizon, top), width, height) }
     const faces = []

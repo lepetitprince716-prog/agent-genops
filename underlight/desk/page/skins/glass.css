@@ -10,6 +10,7 @@
   --clear: color-mix(in srgb, var(--sheet) 40%, transparent); --thick: color-mix(in srgb, var(--sheet) 72%, transparent); --tint: color-mix(in srgb, var(--text) 9%, transparent); --tint-more: color-mix(in srgb, var(--text) 17%, transparent);
   --frost: blur(26px) contrast(.55) brightness(calc(.5 + 1 * var(--bright))) saturate(calc(2.6 - 1.5 * var(--bright))); --rim-light: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent); --side-by: 0; --caret: var(--you);
   /* tools with a root of their own are reached by names only */
+  --press: var(--tint); --press-over: var(--tint-more); --over-it: color-mix(in srgb, var(--rim) 66%, transparent);
   --ring: none; --chosen: var(--tint-more); --chosen-round: 10px; --view-round: 14px; --slip-round: 14px; --slip-lift: none; --slip-grain: 0; --slip-full: var(--tint); --slip-ink: var(--text); --slip-empty: var(--tint); --slip-empty-ink: var(--text); --slip-focus: color-mix(in srgb, var(--text) 40%, transparent);
 
   & .fox, & .lamp, & .slip::before, & .paper::before, & .paper::after, & .sheet::before, & .inside::before { display: none }
@@ -89,7 +90,7 @@
   & .menu-glass { border-radius: 20px }
   & .menu-set.now { background: var(--chosen) }
   & .menu { border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: 0 24px 64px rgb(0 8 12 / .5), var(--rim-light) }
-  & .piece { border-radius: 10px; & .under-lamp { padding: 0; border-radius: 7px; overflow: hidden; background: none; box-shadow: none } & .said-it { border-radius: 7px; background: color-mix(in srgb, var(--sheet) 62%, transparent); box-shadow: none } & .slip-of { background: none; color: var(--text) } & .turned::before { background: var(--you) } & .flap { display: none } }
+  & .piece.piece.piece { gap: 2px; padding: 0; & > span { padding: 0; border-radius: 0; background: none; box-shadow: none; &::before { content: none } } & .note-of { top: 9px; height: 15px; border-radius: 6px; background: color-mix(in srgb, var(--sheet) 58%, transparent); backdrop-filter: blur(6px) saturate(1.6); box-shadow: inset 0 1px 0 rgb(255 255 255 / .24) } }
   & .called { border-radius: 9px }
   & .theme:has(:checked) .called { background: var(--tint-more) }
   & .drawers { --slate: var(--thick); --room: var(--tint); --bare: var(--tint); --raised: var(--tint-more); --over: color-mix(in srgb, var(--text) 26%, transparent); --round: 12px; --round-face: 10px }

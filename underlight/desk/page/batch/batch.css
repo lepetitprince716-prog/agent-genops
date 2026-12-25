@@ -106,7 +106,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .dealt .control .draws { max-width: 100%; & > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } }
 .dealt .last { grid-column: 1 / -1; & svg { order: 2 } }
 .dealt .line { flex: 1; min-width: 0; display: flex; margin-inline: 4px 8px }
-.dealt .yours .name { justify-self: start; background: var(--yours); color: var(--you-ink); padding: 1px 6px; margin-inline-start: -6px; border-radius: 2px }
+.dealt .yours .name { justify-self: start; background: linear-gradient(var(--marked) 0 0) 0 100% / 100% 2px no-repeat; padding: 1px 0 3px }
 .dealt .deal > .number { justify-self: end; width: 38px; margin: 0; padding: 0; text-align: end; background: none; font: var(--type-number); & input { width: 100%; min-width: 0; padding: 0; margin: 0; text-align: end } }
 .tip-sign { justify-self: start; margin-inline-start: -2px; width: 24px; height: 36px; display: grid; place-items: center; color: var(--quiet); & > span { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: var(--type-scale) } }
 .tip-sign:is(:hover, [aria-expanded=true]) { color: var(--here) }

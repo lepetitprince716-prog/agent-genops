@@ -25,7 +25,7 @@
 
 /* laid down for good: the pictures and the slip make room for it */
 .menu-glass.lies-there { position: fixed; right: var(--side-gap); left: auto; width: 372px; max-height: none; box-shadow: none }
-.settings-lie.feeding { --lie: 392px; & #table { padding-inline-end: var(--lie) } }
+.settings-lie.feeding { --lie: 404px; & #table { padding-inline-end: var(--lie) } }
 .settings-lie .opens[data-menu=settings] { display: none }
 
 .pins { width: 32px; margin-inline: -8px -4px; &[aria-pressed=true] svg { fill: currentColor } }
@@ -55,7 +55,7 @@
 .menu-keep { position: absolute; right: 2px; top: -4px }
 .menu-set { min-width: 0; display: grid; grid-template-rows: 32px 24px; justify-items: center; color: var(--quiet); border-radius: 12px; &:is(.now, :hover) { color: var(--here) } }
 .menu-set[draggable=true] { cursor: grab }
-.menu-lay { grid-area: 1 / 1 / 3 / 2; width: 100%; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; align-items: center; color: inherit; white-space: nowrap; & :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis } & b { position: relative; padding: 4px 14px; font: var(--type-word) } & small { padding-inline: 4px; font: var(--type-small); color: var(--quiet) } & input { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: var(--type-word); text-align: center; outline: 0; box-shadow: 0 2px 0 var(--slip-off) } }
+.menu-lay { grid-area: 1 / 1 / 3 / 2; width: 100%; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; align-items: center; color: inherit; white-space: nowrap; & :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis } & b { position: relative; padding: 4px 10px; font: var(--type-word) } & small { font: var(--type-small); color: var(--quiet) } & input { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: var(--type-word); text-align: center; outline: 0; box-shadow: 0 2px 0 var(--slip-off) } }
 .menu-set:is(.now, .lacks) .menu-lay { grid-row: 1 / 2; display: block; text-align: center; & b { display: inline-block; vertical-align: top } }
 .menu-set.now b { overflow: visible }
 .menu-set:not(.now) .pen { display: none }
@@ -66,7 +66,7 @@
 .menu-more { margin-left: auto; & svg { transition: rotate .15s } &[aria-expanded=true] svg { rotate: 180deg } }
 .menu-glass .amount { width: 74px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--raised); color: var(--here); font: var(--type-number); font-variant-numeric: tabular-nums; appearance: textfield; &::placeholder { color: var(--quiet); opacity: 1 } &[name=seed] { width: 100% } }
 .menu-glass .deals > .writes { grid-column: 1 / -1; margin-top: 6px }
-.menu-glass button.name { justify-self: start; text-align: start; background: var(--yours); color: var(--you-ink); padding: 1px 6px; margin-inline-start: -6px; border-radius: 2px }
+.menu-glass button.name { justify-self: start; text-align: start; background: linear-gradient(var(--marked) 0 0) 0 100% / 100% 2px no-repeat; padding: 1px 0 3px }
 
 /* the words on the slip that open them */
 .opens { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 36px; color: inherit; white-space: nowrap; & span { min-width: 0; overflow: hidden; text-overflow: ellipsis } & small { font: var(--type-small); margin-inline-start: 5px } & svg { flex: none; width: 17px; height: 17px; opacity: .75 } }

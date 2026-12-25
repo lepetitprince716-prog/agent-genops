@@ -68,7 +68,7 @@ const named = one => h('input', { type: 'text', value: one.name, maxlength: 40, 
 /** The one that lies there needs no words about what it holds, that stands below. Its place is for the signs then. */
 function chip(one) {
   const on = nowSet()?.id === one.id, lacks = one.lacks.length > 0, signs = (on || lacks) && naming !== one.id
-  const said = [naming === one.id ? named(one) : h('b', { 'data-pen': 'ring' }, one.name), !signs && h('small', {}, one.holds.slice(0, 2).join('\u2002'))]
+  const said = [naming === one.id ? named(one) : h('b', { 'data-pen': 'ring' }, one.name), !signs && h('small', {}, one.holds.slice(0, 2).join(' '))]
   return h('div', { class: `menu-set ${on ? 'now' : ''} ${lacks ? 'lacks' : ''}`, 'data-id': one.id, draggable: naming !== one.id ? 'true' : null,
     ondragstart: event => { dragged = one.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', one.name) },
     ondragover: event => { if (dragged) event.preventDefault() },

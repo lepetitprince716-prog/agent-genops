@@ -188,7 +188,7 @@ export function group(first) {
       element.classList.toggle('arriving', isGoing(its))
       element.classList.toggle('tells', tells(its))
       if (lines) {
-        element.style.setProperty('--press', `${lines.width}px`)
+        element.style.setProperty('--its-wide', `${lines.width}px`)
         element.style.marginInlineEnd = lines.left ? `${lines.left}px` : ''
         element.classList.toggle('slight', lines.width < SLIGHT)
         element.classList.toggle('single', placesOf(its).length === 1)

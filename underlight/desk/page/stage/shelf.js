@@ -33,6 +33,7 @@ export function shelf({ element, pieces, set, given, say, picture, put }) {
   function two(small, person) {
     const half = document.createElement('canvas'), pen = small.getContext('2d')
     Object.assign(half, { width: small.width / 2, height: small.height })
+    pen.clearRect(0, 0, small.width, small.height)
     given.pairs.talking.forEach(({ pose, turn }, n) => {
       picture(person({ pose, turn, ...(n && { build: 'man' }) }), half, { from: 0 })
       pen.drawImage(half, n * half.width, 0)

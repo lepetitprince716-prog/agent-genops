@@ -59,7 +59,7 @@ body.feeding .dock:not(:has(> .slip)) { padding: 0; background: none; backdrop-f
 
 /* a print on the table: its words are written on the lower edge, a piece of tape holds the upper one. `feed.js` reads its measures from here */
 .press {
-  --here: var(--print-ink); --text: var(--print-ink); --quiet: var(--print-ink); --soft: var(--print-ink); position: relative; flex: none; width: var(--press); min-width: 0; padding: var(--print-edge) var(--print-edge) 0; display: flex; flex-direction: column; border-radius: 5px; background: var(--print); color: var(--print-ink);
+  --here: var(--print-ink); --text: var(--print-ink); --quiet: var(--print-ink); --soft: var(--print-ink); position: relative; flex: none; width: var(--its-wide); min-width: 0; padding: var(--print-edge) var(--print-edge) 0; display: flex; flex-direction: column; border-radius: 5px; background: var(--print); color: var(--print-ink);
   content-visibility: auto; contain-intrinsic-block-size: auto 300px; overflow-clip-margin: 40px; box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 12px 22px -8px rgb(0 8 12 / .62); transition: translate .22s cubic-bezier(.3, 1.7, .5, 1), background-color .3s
 }
 /* the newest one has the light round its edge */

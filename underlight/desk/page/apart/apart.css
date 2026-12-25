@@ -7,7 +7,7 @@
 .thing-up { position: absolute; inset: 0; translate: 0 -5px; filter: drop-shadow(0 0 1px rgb(255 255 255 / .9)) drop-shadow(0 7px 7px rgb(0 0 0 / .55)); animation: lifts .35s ease-out backwards }
 @keyframes lifts { from { translate: 0 0; filter: none } }
 .view .thing-up img { position: absolute; inset: 0; width: 100%; height: 100%; mask-size: 100% 100%; -webkit-mask-size: 100% 100% }
-.tag { position: absolute; translate: -50% calc(-100% - 10px); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px 3px; border-radius: 3px; background: #FFFFFF; color: #152526; font: var(--type-small); font-weight: 600 }
+.tag { position: absolute; translate: -50% calc(-100% - 10px); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px 3px; border-radius: 8px; background: var(--over-it); color: var(--over-ink); font: var(--type-small); font-weight: 600 }
 .tag.low { translate: -50% 10px }
 .tag.mine { background: var(--you); color: var(--you-ink) }
 .tag:empty { display: none }
@@ -37,7 +37,7 @@
 .layer.glides { transition: translate .4s ease-out }
 .layer.off { filter: drop-shadow(0 6px 9px rgb(0 0 0 / .5)) }
 .layer:is(.near, :focus-visible) { filter: drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 5px 7px rgb(0 0 0 / .5)) }
-.layer b { position: absolute; left: 50%; top: 0; translate: -50% calc(-100% - 6px); padding: 2px 10px 3px; border-radius: 3px; background: #FFFFFF; color: #152526; font: var(--type-small); font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .15s }
+.layer b { position: absolute; left: 50%; top: 0; translate: -50% calc(-100% - 6px); padding: 2px 10px 3px; border-radius: 8px; background: var(--over-it); color: var(--over-ink); font: var(--type-small); font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .15s }
 .layer:is(.near, .off, :focus-visible) b { opacity: 1 }
 .breathes .layer { animation: breathes 1.6s ease-in-out }
 @keyframes breathes { 35% { transform: translateY(-9px); filter: drop-shadow(0 12px 10px rgb(0 0 0 / .55)) } }

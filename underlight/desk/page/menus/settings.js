@@ -21,7 +21,7 @@ export const changed = () => nowSet() ? [] : onSlip().filter(({ names }) => !nam
 let more = false
 const sheet = h('div', { class: 'menu-rows' })
 export const menu = {
-  wide: 372,
+  wide: 384,
   opens() {},
   key: () => [spoken(), canKeep(), setsKey(), stageKey('tune'), tunedKey()],
   make: () => [canKeep() && sets(keptSets()), sheet, tuning()],

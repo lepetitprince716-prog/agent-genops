@@ -18,7 +18,7 @@ WORDS = (
     ("text", "sheet"), ("soft", "sheet"), ("text", "ground"), ("text", "glow"), ("text", "rim"), ("soft-out", "ground"), ("soft-out", "glow"), ("bar", "ground"), ("bar", "glow"), ("bar", "rim"), ("name", "ground"), ("name", "glow"),
     ("ink", "lit"), ("ink-soft", "lit"), ("you-ink", "you"), ("you-ink", "slip-off"), ("print-ink", "print"), ("print-ink", "card"), ("soft", "print"), ("slip-empty-ink", "slip-empty"),
     ("key-off-ink", "key-off"), ("bag-text", "bag"), ("bag-text", "bag-side"), ("bag-soft", "bag"), ("bag-soft", "bag-side"), ("bag-text", "open"), ("bag-text", "open-side"), ("text", "card"), ("soft", "card"),
-    ("draw-ink", "draw-near"), ("draw-ink", "draw-far"), ("wrong", "sheet"), ("wrong", "print"), ("ink", "press"), ("ink", "press-over"),
+    ("draw-ink", "draw-near"), ("draw-ink", "draw-far"), ("wrong", "sheet"), ("wrong", "print"), ("text", "press"), ("text", "press-over"),
     ("school-soft", "ground"), ("school-soft", "glow"), ("school-soft", "folded"), ("text", "folded"), ("coming-ink", "coming"), ("text", "raised"), ("text", "over"), ("soft", "drawer-room"), ("text", "drawer-room"), ("text", "bare"), ("soft", "bare"),
 )
 """What is read, and what it stands on: 4.5 to 1."""
@@ -63,15 +63,15 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     put("sheet", made(deep + 0.125, strong * 0.95, hue) if night else made(0.985, min(strong * 0.2, 0.006), hue))
     put("raised", mixed(t["sheet"], "#FFFFFF", 0.87) if night else made(0.915, faint * 0.7, hue))
     put("over", mixed(t["sheet"], "#FFFFFF", 0.79) if night else made(0.87, faint * 0.8, hue))
-    put("press", made(0.925, faint * 0.8, hue))
-    put("press-over", made(0.88, faint, hue))
-    put("ink", made(0.255, faint * 0.8, hue), "press-over", least=7)
+    put("press", made(deep + 0.21, min(strong * 0.85, 0.05), hue) if night else made(0.925, faint * 0.8, hue))
+    put("press-over", made(deep + 0.25, min(strong * 0.85, 0.05), hue) if night else made(0.88, faint, hue))
+    put("ink", made(0.255, faint * 0.8, hue), "lit" if night else "press-over", least=7)
     # what waits for words: by day the same paper without a light, by night a hollow in the sheet
     put("slip-empty", made(deep + 0.055, strong * 0.8, hue) if night else made(0.955, min(lit_c * 1.5 + 0.004, 0.022), lit_h))
     # a print at night is of the colour of the room and written on in that of the paper, so that nothing round a picture is lighter than the picture
     put("print", made(min(deep + 0.185, 0.42), min(strong * 0.8, 0.05), hue) if night else t["lit"])
-    put("ink-soft", made(0.44, faint, hue), "lit", "press")
-    put("text", made(0.955, faint * 0.4, hue) if night else t["ink"], "ground", "glow", "rim", "sheet", "raised", "over")
+    put("ink-soft", made(0.44, faint, hue), "lit", *(() if night else ("press",)))
+    put("text", made(0.955, faint * 0.4, hue) if night else t["ink"], "ground", "glow", "rim", "sheet", "raised", "over", "press")
     put("soft", made(0.87, faint * 0.6, hue) if night else t["ink-soft"], "sheet", "raised", least=5.6)
     put("bar", made(0.91, faint * 0.5, hue) if night else made(0.22, faint * 0.8, hue), "ground", "glow", "rim")
     put("name", t["text"] if night else t["bar"])
@@ -85,7 +85,6 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     # an accent beside pictures: the colour of the person in full only where their words lie or a light runs
     put("slip-off", readable(made(you_l - 0.05, you_c * 0.74, you_h) if night else made(min(you_l + 0.01, 0.95), you_c * 0.6, you_h), [t["you-ink"]], _WORD))
     put("you-soft", mixed(t["you-ink"], t["you"], 0.82))
-    put("peg-lit", f"rgb({triple(t['press-over'])} / .9)")
     put("slip-empty-ink", t["soft"] if night else made(0.34, faint * 0.8, hue), "slip-empty", least=6.5)
     put("print-ink", made(0.91, min(lit_c * 1.5 + 0.01, 0.03), lit_h) if night else t["ink"], "print", least=7)
     put("tape", f"rgb({triple(t['print-ink'])} / .5)" if night else f"rgb({triple(made(0.81, min(0.02 + lit_c * 1.5, 0.04), lit_h if lit_c > 0.004 else hue))} / .6)")
@@ -147,7 +146,6 @@ def follow(picked: dict[str, str], hour: Hour, own: Tokens | None = None) -> Tok
     put("coming", made(deep + 0.06 if night else deep + 0.045, strong * 0.9, hue))
     put("coming-ink", made(0.72, faint, hue) if night else t["ink-soft"], "coming")
     put("school-soft", made(0.79, faint * 0.8, hue) if night else t["ink-soft"], "ground", "glow", "rim", "folded")
-    put("peg", t["rim"] if night else t["tick-lit"])
     put("drawer-room", t["ground"] if night else t["raised"], )
     put("bare", made(deep + 0.05, strong * 0.9, hue) if night else made(0.955, faint * 0.5, hue))
     t["soft"] = own.get("soft") or readable(t["soft"], [t["sheet"], t["raised"], t["drawer-room"], t["bare"]], _WORD)

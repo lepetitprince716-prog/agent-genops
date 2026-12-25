@@ -57,7 +57,7 @@
 .inks .any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .inks .opt::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
 
-:where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1E2E2F); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
+:where(button:not(.act, .opt, .key)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
 .key:disabled { opacity: .5; cursor: default }
 .foot { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-step) var(--space-sheet) }
 .foot > .key { margin-inline-end: calc(-1 * var(--space-reach)); padding-inline: var(--space-reach) }

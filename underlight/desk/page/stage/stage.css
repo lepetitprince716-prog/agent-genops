@@ -1,5 +1,5 @@
-:host { height: 100%; color: var(--here, var(--ink, #1E2E2F)); --on-key: #152526 }
-:where(button:not(.act, .opt, .key)) { color: var(--on-key) }
+:host { height: 100%; color: var(--here, var(--ink, #1E2E2F)) }
+:where(button:not(.act, .opt, .key)) { color: inherit }
 /* yellow is the person's, and the arrow gives it back */
 .ruler .name { color: inherit }
 .ruler.yours .name { color: var(--you-ink, #3A2C00) }
@@ -28,7 +28,7 @@
 .turner::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 2px var(--ink, #1E2E2F), 0 2px 5px rgb(0 0 0 / .5) }
 .own .turner::before { background: var(--you, #FFD84A); box-shadow: 0 0 0 2px var(--you-ink, #3A2C00), 0 2px 5px rgb(0 0 0 / .5) }
 .busy .joint { opacity: .35 }
-.view > .hint { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 6px; background: var(--ink, #1E2E2F); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
+.view > .hint { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 10px; background: var(--over-it); color: var(--over-ink); text-align: center; text-wrap: balance; pointer-events: none }
 
 .strengths { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 10px; background: rgb(23 36 42 / .86); pointer-events: none }
 .strengths img { display: block; width: 100%; height: auto; aspect-ratio: 304 / 208; border-radius: 2px; opacity: .7 }
@@ -49,7 +49,7 @@ section { height: 100%; display: grid; align-content: space-between; gap: 4px 24
 .plan .on { stroke: var(--you-ink, #3A2C00); fill: var(--you, #FFD84A) }
 .grip { fill: transparent }
 .camera, .sun { cursor: grab }
-.camera path { fill: var(--pencil, #2F6FD6) }
+.camera path { fill: var(--slip-off, #EAC769); stroke: var(--here, currentColor); stroke-width: 1 }
 .camera.yours path { stroke: var(--you, #FFD84A); stroke-width: 4; paint-order: stroke }
 .sun circle:not(.grip) { fill: #FFFFFF; stroke: var(--here, var(--ink, #1E2E2F)); stroke-width: 2.5 }
 .sun.yours circle:not(.grip) { fill: var(--you, #FFD84A) }
@@ -86,7 +86,7 @@ button.who, button.who:disabled, button.who:hover:not(:disabled) { flex: none; f
 .poses img { display: block; width: 100%; height: 57px; object-fit: cover; object-position: 50% 20% }
 .poses svg { width: 30px; height: 30px; margin: 13px; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linejoin: round }
 .poses span { position: relative; padding-inline: 8px; font: var(--type-small); white-space: nowrap }
-.poses .pen { width: 100%; height: 100%; margin: 0; scale: 1.1 1.4; stroke-width: inherit; color: var(--on-key) }
+.poses .pen { width: 100%; height: 100%; margin: 0; scale: 1.1 1.4; stroke-width: inherit; color: inherit }
 .poses button:not([aria-pressed=true]) .pen { display: none }
 
 /* what the stage cannot show, because it is about the drawing */

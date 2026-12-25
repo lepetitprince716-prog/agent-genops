@@ -125,9 +125,9 @@
  "cards.batch.vary": "Vary",
  "cards.batch.vary.slight": "Subtle",
  "cards.batch.vary.strong": "Strong",
- "cards.sets.s-ideas": "Quick ideas",
+ "cards.sets.s-ideas": "Ideas",
  "cards.sets.s-poster": "Poster",
- "cards.sets.count": "{count} images",
+ "cards.sets.count": "×{count}",
  "trouble.unknown_set": "There is no set called {given}. Kept: {nearest}.",
  "trouble.set_name_taken": "There is already a set called {name}."
 }

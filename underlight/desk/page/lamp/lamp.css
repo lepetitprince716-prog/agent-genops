@@ -21,7 +21,7 @@
 .lamp.behind::after { background: none; box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent) }
 .lamp.held::after { outline: 2px solid #FFFFFF; outline-offset: 6px }
 
-.told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 6px; background: var(--ink, #1E2E2F); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
+.told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 10px; background: var(--over-it); color: var(--over-ink); text-align: center; text-wrap: balance; pointer-events: none }
 .told.beside { font-weight: 600 }
 .told.beside.above { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
 

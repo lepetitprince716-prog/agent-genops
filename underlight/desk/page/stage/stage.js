@@ -497,7 +497,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     changeThing(name, { pose: found.pose, joints: found.joints, turn: around(Math.round(looksFrom(now.camera) + found.turn)) })
   }
 
-  /** One thing alone, small, on a slip of paper: for the shelf and the poses. */
+  /** One thing alone, small and on nothing: for the shelf and the poses. */
   function picture(thing, target, { from = 25, height = 1.25 } = {}) {
     const [wide, high] = [target.width, target.height], a = from * Math.PI / 180
     const [there] = setting.placed({ things: [{ ...thing, at: [0, 0], on: '', up: 0 }] })
@@ -508,7 +508,9 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const small = { size: [wide, high], camera: { at: [Math.sin(a) * far, Math.cos(a) * far], height: middle + far * 0.16 * height, lens: 85, looks_at: [0, middle, 0] }, lamp: { comes_from: -50, height: 50, strength: 0.7 } }
     if (canvas.width < wide || canvas.height < high) Object.assign(canvas, { width: Math.max(canvas.width, wide), height: Math.max(canvas.height, high) })
     drawn.draw(small, [there], '', { bare: true, box: [0, 0, wide, high] })
-    target.getContext('2d').drawImage(canvas, 0, canvas.height - high, wide, high, 0, 0, wide, high)
+    const pen = target.getContext('2d')
+    pen.clearRect(0, 0, wide, high)
+    pen.drawImage(canvas, 0, canvas.height - high, wide, high, 0, 0, wide, high)
     later()
   }
 

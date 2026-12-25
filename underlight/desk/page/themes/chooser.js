@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { canBeRead, say } from '../server.js'
-import { desk, nameOf, pictureAt, show, top } from '../state.js'
+import { desk, nameOf, pictureAt, show } from '../state.js'
 import { icon } from '../icons.js'
 import { act } from '../sign.js'
 import { slim } from '../knobs/slim.js'
@@ -23,7 +23,7 @@ async function send(change, sent) {
   show()
 }
 
-/** Every theme as a small piece of this very desk: its picture under the lamp, and what the person said. */
+/** Every theme as a small piece of this very desk: the note, and the two newest pictures under it. */
 const styles = document.head.appendChild(h('style', {}))
 async function dress() {
   const { when, own } = chosen(), wanted = JSON.stringify([when, own])
@@ -33,27 +33,24 @@ async function dress() {
   if (css && shown === wanted) styles.textContent = css
 }
 
-const picture = () => { const version = top(); return version?.picture ? pictureAt(nameOf(desk.sheet.id, version.id), version.picture, 320) : '/underlight/page/draw.webp' }
-const words = () => (top()?.idea || desk.sheet?.title || say('desk.title.words')).trim()
+const newest = many => { const mine = desk.sheets.filter(({ picture }) => picture).slice(0, many).map(one => pictureAt(nameOf(one.id, one.picture), one.file, 320)); return Array.from({ length: many }, (_, place) => mine[place] ?? '/underlight/page/draw.webp') }
+const prints = many => newest(many).map(src => h('span', {}, h('img', { src, alt: '' })))
 
 function piece(theme) {
   const { own, theme: now } = chosen(), name = theme === 'own' ? own.name || say('themes.own') : say(`themes.${theme}`)
   const pick = () => { if (chosen().theme !== theme) send({ theme }) }
   return h('label', { class: 'theme', 'data-theme': theme },
     h('input', { type: 'radio', name: 'theme', value: theme, checked: now === theme, 'aria-label': name, onchange: pick }),
-    h('span', { class: 'piece', 'aria-hidden': 'true' },
-      h('span', { class: 'said-it' }, h('span', { class: 'slip-of' }, words()), h('i', { class: 'written' }), h('i', { class: 'turned' })),
-      h('span', { class: 'under-lamp' }, h('img', { src: picture(), alt: '' })),
-      h('i', { class: 'flap' }), h('i', { class: 'flap' }), h('i', { class: 'flap' })),
+    h('span', { class: 'made-of piece', 'aria-hidden': 'true' }, h('i', { class: 'note-of' }), ...prints(2)),
     h('span', { class: `called ${theme === 'own' && own.name ? 'theirs' : ''}`, 'data-pen': 'ring' }, name))
 }
 
 /** What the desk is made of, each with the newest pictures of this very desk. */
 function skins() {
-  const { skin: now, skins } = chosen(), mine = desk.sheets.filter(({ picture }) => picture).slice(0, 3).map(one => pictureAt(nameOf(one.id, one.picture), one.file, 320))
+  const { skin: now, skins } = chosen()
   return h('div', { class: 'themes skins', role: 'radiogroup', 'aria-label': say('themes.skins') }, ...skins.map(skin => h('label', { class: 'theme' },
     h('input', { type: 'radio', name: 'skin', value: skin, checked: now === skin, 'aria-label': say(`themes.skin.${skin}`), onchange: () => { if (chosen().skin !== skin) send({ skin }) } }),
-    h('span', { class: 'made-of', 'data-skin': skin, 'aria-hidden': 'true' }, h('i', { class: 'note-of' }), ...Array.from({ length: 3 }, (_, place) => h('span', {}, h('img', { src: mine[place] ?? '/underlight/page/draw.webp', alt: '' })))),
+    h('span', { class: 'made-of', 'data-skin': skin, 'aria-hidden': 'true' }, h('i', { class: 'note-of' }), ...prints(3)),
     h('span', { class: 'called', 'data-pen': 'ring' }, say(`themes.skin.${skin}`)))))
 }
 

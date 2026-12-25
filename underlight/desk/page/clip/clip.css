@@ -50,7 +50,7 @@
 .pose img { width: 100%; height: auto; border-radius: 3px }
 .pose.picked img { outline: 4px solid var(--yours); outline-offset: 2px }
 .pose .acts { position: absolute; inset: auto 8px 8px; display: flex; justify-content: center; gap: 4px; margin: 0 }
-.pose .acts .act { background: rgb(18 28 32 / .86); color: #FFFFFF; padding: 0 12px; min-height: 36px; border-radius: 3px }
+.pose .acts .act { background: var(--over-it); color: var(--over-ink); padding: 0 12px; min-height: 36px; border-radius: 8px }
 .gap { flex: none; display: grid; justify-items: center; gap: 2px; min-width: 128px }
 .gap .knob-top { gap: 0 }
 .gap .knob-value { min-width: 52px; justify-content: center }

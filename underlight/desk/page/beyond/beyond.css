@@ -1,7 +1,7 @@
 .picture.papered { width: 100cqw; height: 100%; align-self: stretch }
 .picture.papered::before, .picture.papered > .paper { display: none }
 .table-top { position: relative; height: 100%; overflow: clip; overflow-clip-margin: 64px; touch-action: none; user-select: none; -webkit-user-select: none }
-.more-paper { position: absolute; background: #FBFAF5; box-shadow: var(--halo); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
+.more-paper { position: absolute; background: var(--press); box-shadow: var(--halo); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
 .more-paper > img { position: absolute; max-width: none; object-fit: fill; transition: inherit; cursor: grab }
 .more-paper.offered > img { cursor: default }
 .pulls :is(.more-paper, img) { transition: none }
@@ -43,7 +43,7 @@
 .choosing .slip { min-height: 0 }
 
 .view.grows > img { filter: none; scale: none }
-.view.grows { background: #FBFAF5 }
+.view.grows { background: var(--press) }
 .view.grows .old-one { position: absolute; max-width: none; object-fit: fill }
 .grown-over { position: relative; height: 100% }
 .grown-over > a { display: block; height: 100% }
