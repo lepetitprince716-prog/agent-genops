@@ -23,8 +23,8 @@ let order = [], below = null, loading = false, lines = null, liked = false
 
 const run = h('div', { class: 'presses' }), end = h('div', { class: 'feed-end' })
 const rolls = h('div', { class: 'rolls', tabindex: '-1', onscroll: () => { at = rolls.scrollTop } }, run, end)
-const which = h('div', { class: 'which', role: 'group' }), glances = h('div', { class: 'glances', role: 'group' }), over = h('div', { class: 'over' }, which, glances)
-const element = h('section', { class: 'feed' }, over, rolls)
+const which = h('div', { class: 'which', role: 'group' }), glances = h('div', { class: 'glances', role: 'group' }), bar = h('div', { class: 'feed-bar' }, which, glances)
+const element = h('section', { class: 'feed' }, bar, rolls)
 /** What this page has just sent is looked at as soon as it is there. */
 const SOON = 5000, STAYS = 600
 let at = 0, sentAt = -SOON
@@ -190,11 +190,11 @@ view(() => {
     which.replaceChildren(picked(say('feed.all'), !liked, () => only(false)), picked(say('feed.liked'), liked, () => only(true)))
   }
   said = spoken()
-  over.hidden = !order.length && !liked
+  bar.hidden = !order.length && !liked
   document.body.classList.toggle('blank-room', !order.length && !liked && below === '')
 })
 
-const picked = (words, on, act_) => h('button', { type: 'button', class: 'pick', 'data-pen': 'under', 'aria-pressed': String(on), onclick: act_ }, words)
+const picked = (words, on, act_) => h('button', { type: 'button', class: 'feed-pick', 'data-pen': 'under', 'aria-pressed': String(on), onclick: act_ }, words)
 
 function only(hearts) {
   if (hearts === liked) return

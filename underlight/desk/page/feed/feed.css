@@ -15,6 +15,9 @@
 .dock .slip textarea::placeholder { color: inherit; opacity: .74 }
 .dock .slip.empty::after { left: -4px; background: currentColor }
 .dock:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px }
+/* while an AI asks something its question has the place for words, and the fox sits on that */
+body.feeding .dock:not(:has(> .slip)) { padding: 0; background: none; backdrop-filter: none; box-shadow: none; & > .paper, &::before { display: none } & ~ #notes { border-radius: 8px 8px 0 0 } }
+.slip-low.feeding .dock:not(:has(> .slip)) .fox { display: none }
 .dock .slip:has(textarea:focus-visible) { outline: 0 }
 .dock > .foot { display: flex; flex-flow: row nowrap; align-items: center; gap: 20px; margin-top: 8px; min-height: 42px; padding: 0 }
 .dock .act { color: inherit; gap: 6px; min-height: 36px }
@@ -40,15 +43,15 @@
 
 /* all of them, or those with a heart; and how many at a glance */
 .feed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative }
-.over { flex: none; margin: 8px var(--side-gap) 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-line) }
+.feed-bar { flex: none; margin: 8px var(--side-gap) 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-line) }
 .which, .glances { display: flex; align-items: center; gap: 2px }
-.pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
-.pick:hover { color: var(--text) }
-.pick[aria-pressed=true] { color: var(--text) }
-.pick:not([aria-pressed=true]) .pen { display: none }
+.feed-pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
+.feed-pick:hover { color: var(--text) }
+.feed-pick[aria-pressed=true] { color: var(--text) }
+.feed-pick:not([aria-pressed=true]) .pen { display: none }
 .under-line { stroke: currentColor; stroke-width: 2.4 }
-.which .pick:first-child { margin-inline-start: -10px }
-.glances .pick:last-child { margin-inline-end: -10px }
+.which .feed-pick:first-child { margin-inline-start: -10px }
+.glances .feed-pick:last-child { margin-inline-end: -10px }
 
 .rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -4px; padding: 14px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
 .presses { --print-edge: 8px; --print-foot: 36px; --print-inside: 6px; --print-between: 22px; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--print-between) }

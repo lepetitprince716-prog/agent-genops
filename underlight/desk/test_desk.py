@@ -538,7 +538,7 @@ class Page(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_card_that_needs_a_figure_asks_for_one_and_never_for_a_picture(self):
         """Also on a paper whose drawing failed, and on an empty table."""
-        nothing = {"actions.js": "export const newSheet = 0, sendOrKeep = 0", "wish.js": "export const best = 0", "begun.js": "export const begun = 0", "live.js": "export const afterTurned = () => {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = () => null, unfinished = 0"}
+        nothing = {"actions.js": "export const newSheet = 0, sendOrKeep = 0", "alone.js": "export const alone = 0", "wish.js": "export const best = 0", "begun.js": "export const begun = 0", "live.js": "export const afterTurned = () => {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = () => null, unfinished = 0"}
         first = self.played("""
             globalThis.addEventListener = () => {}
             globalThis.document = { querySelector: () => null }
@@ -1239,6 +1239,33 @@ class Page(unittest.TestCase):
         """Two descriptions in a row leave one of them over something else."""
         for path in self.PAGE.rglob("*.js"):
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)\*/\n\s*/\*\*", path.name)
+
+    def test_no_part_dresses_what_another_one_lays(self):
+        """Every sheet of the page counts for the whole page. A bar once had the name of the picture under a tool, and that picture was 40 pixels high."""
+        lent = {
+            "asking": "menu-asks menu-why", "batch": "cells grain shot", "feed": "dock which", "finish": "choosing", "menus": "at-hand",
+            "moved": "may over what-moved with-words", "placing": "dock", "themes": "lamp picture", "workshop": "yours-sign"
+        }
+        part = lambda path: path.relative_to(self.PAGE).parts[0]
+        scripts = {path: path.read_text(encoding="utf-8") for path in self.PAGE.rglob("*.js")}
+        apart, lays = {part(path) for path, script in scripts.items() if "attachShadow" in script} | {"knobs", "skins", "strokes", "tool", "training"}, {}
+        for path, script in scripts.items():
+            for said in re.findall(r"class: ((?:`[^`]*`|'[^']*'|[^,`'}])*)|classList\.(?:add|toggle)\(([^)]*)\)", script) if part(path) not in apart else ():
+                written = [*re.findall(r"'([^']*)'", " ".join(said)), *(re.sub(r"\$\{[^}]*\}", " ", text) for text in re.findall(r"`([^`]*)`", " ".join(said)))]
+                for name in re.findall(r"(?<![\w-])[a-z][\w-]*", " ".join(written)):
+                    lays.setdefault(name, set()).add(part(path))
+        for sheet in self.PAGE.glob("*/*.css"):
+            if part(sheet) in apart:
+                continue
+            over, dressed = [], set()
+            for said, sign in re.findall(r"([^{}]*)([{}])", re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.DOTALL)):
+                if sign == "}":
+                    over.pop()
+                    continue
+                if all(one.startswith("@") for one in over):
+                    dressed |= {name[1] for one in re.split(r",(?![^(]*\))", said.split(";")[-1]) if (name := re.fullmatch(r"\.([\w-]+)(?:::?(?!has)[\w-]+(?:\([^)]*\))?)*", one.strip()))}
+                over.append(said.split(";")[-1].strip())
+            self.assertEqual({name for name in dressed if lays.get(name, set()) - {part(sheet)}} - {*lent.get(part(sheet), "").split()}, set(), sheet.name)
 
     def test_words_on_a_slip_can_be_read_while_the_sheet_is_dark(self):
         """A question takes the lamp away from the sheet. So words follow the colour of the sheet, and only what has a light ground of its own keeps dark ink."""

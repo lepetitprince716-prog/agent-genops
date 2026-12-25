@@ -1,6 +1,6 @@
 .lifting > img { transition: filter .5s }
-.lifting:not(.looks) > img { filter: brightness(.5) saturate(.45) }
-.lifting.looks > img { animation: looked-at 2.4s ease-in-out infinite alternate }
+.lifting:not(.looking) > img { filter: brightness(.5) saturate(.45) }
+.lifting.looking > img { animation: looked-at 2.4s ease-in-out infinite alternate }
 @keyframes looked-at { to { filter: brightness(.72) saturate(.7) } }
 .lifting .circling-on { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; outline-offset: -3px }
 .things-up { position: absolute; inset: 0 }
@@ -42,4 +42,4 @@
 .breathes .layer { animation: breathes 1.6s ease-in-out }
 @keyframes breathes { 35% { transform: translateY(-9px); filter: drop-shadow(0 12px 10px rgb(0 0 0 / .55)) } }
 .of-layers .acts { margin-inline-start: auto }
-@media (prefers-reduced-motion: reduce) { .lifting.looks > img, .thing-up, .breathes .layer { animation: none } }
+@media (prefers-reduced-motion: reduce) { .lifting.looking > img, .thing-up, .breathes .layer { animation: none } }

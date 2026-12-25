@@ -1,5 +1,7 @@
 import { desk, drawnFromWords, filmOf, isLettered, isWall, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
+import { alone } from './alone.js'
+import { openedIn, picturesOf } from './brothers.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
 import { setUp, stagedOn, unfinished } from './stage/mount.js'
@@ -105,6 +107,9 @@ export function take(id) {
     return lies ? newSheet(card, lies.idea, lies.width === lies.height ? 'square' : lies.width > lies.height ? 'wide' : 'tall') : newSheet(card)
   }
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
+  // of four, the one that is looked at
+  const number = picturesOf(top()).length > 1 && openedIn(top())
+  if (number) return void alone(top(), number).then(there => there && picturesOf(top()).length < 2 && take(id))
   lay(card)
 }
 

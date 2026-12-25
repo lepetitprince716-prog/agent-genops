@@ -1,4 +1,5 @@
-import { act, lift, putOnTop, sendOrKeep } from '../actions.js'
+import { sendOrKeep } from '../actions.js'
+import { alone } from '../alone.js'
 import { desk, wordsFor } from '../state.js'
 import { take, takes } from '../taking.js'
 import { picturesOf } from '../brothers.js'
@@ -25,13 +26,4 @@ export const finish = (version, number) => sendOrKeep('draw', { ...asDrawn(versi
 /** What is written under one picture changes that one. */
 export const change = (version, number, card, words) => sendOrKeep('draw', { idea: words, card: card.id, sheet: placeOf(version), settings: {}, ...several(version) && { number } })
 
-/** A tool lies on a version. One picture out of several becomes one first, once. */
-export async function onto(version, number, id) {
-  if (several(version)) {
-    const { file } = picturesOf(version)[number - 1], lies = desk.sheet.versions.find(other => other.source === version.id && other.picture === file && other.state === 'done')
-    if (lies) await putOnTop(lies.id)
-    else if (await act('pick_one', { sheet: desk.sheet.id, version: version.id, number })) await lift(desk.sheet.id, { stay: true })
-    else return
-  }
-  take(id)
-}
+export const onto = async (version, number, id) => await alone(version, number) && take(id)

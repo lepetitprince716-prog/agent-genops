@@ -48,7 +48,7 @@ export function liftingOver(version, name, width, card, away) {
   function draw() {
     keep()
     queueMicrotask(() => drawPens())
-    view.classList.toggle('looks', looking)
+    view.classList.toggle('looking', looking)
     const above = things.filter(thing => thing.on).reverse()
     lifted.replaceChildren(...above.map(({ cover }) => h('div', { class: 'thing-up' }, h('img', { src: address, alt: '', draggable: 'false', style: `mask-image: url("${cover}"); -webkit-mask-image: url("${cover}")` }))),
       ...above.map(thing => thing.tag = h('span', { class: `tag ${thing.mine ? 'mine' : ''} ${thing.box[1] < .08 ? 'low' : ''}`, style: `left: ${(thing.box[0] + thing.box[2]) * 50}%; top: ${thing.box[1] * 100}%` }, thing.name)))

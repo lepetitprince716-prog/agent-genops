@@ -100,7 +100,7 @@ function newRows() {
   made.push(shapes())
   if (batch?.variety && countNow() > 1 && !isDraft()) made.push(dialRow('variety', batch.variety, 'variety'))
   if (unfolded) made.push(...dials().map(knob => knob.kind === 'number' ? dialRow(knob.id, knob) : knob.kind === 'choice' ? choices(knob) : null), ...numbers(), ...writings())
-  return h('div', { class: 'half' }, ...made.filter(Boolean))
+  return h('div', { class: 'deals' }, ...made.filter(Boolean))
 }
 const nowOf = id => id === 'variety' ? valueNow(id) : valueOf(id)
 const dialRow = (id, knob, why = '') => rulerRow(id, knob.name, why, knob, nowOf(id), mineOf(id).length > 0, (value, still) => turnTo(id, value, still), () => letGo(id), { by: by(id) })
@@ -109,7 +109,7 @@ const letGo = name => door.giveBack([name])
 
 /** What can be made of the one picture that lies there. */
 function oneRows(version, number) {
-  if (picturesOf(version)[number - 1]?.away) return h('div', { class: 'half' })
+  if (picturesOf(version)[number - 1]?.away) return h('div', { class: 'deals' })
   const batch = isBatch(version) && batchOf(), made = [], count = say('batch.each', { count: valueNow('count') ?? 1 }), up = larger(), upModel = up?.models.find(({ id }) => id === up.model)
   const does = (words, go) => h('button', { type: 'button', class: 'does', onclick: go }, h('span', {}, words)), tool = (sign_, card, go = () => onto(version, number, card.id)) => act(sign_, card.name, { onclick: go })
   if (batch?.vary) made.push(row(say('batch.vary'), 'vary', [...batch.vary.tried.map(one => does(one.name, () => vary(version, number, one.id))), does(say('batch.vary.new'), () => vary(version, number, 'new'))], count))
@@ -119,7 +119,7 @@ function oneRows(version, number) {
   if (circle || beyond) made.push(row(say('batch.edit'), '', [circle && tool('circle', circle), beyond && tool('beyond', beyond)].filter(Boolean)))
   const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start'))
   if (mover) made.push(row(say('batch.video'), '', tool('move', mover)))
-  return h('div', { class: 'half' }, ...made)
+  return h('div', { class: 'deals' }, ...made)
 }
 
 export const place = h('div', { class: 'dealt knob-panel' })

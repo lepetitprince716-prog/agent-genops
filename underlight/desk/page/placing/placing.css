@@ -6,6 +6,8 @@
 
 .slip-low.feeding #work, .slip-free.feeding #work { position: fixed; margin: 0; width: min(820px, 100vw - 2 * var(--side-gap) - var(--lie, 0px)); z-index: 6 }
 .slip-low.feeding #work { left: 0; right: var(--lie, 0px); bottom: 96px; margin-inline: auto; display: flex; flex-direction: column-reverse }
+/* from below: the slip, a place for an answer, and what was asked */
+.slip-low.feeding #work > #notes { order: 1 }
 .slip-low.feeding #table { --foot: 206px }
 .slip-low.feeding::after { height: 118px }
 /* the envelopes do not rise under a slip that lies on them, and it makes room for one that is open */

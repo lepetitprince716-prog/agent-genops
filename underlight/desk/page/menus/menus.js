@@ -14,7 +14,7 @@ document.head.append(h('link', { rel: 'stylesheet', href: new URL('menus.css', i
 
 const MENUS = { base: base.menu, style: style.menu, settings: settings.menu }
 const NEIGHBOUR = 120, GAP = 6, EDGE = 12
-const HOLDS = '.menu-glass, .opens, .knob-list, dialog, .answer, .drawers'
+const HOLDS = '.menu-glass, .opens, .knob-list, dialog, .tip-note, .drawers'
 let open = '', soon = 0
 /** Whoever turns a lot has the settings lie at the right edge for good. The other two menus come in their place and go again. */
 const PINNED = 'underlight-pinned', roomy = matchMedia('(min-width: 900px)')

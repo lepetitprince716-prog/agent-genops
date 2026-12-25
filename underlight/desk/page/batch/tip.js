@@ -22,7 +22,7 @@ function close() {
 
 function lay(sign, key) {
   close()
-  const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'answer', popover: 'manual', role: 'tooltip', id: `tip-${key}`, onpointerenter: stays, onpointerleave: event => { if (event.pointerType === 'mouse') leaves(sign) } }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
+  const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'tip-note', popover: 'manual', role: 'tooltip', id: `tip-${key}`, onpointerenter: stays, onpointerleave: event => { if (event.pointerType === 'mouse') leaves(sign) } }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
     const [value, words] = line.split('\t')
     return words ? h('p', { class: 'at' }, h('span', {}, value), h('span', {}, words), strip(key, value)) : h('p', {}, line)
   }))
@@ -40,7 +40,7 @@ function lay(sign, key) {
 /** A question mark for a word people may take for something else. It says nothing one has to know before pressing. */
 export function tip(key, name) {
   let soon = 0, byTouch = false
-  const sign = h('button', { type: 'button', class: 'why', 'aria-label': say('batch.tip', { name }), 'aria-expanded': 'false', 'aria-describedby': `tip-${key}`,
+  const sign = h('button', { type: 'button', class: 'tip-sign', 'aria-label': say('batch.tip', { name }), 'aria-expanded': 'false', 'aria-describedby': `tip-${key}`,
     onpointerdown: event => { byTouch = event.pointerType !== 'mouse' },
     onpointerenter: event => { if (event.pointerType !== 'mouse') return; stays(); clearTimeout(soon); soon = setTimeout(() => sign.isConnected && open?.sign !== sign && lay(sign, key), RESTS) },
     onpointerleave: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); leaves(sign) } },

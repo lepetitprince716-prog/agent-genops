@@ -129,7 +129,7 @@ export function castOf() {
   fill(row, [now, waiting, Boolean(mine.figures), looks, left?.says, left?.back?.name, document.documentElement.lang], () => [
     h('div', { class: 'stand' }, ...now.map(one => standing(one, true)), now.length < MOST && h('button', { type: 'button', class: 'more', onclick: () => upload() }, icon('image'), h('span', {}, say('cast.more')))),
     waiting.length > 0 && h('div', { class: 'others' }, ...waiting.map(one => standing(one, false))),
-    left && h('div', { class: 'left', role: 'status' }, left.back ? act('undo', say('cast.back', left.back), { onclick: async () => { const { back } = left; left = null; if (await tell('keep_person', { name: back.name, picture: back.picture, signs: back.signs })) people() } }) : h('p', {}, left.says))
+    left && h('div', { class: 'cast-left', role: 'status' }, left.back ? act('undo', say('cast.back', left.back), { onclick: async () => { const { back } = left; left = null; if (await tell('keep_person', { name: back.name, picture: back.picture, signs: back.signs })) people() } }) : h('p', {}, left.says))
   ])
   return row
 }

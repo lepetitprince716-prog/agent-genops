@@ -64,7 +64,7 @@
 .menu-rows { padding: 0 8px; & > .dealt { margin-top: 0 } }
 .menu-more { margin-left: auto; & svg { transition: rotate .15s } &[aria-expanded=true] svg { rotate: 180deg } }
 .menu-glass .amount { width: 74px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--raised); color: var(--here); font: var(--type-number); font-variant-numeric: tabular-nums; appearance: textfield; &::placeholder { color: var(--quiet); opacity: 1 } &[name=seed] { width: 100% } }
-.menu-glass .half > .writes { grid-column: 1 / -1; margin-top: 6px }
+.menu-glass .deals > .writes { grid-column: 1 / -1; margin-top: 6px }
 .menu-glass button.name { justify-self: start; text-align: start; background: var(--yours); color: var(--you-ink); padding: 1px 6px; margin-inline-start: -6px; border-radius: 2px }
 
 /* the words on the slip that open them */

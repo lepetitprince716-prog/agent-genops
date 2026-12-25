@@ -56,7 +56,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #work > .top > .contents { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; & > h2 { flex: 1 } & > :is(.said, .acts:has(.hold)) { flex: 1 0 100% } }
 .batch #work > .told { flex: 0 1 auto; min-height: 74px; display: flex; flex-direction: column; margin-top: 12px; --lines: 7 }
 .batch #work > .told > * { flex: none }
-.answer .at > .seen { grid-column: 2; display: block; width: 100%; height: auto; margin: 2px 0 6px; border-radius: 2px }
+.tip-note .at > .seen { grid-column: 2; display: block; width: 100%; height: auto; margin: 2px 0 6px; border-radius: 2px }
 .batch #work .said textarea { max-height: 6lh; overflow-y: hidden; scrollbar-width: thin; &.scrolls { overflow-y: auto } }
 .batch #work .told > .act.reads { align-self: flex-end; min-height: 30px }
 .batch #work .told:not(.whole) > .added { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--says, none); overflow: hidden }
@@ -80,8 +80,8 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #work > :is(.beyond, .before, .lack, .giving) { margin-top: 10px }
 
 .dealt { flex: none; margin-top: 10px; display: grid; grid-template-columns: minmax(var(--label, 66px), max-content) 32px minmax(0, 1fr) minmax(36px, max-content); container: none !important }
-.half { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid }
-.half > .deal { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: var(--row, 42px); position: relative }
+.deals { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid }
+.deals > .deal { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: var(--row, 42px); position: relative }
 .dealt .name { color: var(--quiet); white-space: nowrap }
 .dealt .name small { display: block; font: var(--type-small); color: var(--here) }
 .dealt .control { min-width: 0; display: flex; align-items: center; gap: 2px 4px }
@@ -103,11 +103,11 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .dealt .line { flex: 1; min-width: 0; display: flex; margin-inline: 4px 8px }
 .dealt .yours .name { justify-self: start; background: var(--yours); color: var(--you-ink); padding: 1px 6px; margin-inline-start: -6px; border-radius: 2px }
 .dealt .deal > .number { justify-self: end; width: 38px; margin: 0; padding: 0; text-align: end; background: none; font: var(--type-number); & input { width: 100%; min-width: 0; padding: 0; margin: 0; text-align: end } }
-.why { justify-self: start; margin-inline-start: -2px; width: 24px; height: 36px; display: grid; place-items: center; color: var(--quiet); & > span { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: var(--type-scale) } }
-.why:is(:hover, [aria-expanded=true]) { color: var(--here) }
-.answer { position: fixed; text-align: start; inset: auto; margin: 0; border: 0; width: max-content; max-width: min(276px, 100vw - 16px); padding: 11px 14px 13px; background: var(--lit); color: var(--ink); border-radius: 3px; font: var(--type-small); text-wrap: pretty; box-shadow: 0 2px 4px rgb(0 10 14 / .5), 0 16px 30px -6px rgb(0 10 14 / .7) }
-.answer b { display: block; font: var(--type-word); font-weight: 600; margin-bottom: 3px }
-.answer .at { display: grid; grid-template-columns: 34px 1fr; font-variant-numeric: tabular-nums }
+.tip-sign { justify-self: start; margin-inline-start: -2px; width: 24px; height: 36px; display: grid; place-items: center; color: var(--quiet); & > span { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: var(--type-scale) } }
+.tip-sign:is(:hover, [aria-expanded=true]) { color: var(--here) }
+.tip-note { position: fixed; text-align: start; inset: auto; margin: 0; border: 0; width: max-content; max-width: min(276px, 100vw - 16px); padding: 11px 14px 13px; background: var(--lit); color: var(--ink); border-radius: 3px; font: var(--type-small); text-wrap: pretty; box-shadow: 0 2px 4px rgb(0 10 14 / .5), 0 16px 30px -6px rgb(0 10 14 / .7) }
+.tip-note b { display: block; font: var(--type-word); font-weight: 600; margin-bottom: 3px }
+.tip-note .at { display: grid; grid-template-columns: 34px 1fr; font-variant-numeric: tabular-nums }
 
 /* the press this one belongs to */
 .brothers { display: grid; grid-template-columns: repeat(max(var(--count), 4), minmax(0, 1fr)); gap: 8px; margin-bottom: 14px }

@@ -32,6 +32,7 @@ class Batch(unittest.TestCase):
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
             for name, script in (instead or {}).items():
+                Path(folder, name).parent.mkdir(exist_ok=True)
                 Path(folder, name).write_text(script, encoding="utf-8")
             Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(SCENE + code, encoding="utf-8")
@@ -84,6 +85,28 @@ class Batch(unittest.TestCase):
         self.assertEqual({press["sheet"] for press in (slight, new, larger, fine)}, {"cat/v1"}, "a press that waits for a file means the same four when its turn comes")
         once = {"name": "pick_one", "sheet": "cat", "version": "v1", "number": 3}
         self.assertEqual(tools, [once, {"take": "circle_it"}, {"top": "v5"}, {"take": "circle_it"}], "one of the four becomes a picture of its own once, not each time")
+
+    def test_a_tool_out_of_an_envelope_lies_on_the_one_that_is_looked_at(self):
+        nothing = "export const putAway = () => {}, toolOn = putAway, afterTurned = putAway, best = putAway, choosePicture = putAway, setUp = putAway, stagedOn = putAway, unfinished = putAway, begun = () => ({ keep() {} }), inUse = {}, TOOLS = { grades: 'gradingOn' }"
+        stubs = {
+            "actions.js": """
+                import { desk } from './state.js'
+                export const asked = [], newSheet = () => asked.push('new sheet'), putOnTop = () => {}
+                export const act = async (name, { number }) => { asked.push([name, number]); return true }
+                export const lift = async () => { desk.sheet = { ...desk.sheet, now: 'v2', versions: [...desk.sheet.versions, { ...desk.sheet.versions[0], id: 'v2', source: 'v1', picture: '3.png', pieces: [desk.sheet.versions[0].pieces[2]] }] } }
+            """,
+            **dict.fromkeys(("wish.js", "colours/drop.js", "stage/mount.js", "hand.js", "live.js", "begun.js"), nothing),
+        }
+        code = """
+            globalThis.addEventListener = () => {}; document.querySelector = () => null
+            desk.cards.push({ id: 'grade', takes: { picture: 'grades' }, gives: 'picture', settings: [], models: [] })
+            const { take } = await import('./taking.js'), { asked } = await import('./actions.js')
+            which.lay(3)
+            for (const card of ['text_to_picture', 'grade']) { take(card); await new Promise(done => setTimeout(done, 20)) }
+            asked.push(desk.gradingOn)
+            console.log(JSON.stringify(asked))
+        """
+        self.assertEqual(self.played(code, stubs), ["new sheet", ["pick_one", 3], "cat/v23.png"], "a card for words needs none of the four")
 
     def test_a_place_that_was_repainted_can_be_tried_once_more_and_an_enlargement_cannot(self):
         stubs = {

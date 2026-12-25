@@ -24,10 +24,10 @@
   & .feeding .stage { position: absolute; inset: calc(-1 * var(--high)) var(--lie, 0px) 0 0 }
   & .feed::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--high) + var(--under-slip) + 72px); background: linear-gradient(var(--ground) 14%, color-mix(in srgb, var(--ground) 45%, transparent) 46%, transparent 88%); pointer-events: none }
   & .rolls { --above: calc(var(--high) + var(--under-slip) + 58px); margin-top: 0; padding-top: var(--above); scroll-padding-top: var(--above) }
-  & .over { position: absolute; z-index: 2; inset: calc(var(--high) + var(--under-slip) + 2px) 0 auto; pointer-events: none }
+  & .feed-bar { position: absolute; z-index: 2; inset: calc(var(--high) + var(--under-slip) + 2px) 0 auto; pointer-events: none }
   & :is(.which, .glances) { padding: 0 3px; border-radius: 12px; pointer-events: auto; background: var(--clear); backdrop-filter: var(--frost) }
-  & .pick { min-height: 30px; margin-block: 3px; border-radius: 9px; &[aria-pressed=true] { background: var(--tint-more) } }
-  & .which .pick:first-child, & .glances .pick:last-child { margin-inline: 0 }
+  & .feed-pick { min-height: 30px; margin-block: 3px; border-radius: 9px; &[aria-pressed=true] { background: var(--tint-more) } }
+  & .which .feed-pick:first-child, & .glances .feed-pick:last-child { margin-inline: 0 }
   & .glances > span { padding-inline-start: 10px }
 
   & .presses { --print-edge: 0px; --print-foot: 0px; --print-inside: 3px; --print-between: 12px }
