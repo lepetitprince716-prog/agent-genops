@@ -151,7 +151,7 @@
   "night": {
    "air": "radial-gradient(ellipse 1200px 900px at 0% 110%, rgb(70 140 214 / .3), transparent 70%)",
    "set": {
-    "wrong": "#FFB4C6"
+    "wrong": "#FFB3D0"
    }
   },
   "day": {
