@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import underlight
-from underlight.hub import operations, paths, requests, tasks, texts, watching
+from underlight.hub import operations, paths, pictures, requests, tasks, texts, watching
 from underlight.hub.call import Answer
 from underlight.hub.client import plain
 from underlight.hub.test_hub import Bench
@@ -190,28 +190,51 @@ class WithoutComfy(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(page.close)
         return page
 
-    async def test_the_language_of_an_address_goes_before_the_one_of_the_browser(self):
+    @contextlib.asynccontextmanager
+    async def desk(self):
+        """The whole web door, without a ComfyUI behind it."""
         from aiohttp import web
 
         from underlight.hub import http_door
 
-        routes, calls = web.RouteTableDef(), []
-
         async def nothing(_):
             pass
+
+        args, routes = SimpleNamespace(args=SimpleNamespace(listen="127.0.0.1", port=1, tls_keyfile=None, tls_certfile=None)), web.RouteTableDef()
+        with mock.patch.dict("sys.modules", {"comfy": SimpleNamespace(cli_args=args), "comfy.cli_args": args}), mock.patch.object(http_door, "places"), mock.patch.object(http_door.requests, "bring_back"), mock.patch.object(http_door, "watch", nothing):
+            http_door.open_door(SimpleNamespace(routes=routes, loop=asyncio.get_running_loop()))
+            yield await self.serve(routes)
+
+    async def test_the_language_of_an_address_goes_before_the_one_of_the_browser(self):
+        calls = []
 
         def run(name, given, call):
             calls.append(call.language)
             return {}
 
-        args = SimpleNamespace(args=SimpleNamespace(listen="127.0.0.1", port=1, tls_keyfile=None, tls_certfile=None))
-        with mock.patch.dict("sys.modules", {"comfy": SimpleNamespace(cli_args=args), "comfy.cli_args": args}), mock.patch.object(http_door, "places"), mock.patch.object(http_door.requests, "bring_back"), mock.patch.object(http_door, "watch", nothing), mock.patch.object(http_door.operations, "run", run):
-            http_door.open_door(SimpleNamespace(routes=routes, loop=asyncio.get_running_loop()))
-            page = await self.serve(routes)
-            for address in ("/underlight/do/x?language=ja", "/underlight/do/x"):
-                answer = await page.post(address, headers={"X-Underlight": "1", "Accept-Language": "ko"})
-                self.assertEqual(answer.status, 200)
+        with mock.patch.object(operations, "run", run):
+            async with self.desk() as page:
+                for address in ("/underlight/do/x?language=ja", "/underlight/do/x"):
+                    answer = await page.post(address, headers={"X-Underlight": "1", "Accept-Language": "ko"})
+                    self.assertEqual(answer.status, 200)
         self.assertEqual(calls, ["ja", "ko"])
+
+    async def test_a_picture_the_browser_has_is_sent_again_only_when_it_is_another(self):
+        marks, made = iter(['"a"', '"a"', '"b"']), []
+
+        def shown(call, *asked):
+            made.append(asked[:3])
+            return b"a picture", "image/webp"
+
+        with mock.patch.multiple(pictures, mark=lambda *_: next(marks), shown=shown):
+            async with self.desk() as page:
+                first = await page.get("/underlight/picture/k3m2/v1?width=320")
+                told = [(first.status, await first.read(), first.headers["ETag"])]
+                for _ in range(2):
+                    answer = await page.get("/underlight/picture/k3m2/v1?width=320", headers={"If-None-Match": first.headers["ETag"]})
+                    told.append((answer.status, await answer.read(), answer.headers["ETag"]))
+        self.assertEqual(told, [(200, b"a picture", '"a"'), (304, b"", '"a"'), (200, b"a picture", '"b"')])
+        self.assertEqual(made, [("k3m2", "v1", "320")] * 2)
 
     async def test_the_ears_take_words_and_pictures(self):
         import json

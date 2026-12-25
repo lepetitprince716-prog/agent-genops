@@ -30,6 +30,8 @@ _DOORS: dict[str | None, Door] = {"chat": "chat", "shell": "shell"}
 _KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css"}
 # Threads of our own: waiting for a picture would otherwise use up the few that ComfyUI's own web server shares.
 _hands = ThreadPoolExecutor(48, "underlight")
+_SHOWN_AT_ONCE = "private, max-age=3600, stale-while-revalidate=2592000"
+"""A picture seen within the last month lies there at once, and the browser asks on the side whether it is still the same."""
 _LOOKS, _BREATHES = 0.2, 10
 """Seconds between two looks for somebody who listens, and between two signs of life on their line."""
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
@@ -96,14 +98,18 @@ def open_door(server: Any) -> None:
     @ours
     async def picture(request: web.Request) -> web.StreamResponse:
         ask, sheet, version = request.query.get, request.match_info["sheet"], request.match_info["version"]
+        keeps = {"Cache-Control": "no-store" if sheet == "test" else _SHOWN_AT_ONCE}
         try:
             if ask("for") == "ai":
                 body, kind = await off_the_loop(pictures.for_ai, call_of(request), sheet, version, ask("beside", ""), ask("part", ""), ask("number", ""))
             else:
+                keeps["ETag"] = await off_the_loop(pictures.mark, call_of(request), sheet, version, ask("number", ""))
+                if request.headers.get("If-None-Match") == keeps["ETag"]:
+                    return web.Response(status=304, headers=keeps)
                 body, kind = await off_the_loop(pictures.shown, call_of(request), sheet, version, ask("width", ""), ask("part", ""), ask("number", ""))
         except Trouble as trouble:
             return web.json_response({"ok": False, "trouble": trouble.told(call_of(request).language)}, status=404)
-        return web.Response(body=body, content_type=kind, headers={"Cache-Control": "no-store" if sheet == "test" else "private, max-age=3600"})
+        return web.Response(body=body, content_type=kind, headers=keeps)
 
     @routes.get("/underlight/card/{card}/{which}")
     @ours

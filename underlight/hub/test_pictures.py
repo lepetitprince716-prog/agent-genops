@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 import underlight.hub.table  # noqa: F401
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 from underlight.cards.pretend import with_cards
 from underlight.hub import operations, pictures, places, saving, sheets, shell_door
 from underlight.hub.call import Call
@@ -64,6 +64,24 @@ class Looking(Table):
         large = Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "640")[0]))
         self.assertEqual(large.size, (60, 90))
         self.assertEqual(Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "320", number="2")[0])).size, (60, 90))
+
+    def test_a_small_picture_is_light_and_a_large_one_is_there_quickly_and_nearly_as_it_was(self):
+        drawn = noise(18, 12).resize((1800, 1200))
+        sheet = self.drawn(drawn)
+        for width, kind in (("320", "image/webp"), ("640", "image/webp"), ("1600", "image/jpeg")):
+            body, said = pictures.shown(self.call, sheet, "v1", width)
+            small = Image.open(io.BytesIO(body))
+            self.assertEqual((said, small.get_format_mimetype(), small.width), (kind, kind, int(width)))
+            far = ImageStat.Stat(ImageChops.difference(small.convert("RGB"), drawn.resize(small.size))).mean
+            self.assertLess(max(far), 3, width)
+
+    def test_another_file_has_another_mark(self):
+        sheet = self.drawn(Image.new("RGB", (60, 90), "red"), Image.new("RGB", (60, 90), "blue"))
+        whole, second = pictures.mark(self.call, sheet, "v1"), pictures.mark(self.call, sheet, "v1", "2")
+        self.assertEqual((whole, second), (pictures.mark(self.call, sheet, "v1"), pictures.mark(self.call, sheet, "v1", "2")))
+        noise(60, 90).save(self.call.places.output / f"{sheet}-v1-1.png")
+        self.assertEqual(pictures.mark(self.call, sheet, "v1"), whole)
+        self.assertNotEqual(pictures.mark(self.call, sheet, "v1", "2"), second)
 
     def test_a_grey_picture_of_sixteen_bits_is_as_grey_as_it_is(self):
         sheet = self.drawn(Image.new("I;16", (64, 64), 90 * 257))

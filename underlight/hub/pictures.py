@@ -90,20 +90,30 @@ def shown(call: Call, sheet: str, version: str, width: str = "", part: str = "",
     """The picture as it is, or reduced to a width, or one part of it."""
     if width and not number and not part and _whole("width", width) <= _SMALL and len(there := _there(call, sheet, version)) >= _MANY:
         image = _contact_sheet([_opened(path_of(call, sheet, version, n)) for n in there[:_MANY]], _whole("width", width))
-        return _webp(image), "image/webp"
+        return _packed(image)
     path = path_of(call, sheet, version, _whole("number", number))
     if not width and not part:
         return path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     image = _cut(_opened(path), part)
     if width:
         image.thumbnail((limit := max(_whole("width", width), 16), limit * 4))
-    return _webp(image), "image/webp"
+    return _packed(image)
 
 
-def _webp(image: Image) -> bytes:
+def mark(call: Call, sheet: str, version: str, number: str = "") -> str:
+    """Another one as soon as the file is another. A browser that has the picture with this mark need not get it again."""
+    file = path_of(call, sheet, version, _whole("number", number)).stat()
+    return f'"{file.st_mtime_ns:x}-{file.st_size:x}-{len(_there(call, sheet, version))}"'
+
+
+def _packed(image: Image) -> tuple[bytes, str]:
+    """Small ones come by the dozen and have to be light. A large one somebody waits for, and as WebP it would take half a second."""
     out = io.BytesIO()
-    image.save(out, "WEBP", quality=88)
-    return out.getvalue()
+    if image.width > 2 * _SMALL:
+        image.save(out, "JPEG", quality=93, subsampling=0)
+        return out.getvalue(), "image/jpeg"
+    image.save(out, "WEBP", quality=90, method=0)
+    return out.getvalue(), "image/webp"
 
 
 def _contact_sheet(images: list[Image], width: int) -> Image:
