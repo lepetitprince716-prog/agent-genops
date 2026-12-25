@@ -42,8 +42,10 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .contact.one .cells { grid-template-columns: var(--lies, 100%); justify-items: center; & > * { width: 100% } & > .view { width: min(100%, (100cqh - 82px) * var(--ratio)) } }
 .contact.one .view { aspect-ratio: var(--ratio); border-radius: 2px; touch-action: pan-y pinch-zoom; background: radial-gradient(ellipse 90% 130% at 50% 40%, var(--draw-near), var(--draw-far)) }
 .contact.one .view:focus-visible { outline-offset: 2px }
-.facts { margin-left: auto; display: flex; gap: 18px; min-width: 0; overflow: hidden; & > span { white-space: nowrap } }
-@media (max-width: 480px) { .facts > :nth-child(2):not(:last-child) { display: none } }
+/* a fact that has no room any more falls into a second row that is not shown, so that no number is ever cut */
+.contact.one figcaption { container-type: inline-size }
+.facts { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; min-width: 0; height: 20px; line-height: 20px; overflow: hidden; & > span { white-space: nowrap } & wbr { display: none } }
+@container (max-width: 470px) { .facts { flex: 1; margin-left: 0; justify-content: space-between; column-gap: 12px } b:has(+ .facts) { display: none } }
 .contact > .under { flex: none; margin-inline: calc(-1 * var(--edge, 12px)) }
 
 /* the words get what the rows leave */
