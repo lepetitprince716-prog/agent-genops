@@ -10,6 +10,7 @@ import './top.js'
 import './first.js'
 import './table.js'
 import { goesOn } from './going.js'
+import { openPage } from './soon.js'
 import { inUse } from './hand.js'
 import { atFeed, belongsToFeed, wantsTable } from './at_feed.js'
 import { take, takeAgain } from './taking.js'
@@ -35,7 +36,7 @@ let openings = 0
 async function open() {
   const mine = ++openings
   const asked = new URLSearchParams(location.search).get('language')
-  const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '', language: asked ?? '' })
+  const soon = openPage({ sheet: location.hash.slice(1) || desk.sheet?.id || '', language: asked ?? '' }), answer = await soon.page
   if (mine !== openings) return
   if (!answer.ok) {
     const wanted = asked ?? navigator.language
@@ -46,7 +47,7 @@ async function open() {
     return show()
   }
   const page = answer.result
-  const offers = await offered()
+  const offers = await (soon.offers ?? offered())
   if (mine !== openings) return
   // the names of the cards came in the language that was asked in
   const other = page.language !== (spoken() || navigator.language)

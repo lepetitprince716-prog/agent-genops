@@ -49,11 +49,28 @@ export function fill(place, key, make) {
 
 const sameAs = element => element.id || [element.tagName, element.id, element.name, element.value, element.textContent, element.getAttribute('aria-label')].join('|')
 
+/** The Enter that takes a word out of a Chinese, Japanese or Korean keyboard. Safari has ended the word by then and only the old number tells. */
+export const composes = event => event.isComposing || event.keyCode === 229
+
+/** One picture that lies there before the next change and after it: it goes to its new place while everything around it fades. `find` looks for that place once the change is done. */
+let same = null
+export function carries(from, find) { same = from ? { from, find } : null }
+const named = (element, name) => { if (element) element.style.viewTransitionName = name }
+
 /** The change comes a frame later where it moves. Who goes on with what it brings waits for it. */
 export function settle(change) {
+  const its = same
+  same = null
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()
-  const { ready, updateCallbackDone } = document.startViewTransition(change)
+  named(its?.from, 'carried')
+  let there = null
+  const { ready, updateCallbackDone, finished } = document.startViewTransition(its ? async () => {
+    named(its.from, '')
+    await change()
+    named(there = its.find(), 'carried')
+  } : change)
   // a quicker second change skips the first movement, which is no error
   ready.catch(() => {})
+  if (its) finished.catch(() => {}).then(() => named(there, ''))
   return updateCallbackDone
 }

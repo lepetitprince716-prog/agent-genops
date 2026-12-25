@@ -7,7 +7,8 @@ import { troubled } from '../table.js'
 import { icon } from '../icons.js'
 import { languageOf } from '/underlight/fonts/speaks.js'
 import { again, enlarge, larger, vary } from '../batch/going_on.js'
-import { isBatch, readOther } from '../brothers.js'
+import { isBatch, readOther, wasSeen } from '../brothers.js'
+import { ahead } from '../batch/large.js'
 import { HERE } from '../english.js'
 import { sent } from '../at_feed.js'
 import { openFrom } from './opening.js'
@@ -17,7 +18,7 @@ import { near as nearAi, stage } from '../asking/asking.js'
 import { rewrite, asTheySaid } from './asked.js'
 import { APART, GAP, highOf, MARGIN, PAD, SPREAD, WORDS, widthOf } from './grid.js'
 
-const STEP = 160, FOUR = 4, SPEAKS = 250, TAKEN = 196, LINE = 23, ROOM = { zh: 208, ko: 214, ja: 262, en: 252 }
+const STEP = 160, LINGERS = 90, FOUR = 4, SPEAKS = 250, TAKEN = 196, LINE = 23, ROOM = { zh: 208, ko: 214, ja: 262, en: 252 }
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const nameOfIt = its => nameOf(its.sheet, its.version)
 const cardOf = its => desk.cards.find(({ id }) => id === its.card)
@@ -49,7 +50,10 @@ export function group(first) {
 
   function cell(number) {
     const acts = h('div', { class: 'acts' }), film = h('span', { class: 'grain' })
-    const frame = h('button', { type: 'button', class: 'shot', 'aria-label': say('batch.which', { number }), onclick: () => openFrom(its, number) }, film)
+    const comes = () => ahead(nameOfIt(its), fileOf(its, its.pieces[number - 1] ?? {}), number, its.pieces.length)
+    let soon = 0
+    const frame = h('button', { type: 'button', class: 'shot', 'aria-label': say('batch.which', { number }), onclick: () => openFrom(its, number, pictureIn(number)), onpointerdown: comes,
+      onpointerenter: event => { if (event.pointerType === 'mouse') soon = setTimeout(comes, LINGERS) }, onpointerleave: () => clearTimeout(soon) }, film)
     const run = h('div', { class: 'run', 'data-pen': 'run', hidden: true }), count = h('b')
     return { number, frame, film, acts, run, count, figure: h('figure', {}, frame, h('figcaption', {}, count, acts, run)), file: '', wide: 0 }
   }
@@ -64,9 +68,13 @@ export function group(first) {
     picture.decode().catch(() => {}).then(() => {
       if (one.file !== file || one.wide !== wanted) return
       one.film.replaceChildren(picture)
+      wasSeen(nameOfIt(its), one.number, picture.src)
       if (fresh && !had && !still.matches && isGoing(its)) picture.animate([{ opacity: .3 }, { opacity: 1 }], 320)
     })
   }
+
+  const isShort = () => Boolean(lines?.cols) && !lines.alone && pressOf(lines) < SPREAD.short, isBare = () => isShort() && placesOf(its).length === 1
+  const pictureIn = number => cells.get(number)?.film.querySelector('img:not(.early)') ?? null
 
   function develop() {
     const places = placesOf(its), going = isGoing(its), now = desk.progress[nameOfIt(its)], many = places.length > 1
@@ -171,6 +179,7 @@ export function group(first) {
 
   return {
     element,
+    pictureIn,
     get its() { return its },
     /** `news` is what is known of the press now, `arrangement` how all of them lie. */
     show(news = its, arrangement = lines, first = isFirst) {
@@ -189,7 +198,8 @@ export function group(first) {
         element.classList.toggle('spread', Boolean(lines.cols))
         element.classList.toggle('signs', Boolean(lines.cols) && press < SPREAD.signs)
         element.classList.toggle('alone', Boolean(lines.alone))
-        element.classList.toggle('bare', Boolean(lines.cols) && press < SPREAD.bare)
+        element.classList.toggle('short', isShort())
+        element.classList.toggle('bare', isBare())
         element.classList.toggle('twice', !lines.cols && highOf(lines.words, press) === WORDS.twice)
         element.classList.toggle('few', lines.words === 'beside' && this.high() < SPEAKS)
         element.style.setProperty('--reads', Math.max(1, Math.min(isFirst ? 12 : 5, Math.floor((this.high() - TAKEN) / LINE))))
@@ -204,7 +214,7 @@ export function group(first) {
     /** What it takes up before it was ever laid out, so that nothing jumps when it is. */
     high() {
       const places = placesOf(its), small = places.length > FOUR, across = small ? lines.across * 2 : lines.across, wide = small ? halfOf(lines) : lines.size, { width, height } = places[0]
-      return Math.round(Math.ceil(places.length / across) * (wide * (height || 1) / (width || 1) + MARGIN) + (lines.pad ?? PAD) + (lines.cols ? lines.alone ? 0 : WORDS.below : highOf(lines.words, pressOf(lines))))
+      return Math.round(Math.ceil(places.length / across) * (wide * (height || 1) / (width || 1) + (isBare() ? 0 : MARGIN)) + (lines.pad ?? PAD) + (lines.cols ? lines.alone ? 0 : isShort() ? WORDS.two : WORDS.below : highOf(lines.words, pressOf(lines))))
     }
   }
 }

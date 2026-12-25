@@ -1,4 +1,4 @@
-import { h } from '../dom.js'
+import { composes, h } from '../dom.js'
 import { ask, say, size } from '../server.js'
 import { desk, show, view } from '../state.js'
 import { act as send, copyLetter, sendOrKeep } from '../actions.js'
@@ -28,7 +28,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
   if (desk.next.trim()) its.words = desk.next
   desk.next = ''
   const words = h('textarea', { name: 'moves', rows: 1, placeholder: say('clip.like'), 'aria-label': say('clip.words'), oninput: () => { its.words = words.value; paint() }, onkeydown: event => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() }
+    if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); begin() }
   } })
   const slip = h('div', { class: 'slip', onclick: () => words.focus() }, words), rest = h('div', { class: 'moves' }), begins = button(card.name, begin), first = begins.querySelector('small')
   written(words)

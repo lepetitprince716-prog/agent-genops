@@ -1,13 +1,20 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
 
-const RESTS = 400, LEAVES = 160
+const RESTS = 400, LEAVES = 220
 /** The same poster four times, as the dial makes it at this value. */
 const SEEN = { variety: ['0', '100'] }
 const strip = (key, value) => SEEN[key]?.includes(value) && h('img', { class: 'seen', src: new URL(`seen/${key}-${value}.webp`, import.meta.url).href, alt: '', width: 400, height: 145 })
-let open = null
+let open = null, leaving = 0
+
+const stays = () => clearTimeout(leaving)
+function leaves(sign) {
+  stays()
+  leaving = setTimeout(() => open?.sign === sign && close(), LEAVES)
+}
 
 function close() {
+  stays()
   open?.place.remove()
   open?.sign.setAttribute('aria-expanded', 'false')
   open = null
@@ -15,7 +22,7 @@ function close() {
 
 function lay(sign, key) {
   close()
-  const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'answer', popover: 'manual', role: 'tooltip', id: `tip-${key}` }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
+  const lines = say(`batch.tip.${key}`).split('\n'), place = h('div', { class: 'answer', popover: 'manual', role: 'tooltip', id: `tip-${key}`, onpointerenter: stays, onpointerleave: event => { if (event.pointerType === 'mouse') leaves(sign) } }, h('b', {}, lines[0]), ...lines.slice(1).map(line => {
     const [value, words] = line.split('\t')
     return words ? h('p', { class: 'at' }, h('span', {}, value), h('span', {}, words), strip(key, value)) : h('p', {}, line)
   }))
@@ -35,8 +42,8 @@ export function tip(key, name) {
   let soon = 0, byTouch = false
   const sign = h('button', { type: 'button', class: 'why', 'aria-label': say('batch.tip', { name }), 'aria-expanded': 'false', 'aria-describedby': `tip-${key}`,
     onpointerdown: event => { byTouch = event.pointerType !== 'mouse' },
-    onpointerenter: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); soon = setTimeout(() => sign.isConnected && lay(sign, key), RESTS) } },
-    onpointerleave: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); soon = setTimeout(() => open?.sign === sign && close(), LEAVES) } },
+    onpointerenter: event => { if (event.pointerType !== 'mouse') return; stays(); clearTimeout(soon); soon = setTimeout(() => sign.isConnected && open?.sign !== sign && lay(sign, key), RESTS) },
+    onpointerleave: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); leaves(sign) } },
     onclick: () => { clearTimeout(soon); open?.sign === sign ? close() : lay(sign, key) },
     onfocus: () => { if (!byTouch && sign.matches(':focus-visible')) lay(sign, key) }, onblur: () => { byTouch = false; if (open?.sign === sign) close() }
   }, h('span', { 'aria-hidden': 'true' }, '?'))

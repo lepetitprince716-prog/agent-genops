@@ -1,4 +1,4 @@
-import { h } from '../dom.js'
+import { composes, h } from '../dom.js'
 import { ask, say } from '../server.js'
 import { desk, nameOf, pictureAt } from '../state.js'
 import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
@@ -40,7 +40,7 @@ export function beyondOver(lies_here, its_name, width, card, away) {
   const field = h('div', { class: 'table-top' }, sheet)
   const beside = h('div', { class: 'choosing' })
   const text = h('textarea', { rows: 1, maxlength: 600, placeholder: say('beyond.what'), 'aria-label': say('beyond.what'), oninput: event => { words = event.target.value; keep(); slip.classList.toggle('empty', !words) },
-    onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (ready()) start() } } })
+    onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); if (ready()) start() } } })
   const slip = h('div', { class: 'slip empty', onclick: () => text.focus() }, text)
   asWritten(text)
 

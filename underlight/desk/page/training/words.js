@@ -1,4 +1,4 @@
-import { $, fill, h } from '../dom.js'
+import { $, composes, fill, h } from '../dom.js'
 import { say, spoken } from '../server.js'
 import { act, kept, pictureAt, reply, school, show } from './state.js'
 import { copy, main, quiet, sheet, slip } from './parts.js'
@@ -91,7 +91,7 @@ function card(data, picture) {
   const open = () => write(picture.number)
   const image = h('img', { src: pictureAt(data, picture, 384), alt: say('training.page.picture', { number: picture.number }), loading: 'lazy', style: `aspect-ratio: ${picture.width} / ${picture.height}` })
   if (school.writing === picture.number && !data.run) {
-    const field = slip({ placeholder: say('training.page.words.write'), 'aria-label': say('training.page.picture', { number: picture.number }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } if (event.key === 'Escape') { event.target.dataset.left = '1'; school.writing = 0; show() } }, onblur: event => save(data, picture, event.target) }, picture.wish || picture.words)
+    const field = slip({ placeholder: say('training.page.words.write'), 'aria-label': say('training.page.picture', { number: picture.number }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); event.target.blur() } if (event.key === 'Escape') { event.target.dataset.left = '1'; school.writing = 0; show() } }, onblur: event => save(data, picture, event.target) }, picture.wish || picture.words)
     return [image, field]
   }
   const mine = picture.by === 'person' && picture.words && !picture.wish

@@ -8,7 +8,7 @@ import { countOf, group, widthOfPress } from './group.js'
 import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
 import { arrives, leaves } from './flying.js'
-import { openFrom } from './opening.js'
+import { findsWith, openFrom } from './opening.js'
 import { isPress } from './press.js'
 import { lies } from '../brothers.js'
 
@@ -26,7 +26,7 @@ const rolls = h('div', { class: 'rolls', tabindex: '-1', onscroll: () => { at = 
 const which = h('div', { class: 'which', role: 'group' }), glances = h('div', { class: 'glances', role: 'group' }), over = h('div', { class: 'over' }, which, glances)
 const element = h('section', { class: 'feed' }, over, rolls)
 /** What this page has just sent is looked at as soon as it is there. */
-const SOON = 5000
+const SOON = 5000, STAYS = 600
 let at = 0, sentAt = -SOON
 
 const numberOf = version => Number(version.replace(/\D/g, '')) || 0
@@ -114,7 +114,8 @@ function linesOf(its) {
 
 function arrange() {
   const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingBottom) + ROUND
-  if (wide < 1 || high < 1 || !order.length) return
+  // away from the table it has no size at all
+  if (!(wide >= 1 && high >= 1) || !order.length) return
   const now = { glance, wide, high, ratio: ratioOf(order[0].its) }
   if (lines && Object.keys(now).every(name => now[name] === lines[name])) return
   const stays = held()
@@ -218,6 +219,17 @@ export function feed() {
   requestAnimationFrame(() => { rolls.scrollTop = at; ends.unobserve(end); ends.observe(end) })
   return element
 }
+findsWith((name, number) => {
+  const one = presses.get(name)
+  if (!one || !element.isConnected) return null
+  // the feed may have come back in this very moment
+  arrange()
+  rolls.scrollTop = at
+  one.element.style.contentVisibility = 'visible'
+  setTimeout(() => { one.element.style.contentVisibility = '' }, STAYS)
+  const picture = one.pictureIn(number), its = picture?.getBoundingClientRect(), edge = rolls.getBoundingClientRect()
+  return its?.width && its.bottom > edge.top && its.top < edge.bottom ? picture : null
+})
 /** What was just sent is looked at. */
 desk.looksUp = words => { sentAt = performance.now(); at = 0; rolls.scrollTop = 0; if (words) leaves(words) }
 

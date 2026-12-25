@@ -82,7 +82,7 @@ function lay(menu) {
   const form = glass.offsetParent.getBoundingClientRect(), slip = glass.previousElementSibling.getBoundingClientRect(), its = word.getBoundingClientRect(), wide = Math.min(menu.wide, document.documentElement.clientWidth - 2 * EDGE)
   const below = document.documentElement.clientHeight - slip.bottom, above = slip.top, up = above > below
   const left = Math.max(EDGE, Math.min(its.left - EDGE, document.documentElement.clientWidth - EDGE - wide)) - form.left
-  glass.style.cssText = `width:${wide}px;left:${left}px;max-height:${(up ? above : below) - GAP - EDGE}px;${up ? `bottom:${form.bottom - slip.top + GAP}px` : `top:${slip.bottom - form.top + GAP}px`}`
+  glass.style.cssText = `width:${wide}px;left:${left}px;max-height:${(up ? above : below) - GAP - EDGE}px;${up ? `--from:8px;bottom:${form.bottom - slip.top + GAP}px` : `top:${slip.bottom - form.top + GAP}px`}`
 }
 
 let family = ''

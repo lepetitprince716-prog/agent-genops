@@ -52,9 +52,9 @@ const shown = (card, which = 'to') => card?.pictures?.[which]
 
 function peek(envelope) {
   const plain = () => h('i', { class: 'face' }, icon(SIGNS[envelope.id]))
-  const picture = (card, place) => shown(card) && h('img', { class: place, src: shown(card), alt: '', onerror: event => event.target.remove() })
+  const picture = (card, place) => shown(card) && h('img', { class: place, src: shown(card), alt: '', fetchpriority: 'low', onerror: event => event.target.remove() })
   const [first, second] = envelope.cards.filter(card => shown(card))
-  if (envelope.id === 'draw') return [picture(first, 'back') || h('i', { class: 'back' }), h('img', { class: 'face', src: '/underlight/page/draw.webp', alt: '' })]
+  if (envelope.id === 'draw') return [picture(first, 'back') || h('i', { class: 'back' }), h('img', { class: 'face', src: '/underlight/page/draw.webp', alt: '', fetchpriority: 'low' })]
   return [picture(second, 'back') || h('i', { class: 'back' }), picture(first, 'face') || plain()]
 }
 

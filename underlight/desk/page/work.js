@@ -1,4 +1,4 @@
-import { $, fill, h } from './dom.js'
+import { $, composes, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
 import { desk, canServe, drawnFromWords, filmOf, hears, isBroken, isGoing, isWall, mayRepeat, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
 import { turn } from './live.js'
@@ -54,7 +54,7 @@ const form = $('work')
 /** A slip to write on. An empty one shows where to begin; the first one of an empty desk is yellow even so. */
 function slip(id, field, go, change) {
   const text = h('textarea', { id, name: field, rows: 1, oninput: event => { desk[field] = event.target.value; change?.(); show() }, onkeydown: event => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); go() }
+    if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); go() }
   } })
   const read = reading(text), place = h('div', { onclick: () => text.focus() }, text, read.element)
   return { place, text, show(words, about, kind) {
@@ -341,7 +341,7 @@ let all = null
 /** The very words the model gets, open and in English. Whoever writes in them holds them. */
 const prompt = h('textarea', { id: 'prompt', class: 'prompt', name: 'prompt', lang: 'en', rows: 1, spellcheck: false,
   oninput: event => { const words = event.target.value; word(words.trim() && event.target.dataset.lead + words) },
-  onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() } }, onblur: event => { event.target.scrollTop = 0; if (!event.target.value.trim()) { desk.prompt = null; show() } } })
+  onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); begin() } }, onblur: event => { event.target.scrollTop = 0; if (!event.target.value.trim()) { desk.prompt = null; show() } } })
 
 function word(words) {
   desk.prompt = words

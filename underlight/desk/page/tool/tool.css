@@ -8,7 +8,7 @@
 .act:is(button, a):hover:not(:disabled) span, .act[aria-expanded=true] span { text-decoration: underline 2px; text-underline-offset: 6px }
 .acts { display: flex; align-items: center; gap: 20px; margin-left: auto }
 .key {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 116px; min-height: 52px; padding: 0 18px; border-radius: 4px; font: var(--type-name); white-space: nowrap; transition: filter .15s;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 116px; min-height: 52px; padding: 0 18px; border-radius: 4px; font: var(--type-name); white-space: nowrap; transition: filter .15s, scale .12s;
   background: color-mix(in srgb, var(--key-ink) calc(var(--on) * 100%), var(--key-off)); color: color-mix(in srgb, var(--key) calc(var(--on) * 100%), var(--key-off-ink))
 }
 .key:hover:not(:disabled) { filter: brightness(1.14) }
@@ -57,3 +57,8 @@
 /* whoever holds a phone has no editor to open a workflow in */
 @media (max-width: 560px) { .acts .given { display: none } }
 @media (min-width: 561px) { .top:has(.given) { flex-wrap: wrap } }
+/* a press is felt at once, whatever comes of it */
+:where(.act, .opens, .pick, .menu-take, .menu-lay, .menu-sign) { transition: scale .12s }
+:is(.act, .opt, .key, .opens, .pick, .menu-take, .menu-lay, .menu-sign):active:not(:disabled) { scale: .97 }
+/* what opens over everything comes up from where it was called */
+[popover]:popover-open { transition: opacity .12s ease-out, translate .16s cubic-bezier(.2, 0, 0, 1); @starting-style { opacity: 0; translate: 0 -4px } }

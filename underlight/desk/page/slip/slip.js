@@ -1,7 +1,7 @@
 import { Marked } from './marked.js'
 import { named } from '../names.js'
 import { slim } from '../knobs/slim.js'
-import { h } from '../dom.js'
+import { composes, h } from '../dom.js'
 import { choice, look, penned, written as asWritten } from '../tool/tool.js'
 import { wrongHand } from './hand.js'
 
@@ -173,7 +173,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
 
   $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
   written.oninput = refresh
-  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('form').requestSubmit() } }
+  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); $('form').requestSubmit() } }
   const finish = (words, given = {}) => marked?.any && words && done({ drawing: marked.drawing(), words, model: way, denoise: taken()?.denoise ? denoise : null, ...given })
   $('form').onsubmit = event => {
     event.preventDefault()

@@ -56,7 +56,7 @@
 .lit > .lies { padding-top: 12px; --on: 1; --here: var(--ink); --quiet: var(--ink-soft); --leaf: var(--lit); --mark: var(--lead-lit); --focus: #2F6FD6; border-radius: 3px; box-shadow: var(--halo); & > .paper { display: block } }
 .press .cells { display: grid; grid-template-columns: repeat(var(--columns), var(--wide)); gap: 0 8px }
 .press figcaption { color: var(--quiet) }
-.press:not(.lit) .grain { filter: brightness(.8); transition: filter .15s }
+.press:not(.lit) .grain { filter: brightness(.8); transition: filter .15s, scale .12s }
 .press:not(.lit) figure:is(:hover, :focus-within) .grain { filter: none }
 
 .its-words { min-width: 0; display: flex; flex-direction: column; align-items: stretch; padding-bottom: 4px; max-width: 400px }
@@ -68,6 +68,7 @@
 .press:not(.few) .read { -webkit-line-clamp: var(--reads, 5) }
 .press .unfolded .read { -webkit-line-clamp: none }
 .press:not(.lit) .read { color: var(--soft) }
+[data-words=beside] .read { margin-top: 4px }
 .known { margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 0 14px; font: var(--type-small); color: var(--soft) }
 .its-words .acts { margin: 0; justify-content: flex-start; display: flex; flex-wrap: wrap; gap: 0 18px; & .act { min-height: 32px; font: var(--type-small); gap: 5px; & svg { width: 16px; height: 16px } } }
 .few:not(.lit) :is(.by, .read, .known), .few .its-words:not(.unfolded) :is(.by, .read) { display: none }
@@ -82,6 +83,8 @@
 .press.twice[data-words=below] > .its-words:not(.unfolded)::before { content: ''; flex-basis: 100%; order: 0 }
 .press.twice[data-words=below] > .its-words:not(.unfolded) > .sentence { order: -1 }
 [data-words=below] .by { margin: 0 0 0 auto }
+.press.spread[data-words=below] > .its-words:not(.unfolded) > .by { flex: none; flex-wrap: nowrap; white-space: nowrap }
+.press.spread[data-words=below] > .its-words:not(.unfolded) > .sentence { flex: 1 1 0 }
 [data-words=below] .its-words:not(.unfolded) :is(.read, .known), [data-words=below] .its-words:not(.unfolded) .by > :first-child { display: none }
 [data-words=below] .unfolded { & .sentence { max-width: none; white-space: normal; flex-basis: 100%; order: -1 } & .by { order: 1; margin: 6px 0 0; flex-basis: 100% } & .read { order: 2; flex-basis: 100% } & .known { order: 3; flex: 1 0 auto; padding: 0 } & .acts { order: 4 } }
 
@@ -92,7 +95,14 @@
 .press.spread[data-words=below] > .its-words { padding: 0; width: auto; gap: 0 14px }
 .signs .its-words { & .acts { gap: 0 12px } & .acts > .act { position: relative; min-width: 24px; justify-content: center } & .acts > .act > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
 .signs .its-words:not(.unfolded) { & > .by { display: none } & > .sentence { flex: 1 1 0 } }
-.bare .its-words:not(.unfolded) > .acts { display: none }
+/* a narrow one has its words in two small lines. With a single picture they lie right under it, and what can be done with it on the picture */
+.press.short[data-words=below] > .its-words:not(.unfolded) { min-height: 0; align-items: flex-start; & > .acts { margin-top: -6px } & > .sentence { font: 500 var(--at-small) var(--hand); line-height: 1.4; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 } }
+.press.bare[data-words=below] > .its-words:not(.unfolded) { padding-top: 6px; & > .acts { display: none } }
+.short.lit .its-words:not(.unfolded) > .sentence { margin: 0; padding: 3px 7px 4px }
+.bare.lit > .lies { padding-bottom: 10px }
+.bare .cells figure { position: relative }
+.bare .cells figcaption { position: absolute; inset: auto 0 0; height: 48px; padding: 0 6px; align-items: end; border-radius: 0 0 2px 2px; color: #F1FBF7; pointer-events: none; & .acts { color: inherit } & .act { color: inherit; pointer-events: auto; filter: drop-shadow(0 0 3px rgb(0 8 12 / .7)) } }
+.bare .cells figure:is(:hover, :focus-within) figcaption { background: linear-gradient(transparent, rgb(0 8 12 / .66)) }
 .alone > .its-words { display: none }
 .alone figcaption { min-height: 0; height: 8px; overflow: hidden; visibility: hidden }
 /* what has no room beside the heart falls into a second row that is not shown */

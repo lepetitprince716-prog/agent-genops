@@ -21,6 +21,11 @@ export const openedIn = version => isBatch(version) && at.version === here(versi
 export const lay = number => { at = { version: here(top()), number } }
 export const layAt = (version, number) => { at = { version, number } }
 
+/** The address of each picture as it was last seen small. Its large one lies on it until it has come itself. */
+const seen = new Map()
+export const wasSeen = (version, number, address) => seen.set(`${version} ${number}`, address)
+export const seenAs = (version, number) => seen.get(`${version} ${number}`) ?? ''
+
 /** The words this very picture was drawn from. */
 export const promptOf = (version, number) => picturesOf(version)[number - 1]?.facts.prompt || version.prompt
 

@@ -3,7 +3,7 @@ export const MARGIN = 30
 export const PAD = 12
 export const BETWEEN = 24
 /** The least the words need, beside the pictures or in a line below them, and the most they are given beside them. */
-export const WORDS = { beside: 230, below: 36, twice: 72, most: 400 }
+export const WORDS = { beside: 230, below: 36, two: 46, twice: 72, most: 400 }
 /** A line below a press has room for its sentence and the acts, or the sentence stands over them. */
 const NARROW = 540
 export const highOf = (words, press) => words === 'beside' ? 0 : press < NARROW ? WORDS.twice : WORDS.below
@@ -39,7 +39,7 @@ export function arrangedFew(pictures, ratio, wide, high) {
 const FEW = .74
 
 /** With 8 or 16 at a glance everything lies in columns of one width: a press takes as many as it has pictures, and presses share a row as long as they fit. */
-export const SPREAD = { between: 14, rows: 26, close: 6, signs: 540, bare: 180 }
+export const SPREAD = { between: 14, rows: 26, close: 6, signs: 760, short: 400 }
 export function columns(count, ratio, wide, high) {
   // on a phone four lie side by side, and with 16 the pictures alone
   if (wide < THIN) return { cols: FOUR, size: Math.floor((wide - SPREAD.between * (FOUR - 1)) / FOUR), alone: count > 8 }

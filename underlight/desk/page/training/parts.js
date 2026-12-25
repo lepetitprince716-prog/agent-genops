@@ -1,5 +1,5 @@
 import { languageOf } from '/underlight/fonts/speaks.js'
-import { h } from '../dom.js'
+import { composes, h } from '../dom.js'
 import { say } from '../server.js'
 
 /** A sheet from top to bottom: its title with what stands beside it, what lies on it, and the foot with the one button. */
@@ -32,7 +32,7 @@ export function choice(name, words, about, picked, choose) {
 }
 
 /** Enter ends the writing. What was written is taken over when the field is left. */
-const ended = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } }
+const ended = event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); event.target.blur() } }
 
 export const slip = (given, value = '') => {
   const field = h('textarea', { rows: '1', spellcheck: false, onkeydown: ended, ...given })

@@ -3,6 +3,7 @@ import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
 import { beside } from './beside.js'
 import { act, choice, fits, heading, look, penned, written } from '../tool/tool.js'
+import { composes } from '../dom.js'
 
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
@@ -299,7 +300,7 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
     $('#go').disabled = true
     Promise.resolve(words({ idea: idea_.value.trim(), strength: strict, palette: only && order })).finally(() => { if (!gone) buttons() })
   }
-  idea_.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('.ask').requestSubmit() } }
+  idea_.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); $('.ask').requestSubmit() } }
 
   function tell(key, given) {
     told.hidden = !key

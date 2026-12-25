@@ -1,4 +1,4 @@
-import { h } from './dom.js'
+import { composes, h } from './dom.js'
 import { say } from './server.js'
 import { desk, drawnFromWords, top, turnedSince } from './state.js'
 import { nameOfDial, said, set, valueOf } from './dials.js'
@@ -12,7 +12,7 @@ export function writings() {
   const wanted = said().filter(setting => setting.kind === 'words')
   for (const id of made.keys()) if (!wanted.some(setting => setting.id === id)) made.delete(id)
   return wanted.map(({ id, name }) => {
-    if (!made.has(id)) made.set(id, h('label', { class: 'writes' }, h('span', { class: 'quiet' }), h('textarea', { id: `dial-${id}`, rows: 1, spellcheck: false, onchange: event => set({ [id]: event.target.value }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } } })))
+    if (!made.has(id)) made.set(id, h('label', { class: 'writes' }, h('span', { class: 'quiet' }), h('textarea', { id: `dial-${id}`, rows: 1, spellcheck: false, onchange: event => set({ [id]: event.target.value }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); event.target.blur() } } })))
     const row = made.get(id), [label, field] = row.children, value = String(valueOf(id) ?? '')
     label.textContent = name
     row.classList.toggle('yours', id in desk.touched)

@@ -463,7 +463,7 @@ class Page(unittest.TestCase):
         code = """
             const run = async (body, given) => {
                 const classes = new Set(['opening'])
-                const all = { document: { body: { classList: { remove: name => classes.delete(name) } }, documentElement: {} }, location: { hash: '', search: '' }, navigator: { language: 'en' }, URLSearchParams, addEventListener() {}, show() {}, unread: () => classes.delete('opening'), broken: () => ({ code: 'answer_broken' }), ...given }
+                const all = { document: { body: { classList: { remove: name => classes.delete(name) } }, documentElement: {} }, location: { hash: '', search: '' }, navigator: { language: 'en' }, URLSearchParams, addEventListener() {}, show() {}, unread: () => classes.delete('opening'), broken: () => ({ code: 'answer_broken' }), openPage: sheet => ({ page: given.ask('open_page', sheet), offers: null }), ...given }
                 await new Function(...Object.keys(all), `let openings = 0; ${body}; return open()`)(...Object.values(all))
                 return [...classes]
             }
@@ -472,10 +472,27 @@ class Page(unittest.TestCase):
                 await run(DESK, { desk: {}, ask: async () => trouble, spoken: () => 'en', speak: async () => false }),
                 await run(DESK, { desk: {}, ask: async () => page, offered: async () => null, spoken: () => 'en', speak: async () => true }),
                 await run(DESK, { desk: {}, ask: async () => page, offered: async () => null, spoken: () => '', speak: async () => false }),
+                await run(DESK, { desk: {}, openPage: () => ({ page: Promise.resolve(page), offers: Promise.resolve(null) }), spoken: () => 'en', speak: async () => true }),
                 await run(SCHOOL, { asked: null, ask: async () => trouble, spoken: () => '', speak: async () => false })
             ]))
         """
-        self.assertEqual(self.played(code.replace("DESK", json.dumps(opens("desk.js"))).replace("SCHOOL", json.dumps(opens("training/school.js")))), [[], [], [], []])
+        self.assertEqual(self.played(code.replace("DESK", json.dumps(opens("desk.js"))).replace("SCHOOL", json.dumps(opens("training/school.js")))), [[], [], [], [], []])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_the_first_question_is_asked_ahead_and_its_answer_counts_once(self):
+        said = self.played("""
+            const asked = []
+            globalThis.document = { documentElement: {} }
+            globalThis.location = { hash: '#k3m2', search: '?language=ja', href: 'http://127.0.0.1:8188/underlight/?language=ja' }
+            globalThis.fetch = async (path, given) => { if (given?.body) asked.push(JSON.parse(given.body)); return { ok: true, status: 200, json: async () => ({ ok: true, result: { nth: asked.length } }) } }
+            const { openPage } = await import('./soon.js')
+            const ahead = asked.length, wanted = { sheet: 'k3m2', language: 'ja' }
+            const answers = [openPage(wanted), openPage(wanted), openPage({ sheet: 'q7wd', language: 'ja' })]
+            const nth = await Promise.all(answers.map(async one => (await one.page).result.nth))
+            console.log(JSON.stringify([ahead, nth.length, asked, answers.map(one => Boolean(one.offers))]))
+        """)
+        wanted = {"sheet": "k3m2", "language": "ja"}
+        self.assertEqual(said, [1, 3, [wanted, wanted, {**wanted, "sheet": "q7wd"}], [True, False, False]])
 
     def played(self, code, instead={}):  # noqa: B006
         """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""

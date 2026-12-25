@@ -1,4 +1,4 @@
-import { fill, h } from '../dom.js'
+import { composes, fill, h } from '../dom.js'
 import { ask, say } from '../server.js'
 import { desk, nameOf, show, top, view } from '../state.js'
 import { act as tell } from '../actions.js'
@@ -116,7 +116,7 @@ const upload = () => {
 function standing(one, inside) {
   const its = figureOf(one), on = known.some(other => other.name === one), called = on ? one : say('cast.someone')
   const field = inside && h('input', { type: 'text', class: `name ${on ? '' : 'empty'}`, maxLength: 24, value: on ? one : '', placeholder: say('cast.name'), 'aria-label': `${say('cast.name')}, ${called}`, autocomplete: 'off', spellcheck: false,
-    onchange: event => name(one, event.target), onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); event.target.blur() } } })
+    onchange: event => name(one, event.target), onkeydown: event => { if (event.key === 'Enter' && !composes(event)) { event.preventDefault(); event.target.blur() } } })
   return h('div', { class: `figure ${inside ? 'comes' : 'stays'} ${its.cut ? 'cut' : ''}` },
     h('label', { class: `body ${mine.figures ? 'yours' : ''}` }, h('input', { type: 'checkbox', checked: inside, 'aria-label': say(inside ? 'cast.step_out' : 'cast.step_in', { name: called }), onchange: () => inside ? stepOut(one) : stepIn(one) }), its.figure ? h('img', { src: its.figure, alt: '', draggable: 'false' }) : h('i', { class: 'nobody' }, its.gone && icon('image'))),
     field || h('span', { class: 'name' }, on ? one : ''))

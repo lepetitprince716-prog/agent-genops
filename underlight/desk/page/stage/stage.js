@@ -8,6 +8,7 @@ import { Seeing } from './seeing.js'
 import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
 import { act, heading, look, penned, written as asWritten } from '../tool/tool.js'
+import { composes } from '../dom.js'
 
 const css = name => new URL(name, import.meta.url).href
 const HANDLES = ['head', 'chest', 'hips', ...['left', 'right'].flatMap(side => ['elbow', 'hand', 'knee', 'foot'].map(limb => `${side}_${limb}`))]
@@ -450,7 +451,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   }
   let drawing = false
   written.oninput = () => { showPrompt(''); pressed(); heard() }
-  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('form').requestSubmit() } }
+  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); $('form').requestSubmit() } }
   forModel.oninput = () => { if (!forModel.value.trim()) showPrompt(''); heard() }
   $('form').onsubmit = async event => {
     event.preventDefault()

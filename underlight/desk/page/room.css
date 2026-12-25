@@ -29,6 +29,12 @@ body.opening::after { content: ''; position: fixed; inset: 0; margin: auto; widt
 ::view-transition-old(root) { animation: none; mix-blend-mode: normal }
 ::view-transition-new(root) { animation: rises .25s; mix-blend-mode: normal }
 @keyframes rises { from { opacity: 0 } }
+/* the page can be pressed while it still moves */
+::view-transition { pointer-events: none }
+/* the picture that was pressed goes to its new place and lies over everything on its way */
+::view-transition-group(carried) { z-index: 1; animation-duration: .26s; animation-timing-function: cubic-bezier(.2, 0, 0, 1) }
+::view-transition-image-pair(carried) { border-radius: 2px; overflow: clip }
+:is(::view-transition-old(carried), ::view-transition-new(carried)) { width: 100%; height: 100%; object-fit: cover; animation-duration: .2s }
 button, select, textarea, input { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
 button:disabled { cursor: default; opacity: .55 }

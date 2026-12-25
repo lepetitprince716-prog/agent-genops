@@ -1,4 +1,4 @@
-import { h } from '../dom.js'
+import { composes, h } from '../dom.js'
 import { say } from '../server.js'
 import { desk, model, show } from '../state.js'
 import { presets, set as turnTo, valueOf } from '../dials.js'
@@ -56,7 +56,7 @@ function step(event, one) {
 }
 
 const named = one => h('input', { type: 'text', value: one.name, maxlength: 40, 'aria-label': say('menus.set.name'), autocomplete: 'off', spellcheck: false, onblur: event => call(one, event.target.value),
-  onkeydown: event => { event.stopPropagation(); if (event.key === 'Enter' && !event.isComposing) call(one, event.target.value); if (event.key === 'Escape') call(one, '') } })
+  onkeydown: event => { event.stopPropagation(); if (event.key === 'Enter' && !composes(event)) call(one, event.target.value); if (event.key === 'Escape') call(one, '') } })
 
 function chip(one) {
   const on = nowSet()?.id === one.id, small = one.lacks.length ? say('menus.set.lacks') : one.holds.slice(0, 2).join('\u2002')
