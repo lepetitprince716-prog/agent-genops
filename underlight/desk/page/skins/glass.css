@@ -3,7 +3,7 @@
 :root, :root * { --hand: var(--pen) }
 :root:root {
   --clear: color-mix(in srgb, var(--sheet) 40%, transparent); --thick: color-mix(in srgb, var(--sheet) 72%, transparent); --tint: color-mix(in srgb, var(--text) 9%, transparent); --tint-more: color-mix(in srgb, var(--text) 17%, transparent);
-  --frost: blur(26px) contrast(.55) brightness(calc(.5 + 1 * var(--bright))) saturate(calc(2.6 - 1.5 * var(--bright))); --rim-light: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent); --slate: var(--thick); --side-by: 0; --caret: var(--you);
+  --frost: blur(26px) contrast(.55) brightness(calc(.5 + 1 * var(--bright))) saturate(calc(2.6 - 1.5 * var(--bright))); --rim-light: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent); --side-by: 0; --caret: var(--you);
 
   & .fox, & .lamp, & .slip::before, & .paper::before, & .paper::after, & .sheet::before, & .inside::before { display: none }
   & .sheet, & .menu { --on: 0 !important }
@@ -55,13 +55,17 @@
 
   /* the seven envelopes are one bar of words that floats at the foot */
   & #bags { display: flex; justify-content: center; width: max-content; max-width: calc(100vw - 24px); height: auto; min-height: 0; margin: 0 auto; padding: 5px; gap: 2px; border-radius: 18px; overflow: auto hidden; scrollbar-width: none; background: var(--clear); backdrop-filter: var(--frost); box-shadow: 0 14px 40px rgb(0 8 12 / .4), var(--rim-light) }
-  & .slim #bags { margin-block: 12px }
-  & .feeding #bags { inset: auto 0 16px; margin-bottom: 0; translate: 0 0 }
+  & body:not(.feeding) #bags { margin-block: 12px }
+  & .feeding #bags { inset: auto 0 16px; translate: 0 0 }
   & .bag { display: block; height: auto; translate: 0 0; &::before { display: none } }
-  & :is(.peek, .names) { display: none }
+  & :is(.peek, .names, .leaf) { display: none }
   & .front { height: auto; min-height: 0; margin: 0; padding: 8px 18px; border-radius: 13px; clip-path: none; background: none; color: var(--text); &::before, &::after { display: none } & b { font: var(--type-word) } }
   & .bag:hover .front { background: var(--tint) }
-  & .bag.open .front { background: var(--tint-more) }
+  & .bag.open { --text: inherit; --soft: inherit; color: var(--text); translate: 0 0; & .front { margin: 0; background: var(--tint-more) } }
+  & #spread .card { border-radius: 14px; background: none; box-shadow: none; &::after { display: none } &:is(:hover, :focus-visible) { background: var(--tint) } }
+  & .pair img { border-radius: 8px; box-shadow: none }
+  & .feeding #spread { bottom: calc(var(--bags-now, 48px) + 28px); max-height: min(640px, 100dvh - 200px); margin: 0; padding: 10px; gap: 4px 10px; border-radius: 22px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: 0 24px 64px rgb(0 8 12 / .5), var(--rim-light) }
+  & .connect #work { flex: none }
   & .feeding.feeding::after { display: none }
   & .feeding #table { --foot: 96px }
 
@@ -82,7 +86,21 @@
   & .piece { border-radius: 10px; & .under-lamp { padding: 0; border-radius: 7px; overflow: hidden; background: none; box-shadow: none } & .said-it { border-radius: 7px; background: color-mix(in srgb, var(--sheet) 62%, transparent); box-shadow: none } & .slip-of { background: none; color: var(--text) } & .turned::before { background: var(--you) } & .flap { display: none } }
   & .called { border-radius: 9px }
   & .theme:has(:checked) .called { background: var(--tint-more) }
-  & dialog { background: var(--thick); backdrop-filter: var(--frost) }
+  & .drawers { --slate: var(--thick); --room: var(--tint); --bare: var(--tint); --raised: var(--tint-more); --over: color-mix(in srgb, var(--text) 26%, transparent); --round: 12px; --round-face: 10px }
+  & dialog, & .drawers::part(pane) { margin: 10px 10px 10px auto; width: min(1080px, 100vw - 20px); height: calc(100dvh - 20px); border-radius: 22px; box-shadow: 0 24px 80px rgb(0 8 12 / .5), var(--rim-light) }
+  & dialog { width: min(540px, 100vw - 20px); background: var(--thick); backdrop-filter: var(--frost); &.roomy { width: min(700px, 100vw - 20px) } }
+
+  /* where a LoRA is trained */
+  &[data-page=training] {
+    --sheet: var(--slate); --lit: var(--clear); --folded: color-mix(in srgb, var(--sheet) 34%, transparent); --coming: color-mix(in srgb, var(--sheet) 18%, transparent); --ink: var(--text); --ink-soft: var(--soft); --lit-soft: var(--soft); --press: var(--tint); --press-over: var(--tint-more); --tick-lit: var(--tick-off); --you-soft: var(--soft); --halo: 0 18px 50px rgb(0 8 12 / .42), var(--rim-light); --side-shadow: transparent; --pencil: var(--pencil-lit); --lead-lit: var(--soft);
+    & .sheet { border-radius: 20px; backdrop-filter: var(--frost) }
+    & .pegs, & .ticks { display: none }
+    & .picked .word { margin-inline-start: -10px; padding: 2px 10px; border-radius: 9px; background: var(--tint-more) }
+    & .paper { border-radius: 14px; background: var(--tint); box-shadow: none }
+    & :is(.inside, .note) .main, & .tile:not(.out) .tag { background: var(--text); color: var(--room); border-radius: 14px }
+    & .note { border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost) }
+  }
 }
 @media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving) .its-words { opacity: 0 } }
 @media (hover: none) { :root:root .press:not(.arriving) .its-words { display: none } }
+@media (max-width: 560px) { :root:root .dock { padding-inline: 18px 12px } }

@@ -16,11 +16,11 @@ const placeOf = ({ jobs }) => PLACE[jobs[0]] ?? 'change'
 const press = (words, given) => h('button', { type: 'button', ...given }, words)
 const hearts = kind => ({ is: item => loved[kind].includes(item.loved ?? item.file), turn: item => { love(kind, item.loved ?? item.file); return loved[kind].includes(item.loved ?? item.file) }, words: item => say('menus.love', { name: item.name }) })
 
-let told = null
+let told = null, answered = false
 /** The models of our list, with what this computer makes of each. */
 function learnModels(again) {
   if (!desk.offers.has('list_models')) return
-  ask('list_models').then(({ ok, result }) => { if (ok) { told = result; again() } })
+  ask('list_models').then(({ ok, result }) => { if (ok) told = result; answered = true; again() })
 }
 
 const wayOf = id => desk.cards.find(({ id }) => id === 'text_to_picture')?.models.find(({ loads }) => loads === id)
@@ -58,7 +58,7 @@ const others = ({ belongs }) => !ours().some(({ id }) => id === belongs)
 /** The drawers of the desk, each a page of its own. */
 export const pages = {
   base: () => ({
-    title: say('desk.shelves.models'), find: say('shelves.find.base'), hearts: hearts('base'), begin: api => { learn(); learnModels(api.again) }, above: models, rest: others,
+    title: say('desk.shelves.models'), find: say('shelves.find.base'), hearts: hearts('base'), begin: api => { learn(); learnModels(api.again) }, waits: () => !answered && desk.offers.has('list_models'), above: models, rest: others,
     tools: ({ close }) => [
       desk.offers.has('check_computer') && press(say('shelves.computer'), { class: 'quiet', onclick: () => { close(); openDrawer('computer') } }),
       desk.offers.has('list_packs') && press(say('shelves.packs'), { class: 'quiet', onclick: () => { close(); drawers('pack') } })

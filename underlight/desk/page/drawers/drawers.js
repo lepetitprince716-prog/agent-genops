@@ -50,7 +50,7 @@ function drawer(host, given, offers) {
   const tools = h('div', { class: 'tools', hidden: !alone?.tools })
   const foot = h('footer', { hidden: true, role: 'status' })
   const head = h('header', {}, h('div', { class: 'top' }, nav, h('button', { type: 'button', class: 'quiet', onclick: () => dialog.close() }, say('drawers.close'))), search, tools)
-  const dialog = h('dialog', { 'aria-label': alone?.title ?? say(`drawers.${state.on}`), onclose: end, onclick: event => { if (event.target === dialog) dialog.close() } }, head, place, foot)
+  const dialog = h('dialog', { part: 'pane', 'aria-label': alone?.title ?? say(`drawers.${state.on}`), onclose: end, onclick: event => { if (event.target === dialog) dialog.close() } }, head, place, foot)
   const root = host.attachShadow({ mode: 'open' })
   root.append(...['/underlight/fonts/roles.css', new URL('./drawers.css', import.meta.url).href].map(href => h('link', { rel: 'stylesheet', href })), dialog)
   dialog.lang = spoken()
@@ -70,6 +70,7 @@ function drawer(host, given, offers) {
   function begin() {
     state.one = null
     state.items = []
+    state.heard = false
     foot.hidden = true
     nav.replaceChildren(...alone ? [h('h2', {}, alone.title)] : names.map(name => h('button', { type: 'button', 'aria-current': name === state.on ? 'page' : null, onclick: () => { state.on = name; search.value = state.words = ''; begin(); search.focus() } }, say(`drawers.${name}`))))
     search.placeholder = alone?.find ?? say(`drawers.find.${state.on}`)
@@ -91,7 +92,7 @@ function drawer(host, given, offers) {
     alone?.hears?.(answer.result)
     const kept = after ? [...state.items.slice(0, after), ...items] : items
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
-    Object.assign(state, { items: kept, covers: answer.result.covers, total, unread, hand, tellAi: tell_ai })
+    Object.assign(state, { heard: true, items: kept, covers: answer.result.covers, total, unread, hand, tellAi: tell_ai })
     if (alone?.byBase && !unread && kept.length < total && items.length) return load(kept.length)
     if (changed || !after || alone) lay()
     if (unread) follow()
@@ -100,7 +101,7 @@ function drawer(host, given, offers) {
   /** What lies above the files belongs to the desk and comes from there. */
   const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, covers: () => state.covers ?? [], words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
   function lay() {
-    if (state.one) return
+    if (state.one || !state.heard || alone?.waits?.()) return
     tools.replaceChildren(...(alone?.tools?.(api) ?? []).filter(Boolean))
     const rest = alone?.rest ? state.items.filter(item => alone.rest(item)) : state.items
     tiles(place, { ...state, items: alone?.byBase ? byBase(rest, state.hand) : rest, all: state.items.length, alone, above: alone?.above?.(api) }, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away, teach })
