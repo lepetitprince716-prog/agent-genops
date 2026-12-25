@@ -103,4 +103,4 @@
 }
 @media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving) .its-words { opacity: 0 } }
 @media (hover: none) { :root:root .press:not(.arriving) .its-words { display: none } }
-@media (max-width: 560px) { :root:root .dock { padding-inline: 18px 12px } }
+@media (max-width: 560px) { :root:root { & .dock { padding-inline: 18px 12px } & .slip-low.feeding:not(.blank-room) { & #work { bottom: 80px } & #table { --foot: 176px } } } }

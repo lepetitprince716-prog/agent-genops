@@ -75,7 +75,7 @@ h1, h2, h3, .title { font: var(--type-title) }
 #bar .came { color: var(--text) }
 
 /* what hangs from the bar: language and look, or the shelves */
-.menu { --here: var(--ink); --quiet: var(--ink-soft); --mark: var(--lead-lit); position: absolute; right: 0; top: calc(var(--high) - 6px); width: min(420px, 100vw - 2 * var(--side-gap)); max-height: calc(100dvh - var(--high) - 12px); overflow-y: auto; --on: 1; color: var(--ink); padding: 18px var(--space-sheet) 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--lit); box-shadow: 0 1px 3px var(--shadow), 0 20px 50px var(--shadow); --focus: #2F6FD6 }
+.menu { --here: var(--ink); --quiet: var(--ink-soft); --mark: var(--lead-lit); position: absolute; right: 0; border-radius: 8px; top: calc(var(--high) - 6px); width: min(420px, 100vw - 2 * var(--side-gap)); max-height: calc(100dvh - var(--high) - 12px); overflow-y: auto; --on: 1; color: var(--ink); padding: 18px var(--space-sheet) 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--lit); box-shadow: 0 1px 3px var(--shadow), 0 20px 50px var(--shadow); --focus: #2F6FD6 }
 #bar .menu .act { color: var(--ink) }
 .menu .several { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-inline: -10px }
 .menu .opt { height: 40px; min-width: 0; padding: 4px 10px; justify-content: center }
