@@ -116,6 +116,8 @@ hear('addons', () => open())
 hear('cast', people)
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
 hear('request', ({ request }) => { desk.answered = request.state; settled(request); askQuestions() })
+/** What begins now is seen there without being told of. */
+const inFeed = () => atFeed() && !desk.open && !document.querySelector('dialog[open]')
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)
@@ -124,7 +126,7 @@ hear('sheet', ({ sheet }) => {
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.sending && !desk.sheet && !inUse() && !wantsTable(newest)) show()
+  else if (begun && !desk.sending && (inFeed() || !desk.sheet && !inUse()) && !wantsTable(newest)) show()
   else if (begun && !desk.sending && (inUse() || desk.sheet)) { tellOf(nameOf(sheet.id, newest.id)); show() }
   else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()

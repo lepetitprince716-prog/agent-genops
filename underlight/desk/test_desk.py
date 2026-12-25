@@ -1098,6 +1098,17 @@ class Page(unittest.TestCase):
         """
         self.assertEqual(self.played(code), [False, True, True])
 
+    def test_a_picture_that_begins_in_view_of_the_feed_is_no_news(self):
+        script = (self.PAGE / "desk.js").read_text(encoding="utf-8")
+        seen, told = script.index("(inFeed() || !desk.sheet && !inUse())"), script.index("tellOf(nameOf(sheet.id, newest.id))")
+        self.assertLess(seen, told)
+        self.assertIn("atFeed() && !desk.open", script)
+
+    def test_a_key_beside_an_open_menu_is_pressed_before_the_menu_goes(self):
+        script = (self.PAGE / "menus/menus.js").read_text(encoding="utf-8")
+        self.assertIn("closest?.(`${HOLDS}, ${KEYS}`)) close() }, true)", script)
+        self.assertIn("addEventListener('click', event => { if (open && event.target.closest?.(KEYS)) close() })", script)
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """

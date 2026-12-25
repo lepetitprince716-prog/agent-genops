@@ -14,6 +14,8 @@ document.head.append(h('link', { rel: 'stylesheet', href: new URL('menus.css', i
 const MENUS = { base: base.menu, style: style.menu, settings: settings.menu }
 const NEIGHBOUR = 120, GAP = 6, EDGE = 12
 const HOLDS = '.menu-glass, .opens, .knob-list, dialog, .tip-note, .drawers'
+/** The line is drawn anew when a menu goes. Its keys are pressed first, or the press would be lost. */
+const KEYS = '.key, .lays'
 let open = '', soon = 0
 /** Whoever turns a lot has the settings lie at the right edge for good. The other two menus come in their place and go again. */
 const PINNED = 'underlight-pinned', roomy = matchMedia('(min-width: 900px)')
@@ -49,7 +51,8 @@ name === 'settings' && icon('tune'), h('span', {}, words), ...small.slice(0, 3).
 export const openers = () => [opener('base', base.name()), opener('style', style.name(), style.more()), opener('settings', settings.name(), settings.changed(), say('feed.settings'))]
 export const openersKey = () => [open, base.name(), style.name(), style.more(), settings.name(), settings.changed()]
 
-addEventListener('pointerdown', event => { if (open && !event.target.closest?.(HOLDS)) close() }, true)
+addEventListener('pointerdown', event => { if (open && !event.target.closest?.(`${HOLDS}, ${KEYS}`)) close() }, true)
+addEventListener('click', event => { if (open && event.target.closest?.(KEYS)) close() })
 addEventListener('keydown', event => {
   if (!open || event.defaultPrevented || document.querySelector('.knob-list, dialog[open]')) return
   if (event.key === 'Escape') {
