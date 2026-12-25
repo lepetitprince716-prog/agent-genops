@@ -36,10 +36,11 @@
   /* the words come up over the lower edge, what can be done with one picture over its upper one */
   & .press .its-words { position: absolute; z-index: 1; inset: auto 0 0; min-height: 0; margin: 0; padding: 34px 14px 8px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, rgb(4 8 10 / .74)); transition: opacity .15s }
   & .press .sentence { padding-block: 5px }
+  & .press.tells { --slip-empty: var(--tint-more); --slip-empty-ink: var(--draw-ink); & .its-words { z-index: 2; inset: 0 0 auto; padding: 6px 16px; border-radius: 0; background: none; color: var(--draw-ink) } & .its-note { padding: 42px 16px 10px; border-radius: 14px; align-content: flex-start } & .asks-answer { border-radius: 12px } }
   & .lit .sentence { margin: 0; padding-inline: 0; background: none; color: inherit }
   & .press figcaption { inset: 0 0 auto; height: 46px; padding: 6px 10px; align-items: start; border-radius: 0 }
   & .press figure:is(:hover, :focus-within) figcaption { background: linear-gradient(rgb(4 8 10 / .6), transparent) }
-  & .press figcaption .run, & .press figure:only-child figcaption .run { inset: auto 0 0; top: auto }
+  & .press figcaption .run, & .press figure:only-child figcaption .run { inset: 8px 12px auto }
 
   /* the slip */
   & .dock { --slip: transparent; --press-on: color-mix(in srgb, var(--text) 92%, transparent); --press-ink: var(--ground); --caret: var(--you); --focus: color-mix(in srgb, var(--text) 40%, transparent); color: var(--text); border-radius: 22px; padding: 16px 14px 12px 24px; box-shadow: 0 18px 50px rgb(0 8 12 / .42) }
@@ -101,6 +102,6 @@
     & .note { border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost) }
   }
 }
-@media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving) .its-words { opacity: 0 } }
-@media (hover: none) { :root:root .press:not(.arriving) .its-words { display: none } }
+@media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving, .tells) .its-words { opacity: 0 } }
+@media (hover: none) { :root:root .press:not(.arriving, .tells) .its-words { display: none } }
 @media (max-width: 560px) { :root:root { & .dock { padding-inline: 18px 12px } & .slip-low.feeding:not(.blank-room) { & #work { bottom: 80px } & #table { --foot: 176px } } } }

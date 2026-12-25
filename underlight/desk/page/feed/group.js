@@ -28,6 +28,8 @@ function placesOf(its) {
   return all.slice(0, its.pieces.length && drawn && !isGoing(its) ? drawn : all.length).map((piece, place) => ({ ...piece, number: place + 1 })).filter(piece => !piece.away)
 }
 export const countOf = its => placesOf(its).length
+/** Whether words stand in the place of the picture: who writes its prompt, or why it was not drawn. */
+export const tells = its => Boolean(its.asked || its.trouble && !its.pieces.some(piece => piece.file))
 const fileOf = (its, piece) => piece.kind === 'picture' ? piece.file : piece.file && its.picture
 const addressOf = (its, piece, number, width) => `${pictureAt(nameOfIt(its), fileOf(its, piece), width)}${its.pieces.length > 1 && piece.kind === 'picture' ? `&number=${number}` : ''}`
 
@@ -37,7 +39,7 @@ const tapeOf = its => 1 + [...nameOfIt(its)].reduce((sum, letter) => sum + lette
 /** One press: a print with its pictures, and its words on the lower edge. The element stays as long as the press lies in the feed. */
 export function group(first) {
   let its = first, lines = null, near = false, isFirst = false
-  const cells = new Map(), grid = h('div', { class: 'cells', role: 'group', onkeydown: walk }), words = h('div', { class: 'its-words' })
+  const cells = new Map(), note = h('div', { class: 'its-note' }), grid = h('div', { class: 'cells', role: 'group', onkeydown: walk }, note), words = h('div', { class: 'its-words' })
   const element = h('article', { class: 'press', 'data-tape': tapeOf(first) }, grid, words)
   element.its = () => its
 
@@ -81,7 +83,7 @@ export function group(first) {
     const at = going ? now?.place || places.find(piece => !piece.file)?.number : 0
     for (const piece of places) {
       if (!cells.has(piece.number)) cells.set(piece.number, cell(piece.number))
-      const one = cells.get(piece.number), file = fileOf(its, piece), ratio = piece.width && piece.height ? piece.width / piece.height : (its.settings.width || 1) / (its.settings.height || 1)
+      const one = cells.get(piece.number), file = fileOf(its, piece), ratio = tells(its) && lines ? lines.ratio : piece.width && piece.height ? piece.width / piece.height : (its.settings.width || 1) / (its.settings.height || 1)
       const isGrowing = going && (!file && one.number === at || Boolean(piece.facts.unfinished))
       one.count.textContent = many ? String(one.number) : ''
       one.size = lines?.size
@@ -133,27 +135,28 @@ export function group(first) {
 
   function speak() {
     if (its.asked) return speakOfAsk()
-    const going = isGoing(its), failed = its.trouble && !its.pieces.some(piece => piece.file), files = placesOf(its).filter(piece => piece.file)
-    const key = JSON.stringify([its.state, its.idea, files.length, spoken(), Boolean(failed), desk.closed])
+    const going = isGoing(its), files = placesOf(its).filter(piece => piece.file)
+    const key = JSON.stringify([its.state, its.idea, files.length, spoken(), tells(its), desk.closed])
     if (words.dataset.key === key) return
     words.dataset.key = key
     const card = cardOf(its)
     words.replaceChildren(...[
       h('button', { type: 'button', class: 'sentence', lang: languageOf(its.idea), title: its.idea || its.title, disabled: !files.length, onclick: () => openFrom(its, files[0].number, pictureIn(files[0].number)) }, its.idea || its.title),
-      failed && h('div', { class: 'note' }, ...troubled(told(its.trouble)).filter(Boolean)),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { title: say('desk.stop'), onclick: () => stop(its.sheet) }) : [
         card && again(its) && act('again', say(its.pieces.length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(its.pieces.length > 1 ? 'feed.again' : 'feed.again.one'), onclick: again(its) }),
         act('back', say('feed.reuse'), { title: say('feed.reuse'), onclick: reuse }),
         files.length > 1 && act('save', say('batch.save_all'), { title: say('batch.save_all'), onclick: saveAll })])
-    ].filter(Boolean))
+    ])
+    note.replaceChildren(...tells(its) ? troubled(told(its.trouble)).filter(Boolean) : [])
   }
 
   /** Still without words: the sentence, and who writes. A place for a pasted answer stays as it is while somebody uses it. */
   function speakOfAsk() {
     const key = JSON.stringify([its.asked.id, its.idea, stage(its.asked), spoken()])
-    if (words.dataset.key === key || words.contains(document.activeElement) && document.activeElement.value) return
+    if (words.dataset.key === key || note.contains(document.activeElement) && document.activeElement.value) return
     words.dataset.key = key
-    words.replaceChildren(...[h('div', { class: 'sentence', lang: languageOf(its.idea) }, its.idea), ...onItsWay(its.asked, asTheySaid(its.asked))].filter(Boolean))
+    words.replaceChildren(h('div', { class: 'sentence', lang: languageOf(its.idea) }, its.idea))
+    note.replaceChildren(...onItsWay(its.asked, asTheySaid(its.asked)).filter(Boolean))
   }
 
   /** The browser takes one file after the other. */
@@ -183,6 +186,7 @@ export function group(first) {
       isFirst = first
       element.classList.toggle('lit', first)
       element.classList.toggle('arriving', isGoing(its))
+      element.classList.toggle('tells', tells(its))
       if (lines) {
         element.style.setProperty('--press', `${lines.width}px`)
         element.style.marginInlineEnd = lines.left ? `${lines.left}px` : ''

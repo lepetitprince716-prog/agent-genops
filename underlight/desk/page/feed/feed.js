@@ -4,7 +4,7 @@ import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
 import { inRows } from './grid.js'
-import { countOf, group } from './group.js'
+import { countOf, group, tells } from './group.js'
 import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
 import { arrives, leaves } from './flying.js'
@@ -102,7 +102,9 @@ function held() {
   return one ? { one, off: one.element.getBoundingClientRect().top - edge } : null
 }
 
-const ratioOf = ({ width, height, settings }) => (width || settings.width || 832) / (height || settings.height || 1216)
+/** Words in the place of a picture need room, the more the smaller everything lies. */
+const ROOM = { 4: 1.4, 8: 1.7, 16: 2.4 }
+const ratioOf = its => Math.max((its.width || its.settings.width || 832) / (its.height || its.settings.height || 1216), tells(its) ? ROOM[glance] / countOf(its) : 0)
 
 /** The skin says how large the paper round the pictures is. */
 const measures = () => { const style = getComputedStyle(run); return Object.fromEntries(['edge', 'foot', 'inside', 'between'].map(name => [name, parseFloat(style.getPropertyValue(`--print-${name}`))])) }

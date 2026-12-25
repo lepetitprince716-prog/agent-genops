@@ -46,7 +46,7 @@ function laid(presses, aim, table) {
     const taken = row.reduce((sum, one) => sum + widthOf(one, table), between * (row.length - 1))
     all.push(...row.map((one, place) => {
       const its = presses[first + place], isLast = place === row.length - 1
-      return { ...one, width: widthOf(one, table), high: Math.round(downOf(its, one.across) * (one.size / its.ratio + inside) - inside + edge + foot), left: isLast ? Math.max(0, Math.floor(wide - taken)) : 0, ends: isLast }
+      return { ...one, ratio: its.ratio, width: widthOf(one, table), high: Math.round(downOf(its, one.across) * (one.size / its.ratio + inside) - inside + edge + foot), left: isLast ? Math.max(0, Math.floor(wide - taken)) : 0, ends: isLast }
     }))
   }
   for (let first = 0; first < presses.length;) {

@@ -68,7 +68,7 @@
 .press[data-tape="3"]::before { rotate: -1.2deg; background-color: var(--tape-three) }
 @media (hover: hover) { .press:hover { translate: 0 -4px } }
 
-.press .cells { grid-template-columns: repeat(var(--columns), var(--wide)); gap: var(--print-inside) }
+.press .cells { position: relative; grid-template-columns: repeat(var(--columns), var(--wide)); gap: var(--print-inside) }
 .press figure { position: relative }
 .press .shot { border-radius: 3px }
 .press:not(.lit) .grain { filter: brightness(.95) }
@@ -87,9 +87,19 @@
 .lit .sentence { margin-inline-start: -4px; padding-inline: 5px; background: linear-gradient(transparent 22%, var(--you) 22%, var(--you) 82%, transparent 82%); color: var(--you-ink) }
 .its-words > .acts { flex: none; margin: 0 0 0 auto; display: flex; gap: 0 10px; & > .act { position: relative; min-width: 24px; min-height: 32px; justify-content: center; color: inherit; & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } & svg { width: 17px; height: 17px } } }
 .press:not(.arriving).single .its-words > .acts, .slight .sentence { display: none }
-.its-words > .note { flex: 1 1 100%; order: 3; padding: 4px 0 10px }
-/* the words are still being written: who writes them, and what can be done meanwhile */
-.its-words:has(> .asks-says) { flex-wrap: wrap; padding-block: 4px 6px; & > .sentence { flex-basis: 100% } & > .asks-says { flex: 1 1 0; margin: 0; font: var(--type-small) } & > :is(.asks-answer, .asks-letter) { flex-basis: 100%; order: 3 } & > .acts > .act > span { position: static; width: auto; height: auto; clip-path: none } }
+/* what there is to say instead of a picture stands in its place: who writes, or why nothing was drawn */
+.tells .cells figure { visibility: hidden }
+.its-note {
+  position: absolute; z-index: 1; inset: 0; padding: 12px 18px; border-radius: 3px; background: radial-gradient(ellipse 90% 90% at 40% 40%, var(--draw-near), var(--draw-far)); color: var(--draw-ink); --here: currentColor; font: var(--type-word);
+  display: flex; flex-flow: row wrap; align-content: safe center; align-items: center; gap: 4px 22px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin;
+  &:empty { display: none }
+  & p { flex: 0 1 auto; margin: 0; text-wrap: pretty }
+  & .asks-says { color: inherit }
+  & :is(.acts, .choices) { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 18px; margin: 0; padding: 0; color: inherit }
+  & .key { width: auto; min-width: 0; min-height: 36px; margin: 0; padding: 0 14px; border-radius: 10px; background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; font: var(--type-word) }
+  & :is(.asks-answer, .asks-letter) { flex: 1 1 100%; order: 3; margin: 2px 0 0 }
+  & .asks-paste { field-sizing: content; min-height: 1lh }
+}
 @media (hover: hover) {
   .press:not(:hover, :focus-within, .arriving) .its-words > .acts { display: none }
   .press figcaption .acts { opacity: 0 }
