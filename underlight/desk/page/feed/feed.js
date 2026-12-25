@@ -201,7 +201,7 @@ view(() => {
   document.body.classList.toggle('blank-room', !order.length && !liked && below === '')
 })
 
-const picked = (words, on, act_) => h('button', { type: 'button', class: 'pick', 'aria-pressed': String(on), onclick: act_ }, words)
+const picked = (words, on, act_) => h('button', { type: 'button', class: 'pick', 'data-pen': 'under', 'aria-pressed': String(on), onclick: act_ }, words)
 
 function only(hearts) {
   if (hearts === liked) return

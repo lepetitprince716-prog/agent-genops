@@ -29,6 +29,7 @@ const lead = (path, more = '') => `<path fill="none" stroke-linecap="round" filt
 const DRAWN = {
   lead: (width, height) => lead(stroke(0, width, height / 2, 29, .8)),
   ring: (width, height, seed) => `<path d="${around(width, height, seed)}"/>`,
+  under: (width, height, seed) => lead(stroke(10, width - 10, height - 6, seed, .8)),
   run: width => `<path d="${stroke(5, width - 5, 6, 21, .9)}" fill="none" stroke="var(--run)" stroke-width="9" stroke-linecap="round" filter="url(#wax)"/>`,
   frame: (width, height) => [
     stroke(-9, width + 7, 0, 41, .7), stroke(-6, width + 9, height, 43, .7), upright(stroke(-7, height + 9, 0, 47, .7)), upright(stroke(-9, height + 6, width, 53, .7)),

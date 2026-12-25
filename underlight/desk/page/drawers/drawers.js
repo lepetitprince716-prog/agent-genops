@@ -201,5 +201,5 @@ function drawer(host, given, offers) {
   begin()
   alone?.begin?.(api)
   if (given.said) note(null, given.said)
-  search.focus()
+  matchMedia('(pointer: coarse)').matches ? dialog.focus() : search.focus()
 }

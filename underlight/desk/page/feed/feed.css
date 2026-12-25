@@ -36,9 +36,11 @@
 .feed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative }
 .over { flex: none; width: min(var(--run, 100%), 100% - 2 * var(--side-gap)); margin: 8px auto 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-small) }
 .which, .glances { display: flex; align-items: center; gap: 2px }
-.pick { min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
+.pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
 .pick:hover { color: var(--text) }
 .pick[aria-pressed=true] { color: var(--text); font-weight: 700 }
+.pick:not([aria-pressed=true]) .pen { display: none }
+.under-line { stroke: currentColor; stroke-width: 2.4 }
 .which .pick:first-child { margin-inline-start: -10px }
 .glances .pick:last-child { margin-inline-end: -10px }
 
