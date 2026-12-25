@@ -14,7 +14,6 @@ import { openFrom } from './opening.js'
 import { onItsWay } from '../asking/shows.js'
 import { stage } from '../asking/asking.js'
 import { asTheySaid } from './asked.js'
-import { PRINT, widthOf } from './grid.js'
 
 /** A print narrower than this has no room for words. */
 const SLIGHT = 96, STEP = 160, LINGERS = 90, TAPES = 3
@@ -185,9 +184,9 @@ export function group(first) {
       element.classList.toggle('lit', first)
       element.classList.toggle('arriving', isGoing(its))
       if (lines) {
-        element.style.setProperty('--press', `${widthOf(lines)}px`)
+        element.style.setProperty('--press', `${lines.width}px`)
         element.style.marginInlineEnd = lines.left ? `${lines.left}px` : ''
-        element.classList.toggle('slight', widthOf(lines) < SLIGHT)
+        element.classList.toggle('slight', lines.width < SLIGHT)
         element.classList.toggle('single', placesOf(its).length === 1)
         grid.style.cssText = `--columns:${lines.across};--wide:${lines.size}px`
       }
@@ -199,9 +198,6 @@ export function group(first) {
     /** Its files are asked for once it comes near the window. */
     comes(now) { if (near !== now) { near = now; if (near) develop() } },
     /** What it takes up before it was ever laid out, so that nothing jumps when it is. */
-    high() {
-      const places = placesOf(its), { width, height } = places[0], tall = lines.size * (height || 1) / (width || 1) + PRINT.inside
-      return Math.round(Math.ceil(places.length / lines.across) * tall - PRINT.inside + PRINT.edge + PRINT.foot)
-    }
+    high: () => lines.high
   }
 }

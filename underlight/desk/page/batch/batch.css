@@ -45,7 +45,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .contact.one .view:focus-visible { outline-offset: 2px }
 /* a fact that has no room any more falls into a second row that is not shown, so that no number is ever cut */
 .contact.one figcaption { container-type: inline-size }
-.facts { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; min-width: 0; height: 20px; line-height: 20px; overflow: hidden; & > span { white-space: nowrap } & wbr { display: none } }
+.facts { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; min-width: 0; height: 20px; overflow: hidden; & > span { white-space: nowrap } & wbr { display: none } }
 @container (max-width: 470px) { .facts { flex: 1; margin-left: 0; justify-content: space-between; column-gap: 12px } b:has(+ .facts) { display: none } }
 .contact > .under { flex: none; margin-inline: calc(-1 * var(--edge, 12px)) }
 
@@ -111,7 +111,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 
 /* the press this one belongs to */
 .brothers { display: grid; grid-template-columns: repeat(max(var(--count), 4), minmax(0, 1fr)); gap: 8px; margin-bottom: 14px }
-.brothers button { opacity: 1; display: grid; justify-items: center; padding: 4px 4px 0; border-radius: 4px; background: var(--print); color: var(--print-ink); font: 500 var(--at-small) var(--hand); line-height: 22px; box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 8px 14px -6px rgb(0 8 12 / .6); transition: translate .2s cubic-bezier(.3, 1.7, .5, 1) }
+.brothers button { opacity: 1; display: grid; justify-items: center; padding: 4px 4px 0; border-radius: 4px; background: var(--print); color: var(--print-ink); font: var(--type-small); font-family: var(--hand); box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 8px 14px -6px rgb(0 8 12 / .6); transition: translate .2s cubic-bezier(.3, 1.7, .5, 1) }
 @media (hover: hover) { .brothers button:hover { translate: 0 -3px } }
 .brothers :is(img, i) { width: 100%; aspect-ratio: max(var(--ratio), .68); object-fit: cover; border-radius: 2px; filter: brightness(var(--peek)); background: var(--draw-far) }
 .brothers [aria-current] { background: var(--lit); color: var(--ink); box-shadow: var(--now-ring); & img { filter: none } }

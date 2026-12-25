@@ -8,7 +8,7 @@
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 dialog {
-  border: 0; padding: 0; margin: 0 0 0 auto; width: min(1080px, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--slate); color: var(--text);
+  border: 0; padding: 0; margin: 0 0 0 auto; width: min(1080px, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--slate); backdrop-filter: var(--frost, none); color: var(--text);
   box-shadow: -20px 0 60px rgb(0 0 0 / .5); overflow: hidden; overflow-wrap: anywhere
 }
 dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: slide .2s ease-out }

@@ -1,7 +1,9 @@
-"""How the desk looks: five themes, one of the person's own, by day, by night or as the system has it, and a picture behind it all.
+"""How the desk looks: what it is made of, five themes for its colours and one of the person's own, by day, by night or as the system has it, and a picture behind it all.
 
-`Underlight` by night stands in `page/room.css`. Everything else is one small style sheet that every page of the pack waits for
+`Underlight` by night and made by hand stands in the style sheets of the page. Everything else is one small style sheet that every page of the pack waits for
 before it shows anything, so no page is ever seen in another look first. Without a choice it is empty.
+
+A skin is one file in `page/skins`, and its name in `page/themes/texts`: it changes shapes and materials, and takes every colour from the theme.
 """
 from __future__ import annotations
 
@@ -21,6 +23,8 @@ When = Literal["night", "day", "system"]
 FIRST, OWN = "underlight", "own"
 WHENS: tuple[When, ...] = ("night", "day", "system")
 PAGE = Path(__file__).with_name("page")
+HANDMADE = "handmade"
+SKINS = (HANDMADE, *sorted(path.stem for path in (PAGE / "skins").glob("*.css")))
 _NAME = 40
 RESTS = {"dim": 10, "blur": 0}
 """Where a picture behind the desk begins: as it is, and only a little paler."""
@@ -51,6 +55,7 @@ class Own:
 
 @dataclass(frozen=True)
 class Look:
+    skin: str = HANDMADE
     theme: str = FIRST
     when: When = "night"
     own: Own = field(default_factory=Own)
@@ -83,6 +88,7 @@ def parsed(kept: Any) -> Look:
     began = mine.get("began")
     own = Own(**{name: written(str(mine.get(name) or "")) for name in PICKED}, began=began if began in presets() else FIRST, name=str(mine.get("name") or "")[:_NAME])
     return Look(
+        skin=kept["skin"] if kept.get("skin") in SKINS else HANDMADE,
         theme=kept["theme"] if kept.get("theme") in (*presets(), OWN) else FIRST,
         when=kept["when"] if kept.get("when") in WHENS else "night",
         own=own, wallpaper=wallpaper.sound(kept.get("wallpaper")), dim=_share(kept.get("dim"), RESTS["dim"]), blur=_share(kept.get("blur"), RESTS["blur"]),
@@ -103,7 +109,7 @@ def keep(call: Call, now: Look) -> None:
 def told(call: Call) -> dict[str, Any]:
     """For the page: what is chosen, and what there is to choose from."""
     now = look(call)
-    return {**asdict(now), "own": {**asdict(now.own), **now.own.picked()}, "themes": [*presets()], "rests": RESTS}
+    return {**asdict(now), "own": {**asdict(now.own), **now.own.picked()}, "skins": [*SKINS], "themes": [*presets()], "rests": RESTS}
 
 
 def begun_from(now: Look) -> Look:
@@ -141,6 +147,8 @@ def sheet(now: Look, pieces: bool = False) -> str:
     said = [_by_the_hour(now, ":root", alone=True)] if now.chosen else [_ruled(now, "day", ":root.lit", alone=True)]
     if now.wallpaper:
         said.append((PAGE / "themes" / "wallpaper.css").read_text(encoding="utf-8"))
+    if now.skin != HANDMADE:
+        said.append((PAGE / "skins" / f"{now.skin}.css").read_text(encoding="utf-8"))
     return "\n".join(filter(None, said))
 
 

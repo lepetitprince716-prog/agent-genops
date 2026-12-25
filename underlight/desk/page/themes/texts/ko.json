@@ -1,4 +1,7 @@
 {
+ "themes.skins": "모양",
+ "themes.skin.handmade": "종이",
+ "themes.skin.glass": "유리",
  "themes.themes": "테마",
  "themes.system": "시스템에 맞춤",
  "themes.underlight": "Underlight",
@@ -19,6 +22,7 @@
  "themes.drop": "놓으면 배경으로 설정",
  "themes.dim": "흐리게",
  "themes.blur": "흐리게",
+ "themes.ask.skin": "다른 모양으로 바꾸기",
  "themes.ask.theme": "다른 테마로 바꾸기",
  "themes.ask.when": "낮과 밤 바꾸기",
  "themes.ask.colours": "내 테마의 색 바꾸기",

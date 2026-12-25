@@ -1,4 +1,7 @@
 {
+ "themes.skins": "スキン",
+ "themes.skin.handmade": "手作り",
+ "themes.skin.glass": "ガラス",
  "themes.themes": "テーマ",
  "themes.system": "システムに合わせる",
  "themes.underlight": "Underlight",
@@ -19,6 +22,7 @@
  "themes.drop": "ドロップで背景に設定",
  "themes.dim": "薄くする",
  "themes.blur": "ぼかす",
+ "themes.ask.skin": "スキンを変える",
  "themes.ask.theme": "別のテーマにする",
  "themes.ask.when": "昼と夜を切り替える",
  "themes.ask.colours": "自分のテーマの色を変える",

@@ -2,7 +2,7 @@ import { settle } from '../dom.js'
 import { ask } from '../server.js'
 
 /**
- * How the page looks: which theme, by day or by night, the person's own colours, the picture behind it. The server makes one style sheet of it, `/underlight/theme.css`,
+ * How the page looks: which skin and which theme, by day or by night, the person's own colours, the picture behind it. The server makes one style sheet of it, `/underlight/theme.css`,
  * which the page waits for before it shows anything. What is chosen or pulled at here takes its place at once, and goes to the server when the hand is off.
  */
 let look = null, kept = '', going = false, next = null, told = () => {}
@@ -77,4 +77,4 @@ async function lay() {
 
 export const colours = (wanted, more = '') => fetch(`/underlight/theme.css?${wanted ? `try=${encodeURIComponent(JSON.stringify(bare(wanted)))}` : ''}${more}`).then(answer => answer.ok ? answer.text() : null).catch(() => null)
 
-const bare = ({ theme, when, own, wallpaper, dim, blur }) => ({ theme, when, own, wallpaper, dim, blur })
+const bare = ({ skin, theme, when, own, wallpaper, dim, blur }) => ({ skin, theme, when, own, wallpaper, dim, blur })

@@ -15,7 +15,7 @@ let settledColours = '', among = false, said = '', busy = false, shown = ''
 heedLook(() => { dress(); show() })
 
 /** What the menu shows of the look, for `fill`. Colours that are being pulled at are not in it, or the hand would lose its hold. */
-export const lookKey = () => { const { theme, when, wallpaper, own } = chosen() ?? {}; return [theme, when, wallpaper, own?.name, among, said, busy, desk.sheet?.now, settledColours] }
+export const lookKey = () => { const { skin, theme, when, wallpaper, own } = chosen() ?? {}; return [skin, theme, when, wallpaper, own?.name, among, said, busy, desk.sheet?.now, settledColours] }
 
 async function send(change, sent) {
   said = await choose(change, sent)
@@ -46,6 +46,15 @@ function piece(theme) {
       h('span', { class: 'under-lamp' }, h('img', { src: picture(), alt: '' })),
       h('i', { class: 'flap' }), h('i', { class: 'flap' }), h('i', { class: 'flap' })),
     h('span', { class: `called ${theme === 'own' && own.name ? 'theirs' : ''}`, 'data-pen': 'ring' }, name))
+}
+
+/** What the desk is made of, each with the newest pictures of this very desk. */
+function skins() {
+  const { skin: now, skins } = chosen(), mine = desk.sheets.filter(({ picture }) => picture).slice(0, 3).map(one => pictureAt(nameOf(one.id, one.picture), one.file, 320))
+  return h('div', { class: 'themes skins', role: 'radiogroup', 'aria-label': say('themes.skins') }, ...skins.map(skin => h('label', { class: 'theme' },
+    h('input', { type: 'radio', name: 'skin', value: skin, checked: now === skin, 'aria-label': say(`themes.skin.${skin}`), onchange: () => { if (chosen().skin !== skin) send({ skin }) } }),
+    h('span', { class: 'made-of', 'data-skin': skin, 'aria-hidden': 'true' }, h('i', { class: 'note-of' }), ...Array.from({ length: 3 }, (_, place) => h('span', {}, h('img', { src: mine[place] ?? '/underlight/page/draw.webp', alt: '' })))),
+    h('span', { class: 'called', 'data-pen': 'ring' }, say(`themes.skin.${skin}`)))))
 }
 
 function wells() {
@@ -108,10 +117,11 @@ function behind() {
 export function looks() {
   if (!chosen()) return null
   dress()
-  const { theme, when, themes } = chosen()
+  const { theme, when, themes, skins: made } = chosen()
   return h('div', { class: 'looks-of-it' },
     h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.light') }, ...Object.entries(WHENS).map(([value, key]) =>
       h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name: 'light', value, checked: when === value, onchange: () => send({ when: value }) }), h('span', {}, say(key))))),
+    made.length > 1 && skins(),
     h('div', { class: 'themes', role: 'radiogroup', 'aria-label': say('themes.themes') }, ...themes.map(piece), piece('own')),
     theme === 'own' && wells(),
     behind())

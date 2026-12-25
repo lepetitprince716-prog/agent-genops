@@ -40,7 +40,7 @@
 
 /* all of them, or those with a heart; and how many at a glance */
 .feed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative }
-.over { flex: none; margin: 8px var(--side-gap) 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: 500 var(--at-word) var(--hand) }
+.over { flex: none; margin: 8px var(--side-gap) 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-line) }
 .which, .glances { display: flex; align-items: center; gap: 2px }
 .pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
 .pick:hover { color: var(--text) }
@@ -51,12 +51,12 @@
 .glances .pick:last-child { margin-inline-end: -10px }
 
 .rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -4px; padding: 14px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
-.presses { display: flex; flex-wrap: wrap; align-items: stretch; gap: 22px }
+.presses { --print-edge: 8px; --print-foot: 36px; --print-inside: 6px; --print-between: 22px; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--print-between) }
 .feed-end { height: 1px }
 
-/* a print on the table: its words are written on the lower edge, a piece of tape holds the upper one. `grid.js` knows its measures */
+/* a print on the table: its words are written on the lower edge, a piece of tape holds the upper one. `feed.js` reads its measures from here */
 .press {
-  --here: var(--print-ink); --text: var(--print-ink); --quiet: var(--print-ink); --soft: var(--print-ink); position: relative; flex: none; width: var(--press); min-width: 0; padding: 8px 8px 0; display: flex; flex-direction: column; border-radius: 5px; background: var(--print); color: var(--print-ink);
+  --here: var(--print-ink); --text: var(--print-ink); --quiet: var(--print-ink); --soft: var(--print-ink); position: relative; flex: none; width: var(--press); min-width: 0; padding: var(--print-edge) var(--print-edge) 0; display: flex; flex-direction: column; border-radius: 5px; background: var(--print); color: var(--print-ink);
   content-visibility: auto; contain-intrinsic-block-size: auto 300px; overflow-clip-margin: 40px; box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 12px 22px -8px rgb(0 8 12 / .62); transition: translate .22s cubic-bezier(.3, 1.7, .5, 1), background-color .3s
 }
 .press.lit { --here: var(--ink); --text: var(--ink); --quiet: var(--ink-soft); --soft: var(--ink-soft); --focus: #2F6FD6; content-visibility: visible; background: var(--lit); color: var(--ink); box-shadow: var(--halo) }
@@ -68,12 +68,12 @@
 .press[data-tape="3"]::before { rotate: -1.2deg; background-color: var(--tape-three) }
 @media (hover: hover) { .press:hover { translate: 0 -4px } }
 
-.press .cells { grid-template-columns: repeat(var(--columns), var(--wide)); gap: 6px }
+.press .cells { grid-template-columns: repeat(var(--columns), var(--wide)); gap: var(--print-inside) }
 .press figure { position: relative }
 .press .shot { border-radius: 3px }
 .press:not(.lit) .grain { filter: brightness(.95) }
 /* what can be done with one of them lies on it as soon as somebody comes */
-.press figcaption { position: absolute; inset: auto 0 0; height: 52px; padding: 0 8px 2px; align-items: end; border-radius: 0 0 3px 3px; color: #F1FBF7; pointer-events: none; & b { font: 500 var(--at-word) var(--hand); line-height: 28px; opacity: 0 } }
+.press figcaption { position: absolute; inset: auto 0 0; height: 52px; padding: 0 8px 2px; align-items: end; border-radius: 0 0 3px 3px; color: #F1FBF7; pointer-events: none; & b { min-height: 28px; display: grid; align-items: center; font: var(--type-line); opacity: 0 } }
 .press figure:is(:hover, :focus-within) figcaption { background: linear-gradient(transparent, rgb(0 8 12 / .66)); & b { opacity: 1 } }
 .press figcaption .run, .press figure:only-child figcaption .run { inset: auto 6px 6px }
 .press figcaption .act { color: inherit; pointer-events: auto; filter: drop-shadow(0 0 3px rgb(0 8 12 / .7)) }
@@ -82,8 +82,8 @@
 .press .heart { padding: 0 2px; & svg { width: 18px; height: 18px } }
 .heart[aria-pressed=true] svg { fill: var(--heart); stroke: #fff; stroke-width: 1.6 }
 
-.its-words { min-width: 0; min-height: 36px; margin-top: auto; padding: 0 3px; display: flex; align-items: center; gap: 0 12px }
-.sentence { flex: 0 1 auto; min-width: 0; font: 500 var(--at-word) var(--hand); line-height: 36px; color: inherit; opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.its-words { min-width: 0; min-height: var(--print-foot); margin-top: auto; padding: 0 3px; display: flex; align-items: center; gap: 0 12px }
+.sentence { flex: 0 1 auto; min-width: 0; padding-block: 7px; font: var(--type-line); color: inherit; opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .lit .sentence { margin-inline-start: -4px; padding-inline: 5px; background: linear-gradient(transparent 22%, var(--you) 22%, var(--you) 82%, transparent 82%); color: var(--you-ink) }
 .its-words > .acts { flex: none; margin: 0 0 0 auto; display: flex; gap: 0 10px; & > .act { position: relative; min-width: 24px; min-height: 32px; justify-content: center; color: inherit; & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } & svg { width: 17px; height: 17px } } }
 .press:not(.arriving).single .its-words > .acts, .slight .sentence { display: none }

@@ -104,18 +104,24 @@ function held() {
 
 const ratioOf = ({ width, height, settings }) => (width || settings.width || 832) / (height || settings.height || 1216)
 
+/** The skin says how large the paper round the pictures is. */
+const measures = () => { const style = getComputedStyle(run); return Object.fromEntries(['edge', 'foot', 'inside', 'between'].map(name => [name, parseFloat(style.getPropertyValue(`--print-${name}`))])) }
+
 function arrange(stays = held()) {
   const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
   // away from the table it has no size at all
   if (!(wide >= 1 && high >= 1) || !order.length) return
-  const now = { glance, wide, high, lying: order.map(({ its }) => `${nameOf(its)} ${ratioOf(its).toFixed(3)} ${countOf(its)}`).join() }
+  const now = { count: glance, wide, high, ...measures(), lying: order.map(({ its }) => `${nameOf(its)} ${ratioOf(its).toFixed(3)} ${countOf(its)}`).join() }
   if (lines && Object.keys(now).every(name => now[name] === lines[name])) return
   lines = now
-  const lying = inRows(order.map(({ its }) => ({ ratio: ratioOf(its), pictures: countOf(its) })), glance, wide, high)
+  const lying = inRows(order.map(({ its }) => ({ ratio: ratioOf(its), pictures: countOf(its) })), now)
   for (const [place, one] of order.entries()) { one.lie(lying[place]); size(one) }
   if (stays) rolls.scrollTop += stays.one.element.getBoundingClientRect().top - rolls.getBoundingClientRect().top - Math.min(stays.off, 0)
 }
 new ResizeObserver(() => arrange()).observe(rolls)
+/** Where a skin lets the pictures go on under the slip, it has to know how high that is. */
+new ResizeObserver(([{ target }]) => document.body.style.setProperty('--slip-high', `${target.offsetHeight}px`)).observe(document.getElementById('work'))
+addEventListener('themed', () => arrange())
 
 function look(count) {
   if (count === glance) return

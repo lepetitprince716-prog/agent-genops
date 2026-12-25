@@ -3,13 +3,14 @@ from __future__ import annotations
 import random
 import re
 import tempfile
+import typing
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 from underlight.cards import pretend
-from underlight.desk import colour, looks, palette, themes, wallpaper
+from underlight.desk import colour, looks, opening, palette, themes, wallpaper
 from underlight.hub import Trouble, operations, places, requests, settings, sheets, texts
 from underlight.hub.call import Call
 
@@ -77,6 +78,21 @@ class Sheet(unittest.TestCase):
         self.assertEqual(themes.sheet(replace(themes.Look(), chosen=True)), "")
         self.assertNotIn("wallpaper", said)
 
+    def test_a_skin_is_one_file_that_comes_last_and_every_theme_can_wear_it(self):
+        for skin in themes.SKINS:
+            for theme in themes.presets():
+                said = themes.sheet(themes.Look(skin=skin, theme=theme, chosen=True))
+                self.assertEqual("--print-edge" in said, skin != themes.HANDMADE, (skin, theme))
+                if skin != themes.HANDMADE:
+                    self.assertTrue(said.endswith((PAGE / "skins" / f"{skin}.css").read_text("utf-8")), (skin, theme))
+        self.assertNotIn("--print-edge", themes.sheet(themes.Look(skin="glass", chosen=True), pieces=True), "the small pieces of the themes stand on a page that wears the skin already")
+        self.assertEqual(themes.sheet(themes.Look(skin=themes.HANDMADE, chosen=True)), "", "made by hand is how the page is written")
+
+    def test_every_skin_can_be_asked_for_and_gives_the_measures_the_feed_reads(self):
+        self.assertEqual([*typing.get_args(typing.get_type_hints(opening.choose, include_extras=False)["skin"])], ["", *themes.SKINS])
+        for said in ((PAGE / "feed" / "feed.css").read_text("utf-8"), *((PAGE / "skins" / f"{skin}.css").read_text("utf-8") for skin in themes.SKINS[1:])):
+            self.assertEqual([re.search(rf"--print-{name}: (\d+)px", said) is None for name in ("edge", "foot", "inside", "between")], [False] * 4)
+
     def test_the_system_is_followed_by_the_browser_itself(self):
         said = themes.sheet(themes.Look(theme="darkroom", when="system", chosen=True))
         before, _, day = said.partition("@media (prefers-color-scheme: light)")
@@ -99,9 +115,9 @@ class Sheet(unittest.TestCase):
             self.assertLess(head.index("theme.css"), head.index('type="module"'))
 
     def test_what_was_kept_is_read_whatever_became_of_it(self):
-        for kept in (None, 7, [], {"theme": 3, "when": [], "own": "x", "dim": "a", "blur": True, "wallpaper": "../../x.webp", "by_hand": None}, {"own": {"room": "red", "began": "gone", "name": 5}}, {"dim": 1e9, "blur": -4}, {"theme": {}}):
+        for kept in (None, 7, [], {"theme": 3, "skin": "velvet", "when": [], "own": "x", "dim": "a", "blur": True, "wallpaper": "../../x.webp", "by_hand": None}, {"own": {"room": "red", "began": "gone", "name": 5}}, {"dim": 1e9, "blur": -4}, {"theme": {}}):
             now = themes.parsed(kept)
-            self.assertEqual((now.theme, now.when, now.wallpaper), (themes.FIRST, "night", ""), kept)
+            self.assertEqual((now.skin, now.theme, now.when, now.wallpaper), (themes.HANDMADE, themes.FIRST, "night", ""), kept)
             self.assertTrue(0 <= now.dim <= 100 and 0 <= now.blur <= 100)
             themes.sheet(now)
 
@@ -129,8 +145,8 @@ class Choosing(unittest.TestCase):
         return path
 
     def test_an_ai_dresses_the_desk_in_one_call(self):
-        now = self.do(self.chat, theme="darkroom", when="night", wallpaper=str(self.picture()), dim=60)["look"]
-        self.assertEqual((now["theme"], now["dim"], now["by_hand"]), ("darkroom", 60, ()))
+        now = self.do(self.chat, skin="glass", theme="darkroom", when="night", wallpaper=str(self.picture()), dim=60)["look"]
+        self.assertEqual((now["skin"], now["theme"], now["dim"], now["by_hand"]), ("glass", "darkroom", 60, ()))
         self.assertTrue(wallpaper.path_of(self.page, now["wallpaper"]))
 
     def test_what_the_person_chose_is_changed_only_with_their_word(self):
@@ -142,6 +158,9 @@ class Choosing(unittest.TestCase):
         self.assertIn("asked", self.do(self.chat, theme="darkroom", when="night", wallpaper=str(self.picture())))
         self.do(replace(self.chat, agreed=True), theme="darkroom")
         self.assertEqual(themes.look(self.page).theme, "darkroom")
+        self.do(self.page, skin="glass")
+        self.assertIn("another skin", self.do(self.chat, skin="handmade")["question"])
+        self.assertEqual(themes.look(self.page).skin, "glass")
 
     def test_their_own_theme_begins_as_the_one_that_lies_there_and_goes_back_to_it(self):
         self.do(self.page, theme="cyanotype")

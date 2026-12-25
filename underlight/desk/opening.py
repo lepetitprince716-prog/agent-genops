@@ -10,11 +10,9 @@ from typing import Annotated, Any, Literal
 
 from ..cards import shelf
 from ..connect import reaching
-from ..hub import Answer, Call, Trouble, errands, guests, jobs, operation, places, settings, sheets, tasks, texts
-from ..hub.comfy import Remembering
+from ..hub import Answer, Call, Remembering, Trouble, errands, guests, jobs, operation, places, settings, sheets, tasks, texts
 from ..machine import computer, model_folders
-from ..models import broken_off, bundle, files, fit, index, missing, suits, to_fetch
-from ..models.folders import lately
+from ..models import broken_off, bundle, files, fit, index, lately, missing, suits, to_fetch
 from . import asking, looks, themes, waiting
 
 FIRST_CARD = "text_to_picture"
@@ -68,6 +66,7 @@ def choose(
     language: Annotated[str, "The language of the page."] = "",
     depth: Annotated[Literal["", "first", "more", "all"], "How much the page shows."] = "",
     begun: Annotated[bool, "The first start is over."] = False,
+    skin: Annotated[Literal["", "handmade", "glass"], "What the desk is made of. handmade: taped prints, a yellow note, a small fox. glass: nothing but pictures and clear glass, no edges."] = "",
     theme: Annotated[Literal["", "underlight", "darkroom", "cyanotype", "graphite", "vermilion", "own"], "underlight: a light table. darkroom: red safelight. cyanotype: blue prints. graphite: pencil greys. vermilion: ink and red. own: from colours."] = "",
     when: Annotated[Literal["", "night", "day", "system"], "night is dark, day is light, system follows the computer."] = "",
     colours: Annotated[dict[str, str], 'A theme of their own: room, paper, light, and touch for what the person touched, such as {"room": "#3a2147"}. What is left out stays, everything else follows and stays readable.'] = {},  # noqa: B006
@@ -76,8 +75,8 @@ def choose(
     dim: Annotated[int, "How far the wallpaper steps back, 0 to 100."] = -1,
     blur: Annotated[int, "How soft the wallpaper is, 0 to 100."] = -1,
 ) -> Answer:
-    """Change how the desk looks: its theme, day or night, their own colours, a wallpaper; also its language. Every open page follows at once."""
-    look = {name: value for name, value in (("theme", theme), ("when", when), ("colours", colours), ("theme_name", theme_name), ("wallpaper", wallpaper)) if value} | {name: value for name, value in (("dim", dim), ("blur", blur)) if value >= 0}
+    """Change how the desk looks: its skin, its theme, day or night, their own colours, a wallpaper; also its language. Every open page follows at once."""
+    look = {name: value for name, value in (("skin", skin), ("theme", theme), ("when", when), ("colours", colours), ("theme_name", theme_name), ("wallpaper", wallpaper)) if value} | {name: value for name, value in (("dim", dim), ("blur", blur)) if value >= 0}
     given = {name: value for name, value in (("language", language), ("depth", depth), ("begun", begun)) if value}
     if given:
         settings.change(call, "desk", **given)

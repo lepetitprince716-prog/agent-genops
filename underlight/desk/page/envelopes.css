@@ -21,7 +21,7 @@
 /* the flap is sewn on */
 .front::before { content: ''; position: absolute; left: 5px; right: 5px; top: 6px; height: 15px; background: var(--bag-soft); opacity: .55; pointer-events: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 15' preserveAspectRatio='none'%3E%3Cpath d='M0 0L50 14L100 0' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='5 4' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat }
 .front::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
-.front b { font: 500 var(--at-name) var(--hand); white-space: nowrap }
+.front b { font: var(--type-name); font-family: var(--hand); font-weight: 500; white-space: nowrap }
 .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-top: 2px; font: var(--type-small); color: var(--bag-soft) }
 .names button { position: relative; white-space: nowrap; line-height: inherit }
 .names button::before { content: ''; position: absolute; inset: 0 -4px }

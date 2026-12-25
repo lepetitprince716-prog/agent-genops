@@ -1,4 +1,7 @@
 {
+ "themes.skins": "皮肤",
+ "themes.skin.handmade": "手作",
+ "themes.skin.glass": "玻璃",
  "themes.themes": "主题",
  "themes.system": "跟随系统",
  "themes.underlight": "Underlight",
@@ -19,6 +22,7 @@
  "themes.drop": "松开即设为背景",
  "themes.dim": "淡化",
  "themes.blur": "模糊",
+ "themes.ask.skin": "换一种皮肤",
  "themes.ask.theme": "换一个主题",
  "themes.ask.when": "换白天或夜里",
  "themes.ask.colours": "换掉你自己主题的颜色",

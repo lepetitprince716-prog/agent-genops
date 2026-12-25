@@ -1,4 +1,7 @@
 {
+ "themes.skins": "Skins",
+ "themes.skin.handmade": "Handmade",
+ "themes.skin.glass": "Glass",
  "themes.themes": "Themes",
  "themes.system": "Like my system",
  "themes.underlight": "Underlight",
@@ -19,6 +22,7 @@
  "themes.drop": "Drop to set as backdrop",
  "themes.dim": "Fade",
  "themes.blur": "Blur",
+ "themes.ask.skin": "another skin",
  "themes.ask.theme": "another theme",
  "themes.ask.when": "other lighting, day or night",
  "themes.ask.colours": "other colours for your own theme",

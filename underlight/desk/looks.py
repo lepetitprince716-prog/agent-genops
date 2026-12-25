@@ -10,7 +10,7 @@ from .colour import written
 from .palette import PICKED
 
 NONE = "none"
-_ARGUMENTS = ("theme", "when", "colours", "wallpaper", "dim", "blur")
+_ARGUMENTS = ("skin", "theme", "when", "colours", "wallpaper", "dim", "blur")
 
 
 def changed(call: Call, given: dict[str, Any]) -> themes.Look:
@@ -18,8 +18,7 @@ def changed(call: Call, given: dict[str, Any]) -> themes.Look:
     now = themes.look(call)
     if "theme" in given:
         now = themes.begun_from(now) if given["theme"] == themes.OWN and not now.own.room and not now.own.name else replace(now, theme=given["theme"])
-    if "when" in given:
-        now = replace(now, when=given["when"])
+    now = replace(now, **{name: given[name] for name in ("skin", "when") if name in given})
     if "colours" in given:
         now = replace(now := themes.begun_from(now), own=replace(now.own, **_picked(given["colours"])))
     if "theme_name" in given:

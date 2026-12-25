@@ -1,0 +1,88 @@
+/* Glass: nothing has an edge, a paper or a shadow of its own. The pictures lie close together and go on under what one works with, and that lets their colours through.
+   Every rule stands inside `:root:root`, so that it counts more than the one it changes, whichever sheet comes last */
+:root, :root * { --hand: var(--pen) }
+:root:root {
+  --clear: color-mix(in srgb, var(--sheet) 40%, transparent); --thick: color-mix(in srgb, var(--sheet) 72%, transparent); --tint: color-mix(in srgb, var(--text) 9%, transparent); --tint-more: color-mix(in srgb, var(--text) 17%, transparent);
+  --frost: blur(26px) contrast(.55) brightness(calc(.5 + 1 * var(--bright))) saturate(calc(2.6 - 1.5 * var(--bright))); --rim-light: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent); --slate: var(--thick); --side-by: 0; --caret: var(--you);
+
+  & .fox, & .lamp, & .slip::before, & .paper::before, & .paper::after, & .sheet::before, & .inside::before { display: none }
+  & .sheet, & .menu { --on: 0 !important }
+  & .sheet > .paper { border-radius: 20px; background-color: var(--clear); backdrop-filter: var(--frost) }
+
+  /* what is chosen has a clear field behind it instead of a pencil line */
+  & .pen:not(.run-line, .frame-line, .way-line, .lead-line) { display: none }
+  & .run-line path { filter: none; stroke: var(--you); stroke-width: 4 }
+  & .opt { border-radius: 10px }
+  & .opt:is(:has(:checked), [aria-pressed=true]) { background: var(--tint-more) }
+  & .key { border-radius: 14px }
+
+  /* the pictures go on under the slip and to the lower edge */
+  & body { --under-slip: var(--slip-high, 112px); &:is(.slip-low, .slip-free) { --under-slip: 0px } }
+  & .feeding #table { position: relative }
+  & .feeding .stage { position: absolute; inset: calc(-1 * var(--high)) 0 0 }
+  & .feed::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--high) + var(--under-slip) + 72px); background: linear-gradient(var(--ground) 14%, color-mix(in srgb, var(--ground) 45%, transparent) 46%, transparent 88%); pointer-events: none }
+  & .rolls { --above: calc(var(--high) + var(--under-slip) + 58px); margin-top: 0; padding-top: var(--above); scroll-padding-top: var(--above) }
+  & .over { position: absolute; z-index: 2; inset: calc(var(--high) + var(--under-slip) + 2px) 0 auto; pointer-events: none }
+  & :is(.which, .glances) { padding: 0 3px; border-radius: 12px; pointer-events: auto; background: var(--clear); backdrop-filter: var(--frost) }
+  & .pick { min-height: 30px; margin-block: 3px; border-radius: 9px; &[aria-pressed=true] { background: var(--tint-more) } }
+  & .which .pick:first-child, & .glances .pick:last-child { margin-inline: 0 }
+  & .glances > span { padding-inline-start: 10px }
+
+  & .presses { --print-edge: 0px; --print-foot: 0px; --print-inside: 3px; --print-between: 12px }
+  & .press { background: none; box-shadow: none; border-radius: 14px; --here: #F4F8F7; --text: #F4F8F7; --quiet: #F4F8F7; --soft: #F4F8F7; color: #F4F8F7; &::before { display: none } &:hover { translate: 0 0 } }
+  & .press .cells { border-radius: 14px; overflow: hidden }
+  & .press .shot { border-radius: 0 }
+  & .press:not(.lit) .grain { filter: none }
+  /* the words come up over the lower edge, what can be done with one picture over its upper one */
+  & .press .its-words { position: absolute; z-index: 1; inset: auto 0 0; min-height: 0; margin: 0; padding: 34px 14px 8px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, rgb(4 8 10 / .74)); transition: opacity .15s }
+  & .press .sentence { padding-block: 5px }
+  & .lit .sentence { margin: 0; padding-inline: 0; background: none; color: inherit }
+  & .press figcaption { inset: 0 0 auto; height: 46px; padding: 6px 10px; align-items: start; border-radius: 0 }
+  & .press figure:is(:hover, :focus-within) figcaption { background: linear-gradient(rgb(4 8 10 / .6), transparent) }
+  & .press figcaption .run, & .press figure:only-child figcaption .run { inset: auto 0 0; top: auto }
+
+  /* the slip */
+  & .dock { --slip: transparent; --press-on: color-mix(in srgb, var(--text) 92%, transparent); --press-ink: var(--ground); --caret: var(--you); --focus: color-mix(in srgb, var(--text) 40%, transparent); color: var(--text); border-radius: 22px; padding: 16px 14px 12px 24px; box-shadow: 0 18px 50px rgb(0 8 12 / .42) }
+  & .dock > .paper { background: var(--clear); backdrop-filter: var(--frost); box-shadow: var(--rim-light) }
+  & .dock.has-words { --press-on: var(--you); --press-ink: var(--you-ink) }
+  & .dock > .foot .key { border-radius: 14px }
+  & .slip.empty::after { background: var(--caret) }
+  & .flies { background: var(--thick); color: var(--text); border-radius: 22px; backdrop-filter: var(--frost) }
+  & .blank-room .dock { box-shadow: 0 30px 90px rgb(0 8 12 / .5); &::before, &::after { display: none } }
+
+  /* what is said under it */
+  & .feeding #work > :is(#notes, #tasks, .beyond, .before, .say):not([hidden], :empty) { margin-top: 8px; border-radius: 16px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: none }
+
+  /* the seven envelopes are one bar of words that floats at the foot */
+  & #bags { display: flex; justify-content: center; width: max-content; max-width: calc(100vw - 24px); height: auto; min-height: 0; margin: 0 auto; padding: 5px; gap: 2px; border-radius: 18px; overflow: auto hidden; scrollbar-width: none; background: var(--clear); backdrop-filter: var(--frost); box-shadow: 0 14px 40px rgb(0 8 12 / .4), var(--rim-light) }
+  & .slim #bags { margin-block: 12px }
+  & .feeding #bags { inset: auto 0 16px; margin-bottom: 0; translate: 0 0 }
+  & .bag { display: block; height: auto; translate: 0 0; &::before { display: none } }
+  & :is(.peek, .names) { display: none }
+  & .front { height: auto; min-height: 0; margin: 0; padding: 8px 18px; border-radius: 13px; clip-path: none; background: none; color: var(--text); &::before, &::after { display: none } & b { font: var(--type-word) } }
+  & .bag:hover .front { background: var(--tint) }
+  & .bag.open .front { background: var(--tint-more) }
+  & .feeding.feeding::after { display: none }
+  & .feeding #table { --foot: 96px }
+
+  /* the large view: the picture alone in the dark, beside it one pane */
+  & .contact.one { padding-inline: 0; &::after { display: none } & > .paper { display: none } & .view { border-radius: 14px } }
+  & #work > .paper { background-color: var(--clear) }
+  & .batch #work { border-radius: 20px }
+  & .said { background: none; color: var(--text); box-shadow: none; --caret: var(--you) }
+  & .slip:not(.first), & .slip.first:not(.dock *) { border-radius: 14px; background: var(--tint); color: var(--text); box-shadow: none }
+  & .brothers button { padding: 0; gap: 3px; border-radius: 10px; background: none; color: var(--soft); box-shadow: none; & :is(img, i) { border-radius: 10px } }
+  & .brothers [aria-current] { color: var(--text); & img { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--text) } }
+
+  /* what opens */
+  & .menu-glass { border-radius: 20px }
+  & .menu-set { border-radius: 12px; background: var(--tint); color: var(--text); --quiet: var(--soft); --here: var(--text); box-shadow: none; rotate: none !important }
+  & .menu-set.now { background: var(--tint-more); box-shadow: none }
+  & .menu { --ink: var(--text); --ink-soft: var(--soft); --lead-lit: var(--lead-off); --tick-lit: var(--tick-off); --slip-empty: var(--tint-more); --slip-empty-ink: var(--text); --focus: inherit; border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: 0 24px 64px rgb(0 8 12 / .5), var(--rim-light) }
+  & .piece { border-radius: 10px; & .under-lamp { padding: 0; border-radius: 7px; overflow: hidden; background: none; box-shadow: none } & .said-it { border-radius: 7px; background: color-mix(in srgb, var(--sheet) 62%, transparent); box-shadow: none } & .slip-of { background: none; color: var(--text) } & .turned::before { background: var(--you) } & .flap { display: none } }
+  & .called { border-radius: 9px }
+  & .theme:has(:checked) .called { background: var(--tint-more) }
+  & dialog { background: var(--thick); backdrop-filter: var(--frost) }
+}
+@media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving) .its-words { opacity: 0 } }
+@media (hover: none) { :root:root .press:not(.arriving) .its-words { display: none } }

@@ -11,6 +11,8 @@ PAGE = Path(__file__).parent / "page"
 LANGUAGES = ("en", "zh-Hans", "zh-Hant", "ja", "ko")
 PANE, WINDOW, PHONE = (940, 860), (1376, 590), (370, 550)
 TALL, WIDE = 832 / 1216, 1216 / 832
+PAPER, BARE = (8, 36, 6, 22), (0, 0, 3, 12)
+"""Prints with an edge and room for their words, and pictures without any."""
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
@@ -29,29 +31,26 @@ class Feed(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
-    def rows(self, presses, count, wide, high):
-        """The rows in which these presses lie, each with the height of its pictures, its width and what stands in it."""
+    def rows(self, presses, count, wide, high, print_=PAPER):
+        """The rows in which these presses lie, each with its width, its height and what stands in it."""
+        measures = dict(zip(("edge", "foot", "inside", "between"), print_))
         code = f"""
-            const {{ inRows, widthOf, PRINT }} = await import('./feed/grid.js'), presses = {json.dumps(presses)}.map(([ratio, pictures]) => ({{ ratio, pictures }})), rows = [[]]
-            for (const [place, one] of inRows(presses, {count}, {wide}, {high}).entries()) {{
+            const {{ inRows }} = await import('./feed/grid.js'), presses = {json.dumps(presses)}.map(([ratio, pictures]) => ({{ ratio, pictures }})), rows = [[]]
+            for (const [place, one] of inRows(presses, {json.dumps({"count": count, "wide": wide, "high": high, **measures})}).entries()) {{
               const {{ ratio, pictures }} = presses[place]
-              rows.at(-1).push({{ pictures, across: one.across, tall: one.size / ratio, down: Math.ceil(pictures / one.across), width: widthOf(one) }})
+              rows.at(-1).push({{ ...one, pictures, tall: one.size / ratio, down: Math.ceil(pictures / one.across) }})
               if (one.ends) rows.push([])
             }}
-            console.log(JSON.stringify({{ PRINT, rows: rows.filter(row => row.length) }}))
+            console.log(JSON.stringify(rows.filter(row => row.length)))
         """
-        told = self.played(code)
-        between, inside = told["PRINT"]["between"], told["PRINT"]["inside"]
-        for one in (one for row in told["rows"] for one in row):
-            one["high"] = one["down"] * (one["tall"] + inside) - inside
-        return [{"prints": row, "high": row[0]["high"], "wide": sum(one["width"] for one in row) + between * (len(row) - 1)} for row in told["rows"]]
+        return [{"prints": row, "high": row[0]["high"], "wide": sum(one["width"] for one in row) + measures["between"] * (len(row) - 1)} for row in self.played(code)]
 
     MIXED = [(TALL, 1), (WIDE, 1), (TALL, 1), (TALL, 1), (TALL, 4), (WIDE, 1), (1.4, 1), (WIDE, 4), (WIDE, 4), (1.4, 4), (TALL, 4), (WIDE, 20), (1, 1), (1.33, 2)] * 2
 
     def test_whatever_lies_in_one_row_is_equally_high_and_a_full_row_ends_at_the_edge(self):
-        for count in (4, 8, 16):
+        for count, print_ in ((4, PAPER), (8, PAPER), (16, PAPER), (8, BARE), (16, BARE)):
             for wide, high in (PANE, WINDOW, PHONE):
-                rows = self.rows(self.MIXED, count, wide, high)
+                rows = self.rows(self.MIXED, count, wide, high, print_)
                 self.assertEqual([one["pictures"] for row in rows for one in row["prints"]], [pictures for _, pictures in self.MIXED], "the order is that of their time")
                 for row in rows:
                     self.assertLessEqual(row["wide"], wide + 1, (count, wide, high, row))
@@ -64,7 +63,7 @@ class Feed(unittest.TestCase):
             for wide, high in (PANE, WINDOW):
                 [first, *_] = self.rows([(ratio, 4)] * 6, 4, wide, high)
                 [press, *_] = first["prints"]
-                self.assertLessEqual(press["high"] + 44, high, (ratio, wide, high, press))
+                self.assertLessEqual(press["high"], high, (ratio, wide, high, press))
                 self.assertGreaterEqual(press["tall"], self.rows([(ratio, 4)] * 6, 8, wide, high)[0]["prints"][0]["tall"], (ratio, wide, high))
 
     def test_eight_and_sixteen_are_really_there_at_a_glance(self):
@@ -74,7 +73,7 @@ class Feed(unittest.TestCase):
                     top = seen = 0
                     for row in self.rows(presses, count, wide, high):
                         seen += sum(one["across"] for one in row["prints"] for line in range(one["down"]) if top + line * (one["tall"] + 6) + one["tall"] * .5 < high)
-                        top += row["high"] + 66
+                        top += row["high"] + 22
                     self.assertGreaterEqual(seen, count, (presses[0], wide, high))
 
     def test_a_row_stays_as_it_is_when_older_ones_come_below_it(self):
@@ -84,7 +83,8 @@ class Feed(unittest.TestCase):
     def test_one_picture_alone_does_not_fill_the_whole_table(self):
         for count in (4, 8, 16):
             [row] = self.rows([(WIDE, 1)], count, *WINDOW)
-            self.assertLess(row["high"], WINDOW[1])
+            self.assertLessEqual(row["high"], WINDOW[1])
+            self.assertLess(row["wide"], WINDOW[0] * .7)
 
     def test_one_that_was_only_laid_on_top_is_no_press_of_its_own(self):
         code = """
