@@ -1,5 +1,5 @@
 /* three menus of frosted glass at the slip. The pictures shine through as colour only: their span of light is pressed together first, so that the words stay readable on every one of them */
-.menu-glass { position: absolute; z-index: 8; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; border-radius: 16px; container: none; color: var(--text); --here: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --tick: var(--tick-off); --leaf: var(--sheet); --yours: var(--slip-off); --knob-paper: var(--sheet); --knob-text: var(--text); --knob-quiet: var(--soft); --knob-mark: var(--lead-off); --knob-tick: var(--tick-off); --raised: color-mix(in srgb, var(--text) 15%, transparent);
+.menu-glass { position: absolute; z-index: 8; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; border-radius: 16px; container: none; color: var(--text); --here: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --tick: var(--tick-off); --leaf: var(--sheet); --yours: var(--slip-off); --knob-paper: var(--sheet); --knob-text: var(--text); --knob-quiet: var(--soft); --knob-mark: var(--lead-off); --knob-tick: var(--tick-off); --lifted: color-mix(in srgb, var(--text) 15%, transparent);
   background: color-mix(in srgb, var(--sheet) 78%, transparent); backdrop-filter: blur(28px) contrast(.5) brightness(calc(.42 + 1.08 * var(--bright))) saturate(3); box-shadow: 0 24px 64px rgb(0 8 12 / .6), inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent) }
 .menu-glass { --from: -8px; transition: opacity .12s ease-out, translate .18s cubic-bezier(.2, 0, 0, 1), display .12s; transition-behavior: allow-discrete }
 .menu-glass:not([hidden]) { @starting-style { opacity: 0; translate: 0 var(--from) } }
@@ -33,12 +33,12 @@
 .menu-list { list-style: none; margin: 0; padding: 0 }
 .menu-gap { height: 12px }
 .menu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; align-items: center; border-radius: 10px }
-.menu-row.now { background: var(--raised); --quiet: var(--here) }
+.menu-row.now { background: var(--lifted); --quiet: var(--here) }
 .menu-row:not(.now):has(> .menu-take:hover) { background: color-mix(in srgb, var(--text) 8%, transparent) }
 .menu-take { grid-column: 1; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 6px; text-align: start; color: inherit; border-radius: 10px; & > span:last-child { min-width: 0 } }
 .menu-take b { display: block; font: var(--type-word); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .menu-take small { display: block; font: var(--type-small); color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.menu-face { flex: none; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--raised); & img { display: block; width: 100%; height: 100%; object-fit: cover } }
+.menu-face { flex: none; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--lifted); & img { display: block; width: 100%; height: 100%; object-fit: cover } }
 .menu-sign { width: 40px; height: 40px; display: grid; place-items: center; color: var(--quiet); border-radius: 5px; & svg { width: 20px; height: 20px } }
 .menu-sign.heart { grid-column: 3 }
 .menu-sign:is(:hover, [aria-pressed=true]) { color: var(--here) }
@@ -48,14 +48,14 @@
 
 .menu-find { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 8px; margin-bottom: 6px; color: var(--quiet); & svg { flex: none; width: 18px; height: 18px } & input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: var(--here); font: var(--type-word); outline: 0; appearance: none } & input::placeholder { color: var(--quiet); opacity: 1 } }
 .menu-find[hidden] { display: none }
-.menu-find:focus-within { background: var(--raised); border-radius: 5px }
+.menu-find:focus-within { background: var(--lifted); border-radius: 5px }
 
 /* the sets that are kept stand in the same three columns as what they set. The one that lies there has its signs where the others say what they hold */
 .menu-sets { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 0; padding: 0 44px 12px 8px; &:empty { display: none } }
 .menu-keep { position: absolute; right: 2px; top: -4px }
 .menu-set { min-width: 0; display: grid; grid-template-rows: 32px 24px; justify-items: center; color: var(--quiet); border-radius: 12px; &:is(.now, :hover) { color: var(--here) } }
 .menu-set[draggable=true] { cursor: grab }
-.menu-lay { grid-area: 1 / 1 / 3 / 2; width: 100%; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; align-items: center; color: inherit; white-space: nowrap; & :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis } & b { position: relative; padding: 4px 10px; font: var(--type-word) } & small { font: var(--type-small); color: var(--quiet) } & input { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: var(--type-word); text-align: center; outline: 0; box-shadow: 0 2px 0 var(--slip-off) } }
+.menu-lay { grid-area: 1 / 1 / 3 / 2; width: 100%; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; align-items: center; color: inherit; white-space: nowrap; & :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis } & b { position: relative; padding: 4px 10px; font: var(--type-word) } & small { max-width: calc(100% + 12px); font: var(--type-small); color: var(--quiet) } & input { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: var(--type-word); text-align: center; outline: 0; box-shadow: 0 2px 0 var(--slip-off) } }
 .menu-set:is(.now, .lacks) .menu-lay { grid-row: 1 / 2; display: block; text-align: center; & b { display: inline-block; vertical-align: top } }
 .menu-set.now b { overflow: visible }
 .menu-set:not(.now) .pen { display: none }
@@ -64,7 +64,7 @@
 .menu-rows { padding: 0 8px; & > .dealt { margin-top: 0 } }
 .menu-foot .act { white-space: nowrap }
 .menu-more { margin-left: auto; & svg { transition: rotate .15s } &[aria-expanded=true] svg { rotate: 180deg } }
-.menu-glass .amount { width: 74px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--raised); color: var(--here); font: var(--type-number); font-variant-numeric: tabular-nums; appearance: textfield; &::placeholder { color: var(--quiet); opacity: 1 } &[name=seed] { width: 100% } }
+.menu-glass .amount { width: 74px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--lifted); color: var(--here); font: var(--type-number); font-variant-numeric: tabular-nums; appearance: textfield; &::placeholder { color: var(--quiet); opacity: 1 } &[name=seed] { width: 100% } }
 .menu-glass .deals > .writes { grid-column: 1 / -1; margin-top: 6px }
 .menu-glass button.name { justify-self: start; text-align: start; background: linear-gradient(var(--marked) 0 0) 0 100% / 100% 2px no-repeat; padding: 1px 0 3px }
 

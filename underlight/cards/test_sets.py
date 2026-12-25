@@ -25,7 +25,7 @@ class Sets(Desk):
 
     def test_two_are_there_from_the_start_and_nothing_is_written_for_them(self):
         ideas, poster = self.do("list_sets")["sets"]
-        self.assertEqual((ideas["name"], ideas["holds"], poster["name"], poster["holds"]), ("Ideas", ["Draft", "×20", "Variety 80"], "Poster", ["HD", "2:3"]))
+        self.assertEqual((ideas["name"], ideas["holds"], poster["name"], poster["holds"]), ("Ideas", ["Draft", "20 images", "Variety 80"], "Poster", ["HD", "2:3"]))
         self.assertFalse((self.call().places.data / "sets.json").exists())
         self.do("forget_set", id=ideas["id"])
         self.assertEqual(self.names(), ["Poster"])
@@ -34,7 +34,7 @@ class Sets(Desk):
         kept = self.do("keep_set", name=" 海报  夜 ", model="moss-turbo", settings={"cfg": 2.2, "shape": "wide", "quality": "hd", "count": 2, "seed": 5, "negative": "text"})["set"]
         self.assertEqual(kept["name"], "海报 夜")
         self.assertEqual(kept["settings"], {**CARD.tested(CARD.choice("moss-turbo")), "cfg": 2.2, "width": 1440, "height": 960, "quality": "hd", "count": 2})
-        self.assertEqual(kept["holds"], ["HD", "×2", "3:2", "CFG 2.2"])
+        self.assertEqual(kept["holds"], ["HD", "2 images", "3:2", "CFG 2.2"])
 
     def test_one_of_the_same_name_is_replaced_where_it_lies(self):
         first = self.do("keep_set", name="Daily", model="anima", settings={"count": 1})["set"]

@@ -13,7 +13,7 @@
 /* it makes room for an envelope that is open */
 .slip-low.feeding.opened .dock:not(:focus-within) { opacity: 0; pointer-events: none }
 .slip-free .dock { box-shadow: 0 2px 4px rgb(0 8 12 / .4), 0 22px 52px rgb(0 8 12 / .56) }
-.slip-low.feeding #work > :is(#notes, #tasks):not(:empty), .slip-low.feeding #work > :is(.beyond, .before, .say):not([hidden], :empty) { border-radius: 3px 3px 0 0 }
+.slip-low.feeding #work > :is(#notes, #tasks):not(:empty), .slip-low.feeding #work > :is(.beyond, .before, .say):not([hidden], :empty) { border-radius: 14px 14px 0 0; clip-path: none }
 .feeding #work:has([aria-expanded=true]) { z-index: 9 }
 
 /* away from the upper edge it is one line high, until somebody comes or writes */
