@@ -44,7 +44,7 @@
 .which .pick:first-child { margin-inline-start: -10px }
 .glances .pick:last-child { margin-inline-end: -10px }
 
-.rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -10px; padding: 12px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
+.rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -4px; padding: 12px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
 .presses { width: var(--run); max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--in-row, 1), minmax(0, 1fr)); gap: var(--between, 24px); align-items: start }
 .feed-end { height: 1px }
 
@@ -95,7 +95,8 @@
 .bare .its-words:not(.unfolded) > .acts { display: none }
 .alone > .its-words { display: none }
 .alone figcaption { min-height: 0; height: 8px; overflow: hidden; visibility: hidden }
-.spread figcaption .acts { flex-wrap: nowrap; overflow: hidden }
+/* what has no room beside the heart falls into a second row that is not shown */
+.spread figcaption .acts { flex-flow: row-reverse wrap; justify-content: flex-start; gap: 0 10px; height: 28px; overflow: hidden; & > :nth-last-child(2) { order: 1 } & > :nth-last-child(3) { order: 2 } & > :nth-last-child(4) { order: 3 } }
 .signs .unfolded { & > .sentence { padding-block: 4px } & > .read { display: none } }
 
 .by > .act { min-height: 0; font: var(--type-small); gap: 5px; margin-inline-start: auto; order: 1; & svg { width: 15px; height: 15px } }
