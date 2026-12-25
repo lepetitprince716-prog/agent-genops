@@ -19,6 +19,7 @@ from .troubles import Repair, Trouble
 
 log = logging.getLogger("underlight")
 CLIENT = "underlight"
+PREFIXES = ("underlight/sheet", "underlight/clip", "underlight/first", "underlight/solid")
 less = Handed("cards")
 """Knows how the same picture is drawn with less of the graphics card's memory."""
 ended = Handed("doctor")
@@ -314,6 +315,17 @@ def arrived(prompt: str, place: int, file: str) -> None:
         _arrives(job, place, [file])
 
 
+def file_name(prompt: str) -> str:
+    """What a node of ours that has no input for it saves its files under."""
+    job = _running.get(prompt)
+    return _name(job) if job else PREFIXES[0]
+
+
+def _name(job: Job) -> str:
+    """ComfyUI goes on counting from the files that lie there, so the name of a picture that was put away would go to the next one."""
+    return f"underlight/{job.sheet}-{job.version}"
+
+
 def reworded(prompt: str, change: Callable[[Any], Any], version: Callable[[sheets.Version], sheets.Version]) -> bool:
     """A node of ours found the words a drawing goes on with. `change` puts them into the graph and the document that are kept, and into the facts of its pieces. False when no such job is ours."""
     with _changed:
@@ -424,6 +436,11 @@ def lost_trouble(paper: sheets.Sheet, version: str) -> Trouble:
     return Trouble("drawing_lost", Repair("draw_again", {"sheet": paper.id, "version": version}), sheet=paper.title)
 
 
+def _under_its_own_name(job: Job) -> dict[str, Any]:
+    own = {"filename_prefix": _name(job)}
+    return {name: {**node, "inputs": {**node["inputs"], **own}} if node.get("inputs", {}).get("filename_prefix") in PREFIXES else node for name, node in job.graph.items()}
+
+
 def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
     job = _known_parts(job, canvas)
     extra: dict[str, Any] = {"preview_method": "auto"}
@@ -436,7 +453,7 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
         _remember(job.call)
         for function in _first:
             function(job.call)
-        answer = job.call.running().post("/prompt", {"prompt": job.graph, "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
+        answer = job.call.running().post("/prompt", {"prompt": _under_its_own_name(job), "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
     except Refused as refused:
         trouble = explained(job.call, _refusal(job, refused.body))
     except Trouble as told:

@@ -91,6 +91,12 @@ class Jobs(Bench):
         self.assertEqual((version.state, version.picture, version.seconds), ("done", "underlight/a.png", 3.5))
         self.assertIsNone(jobs.of(self.paper.id))
 
+    def test_every_version_saves_under_a_name_of_its_own_and_a_card_with_its_own_name_keeps_it(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, {**GRAPH, "mine": {"class_type": "SaveImage", "inputs": {"images": ["paper", 0], "filename_prefix": "my/foxes"}}}, self.paper.id, "v2")
+        names = [{name: node["inputs"]["filename_prefix"] for name, node in body["prompt"].items() if "filename_prefix" in node["inputs"]} for path, body in self.comfy.posted if path == "/prompt"]
+        self.assertEqual(names, [{"save": f"underlight/{self.paper.id}-v1"}, {"save": f"underlight/{self.paper.id}-v2", "mine": "my/foxes"}])
+
     def test_whoever_has_read_the_sheet_meanwhile_is_told_of_the_finished_picture_at_once(self):
         chat = replace(self.call, door="chat", who="one", patience=30)
         operations.run("read_sheet", {"sheet": self.paper.id}, chat)
@@ -366,7 +372,7 @@ class Jobs(Bench):
         self.assertTrue(operations.run(repair["do"], repair["with"], self.call)["ok"])
         again = self.comfy.posted[-1][1]["prompt"]
         self.assertEqual(again["paper"], GRAPH["paper"])
-        self.assertEqual(again["save"]["inputs"] | GRAPH["save"]["inputs"], again["save"]["inputs"])
+        self.assertEqual(again["save"]["inputs"] | GRAPH["save"]["inputs"] | {"filename_prefix": f"underlight/{self.paper.id}-v1"}, again["save"]["inputs"])
         self.comfy.end(jobs.of(self.paper.id).prompt, ["execution_success", {}], saved("b.png"))
         jobs.reconcile()
         self.assertEqual((self.version().state, self.version().picture, self.version().trouble), ("done", "underlight/b.png", None))

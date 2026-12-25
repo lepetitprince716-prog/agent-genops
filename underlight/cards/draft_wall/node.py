@@ -55,6 +55,7 @@ class Drafts(io.ComfyNode):
         turns = [sigmas if draft.begins is None else _from(sigmas, draft.denoise) for draft in wall]
         bar, done, seen, saved = comfy.utils.ProgressBar(sum(len(turn) - 1 for turn in turns)), 0, [], []
         job = get_executing_context()
+        name = jobs.file_name(job.prompt_id if job else "")
         for place, (draft, turn) in enumerate(zip(wall, turns)):
             comfy.model_management.throw_exception_if_processing_interrupted()
             guider = comfy.samplers.CFGGuider(model)
@@ -64,7 +65,7 @@ class Drafts(io.ComfyNode):
             drawn = guider.sample(comfy.sample.prepare_noise(start, draft.seed), start, sampler, turn, callback=lambda step, *_: bar.update_absolute(done + step + 1), disable_pbar=True, seed=draft.seed)
             done += len(turn) - 1
             seen.append(_seen(vae, drawn).cpu())
-            saved += ui.ImageSaveHelper.save_images(seen[-1], "underlight/draft", io.FolderType.output, cls)
+            saved += ui.ImageSaveHelper.save_images(seen[-1], name, io.FolderType.output, cls)
             if job:
                 jobs.arrived(job.prompt_id, place, _file(saved[-1]))
         return io.NodeOutput(torch.cat(seen), ui={"images": saved, "underlight_facts": [{"prompt": draft.words, "seed": draft.seed} for draft in wall]})
