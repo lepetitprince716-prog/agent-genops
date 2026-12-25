@@ -10,7 +10,7 @@ import torch
 from comfy_api.latest import io, ui
 
 from . import area as places
-from . import meeting, pixels, reach
+from . import meeting, pixels, reach, ring
 from .origin import file_of, texts_of
 
 _EDGE = 12
@@ -20,7 +20,7 @@ _SEEN = 4
 @dataclass(frozen=True)
 class CutOut:
     """What the way back needs: the whole picture, the marked area, what was marked out of it, where the cut-out lay, and the file it all came from.
-    `old` is where the picture of the file lies when the paper is larger than it."""
+    `old` is where the picture of the file lies when the paper is larger than it. `outlined` is the place in the size of the cut-out, when a line was drawn around it."""
 
     picture: torch.Tensor
     area: np.ndarray
@@ -28,6 +28,7 @@ class CutOut:
     box: places.Box
     file: Path | None
     old: places.Box | None = None
+    outlined: np.ndarray | None = None
 
 
 Cut = io.Custom("UNDERLIGHT_CUT")
@@ -45,13 +46,14 @@ class CutOutPlace(io.ComfyNode):
                 io.Mask.Input("mark"),
                 io.Float.Input("around", default=2.0, min=1.0, max=8.0, step=0.1, tooltip="How much of the picture the model sees: 1 is the marked place alone, 2 is twice as wide and high."),
                 io.Float.Input("megapixels", default=1.0, min=0.25, max=4.0, step=0.05, tooltip="The size this model draws best."),
+                io.Boolean.Input("outline", default=False, optional=True, tooltip="Draws a magenta line around the marked place, for a model that is told in words what to do there. The line never comes into the finished picture."),
             ],
             outputs=[io.Image.Output("piece", display_name="piece"), io.Mask.Output("place", display_name="place"), Cut.Output("cut", display_name="cut")],
             hidden=[io.Hidden.prompt, io.Hidden.unique_id],
         )
 
     @classmethod
-    def execute(cls, picture: torch.Tensor, mark: torch.Tensor, around: float, megapixels: float) -> io.NodeOutput:
+    def execute(cls, picture: torch.Tensor, mark: torch.Tensor, around: float, megapixels: float, outline: bool = False) -> io.NodeOutput:
         height, width = picture.shape[1:3]
         said = mark.amax(0).float().cpu().numpy()
         area = places.of(said, width, height)
@@ -62,7 +64,11 @@ class CutOutPlace(io.ComfyNode):
         piece = sized(picture[:, rows, columns, :3], across, down)
         inside = torch.from_numpy(area[rows, columns].astype(np.float32))[None, ..., None]
         place = sized(inside, across, down)[..., 0]
-        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, places.kept(said, width, height), box, file_of(cls.hidden)))
+        cut = CutOut(picture, area, places.kept(said, width, height), box, file_of(cls.hidden))
+        if outline:
+            cut = replace(cut, outlined=place[0].numpy() > 0.5)
+            piece = _each(piece, lambda one: ring.drawn(one, cut.outlined))
+        return io.NodeOutput(piece, place.to(piece.device), cut)
 
 
 class Redraw(io.ComfyNode):
@@ -143,6 +149,9 @@ class PutBackWhatChanged(io.ComfyNode):
     @classmethod
     def execute(cls, piece: torch.Tensor, cut: CutOut, edge: int) -> io.NodeOutput:
         box, (height, width) = cut.box, cut.area.shape
+        if cut.outlined is not None:
+            before = sized(cut.picture[:1, box.rows[0], box.rows[1], :3], piece.shape[2], piece.shape[1])[0].float().cpu().numpy()
+            piece = _each(piece[..., :3], lambda one: ring.gone(before, one, cut.outlined))
         goes_on = (box.left > 0, box.top > 0, box.right < width, box.bottom < height)
         reached = []
 
@@ -210,6 +219,10 @@ def sized(image: torch.Tensor, width: int, height: int) -> torch.Tensor:
         return image
     turned = torch.nn.functional.interpolate(image.movedim(-1, 1).float(), size=(height, width), mode="bicubic", antialias=True)
     return turned.movedim(1, -1).clamp(0, 1).to(image)
+
+
+def _each(pictures: torch.Tensor, change: Callable[[np.ndarray], np.ndarray]) -> torch.Tensor:
+    return torch.stack([torch.from_numpy(change(one.float().cpu().numpy())) for one in pictures]).to(pictures)
 
 
 def _bytes(colours: torch.Tensor) -> np.ndarray:

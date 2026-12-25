@@ -89,6 +89,9 @@
    },
    "megapixels": {
     "name": "百萬像素"
+   },
+   "outline": {
+    "name": "描邊"
    }
   }
  },

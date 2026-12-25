@@ -37,6 +37,7 @@
  "card.circle_it.part.reader": "CLIPを読み込む",
  "card.circle_it.part.developer": "VAEを読み込む",
  "card.circle_it.part.said": "プロンプト",
+ "card.circle_it.part.told": "置換",
  "card.circle_it.part.understand": "コンディショニング",
  "card.circle_it.part.nothing": "条件付けゼロアウト",
  "card.circle_it.part.begin": "VAEエンコード",

@@ -25,14 +25,17 @@ _THIN = 4
 @dataclass(frozen=True)
 class Reach:
     """`share` is how much of the new piece counts at every pixel. `beyond`: how much changed outside the mark, as a share of the mark.
-    `everything`: the model drew the whole view anew, so the mark alone counts. `goes_on`: the thing reaches farther than it could be followed."""
+    `everything`: the model drew the whole view anew, so the mark alone counts. `goes_on`: the thing reaches farther than it could be followed. `nothing`: the place looks as it did."""
 
     share: np.ndarray
     beyond: float = 0.0
     everything: bool = False
     goes_on: bool = False
+    nothing: bool = False
 
     def told(self) -> dict[str, object]:
+        if self.nothing:
+            return {"text": "circle.reach.nothing"}
         percent = round(self.beyond * 100)
         if self.everything or self.goes_on:
             return {"text": "circle.reach.everything" if self.everything else "circle.reach.goes_on"}
@@ -51,7 +54,7 @@ def found(old: np.ndarray, new: np.ndarray, marked: np.ndarray, kept: np.ndarray
         across, down = round(width * scale), round(height * scale)
         small = [np.stack([_sized(one[..., c], across, down) for c in range(3)], 2) for one in (old, new)]
         reach = found(*small, *(_sized(one.astype(np.float32), across, down) > 0.5 for one in (marked, kept)), max(edge * scale, 1), goes_on)
-        return Reach(np.where(kept, 0, _sized(reach.share, width, height)).astype(np.float32), reach.beyond, reach.everything, reach.goes_on)
+        return Reach(np.where(kept, 0, _sized(reach.share, width, height)).astype(np.float32), reach.beyond, reach.everything, reach.goes_on, reach.nothing)
 
     alone = area.soft(marked, edge)
     changed = _changed(old, new + meeting.settled(old, new, alone))
@@ -62,7 +65,7 @@ def found(old: np.ndarray, new: np.ndarray, marked: np.ndarray, kept: np.ndarray
     touching = np.unique(parts[marked])
     whole = binary_fill_holes(np.isin(parts, touching[touching > 0]))
     if not whole.any():
-        return Reach(alone)
+        return Reach(alone, nothing=True)
     away = distance_transform_edt(~whole)
     share = _eased(1 - away / (edge + 1))
     share = np.where(changed & ~whole, _eased(1 - away / _SHARP), share)

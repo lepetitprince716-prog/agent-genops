@@ -677,6 +677,15 @@
      }
     ]
    },
+   "optional": {
+    "outline": [
+     "BOOLEAN",
+     {
+      "tooltip": "Draws a magenta line around the marked place, for a model that is told in words what to do there. The line never comes into the finished picture.",
+      "default": false
+     }
+    ]
+   },
    "hidden": {
     "prompt": [
      "PROMPT"
@@ -692,6 +701,9 @@
     "mark",
     "around",
     "megapixels"
+   ],
+   "optional": [
+    "outline"
    ],
    "hidden": [
     "prompt",

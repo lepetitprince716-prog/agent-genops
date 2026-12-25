@@ -20,7 +20,7 @@ try:
     import nodes as core
     import torch
 
-    from underlight.circle import area, cutting, pixels
+    from underlight.circle import area, cutting, pixels, ring
 except ImportError as error:
     raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
 
@@ -41,7 +41,7 @@ class Bench(unittest.TestCase):
         prompt = {"load": {"class_type": "LoadImage", "inputs": {"image": f"{name} [output]"}}, "cut": {"class_type": "UnderlightCutOut", "inputs": {"picture": ["load", 0]}}}
         picture, _ = core.LoadImage().load_image(f"{name} [output]")
         cut_out = type("CutOutPlace", (cutting.CutOutPlace,), {"hidden": SimpleNamespace(prompt=prompt, unique_id="cut")})
-        piece, place, cut = cut_out.execute(picture, torch.from_numpy(mark)[None], settings.get("around", 2.0), settings.get("megapixels", 0.3)).args
+        piece, place, cut = cut_out.execute(picture, torch.from_numpy(mark)[None], settings.get("around", 2.0), settings.get("megapixels", 0.3), settings.get("outline", False)).args
         self.assertEqual(piece.shape[1:3], place.shape[1:])
         self.assertFalse(any(side % area.GRID for side in place.shape[1:]))
         self.back = settings["back"](draw(piece), cut) if "back" in settings else cutting.PutBack.execute(draw(piece), cut, 12, settings.get("same_colours", True))
@@ -126,6 +126,76 @@ class ReachesFurther(Bench):
         fact = self.back.ui["underlight_facts"][0]["reach"]
         self.assertEqual(fact["text"], "circle.reach.beyond")
         self.assertAlmostEqual(fact["percent"], 100 * (180 * 220 / (120 * 140) - 1), delta=15)
+
+
+class IsShownThePlace(Bench):
+    """A line round the mark tells an edit model where. Nobody else ever sees it."""
+
+    MARK = marked(512, 512, (150, 150, 350, 350))
+
+    def drawn_by(self, model, mark=MARK):
+        values = np.random.default_rng(5).integers(110, 130, (512, 512, 3), np.uint8)
+        Image.fromarray(values).save(self.folder / "before.png")
+        file = self.changed("before.png", mark, model, outline=True, back=lambda piece, cut: cutting.PutBackWhatChanged.execute(piece, cut, 12))
+        return values, np.asarray(Image.open(file))
+
+    def test_the_model_sees_the_line_and_what_it_leaves_of_it_does_not_come_into_the_picture(self):
+        seen = []
+        for left in (1.0, 0.5, 0.2):
+            def model(piece):
+                seen.append(piece)
+                plain = torch.full_like(piece, 120 / 255)
+                return plain + (piece - plain) * left
+
+            before, after = self.drawn_by(model)
+            self.assertLess(np.abs(after.astype(int) - before).max(), 13, left)
+            self.assertEqual(self.back.ui["underlight_facts"][0]["reach"], {"text": "circle.reach.nothing"})
+        height, width = seen[0].shape[1:3]
+        line = (seen[0][0].numpy() == ring.COLOUR).all(2)
+        self.assertTrue(line.any())
+        self.assertFalse(line[height // 2, width // 2] or line[2, 2])
+
+    def test_a_thing_that_is_magenta_itself_stays_whole_across_the_line(self):
+        def model(piece):
+            height, width = piece.shape[1:3]
+            down, across = torch.meshgrid(torch.arange(height), torch.arange(width), indexing="ij")
+            ball = (down - height * 0.5) ** 2 + (across - width * 0.72) ** 2 < (width * 0.1) ** 2
+            return torch.where(ball[None, ..., None], torch.tensor([0.9, 0.1, 0.6]), torch.where((piece == torch.from_numpy(ring.COLOUR)).all(-1, keepdim=True), 0.47, piece))
+
+        _, after = self.drawn_by(model)
+        pink = after[..., 0].astype(int) - after[..., 1] > 100
+        rows, columns = np.nonzero(pink)
+        self.assertGreater(pink.sum(), 0.9 * np.pi / 4 * np.ptp(rows) * np.ptp(columns))
+        self.assertGreater(columns.max(), 352)
+
+    def test_a_line_the_model_draws_anew_elsewhere_goes_and_a_thin_red_one_stays(self):
+        def model(piece):
+            height, width = piece.shape[1:3]
+            down, across = torch.meshgrid(torch.arange(height), torch.arange(width), indexing="ij")
+            far = ((down - height * 0.5) ** 2 + (across - width * 0.5) ** 2) ** 0.5 / width
+            plain = torch.where((piece == torch.from_numpy(ring.COLOUR)).all(-1, keepdim=True), 0.47, piece)
+            for radius, colour in ((0.12, [0.9, 0.0, 0.62]), (0.06, [0.8, 0.1, 0.1])):
+                plain = torch.where(((far - radius).abs() < 0.004)[None, ..., None], torch.tensor(colour), plain)
+            return plain
+
+        before, after = self.drawn_by(model)
+        self.assertLess((np.minimum(after[..., 0], after[..., 2]).astype(int) - after[..., 1]).max(), 25)
+        self.assertGreater((after[..., 0].astype(int) - after[..., 1] > 100).sum(), 200)
+
+    def test_strokes_of_a_brush_get_one_smooth_line_and_a_mark_at_the_edge_a_whole_one(self):
+        strokes = np.zeros((400, 400), bool)
+        for number, top in enumerate(range(120, 260, 28)):
+            strokes[top:top + 20, 40 + number % 2 * 12:240] = True
+        line = ring.drawn(np.zeros((400, 400, 3), np.float32), strokes).any(2)
+        self.assertFalse(line[122:250, 54:238].any())
+        self.assertFalse(line[:, :24].any())
+        for row in range(130, 250):
+            self.assertTrue(line[row, 240:248].all() and line[row, 40:44].any() | line[row, 32:40].any(), row)
+        corner = np.zeros((400, 400), bool)
+        corner[250:, 300:] = True
+        line = ring.drawn(np.zeros((400, 400, 3), np.float32), corner).any(2)
+        self.assertTrue(line[300, 292:300].all() and line[300, -8:].all() and line[-8:, 350].all())
+        self.assertFalse(line[300, 200] or line[-8:, 200].any())
 
 
 class Redraw(unittest.TestCase):

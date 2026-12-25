@@ -64,6 +64,7 @@
      "reader",
      "developer",
      "said",
+     "told",
      "model",
      "read",
      "nothing",
@@ -127,6 +128,7 @@
        "reader",
        "developer",
        "said",
+       "told",
        "read",
        "nothing",
        "seen",
@@ -240,6 +242,7 @@
    "reader": "part.reader",
    "developer": "part.developer",
    "said": "part.said",
+   "told": "part.told",
    "model": "part.model",
    "read": "part.read",
    "nothing": "part.nothing",
@@ -289,7 +292,8 @@
     1
    ],
    "around": 2.0,
-   "megapixels": 1.0
+   "megapixels": 1.0,
+   "outline": true
   }
  },
  "reader": {
@@ -315,6 +319,17 @@
    ]
   }
  },
+ "told": {
+  "class_type": "StringReplace",
+  "inputs": {
+   "string": "Inside the magenta ring, do this: {}\nThen remove the magenta ring. Keep everything else unchanged.",
+   "find": "{}",
+   "replace": [
+    "said",
+    0
+   ]
+  }
+ },
  "model": {
   "class_type": "UNETLoader",
   "inputs": {
@@ -330,7 +345,7 @@
     0
    ],
    "text": [
-    "said",
+    "told",
     0
    ]
   }

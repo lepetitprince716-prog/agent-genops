@@ -595,6 +595,15 @@
      }
     ]
    },
+   "optional": {
+    "outline": [
+     "BOOLEAN",
+     {
+      "tooltip": "Draws a magenta line around the marked place, for a model that is told in words what to do there. The line never comes into the finished picture.",
+      "default": false
+     }
+    ]
+   },
    "hidden": {
     "prompt": [
      "PROMPT"
@@ -610,6 +619,9 @@
     "mark",
     "around",
     "megapixels"
+   ],
+   "optional": [
+    "outline"
    ],
    "hidden": [
     "prompt",
@@ -1644,6 +1656,70 @@
   "api_node": false,
   "price_badge": null,
   "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "StringReplace": {
+  "input": {
+   "required": {
+    "string": [
+     "STRING",
+     {
+      "multiline": true
+     }
+    ],
+    "find": [
+     "STRING",
+     {
+      "multiline": true
+     }
+    ],
+    "replace": [
+     "STRING",
+     {
+      "multiline": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "string",
+    "find",
+    "replace"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "STRING"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "STRING"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "StringReplace",
+  "display_name": "Replace Text",
+  "description": "",
+  "python_module": "comfy_extras.nodes_string",
+  "category": "text",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": [
+   "replace",
+   "find and replace",
+   "substitute",
+   "swap text"
+  ],
   "essentials_category": null,
   "has_intermediate_output": false
  }

@@ -89,6 +89,9 @@
    },
    "megapixels": {
     "name": "メガピクセル"
+   },
+   "outline": {
+    "name": "輪郭線"
    }
   }
  },

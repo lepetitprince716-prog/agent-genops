@@ -89,6 +89,9 @@
    },
    "megapixels": {
     "name": "메가픽셀"
+   },
+   "outline": {
+    "name": "윤곽선"
    }
   }
  },

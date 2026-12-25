@@ -14,6 +14,7 @@
  "trouble.no_such_picture.bring_picture": "別の絵を選ぶ",
  "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。",
  "circle.reach.inside": "囲んだ所の外は何も変わっていません。",
+ "circle.reach.nothing": "囲んだところは変わりませんでした。もう一度描くか、言い方を変えてみてください。",
  "circle.reach.beyond": "変化は囲んだ所を越えて、その物の端まで及びました。囲んだ面積の {percent}% ぶん広がっています。",
  "circle.reach.everything": "モデルが全体を描き直したため、囲んだ所だけを使いました。",
  "circle.which_model": "klein：色、服、表情、眼鏡、髪型、看板の文字、物を足す、物を消す。anima：そこにある物を別の物にすること。たとえばグラスをマグカップに。窓の外の時間や天気は部屋の光も変わるので、change_by_words のカードを使ってください。手の直しはどちらでもたいてい失敗するので、そう伝えてください。合う方がまだダウンロードされていなければ、その大きさを伝え、もう一方も提案してください。",

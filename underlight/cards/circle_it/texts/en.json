@@ -37,6 +37,7 @@
  "card.circle_it.part.reader": "Load CLIP",
  "card.circle_it.part.developer": "Load VAE",
  "card.circle_it.part.said": "Prompt",
+ "card.circle_it.part.told": "Replace Text",
  "card.circle_it.part.understand": "Conditioning",
  "card.circle_it.part.nothing": "Conditioning Zero Out",
  "card.circle_it.part.begin": "VAE Encode",

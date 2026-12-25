@@ -37,6 +37,7 @@
  "card.circle_it.part.reader": "載入 CLIP",
  "card.circle_it.part.developer": "載入 VAE",
  "card.circle_it.part.said": "提示詞",
+ "card.circle_it.part.told": "取代",
  "card.circle_it.part.understand": "條件編碼",
  "card.circle_it.part.nothing": "條件設定（歸零）",
  "card.circle_it.part.begin": "VAE 編碼",

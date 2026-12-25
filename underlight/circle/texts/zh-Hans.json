@@ -14,6 +14,7 @@
  "trouble.no_such_picture.bring_picture": "换一张图",
  "trouble.not_a_picture": "{given} 打不开，它可能不是图片。PNG、JPEG、WebP 和 TIFF 都可以。",
  "circle.reach.inside": "圈外没有任何改动。",
+ "circle.reach.nothing": "圈里没有变化。再画一次，或者换个说法。",
  "circle.reach.beyond": "改动超出了圈，一直到这样东西的边缘：多出圈内面积的 {percent}%。",
  "circle.reach.everything": "模型把整个画面都重画了，所以只取了圈里的地方。",
  "circle.which_model": "klein：颜色、衣服、表情、眼镜、发型、招牌上的字，添一样东西，去掉一样东西。anima：原地换成别的东西，比如玻璃杯换成马克杯。窗外的时间和天气会连屋里的光一起变，用 change_by_words 这张卡。修手两个多半都不行，要照实说。如果更合适的那个还没下载，把大小告诉对方，同时提供另一个。",

@@ -37,6 +37,7 @@
  "card.circle_it.part.reader": "CLIP 로드",
  "card.circle_it.part.developer": "VAE 로드",
  "card.circle_it.part.said": "프롬프트",
+ "card.circle_it.part.told": "바꾸기",
  "card.circle_it.part.understand": "컨디셔닝",
  "card.circle_it.part.nothing": "조건 (0으로 출력)",
  "card.circle_it.part.begin": "VAE 인코드",
