@@ -1,4 +1,4 @@
-"""The same picture in 4K, in one run: drawn, gone over once more somewhat larger, enlarged."""
+"""The same picture in 4K, in one run: drawn, gone over once more somewhat larger where the model gains by it, enlarged."""
 from __future__ import annotations
 
 from typing import Any
