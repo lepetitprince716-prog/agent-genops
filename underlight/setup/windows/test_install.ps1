@@ -252,7 +252,8 @@ try {
     $Near.listen = 0.5
     Assert-Equal 'none' (Get-From 'crawls', 'good') 'a slow place'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'its bytes and those of the next one fit together'
-    Assert-Equal 'True' ([int]("$(@($asked) -like 'good*')" -replace '\D') -gt 0) 'only the rest came from the other'
+    $rests = @(@($asked) -like 'good*' | ForEach-Object { [int]($_ -replace '\D') })
+    Assert-Equal 'True' ($rests.Count -gt 0 -and $rests -notcontains 0) 'only the rest came from the other'
     Assert-Equal 1 $script:Notes.Count 'and one line says so'
     Assert-Equal 'none' (Get-From 'silent', 'crawls', 'good') 'a place that says nothing'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'the file is whole again'
