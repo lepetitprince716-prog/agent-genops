@@ -17,7 +17,6 @@ export async function imagine() {
   if (!ask) return
   sent(idea)
 }
-export const rewrite = its => ({ idea: its.idea || its.title, sheet: its.sheet, card: its.card, model: its.choice, settings: its.by_hand })
 
 /** As soon as the words are on the sheet the press itself lies there. */
 export const isOnItsWay = ask => !desk.heard[ask.sheet]?.versions.some(({ made_at, card }) => card && made_at >= ask.made_at)
