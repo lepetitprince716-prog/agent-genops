@@ -125,7 +125,7 @@ function arrange() {
   for (const one of order) { one.show(undefined, linesOf(one.its)); size(one) }
   const all = [...known.values()], { cols, size: large } = lines.columns || {}, inRow = cols || linesOf(order[0].its).inRow
   const most = cols ? widthOf({ across: cols, size: large, gap: SPREAD.between }) : wide < THIN ? wide : Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
-  element.style.setProperty('--run', `${most}px`)
+  element.style.setProperty('--feed-wide', `${most}px`)
   run.style.cssText = `--in-row:${inRow};--between:${cols ? `${lines.columns.alone ? SPREAD.close : SPREAD.rows}px ${SPREAD.between}px` : `${BETWEEN}px`}`
   if (stays) rolls.scrollTop += stays.one.element.getBoundingClientRect().top - rolls.getBoundingClientRect().top - Math.min(stays.off, 0)
 }

@@ -514,6 +514,13 @@ class Page(unittest.TestCase):
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"""(from|import\(?) ?['"`]/underlight/page/""", path.name)
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_no_script_gives_a_colour_of_the_room_another_meaning(self):
+        colours = {name for name, value in re.findall(r"(--[\w-]+):\s*([^;}]+)", (self.PAGE / "room.css").read_text(encoding="utf-8")) if re.match(r"#|rgb|hsl|color-mix|var\(", value)}
+        self.assertIn("--run", colours)
+        for path in self.PAGE.rglob("*.js"):
+            given = re.findall(r"setProperty\(\s*['\"`](--[\w-]+)|\[['\"`](--[\w-]+)['\"`],|(?<![\w(-])(--[\w-]+):", path.read_text(encoding="utf-8"))
+            self.assertEqual(colours & {name for names in given for name in names}, set(), path.name)
+
     def test_every_script_can_be_read(self):
         """Two changes that each were fine can meet in a script no browser takes, and then the page stays empty."""
         scripts = [str(path) for folder in (self.PAGE, self.PAGE.parents[1] / "editor") for path in folder.rglob("*.js")]

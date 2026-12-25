@@ -78,9 +78,18 @@ function fit(text) {
 /** The page of the book ends between two lines, however low its sheet is. */
 function wholeLines() {
   prompt.style.removeProperty('--fits')
-  prompt.style.setProperty('--fits', Math.max(1, Math.floor((prompt.clientHeight + 1) / parseFloat(getComputedStyle(prompt).lineHeight))))
+  const line = parseFloat(getComputedStyle(prompt).lineHeight)
+  prompt.style.setProperty('--fits', Math.max(1, Math.floor((prompt.clientHeight + 1) / line)))
+  for (const [name, high] of [['--book-line', line], ['--rest-wide', all?.offsetWidth ?? 0]]) body.style.setProperty(name, `${high}px`)
 }
-const whenRoomChanges = new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() })
+/** Beside a picture that lies there large, what the AI thought out gives up a line or two before anything runs over its edge. True when some of it is not to be seen. */
+function giveWay() {
+  body.style.removeProperty('--says')
+  const thought = document.body.classList.contains('batch') && !desk.reads && body.querySelector('.added'), over = thought ? body.scrollHeight - body.clientHeight : 0
+  if (over > 0) body.style.setProperty('--says', Math.max(1, Math.floor((thought.clientHeight - over + 1) / parseFloat(getComputedStyle(thought).lineHeight))))
+  return over > 0
+}
+const whenRoomChanges = new ResizeObserver(() => { if (body.hidden) return; const gave = giveWay(); if (prompt.classList.contains('longer')) wholeLines(); else if (gave && all) all.hidden = false })
 for (const one of [form, ...form.children]) whenRoomChanges.observe(one)
 
 /** Arrow up in the empty slip brings the last sentence back. */
@@ -296,10 +305,10 @@ view(() => {
     prompt.readOnly = !yours
     prompt.classList.toggle('changed', desk.prompt !== null)
     fit(prompt)
-    const longer = prompt.scrollHeight > prompt.clientHeight + 2
+    const gave = giveWay(), longer = prompt.scrollHeight > prompt.clientHeight + 2
     prompt.classList.toggle('longer', longer && !desk.reads)
     if (longer) wholeLines()
-    all.hidden = !longer && !desk.reads
+    all.hidden = !longer && !desk.reads && !gave
   }
   const its = ['rest', 'made', 'dials'].includes(kind) && outside(), about = its && its.about()
   beyond.hidden = !about

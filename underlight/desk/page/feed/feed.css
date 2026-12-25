@@ -34,7 +34,7 @@
 
 /* all of them, or those with a heart; and how many at a glance */
 .feed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative }
-.over { flex: none; width: min(var(--run, 100%), 100% - 2 * var(--side-gap)); margin: 8px auto 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-small) }
+.over { flex: none; width: min(var(--feed-wide, 100%), 100% - 2 * var(--side-gap)); margin: 8px auto 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-small) }
 .which, .glances { display: flex; align-items: center; gap: 2px }
 .pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
 .pick:hover { color: var(--text) }
@@ -45,7 +45,7 @@
 .glances .pick:last-child { margin-inline-end: -10px }
 
 .rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -4px; padding: 12px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
-.presses { width: var(--run); max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--in-row, 1), minmax(0, 1fr)); gap: var(--between, 24px); align-items: start }
+.presses { width: var(--feed-wide); max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--in-row, 1), minmax(0, 1fr)); gap: var(--between, 24px); align-items: start }
 .feed-end { height: 1px }
 
 .press { min-width: 0; content-visibility: auto; contain-intrinsic-block-size: auto 600px; overflow-clip-margin: 40px; display: grid; --quiet: var(--soft); color: var(--text) }
@@ -103,6 +103,7 @@
 .bare .cells figure { position: relative }
 .bare .cells figcaption { position: absolute; inset: auto 0 0; height: 48px; padding: 0 6px; align-items: end; border-radius: 0 0 2px 2px; color: #F1FBF7; pointer-events: none; & .acts { color: inherit } & .act { color: inherit; pointer-events: auto; filter: drop-shadow(0 0 3px rgb(0 8 12 / .7)) } }
 .bare .cells figure:is(:hover, :focus-within) figcaption { background: linear-gradient(transparent, rgb(0 8 12 / .66)) }
+.bare .cells figcaption .run { inset: auto 6px 6px }
 .alone > .its-words { display: none }
 .alone figcaption { min-height: 0; height: 8px; overflow: hidden; visibility: hidden }
 /* what has no room beside the heart falls into a second row that is not shown */

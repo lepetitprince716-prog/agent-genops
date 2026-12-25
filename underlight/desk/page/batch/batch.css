@@ -56,9 +56,15 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .answer .at > .seen { grid-column: 2; display: block; width: 100%; height: auto; margin: 2px 0 6px; border-radius: 2px }
 .batch #work .said textarea { max-height: 6lh; overflow-y: hidden; scrollbar-width: thin; &.scrolls { overflow-y: auto } }
 .batch #work .told > .act.reads { align-self: flex-end; min-height: 30px }
+.batch #work .told:not(.whole) > .added { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--says, none); overflow: hidden }
+/* the way to the rest stands at the end of the last line */
+.batch #work .told:not(.whole) > .prompt.longer:not(:focus) {
+  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - 1lh) no-repeat, linear-gradient(to right, #000 calc(100% - var(--rest-wide, 80px) - 60px), transparent calc(100% - var(--rest-wide, 80px) - 4px)) 0 100% / 100% 1lh no-repeat;
+  & ~ .act.reads { position: relative; min-height: var(--book-line, 24px); margin-top: calc(-1 * var(--book-line, 24px)) }
+}
 .batch #work .told > .prompt { flex: 0 1 auto; min-height: 2lh; max-height: none }
 .batch #work .told > .prompt.longer:not(:focus) { max-height: calc(min(var(--lines), var(--fits, 99)) * 1lh) }
-.batch #work .told.whole { flex: 1 1 auto; & > .prompt { max-height: none } }
+.batch #work .told.whole { flex: 1 0 auto; & > .prompt { max-height: none; overflow: visible } }
 .batch #work > .slip.first { min-height: 108px; margin-top: 10px; --slip-by: 12px; flex: 1 1 108px; max-height: 240px; &, & :is(textarea, .ul-read) { font: var(--type-sentence) } }
 .batch #work > .slip.first textarea { height: 100%; max-height: 100% }
 .batch #work > :is(.say, .foot) { margin: auto calc(-1 * var(--space-reach)) 0; padding-top: 14px; display: flex; flex-flow: column nowrap; gap: 12px; align-items: stretch }
@@ -115,7 +121,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 @media (min-width: 1500px) { body.batch #table { --side: 430px } }
 @media (min-width: 701px) and (max-width: 840px) { body.batch #table { --side: 330px } .dealt { --label: 58px } }
 /* a low page: the rows move together before anything leaves it */
-@media (min-width: 701px) and (max-height: 940px) { .dealt { --row: 37px; margin-top: 6px } .batch #work { padding-block: 12px } .batch #work > .told { --lines: 5; min-height: 50px; margin-top: 8px } .batch #work > .say > .slip { min-height: 52px } .batch #work .key { min-height: 52px } .batch #work > :is(.say, .foot) { padding-top: 10px; gap: 10px } }
+@media (min-width: 701px) and (max-height: 940px) { .dealt { --row: 37px; margin-top: 6px } .batch #work { padding-block: 12px } .batch #work > .told { --lines: 5; min-height: 76px; margin-top: 8px; &:has(> .added) { min-height: 104px } } .batch #work > .say > .slip { min-height: 52px } .batch #work .key { min-height: 52px } .batch #work > :is(.say, .foot) { padding-top: 10px; gap: 10px } }
 @media (max-width: 700px) {
   body.batch #table { display: flex; flex-direction: column; flex: none; align-items: stretch }
   .batch #stage, .batch #work { width: 100%; flex: none; height: auto; min-height: 0 }
