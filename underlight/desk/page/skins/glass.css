@@ -4,16 +4,18 @@
 :root:root {
   --clear: color-mix(in srgb, var(--sheet) 40%, transparent); --thick: color-mix(in srgb, var(--sheet) 72%, transparent); --tint: color-mix(in srgb, var(--text) 9%, transparent); --tint-more: color-mix(in srgb, var(--text) 17%, transparent);
   --frost: blur(26px) contrast(.55) brightness(calc(.5 + 1 * var(--bright))) saturate(calc(2.6 - 1.5 * var(--bright))); --rim-light: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent); --side-by: 0; --caret: var(--you);
+  /* tools with a root of their own are reached by names only */
+  --ring: none; --chosen: var(--tint-more); --chosen-round: 10px; --view-round: 14px; --slip-round: 14px; --slip-lift: none; --slip-grain: 0; --slip-full: var(--tint); --slip-ink: var(--text); --slip-empty: var(--tint); --slip-empty-ink: var(--text); --slip-focus: color-mix(in srgb, var(--text) 40%, transparent);
 
   & .fox, & .lamp, & .slip::before, & .paper::before, & .paper::after, & .sheet::before, & .inside::before { display: none }
   & .sheet, & .menu { --on: 0 !important }
+  & .sheet { --leaf: color-mix(in srgb, var(--sheet) calc(74% + 18% * var(--bright)), var(--ground)) }
   & .sheet > .paper { border-radius: 20px; background-color: var(--clear); backdrop-filter: var(--frost) }
 
   /* what is chosen has a clear field behind it instead of a pencil line */
   & .pen:not(.run-line, .frame-line, .way-line, .lead-line) { display: none }
   & .run-line path { filter: none; stroke: var(--you); stroke-width: 4 }
   & .opt { border-radius: 10px }
-  & .opt:is(:has(:checked), [aria-pressed=true]) { background: var(--tint-more) }
   & .key { border-radius: 14px }
 
   /* the pictures go on under the slip and to the lower edge */
@@ -56,7 +58,7 @@
 
   /* the seven envelopes are one bar of words that floats at the foot */
   & #bags { display: flex; justify-content: center; width: max-content; max-width: calc(100vw - 24px); height: auto; min-height: 0; margin: 0 auto; padding: 5px; gap: 2px; border-radius: 18px; overflow: auto hidden; scrollbar-width: none; background: var(--clear); backdrop-filter: var(--frost); box-shadow: 0 14px 40px rgb(0 8 12 / .4), var(--rim-light) }
-  & body:not(.feeding) #bags { margin-block: 12px }
+  & body:not(.feeding) { --gap: 24px; & #bags { margin-block: 12px } }
   & .feeding #bags { inset: auto 0 16px; translate: 0 0 }
   & .bag { display: block; height: auto; translate: 0 0; &::before { display: none } }
   & :is(.peek, .names, .leaf) { display: none }
@@ -73,9 +75,11 @@
   /* the large view: the picture alone in the dark, beside it one pane */
   & .contact.one { padding-inline: 0; &::after { display: none } & > .paper { display: none } & .view { border-radius: 14px } }
   & #work > .paper { background-color: var(--clear) }
-  & .batch #work { border-radius: 20px }
+  & #work { border-radius: 20px }
+  /* a panel that rolls has its ground itself, and its button gets one only while something rolls under it */
+  & :is(.low, .tall.circling) .words { background: var(--clear); backdrop-filter: var(--frost); --foot-cover: none; & > .paper { display: none } & :is(.foot, .knob-foot, .last-row) { animation: covers 1ms linear; animation-timeline: scroll() } }
+  & .stage :is(.view, video, model-viewer) { border-radius: 14px }
   & .said { background: none; color: var(--text); box-shadow: none; --caret: var(--you) }
-  & .slip:not(.first), & .slip.first:not(.dock *) { border-radius: 14px; background: var(--tint); color: var(--text); box-shadow: none }
   & .brothers button { padding: 0; gap: 3px; border-radius: 10px; background: none; color: var(--soft); box-shadow: none; & :is(img, i) { border-radius: 10px } }
   & .brothers [aria-current] { color: var(--text); & img { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--text) } }
 
@@ -83,7 +87,7 @@
   & .menu-glass { border-radius: 20px }
   & .menu-set { border-radius: 12px; background: var(--tint); color: var(--text); --quiet: var(--soft); --here: var(--text); box-shadow: none; rotate: none !important }
   & .menu-set.now { background: var(--tint-more); box-shadow: none }
-  & .menu { --ink: var(--text); --ink-soft: var(--soft); --lead-lit: var(--lead-off); --tick-lit: var(--tick-off); --slip-empty: var(--tint-more); --slip-empty-ink: var(--text); --focus: inherit; border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: 0 24px 64px rgb(0 8 12 / .5), var(--rim-light) }
+  & .menu { --ink: var(--text); --ink-soft: var(--soft); --lead-lit: var(--lead-off); --tick-lit: var(--tick-off); --focus: inherit; border-radius: 20px; background: var(--thick); backdrop-filter: var(--frost); box-shadow: 0 24px 64px rgb(0 8 12 / .5), var(--rim-light) }
   & .piece { border-radius: 10px; & .under-lamp { padding: 0; border-radius: 7px; overflow: hidden; background: none; box-shadow: none } & .said-it { border-radius: 7px; background: color-mix(in srgb, var(--sheet) 62%, transparent); box-shadow: none } & .slip-of { background: none; color: var(--text) } & .turned::before { background: var(--you) } & .flap { display: none } }
   & .called { border-radius: 9px }
   & .theme:has(:checked) .called { background: var(--tint-more) }
@@ -104,4 +108,5 @@
 }
 @media (hover: hover) { :root:root .press:not(:hover, :focus-within, .arriving, .tells) .its-words { opacity: 0 } }
 @media (hover: none) { :root:root .press:not(.arriving, .tells) .its-words { display: none } }
-@media (max-width: 560px) { :root:root { & .dock { padding-inline: 18px 12px } & .slip-low.feeding:not(.blank-room) { & #work { bottom: 80px } & #table { --foot: 176px } } } }
+@keyframes covers-around { 0%, 100% { box-shadow: 0 0 0 100vmax var(--leaf) } }
+@media (max-width: 560px) { :root:root { & .circling .before .key { --foot-cover: transparent; animation: covers-around 1ms linear; animation-timeline: scroll(); &:disabled { background: color-mix(in srgb, var(--text) 20%, var(--leaf)); color: color-mix(in srgb, var(--text) 64%, var(--leaf)) } } & .dock { padding-inline: 18px 12px } & .slip-low.feeding:not(.blank-room) { & #work { bottom: 80px } & #table { --foot: 176px } } } }

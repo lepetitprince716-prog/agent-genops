@@ -591,7 +591,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   function arrange() {
     const box = $('.room').getBoundingClientRect(), shape = now.size[0] / now.size[1]
     const fits = (wide, high) => high < 120 ? 0 : Math.min(wide, high * shape)
-    const beside = box.width > 620 && box.height > 600 && fits(box.width - 340, box.height - 168) > fits(box.width, box.height - 398)
+    const beside = box.width > 620 && fits(box.width - 340, box.height - 168) > fits(box.width, box.height - 398)
     $('.room').classList.toggle('beside', beside)
     // on a phone how it is drawn goes by with the other values
     const how = $('.how'), place = $(box.width > 640 ? '.foot' : '.panel')

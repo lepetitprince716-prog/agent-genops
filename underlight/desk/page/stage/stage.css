@@ -13,7 +13,7 @@
 #undo:disabled { display: none }
 
 .view { position: relative; container-type: size; display: grid; place-items: center }
-.set { position: relative; width: min(100cqw, 100cqh * var(--shape, 1.46)); aspect-ratio: var(--shape, 1.46); border-radius: 2px; overflow: hidden; background: #9F9F9F; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 3px }
+.set { position: relative; width: min(100cqw, 100cqh * var(--shape, 1.46)); aspect-ratio: var(--shape, 1.46); border-radius: var(--view-round, 2px); overflow: hidden; background: #9F9F9F; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 3px }
 .set.busy, .set.busy * { cursor: grabbing }
 .set.over { cursor: move }
 .set.by-hand { outline: 0 }

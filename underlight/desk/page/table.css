@@ -153,12 +153,12 @@
   .circling .stage { flex: 0 1000 calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head)); min-height: 34dvh; container-type: size }
   .circling .words { flex: 1 1 auto; min-height: 0 }
   .circling .words > :not(.before) { flex: none }
-  .circling .before { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-sheet)); padding-inline: var(--space-sheet) }
+  .circling .before { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin: -6px calc(-1 * var(--space-sheet)) 0; padding: 6px var(--space-sheet) 0 }
   .circling .before > * { flex: none }
   .circling .before > :only-child { flex: 1 0 auto; display: flex; flex-direction: column }
   .circling .before > :only-child > :not(.key) { flex: none }
   .circling .before .foot { display: contents }
-  .circling .before .key { position: sticky; z-index: 1; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 100vmax var(--leaf); clip-path: inset(-8px -100vmax -40px) }
+  .circling .before .key { position: sticky; z-index: 1; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 100vmax var(--foot-cover, var(--leaf)); clip-path: inset(-8px -100vmax -40px) }
   /* half see-through, it would let what scrolls below it shine through with its ground */
   .circling .before .key:disabled { opacity: 1; background: color-mix(in srgb, #17242A 50%, var(--leaf)) }
   .with-tool { padding: 8px var(--space-sheet) 14px; width: 100cqw }

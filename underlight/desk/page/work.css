@@ -290,8 +290,8 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
   @media (max-height: 560px) { & > .told { display: none } }
   & .knob-foot { grid-column: 1 / -1; justify-self: stretch; width: auto }
 }
-.low.circling .words { --foot: sticky; --foot-below: 12px; --foot-ground: var(--leaf); --foot-fade: '' }
-.low.dials .knob-foot, .low.circling .before .foot { position: sticky; z-index: 2; bottom: 0; margin: 0 calc(-1 * var(--space-sheet)); padding: 6px var(--space-sheet) 12px; background: var(--leaf) }
+.low.circling .words { --foot: sticky; --foot-below: 12px; --foot-ground: var(--foot-cover, var(--leaf)); --foot-fade: '' }
+.low.dials .knob-foot, .low.circling .before .foot { position: sticky; z-index: 2; bottom: 0; margin: 0 calc(-1 * var(--space-sheet)); padding: 6px var(--space-sheet) 12px; background: var(--foot-cover, var(--leaf)) }
 /* it fades there until its end is reached */
 .low.taken .words { timeline-scope: --rolls; & > .before { scroll-timeline: --rolls } & > .foot { position: relative } }
 .low.dials .knob-foot::before, .low.circling .before .foot::before, .tall.circling .last-row::before, .low.taken .words > .foot::before, .low:not(.dials, .connect, .taken, .circling) .words > .whole:not([hidden]) ~ .say::after {

@@ -15,25 +15,26 @@
 .key.low { background: none; color: var(--here); font: var(--type-word); padding: 0 6px; min-width: 0 }
 
 .slip {
-  flex: 1; position: relative; display: flex; min-width: 0; padding: var(--slip-by, 10px) var(--space-reach); border-radius: 8px; font: var(--type-sentence); color: var(--you-ink); background: var(--yours); transition: background-color .2s;
-  box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); cursor: text
+  flex: 1; position: relative; display: flex; min-width: 0; padding: var(--slip-by, 10px) var(--space-reach); border-radius: var(--slip-round, 8px); font: var(--type-sentence); color: var(--slip-ink, var(--you-ink)); background: var(--slip-full, var(--yours)); transition: background-color .2s;
+  box-shadow: var(--slip-lift, 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5)); cursor: text
 }
-.slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(../paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
+.slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(../paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: var(--slip-grain, .5); pointer-events: none }
 .slip :is(textarea, .ul-read) { font: var(--type-sentence); text-wrap: pretty }
 .slip > .ul-read { max-height: min(40dvh, 5lh) }
 .slip > .ul-read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
 .slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; resize: none; padding: 0; margin: 0; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
 .slip textarea:focus-visible { outline: none }
-.slip:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
+.slip:has(textarea:focus-visible) { outline: 3px solid var(--slip-focus, var(--focus)); outline-offset: 2px }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }
 
 .opt { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 72px; height: 60px; padding: 9px 10px 4px; color: var(--quiet); white-space: nowrap; cursor: pointer }
 .opt i { flex: none; display: block; border: 2px solid currentColor; margin: auto }
-.opt:has(:checked), .opt[aria-pressed=true] { color: var(--here) }
+.opt:has(:checked), .opt[aria-pressed=true] { color: var(--here); background: var(--chosen, none); border-radius: var(--chosen-round, 0) }
 .opt:hover { color: var(--here) }
 .opt input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .opt:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 3px }
 .pen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.ring-line { display: var(--ring, block) }
 .ring-line path { fill: none; stroke: var(--mark); stroke-width: 2.2; stroke-linecap: round; filter: url(#lead) }
 .opt:not(:has(:checked), [aria-pressed=true]) > .pen { display: none }
 .several .opt:has(.for-what) { display: flex; flex-flow: row wrap; align-items: baseline; justify-content: flex-start; gap: 0 7px; height: auto; min-height: 40px; padding-block: 7px; white-space: normal; text-align: start; & > .for-what { flex: 0 0 100% } }
