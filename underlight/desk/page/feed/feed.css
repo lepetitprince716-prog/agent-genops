@@ -132,7 +132,7 @@
 
 /* the envelopes show their names and what looks out of them, and rise when somebody comes */
 .feeding #bags { position: fixed; inset: auto var(--side-gap) 0; margin: 0; z-index: 5; translate: 0 calc(100% - 82px); transition: translate .2s }
-.feeding #bags:is(:hover, :focus-within), .feeding.opened #bags { translate: 0 0 }
+.feeding #bags:is(:hover, :focus-within), .feeding.opened #bags { translate: 0 var(--risen, 0px) }
 .feeding #bags:not(:hover, :focus-within) .names { opacity: 0 }
 .blank-room.feeding #bags { translate: 0 0; & .names { opacity: 1 } }
 /* they stand on a shelf, so that no half word looks out between them */

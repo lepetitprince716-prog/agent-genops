@@ -25,8 +25,7 @@
 
 /* laid down for good: the pictures and the slip make room for it */
 .menu-glass.lies-there { position: fixed; right: var(--side-gap); left: auto; width: 372px; max-height: none; box-shadow: none; & > .menu-body { flex: 1 } }
-.settings-lie.feeding #table { padding-inline-end: 392px }
-.settings-lie.slip-low.feeding #work { right: 392px }
+.settings-lie.feeding { --lie: 392px; & #table { padding-inline-end: var(--lie) } }
 .settings-lie .opens[data-menu=settings] { display: none }
 
 .pins { margin-inline-start: auto; &[aria-pressed=true] svg { fill: currentColor } }

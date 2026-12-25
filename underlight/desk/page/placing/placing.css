@@ -4,10 +4,13 @@
 .slip-moves #work { z-index: 12; & .dock { box-shadow: 0 2px 4px rgb(0 8 12 / .4), 0 26px 60px rgb(0 8 12 / .6) } }
 .slip-holds #work { transition: translate .12s ease-out }
 
-.slip-low.feeding #work, .slip-free.feeding #work { position: fixed; margin: 0; width: min(820px, 100vw - 2 * var(--side-gap)); z-index: 6 }
-.slip-low.feeding #work { left: 0; right: 0; bottom: 96px; margin-inline: auto; display: flex; flex-direction: column-reverse }
+.slip-low.feeding #work, .slip-free.feeding #work { position: fixed; margin: 0; width: min(820px, 100vw - 2 * var(--side-gap) - var(--lie, 0px)); z-index: 6 }
+.slip-low.feeding #work { left: 0; right: var(--lie, 0px); bottom: 96px; margin-inline: auto; display: flex; flex-direction: column-reverse }
 .slip-low.feeding #table { --foot: 206px }
 .slip-low.feeding::after { height: 118px }
+/* the envelopes do not rise under a slip that lies on them, and it makes room for one that is open */
+.slip-low.feeding:not(.opened) { --risen: calc(100% - 82px); & #bags .names { opacity: 0 } }
+.slip-low.feeding.opened .dock:not(:focus-within) { opacity: 0; pointer-events: none }
 .slip-free .dock { box-shadow: 0 2px 4px rgb(0 8 12 / .4), 0 22px 52px rgb(0 8 12 / .56) }
 .slip-low.feeding #work > :is(#notes, #tasks):not(:empty), .slip-low.feeding #work > :is(.beyond, .before, .say):not([hidden], :empty) { border-radius: 3px 3px 0 0 }
 .feeding #work:has([aria-expanded=true]) { z-index: 9 }
