@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import binary_fill_holes, distance_transform_edt, find_objects, gaussian_filter, label
+from scipy.ndimage import binary_fill_holes, distance_transform_edt, find_objects, label
 
 COLOUR = np.array((1, 0, 2 / 3), np.float32)
 WIDTH = 9
-_TINTED, _PURE, _THIN, _BESIDE = 0.06, 0.4, 7, 3
+_SOME, _MOST, _THIN, _BESIDE = 0.08, 0.45, 7, 3
 
 
 def drawn(piece: np.ndarray, marked: np.ndarray) -> np.ndarray:
@@ -17,28 +17,37 @@ def drawn(piece: np.ndarray, marked: np.ndarray) -> np.ndarray:
 
 def gone(before: np.ndarray, after: np.ndarray, marked: np.ndarray) -> np.ndarray:
     """`after` without what the model left of the line, and without a line it drew anew elsewhere. A thing that is magenta itself is thicker than a line and stays."""
-    tint = _tint(after)
-    more = tint - _tint(before)
-    left = _thin(more > _TINTED) & _near(_line(marked), _BESIDE) | _anew(np.minimum(tint, more), _size(marked) / 3)
+    of_line, found = _of_line(before, after)
+    left = _thin(found) & _near(_line(marked), _BESIDE) | _anew(of_line, found, _size(marked) / 3)
     if not left.any():
         return after
-    share = gaussian_filter(_near(left, _BESIDE * 2).astype(np.float32), _BESIDE / 2)[..., None]
-    return after + (before - after) * share
+    of_line = np.where(_near(left, _BESIDE * 2), of_line, 0)[..., None]
+    under = (after - of_line * COLOUR) / (1 - np.minimum(of_line, 0.6))
+    return under + (before - under) * np.clip(of_line / 0.3 - 1, 0, 1)
 
 
-def _anew(tint: np.ndarray, long: float) -> np.ndarray:
+def _of_line(before: np.ndarray, after: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How much of every pixel is the line, over what was there before or over something new, and where that is sure."""
+    way = COLOUR - before
+    over_old = ((after - before) * way).sum(2) / np.maximum((way * way).sum(2), 0.05)
+    fits = np.abs(after - before - over_old[..., None] * way).max(2) < 0.03 + 0.3 * over_old
+    over_new = np.minimum(_tint(after), _tint(after) - _tint(before)) / _tint(COLOUR)
+    of_line = np.clip(np.where(fits, over_old, over_new), 0, 1)
+    return of_line, of_line > _SOME
+
+
+def _anew(of_line: np.ndarray, found: np.ndarray, long: float) -> np.ndarray:
     """A long curve in the colour of the line that is thin from end to end, and with it every short piece of one."""
-    magenta = tint > _TINTED
-    thin = _thin(magenta)
-    apart, _ = label(magenta, np.ones((3, 3)))
-    found, longest = np.zeros(apart.shape, bool), 0
+    thin = _thin(found)
+    apart, _ = label(found, np.ones((3, 3)))
+    taken, longest = np.zeros(found.shape, bool), 0
     for number, place in enumerate(find_objects(apart), 1):
         one = apart[place] == number
-        pure = one & (tint[place] > _PURE)
-        if pure.any() and thin[place][one].all():
-            found[place] |= one & _near(pure, _BESIDE)
+        clear = one & (of_line[place] > _MOST)
+        if clear.any() and thin[place][one].all():
+            taken[place] |= one & _near(clear, _BESIDE)
             longest = max(longest, *one.shape)
-    return found if longest >= long else np.zeros(apart.shape, bool)
+    return taken if longest >= long else np.zeros(found.shape, bool)
 
 
 def _line(marked: np.ndarray) -> np.ndarray:

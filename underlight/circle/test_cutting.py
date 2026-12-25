@@ -168,6 +168,18 @@ class IsShownThePlace(Bench):
         self.assertGreater(pink.sum(), 0.9 * np.pi / 4 * np.ptp(rows) * np.ptp(columns))
         self.assertGreater(columns.max(), 352)
 
+    def test_white_legs_across_the_line_on_brown_silk_stay_whole(self):
+        silk = np.empty((400, 400, 3), np.float32)
+        silk[:] = 0.67, 0.6, 0.48
+        place = np.zeros((400, 400), bool)
+        place[100:300, 100:300] = True
+        for left in (0.0, 0.25):
+            fox = silk.copy()
+            for column in (140, 180, 240):
+                fox[200:360, column:column + 10] = 0.9
+            given = fox + (ring.drawn(fox, place) - fox) * left
+            self.assertLess(np.abs(ring.gone(silk, given, place) - fox).max(), 0.06, left)
+
     def test_a_line_the_model_draws_anew_elsewhere_goes_and_a_thin_red_one_stays(self):
         def model(piece):
             height, width = piece.shape[1:3]
