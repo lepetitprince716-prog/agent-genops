@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble, settings, sheets
+from ..words import loosely_dressed
 from . import varying
 from .dials import SIZE, as_number, whole
 from .shelf import Card, Choice
@@ -102,16 +103,21 @@ def how_many_count(variety: float) -> int:
     return sum(variety >= place for place in _recipes()["views_from"])
 
 
-def pictures(choice: Choice, its: Batch, seed: int, views: list[str], apart: bool = True) -> list[dict[str, Any]]:
+def pictures(choice: Choice, its: Batch, seed: int, said: str, views: list[str], apart: bool = True) -> list[dict[str, Any]]:
     """What sets each of them apart. The first one is the words and the seed as they are. `apart` is false for those that begin from a picture and are apart by that."""
     noise = recipe(choice).get("variety") if apart else None
     used = views[: how_many_count(its.variety)]
     found = [{"seed": seed}]
     for place in range(1, its.count):
         words = used[place - 1] if place <= len(used) else ""
-        much = whole(round(its.variety * (noise["beside_views"] if words else 1), 1)) if noise else 0
+        much = whole(round(min(its.variety * (noise["beside_views"] if words else 1), _most(noise, words or said)), 1)) if noise else 0
         found.append({"seed": seed + place, **({"variety": much} if much else {}), **({"prompt": words} if words else {})})
     return found
+
+
+def _most(noise: Mapping[str, Any], words: str) -> int:
+    """Disturbed any further, a model that leaves clothes out no longer reads the few words for them that were added to a bare sentence. A written prompt that names them holds."""
+    return noise.get("with_people", 100) if loosely_dressed(words) else 100
 
 
 def spread_of(choice: Choice, facts: Mapping[str, Any]) -> dict[str, Any]:

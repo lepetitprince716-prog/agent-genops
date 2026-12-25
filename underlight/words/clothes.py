@@ -74,8 +74,14 @@ def missing(sentence: str) -> str:
         above, below = ("" if _in("above", said) else scene["above"]), ("" if _in("below", said) else scene["below"])
         return ", ".join(filter(None, (SOMEBODY, above, below, "" if _in("feet", said) else scene["feet"])))
     known = everyday_words()
-    sure = all(any(form in known for form in (word, word.removesuffix("s"), word.removesuffix("es"), word.removesuffix("ing"))) for word in _WORD.findall(said.lower()) if len(word) > 2)
+    sure = all(any(form in known for form in (word, word.removesuffix("s"), word.removesuffix("es"), word.removesuffix("ing"))) for word in _WORD.findall(said.lower().removeprefix("safe, ")) if len(word) > 2)
     return NOBODY if sure else SOMEBODY
+
+
+def loosely_dressed(words: str) -> bool:
+    """Whether somebody may be in it whose clothes were only added here, or not named at all. Words in another language may hold somebody."""
+    its = bare(words)
+    return NOBODY not in dressed(its).lower() and not named(its)
 
 
 def dressed(sentence: str) -> str:

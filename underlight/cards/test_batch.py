@@ -110,6 +110,18 @@ class Several(Desk):
             self.assertEqual(strengths, [round(whole * share, 4)] * 3)
         self.assertEqual(*([node["inputs"]["seed"] for node in graph.values() if node["class_type"] == "UnderlightVariety"] for graph in (before, self.sent[0])))
 
+    def test_words_that_dress_somebody_are_not_disturbed_beyond_what_the_model_still_reads(self):
+        def strengths(prompt, model, **more):
+            self.make(prompt=prompt, model=model, settings={"variety": 100}, **more)
+            return [fact.get("variety") for fact in self.sent[1][1:]]
+
+        man, written = "safe, an old man reads, fully clothed, knitted sweater, long trousers, shoes", "safe, an old man in a coat, long trousers and boots"
+        most = batch.recipe(CARD.choice("anima"))["variety"]["with_people"]
+        self.assertEqual(strengths(man, "anima"), [most] * 3)
+        for free in (written, "safe, a cat, no humans", "safe, a cat"):
+            self.assertEqual(strengths(free, "anima"), [100] * 3, free)
+        self.assertEqual(strengths(man, "moss-turbo"), [100] * 3)
+
     def test_the_same_again_takes_new_seeds_and_keeps_words_and_number(self):
         sheet = self.make(settings={"count": 2, "variety": 50}, views=["safe, a cat from above"])["sheet"]
         _, first, _ = self.sent

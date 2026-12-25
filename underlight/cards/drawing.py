@@ -236,7 +236,7 @@ def _draw(call: Call, given: dict[str, Any], held: Iterable[str] | None, paper: 
     if shelf.card(chosen.id).gives == "drafts" and not kept and lies and lies.prompt != words:
         kept_batch = {}
     kept_batch = {**{name: value for name, value in kept_batch.items() if name != "views"}, **({"views": others} if others else {})}
-    pictures = batch.pictures(choice, its, set_to["seed"], others, "vary" not in wish and not foreign.is_careful(choice, [words, *others])) if its.count > 1 or its.quality == "hd" else []
+    pictures = batch.pictures(choice, its, set_to["seed"], words, others, "vary" not in wish and not foreign.is_careful(choice, [words, *others])) if its.count > 1 or its.quality == "hd" else []
     wanted = {
         "card": chosen.id, "choice": choice.id, "idea": given["idea"], "prompt": words, "written_by": given["written_by"] if given["prompt"] else "", "added": given["added"],
         "settings": {**thing.kept, **set_to}, "touched": hold, "source": thing.source, "wrote": given.get("wrote", "") if given["prompt"] else "", "begun_with": before.turned if before else None, **({"batch": kept_batch} if kept_batch else {}),

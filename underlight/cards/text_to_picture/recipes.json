@@ -2,7 +2,7 @@
  "views_from": [10, 30, 60],
  "anima": {
   "draft": {"side": 512, "steps": 6},
-  "variety": {"strength": 1.1, "until": 0.25, "beside_views": 0.5},
+  "variety": {"strength": 1.1, "until": 0.25, "beside_views": 0.5, "with_people": 50},
   "vary": {"slight": 0.6, "strong": 0.85},
   "hd": {"larger": 1.5, "denoise": 0.3, "enlarge": "drawing", "longest": 3840}
  },
