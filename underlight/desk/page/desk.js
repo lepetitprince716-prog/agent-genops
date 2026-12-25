@@ -129,6 +129,7 @@ hear('sheet', ({ sheet }) => {
   else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
   if (isNew) standsNew(sheet)
+  if (isNew && !desk.model && newest?.card === desk.card?.id && newest.choice && newest.choice !== desk.card.model) learnCards()
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
 for (const kind of ['progress', 'preview']) hear(kind, told => {

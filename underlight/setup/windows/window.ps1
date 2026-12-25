@@ -1,5 +1,7 @@
 # The window. It only shows and asks; the work is done by underlight.ps1 in a second process, the same way as from a terminal.
 Add-Type -AssemblyName PresentationFramework, System.Windows.Forms
+# with some graphics drivers a window drawn by the card stays empty
+[Windows.Media.RenderOptions]::ProcessRenderMode = 'SoftwareOnly'
 
 $Fonts = @{ 'en' = 'Segoe UI Variable Text, Segoe UI'; 'zh-Hans' = 'Segoe UI, Microsoft YaHei UI'; 'zh-Hant' = 'Segoe UI, Microsoft JhengHei UI'; 'ja' = 'Segoe UI, Yu Gothic UI'; 'ko' = 'Segoe UI, Malgun Gothic' }
 $Tongues = [ordered]@{ 'en' = 'English'; 'zh-Hans' = "$([char]0x7B80)$([char]0x4F53)"; 'zh-Hant' = "$([char]0x7E41)$([char]0x9AD4)"; 'ja' = "$([char]0x65E5)$([char]0x672C)$([char]0x8A9E)"; 'ko' = "$([char]0xD55C)$([char]0xAD6D)$([char]0xC5B4)" }

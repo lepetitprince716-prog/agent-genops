@@ -105,7 +105,7 @@ function newRows() {
   return h('div', { class: 'deals' }, ...made.filter(Boolean))
 }
 const nowOf = id => id === 'variety' ? valueNow(id) : valueOf(id)
-const dialRow = (id, knob, why = '') => rulerRow(id, knob.name, why, knob, nowOf(id), mineOf(id).length > 0, (value, still) => turnTo(id, value, still), () => letGo(id), { by: by(id) })
+const dialRow = (id, knob, why = '') => rulerRow(id, knob.name, why, knob, nowOf(id), mineOf(id).length > 0, (value, still) => turnTo(id, value, still), () => letGo(id), { by: by(id), mine: mineOf(id) })
 const turnTo = (name, value, still) => { notTheirs([name]); desk.touched = { ...desk.touched, [name]: value }; desk.unsent = true; turn({ [name]: value }, { still }) }
 const letGo = name => door.giveBack([name])
 
