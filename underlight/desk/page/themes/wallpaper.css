@@ -1,7 +1,7 @@
 /* Only sent along while a picture lies behind the desk. It fades into the table as far as the person wants; what is read stands on its own ground, and round the picture being judged everything is calm and grey */
 body { position: relative; isolation: isolate }
-body::before { content: ''; position: fixed; z-index: -2; inset: calc(var(--wall-blur) * -2.5); background: linear-gradient(var(--wall-dim) 0 0), var(--wall) center / cover no-repeat; filter: blur(var(--wall-blur)); pointer-events: none }
-body:not(.opening)::after { content: ''; position: fixed; z-index: -2; inset: 0 0 auto; height: calc(var(--high, 54px) + 26px); background: linear-gradient(var(--over-room) calc(100% - 30px), transparent); pointer-events: none }
+body::before { content: ''; position: fixed; z-index: -2; inset: calc(var(--wall-blur) * -2.5); background: linear-gradient(var(--over-room) calc(100% - 30px), transparent) 0 0 / 100% calc(var(--washed, var(--high) + 26px) + var(--wall-blur) * 2.5) no-repeat, linear-gradient(var(--wall-dim) 0 0), var(--wall) center / cover no-repeat; filter: blur(var(--wall-blur)); pointer-events: none }
+body.opening::before { background-size: 0 0, auto, cover }
 .lamp { box-shadow: var(--halo), 0 0 22px 12px var(--mat) }
 .picture:not([data-lamp]) { box-shadow: 0 0 22px 12px var(--mat) }
 /* sheets out of the light let a little of it through, like tracing paper */

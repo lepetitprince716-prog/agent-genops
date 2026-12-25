@@ -9,6 +9,7 @@
 /* from below: the slip, a place for an answer, and what was asked */
 .slip-low.feeding #work > #notes { order: 1 }
 .slip-low.feeding #table { --foot: 168px }
+.slip-low.feeding, .slip-free.feeding { --washed: calc(var(--high) + 76px) }
 .slip-low.feeding::after { height: 82px }
 /* it makes room for an envelope that is open */
 .slip-low.feeding.opened .dock:not(:focus-within) { opacity: 0; pointer-events: none }
