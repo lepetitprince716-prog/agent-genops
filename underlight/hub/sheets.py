@@ -392,6 +392,40 @@ def update(call: Call, sheet: str, turn: Callable[[Sheet], Sheet]) -> Sheet:
         return _keep(call, turn(read(call, sheet)))
 
 
+def lies(call: Call, file: str) -> bool:
+    """Whether a picture is still where it was drawn. The person may have put it away, or deleted it."""
+    return (call.places.output / file).is_file()
+
+
+def for_page(call: Call, paper: Sheet, language: str = "") -> dict[str, Any]:
+    """Everything on the sheet, with a mark on what does not lie there any more, so that no hole is shown for it."""
+    told = paper.told(language)
+    for piece in (piece for version in told["versions"] for piece in version["pieces"]):
+        if piece["file"] and not lies(call, piece["file"]):
+            piece["away"] = True
+    return told
+
+
+def holding(call: Call, file: str) -> list[Sheet]:
+    return [paper for paper in recent(call, 1000) if any(file in _files(version) for version in paper.versions)]
+
+
+def went_or_came(call: Call, file: str) -> None:
+    """A picture was put away or brought back: every page hears of the sheets that hold it."""
+    for paper in holding(call, file):
+        events.tell("sheet", sheet=for_page(call, paper))
+
+
+def goes_on_from(paper: Sheet, file: str) -> bool:
+    """Whether something else on the sheet was made from this picture."""
+    alone = {version.id for version in paper.versions if _files(version) == {file}}
+    return any(version.source in alone and file not in _files(version) or f"{file} [output]" in (version.settings.get("begins") or {}).get("files", ()) for version in paper.versions)
+
+
+def _files(version: Version) -> set[str]:
+    return {version.picture, *(piece.file for piece in version.pieces)} - {""}
+
+
 def _folder(call: Call) -> Path:
     folder = call.places.data / "sheets"
     folder.mkdir(parents=True, exist_ok=True)
@@ -422,7 +456,7 @@ def _known(shape: type, data: dict[str, Any]) -> dict[str, Any]:
 def _keep(call: Call, sheet: Sheet, turn: dict[str, Any] | None = None) -> Sheet:
     sheet = replace(sheet, changed_at=stamp())
     places.write(_folder(call) / f"{sheet.id}.json", json.dumps(sheet.told(), ensure_ascii=False, indent=1))
-    events.tell("turned", **turn) if turn else events.tell("sheet", sheet=sheet.told())
+    events.tell("turned", **turn) if turn else events.tell("sheet", sheet=for_page(call, sheet))
     if call.door == "page":
         in_hand(sheet.id)
     return sheet

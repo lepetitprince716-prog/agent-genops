@@ -3,7 +3,8 @@ import { say } from '../server.js'
 import { act } from '../sign.js'
 import { desk, nameOf, pictureAt, show, top } from '../state.js'
 import { toFeed } from '../feed/opening.js'
-import { lay, openedIn, picturesOf } from '../brothers.js'
+import { lay, lies, openedIn, picturesOf } from '../brothers.js'
+import { redraw } from '../actions.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('batch.css', import.meta.url).href }))
 
@@ -24,24 +25,26 @@ function open(number) {
 export function one(version, number) {
   const lying = picturesOf(version), piece = lying[number - 1], chosen = desk.cards.find(({ id }) => id === version.card)?.models.find(({ id }) => id === version.choice), seed = piece?.facts.seed ?? version.settings.seed
   const wide = sharp(Math.min(document.getElementById('table').clientWidth, WIDEST))
+  const away = Boolean(piece?.away)
   let from = null
   const swipes = {
     onpointerdown: event => { from = event.pointerType === 'mouse' ? null : event.clientX },
     onpointerup: event => { const by = from === null ? 0 : event.clientX - from; from = null; if (Math.abs(by) > SWIPE) step(by < 0 ? 1 : -1) }
   }
   return h('section', { class: 'sheet picture contact one', style: `--ratio:${version.width ? version.width / version.height : 1}` }, h('div', { class: 'paper' }),
-    h('div', { class: 'head' }, act('back', say('batch.back.one'), { onclick: toFeed }), h('div', { class: 'acts' },
+    h('div', { class: 'head' }, act('back', say('batch.back.one'), { onclick: toFeed }), !away && h('div', { class: 'acts' },
       h('a', { class: 'act', href: addressOf(version, number), target: '_blank' }, h('span', {}, say('batch.full'))),
       act('save', say('batch.save'), { href: addressOf(version, number), download: fileOf(version, number).split('/').at(-1) }))),
     h('div', { class: 'mat' }, h('figure', { class: 'cells' },
-      h('div', { class: 'view whole', tabindex: '0', role: 'group', 'aria-label': say('batch.which', { number }), ...swipes }, h('img', { src: addressOf(version, number, wide), alt: piece?.facts.prompt || version.idea, draggable: 'false' })),
+      h('div', { class: 'view whole', tabindex: '0', role: 'group', 'aria-label': say('batch.which', { number }), ...swipes }, away ? h('div', { class: 'told-so' }, h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw')))
+        : h('img', { src: addressOf(version, number, wide), alt: piece?.facts.prompt || version.idea, draggable: 'false' })),
       h('figcaption', {}, lying.length > 1 && h('b', {}, say('batch.which', { number })), h('span', { class: 'facts' }, h('span', {}, `${version.width} × ${version.height}`), chosen?.called && h('span', {}, chosen.called), seed !== undefined && h('span', {}, say('batch.seed', { seed })))))),
     h('div', { class: 'under' }))
 }
 
 function step(by) {
   const lying = picturesOf(top())
-  for (let next = (openedIn(top()) || 1) + by; next >= 1 && next <= lying.length; next += by) if (lying[next - 1].file) return open(next)
+  for (let next = (openedIn(top()) || 1) + by; next >= 1 && next <= lying.length; next += by) if (lies(lying[next - 1])) return open(next)
 }
 
 addEventListener('keydown', event => {
@@ -55,4 +58,4 @@ addEventListener('keydown', event => {
 
 /** The pictures of the press this one belongs to, small, above the words. */
 export const strip = (version, number) => h('div', { class: 'brothers', role: 'group', 'aria-label': say('batch.lie', { count: picturesOf(version).length }), style: `--ratio:${version.width / version.height};--count:${picturesOf(version).length}` }, ...picturesOf(version).map((piece, place) =>
-  h('button', { type: 'button', disabled: !piece.file, 'aria-label': say('batch.which', { number: place + 1 }), 'aria-current': place + 1 === number ? 'true' : null, onclick: () => open(place + 1) }, piece.file ? h('img', { src: addressOf(version, place + 1, STEP), alt: '' }) : h('i'), h('span', {}, String(place + 1)))))
+  h('button', { type: 'button', disabled: !lies(piece), 'aria-label': say('batch.which', { number: place + 1 }), 'aria-current': place + 1 === number ? 'true' : null, onclick: () => open(place + 1) }, lies(piece) ? h('img', { src: addressOf(version, place + 1, STEP), alt: '' }) : h('i'), h('span', {}, String(place + 1)))))

@@ -22,8 +22,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const nameOfIt = its => nameOf(its.sheet, its.version)
 const cardOf = its => desk.cards.find(({ id }) => id === its.card)
 
-/** A picture that was made in one piece has one place, also while it is still to come. Of a press that was stopped only what was drawn stays. */
-const placesOf = its => its.pieces.length ? isGoing(its) || !its.pieces.some(piece => piece.file) ? its.pieces : its.pieces.slice(0, its.pieces.findLastIndex(piece => piece.file) + 1) : Array.from({ length: isGoing(its) && its.batch?.count || 1 }, () => ({ file: its.picture, kind: 'picture', facts: {}, width: its.width || its.settings.width, height: its.height || its.settings.height }))
+/** A picture that was made in one piece has one place, also while it is still to come. Of a press that was stopped only what was drawn stays, and each keeps its number when others were put away. */
+function placesOf(its) {
+  const all = its.pieces.length ? its.pieces : Array.from({ length: isGoing(its) && its.batch?.count || 1 }, () => ({ file: its.picture, kind: 'picture', facts: {}, width: its.width || its.settings.width, height: its.height || its.settings.height }))
+  const drawn = all.findLastIndex(piece => piece.file) + 1
+  return all.slice(0, its.pieces.length && drawn && !isGoing(its) ? drawn : all.length).map((piece, place) => ({ ...piece, number: place + 1 })).filter(piece => !piece.away)
+}
 export const countOf = its => placesOf(its).length
 const fileOf = (its, piece) => piece.kind === 'picture' ? piece.file : piece.file && its.picture
 const addressOf = (its, piece, number, width) => `${pictureAt(nameOfIt(its), fileOf(its, piece), width)}${its.pieces.length > 1 && piece.kind === 'picture' ? `&number=${number}` : ''}`
@@ -43,8 +47,8 @@ export function group(first) {
   const element = h('article', { class: 'press' }, h('div', { class: 'lies' }, h('div', { class: 'paper' }), grid), words)
   element.its = () => its
 
-  function cell(place) {
-    const number = place + 1, acts = h('div', { class: 'acts' }), film = h('span', { class: 'grain' })
+  function cell(number) {
+    const acts = h('div', { class: 'acts' }), film = h('span', { class: 'grain' })
     const frame = h('button', { type: 'button', class: 'shot', 'aria-label': say('batch.which', { number }), onclick: () => openFrom(its, number) }, film)
     const run = h('div', { class: 'run', 'data-pen': 'run', hidden: true }), count = h('b')
     return { number, frame, film, acts, run, count, figure: h('figure', {}, frame, h('figcaption', {}, count, acts, run)), file: '', wide: 0 }
@@ -66,10 +70,10 @@ export function group(first) {
 
   function develop() {
     const places = placesOf(its), going = isGoing(its), now = desk.progress[nameOfIt(its)], many = places.length > 1
-    const at = going ? now?.place || places.findIndex(piece => !piece.file) + 1 : 0
-    for (const [place, piece] of places.entries()) {
-      if (!cells.has(place)) { cells.set(place, cell(place)); grid.append(cells.get(place).figure) }
-      const one = cells.get(place), file = fileOf(its, piece), ratio = piece.width && piece.height ? piece.width / piece.height : (its.settings.width || 1) / (its.settings.height || 1)
+    const at = going ? now?.place || places.find(piece => !piece.file)?.number : 0
+    for (const piece of places) {
+      if (!cells.has(piece.number)) cells.set(piece.number, cell(piece.number))
+      const one = cells.get(piece.number), file = fileOf(its, piece), ratio = piece.width && piece.height ? piece.width / piece.height : (its.settings.width || 1) / (its.settings.height || 1)
       const isGrowing = going && (!file && one.number === at || Boolean(piece.facts.unfinished))
       one.count.textContent = many ? String(one.number) : ''
       one.size = places.length > FOUR ? halfOf(lines) : lines?.size
@@ -86,7 +90,8 @@ export function group(first) {
       if (one.key !== key) { one.key = key; one.acts.replaceChildren(...file ? actsOf(one, piece, isLiked) : []) }
       one.figure.classList.toggle('liked', isLiked)
     }
-    for (const [place, { figure }] of cells) if (place >= places.length) { figure.remove(); cells.delete(place) }
+    for (const [number, { figure }] of cells) if (!places.some(piece => piece.number === number)) { figure.remove(); cells.delete(number) }
+    for (const [place, { number }] of places.entries()) if (grid.children[place] !== cells.get(number).figure) grid.insertBefore(cells.get(number).figure, grid.children[place] ?? null)
   }
 
   function early(one, preview) {
@@ -134,7 +139,7 @@ export function group(first) {
       read && h('button', { type: 'button', class: 'read', lang: 'en', onclick: unfold }, read),
       h('p', { class: 'known' }, ...facts.map(fact => h('span', {}, fact))),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { onclick: () => stop(its.sheet) }) : [
-        card && again(its) && act('again', say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), onclick: again(its) }),
+        card && again(its) && act('again', say(its.pieces.length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(its.pieces.length > 1 ? 'feed.again' : 'feed.again.one'), onclick: again(its) }),
         act('back', say('feed.reuse'), { title: say('feed.reuse'), onclick: reuse }),
         files > 1 && act('save', say('batch.save_all'), { title: say('batch.save_all'), onclick: saveAll })])
     ].filter(Boolean))
@@ -157,7 +162,7 @@ export function group(first) {
   }
 
   function walk(event) {
-    const frames = [...cells.values()].map(({ frame }) => frame), at = frames.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: lines.across, ArrowUp: -lines.across }[event.key]
+    const frames = [...grid.querySelectorAll('.shot')], at = frames.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: lines.across, ArrowUp: -lines.across }[event.key]
     if (at < 0 || !step || !frames[at + step]) return
     event.preventDefault()
     event.stopPropagation()

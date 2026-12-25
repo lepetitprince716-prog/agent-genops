@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import secrets
 from dataclasses import replace
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import drawing, shelf
@@ -39,11 +40,15 @@ def use_thing(
     if do == "bring_back":
         note = away.bring_back(call, id)
         _look_again(call)
+        if note["kind"] == "picture":
+            sheets.went_or_came(call, Path(note["moves"][0][0]).relative_to(call.places.output).as_posix())
         return Answer({"back": away.called(note)})
     thing = the(call, id)
     if do == "put_away":
         note = away.put_away(call, thing, anyway)
         _look_again(call)
+        if isinstance(thing, Picture):
+            sheets.went_or_came(call, thing.file)
         return Answer({"away": note["id"], "name": away.called(note)}, Next("use_thing", {"id": note["id"], "do": "bring_back"}, call.say("drawers.next.bring_back")))
     if not isinstance(thing, Picture):
         raise Trouble("only_for_pictures", name=thing.title)

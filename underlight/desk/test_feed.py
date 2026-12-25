@@ -58,6 +58,13 @@ class Feed(unittest.TestCase):
         """
         self.assertEqual(self.played(code), ["v1", "v3", "v4", "v5"])
 
+    def test_a_press_goes_when_all_its_pictures_were_put_away(self):
+        code = """
+            const { isPress } = await import('./feed/press.js'), of = (id, ...away) => ({ id, source: '', state: 'done', card: 'text_to_picture', pieces: away.map((away, at) => ({ file: `${id} ${at}.png`, ...away && { away } })) })
+            console.log(JSON.stringify([of('v1', true, true), of('v2', true, false), of('v3', false)].filter(isPress).map(({ id }) => id)))
+        """
+        self.assertEqual(self.played(code), ["v2", "v3"])
+
     def test_only_what_somebody_set_by_hand_is_said_and_in_few_words(self):
         stubs = {
             "wearing.js": "export const titleOf = name => name.replace('.safetensors', '')",

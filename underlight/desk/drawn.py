@@ -11,6 +11,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Trouble, operation, places, sheets, texts
 
 AT_ONCE = 60
+GOING = ("waiting", "drawing")
 _read: dict[Path, tuple[tuple[int, int], sheets.Sheet]] = {}
 
 
@@ -27,6 +28,8 @@ def list_drawn(
     for place, paper, version in _all(call):
         its = hearts.get(f"{paper.id}/{version.id}", [])
         if before and place >= before or liked and not its:
+            continue
+        if version.state not in GOING and not any(piece.file and sheets.lies(call, piece.file) for piece in version.pieces):
             continue
         if len(found) == wanted:
             return Answer({"groups": found, "below": below})
@@ -96,7 +99,7 @@ def _number(version: sheets.Version) -> int:
 
 def _is_drawn(version: sheets.Version) -> bool:
     """Made by a card, or being made. A picture the person brought was not drawn, and neither was a try without anything to show."""
-    return bool(version.card) and (version.state in ("waiting", "drawing") or any(piece.file for piece in version.pieces))
+    return bool(version.card) and (version.state in GOING or any(piece.file for piece in version.pieces))
 
 
 def _is_picked(paper: sheets.Sheet, version: sheets.Version) -> bool:
@@ -106,7 +109,7 @@ def _is_picked(paper: sheets.Sheet, version: sheets.Version) -> bool:
 
 
 def _told(call: Call, paper: sheets.Sheet, version: sheets.Version, liked: list[int]) -> dict[str, Any]:
-    pieces = [{**asdict(piece), "facts": {name: texts.worded(call.language, fact) for name, fact in piece.facts.items()}, "width": piece.facts.get("width") or version.width, "height": piece.facts.get("height") or version.height} for piece in version.pieces]
+    pieces = [{**asdict(piece), **({"away": True} if piece.file and not sheets.lies(call, piece.file) else {}), "facts": {name: texts.worded(call.language, fact) for name, fact in piece.facts.items()}, "width": piece.facts.get("width") or version.width, "height": piece.facts.get("height") or version.height} for piece in version.pieces]
     return {
         "sheet": paper.id, "version": version.id, "title": paper.title,
         **{name: getattr(version, name) for name in ("card", "choice", "idea", "prompt", "written_by", "state", "picture", "width", "height", "seconds", "made_at", "settings", "batch")},

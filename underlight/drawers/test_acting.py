@@ -88,11 +88,30 @@ class PuttingAway(Pictures):
         self.assertEqual((raised.exception.code, path.is_file(), away.lying_away(self.page)), ("cannot_move", True, []))
 
     def test_a_picture_goes_and_comes_back(self):
-        picture, _ = self.drawn()
-        told = acting.use_thing(self.page, picture.id, "put_away", anyway=True).result
-        self.assertFalse(picture.path.exists())
-        acting.use_thing(self.page, told["away"], "bring_back")
+        picture, sheet = self.drawn()
+        self.comfy.get.side_effect = lambda path: {"queue_running": [1]}
+        with mock.patch.object(sheets.events, "tell") as tell:
+            told = acting.use_thing(self.page, picture.id, "put_away").result
+            self.assertFalse(picture.path.exists())
+            acting.use_thing(self.page, told["away"], "bring_back")
         self.assertTrue(picture.path.exists())
+        self.assertEqual([(call.kwargs["sheet"]["id"], call.kwargs["sheet"]["versions"][0]["pieces"][0].get("away", False)) for call in tell.call_args_list if call.args == ("sheet",)], [(sheet, True), (sheet, False)], "every open page hears of it")
+
+    def test_a_picture_that_something_was_made_from_is_asked_about_first(self):
+        picture, sheet = self.drawn()
+        sheets.add(self.page, sheet, card="enlarge", choice="", source="v1", state="done", picture="large.png", pieces=(sheets.Piece("large.png"),))
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, picture.id, "put_away")
+        self.assertEqual(raised.exception.code, "still_in_use")
+
+    def test_of_four_only_the_one_that_was_gone_on_from_is_asked_about(self):
+        paper = sheets.new(self.page, "a tram")
+        four = tuple(sheets.Piece(f"{number}.png") for number in range(1, 5))
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", state="done", picture="1.png", pieces=four)
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", source="v1", state="done", picture="2.png", pieces=(four[1],))
+        sheets.add(self.page, paper.id, card="enlarge", choice="", source="v2", state="done", picture="large.png", pieces=(sheets.Piece("large.png"),))
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", source="v1", state="done", picture="5.png", pieces=(sheets.Piece("5.png"),), settings={"begins": {"files": ["3.png [output]"], "version": "v1", "numbers": [3]}})
+        self.assertEqual([sheets.goes_on_from(sheets.read(self.page, paper.id), f"{number}.png") for number in range(1, 5)], [False, True, True, False])
 
     def test_an_ai_has_to_ask_and_paths_open_nothing(self):
         self.style("rain")

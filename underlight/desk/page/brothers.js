@@ -2,6 +2,8 @@ import { desk, filmOf, isLettered, nameOf, onlyWords, top } from './state.js'
 
 const APART = ['seed', 'variety', 'prompt', 'unfinished']
 export const picturesOf = version => version?.pieces?.filter(piece => piece.kind === 'picture') ?? []
+/** It was drawn, and nobody put it away or deleted it since. */
+export const lies = piece => Boolean(piece?.file) && !piece.away
 
 /** One press of a card that draws from words: its pictures are brothers. Five values of one setting are something else, they hang on a strip. */
 export function isBatch(version) {

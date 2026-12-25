@@ -148,7 +148,7 @@ def read_sheet(call: Call, sheet: Annotated[str, "Empty: the one open on the per
     page = None if sheet or call.door == "page" else watching.in_front()
     paper = sheets.read(call, page.sheet if page else sheet)
     if call.door == "page":
-        return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
+        return Answer(sheets.for_page(call, paper, call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
     sees, press = watching.seen(call) if page else ({}, None)
     told: dict[str, Any] = {**sees, "sheet": paper.id, "title": paper.title, "note": paper.note, **orders.still_refused(call, paper)}
     if not paper.now:
@@ -245,7 +245,7 @@ def list_tasks(call: Call) -> Answer:
 @operation(doors=("page",))
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
-    return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+    return Answer({"sheets": [sheets.for_page(call, paper, call.language) for paper in sheets.recent(call)]})
 
 
 def _was_another_size(paper: sheets.Sheet, version: sheets.Version) -> dict[str, str]:

@@ -10,6 +10,7 @@ import { asPress, isOnItsWay } from './asked.js'
 import { arrives, leaves } from './flying.js'
 import { openFrom } from './opening.js'
 import { isPress } from './press.js'
+import { lies } from '../brothers.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('feed.css', import.meta.url).href }))
 
@@ -225,7 +226,7 @@ addEventListener('keydown', event => {
   const number = Number(event.key)
   if (!(number >= 1 && number <= 4) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !atFeed() || event.target.closest?.('input, textarea, select, dialog, .menu-glass')) return
   const edge = rolls.getBoundingClientRect().top, one = order.find(({ element }) => element.getBoundingClientRect().bottom > edge + 60)
-  if (!one || one.its.asked || !(one.its.pieces[number - 1]?.file ?? (number === 1 && one.its.picture))) return
+  if (!one || one.its.asked || !(one.its.pieces.length ? lies(one.its.pieces[number - 1]) : number === 1 && one.its.picture)) return
   event.preventDefault()
   openFrom(one.its, number)
 })

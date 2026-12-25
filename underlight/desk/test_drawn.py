@@ -23,6 +23,9 @@ class Drawn(unittest.TestCase):
 
     def draw(self, sheet, minute, **more):
         self.now = minute
+        for name in ("one.png", "two.png", "large.png"):
+            (self.page.places.output / name).parent.mkdir(exist_ok=True)
+            (self.page.places.output / name).touch()
         pieces = (sheets.Piece("one.png", facts={"seed": 1}), sheets.Piece("two.png", facts={"seed": 2}))
         return sheets.add(self.page, sheet, **{"card": "text_to_picture", "choice": "moss-turbo", "idea": "a cat", "prompt": "A cat.", "state": "done", "picture": "one.png", "width": 832, "height": 1216, "pieces": pieces, **more}).id
 
@@ -68,6 +71,20 @@ class Drawn(unittest.TestCase):
         self.draw(self.first, 2, source=four, picture="two.png", pieces=(sheets.Piece("two.png"),))
         self.draw(self.first, 3, source="v2", picture="large.png", pieces=(sheets.Piece("large.png"),))
         self.assertEqual(self.lying()[0], ["a cat v3", "a cat v1"])
+
+    def test_what_was_put_away_leaves_no_hole_and_comes_back_to_its_place(self):
+        self.draw(self.first, 1)
+        self.draw(self.first, 2, picture="large.png", pieces=(sheets.Piece("large.png"),))
+        away = [(self.page.places.output / name, self.page.places.output / f"away-{name}") for name in ("one.png", "large.png")]
+        for here, there in away:
+            here.rename(there)
+        (group,) = self.do("list_drawn")["groups"]
+        self.assertEqual([(piece["file"], piece.get("away", False)) for piece in group["pieces"]], [("one.png", True), ("two.png", False)], "the other keeps its number")
+        told = operations.run("read_sheet", {"sheet": self.first}, self.page)["result"]["versions"]
+        self.assertEqual([[piece.get("away", False) for piece in version["pieces"]] for version in told], [[True, False], [True]])
+        for here, there in away:
+            there.rename(here)
+        self.assertEqual(self.lying()[0], ["a cat v2", "a cat v1"])
 
     def test_a_group_brings_what_it_needs_to_lie_there(self):
         self.draw(self.first, 1, settings={"seed": 1, "cfg": 3.0}, touched=("cfg",), written_by="Claude")

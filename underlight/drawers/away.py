@@ -28,7 +28,7 @@ def put_away(call: Call, thing: Thing | Picture, anyway: bool = False) -> dict[s
     once_more = {"id": id, "do": "put_away", **({"anyway": True} if anyway else {})}
     if not anyway and (names := used_by(call, thing)):
         raise Trouble("still_in_use", Repair("use_thing", {**once_more, "anyway": True}), name=_named(thing) or path.name, sheets=", ".join(names[:3]))
-    if call.comfy and (call.comfy.get("/queue") or {}).get("queue_running"):
+    if isinstance(thing, Thing) and call.comfy and (call.comfy.get("/queue") or {}).get("queue_running"):
         raise Trouble("drawing_now", Repair("use_thing", once_more))
     if path.is_symlink():
         raise Trouble("only_a_link", Repair("show_in_folder", {"id": id}), name=path.name)
@@ -94,10 +94,10 @@ def _named(thing: Thing | Picture) -> str:
 
 
 def used_by(call: Call, thing: Thing | Picture) -> list[str]:
-    """The sheets that need this, by their titles, and the desk's own cards."""
-    papers = sheets.recent(call, 1000)
+    """The sheets that need this, by their titles, and the desk's own cards. A sheet that only shows a picture does without it."""
     if isinstance(thing, Picture):
-        return [paper.title or paper.id for paper in papers if any(thing.file in (version.picture, *(piece.file for piece in version.pieces)) for version in paper.versions)]
+        return [paper.title or paper.id for paper in sheets.holding(call, thing.file) if sheets.goes_on_from(paper, thing.file)]
+    papers = sheets.recent(call, 1000)
     name = same(thing.file.name)
     cards = [call.say(f"card.{card.id}.model.{choice.id}") for card in shelf.cards().values() for choice in card.choices if thing.file.kind == "base" and same(painter(choice)) == name]
 

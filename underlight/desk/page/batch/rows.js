@@ -12,7 +12,7 @@ import { sign } from '../knobs/pencil.js'
 import { takes } from '../taking.js'
 import { batchOf, COUNTS, countNow, isDraft, qualityNow, valueNow } from './values.js'
 import { again, enlarge, finish, larger, onto, vary } from './going_on.js'
-import { isBatch } from '../brothers.js'
+import { isBatch, picturesOf } from '../brothers.js'
 import { tip } from './tip.js'
 import { ratioOf } from '../feed/set.js'
 
@@ -109,6 +109,7 @@ const letGo = name => door.giveBack([name])
 
 /** What can be made of the one picture that lies there. */
 function oneRows(version, number) {
+  if (picturesOf(version)[number - 1]?.away) return h('div', { class: 'half' })
   const batch = isBatch(version) && batchOf(), made = [], count = say('batch.each', { count: valueNow('count') ?? 1 }), up = larger(), upModel = up?.models.find(({ id }) => id === up.model)
   const does = (words, go) => h('button', { type: 'button', class: 'does', onclick: go }, h('span', {}, words)), tool = (sign_, card, go = () => onto(version, number, card.id)) => act(sign_, card.name, { onclick: go })
   if (batch?.vary) made.push(row(say('batch.vary'), 'vary', [...batch.vary.tried.map(one => does(one.name, () => vary(version, number, one.id))), does(say('batch.vary.new'), () => vary(version, number, 'new'))], count))
@@ -134,7 +135,7 @@ export function moveRuler(root, key, value, tested, held) {
 /** `version` and `number` name the picture that lies there large; without them the rows are for a new press. */
 export function layRows(version, number) {
   const batch = batchOf(), turned = turnedSince(drawnFromWords(top())), dealt = unfolded ? dials() : []
-  const key = number ? ['one', version.id, number, valueNow('count')] : ['new', valueNow('quality'), countNow(), valueOf('width'), valueOf('height'), model(), Object.keys(desk.touched), desk.tuned?.names, unfolded, dealt, dealt.filter(({ kind }) => kind !== 'number').map(({ id }) => valueOf(id)), desk.touched.seed, said().length, Object.entries(turned).map(([name, its]) => [name, its.by])]
+  const key = number ? ['one', version.id, number, valueNow('count'), picturesOf(version)[number - 1]?.away] : ['new', valueNow('quality'), countNow(), valueOf('width'), valueOf('height'), model(), Object.keys(desk.touched), desk.tuned?.names, unfolded, dealt, dealt.filter(({ kind }) => kind !== 'number').map(({ id }) => valueOf(id)), desk.touched.seed, said().length, Object.entries(turned).map(([name, its]) => [name, its.by])]
   if (!anyBusy()) fill(place, [spoken(), desk.card?.id, batch, desk.cards.length, ...key], () => number ? oneRows(version, number) : newRows())
   if (number) return
   if (batch?.variety) moveRuler(place, 'variety', valueNow('variety'), batch.variety.tested, mineOf('variety').length > 0)
