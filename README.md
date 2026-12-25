@@ -1,22 +1,22 @@
 <p align="right"><sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<p><img src="assets/underlight/front-en.jpg" width="100%" alt="A fox-eared girl sits by dark water on a ball of red wool as big as a boulder and eats noodles. She looks up at a lit sheet that hangs over her. On it are a yellow line, A family is darning a sock as big as a hill, the settings, and the picture drawn from it. A yellow slip falls towards her: Now the other one."></p>
+<p><img src="assets/underlight/front-en.jpg" width="100%" alt="A fox-eared girl sits by dark water on a ball of red wool as big as a boulder and eats noodles. She looks up at a lit sheet that hangs over her. It shows the desk with an AI connected: a yellow note that says A family is darning a sock as big as a hill, a button, Let Claude imagine it, and four pictures of that sock. A yellow slip falls towards her: Now the other one."></p>
 
 # Underlight Sketchiii
 
 **A drawing desk for the AI you already use.**
 
-You write one line, such as "A family is darning a sock as big as a hill". Your AI thinks out the rest: the moment, the light, where everybody stands. It writes that down the way the image model reads best, and much of how good a picture gets is decided in those words. Your own graphics card draws it. If something is not right yet, tell the AI, or change it yourself: move a slider, move a lamp, or draw a circle around the spot.
+You write one line, such as "A family is darning a sock as big as a hill". Your AI thinks out the rest: the moment, the light, where everybody stands. It writes that down the way the image model reads best, and much of how good a picture gets is decided in those words. Your own graphics card draws four pictures from it, and you say how far they may lie apart. Take one and go on from there: tell the AI, or do it yourself: move a slider, move a lamp, or draw a circle around the spot.
 
-You work at the desk, a page in your browser that stays open next to the chat. It has no AI of its own: you connect the one you have, for example Claude, Codex or Gemini CLI. Underneath runs ComfyUI, a free program. The desk has five themes, each by day, by night or as your system has it. You can also mix one of your own, or put a picture of yours behind the desk.
+You work at the desk, a page in your browser that stays open next to the chat: a slip of paper to write on, and below it everything you have drawn. It has no AI of its own. You connect the one you have, for example Claude, Codex or Gemini CLI, and a button on the page calls it. Underneath runs ComfyUI, a free program. The desk comes in five themes and two skins, handmade or glass, by day, by night or as your system has it. You can also mix a theme of your own, or put a picture of yours behind the desk.
 
-<p><img src="assets/underlight/envelope-draw-en.webp" width="100%" alt="Draw. One yellow line, A family is darning a sock as big as a hill, and the picture drawn from it."></p>
+<p><img src="assets/underlight/envelope-draw-en.webp" width="100%" alt="Create. One yellow line, A family is darning a sock as big as a hill, and four pictures drawn from it: close by, from further off, from inside the sock, and at night from above."></p>
 
-Some of what the AI wrote from that one line:
+Some of what the AI wrote for the first of the four:
 
 > High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
-<p><img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right, the page with the picture it asked for, the words it wrote for the model, and the seven kinds of work below."></p>
+<p><img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right the desk, with the note to write on, the four pictures the AI has just drawn, and the seven kinds of work below."></p>
 
 <!-- FILM: put the address here -->
 <p><a href="assets/underlight/film-en.webp"><img src="assets/underlight/film-en.webp" width="100%" alt="Play the film: one picture from the first sentence to the printed poster, in three to four minutes."></a></p>
@@ -32,10 +32,10 @@ Some of what the AI wrote from that one line:
   <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Export. The picture, and the poster made from it with a title and a time.">
 </p>
 
-- **Create.** One picture at once, or 32 small ones first, to choose from.
+- **Create.** Four pictures from one line, as alike or as different as you want them. Twenty small drafts while you are still looking, 4K when you have found it.
 - **Line art.** A photo, a sketch or a painting becomes a black line drawing.
 - **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
-- **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 36 came out right: nearly all for clothes, colours and faces, half when something was added or replaced, none for hands or the view through a window.
+- **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 42 came out right, nearly all where a colour or a face was changed or something was added or taken away. Not steady yet: hands (none of three), lettering on a sign, and an animal on empty ground, which is whole about half the time.
 - **Video.** Rain, wind, hair or light moves for a few seconds.
 - **3D.** A thing from the picture becomes a model you can turn or print. Its back, which the picture does not show, is a guess.
 - **Export.** Add a title, enlarge the picture, or get the right file for a print shop.
@@ -58,7 +58,7 @@ You can also leave this to an AI that can run commands on your computer. Give it
 
 **How long it takes.** Nearly all of it is downloading: 2.1 GB for ComfyUI and 5.6 GB for the smallest model. That is about a quarter of an hour at 10 MB/s and about an hour at 2 MB/s, and some five minutes for everything else. You can close the installer and go on later from where it was.
 
-**Which AI.** "Connect my AI" sets up Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code with Copilot and others. For another program with MCP settings, the desk shows the lines to copy into them. An AI you only chat with works too: open it in a browser on this computer, press "Copy for my AI" on the desk, paste that into the chat, and paste the answer back. You can also do without an AI and write to the image model yourself.
+**Which AI.** "Connect my AI" sets up Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code with Copilot and others. For another program with MCP settings, the desk shows the lines to copy into them. An AI you only chat with works too: open it in a browser on this computer, press "Copy for an AI" on the desk, paste that into the chat, and paste the answer back. You can also do without an AI and write to the image model yourself.
 
 The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 
@@ -69,7 +69,7 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 - 16 GB of RAM. Some models want 24 or 32.
 - 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: the one that changes a picture by words 8.4 GB, MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
 
-On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. Three clips of three seconds took 2 minutes 40 together.
+On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. From a cold start, a 4K picture took about 18 seconds with MOSS-Image Turbo and 32 with Krea 2. Three clips of three seconds took 2 minutes 40 together.
 
 All of this was tried on Windows 11 with that one card. "Text to image" and "Inpaint" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
@@ -83,13 +83,15 @@ Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
 ## Working with it
 
-**The page, the chat and ComfyUI show the same numbers.** CFG, for example, is how strictly the picture follows your words. Change it on the page, in the chat or in the node in ComfyUI, and the other two follow.
+**A button calls your AI.** "Let Claude imagine it" wakes the chat you have open. It writes the words and draws. "Let Claude tune", in the settings, looks at the picture, moves two or three sliders and says why. Claude Code and Codex answer by themselves once a chat has used the desk; this was tried with Claude Code 2.1.263 and Codex 0.180.0 on Windows. For other programs the page puts one line into the chat, and you send it. Without an AI at hand it copies the whole request, for any chat.
 
-<p><img src="assets/underlight/number-en.webp" width="100%" alt="CFG 2.3 three times: in yellow on the page, in the AI's answer in the chat, and in the node in ComfyUI."></p>
+**A number you set goes all the way.** CFG, for example, is how strictly the picture follows your words. Set it on the page and draw: your AI reads the same number, and the node in ComfyUI stands at it. For a picture that is there already, change it in the chat or in the node, and the other follows.
 
-**What you set yourself turns yellow.** Your AI sees that and has to ask before it changes it. "Leave CFG to the AI" gives it back.
+<p><img src="assets/underlight/number-en.webp" width="100%" alt="CFG 2.3 three times: set by hand in the settings of the page, in the AI's answer in the chat, and in the node in ComfyUI."></p>
 
-**The ComfyUI workflow is there too.** "See the nodes" opens it. Draw from there, and the same job is sent.
+**What you set yourself turns yellow.** Your AI sees that and has to ask before it changes it. Press the name of the setting to put it back.
+
+**The ComfyUI workflow is there too.** Every picture in ComfyUI's output folder carries it: drag the picture into ComfyUI. Your AI can also open it there for you. Draw from there, and the same job is sent.
 
 **When it cannot draw, it says why.** "The graphics card’s memory was full while drawing. It helps to draw smaller, and to close other programs that use the graphics card." The button below says "Draw again at 1088 × 720".
 

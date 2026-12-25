@@ -1,22 +1,22 @@
 <p align="right"><sub><a href="README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<p><img src="assets/underlight/front-zh-Hans.jpg" width="100%" alt="夜里的水边，狐耳女孩坐在大石头一样的红毛线团上吃面，抬头看着挂在上方的一张发亮的图纸。图纸上有一条黄纸条，写着：一家人在补一只像山那么大的袜子；下面是参数，旁边是照这句话画出来的画。另一张黄纸条朝她飘下来，写着：还有另一只。"></p>
+<p><img src="assets/underlight/front-zh-Hans.jpg" width="100%" alt="夜里的水边，狐耳女孩坐在大石头一样的红毛线团上吃面，抬头看着挂在上方的一张发亮的纸。纸上是连好了 AI 的画桌：黄纸条上写着“一家人在补一只像山那么大的袜子”，按钮是“让 Claude 构思”，下面是照这句话画出来的四张画。另一张黄纸条朝她飘下来，写着：还有另一只。"></p>
 
 # Underlight Sketchiii
 
 **给你常用的 AI 添一张画桌。**
 
-你写一句话，比如“一家人在补一只像山那么大的袜子”。剩下的由你的 AI 去想：画哪一刻，光从哪里来，每个人站在什么位置，再按画图模型最好懂的写法写成英文。画得好不好，很大程度上就看这段词。画由你自己的显卡来画。哪里还不对，可以告诉 AI，也可以自己动手：拖一下滑杆，挪一挪灯，或者把那个地方圈出来。
+你写一句话，比如“一家人在补一只像山那么大的袜子”。剩下的由你的 AI 去想：画哪一刻，光从哪里来，每个人站在什么位置，再按画图模型最好懂的写法写成英文。画得好不好，很大程度上就看这段词。你自己的显卡照着它一次画四张，四张差多远由你定。挑一张接着来，可以告诉 AI，也可以自己动手：拖一下滑杆，挪一挪灯，或者把那个地方圈出来。
 
-这些都在“画桌”上做。它是浏览器里的一个网页，就开在聊天窗口旁边，自己不带 AI，要连上你平时用的那个，比如 Claude、Codex 或 Trae。在底下干活的是免费软件 ComfyUI。画桌有五套主题，每套都可以选白天、夜里或跟随系统，也能自己配一套颜色，铺一张自己的壁纸。
+这些都在“画桌”上做。它是浏览器里的一个网页，就开在聊天窗口旁边：上面一张纸条，用来写字，下面是你画过的所有画。它自己不带 AI，要连上你平时用的那个，比如 Claude、Codex 或 Trae，页面上有个按钮能叫它。在底下干活的是免费软件 ComfyUI。画桌有五套主题、手作和玻璃两种皮肤，可以选白天、夜里或跟随系统，也能自己配一套颜色，铺一张自己的壁纸。
 
-<p><img src="assets/underlight/envelope-draw-zh-Hans.webp" width="100%" alt="出图。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的画。"></p>
+<p><img src="assets/underlight/envelope-draw-zh-Hans.webp" width="100%" alt="生成。一张黄纸条，写着：一家人在补一只像山那么大的袜子。旁边是照这句话画出来的四张画：近看，远看，从袜子里往外看，夜里从天上看。"></p>
 
-就这一句话，AI 写出了一大段英文，这是其中几句：
+四张里的第一张，AI 写了一大段英文，这是其中几句：
 
 > High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
-<p><img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边的网页上是聊出来的那张画、AI 写给模型的英文，下面是七类能做的事。"></p>
+<p><img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边是画桌：上面是写字的纸条，中间是 AI 刚画好的四张画，下面是七类能做的事。"></p>
 
 <!-- FILM: put the address here -->
 <p><a href="assets/underlight/film-zh-Hans.webp"><img src="assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一张画，从第一句话到印好的海报，三四分钟。"></a></p>
@@ -32,10 +32,10 @@
   <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="导出。原来的画，和加了标题、时间的海报。">
 </p>
 
-- **生成**：直接画一张，或者先看 32 张小样，挑一张。
+- **生成**：一句话出四张，像一点还是差远一点，由你定。还在找感觉时，先出二十张小草图；找到了，再出 4K。
 - **线稿**：照片、草稿、画好的图，都能变成黑白线稿。
 - **上色**：给线稿的每一块铺平一种颜色，点哪块换哪块。
-- **编辑**：圈一处，说想变成什么，画的其余部分照旧。我们试了 51 种不同的改法，每种一次，改对 36 个：衣服、颜色和脸几乎都对，加东西或换东西对了一半，手和窗外的景一个也没对。
+- **编辑**：圈一处，说想变成什么，画的其余部分照旧。我们试了 51 种不同的改法，每种一次，改对 42 个：换颜色、改脸、加东西、去掉东西，几乎都对。还不稳的是手（三次都没成）、招牌上的字，还有在空地上添一只动物，大约一半是完整的。
 - **视频**：雨、风、头发、灯光，动上几秒。
 - **3D**：把画里的东西变成能转着看、能拿去打印的模型。背面在画里看不到，是猜的。
 - **导出**：加标题，放大，或者导出印刷要的文件。
@@ -58,7 +58,7 @@
 
 **要等多久。** 时间大多花在下载上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大约一刻钟，每秒 2 MB 大约一小时，其余的事五分钟左右。安装窗口中途可以关，下次打开从断的地方接着下。
 
-**能接哪些 AI。** 点“连上我的 AI”，Claude、Codex、Cursor、Trae、CodeBuddy、Qwen Code、Kimi Code、opencode 等都能替你接好。别的程序如果有 MCP 设置，把画桌给出的几行复制进去。只在网页上聊天的 AI 也能用：在这台电脑的浏览器里打开它，点画桌上的“复制给我的 AI”，贴进聊天，再把回答贴回来。不用 AI，自己写给模型也行。
+**能接哪些 AI。** 点“连上我的 AI”，Claude、Codex、Cursor、Trae、CodeBuddy、Qwen Code、Kimi Code、opencode 等都能替你接好。别的程序如果有 MCP 设置，把画桌给出的几行复制进去。只在网页上聊天的 AI 也能用：在这台电脑的浏览器里打开它，点画桌上的“复制给 AI”，贴进聊天，再把回答贴回来。不用 AI，自己写给模型也行。
 
 界面有简体中文、繁體中文、English、日本語、한국어。
 
@@ -69,7 +69,7 @@
 - 电脑内存 16 GB，大一些的模型要 24 或 32 GB。
 - 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：用一句话改图的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
-在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。局部重绘约 4 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
+在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。局部重绘约 4 秒。从没载入模型开始算，一张 4K 用 MOSS-Image Turbo 约 18 秒，用 Krea 2 约 32 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
 
 这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“文生图”和“局部重绘”也能跑完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
 
@@ -83,13 +83,15 @@
 
 ## 用起来是这样
 
-**网页、聊天和 ComfyUI 里是同一个数。** 比如 CFG，它管的是画面跟你的话跟得多紧。可以在网页上拧，可以在聊天里说，也可以在 ComfyUI 的节点里填，改了一处，另外两处跟着变。
+**一个按钮就能叫来你的 AI。** 点“让 Claude 构思”，你开着的那个聊天就会接手，写好词，画出来。参数里的“让 Claude 调”，会先看画，动两三个滑杆，再告诉你为什么。Claude Code 和 Codex 只要在聊天里用过一次画桌，之后会自己应声；这在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 试过。换成别的程序，网页会把一句话放进聊天，由你发出去。手边没有 AI，就把整段请求复制下来，贴给哪个聊天都行。
 
-<p><img src="assets/underlight/number-zh-Hans.webp" width="100%" alt="同一个 CFG 2.3 出现三次：网页上是黄色的，聊天里 AI 说的是它，ComfyUI 的节点里填的也是它。"></p>
+**你定的数，一路都是它。** 比如 CFG，它管的是画面跟你的话跟得多紧。在网页上定好再画，AI 读到的是这个数，ComfyUI 的节点里也是这个数。已经画好的那张，在聊天里说一声，或者在节点里改，另一边跟着变。
 
-**你自己拧过的数会变成黄色。** 你的 AI 看得见，想改得先问你。点“CFG 交给 AI”，它才能再动。
+<p><img src="assets/underlight/number-zh-Hans.webp" width="100%" alt="同一个 CFG 2.3 出现三次：在网页的参数里亲手拧到的，聊天里 AI 说出来的，ComfyUI 的节点里的。"></p>
 
-**ComfyUI 的工作流也在。** 点“看节点”就打开。从那里画，提交的是同一个任务。
+**你自己拧过的数会变成黄色。** 你的 AI 看得见，想改得先问你。点一下参数的名字，就恢复原样。
+
+**ComfyUI 的工作流也在。** ComfyUI 输出文件夹里的每张画都带着它，把画拖进 ComfyUI 就能打开，也可以让 AI 替你在那边打开。从那里画，提交的是同一个任务。
 
 **画不下去，它会说原因。** 比如：“画的时候显存满了。把图画小一点，或者关掉其他占用显卡的程序，会有帮助。”下面的按钮是“再画一次，1088 × 720”。
 

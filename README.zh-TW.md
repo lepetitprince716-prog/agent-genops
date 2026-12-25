@@ -1,22 +1,22 @@
 <p align="right"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></sub></p>
 
-<p><img src="assets/underlight/front-zh-Hant.jpg" width="100%" alt="狐耳女孩坐在深色水邊一顆大如岩石的紅毛線球上吃麵，抬頭看著吊在上方的一張發光的大紙。紙上有一條黃紙條，寫著「一家人在補一隻像山那麼大的襪子。」；下面是參數，旁邊是照這句話畫出來的圖。另一張黃紙條朝她飄下來，寫著「還有另一隻。」"></p>
+<p><img src="assets/underlight/front-zh-Hant.jpg" width="100%" alt="狐耳女孩坐在深色水邊一顆大如岩石的紅毛線球上吃麵，抬頭看著吊在上方的一張發光的紙。紙上是已經連上 AI 的畫桌：黃紙條寫著「一家人在補一隻像山那麼大的襪子」，按鈕是「讓 Claude 構思」，下面是照這句話畫出來的四張圖。另一張黃紙條朝她飄下來，寫著「還有另一隻。」"></p>
 
 # Underlight Sketchiii
 
 **幫你常用的 AI 添一張畫桌。**
 
-你寫一句話，例如「一家人在補一隻像山那麼大的襪子」。剩下的交給你的 AI 去想：畫哪一刻、光從哪裡來、每個人站在哪裡，再用繪圖模型最容易讀懂的寫法寫成英文。圖畫得好不好，有很大一部分取決於這段文字。畫圖的是你自己的顯示卡。哪裡還不對，可以告訴 AI，也可以自己動手：拉一下滑桿、挪一挪燈，或把那個地方圈起來。
+你寫一句話，例如「一家人在補一隻像山那麼大的襪子」。剩下的交給你的 AI 去想：畫哪一刻、光從哪裡來、每個人站在哪裡，再用繪圖模型最容易讀懂的寫法寫成英文。圖畫得好不好，有很大一部分取決於這段文字。你自己的顯示卡照著它一次畫四張，四張要差多遠，由你決定。挑一張接著做，可以告訴 AI，也可以自己動手：拉一下滑桿、挪一挪燈，或把那個地方圈起來。
 
-這些都在「畫桌」上進行。它是瀏覽器裡的一個網頁，就開在聊天視窗旁邊，本身沒有 AI，要連上你平常用的那個，例如 Claude、Codex 或 Gemini CLI。背後執行的是免費軟體 ComfyUI。畫桌有五種主題，每種都能選白天、夜晚或跟隨系統，也可以自己調一套顏色，或鋪上自己的桌布。
+這些都在「畫桌」上進行。它是瀏覽器裡的一個網頁，就開在聊天視窗旁邊：上面一張紙條用來寫字，下面是你畫過的每一張圖。它本身沒有 AI，要連上你平常用的那個，例如 Claude、Codex 或 Gemini CLI，網頁上有個按鈕可以叫它。背後執行的是免費軟體 ComfyUI。畫桌有五種主題、手作和玻璃兩種風格，能選白天、夜晚或跟隨系統，也可以自己調一套顏色，或鋪上自己的桌布。
 
-<p><img src="assets/underlight/envelope-draw-zh-Hant.webp" width="100%" alt="畫圖：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的圖。"></p>
+<p><img src="assets/underlight/envelope-draw-zh-Hant.webp" width="100%" alt="生成：黃紙條上寫著一句話，一家人在補一隻像山那麼大的襪子；旁邊是照這句話畫出來的四張圖：近看、遠看、從襪子裡往外看、夜裡從天上看。"></p>
 
-就憑這句話，AI 寫了一大段英文，以下是其中幾句：
+四張裡的第一張，AI 寫了一大段英文，以下是其中幾句：
 
 > High on a wooden ladder stands the grandmother in a dark green coat and a white bun, tiny before the wall of wool, and pushes a steel needle as long as an oar through a round patch of dark red wool with both hands. […] It is the last hour of the afternoon in winter: a low golden sun shines from the left edge over the snow […]
 
-<p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：剛才聊出來的那張圖、AI 寫給模型的英文，下面是七類能做的事。"></p>
+<p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：上面是寫字的紙條，中間是 AI 剛畫好的四張圖，下面是七類能做的事。"></p>
 
 <!-- FILM: put the address here -->
 <p><a href="assets/underlight/film-zh-Hant.webp"><img src="assets/underlight/film-zh-Hant.webp" width="100%" alt="播放影片：一張圖，從第一句話到印成海報，三四分鐘。"></a><br><sub>影片裡的文字是簡體中文。</sub></p>
@@ -32,10 +32,10 @@
   <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="匯出：原本的圖，和加上標題、時間之後的海報。">
 </p>
 
-- **生成**：直接畫一張，或先看 32 張小圖，挑一張。
+- **生成**：一句話畫四張，要像一點還是差遠一點，由你決定。還在找感覺時，先出二十張小草圖；找到了，再出 4K。
 - **線稿**：照片、草圖、畫好的圖，都能變成黑白線稿。
 - **上色**：替線稿的每一塊鋪上平整的顏色，點哪塊就換哪塊。
-- **編輯**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 36 個：衣服、顏色和臉幾乎都對，加東西或換東西對了一半，手和窗外的景一個也沒對。
+- **編輯**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 42 個：換顏色、改臉、加東西、拿掉東西，幾乎都對。還不穩的是手（三次都沒成功）、招牌上的字，還有在空地上添一隻動物，大約一半是完整的。
 - **影片**：雨、風、頭髮、燈光，動上幾秒。
 - **3D**：把畫裡的東西變成可以轉著看、能拿去列印的模型。背面在畫裡看不到，是猜的。
 - **匯出**：加標題、放大，或匯出印刷用的檔案。
@@ -58,7 +58,7 @@
 
 **要等多久。** 時間大多花在下載上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大約一刻鐘，每秒 2 MB 大約一小時，其餘的事約五分鐘。安裝視窗中途可以關，下次打開會從斷掉的地方接著下載。
 
-**能接哪些 AI。** 按「連上我的 AI」，Claude、Codex、Cursor、Gemini CLI、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。其他程式如果有 MCP 設定，把畫桌給的幾行複製進去。只在網頁上聊天的 AI 也能用：在這台電腦的瀏覽器裡打開它，按畫桌上的「複製給我的 AI」，貼進聊天，再把回答貼回來。不用 AI，自己寫給模型也行。
+**能接哪些 AI。** 按「連上我的 AI」，Claude、Codex、Cursor、Gemini CLI、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。其他程式如果有 MCP 設定，把畫桌給的幾行複製進去。只在網頁上聊天的 AI 也能用：在這台電腦的瀏覽器裡打開它，按畫桌上的「複製給 AI」，貼進聊天，再把回答貼回來。不用 AI，自己寫給模型也行。
 
 介面有繁體中文、简体中文、English、日本語、한국어。
 
@@ -69,7 +69,7 @@
 - 電腦的記憶體 16 GB 以上，較大的模型要 24 或 32 GB。
 - 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：用一句話改圖的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
-在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。局部重繪約 4 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
+在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。局部重繪約 4 秒。從還沒載入模型開始算，一張 4K 用 MOSS-Image Turbo 約 18 秒，用 Krea 2 約 32 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
 
 這些都是在 Windows 11 和這一張卡上試的。把它的顯示記憶體限制在 8 GB，「文生圖」和「局部重繪」也跑得完，真正的 8 GB 顯示卡還沒試過。Windows 10、AMD 顯示卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都還沒試過。
 
@@ -83,13 +83,15 @@
 
 ## 用起來是這樣
 
-**網頁、聊天和 ComfyUI 裡是同一個數字。** 例如 CFG，它管的是畫面跟你的話跟得多緊。可以在網頁上轉、在聊天裡說，也可以在 ComfyUI 的節點裡填，改了一處，另外兩處跟著變。
+**按一下，就能叫來你的 AI。** 按「讓 Claude 構思」，你開著的那個聊天就會接手，寫好文字，畫出來。設定裡的「讓 Claude 調」會先看圖，動兩三個滑桿，再告訴你為什麼。Claude Code 和 Codex 只要在聊天裡用過一次畫桌，之後就會自己回應；這在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 試過。換成其他程式，網頁會把一句話放進聊天，由你送出。手邊沒有 AI，就把整段請求複製下來，貼到哪個聊天都行。
 
-<p><img src="assets/underlight/number-zh-Hant.webp" width="100%" alt="同一個 CFG 2.3 出現三次：網頁上是黃色的，聊天裡由 AI 說出來，ComfyUI 的節點裡也是它。"></p>
+**你訂的數字，從頭到尾都是它。** 例如 CFG，它管的是畫面跟你的話跟得多緊。在網頁上訂好再畫，AI 讀到的是這個數字，ComfyUI 的節點裡也是。已經畫好的那張，在聊天裡說一聲，或在節點裡改，另一邊會跟著變。
 
-**你自己轉過的數字會變成黃色。** 你的 AI 看得見，想改得先問你。按「CFG 交給 AI」，它才能再調。
+<p><img src="assets/underlight/number-zh-Hant.webp" width="100%" alt="同一個 CFG 2.3 出現三次：在網頁的設定裡親手調的，聊天裡由 AI 說出來的，還有 ComfyUI 節點裡的。"></p>
 
-**ComfyUI 的工作流程也在。** 按「看節點」就會打開。從那裡畫，送出的是同一個工作。
+**你自己調過的數字會變成黃色。** 你的 AI 看得見，想改得先問你。按一下參數的名字，就會恢復原樣。
+
+**ComfyUI 的工作流程也在。** ComfyUI 輸出資料夾裡的每張圖都帶著它，把圖拖進 ComfyUI 就能打開，也可以請 AI 幫你在那邊打開。從那裡畫，送出的是同一個工作。
 
 **畫不下去，它會說原因。** 例如：「畫的時候顯示記憶體滿了。把圖畫小一點，或關掉其他使用顯示卡的程式，會有幫助。」下面的按鈕是「再畫一次，1088 × 720」。
 
