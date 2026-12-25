@@ -72,6 +72,13 @@ class Circling(unittest.TestCase):
         for value in (self.mark, f"underlight/brought-{self.sheet}.png [output]", 7, "把毛衣改成红色"):
             self.assertIn(value, said)
 
+    def test_a_model_that_sees_a_line_around_the_mark_is_told_what_it_is_for_and_to_take_it_away(self):
+        for choice in CARD.choices:
+            graph = CARD.graph(choice, {})
+            drawn = any(node["inputs"].get("outline") for node in graph.values() if node["class_type"] == "UnderlightCutOut")
+            told = [node["inputs"]["string"].partition("{}") for node in graph.values() if node["class_type"] == "StringReplace"]
+            self.assertEqual([("Inside the magenta ring" in before, "remove the magenta ring" in after) for before, _, after in told], [(True, True)] * drawn, choice.id)
+
     def test_a_person_sees_which_models_can_change_the_place_and_what_each_costs(self):
         lora = {"name": "edit.safetensors", "bytes": 1.3e9}
         with mock.patch.object(desk, "missing", side_effect=lambda call, model: [lora] if model == "circle-it" else []), mock.patch.object(desk, "size_to_fetch", return_value="1.3 GB"):

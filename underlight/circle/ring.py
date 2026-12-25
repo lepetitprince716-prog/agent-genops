@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import numpy as np
+from PIL import Image, ImageDraw
 from scipy.ndimage import binary_fill_holes, distance_transform_edt, find_objects, label
+from scipy.spatial import ConvexHull, QhullError
 
 COLOUR = np.array((1, 0, 2 / 3), np.float32)
 WIDTH = 9
 _SOME, _MOST, _THIN, _BESIDE = 0.08, 0.45, 7, 3
+_LITTLE_MORE = 1.5
 
 
 def drawn(piece: np.ndarray, marked: np.ndarray) -> np.ndarray:
@@ -51,12 +54,29 @@ def _anew(of_line: np.ndarray, found: np.ndarray, long: float) -> np.ndarray:
 
 
 def _line(marked: np.ndarray) -> np.ndarray:
-    """One smooth line, also around strokes of a brush: a model does not take a wavy one for a frame and draws its own. Where the mark runs to the edge of the view, the line runs along the edge."""
+    """One line without dents, also around strokes of a brush: a model does not take a wavy one for a frame, wipes it out and does nothing. Where the mark runs to the edge of the view, the line runs along the edge."""
     gap = round(_size(marked) / 2) + 1
     whole = binary_fill_holes(_deep(_near(np.pad(marked, gap * 2), gap), gap)[gap * 2:-gap * 2, gap * 2:-gap * 2] | marked)
+    apart, count = label(whole, np.ones((3, 3)))
+    for number in range(1, count + 1):
+        whole |= _without_dents(apart == number)
     along = np.ones(marked.shape, bool)
     along[WIDTH:-WIDTH, WIDTH:-WIDTH] = False
     return _near(whole, WIDTH) & ~whole | whole & along
+
+
+def _without_dents(place: np.ndarray) -> np.ndarray:
+    """A mark that bends far, along a river or round a face, keeps its bend."""
+    rows, columns = np.nonzero(place & ~_deep(place, 1))
+    points = np.stack([columns, rows], 1)
+    try:
+        corners = points[ConvexHull(points).vertices]
+    except (QhullError, ValueError):
+        return place
+    drawn_out = Image.new("1", place.shape[::-1])
+    ImageDraw.Draw(drawn_out).polygon([(int(x), int(y)) for x, y in corners], fill=1)
+    filled = np.asarray(drawn_out) | place
+    return filled if filled.sum() <= _LITTLE_MORE * place.sum() else place
 
 
 def _size(marked: np.ndarray) -> float:
