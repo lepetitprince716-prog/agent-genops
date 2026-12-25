@@ -57,11 +57,14 @@ let same = null
 export function carries(from, find) { same = from ? { from, find } : null }
 const named = (element, name) => { if (element) element.style.viewTransitionName = name }
 
+// WebKit 27.2 ends the whole page when a view transition brings in the large view
+const cannotMove = navigator.vendor === 'Apple Computer, Inc.'
+
 /** The change comes a frame later where it moves. Who goes on with what it brings waits for it. */
 export function settle(change) {
   const its = same
   same = null
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()
+  if (cannotMove || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()
   named(its?.from, 'carried')
   let there = null
   const { ready, updateCallbackDone, finished } = document.startViewTransition(its ? async () => {
