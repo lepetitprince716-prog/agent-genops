@@ -2,7 +2,7 @@
 .top:has(> .contents:empty):not(:has(> :not(.contents, [hidden]))) { display: none }
 :where(.words) textarea { display: block; border: 0; background: none; resize: none; width: 100%; padding: 0; field-sizing: content; scrollbar-width: thin }
 .words textarea:focus-visible { outline: none }
-.said { position: relative; background: var(--yours); color: var(--you-ink); padding: var(--slip-by, 8px) var(--space-reach); border-radius: 2px; font: var(--type-sentence); box-shadow: 0 1px 2px rgb(20 40 44 / .3); min-width: 0; white-space: pre-line }
+.said { position: relative; background: var(--yours); color: var(--you-ink); padding: var(--slip-by, 8px) var(--space-reach); border-radius: 8px; font: var(--type-sentence); box-shadow: 0 1px 2px rgb(20 40 44 / .3); min-width: 0; white-space: pre-line }
 .said :is(textarea, .ul-read) { font: var(--type-sentence) }
 .said textarea { width: auto; min-width: 2em; max-width: 100%; max-height: 5lh }
 .said .ul-read { max-height: 5lh }

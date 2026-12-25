@@ -3,7 +3,7 @@
 .bag { grid-row: span 2; position: relative; display: grid; grid-template-rows: subgrid; min-width: 0; isolation: isolate; transition: translate .15s }
 .peek { transition: translate .15s }
 .bag:hover:not(.open) .peek { translate: 0 -5px }
-.bag::before { content: ''; grid-row: 2; grid-column: 1; z-index: -1; border-radius: 3px 3px 0 0; background: var(--bag-in); box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
+.bag::before { content: ''; grid-row: 2; grid-column: 1; z-index: -1; border-radius: 10px 10px 0 0; background: var(--bag-in); box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
 .peek { grid-area: 1 / 1; position: relative; margin: 0 7px -40px }
 .peek img, .peek i { position: absolute; border-radius: 2px; box-shadow: 0 1px 4px rgb(0 10 14 / .5) }
 .peek img { width: 88%; height: 100%; object-fit: cover; object-position: 50% 40% }
@@ -18,8 +18,10 @@
   grid-area: 2 / 1; position: relative; color: var(--bag-text); margin-top: 4px; clip-path: polygon(0 0, 50% 15px, 100% 0, 100% 100%, 0 100%); padding: 17px 6px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
   background: linear-gradient(to bottom right, var(--bag-side) 49.7%, var(--bag) 50.3%) 0 15px / 50.2% 100% no-repeat, linear-gradient(to bottom left, var(--bag-side) 49.7%, var(--bag) 50.3%) 100% 15px / 50% 100% no-repeat, var(--bag-side)
 }
+/* the flap is sewn on */
+.front::before { content: ''; position: absolute; left: 5px; right: 5px; top: 6px; height: 15px; background: var(--bag-soft); opacity: .55; pointer-events: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 15' preserveAspectRatio='none'%3E%3Cpath d='M0 0L50 14L100 0' fill='none' stroke='%23000' stroke-width='1.6' stroke-dasharray='5 4' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat }
 .front::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
-.front b { font: var(--type-name); white-space: nowrap }
+.front b { font: 500 var(--at-name) var(--hand); white-space: nowrap }
 .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-top: 2px; font: var(--type-small); color: var(--bag-soft) }
 .names button { position: relative; white-space: nowrap; line-height: inherit }
 .names button::before { content: ''; position: absolute; inset: 0 -4px }

@@ -28,7 +28,7 @@
     "draw-ink": "#17242A",
     "draw-line": "#6E8488",
     "slip-off": "#FFD84A",
-    "slip-empty": "#E1EAE8",
+    "slip-empty": "#F5EBD5", "print": "#FBF4E4", "note": "#FFD84A",
     "side": "255 255 255",
     "side-by": "0",
     "key": "#FFFFFF",

@@ -230,7 +230,8 @@
 .slim #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
 .slim .bag { grid-area: auto; display: block; height: 46px }
 .slim :is(.peek, .names), .slim .bag::before { display: none }
-.slim .front { height: 46px; margin: 0; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
+.slim .front { height: 46px; margin: 0; min-height: 0; padding: 10px 0 0; clip-path: none; background: var(--bag-side); border-radius: 10px 10px 0 0 }
+.slim .front::before { content: ''; display: block; inset: 5px 8px auto; height: 0; opacity: .5; background: none; mask: none; border-top: 1.6px dashed var(--bag-soft) }
 @media (min-width: 681px) and (max-width: 1100px) {
   .dials #table { --h: calc(100dvh - var(--high) - var(--bags-now, 46px) - var(--gap)) }
   .dials .picture { width: min(100cqw, (100cqh - var(--head) - var(--below)) * var(--ratio)) }

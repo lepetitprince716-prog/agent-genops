@@ -3,8 +3,8 @@ import { ask, say, spoken } from '../server.js'
 import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
-import { arranged, arrangedFew, BETWEEN, columns, SPREAD, taking, THIN, widthOf } from './grid.js'
-import { countOf, group, widthOfPress } from './group.js'
+import { inRows } from './grid.js'
+import { countOf, group } from './group.js'
 import { asksOf, stageKey } from '../asking/asking.js'
 import { asPress, isOnItsWay } from './asked.js'
 import { arrives, leaves } from './flying.js'
@@ -39,22 +39,23 @@ function fromSheet(sheet, version) {
   return { ...version, sheet: sheet.id, version: version.id, title: sheet.title, by_hand, batch: version.batch ?? {}, liked: presses.get(`${sheet.id}/${version.id}`)?.its.liked ?? [], pieces: version.pieces.map(piece => ({ ...piece, width: piece.facts.width || version.width, height: piece.facts.height || version.height })) }
 }
 
-/** One press, new or known. A new one goes in where its time is; the hand that looks at something below keeps it under its eyes. */
-function put(its) {
-  const name = nameOf(its), known = presses.get(name)
-  if (known) return known.show(its, lines ? linesOf(its) : undefined)
-  const made = group(its), key = keyOf(its), place = order.findIndex(other => other.key < key)
-  made.key = key
-  presses.set(name, made)
-  const next = order[place]?.element ?? null
-  order.splice(place < 0 ? order.length : place, 0, made)
-  if (lines) made.show(its, linesOf(its))
-  const before = run.scrollHeight, looks = next && rolls.scrollTop > ROUND && next.getBoundingClientRect().top < rolls.getBoundingClientRect().top
-  run.insertBefore(made.element, next)
-  size(made)
-  if (made === order[0] && performance.now() - sentAt < SOON) { rolls.scrollTop = at = 0; made.show(undefined, undefined, true); arrives(made.element) }
-  else if (looks) rolls.scrollTop += run.scrollHeight - before
-  nearing.observe(made.element)
+/** Presses, new or known. A new one goes in where its time is; the hand that looks at something below keeps it under its eyes. */
+function put(all) {
+  const stays = held(), came = []
+  for (const its of all) {
+    const name = nameOf(its), known = presses.get(name)
+    if (known) { known.show(its); continue }
+    const made = group(its), key = keyOf(its), place = order.findIndex(other => other.key < key)
+    made.key = key
+    presses.set(name, made)
+    run.insertBefore(made.element, order[place]?.element ?? null)
+    order.splice(place < 0 ? order.length : place, 0, made)
+    came.push(made)
+  }
+  if (!came.length) return
+  arrange(stays)
+  if (came.includes(order[0]) && performance.now() - sentAt < SOON) { rolls.scrollTop = at = 0; order[0].show(undefined, undefined, true); arrives(order[0].element) }
+  for (const { element } of came) nearing.observe(element)
 }
 
 function drop(name) {
@@ -79,7 +80,7 @@ async function load() {
   if (!ok) return
   if (only !== liked) return load()
   below = result.below
-  for (const its of result.groups) put(its)
+  put(result.groups)
   first()
   show()
   // the end may still be in sight, and then nothing would call again
@@ -103,33 +104,18 @@ function held() {
 
 const ratioOf = ({ width, height, settings }) => (width || settings.width || 832) / (height || settings.height || 1216)
 
-/** With four at a glance a press fills the view by itself, each in the way its shape is largest. With more of them all share the lines of the newest one. */
-const known = new Map()
-function linesOf(its) {
-  if (glance !== GLANCES[0]) return taking(lines.columns, countOf(its))
-  const ratio = glance === GLANCES[0] ? ratioOf(its) : lines.ratio, few = glance === GLANCES[0] && countOf(its) < 3 ? countOf(its) : 0, key = `${few} ${ratio.toFixed(2)}`
-  if (!known.has(key)) known.set(key, few ? arrangedFew(few, ratio, lines.wide, lines.high) : arranged(glance, ratio, lines.wide, lines.high))
-  return known.get(key)
-}
-
-function arrange() {
-  const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingBottom) + ROUND
+function arrange(stays = held()) {
+  const style = getComputedStyle(rolls), wide = rolls.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = rolls.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
   // away from the table it has no size at all
   if (!(wide >= 1 && high >= 1) || !order.length) return
-  const now = { glance, wide, high, ratio: ratioOf(order[0].its) }
+  const now = { glance, wide, high, lying: order.map(({ its }) => `${nameOf(its)} ${ratioOf(its).toFixed(3)} ${countOf(its)}`).join() }
   if (lines && Object.keys(now).every(name => now[name] === lines[name])) return
-  const stays = held()
   lines = now
-  known.clear()
-  lines.columns = glance !== GLANCES[0] && columns(glance, now.ratio, wide, high)
-  for (const one of order) { one.show(undefined, linesOf(one.its)); size(one) }
-  const all = [...known.values()], { cols, size: large } = lines.columns || {}, inRow = cols || linesOf(order[0].its).inRow
-  const most = cols ? widthOf({ across: cols, size: large, gap: SPREAD.between }) : wide < THIN ? wide : Math.min(wide, Math.max(...all.map(its => widthOfPress(its) * its.inRow + BETWEEN * (its.inRow - 1))))
-  element.style.setProperty('--feed-wide', `${most}px`)
-  run.style.cssText = `--in-row:${inRow};--between:${cols ? `${lines.columns.alone ? SPREAD.close : SPREAD.rows}px ${SPREAD.between}px` : `${BETWEEN}px`}`
+  const lying = inRows(order.map(({ its }) => ({ ratio: ratioOf(its), pictures: countOf(its) })), glance, wide, high)
+  for (const [place, one] of order.entries()) { one.lie(lying[place]); size(one) }
   if (stays) rolls.scrollTop += stays.one.element.getBoundingClientRect().top - rolls.getBoundingClientRect().top - Math.min(stays.off, 0)
 }
-new ResizeObserver(arrange).observe(rolls)
+new ResizeObserver(() => arrange()).observe(rolls)
 
 function look(count) {
   if (count === glance) return
@@ -155,10 +141,7 @@ function follow() {
     taken.add(sheet)
     const there = new Set(sheet.versions.filter(isPress).map(({ id }) => `${sheet.id}/${id}`))
     for (const name of [...presses.keys()]) if (name.startsWith(`${sheet.id}/`) && !there.has(name) && !name.endsWith(ASKED)) drop(name)
-    for (const version of sheet.versions) {
-      const its = fromSheet(sheet, version)
-      if (there.has(nameOf(its)) && (!liked || presses.has(nameOf(its))) && (presses.has(nameOf(its)) || below === '' || !below || keyOf(its) > below)) put(its)
-    }
+    put(sheet.versions.map(version => fromSheet(sheet, version)).filter(its => there.has(nameOf(its)) && (!liked || presses.has(nameOf(its))) && (presses.has(nameOf(its)) || below === '' || !below || keyOf(its) > below)))
   }
   first()
 }
@@ -171,7 +154,7 @@ function followAsks() {
   if (key === asked) return
   asked = key
   for (const name of [...presses.keys()]) if (name.endsWith(ASKED) && !names.has(name)) drop(name)
-  for (const ask of on) put(asPress(ask))
+  put(on.map(asPress))
   first()
 }
 

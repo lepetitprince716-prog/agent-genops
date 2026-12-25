@@ -39,6 +39,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #stage { container-type: size; display: flex; justify-content: center; align-items: flex-start }
 .batch #stage > .contact.one { --lies: max(min(100cqw - 2 * var(--edge), (100cqh - 82px) * var(--ratio)), min(100cqw - 2 * var(--edge), 380px)); width: calc(var(--lies) + 2 * var(--edge)); height: auto; max-height: 100%; align-self: flex-start }
 .contact.one .mat { flex: none }
+.contact.one::after { content: ''; position: absolute; z-index: 2; left: calc(50% - 44px); top: -12px; width: 88px; height: 25px; rotate: -2deg; background: repeating-linear-gradient(115deg, rgb(255 255 255 / .26) 0 6px, transparent 6px 13px), var(--tape); opacity: .94; pointer-events: none; clip-path: polygon(0 0, 3% 16%, 0 33%, 3% 50%, 0 66%, 3% 83%, 0 100%, 100% 100%, 97% 83%, 100% 66%, 97% 50%, 100% 33%, 97% 16%, 100% 0) }
 .contact.one .cells { grid-template-columns: var(--lies, 100%); justify-items: center; & > * { width: 100% } & > .view { width: min(100%, (100cqh - 82px) * var(--ratio)) } }
 .contact.one .view { aspect-ratio: var(--ratio); border-radius: 2px; touch-action: pan-y pinch-zoom; background: radial-gradient(ellipse 90% 130% at 50% 40%, var(--draw-near), var(--draw-far)) }
 .contact.one .view:focus-visible { outline-offset: 2px }
@@ -72,7 +73,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .batch #work > :is(.say, .foot) { margin: auto calc(-1 * var(--space-reach)) 0; padding-top: 14px; display: flex; flex-flow: column nowrap; gap: 12px; align-items: stretch }
 .batch #work > .say > .slip { flex: none; margin: 0; min-height: 74px }
 .batch #work :not(.choices, .note) > .key { width: 100%; min-height: 58px; margin: 0; opacity: 1 }
-.batch #work .key:disabled { opacity: .5 }
+.batch #work .key:disabled { opacity: .72; background: color-mix(in srgb, var(--here) 13%, transparent); color: var(--here) }
 .batch #work > .anew { margin-top: 6px }
 .batch #work > .rows { margin-top: 10px }
 .batch #work > .rows .key { width: auto; min-height: 50px }
@@ -110,9 +111,10 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 
 /* the press this one belongs to */
 .brothers { display: grid; grid-template-columns: repeat(max(var(--count), 4), minmax(0, 1fr)); gap: 8px; margin-bottom: 14px }
-.brothers button { opacity: 1; display: grid; gap: 1px; justify-items: center; font: var(--type-small); color: var(--quiet) }
+.brothers button { opacity: 1; display: grid; justify-items: center; padding: 4px 4px 0; border-radius: 4px; background: var(--print); color: var(--print-ink); font: 500 var(--at-small) var(--hand); line-height: 22px; box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 8px 14px -6px rgb(0 8 12 / .6); transition: translate .2s cubic-bezier(.3, 1.7, .5, 1) }
+@media (hover: hover) { .brothers button:hover { translate: 0 -3px } }
 .brothers :is(img, i) { width: 100%; aspect-ratio: max(var(--ratio), .68); object-fit: cover; border-radius: 2px; filter: brightness(var(--peek)); background: var(--draw-far) }
-.brothers [aria-current] { color: var(--here); font-weight: 600; & img { filter: none; box-shadow: 0 0 0 3px var(--lit) } }
+.brothers [aria-current] { background: var(--lit); color: var(--ink); box-shadow: var(--now-ring); & img { filter: none } }
 
 /* the way of the sheet: small, in one row over the panel */
 .batch .goes { --thumb: 44px; overflow: auto hidden }

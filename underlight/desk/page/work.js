@@ -15,6 +15,7 @@ import { isBatch, openedIn, picturesOf, promptOf, readOther } from './brothers.j
 import { atFeed, lastSaid } from './at_feed.js'
 import { newest } from './feed/feed.js'
 import { fitLine, line, lineKey } from './feed/dock.js'
+import { fox } from './feed/fox.js'
 import { glass, showMenus } from './menus/menus.js'
 import { aiAct } from './asking/shows.js'
 import { near } from './asking/asking.js'
@@ -361,7 +362,7 @@ function word(words) {
 const ages = (rated, lead, plain, yours) => h('button', { type: 'button', class: 'opt ages', 'data-pen': 'ring', 'aria-pressed': String(Boolean(lead)), disabled: !yours, onclick: () => word(lead ? plain : rated + plain) }, say('words.all_ages'))
 
 /** Over the feed the words and the line under them are one slip of paper, and the menus open from it. */
-const dock = h('div', { class: 'dock' }, h('div', { class: 'paper' }))
+const dock = h('div', { class: 'dock' }, fox(), h('div', { class: 'paper' }))
 
 function heedOnce(feeding) {
   dock.hidden = !feeding

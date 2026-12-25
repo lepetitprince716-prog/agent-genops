@@ -29,26 +29,62 @@ class Feed(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
-    def lies(self, *cases):
-        return self.played(f"const {{ arranged }} = await import('./feed/grid.js'); console.log(JSON.stringify({json.dumps(cases)}.map(given => arranged(...given))))")
+    def rows(self, presses, count, wide, high):
+        """The rows in which these presses lie, each with the height of its pictures, its width and what stands in it."""
+        code = f"""
+            const {{ inRows, widthOf, PRINT }} = await import('./feed/grid.js'), presses = {json.dumps(presses)}.map(([ratio, pictures]) => ({{ ratio, pictures }})), rows = [[]]
+            for (const [place, one] of inRows(presses, {count}, {wide}, {high}).entries()) {{
+              const {{ ratio, pictures }} = presses[place]
+              rows.at(-1).push({{ pictures, across: one.across, tall: one.size / ratio, down: Math.ceil(pictures / one.across), width: widthOf(one) }})
+              if (one.ends) rows.push([])
+            }}
+            console.log(JSON.stringify({{ PRINT, rows: rows.filter(row => row.length) }}))
+        """
+        told = self.played(code)
+        between, inside = told["PRINT"]["between"], told["PRINT"]["inside"]
+        for one in (one for row in told["rows"] for one in row):
+            one["high"] = one["down"] * (one["tall"] + inside) - inside
+        return [{"prints": row, "high": row[0]["high"], "wide": sum(one["width"] for one in row) + between * (len(row) - 1)} for row in told["rows"]]
 
-    def test_as_many_whole_pictures_fit_the_window_as_were_asked_for(self):
-        cases = [(count, ratio, *room) for count in (4, 8, 16) for ratio in (TALL, 1, WIDE) for room in (PANE, WINDOW, PHONE)]
-        for (count, ratio, wide, high), its in zip(cases, self.lies(*cases)):
-            rows = -(-count // 4 // its["inRow"])
-            words = 0 if its["words"] == "beside" else 36
-            down = rows * (4 // its["across"] * (its["size"] / ratio + 30) + 12 + words) + 24 * (rows - 1)
-            across = its["inRow"] * (its["across"] * its["size"] + 8 * (its["across"] - 1) + 24 + (256 if its["words"] == "beside" else 0)) + 24 * (its["inRow"] - 1)
-            if its["size"] > 40:
-                self.assertLessEqual((down, across), (high + 4, wide + 1) if down > high else (high, wide + 1), (count, ratio, wide, high, its))
-                self.assertLessEqual(across, wide + 1, (count, ratio, wide, high, its))
+    MIXED = [(TALL, 1), (WIDE, 1), (TALL, 1), (TALL, 1), (TALL, 4), (WIDE, 1), (1.4, 1), (WIDE, 4), (WIDE, 4), (1.4, 4), (TALL, 4), (WIDE, 20), (1, 1), (1.33, 2)] * 2
 
-    def test_four_tall_ones_leave_the_words_room_beside_them_and_four_wide_ones_do_not(self):
-        tall, wide, eight, sixteen, phone = self.lies((4, TALL, *PANE), (4, WIDE, *PANE), (8, TALL, *PANE), (16, TALL, *PANE), (4, TALL, *PHONE))
-        self.assertEqual([(its["across"], its["words"]) for its in (tall, wide, eight, sixteen)], [(2, "beside"), (2, "below"), (4, "below"), (4, "beside")])
-        self.assertEqual((phone["across"], phone["words"]), (2, "below"))
-        self.assertGreater(tall["size"], eight["size"])
-        self.assertGreater(eight["size"], sixteen["size"])
+    def test_whatever_lies_in_one_row_is_equally_high_and_a_full_row_ends_at_the_edge(self):
+        for count in (4, 8, 16):
+            for wide, high in (PANE, WINDOW, PHONE):
+                rows = self.rows(self.MIXED, count, wide, high)
+                self.assertEqual([one["pictures"] for row in rows for one in row["prints"]], [pictures for _, pictures in self.MIXED], "the order is that of their time")
+                for row in rows:
+                    self.assertLessEqual(row["wide"], wide + 1, (count, wide, high, row))
+                    self.assertLess(max(one["high"] for one in row["prints"]) - min(one["high"] for one in row["prints"]), 3, (count, wide, high, row))
+                if count > 4 and wide > PHONE[0]:
+                    self.assertGreater(sum(row["wide"] > wide * .97 for row in rows) / len(rows), .7, (count, wide, high))
+
+    def test_with_four_at_a_glance_the_newest_press_is_seen_whole_and_large(self):
+        for ratio in (TALL, 1, WIDE):
+            for wide, high in (PANE, WINDOW):
+                [first, *_] = self.rows([(ratio, 4)] * 6, 4, wide, high)
+                [press, *_] = first["prints"]
+                self.assertLessEqual(press["high"] + 44, high, (ratio, wide, high, press))
+                self.assertGreaterEqual(press["tall"], self.rows([(ratio, 4)] * 6, 8, wide, high)[0]["prints"][0]["tall"], (ratio, wide, high))
+
+    def test_eight_and_sixteen_are_really_there_at_a_glance(self):
+        for presses in (self.MIXED, [(TALL, 4)] * 10, [(1, 4)] * 10, [(WIDE, 1)] * 30):
+            for wide, high in (PANE, WINDOW):
+                for count in (8, 16):
+                    top = seen = 0
+                    for row in self.rows(presses, count, wide, high):
+                        seen += sum(one["across"] for one in row["prints"] for line in range(one["down"]) if top + line * (one["tall"] + 6) + one["tall"] * .5 < high)
+                        top += row["high"] + 66
+                    self.assertGreaterEqual(seen, count, (presses[0], wide, high))
+
+    def test_a_row_stays_as_it_is_when_older_ones_come_below_it(self):
+        few, more = self.rows(self.MIXED[:14], 8, *PANE), self.rows(self.MIXED, 8, *PANE)
+        self.assertEqual(few[:3], more[:3])
+
+    def test_one_picture_alone_does_not_fill_the_whole_table(self):
+        for count in (4, 8, 16):
+            [row] = self.rows([(WIDE, 1)], count, *WINDOW)
+            self.assertLess(row["high"], WINDOW[1])
 
     def test_one_that_was_only_laid_on_top_is_no_press_of_its_own(self):
         code = """
@@ -77,16 +113,9 @@ class Feed(unittest.TestCase):
         """
         self.assertEqual(self.played(code, stubs), [[], ["2:3"], ["1000 × 600"], ["ink 0.9", "film", "CFG 3.12"], ["HD", "Variety 60", "MOSS-Image Base"], []])
 
-    def test_one_or_two_pictures_lie_larger_and_on_paper_that_ends_with_them(self):
-        one, two, phone = self.played(f"const {{ arrangedFew }} = await import('./feed/grid.js'); console.log(JSON.stringify([[1, {WIDE}, ...{list(PANE)}], [2, {TALL}, ...{list(PANE)}], [1, {WIDE}, ...{list(PHONE)}]].map(given => arrangedFew(...given))))")
-        self.assertEqual([its["words"] for its in (one, two, phone)], ["beside", "beside", "below"])
-        self.assertGreater(one["size"], self.lies((4, WIDE, *PANE))[0]["size"])
-        self.assertLessEqual(phone["size"] + 24, PHONE[0])
-
-
     def test_a_set_that_is_kept_lies_there_until_something_is_turned_again(self):
         stubs = {
-            "dom.js": "export const h = (tag, given, ...inside) => ({ tag, given, inside: inside.flat().filter(Boolean) })",
+            "dom.js": "export const h = (tag, given, ...inside) => ({ tag, given, inside: inside.flat().filter(Boolean) }), composes = () => false",
             "icons.js": "export const icon = () => ''",
             "state.js": "export const desk = { card: { id: 'text_to_picture', model: 'moss', models: [{ id: 'moss', dials: [{ id: 'steps', tested: 8 }, { id: 'cfg', tested: 1 }] }] }, touched: {}, model: '' }, model = () => desk.model || 'moss', show = () => {}",
             "dials.js": "import { desk } from './state.js'\nconst USUAL = { steps: 8, cfg: 1, width: 1216, height: 832 }\nexport const valueOf = name => desk.touched[name] ?? USUAL[name], presets = () => [{ id: 'shape', stands_for: { tall: { width: 832, height: 1216 } } }], set = (values, model) => Object.assign(desk, { touched: { ...desk.touched, ...values }, model })",
@@ -159,20 +188,6 @@ class Feed(unittest.TestCase):
             ["taken", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.nobody "], ["waiting", "desk.ask.after Claude"],
             ["waiting", "desk.ask.taken.imagine Claude"], ["waiting", "desk.ask.taken.imagine Claude"],
         ])
-
-
-    def test_eight_and_sixteen_lie_in_columns_and_a_press_takes_as_many_as_it_has_pictures(self):
-        code = """
-            const { columns, taking, widthOf, SPREAD, MARGIN, WORDS } = await import('./feed/grid.js'), told = []
-            for (const [wide, high] of [[960, 860], [1376, 560], [860, 700]]) for (const ratio of [1.46, 1, .68]) for (const count of [8, 16]) {
-              const its = columns(count, ratio, wide, high), rows = Math.ceil(count / its.cols), lies = n => taking(its, n)
-              const whole = rows * (its.size / ratio + MARGIN + WORDS.below) + SPREAD.rows * (rows - 1) <= high + 1 && widthOf(lies(4)) <= wide
-              told.push(whole && [1, 2, 4].every(n => lies(n).across === n) && lies(20).across === its.cols && widthOf(lies(1)) * 2 + SPREAD.between === widthOf(lies(2)))
-            }
-            const phone = columns(16, .68, 360, 600)
-            console.log(JSON.stringify([told.every(Boolean), phone.cols, phone.alone, columns(8, .68, 360, 600).alone]))
-        """
-        self.assertEqual(self.played(code, {}), [True, 4, True, False])
 
     def test_loras_lie_under_the_base_model_they_were_made_for(self):
         code = """

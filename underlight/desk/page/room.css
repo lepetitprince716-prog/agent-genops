@@ -8,10 +8,11 @@
   --lit: #F1FBF7; --ink: #1B2A2E; --ink-soft: #465A60; --paper: var(--lit); --glass: var(--lit); --you: #FFD84A; --you-ink: #2E2300; --pencil: #2F6FD6;
   --glow: #2A4249; --ground: #121C20; --rim: #090F11; --sheet: #2B3C42; --text: #E6F0EE; --soft: #C8D7D7; --shadow: rgb(0 0 0 / .55); --wrong: #FF9C8E;
   --lead-off: #C9D8D8; --lead-lit: #2F4248; --tick-off: #6E8489; --tick-lit: #7D9694; --draw-near: #5C7175; --draw-far: #3E5257; --draw-ink: #F1FBF7; --draw-line: #AFC2C3;
-  --slip-off: #F0C843; --slip-empty: #C9D8D6; --slip-empty-ink: #2B3C42; --side: 200 236 226; --side-by: .2; --key: #F1FBF7; --key-ink: #17262A; --key-off-ink: #17262A; --key-off: #C4D4D3;
+  --slip-off: #F0C843; --slip-empty: #E4DAC4; --slip-empty-ink: #2B2A26; --side: 200 236 226; --side-by: .2; --key: #F1FBF7; --key-ink: #17262A; --key-off-ink: #17262A; --key-off: #C4D4D3;
   --blue: #7FB2FF; --run: #2F6FE0; --bag: #30454D; --bag-side: #2A3D45; --bag-in: #17242A; --peek: .84; --bar: #D6E3E2; --focus: #8CBBFF;
   --lit-quiet: #DCE8E4; --tick-quiet: #6B8482; --name: var(--text); --soft-out: var(--soft); --sign: var(--blue); --blue-off: var(--blue); --card: var(--sheet); --bag-text: var(--text); --bag-soft: var(--soft); --open-side: #DDEAE6; --open-in: #B9CDC9; --looking: #22333A; --veil: rgb(6 12 14 / .55); --caret: var(--you-ink); --bright: 0;
   --halo: 0 0 10px 1px rgb(226 250 243 / .62), 0 0 58px 12px rgb(190 232 223 / .3); --open-halo: none; --now-ring: 0 0 0 3px var(--lit), 0 0 16px 5px rgb(214 255 243 / .5);
+  --print: #E4DAC4; --print-ink: #2B2A26; --note: #F3CC55; --tape: #F09A4A; --tape-two: #8FBDF2; --tape-three: #F2A7B4; --fox: #F08A3E; --fox-dark: #4A2C22; --fox-cream: #FFF1D8; --heart: #F4695C;
   --gap: 16px; --side-gap: 20px; --bags: 156px; --high: 52px; --head: 44px;
 }
 * { box-sizing: border-box; margin: 0 }
@@ -46,16 +47,16 @@ h1, h2, h3, .title { font: var(--type-title) }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px }
 
 /* one lamp under one sheet. `--on` says how much a sheet lies on it, light.js the rest */
-.lamp { position: absolute; z-index: -1; border-radius: 3px; box-shadow: var(--halo); opacity: var(--glow-by, 0); pointer-events: none; transition: opacity .3s, left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out }
+.lamp { position: absolute; z-index: -1; border-radius: 8px; box-shadow: var(--halo); opacity: var(--glow-by, 0); pointer-events: none; transition: opacity .3s, left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out }
 .sheet {
-  position: relative; isolation: isolate; border-radius: 3px; min-width: 0; color: var(--here); transition: --on .3s;
+  position: relative; isolation: isolate; border-radius: 8px; min-width: 0; color: var(--here); transition: --on .3s;
   --leaf: color-mix(in srgb, var(--lit) calc(var(--on) * 100%), var(--sheet)); --here: color-mix(in srgb, var(--ink) calc(var(--on) * 100%), var(--text)); --quiet: color-mix(in srgb, var(--ink-soft) calc(var(--on) * 100%), var(--soft));
   --mark: color-mix(in srgb, var(--lead-lit) calc(var(--on) * 100%), var(--lead-off)); --tick: color-mix(in srgb, var(--tick-lit) calc(var(--on) * 100%), var(--tick-off));
   --cast: calc((1 - var(--on)) * (10px + var(--by, .4) * 22px)); --marker: var(--on); --yours: color-mix(in srgb, var(--you) calc(var(--marker) * 100%), var(--slip-off));
 }
 .sheet[data-lamp] { --focus: #2F6FD6 }
-.sheet::before { content: ''; position: absolute; inset: 0; z-index: -3; border-radius: 3px; opacity: calc(1 - var(--on)); box-shadow: 0 1px 3px var(--shadow), calc(var(--dx, 0) * var(--cast)) calc(var(--dy, .5) * var(--cast) + 8px) 30px 0 var(--shadow) }
-.paper { position: absolute; inset: 0; z-index: -1; border-radius: 3px; background-color: var(--leaf) }
+.sheet::before { content: ''; position: absolute; inset: 0; z-index: -3; border-radius: 8px; opacity: calc(1 - var(--on)); box-shadow: 0 1px 3px var(--shadow), calc(var(--dx, 0) * var(--cast)) calc(var(--dy, .5) * var(--cast) + 8px) 30px 0 var(--shadow) }
+.paper { position: absolute; inset: 0; z-index: -1; border-radius: 8px; background-color: var(--leaf) }
 .paper::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5 }
 .paper::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: calc(1 - var(--on)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07);

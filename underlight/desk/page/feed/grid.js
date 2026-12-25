@@ -1,56 +1,85 @@
-export const GAP = 8
-export const MARGIN = 30
-export const PAD = 12
-export const BETWEEN = 24
-/** The least the words need, beside the pictures or in a line below them, and the most they are given beside them. */
-export const WORDS = { beside: 230, below: 36, two: 46, twice: 72, most: 400 }
-/** A line below a press has room for its sentence and the acts, or the sentence stands over them. */
-const NARROW = 540
-export const highOf = (words, press) => words === 'beside' ? 0 : press < NARROW ? WORDS.twice : WORDS.below
-/** Between the pictures and the words beside them. */
-export const APART = 26
-const FOUR = 4, NEAR = 1.1
-/** On a phone two pictures lie side by side, four where sixteen are to be seen, and the words are below them. */
-export const THIN = 520
+/** A print: its white edge, the line for the words at its foot, what lies between its pictures and between two prints. */
+export const PRINT = { edge: 8, foot: 36, inside: 6, between: 22 }
+const FOUR = 4, SMALLEST = 72, WIDEST = 12, NEAR = 40
+/** How far a row may be from the height that was aimed at, the last one and those of four at a glance less than the others, and how small the pictures of a long press are beside them. */
+const MOST = 1.6, LAST = 1.15, TALLER = 1.25, LEAST = .62, MANY = .56
+/** Of two rows that are equally far from it the one with the larger pictures. */
+const BOLD = 1.15
+/** With four at a glance a row is so high for its width, and two by two they have to be so much larger than in one line. */
+const SHAPE = .55, LARGER = 1.35
+/** So much of a picture tells what it shows. */
+const SEEN = .55
+
+/** A print whose pictures and what lies between them are `high` together is `share * high + rest` wide. */
+function shapeOf({ ratio, pictures }, across) {
+  const down = Math.ceil(pictures / across), share = across * ratio / down
+  return { across, down, ratio, share, rest: 2 * PRINT.edge + PRINT.inside * (across - 1) - share * PRINT.inside * (down - 1) }
+}
+
+/** Too many pictures for one line: as many lines as leave them near the height they should have, and best all of them full. */
+function alone({ ratio, pictures }, aim, wide) {
+  const wanted = aim * (pictures > FOUR ? MANY : 1), far = one => Math.abs(Math.log(one.size / ratio / wanted)) + (one.across - pictures % one.across) % one.across / one.across * .5
+  return Array.from({ length: Math.min(pictures, WIDEST) - 1 }, (_, place) => ({ across: place + 2, size: Math.floor((wide - 2 * PRINT.edge + PRINT.inside) / (place + 2) - PRINT.inside) })).reduce((one, other) => far(other) < far(one) ? other : one)
+}
+
+/** The four that are to be seen, as large as the window lets them be. */
+function four({ ratio }, wide, high) {
+  const [line, block] = [FOUR, FOUR / 2].map(across => {
+    const down = FOUR / across
+    return { across, size: Math.floor(Math.min((wide - 2 * PRINT.edge + PRINT.inside) / across - PRINT.inside, (high - PRINT.edge - PRINT.foot - PRINT.inside * (down - 1)) / down * ratio)) }
+  })
+  return block.size > line.size * LARGER ? block : line
+}
+
+/** The rows for pictures that are to be `aim` high: a full row takes the height with which it ends at the edge. */
+function laid(presses, count, wide, high, aim) {
+  const all = [], lying = presses.map(one => shapeOf(one, one.pictures))
+  const isAlone = place => presses[place].pictures > FOUR || count === FOUR && presses[place].pictures === FOUR
+  /** How high the pictures from `first` to `last` are when they fill a row by themselves. */
+  const fills = (first, last) => {
+    const row = lying.slice(first, last)
+    return (wide - PRINT.between * (row.length - 1) - row.reduce((sum, { rest }) => sum + rest, 0)) / row.reduce((sum, { share }) => sum + share, 0)
+  }
+  const lay = row => {
+    const taken = row.reduce((sum, one) => sum + widthOf(one), PRINT.between * (row.length - 1))
+    all.push(...row.map(({ across, size }, place) => ({ across, size, left: place === row.length - 1 ? Math.max(0, Math.floor(wide - taken)) : 0, ends: place === row.length - 1 })))
+  }
+  for (let first = 0; first < presses.length;) {
+    const { pictures } = presses[first]
+    if (isAlone(first) || pictures > 1 && fills(first, first + 1) < aim * LEAST) { lay([pictures === FOUR && isAlone(first) ? four(presses[first], wide, high) : alone(presses[first], aim, wide)]); first++; continue }
+    let last = first + 1
+    while (last < presses.length && !isAlone(last) && fills(first, last) > aim) last++
+    if (last > first + 1 && aim / fills(first, last) * BOLD > fills(first, last - 1) / aim) last--
+    const tall = Math.min(fills(first, last), aim * (count === FOUR ? first ? TALLER : 1 : last === presses.length ? LAST : MOST))
+    lay(lying.slice(first, last).map(({ across, down, ratio }) => ({ across, size: Math.floor((tall - PRINT.inside * (down - 1)) / down * ratio) })))
+    first = last
+  }
+  return all
+}
+
+/** How many pictures stand in a window that is `high`. */
+function seen(presses, lying, high) {
+  let top = 0, count = 0
+  for (const [place, { across, size, ends }] of lying.entries()) {
+    const { ratio, pictures } = presses[place], tall = size / ratio, down = Math.ceil(pictures / across)
+    for (let line = 0; line < down; line++) if (top + PRINT.edge + line * (tall + PRINT.inside) + tall * SEEN <= high) count += Math.min(across, pictures - line * across)
+    if (ends) top += down * (tall + PRINT.inside) - PRINT.inside + PRINT.edge + PRINT.foot + PRINT.between
+  }
+  return count
+}
 
 /**
- * How large pictures lie when `count` whole ones are to fit a window of `wide` by `high`, four of one press staying together.
- * `across` pictures of a press in one line, `inRow` presses beside each other, and the words of a press beside its pictures or below them.
+ * Prints lie in rows, and everything in one row is equally high, so that wide and tall pictures leave no holes between them.
+ * `presses` are `{ ratio, pictures }` from the newest on, `count` how many pictures are to be seen at a glance: with four of them one row in a wide window and more in a tall one,
+ * with more of them as few rows as show so many. A row that is full stays as it is when more of them come at the end.
  */
-export function arranged(count, ratio, wide, high) {
-  const presses = count / FOUR, all = [], thin = wide < THIN
-  for (const words of thin ? ['below'] : ['beside', 'below']) for (const across of thin ? [presses > 2 ? 4 : 2] : [1, 2, 4]) for (let inRow = 1; inRow <= (thin || words === 'beside' || across < FOUR ? 1 : presses); inRow++) {
-    const rows = Math.ceil(presses / inRow), beside = words === 'beside'
-    const room = (wide - BETWEEN * (inRow - 1)) / inRow - 2 * PAD - (beside ? WORDS.beside + APART : 0), down = (high - BETWEEN * (rows - 1)) / rows - PAD
-    const under = beside ? 0 : highOf(words, room)
-    all.push({ across, inRow, words, size: Math.floor(Math.min((room - GAP * (across - 1)) / across, ((down - under) / (FOUR / across) - MARGIN) * ratio)) })
-  }
-  const best = all.reduce((one, other) => other.size > one.size ? other : one), beside = all.filter(one => one.words === 'beside').reduce((one, other) => other.size > one.size ? other : one, { size: 0 })
-  const its = beside.size * NEAR >= best.size ? beside : best
-  return { ...its, size: Math.max(its.size, 40) }
+export function inRows(presses, count, wide, high) {
+  if (!presses.length) return []
+  const near = presses.slice(0, NEAR), of = rows => Math.max(SMALLEST, (high - PRINT.between * (rows - 1)) / rows - PRINT.edge - PRINT.foot), first = Math.max(1, Math.round(high / wide / SHAPE))
+  let rows = first
+  if (count > FOUR) while (of(rows + 1) > SMALLEST && seen(near, laid(near, count, wide, high, of(rows)), high) < count) rows++
+  return laid(presses, count, wide, high, of(rows))
 }
 
-/** A press of one or two pictures has a view to itself as well: they lie larger, on paper that ends where they end, and the words get what is left. */
-export function arrangedFew(pictures, ratio, wide, high) {
-  const down = (high * FEW - MARGIN - PAD) * ratio, sizeIn = room => Math.floor(Math.min((room - 2 * PAD - GAP * (pictures - 1)) / pictures, down)), beside = sizeIn(wide - WORDS.beside - APART), below = sizeIn(wide)
-  const its = beside * pictures > wide * .4 ? { words: 'beside', size: beside } : { words: 'below', size: below }
-  return { across: pictures, inRow: 1, ...its }
-}
-const FEW = .74
-
-/** With 8 or 16 at a glance everything lies in columns of one width: a press takes as many as it has pictures, and presses share a row as long as they fit. */
-export const SPREAD = { between: 14, rows: 26, close: 6, signs: 760, short: 400 }
-export function columns(count, ratio, wide, high) {
-  // on a phone four lie side by side, and with 16 the pictures alone
-  if (wide < THIN) return { cols: FOUR, size: Math.floor((wide - SPREAD.between * (FOUR - 1)) / FOUR), alone: count > 8 }
-  const all = [4, 8].map(cols => {
-    const rows = Math.ceil(count / cols)
-    return { cols, size: Math.floor(Math.min((wide - SPREAD.between * (cols - 1)) / cols, ((high - SPREAD.rows * (rows - 1)) / rows - MARGIN - WORDS.below) * ratio)) }
-  })
-  const best = all.reduce((one, other) => other.size > one.size ? other : one)
-  return { ...best, size: Math.max(best.size, 40) }
-}
-export const taking = ({ cols, size, alone = false }, pictures) => ({ cols, size, alone, across: Math.min(cols, pictures > FOUR ? cols : pictures), words: 'below', gap: SPREAD.between, pad: 0 })
-
-/** The width of the pictures of one press. */
-export const widthOf = ({ across, size, gap = GAP }) => across * size + gap * (across - 1)
+/** The width of one print. */
+export const widthOf = ({ across, size }) => across * size + PRINT.inside * (across - 1) + 2 * PRINT.edge
