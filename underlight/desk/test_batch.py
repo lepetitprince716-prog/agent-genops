@@ -85,6 +85,19 @@ class Batch(unittest.TestCase):
         once = {"name": "pick_one", "sheet": "cat", "version": "v1", "number": 3}
         self.assertEqual(tools, [once, {"take": "circle_it"}, {"top": "v5"}, {"take": "circle_it"}], "one of the four becomes a picture of its own once, not each time")
 
+    def test_a_place_that_was_repainted_can_be_tried_once_more_and_an_enlargement_cannot(self):
+        stubs = {
+            "actions.js": "export const asked = [], sendOrKeep = (name, given) => asked.push({ name, ...given }), act = () => {}, lift = act, putOnTop = act",
+            "taking.js": "export const take = () => {}, takes = () => false",
+            "batch/values.js": "export const valueNow = () => 2",
+        }
+        code = """
+            const { again } = await import('./batch/going_on.js'), { asked } = await import('./actions.js')
+            again(version('v2', [piece(1)], { card: 'circle_it', idea: 'a red hat', settings: { seed: 5, mark: 'm.png' } }))()
+            console.log(JSON.stringify([asked, again(version('v3', [piece(1)], { card: 'enlarge', settings: {} }))]))
+        """
+        self.assertEqual(self.played(code, stubs), [[{"name": "draw", "idea": "a red hat", "card": "circle_it", "sheet": "cat/v2", "once_more": True}], None])
+
 
 class Words(unittest.TestCase):
     def test_the_same_words_are_there_in_every_language_and_every_question_mark_has_its_answer(self):

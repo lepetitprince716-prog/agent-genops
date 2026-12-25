@@ -11,7 +11,7 @@ import { slim } from '../knobs/slim.js'
 import { sign } from '../knobs/pencil.js'
 import { takes } from '../taking.js'
 import { batchOf, COUNTS, countNow, isDraft, qualityNow, valueNow } from './values.js'
-import { enlarge, finish, larger, onto, vary } from './going_on.js'
+import { again, enlarge, finish, larger, onto, vary } from './going_on.js'
 import { isBatch } from '../brothers.js'
 import { tip } from './tip.js'
 import { ratioOf } from '../feed/set.js'
@@ -112,6 +112,7 @@ function oneRows(version, number) {
   const batch = isBatch(version) && batchOf(), made = [], count = say('batch.each', { count: valueNow('count') ?? 1 }), up = larger(), upModel = up?.models.find(({ id }) => id === up.model)
   const does = (words, go) => h('button', { type: 'button', class: 'does', onclick: go }, h('span', {}, words)), tool = (sign_, card, go = () => onto(version, number, card.id)) => act(sign_, card.name, { onclick: go })
   if (batch?.vary) made.push(row(say('batch.vary'), 'vary', [...batch.vary.tried.map(one => does(one.name, () => vary(version, number, one.id))), does(say('batch.vary.new'), () => vary(version, number, 'new'))], count))
+  else if (desk.cards.some(({ id }) => id === version.card) && again(version)) made.push(row(say('batch.vary'), '', does(say('feed.again.one'), again(version))))
   if (up) made.push(row(say('batch.enlarge'), 'enlarge', [does(say('batch.enlarge.plain'), () => enlarge(version, number)), batch?.quality?.tried.some(({ id }) => id === 'hd') && does(say('batch.enlarge.hd'), () => finish(version, number))].filter(Boolean), upModel?.fetch ? size(upModel.fetch) : shortSize(batch?.quality?.tried.find(({ id }) => id === 'hd')?.size)))
   const circle = desk.cards.find(({ id }) => id === desk.circle), beyond = desk.cards.find(card => takes(card, 'paper') && !card.own)
   if (circle || beyond) made.push(row(say('batch.edit'), '', [circle && tool('circle', circle), beyond && tool('beyond', beyond)].filter(Boolean)))

@@ -1,12 +1,12 @@
 import { h } from '../dom.js'
 import { say, spoken, told } from '../server.js'
 import { act } from '../sign.js'
-import { act as ask, sendOrKeep, stop } from '../actions.js'
+import { act as ask, stop } from '../actions.js'
 import { desk, isGoing, nameOf, pictureAt, show } from '../state.js'
 import { troubled } from '../table.js'
 import { icon } from '../icons.js'
 import { languageOf } from '/underlight/fonts/speaks.js'
-import { enlarge, larger, vary } from '../batch/going_on.js'
+import { again, enlarge, larger, vary } from '../batch/going_on.js'
 import { isBatch, readOther } from '../brothers.js'
 import { HERE } from '../english.js'
 import { sent } from '../at_feed.js'
@@ -134,7 +134,7 @@ export function group(first) {
       read && h('button', { type: 'button', class: 'read', lang: 'en', onclick: unfold }, read),
       h('p', { class: 'known' }, ...facts.map(fact => h('span', {}, fact))),
       h('div', { class: 'acts' }, going ? act('close', say('desk.stop'), { onclick: () => stop(its.sheet) }) : [
-        card && act('again', say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), onclick: () => sendOrKeep('draw', { idea: its.idea, card: its.card, sheet: nameOfIt(its), once_more: true }) }),
+        card && again(its) && act('again', say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), { title: say(placesOf(its).length > 1 ? 'feed.again' : 'feed.again.one'), onclick: again(its) }),
         act('back', say('feed.reuse'), { title: say('feed.reuse'), onclick: reuse }),
         files > 1 && act('save', say('batch.save_all'), { title: say('batch.save_all'), onclick: saveAll })])
     ].filter(Boolean))
