@@ -26,7 +26,7 @@ async function send(change, sent) {
 /** Every theme as a small piece of this very desk: the note, and the two newest pictures under it. */
 const styles = document.head.appendChild(h('style', {}))
 async function dress() {
-  const { when, own } = chosen(), wanted = JSON.stringify([when, own])
+  const { when, own, skin, theme } = chosen(), wanted = JSON.stringify([when, own, skin, theme])
   if (desk.menu !== 'look' || shown === wanted) return
   shown = wanted
   const css = await colours(chosen(), '&pieces')

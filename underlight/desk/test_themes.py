@@ -97,6 +97,15 @@ class Sheet(unittest.TestCase):
         self.assertNotIn("--print-edge", themes.sheet(themes.Look(skin="glass", chosen=True), pieces=True), "the small pieces of the themes stand on a page that wears the skin already")
         self.assertEqual(themes.sheet(themes.Look(skin=themes.HANDMADE, chosen=True)), "", "made by hand is how the page is written")
 
+    def test_only_the_first_theme_goes_by_the_pictures(self):
+        """In glass every theme once looked like the others: the room took the hue of the pictures whichever was chosen."""
+        goes = lambda said: "var(--seen-a) *" in said
+        for theme in themes.presets():
+            self.assertEqual(goes(themes.sheet(themes.Look(skin="glass", theme=theme, chosen=True))), theme == themes.FIRST, theme)
+        said = [line for line in themes.sheet(themes.Look(skin="glass", theme="darkroom", chosen=True), pieces=True).splitlines() if goes(line)]
+        self.assertEqual({re.match(r'\[data-theme="(\w+)"\]', line)[1] for line in said}, {themes.FIRST})
+        self.assertFalse(goes(themes.sheet(themes.Look(chosen=True), pieces=True)), "by hand nothing goes by the pictures")
+
     def test_every_skin_can_be_asked_for_and_gives_the_measures_the_feed_reads(self):
         self.assertEqual([*typing.get_args(typing.get_type_hints(opening.choose, include_extras=False)["skin"])], ["", *themes.SKINS])
         for said in ((PAGE / "feed" / "feed.css").read_text("utf-8"), *((PAGE / "skins" / f"{skin}.css").read_text("utf-8") for skin in themes.SKINS[1:])):

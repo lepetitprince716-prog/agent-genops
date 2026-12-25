@@ -67,7 +67,7 @@ def choose(
     depth: Annotated[Literal["", "first", "more", "all"], "How much the page shows."] = "",
     begun: Annotated[bool, "The first start is over."] = False,
     skin: Annotated[Literal["", "handmade", "glass"], "What the desk is made of. handmade: taped prints, a yellow note, a small fox. glass: nothing but pictures and clear glass, no edges."] = "",
-    theme: Annotated[Literal["", "underlight", "darkroom", "cyanotype", "graphite", "vermilion", "own"], "underlight: a light table. darkroom: red safelight. cyanotype: blue prints. graphite: pencil greys. vermilion: ink and red. own: from colours."] = "",
+    theme: Annotated[Literal["", "underlight", "darkroom", "cyanotype", "graphite", "vermilion", "own"], "underlight: a light table, in glass the room takes the hue of the pictures. darkroom: red safelight. cyanotype: blue prints. graphite: pencil greys. vermilion: ink and red. own: from colours."] = "",
     when: Annotated[Literal["", "night", "day", "system"], "night is dark, day is light, system follows the computer."] = "",
     colours: Annotated[dict[str, str], 'A theme of their own: room, paper, light, and touch for what the person touched, such as {"room": "#3a2147"}. What is left out stays, everything else follows and stays readable.'] = {},  # noqa: B006
     theme_name: Annotated[str, "What the person calls their own theme."] = "",

@@ -13,7 +13,8 @@
 /* yellow is only what somebody wrote */
 .bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4); color: var(--slip-empty-ink); box-shadow: none }
 .bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid color-mix(in srgb, currentColor 30%, transparent); padding: 10px 0 6px; align-self: end }
-.bench > .slip textarea:focus { border-bottom-color: currentColor }
+.bench > .slip textarea:focus { border-bottom-color: currentColor; box-shadow: 0 1px currentColor }
+.bench > .slip:has(textarea:focus-visible) { outline: 0 }
 .bench > .slip .title { font: var(--type-sentence); padding: 6px 0 4px }
 
 .told { min-height: 0; color: var(--quiet, var(--ink-soft, #4A5F60)); text-wrap: pretty }

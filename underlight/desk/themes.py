@@ -26,7 +26,7 @@ PAGE = Path(__file__).with_name("page")
 HANDMADE = "handmade"
 SKINS = (HANDMADE, *sorted(path.stem for path in (PAGE / "skins").glob("*.css")))
 FOLLOWS = "--follows: pictures"
-"""A skin that says this has a room in the hue of the pictures in sight. `page/skins/seen.js` looks at them."""
+"""A skin that says this has a room in the hue of the pictures in sight, as long as nobody chose another theme than the first. `page/skins/seen.js` looks at them."""
 _NAME = 40
 RESTS = {"dim": 10, "blur": 0}
 """Where a picture behind the desk begins: as it is, and only a little paler."""
@@ -145,24 +145,29 @@ def _by_night() -> Tokens:
 
 def sheet(now: Look, pieces: bool = False) -> str:
     """The style sheet of a look. `pieces`: every theme at once, each for its own small piece of the desk where one chooses."""
+    skin = _made_of(now.skin)
     if pieces:
-        return "\n".join(_by_the_hour(replace(now, theme=name), f'[data-theme="{name}"]', alone=False) for name in (*presets(), OWN))
+        every = [_by_the_hour(replace(now, theme=name), f'[data-theme="{name}"]', alone=False) for name in (*presets(), OWN)]
+        if FOLLOWS in skin:
+            every.append(_by_the_pictures(replace(now, theme=FIRST), f'[data-theme="{FIRST}"]'))
+        return "\n".join((*every, _by_the_hour(now, f'[data-skin="{HANDMADE}"]', alone=False)))
     said = [_by_the_hour(now, ":root", alone=True)] if now.chosen else [_ruled(now, "day", ":root.lit", alone=True)]
     if now.wallpaper:
         said.append((PAGE / "themes" / "wallpaper.css").read_text(encoding="utf-8"))
-    if now.skin != HANDMADE:
-        skin = (PAGE / "skins" / f"{now.skin}.css").read_text(encoding="utf-8")
-        if FOLLOWS in skin:
-            said.append(_by_the_pictures(now))
-        said.append(skin)
-    return "\n".join(filter(None, said))
+    if FOLLOWS in skin and now.theme == FIRST:
+        said.append(_by_the_pictures(now, ":root"))
+    return "\n".join(filter(None, (*said, skin)))
 
 
-def _by_the_pictures(now: Look) -> str:
+def _made_of(skin: str) -> str:
+    return "" if skin == HANDMADE else (PAGE / "skins" / f"{skin}.css").read_text(encoding="utf-8")
+
+
+def _by_the_pictures(now: Look, where: str) -> str:
     """The room in the hue of the pictures in sight, for a browser that can make one colour out of another."""
     def ruled(hour: Hour) -> str:
         room = by_the_pictures(tokens(now, hour))
-        return f":root {{ {_lines(room)} }}\n:root .drawers {{ {_lines({name: room[theirs] for name, theirs in _DRAWERS.items() if theirs in room} | {'raised': room['raised'], 'over': room['over'], 'bare': room['bare']})} }}"
+        return f"{where} {{ {_lines(room)} }}\n{where} .drawers {{ {_lines({name: room[theirs] for name, theirs in _DRAWERS.items() if theirs in room} | {'raised': room['raised'], 'over': room['over'], 'bare': room['bare']})} }}"
     said = ruled(now.when) if now.when != "system" else "\n".join((ruled("night"), "@media (prefers-color-scheme: light) {", ruled("day"), "}"))
     return f"@supports (color: oklab(from red l a b)) {{\n{said}\n}}"
 
