@@ -1,9 +1,13 @@
 """What another device in the network may do, what an AI may name, and what a file cannot say in our place."""
 import asyncio
 import contextlib
+import re
+import shutil
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -218,6 +222,33 @@ class WithoutComfy(unittest.IsolatedAsyncioTestCase):
                     answer = await page.post(address, headers={"X-Underlight": "1", "Accept-Language": "ko"})
                     self.assertEqual(answer.status, 200)
         self.assertEqual(calls, ["ja", "ko"])
+
+    async def test_the_files_of_the_page_are_asked_for_once_until_one_of_them_changes(self):
+        from underlight.hub import http_door
+
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        with mock.patch.multiple(http_door, PAGE=Path(folder, "page"), FONTS=Path(folder, "fonts")):
+            for name, inside in (("page/index.html", '<script src="/underlight/page/desk.js"></script><link href="/underlight/fonts/faces.css">'), ("page/desk.js", "1"), ("page/feed/feed.js", "2"), ("fonts/faces.css", "3")):
+                Path(folder, name).parent.mkdir(parents=True, exist_ok=True)
+                Path(folder, name).write_text(inside)
+            async with self.desk() as page:
+                async def opened():
+                    return re.findall(r'"(/underlight/[^"]+)"', await (await page.get("/underlight/")).text())
+
+                async def kept(address):
+                    answer = await page.get(address)
+                    return answer.status, "immutable" in answer.headers.get("Cache-Control", "")
+
+                desk, faces = before = await opened()
+                self.assertRegex(desk, r"^/underlight/page@[0-9a-f]{12}/desk\.js$")
+                self.assertEqual([await kept(address) for address in (desk, faces, "/underlight/page/desk.js", re.sub("@[0-9a-f]+", "@0123456789ab", desk))], [(200, True), (200, True), (200, False), (200, False)])
+                self.assertEqual((await kept(desk.replace("desk.js", "..%2Ffonts%2Ffaces.css")))[0], 404)
+                self.assertEqual(await opened(), before)
+                Path(folder, "page/feed/feed.js").write_text("another")
+                after = await opened()
+                self.assertTrue(set(after).isdisjoint(before))
+                self.assertEqual([await kept(address) for address in (after[0], desk)], [(200, True), (200, False)])
 
     async def test_a_picture_the_browser_has_is_sent_again_only_when_it_is_another(self):
         marks, made = iter(['"a"', '"a"', '"b"']), []

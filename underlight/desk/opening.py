@@ -11,8 +11,10 @@ from typing import Annotated, Any, Literal
 from ..cards import shelf
 from ..connect import reaching
 from ..hub import Answer, Call, Trouble, errands, guests, jobs, operation, places, settings, sheets, tasks, texts
+from ..hub.comfy import Remembering
 from ..machine import computer, model_folders
 from ..models import broken_off, bundle, files, fit, index, missing, suits, to_fetch
+from ..models.folders import lately
 from . import asking, looks, themes, waiting
 
 FIRST_CARD = "text_to_picture"
@@ -23,7 +25,7 @@ OWN = Path(__file__).with_name("own")
 def look_ahead() -> None:
     """While ComfyUI still starts: what the first page would have to wait for."""
     def look() -> None:
-        for slow in (computer, model_folders, reaching.programs_here):
+        for slow in (computer, lambda: [lately(folder) for folder in model_folders()], reaching.programs_here):
             with suppress(Exception):
                 slow()
 
@@ -105,6 +107,7 @@ def resting(paper: sheets.Sheet) -> dict[str, Any]:
 
 def _cards(call: Call) -> list[dict[str, Any]]:
     """Every card, in the order it lies in its envelope."""
+    call = replace(call, comfy=call.comfy and Remembering(call.comfy))
     needed = {choice.model: files(choice.model) for card in shelf.cards().values() for choice in card.choices if choice.model}
     known = index(call, {file["folder"] for wanted in needed.values() for file in wanted})
     lacks = {model: missing(call, model, known) for model in needed}

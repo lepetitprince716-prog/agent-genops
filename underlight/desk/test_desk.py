@@ -508,6 +508,11 @@ class Page(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
+    def test_a_script_of_the_page_is_known_by_one_address(self):
+        """They lie under an address with a stamp in it. One that is brought in without it would be there twice, each with a desk of its own."""
+        for path in self.PAGE.rglob("*.js"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"""(from|import\(?) ?['"`]/underlight/page/""", path.name)
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_every_script_can_be_read(self):
         """Two changes that each were fine can meet in a script no browser takes, and then the page stays empty."""

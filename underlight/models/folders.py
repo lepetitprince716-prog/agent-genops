@@ -4,15 +4,16 @@ import os
 import stat
 import tempfile
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble
-from ..machine import downloads_folder, free_bytes, model_folders
+from ..machine import Known, downloads_folder, free_bytes, model_folders
 from .model_list import catalogue, files
 
 Index = dict[str, dict[str, list[tuple[Path, int]]]]
+_theirs: dict[Path, Known[list[tuple[Path, int]]]] = {}
 
 
 def index(call: Call, kinds: Iterable[str]) -> Index:
@@ -93,7 +94,7 @@ def is_unlike(path: Path) -> None:
     _unlike.add((path, path.stat().st_mtime_ns))
 
 
-def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
+def elsewhere(call: Call, wanted: list[dict[str, Any]], walk: Callable[[Path], Iterable[tuple[Path, int]]] | None = None) -> dict[str, Path]:
     """Files of the right size in another ComfyUI on this computer, or in the browser's downloads. The hash is not checked here."""
     sizes = {file["bytes"] for file in wanted}
     if not sizes:
@@ -115,7 +116,7 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
     for folder in model_folders():
         if len(_by_name(wanted, lying)) == len(wanted):
             break
-        for path, size in _walk(folder):
+        for path, size in (walk or _walk)(folder):
             offer(path, size)
     return _by_name(wanted, lying)
 
@@ -135,8 +136,13 @@ def _by_name(wanted: list[dict[str, Any]], lying: dict[int, list[Path]]) -> dict
 def to_fetch(call: Call, bundles: Iterable[str], known: Index) -> dict[str, int]:
     """The bytes to download for each of these models. A file that lies elsewhere on this computer is only taken from there."""
     absent = {bundle: missing(call, bundle, known) for bundle in bundles}
-    lying = elsewhere(call, list({file["id"]: file for wanted in absent.values() for file in wanted}.values()))
+    lying = elsewhere(call, list({file["id"]: file for wanted in absent.values() for file in wanted}.values()), lately)
     return {bundle: sum(file["bytes"] for file in wanted if file["id"] not in lying) for bundle, wanted in absent.items()}
+
+
+def lately(folder: Path) -> list[tuple[Path, int]]:
+    """What lay in the folder of another ComfyUI a moment ago: good enough for a number that is only shown. Whoever takes a file from there looks again."""
+    return _theirs.setdefault(folder, Known(lambda: [*_walk(folder)], 60))()
 
 
 def free(folder: Path) -> int:

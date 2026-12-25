@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import ipaddress
 import json
 import locale
 import mimetypes
+import os
+import re
 import socket
 import time
 from collections.abc import Awaitable, Callable, Iterator
@@ -12,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import wraps
+from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -32,6 +36,9 @@ _KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css
 _hands = ThreadPoolExecutor(48, "underlight")
 _SHOWN_AT_ONCE = "private, max-age=3600, stale-while-revalidate=2592000"
 """A picture seen within the last month lies there at once, and the browser asks on the side whether it is still the same."""
+_FOR_GOOD = "private, max-age=31536000, immutable"
+_stamp = ""
+"""Of the page's files, as they were when it was last opened."""
 _LOOKS, _BREATHES = 0.2, 10
 """Seconds between two looks for somebody who listens, and between two signs of life on their line."""
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
@@ -83,16 +90,16 @@ def open_door(server: Any) -> None:
     @routes.get("/underlight/")
     @ours
     async def page(request: web.Request) -> web.StreamResponse:
-        return _file(PAGE / "index.html")
+        return await off_the_loop(front_of, PAGE / "index.html")
 
-    @routes.get("/underlight/{folder:page|fonts}/{path:.+}")
+    @routes.get("/underlight/{folder:page|fonts}{stamp:(@[0-9a-f]+)?}/{path:.+}")
     @ours
     async def part(request: web.Request) -> web.StreamResponse:
         folder = {"page": PAGE, "fonts": FONTS}[request.match_info["folder"]].resolve()
         path = (folder / request.match_info["path"]).resolve()
         if not path.is_relative_to(folder) or not path.is_file():
             raise web.HTTPNotFound()
-        return _file(path)
+        return _file(path, _FOR_GOOD if request.match_info["stamp"] == f"@{_stamp}" else "no-cache")
 
     @routes.get("/underlight/picture/{sheet}/{version}")
     @ours
@@ -253,6 +260,25 @@ def _is_this_computer(name: str) -> bool:
         return name == "localhost" or name.endswith((".localhost", ".local")) or name == own or name.startswith(own + ".")
 
 
-def _file(path: Any) -> web.FileResponse:
+def front_of(path: Path) -> web.Response:
+    """A page of ours. The two hundred files it brings lie under an address that changes when one of them does, so a browser asks for each only once."""
+    global _stamp
+    _stamp = _as_they_are()
+    html = re.sub(r"/underlight/(page|fonts)/", rf"/underlight/\1@{_stamp}/", path.read_text(encoding="utf-8"))
+    return web.Response(text=html, content_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+def _as_they_are() -> str:
+    seen = hashlib.blake2b(digest_size=6)
+    for root in (PAGE, FONTS):
+        for folder, inside, names in os.walk(root):
+            inside.sort()
+            for name in sorted(names):
+                file = os.stat(os.path.join(folder, name))
+                seen.update(f"{name} {file.st_mtime_ns} {file.st_size}\n".encode())
+    return seen.hexdigest()
+
+
+def _file(path: Any, keeps: str = "no-cache") -> web.FileResponse:
     kind = _KINDS.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    return web.FileResponse(path, headers={"Content-Type": kind, "Cache-Control": "no-cache"})
+    return web.FileResponse(path, headers={"Content-Type": kind, "Cache-Control": keeps})

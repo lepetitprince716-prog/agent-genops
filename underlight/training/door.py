@@ -24,7 +24,7 @@ def open_door(server: Any, home: Path) -> None:
     @routes.get("/underlight/training/")
     @http_door.ours
     async def page(request: web.Request) -> web.StreamResponse:
-        return web.FileResponse(http_door.PAGE / "training" / "index.html", headers={"Cache-Control": "no-cache"})
+        return await asyncio.to_thread(http_door.front_of, http_door.PAGE / "training" / "index.html")
 
     @routes.post("/underlight/training/incoming/{batch}")
     @http_door.ours

@@ -14,7 +14,7 @@ import { act } from './parts.js'
 import { relight } from '../light.js'
 import { give } from '../given.js'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/underlight/page/workshop/workshop.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: new URL('workshop.css', import.meta.url).href }))
 
 desk.leaves = { reading: readingSheet, keeping: keepingSheet, changing: changingSheet }
 desk.workflows = { bring: bringWorkflow, carries, carried: carriedNote, aside }

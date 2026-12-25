@@ -91,3 +91,25 @@ class Comfy:
                 body = raw.decode("utf-8", "replace")[:400]
             raise Refused(error.code, body) from None
         return json.loads(raw) if raw.strip() else None
+
+
+class Remembering:
+    """A ComfyUI for the length of one answer, which would ask it the same again and again."""
+
+    def __init__(self, comfy: Comfy) -> None:
+        self._comfy = comfy
+        self._said: dict[str, Any] = {}
+
+    def get(self, path: str, **given: Any) -> Any:
+        if path not in self._said:
+            self._said[path] = self._comfy.get(path, **given)
+        return self._said[path]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._comfy, name)
+
+    def __eq__(self, other: object) -> bool:
+        return self._comfy == getattr(other, "_comfy", other)
+
+    def __hash__(self) -> int:
+        return hash(self._comfy)
