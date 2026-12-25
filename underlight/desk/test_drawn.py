@@ -80,8 +80,8 @@ class Drawn(unittest.TestCase):
             here.rename(there)
         (group,) = self.do("list_drawn")["groups"]
         self.assertEqual([(piece["file"], piece.get("away", False)) for piece in group["pieces"]], [("one.png", True), ("two.png", False)], "the other keeps its number")
-        told = operations.run("read_sheet", {"sheet": self.first}, self.page)["result"]["versions"]
-        self.assertEqual([[piece.get("away", False) for piece in version["pieces"]] for version in told], [[True, False], [True]])
+        for told in (self.do("read_sheet", sheet=self.first), self.do("open_page", sheet=self.first, language="en")["sheet"], self.do("put_on_top", sheet=self.first, version="v1")):
+            self.assertEqual([[piece.get("away", False) for piece in version["pieces"]] for version in told["versions"]], [[True, False], [True]])
         for here, there in away:
             there.rename(here)
         self.assertEqual(self.lying()[0], ["a cat v2", "a cat v1"])

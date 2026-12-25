@@ -37,7 +37,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
         "lettering": next((card.id for card in shelf.cards().values() if "poster" in card.takes.values()), ""),
         "models": sorted({choice.model for card in shelf.cards().values() for choice in card.choices} - {""}),
         "sheets": [resting(paper) for paper in known],
-        "sheet": on_table and on_table.told(),
+        "sheet": on_table and sheets.for_page(call, on_table),
         "drawing": [_progress(job) for paper in known if (job := jobs.of(paper.id))],
         "waiting": waiting.kept(call),
         "guest": {**guests.told(call), "near": asking.near(call)},
@@ -71,7 +71,7 @@ def choose(
 @operation(doors=("page",), writes=True, far=True)
 def put_on_top(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
     """Lay another version of a sheet on top. The next picture starts from it, and an AI that reads the sheet sees it."""
-    return Answer(sheets.update(call, sheet, lambda paper: sheets.on_top(paper, version)).told())
+    return Answer(sheets.for_page(call, sheets.update(call, sheet, lambda paper: sheets.on_top(paper, version))))
 
 
 def _named(call: Call, sheet: str) -> sheets.Sheet | None:
