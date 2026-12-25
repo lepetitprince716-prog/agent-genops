@@ -14,6 +14,7 @@ from .comfy import find_comfy
 from .graphics import graphics
 from .host import this_host
 from .installed import programs
+from .known import Known
 from .model import Unknown
 from .survey import redactor
 
@@ -58,7 +59,7 @@ def model_folders() -> list[Path]:
     """Where every ComfyUI on this computer keeps its models. Takes seconds the first time; real paths, not for showing."""
     if (pretended := _pretended()) and "model_folders" in pretended:
         return [Path(folder) for folder in pretended["model_folders"]]
-    return _once("folders", 600, _folders)
+    return _other_comfyuis()
 
 
 def downloads_folder() -> Path | None:
@@ -127,3 +128,6 @@ def _folders() -> list[Path]:
     except Exception:
         return []
     return [Path(folder) for install in found.installs for folder in install.model_folders]
+
+
+_other_comfyuis = Known(_folders, 600)

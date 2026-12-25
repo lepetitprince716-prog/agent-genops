@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -298,8 +299,24 @@ def in_hand(sheet: str) -> None:
 
 
 def recent(call: Call, limit: int = 50) -> list[Sheet]:
+    return _recent(_folder(call), limit)
+
+
+def lately(call: Call, limit: int = 50) -> tuple[Sheet, ...]:
+    """The same for whoever asks many times in a row: they are read again when something was written since."""
+    folder = _folder(call)
+    # every change is a file moved into place, and that changes the folder's time
+    return _lately(folder, limit, folder.stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=2)
+def _lately(folder: Path, limit: int, changed: int) -> tuple[Sheet, ...]:
+    return tuple(_recent(folder, limit))
+
+
+def _recent(folder: Path, limit: int) -> list[Sheet]:
     found: list[Sheet] = []
-    for path in sorted(_folder(call).glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+    for path in sorted(folder.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         if len(found) == limit:
             break
         try:

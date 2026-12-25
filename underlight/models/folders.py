@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import stat
 import tempfile
 from collections import Counter
 from collections.abc import Iterable, Iterator
@@ -171,19 +172,24 @@ def _entries(folder: Path) -> list[os.DirEntry]:
         return []
 
 
+def _leads_away(folder: os.DirEntry) -> bool:
+    """A symlink, or a junction of Windows, which `is_symlink` does not count."""
+    return folder.is_symlink() or bool(getattr(folder.stat(follow_symlinks=False), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 def _walk(root: Path) -> Iterator[tuple[Path, int]]:
     visited = set()
-    queue = [str(root)]
+    queue = [(str(root), os.path.realpath(root))]
     while queue:
-        folder = queue.pop()
-        real = os.path.realpath(folder)
+        folder, real = queue.pop()
         if real in visited:
             continue
         visited.add(real)
         for entry in _entries(Path(folder)):
             try:
                 if entry.is_dir():
-                    queue.append(entry.path)
+                    # Windows takes longer to say where a folder really lies than to list it, and only a link lies elsewhere
+                    queue.append((entry.path, os.path.realpath(entry.path) if _leads_away(entry) else os.path.join(real, entry.name)))
                 else:
                     # a symlink reports its own size on Windows
                     yield Path(entry.path), (os.stat(entry.path) if entry.is_symlink() else entry.stat()).st_size

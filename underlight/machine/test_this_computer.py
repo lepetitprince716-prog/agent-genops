@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ from unittest import mock
 from underlight.hub.call import Call
 from underlight.machine import Graphics, Unknown, card_gb, comfyui_version, summary
 from underlight.machine.host import Adapter
+from underlight.machine.known import Known
 from underlight.machine.this_computer import Computer, _read, computer, model_folders, shown
 
 MODULE = "underlight.machine.this_computer"
@@ -58,6 +60,38 @@ class Summary(unittest.TestCase):
 
     def test_a_folder_without_comfyui_has_no_version(self):
         self.assertIsInstance(comfyui_version(Path("no such folder")), Unknown)
+
+
+class WhatIsKnown(unittest.TestCase):
+    def test_only_the_first_look_is_waited_for_and_a_later_one_goes_on_beside_what_is_known(self):
+        goes_on, looks = threading.Event(), []
+
+        def look():
+            looks.append(len(looks) + 1)
+            if len(looks) == 2:
+                goes_on.wait(20)
+            return len(looks)
+
+        known = Known(look, 0)
+        self.assertEqual([known(), known(), known()], [1, 1, 1])
+        goes_on.set()
+        self.assertTrue(known._looking.acquire(timeout=20), "the look on the side has ended")
+        self.assertEqual((known(), looks), (2, [1, 2]))
+
+    def test_what_is_forgotten_is_looked_at_anew_and_a_failed_look_is_not_kept(self):
+        answers = iter([OSError("not now"), 1, 2])
+
+        def look():
+            answer = next(answers)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        known = Known(look, 600)
+        self.assertRaises(OSError, known)
+        self.assertEqual([known(), known()], [1, 1])
+        known.forget()
+        self.assertEqual(known(), 2)
 
 
 class Alone(unittest.TestCase):

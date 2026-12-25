@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Trouble, guests, operation, places, texts
 from ..machine import Host
-from . import keeping, settings_file, skills, toml
+from . import keeping, reaching, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, leads_to, one, server
 
 DOORS = ("page", "shell")
@@ -55,6 +55,7 @@ def connect_ai(call: Call, program: Annotated[str, "The id from list_ai, for exa
     """Tell one AI program about the desk: adds one entry to its settings and keeps a dated copy of the file as it was."""
     found = one(program)
     kept = settings_file.connect(found)
+    reaching.programs_here.forget()
     try:
         skills.give(found)
     except OSError as error:

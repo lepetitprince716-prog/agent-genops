@@ -72,7 +72,7 @@ def _took(call: Call, card: Card, choice: Choice) -> list[float]:
     """Seconds this computer took for each of the last five pictures, as if they had been drawn with the tested values."""
     took = (
         version.seconds / work(card, choice, _each(card, choice, version)) / more(version.settings, size_of_source(paper, version))
-        for paper in sheets.recent(call, _SEEN) for version in reversed(paper.versions)
+        for paper in sheets.lately(call, _SEEN) for version in reversed(paper.versions)
         if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id) and not _was_enlarged(version)
     )
     return [*islice(took, 5)]

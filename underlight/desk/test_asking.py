@@ -7,6 +7,7 @@ import unittest
 from dataclasses import replace
 from importlib.util import find_spec
 from itertools import groupby
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -33,6 +34,8 @@ class Table(Desk):
             patch.start()
             self.addCleanup(patch.stop)
         self.call.comfy.url = "http://127.0.0.1:8188"
+        reaching.programs_here.forget()
+        self.addCleanup(reaching.programs_here.forget)
         self.claude, self.other = (replace(self.call, door="chat", ai=who, who=chat, chat=chat) for who, chat in (("Claude", "aaaa"), ("Codex", "bbbb")))
 
     def listener(self, call, ago=0):
@@ -363,10 +366,11 @@ class OneIsBusy(Table):
 
 class WaysIn(Table):
     def program(self, **known):
-        return SimpleNamespace(**{"id": "codex", "name": "Codex", "called": "Codex", "here": True, "beside": "", "sends": ("codex", "queue", "--thread", "{thread}", "--message", "{line}"), "sends_since": "0.149.0", "opens": ("codex://threads/new?prompt={line}",), "opens_beside": (), **known})
+        return SimpleNamespace(**{"id": "codex", "name": "Codex", "called": "Codex", "here": True, "beside": "", "sends": ("codex", "queue", "--thread", "{thread}", "--message", "{line}"), "sends_since": "0.149.0", "opens": ("codex://threads/new?prompt={line}",), "opens_beside": (), "file": Path("none"), **known})
 
     def reach(self, program, connected=True):
         reaching._new_enough.cache_clear()
+        reaching.programs_here.forget()
         for patch in (mock.patch.object(reaching, "all_programs", lambda: [program]), mock.patch.object(reaching.settings_file, "connected", lambda _: connected), mock.patch.object(reaching.shutil, "which", lambda name: f"/bin/{name}")):
             patch.start()
             self.addCleanup(patch.stop)
@@ -392,6 +396,18 @@ class WaysIn(Table):
         self.reach(self.program())
         with mock.patch.object(reaching.subprocess, "run", lambda words, **_: SimpleNamespace(returncode=0, stdout=b"codex-cli 0.148.0")):
             self.assertEqual(reaching.Way(self.program(), "0199a213-81c0").sends, ())
+
+    def test_a_settings_file_is_read_again_only_when_it_was_written_again(self):
+        file = self.call.places.data / "their-settings.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("{}")
+        self.reach(self.program(file=file))
+        leads = mock.Mock(side_effect=[False, True])
+        with mock.patch.dict(reaching._settings, clear=True), mock.patch.object(reaching.settings_file, "connected", leads):
+            self.assertEqual([reaching.near(self.call), reaching.near(self.call)], [None, None])
+            file.write_text('{"now": "ours"}')
+            self.assertEqual([reaching.near(self.call).program.id for _ in range(2)], ["codex", "codex"])
+        self.assertEqual(leads.call_count, 2)
 
     def test_the_window_of_a_program_opens_a_chat_beside_the_page(self):
         its = self.program(id="claude_code", called="Claude", beside="claude", sends=(), opens=("claude-cli://open?q={line}",), opens_beside=("claude://code/new?q={line}",))

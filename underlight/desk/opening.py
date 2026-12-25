@@ -1,19 +1,33 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Iterable
+from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import shelf
+from ..connect import reaching
 from ..hub import Answer, Call, Trouble, errands, guests, jobs, operation, places, settings, sheets, tasks, texts
+from ..machine import computer, model_folders
 from ..models import broken_off, bundle, files, fit, index, missing, suits, to_fetch
 from . import asking, looks, themes, waiting
 
 FIRST_CARD = "text_to_picture"
 OWN = Path(__file__).with_name("own")
 """A picture of one's own lies among the cards, and is brought in with `bring_drawing`. Only the page knows this one."""
+
+
+def look_ahead() -> None:
+    """While ComfyUI still starts: what the first page would have to wait for."""
+    def look() -> None:
+        for slow in (computer, model_folders, reaching.programs_here):
+            with suppress(Exception):
+                slow()
+
+    threading.Thread(target=look, name="underlight looks ahead", daemon=True).start()
 
 
 @operation(doors=("page",))

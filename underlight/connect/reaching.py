@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from ..hub import Call, events, guests, places
+from ..machine import Known
 from . import settings_file
 from .programs import AiProgram, all_programs
 
@@ -25,6 +26,10 @@ _ACTED_ON = re.compile(r"""[\x00-\x1f"&|<>^%!`$\\]""")
 _KEPT = 60
 _PATIENCE = 8
 _UNSEEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_settings: dict[str, tuple[tuple[int, int], bool]] = {}
+"""Whether a program's settings lead to us, for as long as its file is not written again. The page asks often, and some of these files are large."""
+
+programs_here = Known(lambda: [program for program in all_programs() if program.here], 60)
 
 
 @dataclass(frozen=True)
@@ -46,8 +51,8 @@ class Way:
 
 def near(call: Call, sheet: str = "", beside: str = "") -> Way | None:
     """The program a press goes to when no chat listens: the one whose window shows the page, the one that worked on this sheet, the last one that called, any that is connected."""
-    here = [program for program in all_programs() if program.here]
-    connected = [program for program in here if settings_file.connected(program)]
+    here = programs_here()
+    connected = [program for program in here if _connected(program)]
     threads, last = _threads(call), guests.last(call)
     known = threads["sheets"].get(sheet, "")
     wanted = [
@@ -58,6 +63,18 @@ def near(call: Call, sheet: str = "", beside: str = "") -> Way | None:
         return None
     thread = next((one.partition(" ")[2] for one in (known, threads["last"]) if one.startswith(f"{wanted[0].id} ")), "")
     return Way(wanted[0], thread, bool(beside) and wanted[0].beside == beside)
+
+
+def _connected(program: AiProgram) -> bool:
+    try:
+        file = program.file.stat()
+    except OSError:
+        return settings_file.connected(program)
+    now = file.st_mtime_ns, file.st_size
+    before = _settings.get(program.id)
+    if before is None or before[0] != now:
+        before = _settings[program.id] = now, settings_file.connected(program)
+    return before[1]
 
 
 def remember(call: Call, sheet: str) -> None:
