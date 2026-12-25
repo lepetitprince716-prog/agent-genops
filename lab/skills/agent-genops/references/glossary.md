@@ -6,10 +6,9 @@ Terms used in this skill and in the repository's docs.
 
 | Term | Meaning |
 |---|---|
-| owner | The person who owns the machines, the budgets and the taste verdicts. In the docs, "I" is the owner. |
-| Controller | The machine that runs the agents. In the reference setup it renders nothing; on a single PC it is also the render box. |
-| box, Box A, Box B | A machine that renders with ComfyUI. Box A is the main GPU (quality work, training, and the owner's gaming PC); Box B is the second GPU (drafts, tests, datasets). |
-| Linux node | The batch machine of the reference setup. |
+| owner | The person the agents work for: they own the machines and budgets and give the taste verdicts. |
+| Controller | The machine that runs the agents. It renders nothing, unless there is only one computer: on a single PC it is also the render box. |
+| box, Box A, Box B | A machine that renders with ComfyUI. Box A is the main GPU (finals and training; a person may be using it too); Box B is the second GPU (drafts, tests, datasets). |
 | root session | The agent session you talk to. It plans, dispatches, verifies and records. |
 | worker | A subagent or another vendor's agent that takes one bounded job and reports back. |
 | lane | One job that runs in parallel with others. |
@@ -24,8 +23,7 @@ Terms used in this skill and in the repository's docs.
 | ledger | An append-only record: one row per paid image, per verdict or per run. |
 | gate | A hook or policy that refuses an action. A denied call did not run; never route around it. |
 | machine gate | Automated checks that may reject an image (safe-content tagger, defect floor, identity distance). They never rank. |
-| owner's decision | The reason given when no single incident or measurement produced a rule: the owner set it as policy. A date says when. |
-| Anima, Illustrious, NoobAI | Anime-style image model families used in the reference setup. |
+| Anima, Illustrious, NoobAI | Anime-style image model families. |
 | Buzz, Anlas | The credit units of Civitai and NovelAI. |
 | herdr | A terminal multiplexer that runs other agents' CLIs as workers: <https://github.com/herdrdev/herdr>. |
 | pi | A coding-agent CLI that herdr starts to run DeepSeek and OpenCode Go models with an effort setting. |
@@ -41,10 +39,9 @@ Terms used in this skill and in the repository's docs.
 
 | 术语 | 意思 |
 |---|---|
-| owner、仓库主人 | 拥有机器和预算、做审美判断的人。文档里的「我」指的就是仓库主人。 |
-| Controller、控制机 | 跑 agent 的机器。参考环境里它不出图；只有一台电脑时，它同时也是渲染机。 |
-| 渲染机、Box A、Box B | 用 ComfyUI 出图的机器。Box A 是主力显卡（质量线、训练，也是仓库主人的游戏电脑）；Box B 是第二张显卡（草稿、测试、数据集）。 |
-| Linux 节点 | 参考环境里跑批处理的机器。 |
+| owner、机主 | agent 替谁干活的那个人：机器和预算归机主，审美也由机主判断。 |
+| Controller、控制机 | 跑 agent 的机器，不出图。只有一台电脑时，它同时也是渲染机。 |
+| 渲染机、Box A、Box B | 用 ComfyUI 出图的机器。Box A 是主力显卡（成品和训练，平时可能也有人在用）；Box B 是第二张显卡（草稿、测试、数据集）。 |
 | 主会话、root | 你正在对话的那个 agent 会话，负责规划、派工、验收和记录。 |
 | worker | 接一件边界清楚的活、做完回报的 subagent 或其他厂商的 agent。 |
 | lane | 和别的活并行跑的一条任务线。 |
@@ -59,8 +56,7 @@ Terms used in this skill and in the repository's docs.
 | 账本 | 只追加的记录：每张付费图、每个评审结论或每次运行一行。 |
 | 闸门、闸机 | 拒绝某个操作的 hook 或策略。被拒的调用等于没跑，绝不绕过去。 |
 | 机器门 | 可以淘汰图片的自动检查（安全内容标签器、瑕疵下限、身份距离）。它们只淘汰，不排名。 |
-| 仓库主人的决定 | 规则不来自某一次事故或测量，而是仓库主人当作策略定下的，理由栏就这样写。日期写的是定下的时间。 |
-| Anima、Illustrious、NoobAI | 参考环境里用的几个动漫风格图像模型家族。 |
+| Anima、Illustrious、NoobAI | 几个动漫风格图像模型家族。 |
 | Buzz、Anlas | Civitai 和 NovelAI 的点数单位。 |
 | herdr | 把其他 agent 的 CLI 当作 worker 来跑的终端多路复用器：<https://github.com/herdrdev/herdr>。 |
 | pi | herdr 用来跑 DeepSeek 和 OpenCode Go 模型的编码 agent CLI，可以设 effort。 |

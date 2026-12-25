@@ -3,21 +3,23 @@
 # 架构：控制面与执行面
 
 这页回答一个问题：活在哪里定，又在哪里跑？
-我的做法是让 agent 平台负责计划、派工、验收和记账，ComfyUI 和各家云端出图服务只管执行。
+agent 平台负责计划、派工、验收和记账，ComfyUI 和各家云端出图服务只管执行。
 下面讲两个面各有什么、中间那几层薄入口怎么叠，以及为什么 agent 可以读 ComfyUI 画布，却从不在画布上排队。
+
+这页讲的是设计。下面的路由、队列和 MCP server 都不在这个仓库里。只有一个普通 ComfyUI 时，[comfyui 技能](../../comfyui/README.zh-CN.md)自带的 `comfy.py` 能顶上最核心的部分：`queue` 探机器，`run` 出图并取回图片。
 
 > **TL;DR**
 > - 控制面：主会话、subagent、外部 worker、skill、MCP server、任务库、记忆文件、闸门。它不出一张图。
 > - 执行面：用 API 格式工作流跑 ComfyUI 的渲染机、只听回环的 sidecar 实例、云端服务，以及给没有 API 的网站用的浏览器面板操作员。
 > - 所有入口都走同一个意图路由：默认只打印计划，加 `--run` 才执行。排队的活用 JSON 任务单进来。
-> - 一个 MCP server，三组工具：generate、canvas、raw。canvas 组读、改我在浏览器里开着的工作流，从不排队。
+> - 一个 MCP server，三组工具：generate、canvas、raw。canvas 组读、改机主在浏览器里开着的工作流，从不排队。
 > - 脚本目录加机器可校验的注册表，挡住 agent 给已有脚本再写第四份。
 
 ## 两个面
 
 **控制面**：决定做什么、谁来做、做成没有。
 
-| 组成 | 在我这里干什么 |
+| 组成 | 干什么 |
 |---|---|
 | 主会话 | 每个任务一个 Claude Code 会话。定计划、派工、拿磁盘核对每个 worker 的结果、写记录。 |
 | subagent | 主会话按固定档位起的 Claude 模型（Haiku 5.5、Sonnet 5.5、Opus 5.5），做有边界的活。见 [`03-dispatch.md`](03-dispatch.md)。 |
@@ -32,11 +34,10 @@
 
 | 组成 | 是什么 |
 |---|---|
-| 渲染机 | 两台跑 ComfyUI 的 Windows 台式机。agent 通过 HTTP 提交 API 格式工作流，再取回输出。见 [`02-environment.md`](02-environment.md)。 |
+| 渲染机 | 跑 ComfyUI 的机器。agent 通过 HTTP 提交 API 格式工作流，再取回输出。见 [`02-environment.md`](02-environment.md)。 |
 | sidecar 实例 | Box A 上额外的 ComfyUI 实例，只听回环，每个钉一个 ComfyUI 版本、服务一条模型线，平时停着。 |
 | 云端服务 | NovelAI 和 Civitai 走 API，有预算、有台账。见 [`09-providers.md`](09-providers.md)。 |
 | 浏览器面板操作员 | 一个 subagent，在 app 内置浏览器里操作没有公开 API 的网站（Midjourney、给 GPT Image 用的 ChatGPT 网页），一次提交一条原样提示词。 |
-| Linux 节点 | 一对 NVIDIA DGX Spark（头节点加一个工作节点），跑批处理作业和模型服务。不在这里讲的出图线里。 |
 
 方法放在控制面，执行面是预期会换的那部分。
 
@@ -96,13 +97,13 @@ flowchart TD
 从上往下读：
 
 1. **调用方**是各个入口：Web 应用、浏览器聊天、MCP server、shell。它们都不存配方。
-2. **意图路由**（我这里是一个叫 `gen.py` 的脚本）把意图和统一参数（`--prompt`、`--n`、`--seed`、`--lora`、`--box`）翻成具体引擎的真实参数。不加 `--run` 就只打印命令。`--list` 打印决策树，`--route-json` 写出机器可读的计划，`--probe` 是就绪闸，HOLD 时退出码 3。它用子进程起引擎，从不 import 引擎。
+2. **意图路由**（一个命令行脚本）把意图和统一参数（`--prompt`、`--n`、`--seed`、`--lora`、`--box`）翻成具体引擎的真实参数。不加 `--run` 就只打印命令。`--list` 打印决策树，`--route-json` 写出机器可读的计划，`--probe` 是就绪闸，HOLD 时退出码 3。它用子进程起引擎，从不 import 引擎。
 3. **引擎**按模型家族或出图线分，一线一个。工作流、配方、每台机器的小毛病都归引擎管。
 4. **传输层**是唯一跟机器说话的代码：HTTP 连 ComfyUI，Windows 那边的事交给远程 PowerShell 执行器。
 5. **机器**只跑交给它的活。每次都现场探活，文档从不声称哪台机器在线。
 6. **证据**挨着每一层：每次运行一份结果 manifest，每张图一份 元数据 JSON，任务数据库，评审台账。文件存在不等于验收通过。
 
-排队的活入口稍有不同。JSON 任务单先过一层校验，Web 应用和单 JSON 入口的命令行（`gen_job.py`）共用这层；然后带着幂等键进持久队列，等真正启动时才翻成路由参数，`--box auto` 也是这时才落到这次尝试的具体机器上。浏览器聊天里的 agent 没有提交工具：它只能生成一张提议卡，人点一下才提交，提议 id 就是幂等键。
+排队的活入口稍有不同。JSON 任务单先过一层校验，Web 应用和单 JSON 入口的命令行共用这层；然后带着幂等键进持久队列，等真正启动时才翻成路由参数，`--box auto` 也是这时才落到这次尝试的具体机器上。浏览器聊天里的 agent 没有提交工具：它只能生成一张提议卡，人点一下才提交，提议 id 就是幂等键。
 
 专线适配器（云端 API、指令编辑、视频、原配方复刻）单独放。它们的提示词方言、运行时、花费和媒体语义差太多，塞进一个通用规划器只会把差别藏起来。
 
@@ -113,42 +114,42 @@ flowchart TD
 | 组 | 工具举例 | 约定 |
 |---|---|---|
 | generate | `studio_generate`、`studio_job`、`media_ingest`、`image_generate`、`image_edit` | 成品出图路径。走队列和路由。输入是不透明 id，不是机器上的路径。 |
-| canvas | `comfy_selection`、`comfy_map`、`comfy_find`、`comfy_focus`、`comfy_patch`、`comfy_edit` | 通过 ComfyUI userdata 里的 JSON 文件读、改我浏览器里开着的工作流。没有常驻进程。从不排队。 |
+| canvas | `comfy_selection`、`comfy_map`、`comfy_find`、`comfy_focus`、`comfy_patch`、`comfy_edit` | 通过 ComfyUI userdata 里的 JSON 文件读、改机主浏览器里开着的工作流。没有常驻进程。从不排队。 |
 | raw | `comfy_status`、`comfy_models`、`comfy_nodes`、`comfy_upload`、`comfy_run`、`comfy_history`、`comfy_fetch`、`comfy_cancel`、`comfy_free` | 直连 ComfyUI，给分析用。`comfy_run` 先查机器是否空闲，忙就拒绝（除非强制），输出只写进分析目录。 |
 
-工具数量在我自己的几份文档里写成了 17、18、19、22 四个数。以 server 自己列出的工具清单为准，别信文字。
+工具有几个，以 server 自己列出的清单为准，别信文档：曾经四份文档写了四个不同的数。
 
 ## 规则
 
 1. **控制面不出图。**
-   理由：仓库主人的决定。Controller 是一台 24 GB 的笔记本，跑 agent；GPU 活交给渲染机。
+   理由：Controller 负责跑 agent，GPU 活交给渲染机。
 
 2. **所有入口走同一个路由，哪个入口都不复制配方。**
-   理由：项目架构文档里的固定规则（2026-08-28）。
+   理由：同一份配方放两处，迟早会不一样。
 
 3. **先打印，加 `--run` 才执行。**
-   理由：仓库主人的决定。主会话拿打印出来的命令和任务单对一遍，再花 GPU 时间。
+   理由：主会话拿打印出来的命令和任务单对一遍，再花 GPU 时间。
 
 4. **每次运行前现场探活；计划合法不代表机器空着。**
-   理由：Box A 是我的游戏机。资源计划只是建议，`--run` 会重新探空闲和队列。
+   理由：显卡可能有人正在用。资源计划只是建议，`--run` 会重新探空闲和队列。
 
 5. **新的、面向 agent 的 ComfyUI 能力加进现有 server 的 raw 组，不另开 server。**
-   理由：2026-09-16。当时有三个 MCP server，解释器各不相同，每家 agent 都要单独配，结果谁都没配上。工具本身能用，就是没人调得到。
+   理由：曾经有三个 MCP server，解释器各不相同，每家 agent 都要单独配，结果谁都没配上。工具本身能用，就是没人调得到。
 
 6. **canvas 工具从不排队，Queue 由人来按。**
-   理由：仓库主人的决定。空闲检查、显存租约、先跑一张 smoke、证据 manifest，全在排队那条路上。从画布直接排队会把这些全绕过去。画布里还存着缓存值，可能跟机器上实时的模型清单对不上，所以提交前要先校验模型名。
+   理由：空闲检查、显存租约、先跑一张 smoke、证据 manifest，全在排队那条路上。从画布直接排队会把这些全绕过去。画布里还存着缓存值，可能跟机器上实时的模型清单对不上，所以提交前要先校验模型名。
 
 7. **队列失败要看得见，不许悄悄退回直接执行。**
-   理由：2026-08-28 接入队列时定下的固定规则：门面层从不悄悄回退，直接执行要显式打开环境变量。
+   理由：悄悄退回去，就跳过了空闲检查和证据记录。直接执行要显式打开开关。
 
 8. **stdout 就是 MCP 线路时，凡是会往 stdout 写东西的代码都放进子进程。**
    理由：stdio 模式下，客户端库一打印或者调 `SystemExit`，协议就坏了。出图改成起子进程，`comfy_run` 把驱动日志挪进结果字段。
 
 9. **写脚本之前先查目录；借用就复制一份。**
-   理由：仓库主人的决定（2026-06-25）。见下一节。
+   理由：不查的话，agent 常把已有的脚本重写一遍。见下一节。
 
 10. **专线保持独立适配器，不造通用媒体框架。**
-    理由：仓库主人的决定。各线的提示词方言、运行时、花费都不一样，通用层恰好会把要紧的差别盖住。
+    理由：各线的提示词方言、运行时、花费都不一样，通用层恰好会把要紧的差别盖住。
 
 ## 脚本目录
 
@@ -162,31 +163,30 @@ flowchart TD
 
 ## 跟以 ComfyUI 为中心的工具有什么不同
 
-这个领域的公开项目，多数把 agent 放进 ComfyUI 里面，或者放在它旁边。我这里的 agent 平台压在好几种不同后端上面，ComfyUI 只是里面的一个。下表是 2026-10-21 查的：
+这个领域的公开项目，多数把 agent 放进 ComfyUI 里面，或者放在它旁边。这里的 agent 平台压在好几种不同后端上面，ComfyUI 只是里面的一个。下表是 2026-10-21 查的：
 
 | 项目 | agent 在哪 | 跟本仓库的关系 |
 |---|---|---|
 | [Comfy-Org/comfy-mcp](https://github.com/Comfy-Org/comfy-mcp) | ComfyUI 旁边 | 官方本地 MCP：跑工作流、取输出、校验、搜节点和模型。它就是本仓库当作「众多工具之一」的那层后端适配。没有任务库，也没有派工规则。 |
 | [artokun/comfyui-mcp](https://github.com/artokun/comfyui-mcp) | ComfyUI 里面 | MCP 加 ComfyUI 内的侧栏 agent。方向正好相反：ComfyUI 是中心，agent 是它的一个功能。 |
 | [SlavaSexton/ComfyUI-Agent-Kit](https://github.com/SlavaSexton/ComfyUI-Agent-Kit) | ComfyUI 旁边 | 一份共享 skill 加 MCP 驱动，给几家编码 agent 各配一层薄适配。多 agent，单后端。 |
-| [HuangYuChuh/ComfyUI_Skills_OpenClaw](https://github.com/HuangYuChuh/ComfyUI_Skills_OpenClaw) | 一个后端之上 | 把每个工作流变成可调用的 skill，只暴露选定参数。跟我这里「agent 调受控接口，不碰原始工作流」最接近。 |
+| [HuangYuChuh/ComfyUI_Skills_OpenClaw](https://github.com/HuangYuChuh/ComfyUI_Skills_OpenClaw) | 一个后端之上 | 把每个工作流变成可调用的 skill，只暴露选定参数。跟这里「agent 调受控接口，不碰原始工作流」最接近。 |
 | [Comfy Generation Manager](https://jaimemguajardo.com/blog/comfy-generation-manager/)（博客，2026-07-31） | 一个后端之上 | 外部的 Claude Code、Codex 经一个小 MCP 操作管理器：持久队列、job 与 attempt 分开、写操作要确认。方法上最近，但没有任务库和派工档位。 |
 
 那次搜索没找到的：把 agent 平台明确当成控制面，同时管 ComfyUI 和云端服务，再把 subagent 档位、任务库、跨会话预算用到出图上。
 
 ## 真实案例
 
-- **2026-09-16，「MCP 成了花瓶」。** 我说 MCP 不能是花瓶，要原生适配各家 agent。一查：三个 MCP server，三种解释器，要么只给一家注册，要么谁都没注册。改法：一个 server、一个启动器、一个同名命令行，各宿主一次注册完。对应规则 5。
-- **2026-09-17，每张图都释放显存。** 路由每出一张就释放显存，连拍时下一张要从磁盘重新加载 checkpoint 和 LoRA。改成显存租约：模型常驻，队列空且闲置 300 s 后由回收器释放。旧规矩「每次跑完都 POST `/free`」作废。
+- **谁都调不到的 MCP server。** 一查：三个 MCP server，三种解释器，要么只给一家注册，要么谁都没注册。改法：一个 server、一个启动器、一个同名命令行，各宿主一次注册完。对应规则 5。
+- **每张图都释放显存。** 路由每出一张就释放显存，连拍时下一张要从磁盘重新加载 checkpoint 和 LoRA。改成显存租约：模型常驻，队列空且闲置 300 s 后由回收器释放。旧规矩「每次跑完都 POST `/free`」作废。
 - **stdout 混进线路，设计阶段就拦下了。** 出图客户端会打印，也会走 `SystemExit` 退出；要是把它的 `main()` 直接 import 进 stdio server，这两样都会混进协议流。所以出图放在子进程里跑。对应规则 8。
 
 ## 试过又放弃的
 
-- **每家 agent 一个 MCP server。** 2026-09-16 换成一个 server。旧的 Node 版 ComfyUI MCP 标为已取代。
-- **「先上第二台机器」的路由**（2026-07-18）。换成先探：`--box auto` 先试 Box A，Box A 在玩游戏、忙或连不上才转 Box B。
+- **每家 agent 一个 MCP server。** 换成一个 server。
+- **「先上第二台机器」的路由。** 换成先探：`--box auto` 先试 Box A，Box A 忙或连不上才转 Box B。
 - **每出一张就释放显存。** 换成租约加回收器。
 - **一个通吃所有线的规划器。** 故意没做，专线保持独立。
-- **双机接力当聊天出图的默认路线**（2026-08-23）。大概率已被 MCP 的 generate 工具和各线 skill 取代，没复核。
 
 ## 另见
 

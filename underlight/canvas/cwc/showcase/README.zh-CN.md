@@ -24,8 +24,10 @@
 在 ComfyUI 设置里开启 **Dev Mode Options（开发者选项）**，点击菜单上的 **Save (API Format)** 导出 `.json` 文件（或者直接拿本目录下的 `.json` 试手）。
 
 ### 第 2 步：一键编译
-- **Windows 拖拽懒人法**：下载并解压 `cwc-portable.zip`，直接用鼠标把 `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。
-- **macOS / Linux / 单文件法**：下载单文件 `cwc.pyz`（仅 `377 KB`，无需 `pip install`，无需配虚拟环境），运行：
+先在克隆的仓库里进入 `lab/cwc/`，运行一次 `python3 tools/build_pyz.py --portable -o dist`，`dist/` 里会有 `cwc-portable.zip` 和 `cwc.pyz`。
+
+- **Windows 拖拽懒人法**：解压 `cwc-portable.zip`，直接用鼠标把 `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。
+- **macOS / Linux / 单文件法**：把 `cwc.pyz` 放到 `.json` 文件旁边（不用 `pip install`，也不用虚拟环境），运行：
   ```bash
   python3 cwc.pyz compile 03-optional-style-lora.json -o out
   ```

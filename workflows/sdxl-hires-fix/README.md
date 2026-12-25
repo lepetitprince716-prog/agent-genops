@@ -17,8 +17,7 @@ with ComfyUI.
   https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0. It goes in ComfyUI's
   `checkpoints` model folder. The canvas carries the download address in its `models` list.
 - Licence: CreativeML Open RAIL++-M, https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md.
-  Read it yourself before you rely on it; this is not legal advice. Source and licence notes
-  are the same as in `../sdxl-txt2img/README.md`.
+  Source and licence notes are the same as in `../sdxl-txt2img/README.md`.
 - The workflow files themselves carry no model weights.
 
 ## Settings and where they come from
@@ -31,8 +30,7 @@ with ComfyUI.
 - The denoise 0.4 and the scale 1.5 are not official recommendations. ComfyUI's template
   library has no SDXL hires-fix template, and the ComfyUI 2-pass example
   (https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/) describes the method
-  without a denoise value for this model. They are example starting points, and no image has
-  been generated on a real install to check them. A lower denoise keeps the first pass more
+  without a denoise value for this model. They are starting points. A lower denoise keeps the first pass more
   closely; a higher one changes more. Expect to tune both.
 - The negative prompt is the same as in `../sdxl-txt2img/`; both samplers read the same
   prompts.
@@ -52,21 +50,15 @@ Compile from the `underlight/canvas/` folder of this repository:
 python3 -m cwc compile ../../workflows/sdxl-hires-fix/sdxl-hires-fix.json -o <scratch folder>
 ```
 
-(run with `PYTHONPATH=src`, or after `pip install -e .`; the preset is set in the input).
+The preset is set in the input.
 Copy only the `.ui.json` and `.api.json` files back; the `.report.json` stays out of the
 repository. Then run `python3 tools/workflow_policy.py` from the repository root.
+
+`tests/test_workflow_policy.py` compiles this graph again and checks that the canvas exports the same API
+prompt. It has not been rendered on a ComfyUI install yet.
 
 ## Layout
 
 The input asks for the `stepped` layout preset: with `bento` this two-pass graph gets a
 canvas wider than cwc's aspect-ratio limit and a G9 warning, and `stepped` compiles without
 findings.
-
-## What was tested
-
-- Tested: `cwc compile` succeeds with an `ok` report and no warnings; compiling again in a
-  clean folder gives byte-identical files; the canvas exports the committed API prompt
-  (cwc's own equivalence check); the files pass `tools/workflow_policy.py`. All of this runs
-  in `tests/test_workflow_policy.py`.
-- Not tested: no image was generated on a real ComfyUI install, and the canvas was not opened
-  in a real ComfyUI frontend for this workflow.

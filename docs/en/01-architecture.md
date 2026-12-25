@@ -3,9 +3,13 @@ English | [中文](../zh/01-architecture.md)
 # Architecture: control plane and execution plane
 
 This page answers one question: where does work get planned, and where does it run?
-In this setup the agent platform plans, dispatches, verifies and records. ComfyUI and the cloud
-image services only execute. The page lays out both planes, the thin layers between them, and
-why the ComfyUI canvas is something agents read but never queue from.
+The agent platform plans, dispatches, verifies and records. ComfyUI and the cloud image services
+only execute. The page lays out both planes, the thin layers between them, and why the ComfyUI
+canvas is something agents read but never queue from.
+
+It describes a design. The router, the queue and the MCP server below are not in this repository.
+With a plain ComfyUI, `comfy.py` from the [comfyui skill](../../comfyui/README.md) does the core of it:
+`queue` probes the box, `run` renders and fetches the pictures.
 
 > **TL;DR**
 > - Control plane: the root agent session, subagents, external workers, skills, MCP servers, a task tracker, memory files and gates. Nothing in it renders.
@@ -18,7 +22,7 @@ why the ComfyUI canvas is something agents read but never queue from.
 
 **Control plane.** Everything that decides what to do, who does it, and whether it worked.
 
-| Part | Role in this setup |
+| Part | Role |
 |---|---|
 | Root session | One Claude Code session per task. Plans, dispatches, checks every worker result against the disk, writes the record. |
 | Subagents | Claude models at fixed tiers (Haiku 5.5, Sonnet 5.5, Opus 5.5) launched by the root for bounded work. See [`03-dispatch.md`](03-dispatch.md). |
@@ -33,11 +37,10 @@ why the ComfyUI canvas is something agents read but never queue from.
 
 | Part | What it is |
 |---|---|
-| Render boxes | Two Windows desktops running ComfyUI. Agents submit API-format graphs over HTTP and fetch outputs. See [`02-environment.md`](02-environment.md). |
+| Render boxes | Machines running ComfyUI. Agents submit API-format graphs over HTTP and fetch outputs. See [`02-environment.md`](02-environment.md). |
 | Sidecar instances | Extra ComfyUI instances on Box A that listen on loopback only, each pinned to its own ComfyUI version for one model line. Normally stopped. |
 | Cloud services | NovelAI and Civitai through their APIs, under budgets and ledgers. See [`09-providers.md`](09-providers.md). |
 | Browser-pane operators | A subagent that drives a site with no public API (Midjourney, ChatGPT web for GPT Image) in the app's built-in browser, one exact prompt at a time. |
-| Linux node | An NVIDIA DGX Spark pair used for batch jobs and model services. Not part of the image lines here. |
 
 The control plane holds the method; the execution plane is the part expected to change.
 
@@ -97,14 +100,14 @@ flowchart TD
 Read it top to bottom:
 
 1. **Callers** are entry surfaces: a web app, a browser chat, the MCP server, a shell. None of them holds a recipe.
-2. **The intent router** (in my setup a script called `gen.py`) maps an intent plus uniform flags (`--prompt`, `--n`, `--seed`, `--lora`, `--box`) onto the right engine's real flags. Without `--run` it prints the command. `--list` prints the decision tree; `--route-json` writes a machine-readable plan; `--probe` is a readiness gate that exits 3 on HOLD. It starts engines as subprocesses and never imports them.
+2. **The intent router** (one command-line script) maps an intent plus uniform flags (`--prompt`, `--n`, `--seed`, `--lora`, `--box`) onto the right engine's real flags. Without `--run` it prints the command. `--list` prints the decision tree; `--route-json` writes a machine-readable plan; `--probe` is a readiness gate that exits 3 on HOLD. It starts engines as subprocesses and never imports them.
 3. **Engines** are one per model family or line. They own the graph, the recipe and the per-box quirks.
 4. **Transport** is the only code that talks to a box: HTTP to ComfyUI, and a remote PowerShell runner for anything on the Windows side.
 5. **Boxes** run what they are given. Their live state is probed every time; documents never claim a box is online.
 6. **Evidence** sits beside all of it: a per-run result manifest, metadata JSON per image, the jobs database, review ledgers. A file existing is not acceptance.
 
 Queued work takes a slightly different entry. A JSON job brief goes through one validation layer
-shared by the web app and a one-JSON-in CLI (`gen_job.py`), lands in a persistent queue with an
+shared by the web app and a one-JSON-in CLI, lands in a persistent queue with an
 idempotency key, and is turned into router arguments only at launch, when `--box auto` resolves
 to a concrete box for that attempt. The browser chat agent has no submit tool: it proposes a
 card, and only a human click submits it, with the proposal id as the idempotency key.
@@ -123,40 +126,40 @@ for agents that have no MCP support.
 | canvas | `comfy_selection`, `comfy_map`, `comfy_find`, `comfy_focus`, `comfy_patch`, `comfy_edit` | Reads and patches the graph open in the owner's ComfyUI browser tab through JSON files in ComfyUI's userdata store. No daemon. Never queues. |
 | raw | `comfy_status`, `comfy_models`, `comfy_nodes`, `comfy_upload`, `comfy_run`, `comfy_history`, `comfy_fetch`, `comfy_cancel`, `comfy_free` | Direct ComfyUI access for analysis. `comfy_run` checks the box is idle first, refuses a busy box unless forced, and writes outputs only under an analysis folder. |
 
-The tool count drifted across my own docs (17, 18, 19, 22 in four places). Count from the
-server's own tool listing, not from prose.
+Count the tools from the server's own listing, not from a document: four documents once gave four
+different numbers.
 
 ## Rules
 
 1. **The control plane renders nothing.**
-   Why: owner's decision. The Controller is a 24 GB laptop that runs the agents; GPU work goes to the boxes.
+   Why: the Controller runs the agents; GPU work goes to the boxes.
 
 2. **Every caller goes through one router; no entry surface duplicates a recipe.**
-   Why: owner's decision, part of the project architecture (2026-08-28).
+   Why: a recipe that lives in two places drifts.
 
 3. **Print first; execute only with `--run`.**
-   Why: owner's decision. The printed command is what the root compares against the brief before spending GPU time.
+   Why: the printed command is what the root compares against the brief before spending GPU time.
 
 4. **Probe live state before every run; a valid plan does not prove the box is free.**
-   Why: Box A is the owner's gaming PC. Resource plans are advisory; `--run` re-probes idle state and queue.
+   Why: a person may be using the GPU. Resource plans are advisory; `--run` re-probes idle state and queue.
 
 5. **New agent-facing ComfyUI capability goes into the existing server's raw group, not a new server.**
-   Why: 2026-09-16. Three MCP servers with different interpreters each needed per-agent config, so none was registered anywhere. The tools worked; nobody could call them.
+   Why: three MCP servers with different interpreters each needed per-agent config, so none was registered anywhere. The tools worked; nobody could call them.
 
 6. **Canvas tools never queue; a human presses Queue.**
-   Why: owner's decision. The queued path is where the idle check, the VRAM lease, the smoke-first rule and the evidence manifest live. A graph queued from the canvas skips all of them. The canvas also holds cached values that can be stale against the box's live model list, so names are validated before any submit.
+   Why: the queued path is where the idle check, the VRAM lease, the smoke-first rule and the evidence manifest live. A graph queued from the canvas skips all of them. The canvas also holds cached values that can be stale against the box's live model list, so names are validated before any submit.
 
 7. **Queue failure is visible; it never falls back to direct execution silently.**
-   Why: owner's decision since the queue was wired in (2026-08-28): the facade never falls back silently, and direct execution needs an explicit opt-in.
+   Why: a silent fallback skips the idle check and the evidence. Direct execution needs an explicit opt-in.
 
 8. **Subprocess anything that writes to stdout when stdout is the MCP wire.**
    Why: on stdio, a client library that prints or calls `SystemExit` corrupts the protocol. Generation shells out, and `comfy_run` moves the driver's log into a result field.
 
 9. **Look up a script in the catalogue before writing one; borrow by copying.**
-   Why: owner's decision (2026-06-25). See the next section.
+   Why: agents otherwise rewrite scripts that already exist. See the next section.
 
 10. **Keep specialist lines as separate adapters; do not build a universal media framework.**
-    Why: owner's decision. Prompt dialects, runtimes and costs differ per line; a generic layer would hide exactly the differences that matter.
+    Why: prompt dialects, runtimes and costs differ per line; a generic layer would hide exactly the differences that matter.
 
 ## The script catalogue
 
@@ -192,17 +195,16 @@ cross-session budgets applied to generation work.
 
 ## Real cases
 
-- **2026-09-16, "MCP as a flower vase".** I said the MCP could not stay a flower vase and had to work natively in every agent. Inventory: three MCP servers, three interpreters, registered for one agent or none. Fix: one server, one launcher, a CLI twin, registration per host done in one pass. Rule 5.
-- **2026-09-17, release after every render.** The router freed VRAM after each image, so the next image of a burst reloaded checkpoint and LoRAs from disk. Replaced by a VRAM lease: models stay warm and an idle reaper frees the box after 300 s with an empty queue. The old "POST `/free` after every run" rule is obsolete.
+- **MCP servers nobody could call.** Inventory: three MCP servers, three interpreters, registered for one agent or none. Fix: one server, one launcher, a CLI twin, registration per host done in one pass. Rule 5.
+- **Release after every render.** The router freed VRAM after each image, so the next image of a burst reloaded checkpoint and LoRAs from disk. Replaced by a VRAM lease: models stay warm and an idle reaper frees the box after 300 s with an empty queue. The old "POST `/free` after every run" rule is obsolete.
 - **Stdout on the wire, caught at design time.** The generation client prints and exits through `SystemExit`; importing its `main()` into the stdio server would have put both on the protocol stream. Generation runs in a subprocess instead. Rule 8.
 
 ## Tried and dropped
 
-- **Several per-agent MCP servers.** Replaced on 2026-09-16 by one server. An older Node ComfyUI MCP is marked superseded.
-- **"Second box first" routing** (2026-07-18). Replaced by probe-first: `--box auto` tries Box A and moves to Box B only when Box A is gaming, busy or unreachable.
+- **Several per-agent MCP servers.** Replaced by one server.
+- **"Second box first" routing.** Replaced by probe-first: `--box auto` tries Box A and moves to Box B only when Box A is busy or unreachable.
 - **Freeing VRAM after every render.** Replaced by the lease and reaper.
 - **A universal planner for every line.** Not built, on purpose. Specialist adapters stay separate.
-- **Two-box relay as the default chat route** (2026-08-23). Probably superseded by the MCP generate tool and per-line skills; not re-checked.
 
 ## See also
 

@@ -5,7 +5,17 @@ English | [中文](#中文)
 The privacy, secret, workflow and release checks. Scripts for speed tests are in [`lab/perf/`](../lab/perf/), scripts for training sets in [`lab/training/`](../lab/training/).
 
 - [`privacy_scan.py`](privacy_scan.py): keeps personal data out of this public repository. Standard library only.
-- [`secret_scan.sh`](secret_scan.sh): second scan for secrets, a wrapper around the Betterleaks command line, called by the same three hooks. Setup and false positives: [PRIVACY.md](../PRIVACY.md#second-scan-betterleaks).
+- [`secret_scan.sh`](secret_scan.sh): second scan for secrets, a wrapper around the Betterleaks command line, called by the same three hooks. [Setup and false positives](#second-scan-betterleaks).
+
+## What never goes in
+
+- IP and MAC addresses, hostnames, tunnel names, domains of private services, private ports.
+- Emails, usernames, account handles other than the repository's own, home-directory paths.
+- API keys, tokens, cookies, passwords, credential file locations, anything token-shaped.
+- Names of private repositories, private tools that reveal infrastructure, personal characters.
+- Generated images and videos as they come out of a program. Their metadata carries the full workflow (prompts, paths, model files). Which picture may go in is written in [PRIVACY.md](../PRIVACY.md#how-a-picture-gets-in).
+- Model weights, datasets, ledgers, logs and screenshots of private systems.
+- Health or personal details about anyone.
 
 ## Privacy guard
 
@@ -19,9 +29,13 @@ git config user.email "<id>+<name>@users.noreply.github.com"   # the hooks rejec
 python3 tools/privacy_scan.py --tracked --history              # expect: clean
 ```
 
-The hooks run the scanner like this. `pre-commit` runs `--identity --staged`. `commit-msg` runs `--message "$1" --as-committed <file in the git directory>` and hands that file to the secret scan (the whole message file when it comes back empty), so both read only what the commit will keep. `pre-push` runs `--rev <sha> --ref-name <ref>` once for each ref being pushed, and then looks at the other local refs only to warn. A push that deletes a remote ref publishes nothing, so it is not checked. Only a hand run of `.githooks/pre-push` with no arguments, or from a terminal, scans `--history`. Each hook also runs the Betterleaks wrapper; see [PRIVACY.md](../PRIVACY.md#how-the-guard-works).
+The hooks run the scanner like this. `pre-commit` runs `--identity --staged`. `commit-msg` runs `--message "$1" --as-committed <file in the git directory>` and hands that file to the secret scan (the whole message file when it comes back empty), so both read only what the commit will keep. `pre-push` runs `--rev <sha> --ref-name <ref>` once for each ref being pushed, and then looks at the other local refs only to warn. A push that deletes a remote ref publishes nothing, so it is not checked. Only a hand run of `.githooks/pre-push` with no arguments, or from a terminal, scans `--history`. Each hook also runs the [Betterleaks wrapper](#second-scan-betterleaks). In maintainer mode `pre-push` also refuses a remote whose URL is not the registered upstream (or the one in `genops.allowedPushUrl`); contributor mode does not look at the URL.
 
-CI runs `--no-private --tracked --history` on every push and every pull request. On a pull request the scanner and rules come from the base branch commit, not from the pull request.
+The hooks and the scanner cover the whole repository, the project folders under `lab/` included. Submodules, Git LFS pointers and active `refs/replace/*` entries are refused.
+
+CI runs `--no-private --tracked --history` on every push and every pull request. On a push, the scanner, rules and ignore files are the ones in the pushed commit. On a pull request they come from the base branch commit, not from the pull request, and the pull request's own commits are scanned once more with inline allow comments switched off, so a pull request cannot exempt its own finding. CI never loads private rules.
+
+Before a commit, run `./check changed` from the repository root. [AGENTS.md](../AGENTS.md) describes it and `./check release`, the read-only check before a release.
 
 ### Modes
 
@@ -76,7 +90,7 @@ Author, committer and tagger emails (`--identity`, `--history`) face a stricter 
 
 ### Private rules
 
-Your own patterns (names, handles, machine names) live outside the repository in `~/.config/agent-genops/private_rules.json`, or in the file named by `AGENT_GENOPS_PRIVATE_RULES`. The schema is the one in `tools/privacy_rules.json`, and every list is appended to the public one. A line on stderr says how many private rules loaded. `AGENT_GENOPS_REQUIRE_PRIVATE=1` turns a missing file into an error (exit 2).
+Your own patterns (names, handles, machine names) live outside the repository in `~/.config/agent-genops/private_rules.json`, or in the file named by `AGENT_GENOPS_PRIVATE_RULES`. The schema is the one in `tools/privacy_rules.json`, and every list is appended to the public one. A line on stderr says how many private rules loaded. In a maintainer clone (`git config genops.mode maintainer`, or `AGENT_GENOPS_REQUIRE_PRIVATE=1`) the hooks and `./check` stop with an error (exit 2) if that file is missing, empty or invalid.
 
 ```json
 {
@@ -95,7 +109,7 @@ Your own patterns (names, handles, machine names) live outside the repository in
 
 - Pattern based: base64, URL-encoded or split-up values are not decoded.
 - The workflow policy (`tools/workflow_policy.py`) undoes percent-encoding up to four rounds and refuses a string that a fifth round would still change (`over_encoded`); it does not decode HTML entities.
-- File names and ref names are scanned against the same rules, and a name that matches is printed as a redacted alias. Pixel data is not inspected, so keep generated images out of the repository.
+- File names and ref names are scanned against the same rules, and a name that matches is printed as a redacted alias. Pixel data is not inspected, so look at every picture at full size before you commit it.
 - A PNG's text chunks are decoded and read, and so is every other chunk except the pixel chunks (`IDAT`, `fdAT`): bytes in the pixel chunks are not matched against the rules.
 - A hostname with an underscore right in front of it (`_name.local_`, as Markdown emphasis writes it) is not caught by the `lan_hostname` rule.
 - JPEG, WEBP, GIF and WOFF2 are scanned as raw bytes; a large file can rarely trip a rule by chance.
@@ -103,6 +117,33 @@ Your own patterns (names, handles, machine names) live outside the repository in
 - `--history` stops on a shallow clone (exit 2); run `git fetch --unshallow` first.
 - The commit-msg hook cannot see `--cleanup` on the command line. An editor commit with `--cleanup=verbatim` or `--cleanup=whitespace` keeps git's comment lines in the commit, and the hook does not scan them; the pre-push scan reads the stored commit and still refuses them.
 - The hook cannot see `-v` either. Under `strip` it takes a scissors line as git's and skips what follows, which git keeps when `-v` was not given; pre-push catches that too. Under `verbatim` or `whitespace` the `-v` diff is scanned, though git drops it.
+
+## Second scan: Betterleaks
+
+A change must pass both scanners. `privacy_scan.py` knows this repository's own rules. [Betterleaks](https://github.com/betterleaks/betterleaks) is an offline secret scanner with a broad rule set for provider keys and tokens, and it also looks at entropy.
+
+Install it once per machine: `brew install betterleaks`, or a release from https://github.com/betterleaks/betterleaks/releases. Without it on `PATH` the hooks fail (exit 3) and say so. CI installs the pinned release 1.10.1 and checks its SHA-256.
+
+The hooks call the wrapper after the privacy scan:
+
+| Hook | Runs | Looks at |
+| --- | --- | --- |
+| `pre-commit` | `ignore-check --index`, then `staged` | what the next commit adds |
+| `commit-msg` | `ignore-check --index`, then `message` on the text the privacy scan wrote with `--as-committed` | the commit message as it will be stored |
+| `pre-push` | `ignore-check <sha>`, then `rev <sha>`, for each pushed ref | the pushed commit and its history, with the commit and tag messages |
+
+Started by hand with no arguments, `pre-push` runs `ignore-check HEAD` and `history` instead. CI runs `history`, and on a pull request also `range` on the pull request's own commits.
+
+### False positives
+
+Checked on Betterleaks 1.10.1:
+
+- Put `betterleaks:allow` (or `gitleaks:allow`) in a comment on the same line. This also works for a line of a commit message.
+- Or list the finding in `.betterleaksignore` at the repository root, one per line. `path:rule:line` allows it in the staged files and in every commit of history; `commit:path:rule:line`, with the full commit hash from the finding line, allows it in that one commit. Stage the ignore file together with the change that needs it: the hooks refuse when the working tree and the commit carry different versions.
+- For content git treats as binary, only `.betterleaksignore` works; decoded PNG text chunks use the path `path#png-text`.
+- For commit objects, tag objects and blobs that a ref points at directly, use the form with the object hash: `<oid>:.git/commit:rule:line`, `<oid>:.git/tag:rule:line`, `<oid>:.git/blob:rule:line`.
+- An exemption that a change adds itself does not count in CI on a pull request or in `./check release`. A maintainer who accepts such a finding passes `--approve-exemption <commit>:<path>:<rule>:<line>` to `./check release`, once for each finding, and passes the same flags again to `--verify-manifest`.
+- A secret in a commit message that is already pushed cannot be allowed with a comment. See [If something leaks](#if-something-leaks).
 
 ### Secret scan wrapper
 
@@ -126,12 +167,26 @@ Limits of the secret scan:
 - Bare pathless `:rule:line` entries and unscoped `.git/commit:`, `.git/tag:`, or `.git/blob:` entries in `.betterleaksignore` are never honoured. Binary content never honours inline `betterleaks:allow` comments (use `.betterleaksignore` with the stable per-file or commit-scoped fingerprint).
 - Other compressed archive formats besides PNG text chunks (`zTXt` and compressed `iTXt`) are not unpacked: a token inside a compressed ZIP or gzip stream is not found. Corrupted or oversized (>64 MiB) compressed PNG text chunks fail closed.
 
+## If something leaks
+
+Assume a pushed secret is already copied. Revoke or rotate it first, then remove it from the tree. The maintainer then decides whether history needs rewriting. Record the incident with [`templates/incident-rule.md`](../templates/incident-rule.md) and add a rule so the scanner catches the same shape next time.
+
 ## 中文
 
 隐私、密钥、工作流和发布检查。测速脚本在 [`lab/perf/`](../lab/perf/)，训练集脚本在 [`lab/training/`](../lab/training/)。
 
 - [`privacy_scan.py`](privacy_scan.py)：不让个人信息进这个公开仓库。只用标准库。
-- [`secret_scan.sh`](secret_scan.sh)：第二道密钥扫描，包装了 Betterleaks 命令行，由同样三个 hook 调用。安装和误报放行见 [PRIVACY.md](../PRIVACY.md#second-scan-betterleaks)。
+- [`secret_scan.sh`](secret_scan.sh)：第二道密钥扫描，包装了 Betterleaks 命令行，由同样三个 hook 调用。[安装和误报放行](#第二道扫描betterleaks)。
+
+### 绝不放进来的内容
+
+- IP 和 MAC 地址、主机名、隧道名、私有服务的域名、私有端口。
+- 邮箱、用户名、除本仓库账号以外的账号名、用户目录路径。
+- API key、token、cookie、密码、凭据文件位置，以及一切长得像密钥的字符串。
+- 私有仓库的名字、会暴露基础设施的私有工具名、私人角色。
+- 从程序里直接拿出来的图片和视频。它们的元数据里带着完整的工作流（提示词、路径、模型文件名）。什么样的图可以进来，见 [PRIVACY.md](../PRIVACY.md#图片怎么进来)。
+- 模型权重、数据集、账本、日志，以及私有系统的截图。
+- 任何人的健康或个人细节。
 
 ### 隐私防护
 
@@ -145,9 +200,13 @@ git config user.email "<id>+<name>@users.noreply.github.com"   # hook 只放行 
 python3 tools/privacy_scan.py --tracked --history              # 应当输出 clean
 ```
 
-hook 这样调用扫描器：`pre-commit` 运行 `--identity --staged`；`commit-msg` 运行 `--message "$1" --as-committed <git 目录里的一个文件>`，再把这个文件交给密钥扫描（它是空的就改交整个说明文件），两者都只读提交会留下的内容；`pre-push` 对每个被推送的 ref 运行一次 `--rev <sha> --ref-name <ref>`，再检查本地其余的 ref，但那一步只告警。删除远端 ref 的推送不发布任何内容，所以不检查。只有不带参数、或在终端里手动运行 `.githooks/pre-push` 时，才会扫 `--history`。每个 hook 还会运行 Betterleaks 包装脚本，见 [PRIVACY.md](../PRIVACY.md#防护怎么工作)。
+hook 这样调用扫描器：`pre-commit` 运行 `--identity --staged`；`commit-msg` 运行 `--message "$1" --as-committed <git 目录里的一个文件>`，再把这个文件交给密钥扫描（它是空的就改交整个说明文件），两者都只读提交会留下的内容；`pre-push` 对每个被推送的 ref 运行一次 `--rev <sha> --ref-name <ref>`，再检查本地其余的 ref，但那一步只告警。删除远端 ref 的推送不发布任何内容，所以不检查。只有不带参数、或在终端里手动运行 `.githooks/pre-push` 时，才会扫 `--history`。每个 hook 还会运行 [Betterleaks 包装脚本](#第二道扫描betterleaks)。维护者模式下，`pre-push` 还会拒绝 URL 不是登记的上游（或 `genops.allowedPushUrl`）的远端；贡献者模式不看 URL。
 
-CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --history`。pull request 上，扫描器和规则取自 base 分支的那个提交，不用 pull request 自己带的版本。
+hook 和扫描器管整个仓库，`lab/` 下的项目文件夹也包括在内。子模块、Git LFS 指针和生效的 `refs/replace/*` 条目一律拒绝。
+
+CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --history`。push 时用被推送的提交自己的扫描器、规则和 ignore 文件。pull request 上，这些取自 base 分支的那个提交，不用 pull request 自己带的版本，然后把 pull request 自己的提交关掉行内豁免再扫一遍，所以 pull request 没法给自己的命中放行。CI 从不加载私有规则。
+
+提交前在仓库根目录运行 `./check changed`。它和发布前的只读检查 `./check release` 的用法见 [AGENTS.md](../AGENTS.md)。
 
 #### 参数
 
@@ -202,7 +261,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 
 #### 私有规则
 
-你自己的规则（姓名、账号、机器名）放在仓库之外的 `~/.config/agent-genops/private_rules.json`，也可以用环境变量 `AGENT_GENOPS_PRIVATE_RULES` 指向别的文件。格式与 `tools/privacy_rules.json` 相同，各个列表接在公开规则后面。stderr 上会有一行告诉你加载了多少条私有规则。设了 `AGENT_GENOPS_REQUIRE_PRIVATE=1`，文件不存在就报错退出（退出码 2）。上面英文部分有一个完整的示例。
+你自己的规则（姓名、账号、机器名）放在仓库之外的 `~/.config/agent-genops/private_rules.json`，也可以用环境变量 `AGENT_GENOPS_PRIVATE_RULES` 指向别的文件。格式与 `tools/privacy_rules.json` 相同，各个列表接在公开规则后面。stderr 上会有一行告诉你加载了多少条私有规则。在维护者的克隆里（`git config genops.mode maintainer`，或 `AGENT_GENOPS_REQUIRE_PRIVATE=1`），这个文件缺失、为空或损坏时，hook 和 `./check` 会报错退出（退出码 2）。上面英文部分有一个完整的示例。
 
 `version` 必填，`note` 是会被忽略的备注；其余未知的键一律报错，免得拼错键名悄悄丢掉规则。`flags` 可省略（只支持 `i`）；`suffixes` 可以把一条规则限定在某些文件类型上，例如 `[".md"]`。`except` 可以让一段文字不受这一条规则约束：写一个恰好带一个分组的正则，只有分组匹配到的部分放行。每行匹配之前，`allow_literals` 里的每一项（按整词匹配，所以 `0.0.0.0` 不会遮住更长的地址）和 `allow_patterns` 的每处命中，都会被替换成等长的空格。遇到误报，往这两处加条目，不要去削弱公开规则。
 
@@ -210,7 +269,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 
 - 只做模式匹配：base64、URL 编码、被拆开的值都不会解码。
 - 工作流策略（`tools/workflow_policy.py`）最多解四轮百分号编码，第五轮还会变的字符串直接拒绝（`over_encoded`）；它不解 HTML 实体。
-- 文件名和 ref 名也按同一套规则检查，命中的名字以脱敏别名输出。不检查像素数据，所以生成的图片不要放进仓库。
+- 文件名和 ref 名也按同一套规则检查，命中的名字以脱敏别名输出。不检查像素数据，所以提交图片前要按原大看一遍。
 - PNG 的文本块（`tEXt`、`zTXt`、`iTXt`）会解码后读，除像素块（`IDAT`、`fdAT`）以外的其他块也按原始字节读；像素块里的字节不参与规则匹配。
 - 下划线紧贴在主机名开头的写法（如 Markdown 强调写成的 `_name.local_`）不会被 `lan_hostname` 规则抓到。
 - JPEG、WEBP、GIF、WOFF2 按原始字节扫描，较大的文件偶尔会碰巧触发规则。
@@ -218,6 +277,33 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 - 浅克隆上 `--history` 会直接报错退出（退出码 2），先执行 `git fetch --unshallow`。
 - commit-msg 钩子看不到命令行上的 `--cleanup`。编辑器式提交加 `--cleanup=verbatim` 或 `--cleanup=whitespace` 时，git 的注释行会进提交，钩子不扫它们；推送前的扫描读存下来的提交对象，照样会拦。
 - 钩子也看不到 `-v`。`strip` 下它把剪刀线当成 git 加的，不扫其后的内容，而没带 `-v` 时 git 会保留这些内容；推送前的扫描同样会拦。`verbatim` 或 `whitespace` 下 `-v` 的 diff 会被扫，尽管 git 会删掉它。
+
+### 第二道扫描：Betterleaks
+
+一次改动必须同时通过两个扫描器。`privacy_scan.py` 管本仓库自己的规则。[Betterleaks](https://github.com/betterleaks/betterleaks) 是离线的密钥扫描器，内置覆盖各家服务商密钥和令牌的规则集，也看熵值。
+
+每台机器装一次：`brew install betterleaks`，或到 https://github.com/betterleaks/betterleaks/releases 下载。`PATH` 上找不到它时 hook 会失败（退出码 3）并说明原因。CI 安装固定的 1.10.1 版并校验 SHA-256。
+
+hook 在隐私扫描之后调用包装脚本：
+
+| Hook | 运行 | 扫描对象 |
+| --- | --- | --- |
+| `pre-commit` | 先 `ignore-check --index`，再 `staged` | 这次提交新增的内容 |
+| `commit-msg` | 先 `ignore-check --index`，再对隐私扫描用 `--as-committed` 写出的内容跑 `message` | 提交说明存下来的样子 |
+| `pre-push` | 对每个被推送的 ref 先 `ignore-check <sha>`，再 `rev <sha>` | 被推送的提交和它的历史，加上提交说明和标签说明 |
+
+不带参数手动运行 `pre-push` 时，改跑 `ignore-check HEAD` 和 `history`。CI 跑 `history`，pull request 上还会用 `range` 扫 pull request 自己的提交。
+
+#### 误报
+
+在 Betterleaks 1.10.1 上验证过：
+
+- 在同一行的注释里写 `betterleaks:allow`（`gitleaks:allow` 也认）。提交说明里的行同样适用。
+- 或者把命中逐行写进仓库根目录的 `.betterleaksignore`。`路径:规则:行号` 对暂存的文件和历史里的每个提交都放行；`提交:路径:规则:行号`（提交取命中那一行里的完整哈希）只对那一个提交放行。ignore 文件要和需要它的改动一起暂存：工作区和提交里的版本不一致时，hook 会拒绝。
+- git 当作二进制的内容只认 `.betterleaksignore`；解码后的 PNG 文本块，路径写成 `路径#png-text`。
+- 提交对象、标签对象和 ref 直接指向的 blob，要用带对象哈希的写法：`<oid>:.git/commit:规则:行号`、`<oid>:.git/tag:规则:行号`、`<oid>:.git/blob:规则:行号`。
+- 改动自己新加的豁免，在 pull request 的 CI 和 `./check release` 里不算数。维护者认可这样的命中时，给 `./check release` 逐条传 `--approve-exemption <提交>:<路径>:<规则>:<行号>`，运行 `--verify-manifest` 时把同样的参数再传一遍。
+- 已经推送出去的提交说明里的密钥无法用注释放行，见[万一泄露了](#万一泄露了)。
 
 #### 密钥扫描包装脚本
 
@@ -240,3 +326,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 
 - `.betterleaksignore` 里不带路径的 `:规则:行号` 以及不带对象哈希的 `.git/commit:`、`.git/tag:`、`.git/blob:` 条目在任何模式下都不会生效。二进制内容不认行内 `betterleaks:allow` 注释，误报只能用稳定指纹写进 `.betterleaksignore`。
 - 除 PNG 文本块（`zTXt` 和开了压缩的 `iTXt`）之外，其他压缩归档格式不会解包（ZIP、gzip 压缩流里的令牌不会被解出）。损坏或超过 64 MiB 解压上限的 PNG 压缩文本块会直接报错拒绝。
+
+### 万一泄露了
+
+推送出去的密钥，默认已经被人拷走了。先吊销或更换，再从文件里删掉，要不要改写历史由维护者决定。用 [`templates/incident-rule.md`](../templates/incident-rule.md) 记下这次事故，并补一条规则，让扫描器下次能抓住同样的形态。

@@ -19,8 +19,8 @@ macOS). The hooks fail closed if Betterleaks is missing.
    every other address.
 3. Your commits also carry `user.name`. Use your GitHub handle if you do not want your real name
    in a public history.
-4. Read [PRIVACY.md](../PRIVACY.md). Do not add secrets, private infrastructure details, personal
-   data, generated media or model weights.
+4. Read [What never goes in](../tools/README.md#what-never-goes-in). Do not add secrets, private
+   infrastructure details, personal data, generated media or model weights.
 
 ## What the hooks print
 
@@ -78,7 +78,7 @@ Fixing problems before a push:
   CI still fails. Change `tools/privacy_rules.json` in the pull request and say why, or open an
   issue without pasting sensitive values. For a Betterleaks finding, an inline `betterleaks:allow`
   comment or an entry in `.betterleaksignore` that your pull request adds does not silence CI;
-  a maintainer decides, see [PRIVACY.md](../PRIVACY.md).
+  a maintainer decides, see [False positives](../tools/README.md#false-positives).
 - A finding in history that is not yours: do not rewrite history, and **do not paste matched
   values, secrets, or sensitive file paths into a public pull request or issue**. Notify the
   maintainer privately through the form in [SECURITY.md](SECURITY.md) so it can be verified and
@@ -86,9 +86,9 @@ Fixing problems before a push:
 
 ## Writing rules
 
-- A rule comes with its reason: the incident, measurement or decision behind it. A rule with no
-  recorded reason says so instead of inventing one.
-- A number comes with its date, hardware and software version.
+- A rule comes with its reason: the incident or measurement behind it. If no reason is recorded,
+  leave it out instead of inventing one.
+- A measured number comes with its hardware and software version; a benchmark table also has its date.
 - Mark claims that are unverified or stale.
 - English and Chinese pages are twins. Change both in the same pull request, or open an issue
   for the other language. The Chinese page is written natively, not translated line by line.
@@ -128,7 +128,7 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 1. 打开 hook：`git config core.hooksPath .githooks`。
 2. 给这个克隆设置 GitHub 的 noreply 邮箱。你的地址在 GitHub 的 Settings → Emails 里，形如 `<id>+<name>@users.noreply.github.com`。然后运行 `git config user.email "<id>+<name>@users.noreply.github.com"`。身份检查会拒绝其他任何地址。
 3. 提交里还会带上 `user.name`。不想让真名出现在公开的历史里，就填 GitHub 账号名。
-4. 先读 [PRIVACY.md](../PRIVACY.md)。不要加入密钥、私有基础设施细节、个人信息、生成的媒体文件或模型权重。
+4. 先读[绝不放进来的内容](../tools/README.md#绝不放进来的内容)。不要加入密钥、私有基础设施细节、个人信息、生成的媒体文件或模型权重。
 
 ### hook 的输出怎么看
 
@@ -153,13 +153,13 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 推送之前遇到问题：
 
 - 还没推送的提交里邮箱写错了：先设置 `user.email`，最后一个提交用 `git commit --amend --reset-author --no-edit`，分支上的所有提交用 `git rebase -r main --exec 'git commit --amend --reset-author --no-edit'`。已经推送了，就在 pull request 里说明。
-- 误报：在自己的私有规则里加放行，只能让本地 hook 不报，CI 照样失败。请在 pull request 里修改 `tools/privacy_rules.json` 并写明理由，或者开一个不含敏感内容的 issue。Betterleaks 的命中也一样：你的 pull request 自己加的行内 `betterleaks:allow` 注释或 `.betterleaksignore` 条目，都压不住 CI，要由维护者来定，见 [PRIVACY.md](../PRIVACY.md)。
+- 误报：在自己的私有规则里加放行，只能让本地 hook 不报，CI 照样失败。请在 pull request 里修改 `tools/privacy_rules.json` 并写明理由，或者开一个不含敏感内容的 issue。Betterleaks 的命中也一样：你的 pull request 自己加的行内 `betterleaks:allow` 注释或 `.betterleaksignore` 条目，都压不住 CI，要由维护者来定，见[误报](../tools/README.md#误报)。
 - 历史里有不是你造成的命中：不要改写历史，也**不要把命中值、密钥或敏感路径贴到公开 pull request 或 issue 里**；请用 [SECURITY.md](SECURITY.md) 里的表单私下通知维护者核查处理。
 
 ### 写作规则
 
-- 规则要附理由：背后的事故、测量或决定。没有记录理由的，就写明没有，不要编。
-- 数字要附日期、硬件和软件版本。
+- 规则要附理由：背后的事故或测量。没有记录理由的，就不写理由，不要编。
+- 实测数字要附硬件和软件版本；测速表还要有日期。
 - 没核实或已过期的说法要标出来。
 - 中英文页面是一对。同一个 pull request 里两边一起改，或者为另一种语言开个 issue。中文页按中文习惯来写，不逐句翻译。模块的 README 也是中英一对。技能写给 agent 看，用英文；工具文件夹可以只有英文。
 - 用平实的说法，不用营销腔，标题里不放 emoji。

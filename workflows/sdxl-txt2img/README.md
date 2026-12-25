@@ -18,8 +18,8 @@ an empty 1024 x 1024 latent, decode, save. Every node ships with ComfyUI.
 - Licence: CreativeML Open RAIL++-M, dated 2023-07-26,
   https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md (read
   2026-11-19). Redistribution and hosted use are allowed under its conditions, which include
-  passing its use restrictions (Attachment A) on to your users. Read the licence yourself
-  before you rely on this summary; this is not legal advice.
+  passing its use restrictions (Attachment A) on to your users. Read the licence before you
+  rely on this summary.
 - The workflow files themselves carry no model weights.
 
 ## Settings and where they come from
@@ -30,8 +30,6 @@ an empty 1024 x 1024 latent, decode, save. Every node ships with ComfyUI.
 - Sampler: `dpmpp_2m`, scheduler `karras`, cfg 7, 25 steps, denoise 1. These are the values in
   ComfyUI's own base-only SDXL template, `templates/image_sdxl_simple.json` in
   https://github.com/Comfy-Org/workflow_templates (last changed 2026-09-28, read 2026-11-19).
-  Neither the model card nor the ComfyUI examples page names a sampler, so these values rest on
-  that template alone; whether they are the best choice is not verified.
 - Seed 0, fixed, so the seed stays the same from one run to the next.
 - Negative prompt `lowres, blurry, watermark, text, logo, signature`, a subset of the same
   template's negative prompt.
@@ -53,16 +51,10 @@ Compile from the `underlight/canvas/` folder of this repository:
 python3 -m cwc compile ../../workflows/sdxl-txt2img/sdxl-txt2img.json -o <scratch folder> --preset bento
 ```
 
-(run with `PYTHONPATH=src`, or after `pip install -e .`). Copy only `sdxl-txt2img.ui.json` and
+Copy only `sdxl-txt2img.ui.json` and
 `sdxl-txt2img.api.json` back; the `.report.json` stays out of the repository. Then run
 `python3 tools/workflow_policy.py` from the repository root, and register any new node type or
 model name in `tools/workflow_policy.json`.
 
-## What was tested
-
-- Tested: `cwc compile` succeeds with an `ok` report; compiling again in a clean folder gives
-  byte-identical files; the canvas exports the committed API prompt (cwc's own equivalence
-  check); the files pass `tools/workflow_policy.py`. All of this runs in
-  `tests/test_workflow_policy.py`.
-- Not tested: no image was generated on a real ComfyUI install, and the canvas was not opened
-  in a real ComfyUI frontend for this workflow.
+`tests/test_workflow_policy.py` compiles this graph again and checks that the canvas exports the same API
+prompt. It has not been rendered on a ComfyUI install yet.

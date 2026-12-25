@@ -13,7 +13,7 @@ Pick the first command that works in your shell:
 
 1. Installed CLI: `cwc --help`
 2. Single-file archive in repo/directory: `python3 dist/cwc.pyz --help` (zero external dependencies, Python 3.10+)
-3. Zero-install via `uvx`: `uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc --help`
+3. Zero-install via `uvx`: `uvx --from "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc" cwc --help`
 
 ## 1. Four-Step Offline Authoring Loop
 

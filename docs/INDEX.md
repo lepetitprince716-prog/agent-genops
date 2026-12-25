@@ -17,7 +17,7 @@ Everything in the repository, by folder. The [README](../README.md) is the way i
 | Plugins | Three Claude Code plugins in one marketplace: the desk's skills, the toolbox without midjourney, and the comfyui skill alone | `.claude-plugin/`, `underlight/.claude-plugin/`, `comfyui/.claude-plugin/` | [README](../README.md#install-the-toolbox) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
 | Companion nodes | Standalone ComfyUI custom node repos that clone directly into `ComfyUI/custom_nodes/` | External repos | [Companion ComfyUI nodes](#companion-comfyui-nodes) |
-| Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [PRIVACY.md](../PRIVACY.md), [AGENTS.md](../AGENTS.md) |
+| Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [tools/README.md](../tools/README.md), [AGENTS.md](../AGENTS.md) |
 
 ## Skills
 
@@ -40,9 +40,12 @@ you install it by its own guide. The one in lab assumes a strong coding agent.
 | [lora-training](../underlight/skills/lora-training/SKILL.md) | A LoRA from material to release: stages, checks, blind judging, verdicts, the two points where a person looks | `underlight/skills/lora-training/` |
 
 On start the agent-genops skill reads `~/.config/agent-genops/LOCAL.md` on your machine; its template
-is [LOCAL.example.md](../templates/LOCAL.example.md). The router, model index and ledgers named in the
-docs come from the author's own setup and do not ship here. The roles table in SKILL.md says what each
-one must do and what a plain ComfyUI can stand in with.
+is [LOCAL.example.md](../templates/LOCAL.example.md).
+
+The docs describe a router, a model index and ledgers that do not ship here. With a plain ComfyUI, use
+`GET /queue` to probe, `POST /prompt` to render and `GET /history/<id>` to fetch, or let
+[`comfy.py`](../comfyui/README.md) do it: `queue`, `run`, and `models --find TEXT` to look up a file. The
+roles table in [SKILL.md](../lab/skills/agent-genops/SKILL.md) covers the rest.
 
 The docs and the agent-genops references cover the same ground. When one side changes, check the other.
 
@@ -68,9 +71,9 @@ Fourteen pages in English and fourteen in Chinese, matched page for page; the Ch
 
 | Page | What it answers |
 |---|---|
-| [Philosophy](en/00-philosophy.md) | The 24 working rules in six groups, each with its reason |
+| [Philosophy](en/00-philosophy.md) | The 24 working rules in six groups, with their reasons |
 | [Architecture](en/01-architecture.md) | How the control plane and the execution plane connect |
-| [Environment](en/02-environment.md) | The reference machines and what runs where |
+| [Environment](en/02-environment.md) | Machine roles, what runs where, and what to record about your own |
 | [Dispatch](en/03-dispatch.md) | Which model tier gets which job; task packets; acceptance |
 | [Model bring-up](en/04-model-bringup.md) | A new model or runtime, from download to verdict |
 | [Debugging](en/05-debugging.md) | Symptom, likely cause, first check; remote Windows traps |
@@ -81,7 +84,7 @@ Fourteen pages in English and fourteen in Chinese, matched page for page; the Ch
 | [Prompting and review](en/10-prompting-and-review.md) | Per-model prompt rules, delegated prompt writing, the taste method |
 | [Safety and privacy](en/11-safety-and-privacy.md) | Managed egress, gates, secrets, the public and private split |
 | [Continuity](en/12-continuity.md) | Memory files, state snapshots, handoffs, the task tracker |
-| [Lessons](en/13-lessons.md) | Dated incidents and the rules they produced |
+| [Lessons](en/13-lessons.md) | Incidents and the rules they produced |
 
 Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify, record, clean. The stop condition for each step is in the loop table of [SKILL.md](../lab/skills/agent-genops/SKILL.md).
 
@@ -91,7 +94,7 @@ Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify
 
 `templates/agents/` holds the seven worker roles behind the dispatch tiers, from `haiku-worker` to `fact-checker`. Each file is Claude Code front matter over plain instructions that any agent can use. In Claude Code, copy them to `~/.claude/agents/`; the plugin does not install them. For other agents, [its README](../templates/agents/README.md) gives each role a model size, an effort and an access level.
 
-[workflows/](../workflows/README.md) holds three minimal SDXL workflows: text to image, hires fix, and two optional LoRAs. Each folder has the hand-written input graph, the canvas `*.ui.json` and API prompt `*.api.json` that `cwc compile` produced, and a README with the model source, licence and what was tested. Every file passes the `tools/workflow_policy.py` allowlist. The folder stays at the root because the release check's workflow policy covers it there.
+[workflows/](../workflows/README.md) holds three minimal SDXL workflows: text to image, hires fix, and two optional LoRAs. Each folder has the hand-written input graph, the canvas `*.ui.json` and API prompt `*.api.json` that `cwc compile` produced, and a README with the model source, licence and settings. Every file passes the `tools/workflow_policy.py` allowlist. The folder stays at the root because the release check's workflow policy covers it there.
 
 ## Tools
 

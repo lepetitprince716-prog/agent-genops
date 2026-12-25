@@ -24,8 +24,10 @@ Have a messy ComfyUI workflow—or an API JSON exported via **Save (API Format)*
 In ComfyUI, turn on **Dev Mode Options** in Settings and click **Save (API Format)** (or use any `.json` file in this `showcase/` folder).
 
 ### Step 2: Compile in One Click
-- **Windows (Drag & Drop)**: Download and unzip `cwc-portable.zip`, then drag your `.json` file onto **`compile-drop-here.bat`**.
-- **macOS / Linux (Single File)**: Download `cwc.pyz` (`~377 KB`, no `pip install` needed) and run:
+In a clone of the repository, run `python3 tools/build_pyz.py --portable -o dist` from `lab/cwc/` once. It writes `cwc-portable.zip` and `cwc.pyz` into `dist/`.
+
+- **Windows (Drag & Drop)**: Unzip `cwc-portable.zip`, then drag your `.json` file onto **`compile-drop-here.bat`**.
+- **macOS / Linux (Single File)**: Put `cwc.pyz` next to your `.json` file (no `pip install` needed) and run:
   ```bash
   python3 cwc.pyz compile 03-optional-style-lora.json -o out
   ```

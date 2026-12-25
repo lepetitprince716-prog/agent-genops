@@ -36,7 +36,7 @@ ComfyUI 存在两套截然不同、默认互不相通的 JSON 格式：
 需要 **Python 3.10+**；核心编译器**只使用 Python 标准库，零第三方依赖**。
 
 ### 方式一：免安装单文件 (`cwc.pyz`) 或 Windows/Mac 拖拽懒人包（推荐普通玩家）
-从 Releases 下载 `cwc.pyz`（仅 `~395 KB`）或 `cwc-portable.zip`（也可以在本地用 `python3 tools/build_pyz.py --portable -o dist` 一秒生成）：
+克隆仓库后，在 `lab/cwc/` 里运行 `python3 tools/build_pyz.py --portable -o dist`，`dist/` 里会生成 `cwc.pyz` 和 `cwc-portable.zip`：
 
 - **Windows 鼠标拖拽一键编译**：解压 `cwc-portable.zip`，直接把任意 ComfyUI API `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。同目录下会立刻生成 `out/` 文件夹，里面包含可直接拖进 ComfyUI 网页的 `<名称>.ui.json` 和无需开 ComfyUI 就能预览的 `<名称>.svg` 矢量图！
 - **单文件命令行（Windows / macOS / Linux 免 `pip install`）**：
@@ -47,13 +47,13 @@ ComfyUI 存在两套截然不同、默认互不相通的 JSON 格式：
 
 ### 方式二：`uvx` 免克隆一行即跑
 ```bash
-uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc compile graph.json -o out
+uvx --from "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc" cwc compile graph.json -o out
 ```
 
 ### 方式三：本地克隆安装（适合开发者与 AI Agent）
 ```bash
-git clone https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
-cd comfyui-workflow-compiler
+git clone https://github.com/lepetitprince716-prog/agent-genops
+cd agent-genops/lab/cwc
 python3 -m venv .venv && . .venv/bin/activate
 pip install .
 cwc compile docs/images/src/hires.json -o out
@@ -82,8 +82,8 @@ wrote out/hires.report.json
 
 ```text
 请帮我配置 comfyui-workflow-compiler (cwc) 并接入你的技能库：
-1. 安装 `cwc` 命令：优先运行 `uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`（没有 uv 可改用 `pip install --user git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`，或免安装使用 `uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc`）。
-2. 从 https://github.com/lepetitprince716-prog/comfyui-workflow-compiler 把 `skills/comfyui-workflow-compiler/SKILL.md` 安装到你当前生效的 skills / rules 目录。
+1. 安装 `cwc` 命令：优先运行 `uv tool install "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"`（没有 uv 可改用 `pip install --user "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"`，或免安装使用 `uvx --from "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc" cwc`）。
+2. 从 https://github.com/lepetitprince716-prog/agent-genops 把 `lab/cwc/skills/comfyui-workflow-compiler/SKILL.md` 安装到你当前生效的 skills / rules 目录。
 3. 运行 `cwc presets` 验证环境可用，并读一遍 `cwc guide`。
 以后凡是我让你写 ComfyUI 工作流，一律先写声明式 API JSON，再用 `cwc compile --preset square --portable`（需要宽屏多步对比时用 `--preset gallery`）编译并修到 `ok`，最后用 `cwc render ... --values` 输出预览图给我确认。
 ```
@@ -93,25 +93,25 @@ wrote out/hires.report.json
 
 ```bash
 # 1. 全局安装 cwc（二选一：推荐 uv tool，或直接用 pip）
-uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
-# 若未安装 uv：pip install --user git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
+uv tool install "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"
+# 若未安装 uv：pip install --user "git+https://github.com/lepetitprince716-prog/agent-genops#subdirectory=lab/cwc"
 
 # 2. 自检（能打印出全部 8 套布局预设即说明配置成功）
 cwc presets
 
 # 3. 拉取仓库中的 Skill 目录并复制到对应 Agent
-git clone --depth 1 https://github.com/lepetitprince716-prog/comfyui-workflow-compiler /tmp/cwc-skill
+git clone --depth 1 https://github.com/lepetitprince716-prog/agent-genops /tmp/agent-genops
 ```
 
 | 你使用的 Coding Agent | 复制 Skill 的一条命令 |
 |---|---|
-| **Claude Code** | `mkdir -p ~/.claude/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.claude/skills/` |
-| **Codex CLI** | `mkdir -p ~/.codex/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.codex/skills/` |
-| **Antigravity (AGY)** | `mkdir -p ~/.gemini/config/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.gemini/config/skills/` |
-| **OpenCode / Pi / 通用 Agent** | `mkdir -p ~/.agents/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.agents/skills/` |
+| **Claude Code** | `mkdir -p ~/.claude/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.claude/skills/` |
+| **Codex CLI** | `mkdir -p ~/.codex/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.codex/skills/` |
+| **Antigravity (AGY)** | `mkdir -p ~/.gemini/config/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.gemini/config/skills/` |
+| **OpenCode / Pi / 通用 Agent** | `mkdir -p ~/.agents/skills && cp -R /tmp/agent-genops/lab/cwc/skills/comfyui-workflow-compiler ~/.agents/skills/` |
 | **Cursor** | 将 `skills/comfyui-workflow-compiler/SKILL.md` 复制到项目的 `.cursor/rules/cwc.mdc`（或对话时直接 `@SKILL.md`） |
 
-> **Windows / 懒得装环境提示**：甚至不需要 `git` 或 `pip`——从 Releases 下载单文件 `cwc.pyz` 放进目录，直接让 Agent 调 `python dist/cwc.pyz guide` 和 `python dist/cwc.pyz compile ...` 即可开箱即用。
+> **不想用 `pip`**：按上面的方式一生成一次 `cwc.pyz`，拷到哪里都行，让 Agent 运行 `python cwc.pyz guide` 和 `python cwc.pyz compile ...`。
 
 #### 方式 C：配好后怎么使唤 Agent（日常开箱模板）
 配置完成后，以后做任何 ComfyUI 工作流，直接说人话就行：
