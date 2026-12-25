@@ -128,5 +128,6 @@
 /* they stand on a shelf, so that no half word looks out between them */
 body.feeding::after { content: ''; position: fixed; inset: auto 0 0; height: 98px; background: linear-gradient(transparent, color-mix(in oklab, var(--ground) 70%, var(--rim)) 24px); z-index: 3; pointer-events: none }
 body.blank-room.feeding::after { display: none }
+@media (max-width: 560px) { body.feeding::after { height: 64px } }
 .feeding #spread { position: absolute; inset: auto 0 calc(var(--bags-now, 150px) + 8px); z-index: 6 }
 @media (prefers-reduced-motion: reduce) { .feeding #bags, .dock { transition: none } }

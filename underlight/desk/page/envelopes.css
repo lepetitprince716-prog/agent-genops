@@ -136,13 +136,16 @@
   .calm .front { padding: 13px 3px 2px; min-height: 0 }
   .calm .names { gap: 0 7px }
   .calm .leaf { padding: 24px 4px 0; margin: 16px 0 0 }
-  .held #bags { flex: none; height: 46px; min-height: 0; grid-template: 46px / var(--tabs); gap: 4px; margin: 8px 0 0 }
-  .held .bag { grid-area: auto; display: block; height: 46px }
-  .held :is(.peek, .names), .held .bag::before, .held .leaf { display: none }
-  .held .front { height: 46px; margin: 0 !important; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
-  .held .front b { font: var(--type-word); font-weight: 600 }
-  .held .bag.open { translate: none; box-shadow: var(--open-halo, none) }
-  :lang(en) .held .front b { font: var(--type-small) }
+  /* all seven are in sight: a row of tabs */
+  :is(.held, .feeding:not(.blank-room)) {
+    & #bags { flex: none; height: 46px; min-height: 0; grid-template: 46px / var(--tabs); gap: 4px; margin: 8px 0 0; translate: none }
+    & .bag { grid-area: auto; display: block; height: 46px }
+    & :is(.peek, .names, .leaf), & .bag::before { display: none }
+    & .front { height: 46px; margin: 0 !important; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
+    & .front b { font: var(--type-word); font-weight: 600 }
+    & .bag.open { translate: none; box-shadow: var(--open-halo, none) }
+    :lang(en) & .front b { font: var(--type-small) }
+  }
   #spread { grid-template-columns: 1fr !important; gap: 6px; margin: 0; --row: 140px !important }
   #spread:not([data-n="7"]) { gap: 8px; --row: 178px !important }
   .card { padding: 8px 12px 8px 8px }
