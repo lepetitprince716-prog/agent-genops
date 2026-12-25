@@ -19,6 +19,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .shot:active:not(:disabled) .grain { scale: .985 }
 .grain, .grain img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .grain .early { filter: blur(9px) saturate(.8); scale: 1.04 }
+.grain .before { opacity: .5 }
 .cells figcaption { position: relative; height: 30px; display: flex; align-items: center; gap: 14px; padding-inline: 2px; font: var(--type-small); color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap }
 .cells figcaption b { font-weight: 600; margin-right: auto }
 .cells figcaption .acts { gap: 14px; margin-left: auto }

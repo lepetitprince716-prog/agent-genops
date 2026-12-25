@@ -31,9 +31,16 @@ function lay(one) {
 }
 async function keep() {
   const before = keptSets().map(({ id }) => id), told = await changeSets('keep_set', { model: model(), settings: holds() })
-  naming = told ? keptSets().find(({ id }) => !before.includes(id))?.id ?? '' : ''
+  await write(told && keptSets().find(({ id }) => !before.includes(id))?.id || '')
+}
+/** Its name can be written at once. */
+async function write(id) {
+  naming = id
   show()
-  document.querySelector('.menu-set input')?.select()
+  await null
+  const field = document.querySelector('.menu-set input')
+  field?.focus()
+  field?.select()
 }
 async function forget(one) {
   const done = await changeSets('forget_set', { id: one.id })
@@ -69,7 +76,7 @@ function chip(one) {
   },
   naming === one.id ? h('span', { class: 'menu-lay' }, ...said) : h('button', { type: 'button', class: 'menu-lay', 'aria-pressed': String(on), title: one.holds.join('\u2002'), disabled: one.lacks.length > 0, onclick: () => lay(one), onkeydown: event => step(event, one) }, ...said),
   (on || one.lacks.length > 0) && naming !== one.id && h('span', { class: 'menu-set-signs' },
-    h('button', { type: 'button', 'aria-label': say('menus.set.rename'), title: say('menus.set.rename'), onclick: () => { naming = one.id; show(); document.querySelector('.menu-set input')?.select() } }, icon('pen')),
+    h('button', { type: 'button', 'aria-label': say('menus.set.rename'), title: say('menus.set.rename'), onclick: () => write(one.id) }, icon('pen')),
     h('button', { type: 'button', 'aria-label': say('menus.set.away', { name: one.name }), title: say('menus.set.away', { name: one.name }), onclick: () => forget(one) }, icon('close'))))
 }
 

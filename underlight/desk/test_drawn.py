@@ -93,6 +93,16 @@ class Drawn(unittest.TestCase):
         self.assertEqual((group["by_hand"], group["liked"]), ({"cfg": 3.0}, []))
         self.assertEqual([(piece["file"], piece["width"], piece["height"]) for piece in group["pieces"]], [("one.png", 832, 1216), ("two.png", 832, 1216)])
 
+    def test_while_a_picture_is_being_changed_the_one_before_lies_there_in_its_own_shape(self):
+        self.draw(self.first, 1)
+        self.draw(self.first, 2, card="circle_it", choice="klein", state="drawing", picture="", pieces=(), width=0, height=0, settings={"steps": 4}, source="v1")
+        self.draw(self.first, 3, state="drawing", picture="", pieces=(), width=0, height=0, settings={"width": 1216, "height": 832}, source="v1")
+        new, changed, _ = self.do("list_drawn")["groups"]
+        self.assertEqual((changed["changes"], changed["width"], changed["height"]), ({"version": "v1", "file": "one.png"}, 832, 1216))
+        self.assertEqual(("changes" in new, new["width"]), (False, 0))
+        sheets.change(self.page, self.first, "v2", state="done", picture="large.png", pieces=[sheets.Piece("large.png")], width=1664, height=2432)
+        self.assertEqual(("changes" in self.do("list_drawn")["groups"][1], self.do("list_drawn")["groups"][1]["width"]), (False, 1664))
+
     def test_a_heart_stays_with_its_picture_and_can_be_looked_for(self):
         self.draw(self.first, 1)
         self.draw(self.second, 2)

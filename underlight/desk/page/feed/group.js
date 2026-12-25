@@ -58,9 +58,17 @@ export function group(first) {
     return { number, frame, film, acts, run, count, figure: h('figure', {}, frame, h('figcaption', {}, count, acts, run)), file: '', wide: 0 }
   }
 
+  const asWide = one => lines && Math.min(1280, Math.ceil(one.size * devicePixelRatio / STEP) * STEP)
+
+  /** What is being changed lies there until the new one comes. */
+  function beneath(one) {
+    const wanted = asWide(one)
+    if (wanted && near && !one.film.firstChild) one.film.replaceChildren(h('img', { class: 'before', alt: '', src: pictureAt(`${its.sheet}/${its.changes.version}`, its.changes.file, wanted) }))
+  }
+
   /** The browser keeps what it shows until it has the picture itself. */
   function light(one, piece) {
-    const file = fileOf(its, piece), wanted = lines && Math.min(1280, Math.ceil(one.size * devicePixelRatio / STEP) * STEP)
+    const file = fileOf(its, piece), wanted = asWide(one)
     if (!file || !wanted || !near || one.file === file && one.wide >= wanted) return
     const fresh = one.file !== file, had = Boolean(one.file)
     Object.assign(one, { file, wide: wanted })
@@ -74,7 +82,7 @@ export function group(first) {
   }
 
   const isShort = () => Boolean(lines?.cols) && !lines.alone && pressOf(lines) < SPREAD.short, isBare = () => isShort() && placesOf(its).length === 1
-  const pictureIn = number => cells.get(number)?.film.querySelector('img:not(.early)') ?? null
+  const pictureIn = number => cells.get(number)?.film.querySelector('img:not(.early, .before)') ?? null
 
   function develop() {
     const places = placesOf(its), going = isGoing(its), now = desk.progress[nameOfIt(its)], many = places.length > 1
@@ -91,7 +99,8 @@ export function group(first) {
       one.run.hidden = !isGrowing
       if (isGrowing) {
         one.run.style.setProperty('--share', many ? now?.ofPlace ?? 0 : now?.share ?? 0)
-        if (now?.preview && one.preview !== now.preview) early(one, now.preview)
+        if (its.changes) beneath(one)
+        else if (now?.preview && one.preview !== now.preview) early(one, now.preview)
       }
       light(one, piece)
       const isLiked = its.liked.includes(one.number), key = [file, isLiked, spoken(), going, Boolean(larger())].join()

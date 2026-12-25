@@ -108,11 +108,21 @@ def _is_picked(paper: sheets.Sheet, version: sheets.Version) -> bool:
     return bool(source and version.pieces) and {piece.file for piece in version.pieces} <= {piece.file for piece in source.pieces}
 
 
+def _changed(call: Call, paper: sheets.Sheet, version: sheets.Version) -> sheets.Version | None:
+    """The picture this one will be a change of, as long as there is nothing else to show. What has a size of its own is a new picture."""
+    if version.state not in GOING or version.width or version.settings.get("width"):
+        return None
+    return next((its for its in paper.versions if its.id == version.source and its.picture and sheets.lies(call, its.picture)), None)
+
+
 def _told(call: Call, paper: sheets.Sheet, version: sheets.Version, liked: list[int]) -> dict[str, Any]:
-    pieces = [{**asdict(piece), **({"away": True} if piece.file and not sheets.lies(call, piece.file) else {}), "facts": {name: texts.worded(call.language, fact) for name, fact in piece.facts.items()}, "width": piece.facts.get("width") or version.width, "height": piece.facts.get("height") or version.height} for piece in version.pieces]
+    before = _changed(call, paper, version)
+    size = {"width": (before or version).width, "height": (before or version).height}
+    pieces = [{**asdict(piece), **({"away": True} if piece.file and not sheets.lies(call, piece.file) else {}), "facts": {name: texts.worded(call.language, fact) for name, fact in piece.facts.items()}, "width": piece.facts.get("width") or size["width"], "height": piece.facts.get("height") or size["height"]} for piece in version.pieces]
     return {
         "sheet": paper.id, "version": version.id, "title": paper.title,
-        **{name: getattr(version, name) for name in ("card", "choice", "idea", "prompt", "written_by", "state", "picture", "width", "height", "seconds", "made_at", "settings", "batch")},
+        **{name: getattr(version, name) for name in ("card", "choice", "idea", "prompt", "written_by", "state", "picture", "seconds", "made_at", "settings", "batch")}, **size,
+        **({"changes": {"version": before.id, "file": before.picture}} if before else {}),
         "by_hand": {name: version.settings[name] for name in version.touched if name in version.settings},
         "pieces": pieces, "liked": liked,
     }
