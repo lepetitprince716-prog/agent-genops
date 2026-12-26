@@ -2,6 +2,7 @@ import { h } from '../dom.js'
 import { ask, offered, say, speak, spoken, told, unread } from '../server.js'
 import { tiles } from './tiles.js'
 import { about } from './about.js'
+import { zoom } from './zoom.js'
 import { putAway } from './lists.js'
 import { byBase } from './by_base.js'
 
@@ -47,7 +48,7 @@ function drawer(host, given, offers) {
   const nav = h('nav', {})
   const search = h('input', { type: 'search', autocomplete: 'off', spellcheck: false, oninput: () => { clearTimeout(timer); timer = setTimeout(() => { state.words = search.value.trim(); begin() }, 160) } })
   const place = h('main', { tabindex: '-1' })
-  const tools = h('div', { class: 'tools', hidden: !alone?.tools })
+  const tools = h('div', { class: 'tools', hidden: true }), near = zoom(place), hasTools = () => Boolean(alone?.tools) || state.on === 'picture'
   const foot = h('footer', { hidden: true, role: 'status' })
   const head = h('header', {}, h('div', { class: 'top' }, nav, h('button', { type: 'button', class: 'quiet', onclick: () => dialog.close() }, say('drawers.close'))), search, tools)
   const dialog = h('dialog', { part: 'pane', 'aria-label': alone?.title ?? say(`drawers.${state.on}`), onclose: end, onclick: event => { if (event.target === dialog) dialog.close() } }, head, place, foot)
@@ -76,7 +77,7 @@ function drawer(host, given, offers) {
     search.placeholder = alone?.find ?? say(`drawers.find.${state.on}`)
     search.setAttribute('aria-label', search.placeholder)
     search.hidden = false
-    tools.hidden = !alone?.tools
+    tools.hidden = !hasTools()
     place.scrollTop = 0
     load()
   }
@@ -102,9 +103,10 @@ function drawer(host, given, offers) {
   const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, covers: () => state.covers ?? [], words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
   function lay() {
     if (state.one || !state.heard || alone?.waits?.()) return
-    tools.replaceChildren(...(alone?.tools?.(api) ?? []).filter(Boolean))
+    tools.replaceChildren(...[...alone?.tools?.(api) ?? [], state.on === 'picture' && state.items.length > 0 && near.element].filter(Boolean))
     const rest = alone?.rest ? state.items.filter(item => alone.rest(item)) : state.items
     tiles(place, { ...state, items: alone?.byBase ? byBase(rest, state.hand) : rest, all: state.items.length, alone, above: alone?.above?.(api) }, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away, teach })
+    if (state.on === 'picture') near.lay()
   }
 
   function follow() {
@@ -126,7 +128,7 @@ function drawer(host, given, offers) {
     if (state.one !== item) return
     if (!answer.ok) return note(answer.trouble)
     search.hidden = tools.hidden = foot.hidden = true
-    about(place, { ...item, ...answer.result, face: item.face }, { back, act, given, state, wear, choose, drawWith, note: (text, repair) => note(null, text, repair) })
+    about(place, { ...item, ...answer.result, face: item.face }, { back, act, given, state, wear, choose, drawWith, pick, note: (text, repair) => note(null, text, repair) })
     place.scrollTop = 0
     place.focus({ preventScroll: true })
   }
@@ -135,7 +137,7 @@ function drawer(host, given, offers) {
     const id = state.one?.id
     state.one = null
     search.hidden = false
-    tools.hidden = !alone?.tools
+    tools.hidden = !hasTools()
     lay()
     place.scrollTop = left
     place.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true })

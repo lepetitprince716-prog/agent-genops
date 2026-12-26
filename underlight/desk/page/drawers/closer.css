@@ -1,0 +1,15 @@
+* { box-sizing: border-box; margin: 0 }
+dialog { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #0A1112; color: #ECEBE1; overflow: hidden; font: var(--type-word) }
+dialog:focus-visible { outline: 0 }
+dialog::backdrop { background: #0A1112 }
+.room { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; cursor: zoom-in; user-select: none }
+.room[data-is=near] { cursor: grab }
+.room.held { cursor: grabbing }
+img { display: block; max-width: none; -webkit-user-drag: none }
+button { border: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: inherit; cursor: pointer; border-radius: 22px }
+button:hover { background: rgb(255 255 255 / .14) }
+button:focus-visible { outline: 2px solid #FFEEC4; outline-offset: -2px }
+svg { width: 20px; height: 20px }
+.by { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; background: rgb(10 17 18 / .72); border-radius: 22px }
+output { width: 52px; text-align: center; font: var(--type-number); font-variant-numeric: tabular-nums }
+.away { position: absolute; top: 16px; right: 16px; background: rgb(10 17 18 / .72) }

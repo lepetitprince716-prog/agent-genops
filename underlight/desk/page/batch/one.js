@@ -6,6 +6,7 @@ import { toFeed } from '../feed/opening.js'
 import { lay, lies, openedIn, picturesOf, seenAs } from '../brothers.js'
 import { addressAt, ahead, largest } from './large.js'
 import { redraw } from '../actions.js'
+import { closer } from '../drawers/closer.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('batch.css', import.meta.url).href }))
 
@@ -28,10 +29,17 @@ export function one(version, number) {
   const away = Boolean(piece?.away), before = seenAs(here(version), number)
   /** Whoever looks at one of four mostly looks at the next. */
   const next = () => { for (const by of [1, -1]) if (lies(lying[number - 1 + by])) ahead(here(version), lying[number - 1 + by].file, number + by, lying.length) }
-  let from = null
+  let from = null, swiped = -Infinity
+  const nearer = () => {
+    const near = number => ({ number, src: addressOf(version, number), small: addressOf(version, number, largest()), alt: lying[number - 1]?.facts.prompt || version.idea, wide: lying[number - 1]?.width || version.width, high: lying[number - 1]?.height || version.height })
+    let now = number
+    const beside = by => { for (let next = now + by; next >= 1 && next <= lying.length; next += by) if (lies(lying[next - 1])) return near(now = next); return null }
+    closer(near(number), { step: beside, closed: ({ number: last }) => { if (last !== number) open(last) } })
+  }
   const swipes = {
     onpointerdown: event => { from = event.pointerType === 'mouse' ? null : event.clientX },
-    onpointerup: event => { const by = from === null ? 0 : event.clientX - from; from = null; if (Math.abs(by) > SWIPE) step(by < 0 ? 1 : -1) }
+    onpointerup: event => { const by = from === null ? 0 : event.clientX - from; from = null; if (Math.abs(by) > SWIPE) { swiped = event.timeStamp; step(by < 0 ? 1 : -1) } },
+    onclick: event => { if (event.target.tagName === 'IMG' && event.timeStamp - swiped > 400) nearer() }
   }
   return h('section', { class: 'sheet picture contact one', style: `--ratio:${version.width ? version.width / version.height : 1}` }, h('div', { class: 'paper' }),
     h('div', { class: 'head' }, act('back', say('batch.back.one'), { onclick: toFeed }), !away && h('div', { class: 'acts' },

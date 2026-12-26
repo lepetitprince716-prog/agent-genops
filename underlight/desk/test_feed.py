@@ -19,7 +19,7 @@ PAPER, BARE = (8, 36, 6, 22), (0, 0, 3, 12)
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js", PAGE / "knobs" / "list.js"]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js", PAGE / "drawers" / "closer.js", PAGE / "knobs" / "list.js"]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -76,6 +76,11 @@ class Feed(unittest.TestCase):
         first, *_ = self.rows([(TALL, 1), (TALL, 4)], 4, *PANE)
         self.assertLessEqual(first["high"], PANE[1], "one alone does not grow beyond the window")
 
+    def test_an_older_press_that_almost_reaches_the_edge_reaches_it_and_the_newest_is_seen_whole(self):
+        first, second = self.rows([(21 / 9, 4)] * 2, 4, 1376, 624)
+        self.assertLessEqual(first["high"], 624)
+        self.assertGreater(second["wide"], 1376 * .99)
+
     def test_eight_and_sixteen_are_really_there_at_a_glance(self):
         for presses in (self.MIXED, [(TALL, 4)] * 10, [(1, 4)] * 10, [(WIDE, 1)] * 30):
             for wide, high in (PANE, WINDOW):
@@ -95,6 +100,45 @@ class Feed(unittest.TestCase):
             [row] = self.rows([(WIDE, 1)], count, *WINDOW)
             self.assertLessEqual(row["high"], WINDOW[1])
             self.assertLess(row["wide"], WINDOW[0] * .7)
+
+    def test_a_picture_is_looked_at_from_near_and_the_place_under_the_hand_stays(self):
+        stubs = {
+            "dom.js": """
+                export const made = []
+                export const h = (tag, given = {}, ...inside) => {
+                  const its = Object.assign(new EventTarget(), { tag, style: {}, dataset: {}, classList: { toggle() {}, remove() {} }, clientWidth: 1440, clientHeight: 900, setAttribute() {}, append() {}, remove() {}, focus() {}, showModal() {}, setPointerCapture() {}, attachShadow: () => ({ append() {} }), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) })
+                  its.close = () => given.onclose()
+                  made.push(its)
+                  return its
+                }
+            """,
+            "server.js": "export const say = key => key",
+            "icons.js": "export const icon = () => ''",
+        }
+        code = """
+            Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900, addEventListener() {}, removeEventListener() {}, document: { activeElement: null, body: { append() {} } }, Image: class { naturalWidth = 3840; naturalHeight = 1600; decode = async () => {} } })
+            const { closer } = await import('./drawers/closer.js'), { made } = await import('./dom.js'), said = []
+            const one = n => ({ n, src: `${n}.png`, small: `${n}.webp`, alt: '', wide: 3840, high: 1600 })
+            closer(one(1), { step: by => by > 0 ? one(2) : null, closed: ({ n }) => said.push(n) })
+            await new Promise(done => setTimeout(done))
+            const img = made.find(({ tag }) => tag === 'img'), share = made.find(({ tag }) => tag === 'output'), room = made.find(({ onpointerdown }) => onpointerdown), dialog = made.find(({ tag }) => tag === 'dialog')
+            const under = (x, y) => { const [dx, dy] = img.style.translate.split(' ').map(parseFloat), scale = Number(img.style.scale); return [(x - 720 - dx) / scale, (y - 450 - dy) / scale].map(Math.round) }
+            const wheel = (deltaY, clientX, clientY) => room.dispatchEvent(Object.assign(new Event('wheel'), { deltaY, clientX, clientY }))
+            const key = name => dialog.dispatchEvent(Object.assign(new Event('keydown'), { key: name }))
+            said.push(share.value)
+            for (let n = 0; n < 6; n++) wheel(-120, 900, 500)
+            const was = under(900, 500)
+            wheel(-120, 900, 500)
+            said.push(JSON.stringify(was) === JSON.stringify(under(900, 500)))
+            for (let n = 0; n < 40; n++) wheel(120, 900, 500)
+            said.push(share.value)
+            key('ArrowLeft'); key('ArrowRight')
+            await new Promise(done => setTimeout(done))
+            said.push(img.src); dialog.close()
+            console.log(JSON.stringify(said))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, stubs), ["38%", True, "38%", "2.png", 2])
 
     def test_one_that_was_only_laid_on_top_is_no_press_of_its_own(self):
         code = """

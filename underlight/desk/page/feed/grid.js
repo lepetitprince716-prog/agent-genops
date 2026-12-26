@@ -7,6 +7,7 @@ const BOLD = 1.15
 const SHAPE = .55, LARGER = 1.35
 /** So much of a picture tells what it shows. */
 const SEEN = .55
+const NEARLY = 1.12
 
 const downOf = ({ pictures }, across) => Math.ceil(pictures / across)
 /** The width of a print with so many pictures beside each other, each `size` wide. */
@@ -51,6 +52,11 @@ function laid(presses, aim, table) {
     const row = lying.slice(first, last)
     return (wide - between * (row.length - 1) - row.reduce((sum, { rest }) => sum + rest, 0)) / row.reduce((sum, { share }) => sum + share, 0)
   }
+  /** The newest press is seen whole. An older one that almost reaches the edge reaches it. */
+  const whole = (first, its) => {
+    const size = Math.floor((wide - 2 * edge + inside) / its.across - inside)
+    return first && size <= its.size * NEARLY ? { ...its, size } : its
+  }
   const lay = (first, row) => {
     const taken = row.reduce((sum, one) => sum + widthOf(one, table), between * (row.length - 1))
     all.push(...row.map((one, place) => {
@@ -60,7 +66,7 @@ function laid(presses, aim, table) {
   }
   for (let first = 0; first < presses.length;) {
     const { pictures } = presses[first]
-    if (isAlone(first) || pictures > 1 && fills(first, first + 1) < aim * LEAST) { lay(first, [pictures === FOUR && isAlone(first) ? four(presses[first], table) : alone(presses[first], aim, table)]); first++; continue }
+    if (isAlone(first) || pictures > 1 && fills(first, first + 1) < aim * LEAST) { lay(first, [pictures === FOUR && isAlone(first) ? whole(first, four(presses[first], table)) : alone(presses[first], aim, table)]); first++; continue }
     if (count === FOUR && presses.length > 1) {
       const its = row(presses, first, table), taken = lying.slice(first, its.last), share = taken.reduce((sum, one) => sum + one.share, 0), rest = taken.reduce((sum, one) => sum + one.rest, 0)
       const even = Math.min((its.room - between * (taken.length + its.lacks) - rest - its.lacks * 2 * edge) / (share + its.lacks * its.ratio), its.tall), full = fills(first, its.last)

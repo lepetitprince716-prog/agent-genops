@@ -5,6 +5,12 @@ export const face = (item, width) => `/underlight/drawers/face/${item.id}?width=
 
 const groupOf = { style: item => item.worn ? 'worn' : item.helper ? 'helper' : item.state, base: item => item.way }
 
+/** The file itself, as it was drawn. */
+export function original({ file }) {
+  const at = file.replaceAll('\\', '/'), cut = at.lastIndexOf('/')
+  return `/api/view?${new URLSearchParams({ filename: at.slice(cut + 1), subfolder: at.slice(0, Math.max(cut, 0)), type: 'output' })}`
+}
+
 /** One drawer full of pictures, with a heading wherever another group begins. */
 export function tiles(place, state, { pick, more, node, allow, away, teach }) {
   const picture = state.on === 'picture'
@@ -64,7 +70,7 @@ function teaching(teach) {
 }
 
 const painting = (item, pick, picked) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, 'aria-pressed': picked === null || picked === undefined ? null : String(picked), style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.3), 4).toFixed(4)}`, onclick: () => pick(item) },
-  h('img', { src: face(item, 480), alt: item.says || say('drawers.a_picture'), loading: 'lazy', decoding: 'async' }))
+  h('img', { src: face(item, 480), 'data-width': '480', 'data-face': item.face, alt: item.says || say('drawers.a_picture'), loading: 'lazy', decoding: 'async' }))
 
 /** A day is said once. Only where it has several sittings their times are said as well. */
 function dated(items) {

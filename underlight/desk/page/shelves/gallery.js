@@ -1,17 +1,18 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
 import { desk, show } from '../state.js'
+import { icon } from '../icons.js'
+import { original } from '../drawers/tiles.js'
 
 const press = (words, given) => h('button', { type: 'button', ...given }, words)
-const file = path => { const at = path.replaceAll('\\', '/'), cut = at.lastIndexOf('/'); return { name: at.slice(cut + 1), folder: at.slice(0, Math.max(cut, 0)) } }
 const BETWEEN = 250
 
 /** All pictures on one grid: with a heart, by what drew them, and several at once. */
 export function gallery() {
   let liked = null, model = '', style = '', used = { models: [], styles: [] }, picks = null
   const only = async on => { liked = on ? (await ask('list_hearts')).result?.files ?? [] : null }
-  const narrows = (words, all, now, choose) => all.length > 1 && h('select', { 'aria-label': words, onchange: event => choose(event.target.value) },
-    h('option', { value: '' }, words), ...all.map(({ id, name, count }) => h('option', { value: id, selected: id === now }, `${name}  ${count}`)))
+  const narrows = (words, all, now, choose) => all.length > 1 && h('span', { class: 'choose' }, h('select', { 'aria-label': words, onchange: event => choose(event.target.value) },
+    h('option', { value: '' }, words), ...all.map(({ id, name, count }) => h('option', { value: id, selected: id === now }, `${name}  ${count}`))), icon('more'))
 
   function chosen(api) {
     const all = [...picks.values()]
@@ -23,8 +24,7 @@ export function gallery() {
 
   async function save(all) {
     for (const one of all) {
-      const { name, folder } = file(one.file)
-      h('a', { href: `/api/view?${new URLSearchParams({ filename: name, subfolder: folder, type: 'output' })}`, download: name }).click()
+      h('a', { href: original(one), download: one.file.split(/[\\/]/).at(-1) }).click()
       await new Promise(done => setTimeout(done, BETWEEN))
     }
   }

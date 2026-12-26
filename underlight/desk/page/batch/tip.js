@@ -1,5 +1,6 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
+import { icon } from '../icons.js'
 
 const RESTS = 400, LEAVES = 220
 /** The same poster four times, as the dial makes it at this value. */
@@ -46,7 +47,7 @@ export function tip(key, name) {
     onpointerleave: event => { if (event.pointerType === 'mouse') { clearTimeout(soon); leaves(sign) } },
     onclick: () => { clearTimeout(soon); open?.sign === sign ? close() : lay(sign, key) },
     onfocus: () => { if (!byTouch && sign.matches(':focus-visible')) lay(sign, key) }, onblur: () => { byTouch = false; if (open?.sign === sign) close() }
-  }, h('span', { 'aria-hidden': 'true' }, '?'))
+  }, icon('why'))
   return sign
 }
 

@@ -1,6 +1,7 @@
 import { h } from '../dom.js'
 import { say, size } from '../server.js'
-import { face } from './tiles.js'
+import { face, original } from './tiles.js'
+import { closer } from './closer.js'
 
 const inside = { style, base, picture }
 
@@ -9,8 +10,18 @@ export function about(place, item, with_) {
   const kind = item.what ?? 'picture'
   place.replaceChildren(h('div', { class: 'one' },
     h('button', { type: 'button', class: 'quiet back', onclick: with_.back }, say('drawers.back')),
-    h('figure', {}, item.face ? h('img', { src: face(item, 1920), alt: item.says ?? item.name, width: item.width || null, height: item.height || null }) : say('drawers.no_picture')),
+    h('figure', {}, item.face ? around(kind, item, with_, h('img', { src: face(item, 1920), alt: item.says ?? item.name, width: item.width || null, height: item.height || null })) : say('drawers.no_picture')),
     h('div', {}, ...inside[kind](item, with_).filter(Boolean))))
+}
+
+const near = item => ({ item, src: original(item), small: face(item, 1920), alt: item.says ?? item.name, wide: item.width, high: item.height })
+
+/** A picture can be looked at from near, and from there the ones beside it too. */
+function around(kind, item, { state, pick }, img) {
+  if (kind !== 'picture') return img
+  const step = by => { const place = state.items.findIndex(({ id }) => id === now) + by, one = state.items[place]; if (!one) return null; now = one.id; return near(one) }
+  let now = item.id
+  return h('button', { type: 'button', class: 'larger', 'aria-label': say('drawers.larger'), onclick: () => { now = item.id; closer(near(item), { step, closed: ({ item: last }) => { if (last.id !== item.id) pick(last) } }) } }, img)
 }
 
 const part = (title, ...inside) => h('section', {}, h('p', { class: 'soft' }, title), ...inside)
