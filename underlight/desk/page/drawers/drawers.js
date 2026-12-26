@@ -103,7 +103,11 @@ function drawer(host, given, offers) {
   const api = { close: () => dialog.close(), again: () => lay(), pick: item => pick(item), act: (...asked) => act(...asked), items: () => state.items, covers: () => state.covers ?? [], words: () => state.words, begin: () => begin(), load: () => load(), wrong: trouble => note(trouble), foot: (...inside) => { foot.replaceChildren(...inside); foot.hidden = !inside.length } }
   function lay() {
     if (state.one || !state.heard || alone?.waits?.()) return
-    tools.replaceChildren(...[...alone?.tools?.(api) ?? [], state.on === 'picture' && state.items.length > 0 && near.element].filter(Boolean))
+    const size = state.on === 'picture' && state.items.length > 0 && near.element
+    // the slider stays in its place, or the hand would lose it when more pictures come
+    for (const one of [...tools.children]) if (one !== size) one.remove()
+    tools.prepend(...(alone?.tools?.(api) ?? []).filter(Boolean))
+    if (size && size.parentElement !== tools) tools.append(size)
     const rest = alone?.rest ? state.items.filter(item => alone.rest(item)) : state.items
     tiles(place, { ...state, items: alone?.byBase ? byBase(rest, state.hand) : rest, all: state.items.length, alone, above: alone?.above?.(api) }, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away, teach })
     if (state.on === 'picture') near.lay()

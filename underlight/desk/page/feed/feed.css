@@ -14,7 +14,7 @@
 .dock .slip textarea { min-height: 1lh; max-height: 6lh; overflow-y: hidden; scrollbar-width: thin; &.scrolls { overflow-y: auto } }
 .dock .slip textarea::placeholder { color: inherit; opacity: .74 }
 .dock .slip.empty::after { left: -4px; background: currentColor }
-.dock:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px }
+.dock:has(textarea:focus-visible) { outline: 2px solid transparent; outline-offset: 1px }
 /* while an AI asks something its question has the place for words, and the fox sits on that */
 body.feeding .dock:not(:has(> .slip)) { padding: 0; background: none; backdrop-filter: none; box-shadow: none; & > .paper, &::before { display: none } }
 .slip-low.feeding .dock:not(:has(> .slip)) .fox { display: none }
