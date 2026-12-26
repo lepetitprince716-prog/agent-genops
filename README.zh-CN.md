@@ -58,7 +58,9 @@
 
 **要等多久。** 时间大多花在下载上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大约一刻钟，每秒 2 MB 大约一小时，其余的事五分钟左右。安装窗口中途可以关，下次打开从断的地方接着下。
 
-**能接哪些 AI。** 点“连上我的 AI”，Claude、Codex、Cursor、Trae、CodeBuddy、Qwen Code、Kimi Code、opencode 等都能替你接好。别的程序如果有 MCP 设置，把画桌给出的几行复制进去。只在网页上聊天的 AI 也能用：在这台电脑的浏览器里打开它，点画桌上的“复制给 AI”，贴进聊天，再把回答贴回来。不用 AI，自己写给模型也行。
+**能接哪些 AI。** 点“连上我的 AI”，Claude、Codex、Cursor、Gemini CLI、Trae、CodeBuddy、Qwen Code、Kimi Code、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。别的程序如果有 MCP 设置，把画桌给出的几行复制进去。只在网页上聊天的 AI 也能用：在这台电脑的浏览器里打开它，点画桌上的“复制给 AI”，贴进聊天，再把回答贴回来。不用 AI，自己写提示词也行。
+
+第一次这样开始：点画桌顶上的“连上我的 AI”，再点你那个程序旁边的“连接”，然后把那个程序关掉重开，Claude Code 新开一个会话就行。在画桌上写一句话，点“让 Claude 构思”；第一次要你自己在聊天里把那行话发出去，聊天里没有就粘贴一下。也可以直接对 AI 说：“在我的 Underlight 画桌上画一只母鸡，夜里，在谷仓里。”以后双击桌面上的 Underlight 快捷方式就能打开；装进已有 ComfyUI 的，启动 ComfyUI，再打开同一个网址。
 
 界面有简体中文、繁體中文、English、日本語、한국어。
 
@@ -67,9 +69,9 @@
 - Windows 11，64 位。
 - NVIDIA 显卡，RTX 20 系列或更新，显存 8 GB 起。型号和显存在任务管理器的“性能”里看。3D 只在 16 GB 的卡上试过。
 - 电脑内存 16 GB，大一些的模型要 24 或 32 GB。
-- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：用一句话改图的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
+- 硬盘空出 15 GB，够装 ComfyUI（装完占 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。别的模型另算：用一句话改图的 FLUX.2 klein 4B 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
-在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 1.1 约 3 秒，Krea 2 Turbo 约 5 秒。局部重绘约 4 秒。从没载入模型开始算，一张 4K 用 MOSS-Image Turbo 约 18 秒，用 Krea 2 约 32 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
+在 RTX 5080 上，从第二张起，Anima Turbo 约 2 秒一张，MOSS-Image Turbo 约 3 秒，Krea 2 Turbo 约 5 秒。局部重绘约 4 秒。从没载入模型开始算，一张 4K 用 MOSS-Image Turbo 约 18 秒，用 Krea 2 Turbo 约 32 秒。三段三秒的短片一起做，连载入一共 2 分 40 秒。
 
 这些都是在 Windows 11 和这一块卡上试的。把它的显存压到 8 GB，“文生图”和“局部重绘”也能跑完，真正 8 GB 的卡还没试过。Windows 10、AMD 显卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都没试过。
 
@@ -83,7 +85,7 @@
 
 ## 用起来是这样
 
-**一个按钮就能叫来你的 AI。** 点“让 Claude 构思”，你开着的那个聊天就会接手，写好词，画出来。参数里的“让 Claude 调”，会先看画，动两三个滑杆，再告诉你为什么。Claude Code 和 Codex 只要在聊天里用过一次画桌，之后会自己应声；这在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 试过。换成别的程序，网页会把一句话放进聊天，由你发出去。手边没有 AI，就把整段请求复制下来，贴给哪个聊天都行。
+**一个按钮就能叫来你的 AI。** 点“让 Claude 构思”（按钮上写的是你连上的那个 AI 的名字），你开着的那个聊天就会接手，写好词，画出来。参数里的“让 Claude 调”，会先看画，动两三个滑杆，再告诉你为什么。Claude Code 和 Codex 只要在聊天里用过一次画桌，之后会自己应声；这在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 试过。换成别的程序，网页会把一句话放进聊天，由你发出去。手边没有 AI，就把整段请求复制下来，贴给哪个聊天都行。
 
 **你定的数，一路都是它。** 比如 CFG，它管的是画面跟你的话跟得多紧。在网页上定好再画，AI 读到的是这个数，ComfyUI 的节点里也是这个数。已经画好的那张，在聊天里说一声，或者在节点里改，另一边跟着变。
 
@@ -95,11 +97,11 @@
 
 **画不下去，它会说原因。** 比如：“画的时候显存满了。把图画小一点，或者关掉其他占用显卡的程序，会有帮助。”下面的按钮是“再画一次，1088 × 720”。
 
-**下载模型之前先问你。** 多大，先写给你看。这台电脑上别的 ComfyUI 已经有的，不再下载；在另一块硬盘上的，会复制一份过来。
+**下载模型之前先问你。** 多大，先写给你看。这台电脑上别的 ComfyUI 已经有的，不再下载：在同一块硬盘上的直接共用，不多占地方；在另一块硬盘上的，会复制一份过来。
 
 ## 什么会离开你的电脑
 
-画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它在画桌上读到、看到的也会过去。画桌自己只在三件事上联网：下载你同意的东西，查 ComfyUI 的扩展有没有问题，取一次印刷用的颜色配置。[它会去的每个地址](PRIVACY.md#underlight-sketchiii-会向网上要什么)都列出来了。
+画是在你电脑上画的，也留在你电脑上。你跟 AI 说的话会到它的公司那里，跟现在一样；它在画桌上读到、看到的也会过去。画桌自己只在三件事上联网：下载你同意的东西，查 ComfyUI 的扩展有没有问题，第一次导出印刷文件时取一次颜色配置文件。[它会去的每个地址](PRIVACY.md#underlight-sketchiii-会向网上要什么)都列出来了。
 
 NovelAI 是附加的，平时关着。你打开以后，你写的话会发到那里，由它来画，由它收费。Midjourney 附加件什么都不发，话由你自己复制过去。
 
@@ -107,17 +109,17 @@ NovelAI 是附加的，平时关着。你打开以后，你写的话会发到那
 
 画桌和 ComfyUI 免费，自己的显卡画多少张都不收钱。你的 AI 原来多少钱，现在还是多少钱。
 
-模型是各家做的，条款各不相同。用 Anima 画的图可以卖；Krea 2 要年收入不到一百万美元才可以卖；少数模型只能试用；MiniMax H3 在美国、欧盟、英国和韩国不能用。每个模型的条款，画桌的“模型”里都有一句话写明。
+模型是各家做的，条款各不相同。用 Anima 画的图可以卖；Krea 2 要年营收不到一百万美元才可以卖；少数模型只能试用；视频模型 MiniMax H3 在美国、欧盟、英国和韩国不能用，做出来的短片也不能在那里用。每个模型的条款，画桌的“模型”里都有一句话写明。
 
 ## 卸载
 
-再打开一次 `Install.bat`，点“撤出来”，或者叫你的 AI 来做。画桌只有一个文件夹，会被挪到一边；各个 AI 程序里加过的设置也会去掉。画、模型和跟画桌一起装的 ComfyUI 都留着。这些也不想要，就对你的 AI 说“把 Underlight 全部拿掉”。会先弹出一个小窗口问你，你点了“是”，它把画拷到“图片”文件夹，其余的放进回收站。没有 AI 的话，关掉 ComfyUI，存好想留的画，再把当初选的那个文件夹删掉。
+再打开一次 `Install.bat`，点“撤出来”，或者叫你的 AI 来做。画桌只有一个文件夹，在 `custom_nodes` 里，会改成以 `.disabled` 结尾的名字，ComfyUI 不再载入它，你可以删掉；各个 AI 程序里加过的设置也会去掉。画、模型和跟画桌一起装的 ComfyUI 都留着。这些也不想要，就对你的 AI 说“把 Underlight 全部拿掉”。会先弹出一个小窗口问你，你点了“是”，它把画拷到“图片”文件夹，其余的放进回收站。没有 AI 的话，关掉 ComfyUI，存好想留的画，再把当初选的那个文件夹删掉。
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="狐耳女孩把 R、A、I、N 四个字母晾在横过街道的绳子上。"></p>
 
 ## 已经在用 ComfyUI 的话
 
-可以不装整张画桌，只拿其中一样。解压以后，在 `underlight` 文件夹里打开终端，用你那个 ComfyUI 的 Python 运行这一行，拿到的是加标题：
+可以不装整张画桌，只拿其中一样。解压以后，在 `underlight` 文件夹里打开终端，用你那个 ComfyUI 的 Python 运行这一行，就能装上加标题的功能：
 
 ```
 E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
@@ -135,9 +137,9 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | `cards` | “文生图”和“草图”，也能存成工作流文件给别人 |
 | `skills` | 只要给 AI 读的那几页：怎么给画图模型写提示词 |
 
-重启 ComfyUI，打开 `http://127.0.0.1:8188/underlight/`。每样约 16 MB，网页和“文生图”会一起带上。`skills` 只有 125 KB 文字，不用重启。
+重启 ComfyUI，打开 `http://127.0.0.1:8188/underlight/`。每样约 18 MB，网页和“文生图”会一起带上。`skills` 只有约 150 KB 文字，不用重启。
 
-**训练用你已经有的训练器。** 用 sd-scripts，四十张画在 RTX 5080 上 23 分钟学成一个 Anima 画风 LoRA；用 musubi-tuner，四十张画也给 Krea 2 完整训练过一次。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只试了 30 到 80 步。SimpleTuner 和 diffusion-pipe 接上了，还没跑过。ZenTrainer 不从这里启动，用它练好的画风可以拿进来接着用。
+**训练用你已经有的训练器。** 用 sd-scripts，四十张画在 RTX 5080 上 23 分钟学成一个 Anima 画风 LoRA；用 musubi-tuner，四十张画也给 Krea 2 完整训练过一次。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只试了 30 到 80 步。SimpleTuner 和 diffusion-pipe 接上了，还没跑过。ZenTrainer 不能从 Underlight 里启动，用它练好的画风可以拿进来用。
 
 各部分怎么搭在一起，看 [ARCHITECTURE](underlight/ARCHITECTURE.md)。
 
@@ -157,7 +159,7 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 /plugin install agent-genops@agent-genops
 ```
 
-同一个市场里还有 `underlight-sketchiii`，是上面那张画桌的技能；`genops-comfyui` 只有 ComfyUI 一个技能。
+同一个市场里还有 `underlight-sketchiii`，是上面那张画桌的技能；`genops-comfyui` 只有 ComfyUI 一个技能。在画桌里连过 AI 的，画桌的技能已经装好，不用再装插件。
 
 用 Codex、Cursor、Grok Build 或 pi 的，在 macOS 或 Linux 终端里运行：
 
@@ -174,7 +176,17 @@ ln -s ~/agent-genops/*/skills/{comfyui,prompt-check,image-qa,model-picker,agent-
 
 <br>
 
-- 别的 agent，或者在 Windows 上：把同样几个文件夹链接到 agent 读技能的地方。
+- 在 Windows 上，用 PowerShell 运行：
+
+  ```powershell
+  git clone https://github.com/lepetitprince716-prog/agent-genops.git "$HOME\agent-genops"
+  mkdir "$HOME\.agents\skills" -Force
+  foreach ($skill in 'comfyui', 'prompt-check', 'image-qa', 'model-picker', 'agent-genops') {
+    New-Item -ItemType Junction -Path "$HOME\.agents\skills\$skill" -Target (Resolve-Path "$HOME\agent-genops\*\skills\$skill").Path
+  }
+  ```
+
+- 别的 agent：把同样几个文件夹链接到 agent 读技能的地方。
 - 想让 Claude Code 用 DeepSeek 当模型：看 [DeepSeek 的接入说明](https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code)。
 - 更新：在 `~/agent-genops` 里运行 `git pull`。
 - agent-genops 技能靠 `~/.config/agent-genops/LOCAL.md` 认识你的机器，可以从 [`templates/LOCAL.example.md`](templates/LOCAL.example.md) 改起。
@@ -193,7 +205,7 @@ ln -s ~/agent-genops/*/skills/{comfyui,prompt-check,image-qa,model-picker,agent-
   <a href="docs/INDEX.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-zh-dark.svg"><img alt="实战手册：十四章实战经验，讲怎么让 agent 管好本地出图。" src="assets/card-manual-zh-light.svg" width="410"></picture></a>
 </p>
 
-comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun 和 ego lite 浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。
+comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun 和 [ego lite](https://lite.ego.app/) 浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。
 
 ### 工具
 

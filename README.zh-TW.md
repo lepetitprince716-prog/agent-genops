@@ -56,9 +56,11 @@
 
 > 幫我在這台電腦上裝好 Underlight Sketchiii，照這份說明做：https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
-**要等多久。** 時間大多花在下載上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大約一刻鐘，每秒 2 MB 大約一小時，其餘的事約五分鐘。安裝視窗中途可以關，下次打開會從斷掉的地方接著下載。
+**要等多久。** 時間大多花在下載上：ComfyUI 2.1 GB，最小的一套模型 5.6 GB。每秒 10 MB 大約 15 分鐘，每秒 2 MB 大約一小時，其餘的事約五分鐘。安裝視窗中途可以關，下次打開會從斷掉的地方接著下載。
 
-**能接哪些 AI。** 按「連上我的 AI」，Claude、Codex、Cursor、Gemini CLI、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。其他程式如果有 MCP 設定，把畫桌給的幾行複製進去。只在網頁上聊天的 AI 也能用：在這台電腦的瀏覽器裡打開它，按畫桌上的「複製給 AI」，貼進聊天，再把回答貼回來。不用 AI，自己寫給模型也行。
+**能接哪些 AI。** 按「連上我的 AI」，Claude、Codex、Cursor、Gemini CLI、opencode、Cline、Zed、VS Code 的 Copilot 等都能替你接好。其他程式如果有 MCP 設定，把畫桌給的幾行複製進去。只在網頁上聊天的 AI 也能用：在這台電腦的瀏覽器裡打開它，按畫桌上的「複製給 AI」，貼進聊天，再把回答貼回來。不用 AI，自己寫提示詞也行。
+
+第一次這樣開始：按畫桌上方的「連上我的 AI」，再按你那個程式旁邊的「連接」，然後把那個程式關掉重開，Claude Code 開一個新的工作階段就行。在畫桌上寫一句話，按「讓 Claude 構思」；第一次要由你在聊天裡送出那行字，聊天裡沒有就貼上。也可以直接跟 AI 說：「在我的 Underlight 畫桌上畫一隻母雞，夜裡，在穀倉裡。」之後按兩下桌面上的 Underlight 捷徑就能打開；裝進已有 ComfyUI 的，啟動 ComfyUI，再打開同一個網址。
 
 介面有繁體中文、简体中文、English、日本語、한국어。
 
@@ -67,9 +69,9 @@
 - 64 位元的 Windows 11。
 - NVIDIA 顯示卡，RTX 20 系列或更新，顯示記憶體 8 GB 以上。型號和顯示記憶體可以在工作管理員的「效能」裡看。3D 只在 16 GB 的卡上試過。
 - 電腦的記憶體 16 GB 以上，較大的模型要 24 或 32 GB。
-- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：用一句話改圖的 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
+- 硬碟空出 15 GB，夠裝 ComfyUI（裝好後佔 4.6 GB）和最小的一套模型 Anima Turbo（5.6 GB）。其他模型另計：用一句話改圖的 FLUX.2 klein 4B 8.4 GB，MOSS-Image Turbo 13 GB，Krea 2 Turbo 18.6 GB，做短片的 Wan 2.2 要 18 到 38 GB。
 
-在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 1.1 約 3 秒，Krea 2 Turbo 約 5 秒。局部重繪約 4 秒。從還沒載入模型開始算，一張 4K 用 MOSS-Image Turbo 約 18 秒，用 Krea 2 約 32 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
+在 RTX 5080 上，從第二張起，Anima Turbo 每張約 2 秒，MOSS-Image Turbo 約 3 秒，Krea 2 Turbo 約 5 秒。局部重繪約 4 秒。從還沒載入模型開始算，一張 4K 用 MOSS-Image Turbo 約 18 秒，用 Krea 2 Turbo 約 32 秒。三段三秒的短片一起做，含載入模型一共 2 分 40 秒。
 
 這些都是在 Windows 11 和這一張卡上試的。把它的顯示記憶體限制在 8 GB，「文生圖」和「局部重繪」也跑得完，真正的 8 GB 顯示卡還沒試過。Windows 10、AMD 顯示卡、Mac、Linux、ComfyUI 桌面版和 Stability Matrix 也都還沒試過。
 
@@ -83,9 +85,9 @@
 
 ## 用起來是這樣
 
-**按一下，就能叫來你的 AI。** 按「讓 Claude 構思」，你開著的那個聊天就會接手，寫好文字，畫出來。設定裡的「讓 Claude 調」會先看圖，動兩三個滑桿，再告訴你為什麼。Claude Code 和 Codex 只要在聊天裡用過一次畫桌，之後就會自己回應；這在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 試過。換成其他程式，網頁會把一句話放進聊天，由你送出。手邊沒有 AI，就把整段請求複製下來，貼到哪個聊天都行。
+**按一下，就能叫來你的 AI。** 按「讓 Claude 構思」（按鈕上寫的是你連上的那個 AI 的名字），你開著的那個聊天就會接手，寫好文字，畫出來。設定裡的「讓 Claude 調」會先看圖，動兩三個滑桿，再告訴你為什麼。Claude Code 和 Codex 只要在聊天裡用過一次畫桌，之後就會自己回應；這在 Windows 上用 Claude Code 2.1.263 和 Codex 0.180.0 試過。換成其他程式，網頁會把一句話放進聊天，由你送出。手邊沒有 AI，就把整段請求複製下來，貼到哪個聊天都行。
 
-**你訂的數字，從頭到尾都是它。** 例如 CFG，它管的是畫面跟你的話跟得多緊。在網頁上訂好再畫，AI 讀到的是這個數字，ComfyUI 的節點裡也是。已經畫好的那張，在聊天裡說一聲，或在節點裡改，另一邊會跟著變。
+**你設的數字，從頭到尾都是它。** 例如 CFG，它管的是畫面跟你的話跟得多緊。在網頁上設好再畫，AI 讀到的是這個數字，ComfyUI 的節點裡也是。已經畫好的那張，在聊天裡說一聲，或在節點裡改，另一邊會跟著變。
 
 <p><img src="assets/underlight/number-zh-Hant.webp" width="100%" alt="同一個 CFG 2.3 出現三次：在網頁的設定裡親手調的，聊天裡由 AI 說出來的，還有 ComfyUI 節點裡的。"></p>
 
@@ -95,11 +97,11 @@
 
 **畫不下去，它會說原因。** 例如：「畫的時候顯示記憶體滿了。把圖畫小一點，或關掉其他使用顯示卡的程式，會有幫助。」下面的按鈕是「再畫一次，1088 × 720」。
 
-**下載模型之前先問你。** 多大，會先寫給你看。這台電腦上別的 ComfyUI 已經有的模型，不會再下載一次；在另一顆硬碟上的，會複製一份過來。
+**下載模型之前先問你。** 多大，會先寫給你看。這台電腦上別的 ComfyUI 已經有的模型，不會再下載一次：在同一顆硬碟上的直接共用，不多佔空間；在另一顆硬碟上的，會複製一份過來。
 
 ## 什麼會離開你的電腦
 
-圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 在畫桌上讀到、看到的也會。畫桌自己只為三件事上網：下載你同意的東西，查詢 ComfyUI 的擴充套件有沒有問題，還有下載一次印刷機的色彩表。[它會連的每個位址](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)都列在這裡（英文）。
+圖在你的電腦上畫，也留在你的電腦上。你對 AI 說的話會傳到它的公司，和現在一樣；AI 在畫桌上讀到、看到的也會。畫桌自己只為三件事上網：下載你同意的東西，查詢 ComfyUI 的擴充套件有沒有問題，還有第一次匯出印刷檔時下載一次色彩描述檔。它會連的每個位址都列出來了，有[簡體中文](PRIVACY.md#underlight-sketchiii-会向网上要什么)和[英文](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)。
 
 NovelAI 是附加功能，平常關著。你打開它以後，你寫的話會傳到 NovelAI，由它畫圖並收費。Midjourney 附加功能什麼都不傳，文字由你自己複製過去。
 
@@ -107,17 +109,17 @@ NovelAI 是附加功能，平常關著。你打開它以後，你寫的話會傳
 
 畫桌和 ComfyUI 都免費，在自己的電腦上畫多少張都不收費。你的 AI 照原本的方式計費。
 
-模型是各家做的，條款各不相同。用 Anima 畫的圖可以賣；Krea 2 要年收入不到一百萬美元才可以賣；少數模型只能試用；MiniMax H3 在美國、歐盟、英國和韓國不能用。每個模型的條款，畫桌的「模型」裡都用一句話寫明。
+模型是各家做的，條款各不相同。用 Anima 畫的圖可以賣；Krea 2 要年營收不到一百萬美元才可以賣；少數模型只能試用；影片模型 MiniMax H3 在美國、歐盟、英國和韓國不能用，做出來的短片也不能在那裡用。每個模型的條款，畫桌的「模型」裡都用一句話寫明。
 
 ## 解除安裝
 
-再開一次 `Install.bat`，按「移出來」，或請你的 AI 代勞。畫桌只有一個資料夾，會移到旁邊；加在 AI 程式裡的設定也會拿掉。圖、模型和跟畫桌一起裝的 ComfyUI 都會留著。這些也不要的話，就對你的 AI 說「把 Underlight 全部拿掉」。會先跳出一個小視窗問你，按了「是」，它會把圖複製到「圖片」資料夾，其餘的放進資源回收筒。沒有 AI 的話，先關掉 ComfyUI，把想留的圖存好，再刪除當初選的那個資料夾。
+再開一次 `Install.bat`，按「移出來」，或請你的 AI 代勞。畫桌只有一個資料夾，在 `custom_nodes` 裡，會改成以 `.disabled` 結尾的名稱，ComfyUI 不再載入它，你可以刪掉；加在 AI 程式裡的設定也會拿掉。圖、模型和跟畫桌一起裝的 ComfyUI 都會留著。這些也不要的話，就對你的 AI 說「把 Underlight 全部拿掉」。會先跳出一個小視窗問你，按了「是」，它會把圖複製到「圖片」資料夾，其餘的放進資源回收筒。沒有 AI 的話，先關掉 ComfyUI，把想留的圖存好，再刪除當初選的那個資料夾。
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="狐耳女孩把 R、A、I、N 四個字母晾在橫過街道的繩子上。"></p>
 
 ## 已經在用 ComfyUI 的話
 
-可以不裝整張畫桌，只拿其中一樣。解壓縮以後，在 `underlight` 資料夾裡打開終端機，用你那個 ComfyUI 的 Python 執行這一行，拿到的是加標題：
+可以不裝整張畫桌，只拿其中一樣。解壓縮以後，在 `underlight` 資料夾裡打開終端機，用你那個 ComfyUI 的 Python 執行這一行，就能裝上加標題的功能：
 
 ```
 E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
@@ -135,18 +137,18 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | `cards` | 「文生圖」和「草圖」，也能存成工作流程檔給別人 |
 | `skills` | 只有給 AI 讀的說明：怎麼替繪圖模型寫提示詞 |
 
-重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 16 MB，網頁和「文生圖」會一起帶上。`skills` 只有 125 KB 文字，不用重新啟動。
+重新啟動 ComfyUI，再打開 `http://127.0.0.1:8188/underlight/`。每樣約 18 MB，會一併裝上網頁和「文生圖」。`skills` 只有約 150 KB 文字，不用重新啟動。
 
-**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘學成一個 Anima 畫風 LoRA；用 musubi-tuner，四十張圖也為 Krea 2 完整訓練過一次。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner 和 diffusion-pipe 已接上，還沒跑過。ZenTrainer 不從這裡啟動，用它練好的畫風可以帶進來接著用。
+**訓練用你已經有的訓練器。** 用 sd-scripts，四十張圖在 RTX 5080 上 23 分鐘訓練出一個 Anima 畫風 LoRA；用 musubi-tuner，四十張圖也為 Krea 2 完整訓練過一次。kohya_ss、ai-toolkit、OneTrainer、DiffSynth-Studio 和 Fizgig 只試了 30 到 80 步。SimpleTuner 和 diffusion-pipe 已接上，還沒跑過。ZenTrainer 不能從 Underlight 裡啟動，用它訓練好的畫風可以匯入使用。
 
 各部分怎麼搭在一起，看 [ARCHITECTURE](underlight/ARCHITECTURE.md)（英文）。
 
 ## 用 agent 管理繪圖模型
 
-這個儲存庫還有一套工具箱，讓程式開發 agent 替你照顧本機或伺服器上的 ComfyUI，並附一本實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md#给用-agent-管图像模型的人)。
+這個儲存庫還有一套工具箱，讓程式開發 agent 替你管理本機或伺服器上的 ComfyUI，並附一本實戰手冊。說明有[英文](README.md#for-people-who-run-image-models-with-agents)和[簡體中文](README.zh-CN.md#给用-agent-管图像模型的人)。
 
 ## 貢獻與授權
 
-歡迎一起改進，準備工作寫在 [CONTRIBUTING](.github/CONTRIBUTING.md)。安全問題請照 [SECURITY](.github/SECURITY.md) 回報。想知道它怎麼搭起來的，看 [underlight/](underlight/)。
+歡迎一起改進，準備工作寫在 [CONTRIBUTING](.github/CONTRIBUTING.md)。每次提交和 pull request 都會掃描個人資料和金鑰，見 [PRIVACY](PRIVACY.md)。安全問題請照 [SECURITY](.github/SECURITY.md) 回報。
 
-本專案採用 [Apache-2.0](LICENSE)，例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 之間任選；Underlight 裡的字型和部分程式碼有[各自的授權](underlight/NOTICE)。cwc 從工作流程產生的檔案，屬於[該工作流程的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。
+本專案採用 [Apache-2.0](LICENSE)，儲存庫裡附帶的幾個工具例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 是 MIT；[rdbg](lab/rdbg/) 可在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 之間任選；Underlight 裡的字型和部分程式碼有[各自的授權](underlight/NOTICE)。cwc 從工作流程產生的檔案，屬於[該工作流程的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)。

@@ -10,7 +10,7 @@ You read this page, so the skill is here, but `list_cards` is not among your too
 
 With a command line and no tools you can still do everything: `<python> <pack>/cli.py help` lists the same operations, and each one takes `--name value`.
 
-If you can only chat, the person opens the desk's page, writes the idea and presses "Copy for my AI". They paste that to you, and your answer back to the page. The skill `picture-prompt` is all you need for it.
+If you can only chat, the person opens the desk's page, writes the idea and presses "Copy for an AI". They paste that to you, and your answer back to the page. The skill `picture-prompt` is all you need for it.
 
 ## The first picture
 

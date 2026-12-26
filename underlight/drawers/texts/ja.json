@@ -9,7 +9,7 @@
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "{name} をアーカイブしますか？横のフォルダーに移動し、いつでも元に戻せます。",
  "drawers.ask.put_away_picture": "この画像をアーカイブしますか？横のフォルダーに移動し、いつでも元に戻せます。",
- "drawers.ask.words": "この絵に書き込まれた言葉を AI が読んでもよいですか。この机で描いた絵ではありません。",
+ "drawers.ask.words": "この画像ファイルに保存されているプロンプトを AI が読んでもよいですか。この机で描いた絵ではありません。",
  "trouble.style_gone": "画風 {style} はもうこのパソコンにありません。近いもの：{nearest}。",
  "trouble.style_gone.make": "これなしで描く",
  "trouble.style_does_not_fit": "{style} は {needs} 用です。{model} では効かないか、絵が崩れます。",

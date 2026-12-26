@@ -9,7 +9,7 @@
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "Archive {name}? It moves to a folder beside its own and can be restored at any time.",
  "drawers.ask.put_away_picture": "Archive this picture? It moves to a folder beside its own and can be restored at any time.",
- "drawers.ask.words": "May your AI read the words written in this picture? It was not made on this desk.",
+ "drawers.ask.words": "May your AI read the prompt stored in this picture file? The picture was not made on this desk.",
  "trouble.style_gone": "The style {style} is not on this computer any more. Closest: {nearest}.",
  "trouble.style_gone.make": "Draw without it",
  "trouble.style_does_not_fit": "{style} was made for {needs}. On {model} it does nothing or spoils the picture.",

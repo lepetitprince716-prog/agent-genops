@@ -6,9 +6,9 @@
 
 **A drawing desk for the AI you already use.**
 
-You write one line, such as "A family is darning a sock as big as a hill". Your AI thinks out the rest: the moment, the light, where everybody stands. It writes that down the way the image model reads best, and much of how good a picture gets is decided in those words. Your own graphics card draws four pictures from it, and you say how far they may lie apart. Take one and go on from there: tell the AI, or do it yourself: move a slider, move a lamp, or draw a circle around the spot.
+You write one line, such as "A family is darning a sock as big as a hill". Your AI imagines the rest: the moment, the light, where everybody stands. It writes that down the way the image model reads best, and much of how good a picture gets is decided in those words. Your own graphics card draws four pictures from it, and you say how different they should be. Take one and go on from there: tell the AI, or do it yourself: move a slider, move a lamp, or draw a circle around the spot.
 
-You work at the desk, a page in your browser that stays open next to the chat: a slip of paper to write on, and below it everything you have drawn. It has no AI of its own. You connect the one you have, for example Claude, Codex or Gemini CLI, and a button on the page calls it. Underneath runs ComfyUI, a free program. The desk comes in five themes and two skins, handmade or glass, by day, by night or as your system has it. You can also mix a theme of your own, or put a picture of yours behind the desk.
+You work at the desk, a page in your browser that stays open next to the chat: a slip of paper to write on, and below it everything you have drawn. It has no AI of its own. You connect the one you have, for example Claude, Codex or Gemini CLI, and a button on the page calls it. Underneath runs ComfyUI, a free program. The desk comes in five themes and two skins, handmade or glass, in daylight, at night or following your system. You can also mix a theme of your own, or put a picture of yours behind the desk.
 
 <p><img src="assets/underlight/envelope-draw-en.webp" width="100%" alt="Create. One yellow line, A family is darning a sock as big as a hill, and four pictures drawn from it: close by, from further off, from inside the sock, and at night from above."></p>
 
@@ -35,7 +35,7 @@ Some of what the AI wrote for the first of the four:
 - **Create.** Four pictures from one line, as alike or as different as you want them. Twenty small drafts while you are still looking, 4K when you have found it, or a wallpaper for your phone, desktop or ultrawide screen.
 - **Line art.** A photo, a sketch or a painting becomes a black line drawing.
 - **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
-- **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 42 came out right, nearly all where a colour or a face was changed or something was added or taken away. Not steady yet: hands (none of three), lettering on a sign, and an animal on empty ground, which is whole about half the time.
+- **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 42 came out right, nearly all where a colour or a face was changed or something was added or taken away. Not steady yet: hands (none of three), lettering on a sign, and an animal on empty ground, which comes out whole about half the time.
 - **Video.** Rain, wind, hair or light moves for a few seconds.
 - **3D.** A thing from the picture becomes a model you can turn or print. Its back, which the picture does not show, is a guess.
 - **Export.** Add a title, enlarge the picture, or get the right file for a print shop.
@@ -58,7 +58,9 @@ You can also leave this to an AI that can run commands on your computer. Give it
 
 **How long it takes.** Nearly all of it is downloading: 2.1 GB for ComfyUI and 5.6 GB for the smallest model. That is about a quarter of an hour at 10 MB/s and about an hour at 2 MB/s, and some five minutes for everything else. You can close the installer and go on later from where it was.
 
-**Which AI.** "Connect my AI" sets up Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code with Copilot and others. For another program with MCP settings, the desk shows the lines to copy into them. An AI you only chat with works too: open it in a browser on this computer, press "Copy for an AI" on the desk, paste that into the chat, and paste the answer back. You can also do without an AI and write to the image model yourself.
+**Which AI.** "Connect my AI" sets up Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code with Copilot and others. For another program with MCP settings, the desk shows the lines to copy into them. An AI you only chat with works too: open it in a browser on this computer, press "Copy for an AI" on the desk, paste that into the chat, and paste the answer back. You can also do without an AI and write the prompt yourself.
+
+To begin, press "Connect my AI" at the top of the desk and "Connect" beside your program. Then close that program and open it again; in Claude Code a new session is enough. Write a line on the desk and press "Let Claude imagine it". The first time you send the line in the chat yourself, or paste it in if it is not there yet. You can also just tell your AI: "Draw a hen in a barn at night at my Underlight desk." The next day, open the desk with the Underlight shortcut on your desktop. If you put it into your own ComfyUI, start ComfyUI and go to the same address.
 
 The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 
@@ -67,9 +69,9 @@ The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 - Windows 11, 64-bit.
 - An NVIDIA graphics card, RTX 20 series or newer, with 8 GB of graphics memory (VRAM) or more. Task Manager shows both under "Performance". 3D has only been tried with 16 GB.
 - 16 GB of RAM. Some models want 24 or 32.
-- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: the one that changes a picture by words 8.4 GB, MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
+- 15 GB of free disk space for ComfyUI (4.6 GB once it is set up) and the smallest model, Anima Turbo (5.6 GB). Other models come on top: FLUX.2 klein 4B, which changes a picture by words, 8.4 GB, MOSS-Image Turbo 13 GB, Krea 2 Turbo 18.6 GB, and Wan 2.2 for clips 18 to 38 GB.
 
-On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo 1.1 and 5 with Krea 2 Turbo. Changing a spot takes about 4. From a cold start, a 4K picture took about 18 seconds with MOSS-Image Turbo and 32 with Krea 2. Three clips of three seconds took 2 minutes 40 together.
+On an RTX 5080, from the second picture on, one takes about 2 seconds with Anima Turbo, 3 with MOSS-Image Turbo and 5 with Krea 2 Turbo. Changing a spot takes about 4. From a cold start, a 4K picture took about 18 seconds with MOSS-Image Turbo and 32 with Krea 2 Turbo. Three clips of three seconds took 2 minutes 40 together.
 
 All of this was tried on Windows 11 with that one card. "Text to image" and "Inpaint" also ran with its memory held down to 8 GB; a real 8 GB card has not been tried. Neither have Windows 10, AMD cards, Macs, Linux, the ComfyUI desktop app and Stability Matrix.
 
@@ -83,9 +85,9 @@ Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
 ## Working with it
 
-**A button calls your AI.** "Let Claude imagine it" wakes the chat you have open. It writes the words and draws. "Let Claude tune", in the settings, looks at the picture, moves two or three sliders and says why. Claude Code and Codex answer by themselves once a chat has used the desk; this was tried with Claude Code 2.1.263 and Codex 0.180.0 on Windows. For other programs the page puts one line into the chat, and you send it. Without an AI at hand it copies the whole request, for any chat.
+**A button calls your AI.** "Let Claude imagine it" wakes the chat you have open; the button carries the name of the AI you connected. It writes the words and draws. "Let Claude tune", in the settings, looks at the picture, moves two or three sliders and says why. Claude Code and Codex answer by themselves once a chat has used the desk; this was tried with Claude Code 2.1.263 and Codex 0.180.0 on Windows. For other programs the page puts one line into the chat, and you send it. Without an AI at hand it copies the whole request, for any chat.
 
-**A number you set goes all the way.** CFG, for example, is how strictly the picture follows your words. Set it on the page and draw: your AI reads the same number, and the node in ComfyUI stands at it. For a picture that is there already, change it in the chat or in the node, and the other follows.
+**A number you set goes all the way.** CFG, for example, is how strictly the picture follows your words. Set it on the page and draw: your AI reads the same number, and the node in ComfyUI has it too. For a picture that is there already, change it in the chat or in the node, and the other follows.
 
 <p><img src="assets/underlight/number-en.webp" width="100%" alt="CFG 2.3 three times: set by hand in the settings of the page, in the AI's answer in the chat, and in the node in ComfyUI."></p>
 
@@ -93,13 +95,13 @@ Drawn on the RTX 5080 with MOSS-Image and styles the desk offers.
 
 **The ComfyUI workflow is there too.** Every picture in ComfyUI's output folder carries it: drag the picture into ComfyUI. Your AI can also open it there for you. Draw from there, and the same job is sent.
 
-**When it cannot draw, it says why.** "The graphics card’s memory was full while drawing. It helps to draw smaller, and to close other programs that use the graphics card." The button below says "Draw again at 1088 × 720".
+**When it cannot draw, it says why.** "The graphics card's memory was full while drawing. It helps to draw smaller, and to close other programs that use the graphics card." The button below says "Draw again at 1088 × 720".
 
-**It asks before it downloads a model.** You see the size first. A model that another ComfyUI on this computer already has is not downloaded again; from another drive it is copied.
+**It asks before it downloads a model.** You see the size first. A model that another ComfyUI on this computer already has is not downloaded again. On the same drive it is shared and takes no extra room; from another drive it is copied.
 
 ## What leaves your computer
 
-Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does everything it reads or sees on the desk. The desk itself goes online to download what you agreed to, to look up extensions for ComfyUI, and once for the colours of a printing press. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
+Pictures are drawn on your computer and stay there. What you write to your AI goes to the company behind it, as it does now, and so does everything it reads or sees on the desk. The desk itself goes online to download what you agreed to, to look up whether extensions for ComfyUI have known problems, and once for the colour profile of a printing press, when you first save a picture for a print shop. [Every address it asks](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for) is listed.
 
 NovelAI is an extra, and off until you switch it on. Then your words go to NovelAI, which draws the picture and charges you for it. The Midjourney extra sends nothing: you copy the words over yourself.
 
@@ -107,11 +109,11 @@ NovelAI is an extra, and off until you switch it on. Then your words go to Novel
 
 The desk and ComfyUI are free, and so is every picture your card draws. Your AI costs what it costs you now.
 
-The models belong to their makers, and each has its own terms. You may sell pictures drawn with Anima. Krea 2 allows that below an income of one million US dollars a year, a few models are for trying out only, and MiniMax H3 may not be used in the United States, the European Union, the United Kingdom or South Korea. The desk says it for each one, in one sentence, under "Models".
+The models belong to their makers, and each has its own terms. You may sell pictures drawn with Anima. Krea 2 allows that if your annual revenue is below one million US dollars, a few models are for trying out only, and MiniMax H3, the video model, may not be used in the United States, the European Union, the United Kingdom or South Korea, and neither may its clips. The desk says it for each one, in one sentence, under "Models".
 
 ## Uninstall
 
-Open `Install.bat` again and press "Remove it", or ask your AI to do it. The desk's one folder is moved aside, and its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. If those should go too, tell your AI: “Remove all of Underlight.” A small window asks you first. It copies your pictures into your Pictures folder and puts the rest into the recycle bin. Without an AI, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
+Open `Install.bat` again and press "Remove it", or ask your AI to do it. The desk's one folder in `custom_nodes` gets a new name that ends in `.disabled`, so ComfyUI no longer loads it and you can delete it. Its entries leave the settings of your AI programs. Pictures, models and a ComfyUI that came with the desk stay. If those should go too, tell your AI: "Remove all of Underlight." A small window asks you first. It copies your pictures into your Pictures folder and puts the rest into the recycle bin. Without an AI, close ComfyUI, save the pictures you want to keep, and delete the folder you chose at the start.
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="The fox-eared girl hangs the letters R, A, I, N out to dry on a line across a street."></p>
 
@@ -135,9 +137,9 @@ Put your own folder in both places. For another piece, change `poster`:
 | `cards` | "Text to image" and "Drafts", which you can pass on as workflow files |
 | `skills` | Only the pages an AI reads before it writes for an image model |
 
-Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 16 MB, with the page and "Text to image" in it; `skills` is 125 KB of text and needs no restart.
+Restart ComfyUI and open `http://127.0.0.1:8188/underlight/`. A piece is about 18 MB, with the page and "Text to image" in it; `skills` is about 150 KB of text and needs no restart.
 
-**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080; with musubi-tuner, forty drawings were also trained to the end for Krea 2. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner and diffusion-pipe are connected and have not been run. ZenTrainer is not started from here; a style made with it can be brought in.
+**Training uses the trainer you have.** With sd-scripts, forty drawings became an Anima style in 23 minutes on the RTX 5080; with musubi-tuner, forty drawings were also trained to the end for Krea 2. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio and Fizgig have only been tried for 30 to 80 steps. SimpleTuner and diffusion-pipe are connected and have not been run. Underlight cannot start ZenTrainer, but you can bring in a style made with it.
 
 How the pieces fit together: [ARCHITECTURE](underlight/ARCHITECTURE.md).
 
@@ -157,7 +159,7 @@ You need Git and Python 3.10 or newer. In Claude Code, type these two lines, one
 /plugin install agent-genops@agent-genops
 ```
 
-The same marketplace has `underlight-sketchiii`, the skills of the desk above, and `genops-comfyui`, the ComfyUI skill alone.
+The same marketplace has `underlight-sketchiii`, the skills of the desk above, and `genops-comfyui`, the ComfyUI skill alone. If you connected your AI through the desk, it has the desk's skills already and needs no plugin.
 
 For Codex, Cursor, Grok Build or pi, run this in a macOS or Linux terminal:
 
@@ -174,7 +176,17 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
 
 <br>
 
-- Another agent, or Windows: link the same folders where the agent loads skills from.
+- On Windows, run this in PowerShell:
+
+  ```powershell
+  git clone https://github.com/lepetitprince716-prog/agent-genops.git "$HOME\agent-genops"
+  mkdir "$HOME\.agents\skills" -Force
+  foreach ($skill in 'comfyui', 'prompt-check', 'image-qa', 'model-picker', 'agent-genops') {
+    New-Item -ItemType Junction -Path "$HOME\.agents\skills\$skill" -Target (Resolve-Path "$HOME\agent-genops\*\skills\$skill").Path
+  }
+  ```
+
+- Another agent: link the same folders where the agent loads skills from.
 - Claude Code with DeepSeek as its model: see [DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 - Update a clone: run `git pull` in `~/agent-genops`.
 - The agent-genops skill reads `~/.config/agent-genops/LOCAL.md` to learn your machines. Start from [`templates/LOCAL.example.md`](templates/LOCAL.example.md).
@@ -193,7 +205,7 @@ Restart the agent and give it a job: "This workflow throws an error, have a look
   <a href="docs/INDEX.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-manual-dark.svg"><img alt="field manual: Fourteen chapters on running image models with agents." src="assets/card-manual-light.svg" width="410"></picture></a>
 </p>
 
-The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and the browser ego lite, so you install it by [its own guide](midjourney/).
+The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and the browser [ego lite](https://lite.ego.app/), so you install it by [its own guide](midjourney/).
 
 ### Tools
 

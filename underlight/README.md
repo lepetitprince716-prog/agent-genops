@@ -11,19 +11,19 @@ It runs inside ComfyUI 0.46 or newer. It was tried on Windows 11 with an RTX 508
 In this folder, with the Python that runs your ComfyUI:
 
 ```
-python cli.py take poster --into "E:\ComfyUI_windows_portable"
+E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into "E:\ComfyUI_windows_portable"
 ```
 
-Then start ComfyUI again and open `http://127.0.0.1:8188/underlight/`. The piece brings what it needs. More pieces taken later join it, and what you built on it yourself stays. `--tests` brings the tests along.
+Put your own folder in both places. Then start ComfyUI again and open `http://127.0.0.1:8188/underlight/`. The piece brings what it needs. More pieces taken later join it, and what you built on it yourself stays. `--tests` brings the tests along.
 
-Every piece with a page is 15 to 17 MB and holds the desk, Text to image, the doctor and the downloads. "Also brings" names what comes on top of that.
+Every piece with a page is 17 to 19 MB and holds the desk, Text to image, the doctor and the downloads. "Also brings" names what comes on top of that.
 
 | Piece | What it does | Also brings |
 |---|---|---|
-| `cards` | Text to image, and Drafts: 32 small ones to choose from | |
+| `cards` | Text to image, and Drafts: many small ones at once to choose from | |
 | `circle` | changes one circled place, every other pixel stays | `finish` `keep` `poster` |
 | `change` | changes a whole picture by one sentence | `circle` `finish` `keep` `poster` |
-| `beyond` | lays larger paper around a picture and draws on into it | `circle` `finish` `keep` `poster` |
+| `beyond` | lays larger paper around a picture and continues the picture onto it | `circle` `finish` `keep` `poster` |
 | `finish` | makes a picture larger, draws its faces and hands more clearly; a wrong hand stays wrong | `circle` `keep` `poster` |
 | `light` | one or two lamps over a picture | `circle` `keep` |
 | `poster` | titles, times and places in real type | `circle` |
@@ -39,18 +39,18 @@ Every piece with a page is 15 to 17 MB and holds the desk, Text to image, the do
 | `training` | a style from your own pictures | `circle` `poster` |
 | `packs` | node packs of others, tried in a second ComfyUI first | |
 | `workshop` | a card made of a workflow you found | `packs` |
-| `addons` | the switch for NovelAI and Midjourney; the two themselves lie in [`addons/`](https://github.com/lepetitprince716-prog/agent-genops/tree/main/addons) | `circle` |
+| `addons` | the switch for NovelAI and Midjourney; the two themselves are in [`addons/`](https://github.com/lepetitprince716-prog/agent-genops/tree/main/addons) | `circle` |
 | `doctor` | what is wrong with ComfyUI, and a repair where there is one | |
 
 These have no page:
 
 | Piece | What it is | Size |
 |---|---|---|
-| `moss` | the fast MOSS-Image nodes, for your own graphs | 180 KB |
-| `skills` | the pages an AI reads before it works the desk, words an idea or trains a style | 120 KB |
-| `trace`, `flats`, `keep`, `layers` | Python for picture work without a model | 110 to 180 KB |
+| `moss` | the fast MOSS-Image nodes, for your own graphs | 210 KB |
+| `skills` | the pages an AI reads before it works the desk, turns an idea into a prompt or trains a style | 150 KB |
+| `trace`, `flats`, `keep`, `layers` | Python for picture work without a model | 140 to 210 KB |
 
-`hub`, `desk`, `editor`, `canvas`, `models`, `machine`, `drawers`, `words`, `fonts`, `setup` and `connect` carry the others and come along by themselves. What each holds stands in [ARCHITECTURE.md](ARCHITECTURE.md#parts), and most folders have a README.
+`hub`, `desk`, `editor`, `canvas`, `models`, `machine`, `drawers`, `words`, `fonts`, `setup` and `connect` carry the others and come along by themselves. What each holds is listed in [ARCHITECTURE.md](ARCHITECTURE.md#parts), and most folders have a README.
 
 ## Another model
 
@@ -69,9 +69,9 @@ python -m underlight.models.check --online moss-turbo-int8
 
 ## Another sampler
 
-**For one sheet:** turn it on the page or in the node, or `python cli.py turn_values`. It takes every sampler and scheduler this ComfyUI knows.
+**For one sheet:** change it on the page or in the node, or `python cli.py turn_values`. It takes every sampler and scheduler this ComfyUI knows.
 
-**As the default of a model:** change it in the graph in `cards/<card>/graphs/`. The values offered first stand in `card.json`:
+**As the default of a model:** change it in the graph in `cards/<card>/graphs/`. The values offered first are in `card.json`:
 
 ```json
 {"id": "sampler", "tried": ["euler", "er_sde"]}
@@ -81,7 +81,7 @@ python -m underlight.models.check --online moss-turbo-int8
 
 ## Another trainer
 
-`python cli.py train_ways` lists the trainers this computer has or can fetch, and `python cli.py train_ways --look "D:\my-trainer"` finds one you have already. `python cli.py train_recipe --trainer <id>` takes another one for the same training.
+`python cli.py train_ways` lists the trainers this computer has or can fetch, and `python cli.py train_ways --look "D:\my-trainer"` adds one you have already. `python cli.py train_recipe --trainer <id>` takes another one for the same training.
 
 A trainer that is not on the list needs one file and no code: `about.json` says how it is started, what its settings are called, and how it reports. `python cli.py train_connect` without anything gives an example and explains each part. To ship it with the pack, put the file into `training/trainers/<id>/`. A new recipe is one file in `training/recipes/`. More in [training/README.md](training/README.md).
 
@@ -89,11 +89,11 @@ How far each one was run:
 
 | Trainer | Tried |
 |---|---|
-| sd-scripts | one whole training: 40 drawings, 960 steps, an Anima style |
-| musubi-tuner | one whole training: 40 drawings, 640 steps, a Krea 2 style |
+| sd-scripts | one full training: 40 drawings, 960 steps, an Anima style |
+| musubi-tuner | one full training: 40 drawings, 640 steps, a Krea 2 style |
 | kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig | 30 to 80 steps |
 | SimpleTuner, diffusion-pipe | connected, not run |
-| ZenTrainer | not started from here; a style made with it can be brought in |
+| ZenTrainer | cannot be started from Underlight; a style made with it can be brought in |
 
 ## Before you change something
 

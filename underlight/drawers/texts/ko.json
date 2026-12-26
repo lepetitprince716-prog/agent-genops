@@ -9,7 +9,7 @@
  "ask.use_thing": "{what}",
  "drawers.ask.put_away": "{name}을(를) 보관할까요? 옆 폴더로 옮기며 언제든 복원할 수 있습니다.",
  "drawers.ask.put_away_picture": "이 그림을 보관할까요? 옆 폴더로 옮기며 언제든 복원할 수 있습니다.",
- "drawers.ask.words": "이 그림에 적힌 말을 AI가 읽어도 될까요? 이 책상에서 그린 그림이 아닙니다.",
+ "drawers.ask.words": "이 그림 파일에 저장된 프롬프트를 AI가 읽어도 될까요? 이 책상에서 그린 그림이 아닙니다.",
  "trouble.style_gone": "화풍 {style}은(는) 이제 이 컴퓨터에 없습니다. 가장 비슷한 것: {nearest}.",
  "trouble.style_gone.make": "이것 없이 그리기",
  "trouble.style_does_not_fit": "{style}은(는) {needs}용입니다. {model}에서는 효과가 없거나 그림을 망칩니다.",

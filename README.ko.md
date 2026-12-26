@@ -46,7 +46,7 @@
 
 ## 시작하기
 
-1. [ZIP 파일을 내려받아](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) 압축을 모두 풀어요(30 MB, 파일 이름의 agent-genops는 이 저장소 이름이에요).
+1. [ZIP 파일을 내려받아](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) 압축을 모두 풀어요(30MB, 파일 이름의 agent-genops는 이 저장소 이름이에요).
 2. `underlight\setup\windows` 폴더에서 `Install.bat`을 두 번 눌러요. 처음 보는 파일이라 Windows가 먼저 물어봐요. ‘실행’을 누르세요. 파란 창이 나오면 ‘추가 정보’를 누른 뒤 ‘실행’을 누르세요.
 3. 새 폴더나 이미 쓰는 ComfyUI(0.46 이상)를 고르고 ‘여기에 설치’를 눌러요.
 
@@ -58,7 +58,9 @@
 
 **걸리는 시간:** 거의 다 내려받는 시간이에요. ComfyUI가 2.1GB, 가장 작은 모델이 5.6GB라서 초당 10MB면 15분쯤, 2MB면 한 시간쯤 걸려요. 나머지는 5분 정도예요. 설치 창은 중간에 닫아도 되고, 다시 열면 이어서 받아요.
 
-**쓸 수 있는 AI:** ‘내 AI 연결’에서 Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code의 Copilot 등을 연결할 수 있어요. 다른 프로그램에 MCP 설정이 있다면 책상이 보여 주는 몇 줄을 거기에 복사하세요. 채팅만 하는 AI도 쓸 수 있어요. 이 컴퓨터의 브라우저에서 그 AI를 열고, 책상에서 ‘AI에게 줄 글 복사’를 눌러 채팅에 붙여 넣은 다음, 답을 책상에 다시 붙여 넣으면 돼요. AI 없이 이미지 모델에게 직접 써도 그려져요.
+**쓸 수 있는 AI:** ‘내 AI 연결’에서 Claude, Codex, Cursor, Gemini CLI, opencode, Cline, Zed, VS Code의 Copilot 등을 연결할 수 있어요. 다른 프로그램에 MCP 설정이 있다면 책상이 보여 주는 몇 줄을 거기에 복사하세요. 채팅만 하는 AI도 쓸 수 있어요. 이 컴퓨터의 브라우저에서 그 AI를 열고, 책상에서 ‘AI에게 줄 글 복사’를 눌러 채팅에 붙여 넣은 다음, 답을 책상에 다시 붙여 넣으면 돼요. AI 없이 직접 프롬프트를 써서 그릴 수도 있어요.
+
+처음에는 책상 위쪽의 ‘내 AI 연결’을 누르고, 쓰는 프로그램 옆의 ‘연결하기’를 누르세요. 그런 다음 그 프로그램을 닫았다가 다시 여세요. Claude Code는 새 세션만 시작하면 돼요. 책상에 한 줄을 쓰고 ‘Claude에게 구상 맡기기’를 누르면, 처음에는 채팅에 들어온 한 줄을 직접 보내야 해요. 들어와 있지 않으면 붙여 넣으세요. AI에게 “내 Underlight 책상에 밤의 헛간에 있는 암탉을 그려 줘”라고 말해도 돼요. 다음 날부터는 바탕 화면의 Underlight 바로 가기로 여세요. 쓰던 ComfyUI에 넣었다면 ComfyUI를 켜고 같은 주소로 들어가면 돼요.
 
 화면은 한국어, English, 日本語, 简体中文, 繁體中文으로 볼 수 있어요.
 
@@ -67,9 +69,9 @@
 - 64비트 Windows 11
 - RTX 20 시리즈 이상의 NVIDIA 그래픽카드, 그래픽 메모리(VRAM) 8GB 이상. 둘 다 작업 관리자의 ‘성능’에서 볼 수 있어요. 3D는 16GB에서만 해 봤어요.
 - 컴퓨터 메모리(RAM) 16GB. 큰 모델은 24GB나 32GB가 필요해요.
-- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. 말로 그림을 고치는 모델은 8.4GB, MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
+- 디스크 여유 공간 15GB. ComfyUI(설치 후 4.6GB)와 가장 작은 모델 Anima Turbo(5.6GB)가 들어가요. 다른 모델은 따로예요. 말로 그림을 고치는 FLUX.2 klein 4B는 8.4GB, MOSS-Image Turbo는 13GB, Krea 2 Turbo는 18.6GB, 영상용 Wan 2.2는 18~38GB예요.
 
-RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo 1.1이 약 3초, Krea 2 Turbo가 약 5초 걸려요. 인페인트는 약 4초예요. 4K 한 장은 모델을 불러오는 시간까지 MOSS-Image Turbo로 약 18초, Krea 2로 약 32초 걸려요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
+RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MOSS-Image Turbo가 약 3초, Krea 2 Turbo가 약 5초 걸려요. 인페인트는 약 4초예요. 4K 한 장은 모델을 불러오는 시간까지 MOSS-Image Turbo로 약 18초, Krea 2 Turbo로 약 32초 걸려요. 3초짜리 영상 세 개를 한꺼번에 만드는 데는 모델을 불러오는 시간까지 2분 40초가 걸렸어요.
 
 모두 Windows 11과 이 카드 한 장으로 해 본 결과예요. ‘이미지 생성’과 ‘인페인트’는 이 카드의 VRAM을 8GB로 제한해도 돌아갔지만, 실제 8GB 카드에서는 아직 해 보지 않았어요. Windows 10, AMD 그래픽카드, Mac, Linux, ComfyUI 데스크톱 앱, Stability Matrix에서도 아직 해 보지 않았어요.
 
@@ -83,7 +85,7 @@ RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MO
 
 ## 써 보면 이래요
 
-**버튼 하나로 내 AI를 불러요.** ‘Claude에게 구상 맡기기’를 누르면 열어 둔 채팅이 일을 받아 글을 쓰고 그림을 그려요. 설정에 있는 ‘Claude에게 조절 맡기기’는 그림을 보고 슬라이더 두세 개를 움직인 다음 이유를 말해 줘요. Claude Code와 Codex는 채팅에서 책상을 한 번 쓰고 나면 스스로 답해요. Windows의 Claude Code 2.1.263과 Codex 0.180.0으로 해 봤어요. 다른 프로그램에서는 페이지가 채팅에 한 줄을 넣어 주고, 보내는 건 내가 해요. 곁에 AI가 없으면 부탁할 글 전체를 복사해서 아무 채팅에나 붙여 넣으면 돼요.
+**버튼 하나로 내 AI를 불러요.** ‘Claude에게 구상 맡기기’를 누르면 열어 둔 채팅의 AI가 글을 쓰고 그림을 그려요. 버튼에는 연결한 AI의 이름이 나와요. 설정에 있는 ‘Claude에게 조절 맡기기’는 그림을 보고 슬라이더 두세 개를 움직인 다음 이유를 말해 줘요. Claude Code와 Codex는 채팅에서 책상을 한 번 쓰고 나면 스스로 답해요. Windows의 Claude Code 2.1.263과 Codex 0.180.0으로 해 봤어요. 다른 프로그램에서는 페이지가 채팅에 한 줄을 넣어 주고, 보내는 건 내가 해요. 곁에 AI가 없으면 부탁할 글 전체를 복사해서 아무 채팅에나 붙여 넣으면 돼요.
 
 **내가 정한 숫자는 어디서나 같아요.** 예를 들어 CFG는 그림이 내 말을 얼마나 엄격하게 따르는지를 정해요. 페이지에서 정하고 그리면 AI가 읽는 숫자도, ComfyUI 노드의 숫자도 같아요. 이미 그린 그림은 채팅으로 부탁하거나 노드에서 바꾸면 다른 쪽도 함께 바뀌어요.
 
@@ -95,11 +97,11 @@ RTX 5080에서 두 번째 그림부터는 한 장에 Anima Turbo가 약 2초, MO
 
 **그리지 못하면 이유를 알려 줘요.** 예를 들면 “그리는 중에 그래픽 메모리가 가득 찼습니다. 더 작게 그리거나 그래픽카드를 쓰는 다른 프로그램을 닫으면 도움이 됩니다.” 그 아래에 ‘1088 × 720 크기로 다시 그리기’ 버튼이 있어요.
 
-**모델은 물어보고 받아요.** 용량을 먼저 보여 줘요. 이 컴퓨터의 다른 ComfyUI에 이미 있는 모델은 다시 내려받지 않아요. 다른 드라이브에 있으면 복사하기 때문에 그만큼 공간을 써요.
+**모델은 물어보고 받아요.** 용량을 먼저 보여 줘요. 이 컴퓨터의 다른 ComfyUI에 이미 있는 모델은 다시 내려받지 않아요. 같은 드라이브에 있으면 함께 쓰니 공간이 더 들지 않고, 다른 드라이브에 있으면 복사하기 때문에 그만큼 공간을 써요.
 
 ## 내 컴퓨터 밖으로 나가는 것
 
-그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 책상에서 읽거나 본 것도 모두 가요. 책상은 내가 허락한 파일을 받을 때, ComfyUI 확장 기능에 문제가 없는지 찾아볼 때, 인쇄소용 색상 파일을 한 번 받을 때 인터넷을 써요. [접속하는 주소 목록(영어)](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)
+그림은 내 컴퓨터에서 그리고 내 컴퓨터에 남아요. AI에게 쓴 말은 지금처럼 그 AI 회사로 가고, AI가 책상에서 읽거나 본 것도 모두 가요. 책상은 내가 허락한 파일을 받을 때, ComfyUI 확장 기능에 문제가 없는지 찾아볼 때, 처음 인쇄용 파일을 저장하면서 색상 프로필을 한 번 받을 때 인터넷을 써요. 접속하는 주소는 [이 목록(영어)](PRIVACY.md#what-underlight-sketchiii-asks-the-network-for)에 모두 있어요.
 
 NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트가 NovelAI로 가고, 그림도 요금도 그쪽에서 처리해요. Midjourney 추가 기능은 아무것도 보내지 않아요. 프롬프트를 직접 복사해서 옮기면 돼요.
 
@@ -107,11 +109,11 @@ NovelAI는 직접 켜기 전까지 꺼져 있어요. 켜고 쓰면 프롬프트�
 
 책상과 ComfyUI는 무료이고, 내 그래픽카드로 그리는 그림에도 돈이 들지 않아요. AI 요금은 지금 내는 그대로예요.
 
-모델 라이선스는 만든 곳마다 달라요. Anima로 그린 그림은 팔아도 돼요. Krea 2는 연 수입이 100만 달러 미만일 때만 팔 수 있고, 시험용으로만 쓸 수 있는 모델도 조금 있어요. MiniMax H3는 한국에서 쓸 수 없고, 이 모델로 만든 영상도 한국에서 쓸 수 없어요. 조건은 책상의 ‘모델’에 모델마다 한 문장으로 적혀 있어요.
+모델 라이선스는 만든 곳마다 달라요. Anima로 그린 그림은 팔아도 돼요. Krea 2는 연 매출이 100만 달러 미만일 때만 팔 수 있고, 시험용으로만 쓸 수 있는 모델도 조금 있어요. 영상 모델인 MiniMax H3는 미국, 유럽연합, 영국, 한국에서 쓸 수 없고, 만든 영상도 그곳에서 쓸 수 없어요. 조건은 책상의 ‘모델’에 모델마다 한 문장으로 적혀 있어요.
 
 ## 제거하기
 
-`Install.bat`을 다시 열어 ‘빼기’를 누르거나 AI에게 빼 달라고 하세요. Underlight 폴더를 옆으로 옮기고, AI 프로그램 설정에 넣었던 항목을 빼요. 그림과 모델, 함께 설치한 ComfyUI는 남아요. 그것까지 지우려면 AI에게 “Underlight를 전부 지워 줘”라고 하세요. 먼저 작은 창이 물어보고, ‘예’를 누르면 그림은 ‘사진’ 폴더에 복사하고 나머지는 휴지통에 넣어요. AI가 없다면 ComfyUI를 닫고, 남길 그림을 다른 곳에 옮긴 다음, 처음에 고른 폴더를 지우세요.
+`Install.bat`을 다시 열어 ‘빼기’를 누르거나 AI에게 빼 달라고 하세요. `custom_nodes` 안의 Underlight 폴더는 `.disabled`로 끝나는 이름으로 바뀌어요. ComfyUI가 더는 불러오지 않으니 지워도 돼요. AI 프로그램 설정에 넣었던 항목도 빠져요. 그림과 모델, 함께 설치한 ComfyUI는 남아요. 그것까지 지우려면 AI에게 “Underlight를 전부 지워 줘”라고 하세요. 먼저 작은 창이 물어보고, ‘예’를 누르면 그림은 ‘사진’ 폴더에 복사하고 나머지는 휴지통에 넣어요. AI가 없다면 ComfyUI를 닫고, 남길 그림을 다른 곳에 옮긴 다음, 처음에 고른 폴더를 지우세요.
 
 <p><img src="assets/underlight/rain.webp" width="100%" alt="여우 귀 소녀가 골목을 가로지른 빨랫줄에 R, A, I, N 글자를 널어 말리고 있어요."></p>
 
@@ -135,9 +137,9 @@ E:\ComfyUI_windows_portable\python_embeded\python.exe cli.py take poster --into 
 | `cards` | ‘이미지 생성’과 ‘초안’. 워크플로 파일로 저장해 나눌 수도 있어요 |
 | `skills` | AI가 이미지 프롬프트를 쓰기 전에 읽는 글만 |
 
-ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘이미지 생성’이 함께 들어가서 하나에 16MB쯤이에요. `skills`는 글만 125KB이고, 다시 켤 필요도 없어요.
+ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페이지와 ‘이미지 생성’이 함께 들어가서 하나에 18MB쯤이에요. `skills`는 글만 150KB쯤이고, 다시 켤 필요도 없어요.
 
-**학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. musubi-tuner로는 그림 40장으로 Krea 2도 끝까지 학습해 봤어요. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner와 diffusion-pipe는 연결만 해 두었고 아직 돌려 보지 않았어요. ZenTrainer는 여기서 시작하지 않아요. 그걸로 완성한 화풍은 가져와서 쓸 수 있어요.
+**학습은 이미 쓰는 트레이너로 해요.** RTX 5080에서 sd-scripts로 그림 40장을 끝까지 학습해 Anima 화풍 LoRA를 만드는 데 23분 걸렸어요. musubi-tuner로는 그림 40장으로 Krea 2도 끝까지 학습해 봤어요. kohya_ss, ai-toolkit, OneTrainer, DiffSynth-Studio, Fizgig는 30~80스텝만 돌려 봤어요. SimpleTuner와 diffusion-pipe는 연결만 해 두었고 아직 돌려 보지 않았어요. ZenTrainer는 Underlight에서 실행할 수 없지만, ZenTrainer로 만든 화풍은 가져와서 쓸 수 있어요.
 
 각 부분이 어떻게 맞물리는지는 [ARCHITECTURE](underlight/ARCHITECTURE.md)(영어)에 있어요.
 
@@ -149,4 +151,4 @@ ComfyUI를 다시 켜고 `http://127.0.0.1:8188/underlight/`를 여세요. 페�
 
 기여를 환영해요. 준비 방법은 [CONTRIBUTING](.github/CONTRIBUTING.md), 보안 문제를 알리는 방법은 [SECURITY](.github/SECURITY.md), 저장소에 올리면 안 되는 것은 [PRIVACY](PRIVACY.md)에 있어요(모두 영어).
 
-[Apache-2.0](LICENSE) 라이선스예요. 예외로 [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE)는 MIT이고, [rdbg](lab/rdbg/)는 [Apache-2.0](lab/rdbg/LICENSE-APACHE)과 [MIT](lab/rdbg/LICENSE-MIT) 중에서 고를 수 있어요. Underlight의 폰트와 일부 코드는 [별도 라이선스](underlight/NOTICE)를 따라요. cwc가 워크플로로 만든 파일은 [그 워크플로 주인의 것](underlight/canvas/cwc/LICENSE-OUTPUTS.md)이에요.
+[Apache-2.0](LICENSE) 라이선스예요. 함께 들어 있는 도구 등은 예외예요. [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE)는 MIT이고, [rdbg](lab/rdbg/)는 [Apache-2.0](lab/rdbg/LICENSE-APACHE)과 [MIT](lab/rdbg/LICENSE-MIT) 중에서 고를 수 있어요. Underlight의 폰트와 일부 코드는 [별도 라이선스](underlight/NOTICE)를 따라요. cwc가 워크플로로 만든 파일은 [그 워크플로 주인의 것](underlight/canvas/cwc/LICENSE-OUTPUTS.md)이에요.
