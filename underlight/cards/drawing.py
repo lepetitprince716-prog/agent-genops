@@ -460,13 +460,15 @@ def written_there(call: Call, like: str, card: shelf.Card, given: dict[str, Any]
     """What an AI wrote for the same idea on another sheet, also for its other pictures. Nothing for a model that is written to in another way."""
     sheet, _, version = like.partition("/")
     its = sheets.read(call, sheet).version(version)
-    if its.card != card.id or its.idea != given["idea"] or not its.prompt or its.written_by in ("", BY):
+    drafts = its.card == batch.WALL and batch.is_for(card)
+    if not (its.card == card.id or drafts) or its.idea.strip() != given["idea"].strip() or not its.prompt or its.written_by in ("", BY):
         return {}
-    choice = chosen_for(call, card, {**given, "prompt": its.prompt}, None)
+    prompt = shelf.card(batch.WALL).each(its.prompt)[0] if drafts else its.prompt
+    choice = chosen_for(call, card, {**given, "prompt": prompt}, None)
     if choice.writing != card.choice(its.choice).writing:
         return {}
     views = batch.views_of(its, its.prompt)
-    return {"prompt": its.prompt, "added": its.added, "written_by": its.written_by, "wrote": its.wrote, **({"views": views} if views else {})}
+    return {"prompt": prompt, "added": its.added, "written_by": its.written_by, "wrote": its.wrote, **({"views": views} if views else {})}
 
 
 def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:

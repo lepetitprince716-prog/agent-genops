@@ -82,6 +82,18 @@ class WrittenBefore(Desk):
         self.assertNotEqual(self.draws("a dog", f"{sheet}/v1", model="moss-turbo")[1], "Claude")
         self.assertNotEqual(self.draws("a cat", f"{sheet}/v1", model="anima")[1], "Claude")
 
+    def test_a_blank_at_the_end_of_an_ais_sentence_takes_nothing_away(self):
+        sheet = self.make(model="moss-turbo")["sheet"]
+        sheets.change(self.call(), sheet, "v1", idea="a cat\n")
+        self.assertEqual(self.draws("a cat", f"{sheet}/v1", model="moss-turbo")[1], "Claude")
+
+    def test_the_words_of_drafts_are_used_again_for_finished_pictures(self):
+        views = ["safe, a cat from above", "safe, a cat asleep", "safe, a cat far away"]
+        sheet = self.make(model="moss-turbo", settings={"quality": "draft", "variety": 100, "count": 12}, views=views)["sheet"]
+        lines = self.top(sheet).prompt.split("\n")
+        self.assertGreater(len(lines), 1)
+        self.assertEqual(self.draws("a cat", f"{sheet}/v1", model="moss-turbo", settings={"quality": "standard", "count": 4}), (lines[0], "Claude", views))
+
 
 class Several(Desk):
     def test_four_come_without_a_word_and_one_when_an_ai_wants_one(self):

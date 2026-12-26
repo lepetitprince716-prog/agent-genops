@@ -50,7 +50,7 @@ class Gallery:
         self._closed = False
         self._reader: threading.Thread | None = None
 
-    def newest(self, wanted: str = "", after: int = 0, count: int = 60, may_tell: Callable[[Picture], bool] | None = None, only: Callable[[Picture], bool] | None = None) -> tuple[list[Picture], int, int]:
+    def newest(self, wanted: str = "", after: int = 0, count: int = 60, may_tell: Callable[[Picture], bool] | None = None, only: Callable[[Picture], bool] | None = None, last: Callable[[list[Picture]], list[Picture]] = list) -> tuple[list[Picture], int, int]:
         """A page of pictures, how many there are, and how many are still to be read before a search has seen them all.
         `may_tell`: whose words may answer the search. Of the others only the name of the file does, or each word could be guessed."""
         found = self._list()
@@ -61,6 +61,7 @@ class Gallery:
                 found = [picture for picture in found if all(part in search.plain(picture.file.replace("_", " ")) for part in parts) or may_tell(self._with_memory(picture))]
         if only:
             found = [picture for picture in found if only(picture)]
+        found = last(found)
         page = [self._with_memory(picture) for picture in found[after : after + count]]
         self._read_behind()
         return page, len(found), self._unread()

@@ -19,7 +19,7 @@ PAPER, BARE = (8, 36, 6, 22), (0, 0, 3, 12)
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js", PAGE / "drawers" / "closer.js", PAGE / "knobs" / "list.js"]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js", PAGE / "drawers" / "closer.js", PAGE / "drawers" / "zoom.js", PAGE / "knobs" / "list.js"]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -100,6 +100,59 @@ class Feed(unittest.TestCase):
             [row] = self.rows([(WIDE, 1)], count, *WINDOW)
             self.assertLessEqual(row["high"], WINDOW[1])
             self.assertLess(row["wide"], WINDOW[0] * .7)
+
+    def test_a_press_goes_back_onto_the_slip_with_every_value_and_drafts_as_drafts(self):
+        code = """
+            globalThis.document = { hidden: true, documentElement: { lang: 'en' } }
+            globalThis.matchMedia = () => ({ matches: false })
+            const { reused } = await import('./feed/reused.js')
+            const shape = sizes => [{ id: 'shape', only_for: ['m'], stands_for: sizes }], models = [{ id: 'm' }, { id: 'n' }]
+            const cards = [
+              { id: 'p', gives: 'picture', takes: { idea: 'words' }, model: 'm', models, settings: shape({ tall: { width: 832, height: 1216 }, wide: { width: 1216, height: 832 } }) },
+              { id: 'd', gives: 'drafts', takes: { idea: 'words' }, model: 'm', models, settings: shape({ tall: { width: 512, height: 768 }, wide: { width: 768, height: 512 } }) }]
+            const press = { sheet: 's', version: 'v2', card: 'p', choice: 'n', idea: 'a fox', prompt: 'a fox at dusk', written_by: 'Claude', pieces: [1, 2, 3, 4], settings: {}, by_hand: { cfg: 2 }, batch: { count: 4, variety: 40, quality: 'standard', views: ['x'] } }
+            const drafts = { ...press, card: 'd', choice: 'm', prompt: 'a fox at dusk\\na fox asleep', pieces: Array(20).fill(1), settings: { width: 768, height: 512, count: 20 }, by_hand: { width: 768, height: 512, count: 20, cfg: 2 }, batch: { count: 4, variety: 90, quality: 'draft' } }
+            console.log(JSON.stringify([press, drafts, { ...press, written_by: 'this computer' }].map(its => { const { card, model, touched, like } = reused(its, cards); return [card.id, model, touched, like?.prompt ?? null] })))
+            process.exit(0)
+        """
+        one, drafts, plain = self.played(code)
+        self.assertEqual(one, ["p", "n", {"cfg": 2, "count": 4, "variety": 40, "quality": "standard"}, "a fox at dusk"])
+        self.assertEqual(drafts, ["p", "", {"cfg": 2, "width": 1216, "height": 832, "count": 20, "variety": 90, "quality": "draft"}, "a fox at dusk"])
+        self.assertIsNone(plain[3])
+
+    def test_one_finger_opens_a_picture_of_the_gallery_and_two_change_its_size(self):
+        stubs = {
+            "dom.js": """
+                export const h = (tag, given = {}) => Object.assign(new EventTarget(), { tag, isConnected: true, setAttribute() {} }, given)
+                export const remember = () => {}, remembered = () => null
+            """,
+            "server.js": "export const say = key => key",
+            "icons.js": "export const icon = () => ''",
+            "drawers/tiles.js": "export const face = () => ''",
+        }
+        code = """
+            Object.assign(globalThis, { innerWidth: 400, devicePixelRatio: 1 })
+            const { zoom } = await import('./drawers/zoom.js')
+            const size = {}, place = Object.assign(new EventTarget(), { scrollTop: 0, style: { setProperty: (name, value) => { size.now = value } }, querySelector: () => ({}), querySelectorAll: () => [], getBoundingClientRect: () => ({ top: 0 }) })
+            zoom(place)
+            let opened = 0
+            place.addEventListener('click', event => { if (!event.defaultPrevented) opened++ })
+            const sends = (kind, pointerId, clientX, isPrimary = false) => place.dispatchEvent(Object.assign(new Event(kind, { cancelable: true }), { pointerType: 'touch', pointerId, clientX, clientY: 0, isPrimary }))
+            const tap = id => { sends('pointerdown', id, 10, true); sends('pointerup', id, 10, true); sends('click', id, 10) }
+            tap(1); tap(2)
+            const said = [opened]
+            sends('pointerdown', 3, 0, true); sends('pointerdown', 4, 100); sends('pointermove', 4, 200)
+            said.push(size.now)
+            sends('pointerup', 4, 200); sends('pointerup', 3, 0, true); sends('click', 3, 0)
+            said.push(opened)
+            await new Promise(done => setTimeout(done, 450))
+            sends('pointerdown', 5, 0, true)
+            tap(6)
+            said.push(opened)
+            console.log(JSON.stringify(said))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code, stubs), [2, 2, 2, 3], "a finger that was lost with its picture counts no longer")
 
     def test_a_picture_is_looked_at_from_near_and_the_place_under_the_hand_stays(self):
         stubs = {

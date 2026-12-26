@@ -49,8 +49,8 @@ Five things are outside of this:
   says when something goes wrong. The prompt and notes stored inside the file of a picture that was not made on the desk stay here until you say yes. When you speak of a file by
   its name, the desk looks through the file names in ComfyUI's input folder, Pictures, Desktop, Downloads, Documents and the folders of OneDrive, Dropbox and iCloud, and tells it only those that match;
   of a folder it hears how many pictures lie in it.
-- **Other devices, when ComfyUI was started with `--listen`.** Whoever reaches its address sees the desk with your pictures and words, and can
-  draw. Everything else, such as downloading, installing or calling your AI, can only be done at the computer itself. A reverse proxy on the same computer looks like that computer, so whoever comes through it
+- **Other devices, when ComfyUI was started with `--listen`.** Whoever reaches its address sees the desk with your pictures and words, can
+  draw, and can change what lies on the desk, such as values, marks and the settings you kept. Everything else, such as downloading, installing or calling your AI, can only be done at the computer itself. A reverse proxy on the same computer looks like that computer, so whoever comes through it
   may do all that you may: let it ask for a password.
 - **ComfyUI and your own node packs.** What they ask for is up to them.
 - **Add-ons.** They are in [`addons/`](addons/) and are off until you switch one on. The NovelAI one draws on NovelAI's
@@ -109,7 +109,7 @@ github.com、huggingface.co、hf-mirror.com、modelscope.cn、civitai.com、regi
 有五样不归上面管：
 
 - **你的 AI。** 你写给它的话，和它看过的每张图片，都会到提供它的公司那里。它也读得到画桌上的内容：你在页面上打的字、每张图的提示词和参数、你的模型和画风的名字和说明，还有出错时页面上写的话。不是在画桌上画的图，文件里附带的提示词和说明要你点了头它才看得到。你用名字说起一个文件时，画桌会在 ComfyUI 的输入文件夹、图片、桌面、下载、文档，以及 OneDrive、Dropbox 和 iCloud 的文件夹里看一遍文件名，只把对得上的告诉它；说起一个文件夹，它只知道里面有几张图。
-- **别的设备，如果 ComfyUI 是带着 `--listen` 启动的。** 谁连得上它的地址，谁就能看到画桌、你的图和你的话，也能画图。别的事，比如下载、安装、叫你的 AI，只能在电脑本机上做。同一台电脑上的反向代理看起来就像本机，从它那里进来的人能做你能做的一切，所以要让它先问密码。
+- **别的设备，如果 ComfyUI 是带着 `--listen` 启动的。** 谁连得上它的地址，谁就能看到画桌、你的图和你的话，能画图，也能改画桌上的东西，比如参数、标记和你存下的设置。别的事，比如下载、安装、叫你的 AI，只能在电脑本机上做。同一台电脑上的反向代理看起来就像本机，从它那里进来的人能做你能做的一切，所以要让它先问密码。
 - **ComfyUI 和你自己装的节点包。** 它们要什么，由它们决定。
 - **附加件。** 放在 [`addons/`](addons/) 里，平时都关着，要你自己打开。NovelAI 附加件在 NovelAI 的电脑上画图：你按下它的按钮，或者 AI 来问、你点了头，你写的话、设置和你的 NovelAI 密钥就会发到 image.novelai.net，费用由 NovelAI 从你的账号里扣。填密钥、查余额的时候，密钥也会发到那里；每次都会带上这个程序的名字。Midjourney 附加件什么都不发：话由你复制，自己粘到那边。
 - **带到另一台电脑上的训练。** 那个文件夹里有你的图片和描述。里面的 `start.sh` 先问一次，再把缺的东西下载到那台电脑上：训练器来自 github.com，模型来自 huggingface.co 或 modelscope.cn，Python 包从那台电脑的 `pip` 设定的地方来。

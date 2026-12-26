@@ -48,7 +48,8 @@ def keep_set(
     with _lock:
         known, new = _all(call), {"id": f"s-{secrets.token_hex(3)}", "name": _name(name), "model": model, "settings": own}
         new["name"] = new["name"] or _made_up(call, new, known)
-        new = next((dict(one) for one in _FROM_THE_START if _called(name, [one]) and (one["model"], one["settings"]) == (model, own)), new)
+        if back := next((one for one in _FROM_THE_START if (one["model"], one["settings"]) == (model, own) and all(other["id"] != one["id"] for other in known)), None):
+            new = {**back, "name": "" if _called(new["name"], [back]) else new["name"]}
         old = _called(new["name"] or name, known)
         new["id"] = old["id"] if old else new["id"]
         lying = [new if one is old else one for one in known] if old else [*known, new]
@@ -234,7 +235,7 @@ def _all(call: Call) -> list[Set]:
         kept = places.read(_file(call))
         known = [*kept["sets"]]
         for before, one in zip(_FROM_THE_START, _FROM_THE_START[1:]):
-            if one["id"] not in kept.get("offered", ("s-ideas", "s-poster")):
+            if one["id"] not in kept.get("offered", ("s-ideas", "s-poster")) and not any(_called(name, known) for name in _names(one)):
                 beside = next((number for number, other in enumerate(known, 1) if other["id"] == before["id"]), len(known))
                 known.insert(beside, dict(one))
         return known
@@ -269,7 +270,11 @@ def _found(call: Call, wanted: str, known: list[Set]) -> Set:
 def _called(name: str, known: list[Set]) -> Set | None:
     """A person and their AI may speak two languages, so one that is there from the start is known by its name in each."""
     wanted = _name(name).casefold()
-    return next((one for one in known if wanted and wanted in {its.casefold() for its in ([one["name"]] if one["name"] else [texts.say(language, f"cards.sets.{one['id']}") for language in texts.LANGUAGES])}), None)
+    return next((one for one in known if wanted and wanted in {its.casefold() for its in _names(one)}), None)
+
+
+def _names(one: Set) -> list[str]:
+    return [one["name"]] if one["name"] else [texts.say(language, f"cards.sets.{one['id']}") for language in texts.LANGUAGES]
 
 
 def _name_of(call: Call, one: Set) -> str:

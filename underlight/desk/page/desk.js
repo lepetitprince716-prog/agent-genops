@@ -12,7 +12,7 @@ import './table.js'
 import { goesOn } from './going.js'
 import { openPage } from './soon.js'
 import { inUse } from './hand.js'
-import { atFeed, belongsToFeed, wantsTable } from './at_feed.js'
+import { atFeed, belongsToFeed, seesNewest, wantsTable } from './at_feed.js'
 import { take, takeAgain } from './taking.js'
 import './envelopes.js'
 import './beside.js'
@@ -116,8 +116,6 @@ hear('addons', () => open())
 hear('cast', people)
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
 hear('request', ({ request }) => { desk.answered = request.state; settled(request); askQuestions() })
-/** What begins now is seen there without being told of. */
-const inFeed = () => atFeed() && !desk.open && !document.querySelector('dialog[open]')
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)
@@ -126,8 +124,8 @@ hear('sheet', ({ sheet }) => {
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.sending && (inFeed() || !desk.sheet && !inUse()) && !wantsTable(newest)) show()
-  else if (begun && !desk.sending && (inUse() || desk.sheet)) { tellOf(nameOf(sheet.id, newest.id)); show() }
+  else if (begun && !desk.sending && (seesNewest() || !desk.sheet && !inUse() && !atFeed()) && !wantsTable(newest)) show()
+  else if (begun && !desk.sending && (inUse() || desk.sheet || atFeed() && !wantsTable(newest))) { tellOf(nameOf(sheet.id, newest.id)); show() }
   else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
   if (isNew) standsNew(sheet)

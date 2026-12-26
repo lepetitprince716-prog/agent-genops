@@ -129,6 +129,25 @@ class PuttingAway(Pictures):
         gallery.gallery(self.page).look_again()
         self.assertEqual(shown(), {"1.png", "2.png", "other.png", names[3], names[5]})
 
+    def test_another_shape_or_model_is_another_picture_and_a_search_finds_what_only_the_smaller_one_knows(self):
+        output = self.page.places.output
+        output.mkdir(parents=True, exist_ok=True)
+        paper = sheets.new(self.page, "a tram")
+
+        def lies(name, source="", width=8, choice="moss-turbo", card="text_to_picture", prompt="a tram in the rain", **settings):
+            Image.new("RGB", (8, 8)).save(output / name)
+            sheets.add(self.page, paper.id, card=card, choice=choice, source=source, state="done", picture=name, pieces=(sheets.Piece(name),), width=width, prompt=prompt, settings=settings)
+
+        lies("tall.png", seed=7, width_=8)
+        lies("wide.png", "v1", 12, seed=7, width_=12)
+        lies("painter.png", "v2", 16, "krea2", seed=7, width_=12)
+        lies("large.png", "v3", 64, "", "enlarge", "")
+        shown = lambda **given: {one["file"] for one in drawer.open_drawer(self.page, "picture", **given).result["items"]}
+        self.assertEqual(shown(), {"tall.png", "wide.png", "large.png"})
+        made = {"painter.png": ("krea.safetensors", frozenset({"ink.safetensors"}))}
+        with mock.patch.object(drawer.narrowed, "made_with", return_value=made):
+            self.assertEqual((shown(model_file="krea.safetensors"), shown(style_file="ink.safetensors")), ({"painter.png"}, {"painter.png"}))
+
     def test_of_four_only_the_one_that_was_gone_on_from_is_asked_about(self):
         paper = sheets.new(self.page, "a tram")
         four = tuple(sheets.Piece(f"{number}.png") for number in range(1, 5))

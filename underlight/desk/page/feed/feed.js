@@ -222,6 +222,7 @@ findsWith((name, number) => {
   return its?.width && its.bottom > edge.top && its.top < edge.bottom ? picture : null
 })
 /** What was just sent is looked at. */
+desk.atNewest = () => rolls.scrollTop < ROUND
 desk.looksUp = words => { sentAt = performance.now(); at = 0; rolls.scrollTop = 0; if (words) leaves(words) }
 
 /** 1 to 4 open a picture of the press that is looked at. */

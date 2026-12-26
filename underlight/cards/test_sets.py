@@ -32,6 +32,19 @@ class Sets(Desk):
         self.do("forget_set", id=ideas["id"])
         self.assertEqual(self.names(), ["Poster", "Wallpaper"])
 
+    def test_one_that_was_renamed_and_put_away_comes_back_whole(self):
+        wallpaper = self.do("list_sets")["sets"][2]
+        self.do("change_set", id=wallpaper["id"], name="Desk walls")
+        back = self.do("keep_set", **self.do("forget_set", id=wallpaper["id"])["again"])["set"]
+        self.assertEqual((back["name"], back["shapes"]), ("Desk walls", wallpaper["shapes"]))
+
+    def test_somebodys_own_set_keeps_its_name_when_one_of_that_name_is_added(self):
+        own = {"id": "s-abc", "name": "壁纸", "model": "", "settings": {"shape": "square"}}
+        folder = self.call().places.data
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "sets.json").write_text(json.dumps({"sets": [own]}), encoding="utf-8")
+        self.assertEqual([one["id"] for one in self.do("list_sets")["sets"]], ["s-abc"])
+
     def test_the_settings_of_the_page_are_kept_whole_and_without_words_and_seed(self):
         kept = self.do("keep_set", name=" 海报  夜 ", model="moss-turbo", settings={"cfg": 2.2, "shape": "wide", "quality": "hd", "count": 2, "seed": 5, "negative": "text"})["set"]
         self.assertEqual(kept["name"], "海报 夜")

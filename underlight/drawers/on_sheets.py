@@ -24,15 +24,17 @@ def with_sheet(call: Call, picture: Picture) -> Picture:
 
 
 _grown: dict[Path, tuple[int, dict[str, str]]] = {}
+_WHAT_DREW_IT = ("card", "choice", "prompt", "settings")
 _STEP = re.compile(r"(?:^|/)(\w+)-(v\d+)_\d+_\.\w+$")
 
 
-def outgrown(call: Call, files: Iterable[str]) -> frozenset[str]:
-    """Those of the files that lie there larger too, as the same picture, and those that only were a step on the way to one."""
+def outgrown(call: Call, files: Iterable[str], shown: Iterable[str]) -> frozenset[str]:
+    """Those of the files that are shown larger too, as the same picture, and those that only were a step on the way to one that lies there."""
     there, last = {*files}, _larger(call)
+    seen = {*shown}
 
     def grew(file: str) -> bool:
-        return (larger := last.get(file, "")) in there or bool(larger) and grew(larger)
+        return (larger := last.get(file, "")) in seen or bool(larger) and grew(larger)
 
     known, done = known_files(call), {f"{memory.sheet}-{memory.version}" for file, memory in known_files(call).items() if file in there}
     steps = (file for file in there if file not in known and (step := _STEP.search(file)) and f"{step[1]}-{step[2]}" in done)
@@ -54,8 +56,7 @@ def _larger(call: Call) -> dict[str, str]:
                 source = by_id.get(its.source)
                 if source is None or its.state != "done" or len(its.pieces) != 1 or len(source.pieces) != 1:
                     continue
-                alike = its.card == source.card and its.prompt == source.prompt and its.settings.get("seed") == source.settings.get("seed")
-                same = its.card == "enlarge" or alike and ((its.width or 0) > (source.width or 0) > 0 or its.width == source.width and its.settings == source.settings and its.choice == source.choice)
+                same = its.card == "enlarge" or bool(its.card) and (its.width or 0) >= (source.width or 0) and all(getattr(its, name) == getattr(source, name) for name in _WHAT_DREW_IT)
                 if same and its.pieces[0].file and source.pieces[0].file:
                     found[source.pieces[0].file] = its.pieces[0].file
         _grown[folder] = (at, found)

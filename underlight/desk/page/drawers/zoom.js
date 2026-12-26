@@ -12,7 +12,7 @@ const number = value => Number(value) || 1
 export function zoom(place) {
   let near = within(number(remembered(KEPT))), rests = 0
   const fingers = new Map()
-  let began = null
+  let began = null, pinched = false, zoomed = 0
 
   const slider = h('input', { type: 'range', min: String(Math.log(LEAST)), max: String(Math.log(MOST)), step: '0.01', oninput: () => turn(Math.exp(Number(slider.value))) })
   const element = h('div', { class: 'near' }, icon('quarters'), slider, icon('image'))
@@ -52,8 +52,10 @@ export function zoom(place) {
   }, { passive: false })
   place.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'touch' || !isOn()) return
+    // the first finger of a new touch: one that left with its picture was never heard to rise
+    if (event.isPrimary) { fingers.clear(); pinched = false }
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    if (fingers.size === 2) began = { ...apart(), near }
+    if (fingers.size === 2) { began = { ...apart(), near }; pinched = true }
   })
   // two fingers belong to the size, one goes on rolling
   place.addEventListener('touchmove', event => { if (event.touches.length > 1 && isOn()) event.preventDefault() }, { passive: false })
@@ -64,10 +66,12 @@ export function zoom(place) {
     const now = apart()
     turn(began.near * now.far / began.far, now.x, now.y)
   })
-  for (const kind of ['pointerup', 'pointercancel']) place.addEventListener(kind, event => { fingers.delete(event.pointerId); began = null })
   // a finger that zoomed has not pressed the picture under it
-  let zoomed = 0
-  place.addEventListener('pointerup', event => { if (fingers.size) zoomed = event.timeStamp }, true)
+  for (const kind of ['pointerup', 'pointercancel']) place.addEventListener(kind, event => {
+    if (pinched) zoomed = event.timeStamp
+    fingers.delete(event.pointerId)
+    began = null
+  }, true)
   place.addEventListener('click', event => { if (event.timeStamp - zoomed < 400 && zoomed) { event.preventDefault(); event.stopPropagation() } }, true)
   place.addEventListener('keydown', event => {
     const by = { '+': STEP, '=': STEP, '-': 1 / STEP }[event.key]

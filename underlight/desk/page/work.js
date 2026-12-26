@@ -371,7 +371,7 @@ const dock = h('div', { class: 'dock' }, fox(), h('div', { class: 'paper' })), l
 function heedOnce(feeding) {
   dock.hidden = !feeding
   dock.classList.toggle('has-words', Boolean(desk.words) && !isSaid())
-  if (desk.marks && feeding) { desk.marks = false; if (document.activeElement === idea.text) idea.text.select() }
+  if (desk.marks && feeding) { desk.marks = false; if (document.activeElement === idea.text && isSaid()) idea.text.select() }
   const like = feeding && likeNow()
   likePlace.hidden = !like
   fill(likePlace, like && [spoken(), like.name], () => like ? [h('p', { title: like.prompt }, h('span', {}, say('desk.wrote', { who: like.who })), ' ', h('span', { lang: 'en' }, like.prompt)), act('close', say('feed.only_mine'), { title: say('feed.only_mine'), 'aria-label': say('feed.only_mine'), onclick: () => { desk.like = null; show() } })] : [])

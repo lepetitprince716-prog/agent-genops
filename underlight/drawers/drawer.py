@@ -39,13 +39,15 @@ def open_drawer(
     """One page of a drawer, with what belongs to the sheet in hand first."""
     if what == "picture":
         wanted, made = {same(file) for file in among}, narrowed.made_with(call) if model_file or style_file else {}
-        away = frozenset() if narrow else outgrown(call, gallery(call).files())
-
         def fits(picture: Picture) -> bool:
             base, styles = made.get(picture.file, ("", frozenset()))
-            return picture.file not in away and (not narrow or same(picture.file) in wanted) and (not model_file or base == model_file) and (not style_file or style_file in styles)
+            return (not narrow or same(picture.file) in wanted) and (not model_file or base == model_file) and (not style_file or style_file in styles)
 
-        page, total, unread = gallery(call).newest(words, after, PAGE, only=fits)
+        def once(found: list[Picture]) -> list[Picture]:
+            away = frozenset() if narrow else outgrown(call, gallery(call).files(), (picture.file for picture in found))
+            return [picture for picture in found if picture.file not in away]
+
+        page, total, unread = gallery(call).newest(words, after, PAGE, only=fits, last=once)
         begins = set(sittings(page))
         items = [_picture(with_sheet(call, picture), n in begins) for n, picture in enumerate(page)]
         return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0, "tell_ai": may_tell_all(call), **({} if after else {"used": narrowed.told(call)})})

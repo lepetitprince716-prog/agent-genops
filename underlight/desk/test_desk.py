@@ -1100,9 +1100,20 @@ class Page(unittest.TestCase):
 
     def test_a_picture_that_begins_in_view_of_the_feed_is_no_news(self):
         script = (self.PAGE / "desk.js").read_text(encoding="utf-8")
-        seen, told = script.index("(inFeed() || !desk.sheet && !inUse())"), script.index("tellOf(nameOf(sheet.id, newest.id))")
-        self.assertLess(seen, told)
-        self.assertIn("atFeed() && !desk.open", script)
+        self.assertLess(script.index("(seesNewest() ||"), script.index("tellOf(nameOf(sheet.id, newest.id))"))
+        code = self.ROOM + """
+            const { seesNewest } = await import('./at_feed.js')
+            const lying = [], seen = []
+            document.querySelector = wanted => lying.find(one => wanted.split(', ').includes(one)) ?? null
+            Object.assign(desk, { opened: true, sheet: null })
+            seen.push(seesNewest())
+            desk.atNewest = () => false; seen.push(seesNewest())
+            desk.atNewest = () => true; seen.push(seesNewest())
+            lying.push('.drawers'); seen.push(seesNewest())
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [True, False, True, False], "not while it is scrolled away or the gallery lies over it")
 
     def test_a_key_beside_an_open_menu_is_pressed_before_the_menu_goes(self):
         script = (self.PAGE / "menus/menus.js").read_text(encoding="utf-8")
@@ -1121,10 +1132,11 @@ class Page(unittest.TestCase):
             desk.model = 'like m'; seen.push(actions.wanted().like)
             desk.model = 'other'; seen.push(likeNow())
             Object.assign(desk, { model: '', words: 'two foxes' }); seen.push(isSaid(), likeNow())
+            sent('a fox'); seen.push(isSaid(), desk.unsent)
             console.log(JSON.stringify(seen))
             process.exit(0)
         """
-        self.assertEqual(self.played(code), ["s/v2", "a fox", True, "s/v2", "s/v2", None, False, None])
+        self.assertEqual(self.played(code), ["s/v2", "a fox", True, "s/v2", "s/v2", None, False, None, False, True])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
