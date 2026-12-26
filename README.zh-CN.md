@@ -19,7 +19,7 @@
 <p><img src="assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边是画桌：上面是写字的纸条，中间是 AI 刚画好的四张画，下面是七类能做的事。"></p>
 
 <!-- FILM: put the address here -->
-<p><a href="assets/underlight/film-zh-Hans.webp"><img src="assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一张画，从第一句话到印好的海报，三四分钟。"></a></p>
+<p><a href="assets/underlight/film-zh-Hans.webp"><img src="assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一句话怎么变成一张画，一分钟。"></a></p>
 
 ## 能做什么
 
@@ -32,7 +32,7 @@
   <img src="assets/underlight/envelope-use-zh-Hans.webp" width="49%" alt="导出。原来的画，和加了标题、时间的海报。">
 </p>
 
-- **生成**：一句话出四张，像一点还是差远一点，由你定。还在找感觉时，先出二十张小草图；找到了，再出 4K。
+- **生成**：一句话出四张，像一点还是差远一点，由你定。还在找感觉时，先出二十张小草图；找到了，再出 4K，也能直接出手机、电脑和带鱼屏的壁纸。
 - **线稿**：照片、草稿、画好的图，都能变成黑白线稿。
 - **上色**：给线稿的每一块铺平一种颜色，点哪块换哪块。
 - **编辑**：圈一处，说想变成什么，画的其余部分照旧。我们试了 51 种不同的改法，每种一次，改对 42 个：换颜色、改脸、加东西、去掉东西，几乎都对。还不稳的是手（三次都没成）、招牌上的字，还有在空地上添一只动物，大约一半是完整的。

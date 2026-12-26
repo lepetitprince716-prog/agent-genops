@@ -19,7 +19,7 @@
 <p><img src="assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：上面是寫字的紙條，中間是 AI 剛畫好的四張圖，下面是七類能做的事。"></p>
 
 <!-- FILM: put the address here -->
-<p><a href="assets/underlight/film-zh-Hant.webp"><img src="assets/underlight/film-zh-Hant.webp" width="100%" alt="播放影片：一張圖，從第一句話到印成海報，三四分鐘。"></a><br><sub>影片裡的文字是簡體中文。</sub></p>
+<p><a href="assets/underlight/film-zh-Hant.webp"><img src="assets/underlight/film-zh-Hant.webp" width="100%" alt="播放影片：一句話怎麼變成一張圖，一分鐘。"></a><br><sub>影片裡的文字是簡體中文。</sub></p>
 
 ## 能做什麼
 
@@ -32,7 +32,7 @@
   <img src="assets/underlight/envelope-use-zh-Hant.webp" width="49%" alt="匯出：原本的圖，和加上標題、時間之後的海報。">
 </p>
 
-- **生成**：一句話畫四張，要像一點還是差遠一點，由你決定。還在找感覺時，先出二十張小草圖；找到了，再出 4K。
+- **生成**：一句話畫四張，要像一點還是差遠一點，由你決定。還在找感覺時，先出二十張小草圖；找到了，再出 4K，也能直接出手機、電腦和超寬螢幕的桌布。
 - **線稿**：照片、草圖、畫好的圖，都能變成黑白線稿。
 - **上色**：替線稿的每一塊鋪上平整的顏色，點哪塊就換哪塊。
 - **編輯**：圈一處，說想變成什麼，圖的其餘部分照舊。我們試了 51 種不同的改法，每種一次，改對 42 個：換顏色、改臉、加東西、拿掉東西，幾乎都對。還不穩的是手（三次都沒成功）、招牌上的字，還有在空地上添一隻動物，大約一半是完整的。

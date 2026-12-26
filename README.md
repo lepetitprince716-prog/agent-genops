@@ -19,7 +19,7 @@ Some of what the AI wrote for the first of the four:
 <p><img src="assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right the desk, with the note to write on, the four pictures the AI has just drawn, and the seven kinds of work below."></p>
 
 <!-- FILM: put the address here -->
-<p><a href="assets/underlight/film-en.webp"><img src="assets/underlight/film-en.webp" width="100%" alt="Play the film: one picture from the first sentence to the printed poster, in three to four minutes."></a></p>
+<p><a href="assets/underlight/film-en.webp"><img src="assets/underlight/film-en.webp" width="100%" alt="Play the film: one line becomes a picture, in one minute."></a></p>
 
 ## What you can do with it
 
@@ -32,7 +32,7 @@ Some of what the AI wrote for the first of the four:
   <img src="assets/underlight/envelope-use-en.webp" width="49%" alt="Export. The picture, and the poster made from it with a title and a time.">
 </p>
 
-- **Create.** Four pictures from one line, as alike or as different as you want them. Twenty small drafts while you are still looking, 4K when you have found it.
+- **Create.** Four pictures from one line, as alike or as different as you want them. Twenty small drafts while you are still looking, 4K when you have found it, or a wallpaper for your phone, desktop or ultrawide screen.
 - **Line art.** A photo, a sketch or a painting becomes a black line drawing.
 - **Colour.** Each part of a line drawing gets one flat colour. Touch a part to change it.
 - **Edit.** Circle a spot and say what should be there. The rest of the picture stays as it was. We asked for 51 different changes, once each, and 42 came out right, nearly all where a colour or a face was changed or something was added or taken away. Not steady yet: hands (none of three), lettering on a sign, and an animal on empty ground, which is whole about half the time.
