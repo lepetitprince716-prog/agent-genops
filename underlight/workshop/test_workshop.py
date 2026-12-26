@@ -114,7 +114,7 @@ class Reading(Bench):
         Image.new("RGB", (8, 8)).save(self.where.output / "mine.png", pnginfo=info)
         mine = {"file": str(self.where.output / "mine.png")}
         asked = operations.run("read_workflow", mine, self.chat)["result"]
-        self.assertIn("words written in this picture", asked["question"])
+        self.assertIn("prompt stored in this picture file", asked["question"])
         answer = operations.run("answer_request", {"id": asked["asked"], "yes": True}, self.call("page"))
         self.assertIn("gist", answer["result"]["request"]["answer"]["result"])
         self.assertNotIn("asked", operations.run("read_workflow", {"file": self.file(heron())}, self.chat)["result"])
