@@ -21,8 +21,7 @@ Ignored or useless:
 
 What cost us pictures:
 - What happens between two fingertips, such as a thread going into a needle, does not come together. Choose an action one can read from the whole hand.
-- A face that nobody mentions is easily cut off, above all when the hands have much to do. One sentence brings it back: "he looks down at the cards, his glasses low on his nose".
-- Praise or numbers for hands ("five fingers", "anatomically correct") pull the frame in on them, and the head goes. Say what each hand does and leave it at that.
+- A face that nobody mentions is easily cut off, above all when the hands have much to do. One sentence brings it back: "he looks down at the cards, his glasses low on his nose". Praise or numbers for the hands ("five fingers", "anatomically correct") cut it off too.
 - In a wide photograph, somebody who sits and is seen from above can come out lying on their side ("slightly above", "high angle"). Say "a little above eye level", or leave the height out.
 - Streets, platforms and shops fill up with invented signs. Say that walls and fronts are bare, or give the one sign its words. A quiet wall then stays clean. Markets and stations get a few scribbled signs all the same, so look before you hand such a picture over.
 
