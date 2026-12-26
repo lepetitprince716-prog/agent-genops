@@ -1,3 +1,4 @@
+import json
 from unittest import mock
 
 from underlight.cards import sets, wearing
@@ -23,12 +24,13 @@ class Sets(Desk):
         here.start()
         self.addCleanup(here.stop)
 
-    def test_two_are_there_from_the_start_and_nothing_is_written_for_them(self):
-        ideas, poster = self.do("list_sets")["sets"]
+    def test_three_are_there_from_the_start_and_nothing_is_written_for_them(self):
+        ideas, poster, wallpaper = self.do("list_sets")["sets"]
         self.assertEqual((ideas["name"], ideas["holds"], poster["name"], poster["holds"]), ("Ideas", ["Draft", "20 images", "Variety 80"], "Poster", ["HD", "2:3"]))
+        self.assertEqual((wallpaper["name"], wallpaper["holds"], [one["name"] for one in wallpaper["shapes"]]), ("Wallpaper", ["HD", "9:16 / 16:9 / 21:9"], ["Phone", "Computer", "Ultrawide"]))
         self.assertFalse((self.call().places.data / "sets.json").exists())
         self.do("forget_set", id=ideas["id"])
-        self.assertEqual(self.names(), ["Poster"])
+        self.assertEqual(self.names(), ["Poster", "Wallpaper"])
 
     def test_the_settings_of_the_page_are_kept_whole_and_without_words_and_seed(self):
         kept = self.do("keep_set", name=" 海报  夜 ", model="moss-turbo", settings={"cfg": 2.2, "shape": "wide", "quality": "hd", "count": 2, "seed": 5, "negative": "text"})["set"]
@@ -40,12 +42,12 @@ class Sets(Desk):
         first = self.do("keep_set", name="Daily", model="anima", settings={"count": 1})["set"]
         self.do("keep_set", name="Night", model="anima", settings={"count": 1})
         second = self.do("keep_set", name="daily", model="krea2", settings={"count": 2})["set"]
-        self.assertEqual((first["id"], self.names()), (second["id"], ["Ideas", "Poster", "daily", "Night"]))
+        self.assertEqual((first["id"], self.names()), (second["id"], ["Ideas", "Poster", "Wallpaper", "daily", "Night"]))
 
     def test_without_a_name_it_is_called_after_what_it_holds(self):
         for _ in range(2):
             self.do("keep_set", model="anima", settings={"quality": "hd", "shape": "square"})
-        self.assertEqual(self.names()[2:], ["HD 1:1", "HD 1:1 2"])
+        self.assertEqual(self.names()[3:], ["HD 1:1", "HD 1:1 2"])
 
     def test_a_sheet_gives_what_its_picture_was_drawn_with(self):
         sheet = self.make(model="moss-turbo", settings={"count": 2, "variety": 70, "cfg": 2.2, "seed": 9})["sheet"]
@@ -105,23 +107,40 @@ class Sets(Desk):
 
     def test_a_name_and_a_place_are_changed_and_one_put_away_comes_back(self):
         self.do("change_set", id="s-poster", name="Print", before="s-ideas")
-        self.assertEqual(self.names(), ["Print", "Ideas"])
+        self.assertEqual(self.names(), ["Print", "Ideas", "Wallpaper"])
         self.assertEqual(self.trouble("change_set", id="s-ideas", name="print")["code"], "set_name_taken")
         again = self.do("forget_set", id="s-poster")["again"]
         self.do("keep_set", **again)
-        self.assertEqual(self.names(), ["Print", "Ideas"])
+        self.assertEqual(self.names(), ["Print", "Ideas", "Wallpaper"])
         self.do("change_set", id="s-ideas", before="last")
-        self.assertEqual(self.names(), ["Print", "Ideas"])
+        self.assertEqual(self.names(), ["Print", "Wallpaper", "Ideas"])
+
+    def test_a_wallpaper_is_drawn_in_the_shape_of_the_screen_and_comes_back_whole(self):
+        for shape, size in (("9:16", (864, 1536)), ("16:9", (1536, 864)), ("21:9", (1536, 640))):
+            top = self.top(self.make(model="moss-turbo", settings={"set": "壁纸", "shape": shape})["sheet"])
+            self.assertEqual((top.settings["width"], top.settings["height"], top.batch["quality"]), (*size, "hd"))
+        again = self.do("forget_set", id="s-wallpaper")["again"]
+        self.assertEqual(self.names(), ["Ideas", "Poster"])
+        self.assertEqual(len(self.do("keep_set", **again)["set"]["shapes"]), 3)
+
+    def test_who_kept_sets_before_there_were_wallpapers_gets_them_once(self):
+        self.do("change_set", id="s-poster", before="s-ideas")
+        file = self.call().places.data / "sets.json"
+        kept = json.loads(file.read_text("utf-8"))
+        file.write_text(json.dumps({"sets": [one for one in kept["sets"] if one["id"] != "s-wallpaper"]}), "utf-8")
+        self.assertEqual(self.names(), ["Poster", "Wallpaper", "Ideas"])
+        self.do("forget_set", id="s-wallpaper")
+        self.assertEqual(self.names(), ["Poster", "Ideas"])
 
     def test_what_is_not_here_any_more_is_named(self):
         with mock.patch.object(sets, "missing", return_value=[{"id": "x"}]), mock.patch.object(wearing, "is_here", return_value=False), mock.patch.object(wearing, "known", return_value=("ink", None)):
             self.do("keep_set", name="Ink", model="anima", settings={"styles": [{"name": "ink.safetensors", "strength": 0.9}]})
-            told = self.do("list_sets")["sets"][2]
+            told = self.do("list_sets")["sets"][3]
         self.assertEqual(told["lacks"], [CARD.choice("anima").model, "ink.safetensors"])
         self.assertIn("ink 0.9", told["holds"])
 
     def test_an_ai_hears_of_them_while_there_are_any(self):
         self.assertIn("Poster (HD, 2:3)", self.do("list_cards", "chat", card="text_to_picture")["their_sets"])
-        for id in ("s-ideas", "s-poster"):
+        for id in ("s-ideas", "s-poster", "s-wallpaper"):
             self.do("forget_set", id=id)
         self.assertNotIn("their_sets", self.do("list_cards", "chat", card="text_to_picture"))

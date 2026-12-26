@@ -17,9 +17,10 @@ LAST = "last"
 _FROM_THE_START = (
     {"id": "s-ideas", "name": "", "model": "", "settings": {"quality": "draft", "variety": 80}},
     {"id": "s-poster", "name": "", "model": "", "settings": {"shape": "tall", "quality": "hd"}},
+    {"id": "s-wallpaper", "name": "", "model": "", "settings": {"shape": "16:9", "quality": "hd"}, "shapes": ["9:16", "16:9", "21:9"]},
 )
 """Without a name of their own: they are called what the language of the reader has for them, until somebody renames them."""
-_RATIOS = ("1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "1:2", "2:1")
+_RATIOS = ("1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:2", "2:1")
 _SIZE = ("shape", "size", *SIZE)
 _WORN = ("styles", "base")
 _MOST_DRAFTS, _LONGEST_NAME = 32, 40
@@ -47,7 +48,8 @@ def keep_set(
     with _lock:
         known, new = _all(call), {"id": f"s-{secrets.token_hex(3)}", "name": _name(name), "model": model, "settings": own}
         new["name"] = new["name"] or _made_up(call, new, known)
-        old = _called(new["name"], known)
+        new = next((dict(one) for one in _FROM_THE_START if _called(name, [one]) and (one["model"], one["settings"]) == (model, own)), new)
+        old = _called(new["name"] or name, known)
         new["id"] = old["id"] if old else new["id"]
         lying = [new if one is old else one for one in known] if old else [*known, new]
         _write(call, _placed(lying, new, before))
@@ -172,7 +174,7 @@ def _for_any_model(model: str, own: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _told(call: Call, one: Set) -> dict[str, Any]:
-    return {"id": one["id"], "name": _name_of(call, one), "model": one["model"], "settings": one["settings"], "holds": _holds(call, one), "lacks": _lacks(call, one)}
+    return {"id": one["id"], "name": _name_of(call, one), "model": one["model"], "settings": one["settings"], **({"shapes": [{"shape": shape, "name": call.say(f"cards.sets.for.{shape}")} for shape in one["shapes"]]} if "shapes" in one else {}), "holds": _holds(call, one), "lacks": _lacks(call, one)}
 
 
 def _holds(call: Call, one: Set) -> list[str]:
@@ -193,7 +195,7 @@ def _holds(call: Call, one: Set) -> list[str]:
         says(call.say("cards.sets.count", count=batch.DRAFTS), True)
     size = _shapes(choice or card.choices[0]).get(own.get("shape", ""), own)
     if all(size.get(side) for side in SIZE):
-        says(_ratio(size), True)
+        says(" / ".join(one.get("shapes", [_ratio(size)])), True)
     for style in own.get("styles") or ():
         named, _ = wearing.known(call, style["name"])
         says(f"{named} {whole(style['strength'])}" if "strength" in style else named, True)
@@ -229,13 +231,19 @@ def _lacks(call: Call, one: Set) -> list[str]:
 
 def _all(call: Call) -> list[Set]:
     try:
-        return list(places.read(_file(call))["sets"])
+        kept = places.read(_file(call))
+        known = [*kept["sets"]]
+        for before, one in zip(_FROM_THE_START, _FROM_THE_START[1:]):
+            if one["id"] not in kept.get("offered", ("s-ideas", "s-poster")):
+                beside = next((number for number, other in enumerate(known, 1) if other["id"] == before["id"]), len(known))
+                known.insert(beside, dict(one))
+        return known
     except (FileNotFoundError, ValueError):
         return [dict(one) for one in _FROM_THE_START]
 
 
 def _write(call: Call, known: Iterable[Set]) -> None:
-    places.write(_file(call), json.dumps({"sets": [*known]}, ensure_ascii=False, indent=1))
+    places.write(_file(call), json.dumps({"sets": [*known], "offered": [one["id"] for one in _FROM_THE_START]}, ensure_ascii=False, indent=1))
 
 
 def _file(call: Call) -> Path:

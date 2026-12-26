@@ -10,11 +10,11 @@ import { newest } from '../feed/feed.js'
 import { canKeep, keptSets } from './server_side.js'
 import { stageKey } from '../asking/asking.js'
 import { tuning, tuneAct, tunedKey } from './tuning.js'
-import { nowSet, sets, setsKey } from './sets.js'
+import { nowCalled, nowSet, sets, setsKey } from './sets.js'
 
 const ELSEWHERE = ['styles', 'model', 'base', 'quality', 'width']
 /** What the next press is made with, on the slip: the set that lies there, else the quality and the shape. */
-export const name = () => nowSet()?.name || [qualityNow()?.name, ratioOf(valueOf('width'), valueOf('height'))].filter(Boolean).join(' ') || say('feed.settings')
+export const name = () => nowCalled() || [qualityNow()?.name, ratioOf(valueOf('width'), valueOf('height'))].filter(Boolean).join(' ') || say('feed.settings')
 /** What else was turned by hand. */
 export const changed = () => nowSet() ? [] : onSlip().filter(({ names }) => !names.some(name => ELSEWHERE.includes(name))).map(({ words }) => words)
 

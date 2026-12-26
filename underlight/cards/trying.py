@@ -154,7 +154,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
         name, now = named[0]["name"], named[0]["strength"]
         facts = [{"strength": wearing.STRENGTH.fitted(value), "style": name} for value in wanted or choice.strength.spread(wearing.known(call, name)[1], now)]
     elif preset:
-        facts = [card.spelled_out({setting: value}, choice) for value in wanted or preset.options]
+        facts = [card.spelled_out({setting: value}, choice) for value in wanted or [*preset.options][:MOST]]
     elif dial and setting not in shelf.SIZE:
         known = card.known(call, choice).get(setting, ())
         facts = [{setting: dial.fitted(value, known)} for value in wanted or dial.spread(card.settings({}, choice)[setting], before.settings.get(setting))]

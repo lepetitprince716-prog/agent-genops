@@ -9,7 +9,8 @@ import { languageOf } from '/underlight/fonts/speaks.js'
 import { again, enlarge, larger, vary } from '../batch/going_on.js'
 import { isBatch, wasSeen } from '../brothers.js'
 import { ahead } from '../batch/large.js'
-import { sent } from '../at_feed.js'
+import { batchOf } from '../batch/values.js'
+import { HERE } from '../english.js'
 import { openFrom } from './opening.js'
 import { onItsWay } from '../asking/shows.js'
 import { stage } from '../asking/asking.js'
@@ -128,8 +129,10 @@ export function group(first) {
   /** The sentence and what was set go back onto the slip. */
   function reuse() {
     const card = cardOf(its)
-    sent('')
-    Object.assign(desk, { ...card && { card }, words: its.idea, touched: { ...its.by_hand }, model: its.choice === card?.model ? '' : its.choice, unsent: true, writing: true })
+    Object.assign(desk, { ...card && { card }, words: its.idea, prompt: null, model: its.choice === card?.model ? '' : its.choice, unsent: true, writing: true })
+    desk.like = its.prompt && its.written_by && its.written_by !== HERE ? { name: nameOfIt(its), words: its.idea, prompt: its.prompt, who: its.written_by, choice: its.choice } : null
+    const batch = batchOf()
+    desk.touched = { ...its.by_hand, ...Object.fromEntries(Object.entries(its.batch).filter(([name, value]) => batch?.[name] && value !== batch[name].tested)) }
     show()
   }
 

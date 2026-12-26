@@ -65,6 +65,9 @@ class Gallery:
         self._read_behind()
         return page, len(found), self._unread()
 
+    def files(self) -> list[str]:
+        return [picture.file for picture in self._list()]
+
     def find(self, wanted: str) -> Picture | None:
         """One picture by its id or its path in the output folder. A short name on Windows or a link is another path to the same file."""
         found = self._list()

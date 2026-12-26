@@ -19,7 +19,7 @@ PAPER, BARE = (8, 36, 6, 22), (0, 0, 3, 12)
 class Feed(unittest.TestCase):
     def played(self, code, stubs=None):
         with tempfile.TemporaryDirectory() as folder:
-            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js"]:
+            for script in [*PAGE.glob("*.js"), *PAGE.glob("batch/*.js"), *PAGE.glob("feed/*.js"), *PAGE.glob("menus/*.js"), *PAGE.glob("placing/*.js"), *PAGE.glob("asking/*.js"), PAGE / "drawers" / "by_base.js", PAGE / "knobs" / "list.js"]:
                 goes = Path(folder, script.relative_to(PAGE))
                 goes.parent.mkdir(exist_ok=True)
                 shutil.copy(script, goes)
@@ -65,6 +65,16 @@ class Feed(unittest.TestCase):
                 [press, *_] = first["prints"]
                 self.assertLessEqual(press["high"], high, (ratio, wide, high, press))
                 self.assertGreaterEqual(press["tall"], self.rows([(ratio, 4)] * 6, 8, wide, high)[0]["prints"][0]["tall"], (ratio, wide, high))
+
+    def test_single_pictures_lie_like_those_of_one_press(self):
+        first, second, *_ = self.rows([(TALL, 1)] * 4 + [(TALL, 4)], 4, *PANE)
+        self.assertEqual([len(first["prints"]), len(second["prints"])], [4, 1])
+        self.assertGreater(first["wide"], PANE[0] * .97)
+        first, *_ = self.rows([(16 / 9, 1), (9 / 16, 1), (21 / 9, 1), (21 / 9, 4)], 4, 1536, 700)
+        self.assertEqual(len(first["prints"]), 3)
+        self.assertGreater(first["wide"], 1536 * .97, "a row that lacks one reaches the edge too")
+        first, *_ = self.rows([(TALL, 1), (TALL, 4)], 4, *PANE)
+        self.assertLessEqual(first["high"], PANE[1], "one alone does not grow beyond the window")
 
     def test_eight_and_sixteen_are_really_there_at_a_glance(self):
         for presses in (self.MIXED, [(TALL, 4)] * 10, [(1, 4)] * 10, [(WIDE, 1)] * 30):
@@ -117,18 +127,19 @@ class Feed(unittest.TestCase):
         stubs = {
             "dom.js": "export const h = (tag, given, ...inside) => ({ tag, given, inside: inside.flat().filter(Boolean) }), composes = () => false",
             "icons.js": "export const icon = () => ''",
+            "knobs/list.js": "export const listRow = row => row, openList = (anchor, name, make) => { globalThis.rows = make({ close() {} }) }",
             "state.js": "export const desk = { card: { id: 'text_to_picture', model: 'moss', models: [{ id: 'moss', dials: [{ id: 'steps', tested: 8 }, { id: 'cfg', tested: 1 }] }] }, touched: {}, model: '' }, model = () => desk.model || 'moss', show = () => {}",
-            "dials.js": "import { desk } from './state.js'\nconst USUAL = { steps: 8, cfg: 1, width: 1216, height: 832 }\nexport const valueOf = name => desk.touched[name] ?? USUAL[name], presets = () => [{ id: 'shape', stands_for: { tall: { width: 832, height: 1216 } } }], set = (values, model) => Object.assign(desk, { touched: { ...desk.touched, ...values }, model })",
+            "dials.js": "import { desk } from './state.js'\nconst USUAL = { steps: 8, cfg: 1, width: 1216, height: 832 }\nexport const valueOf = name => desk.touched[name] ?? USUAL[name], presets = () => [{ id: 'shape', stands_for: { tall: { width: 832, height: 1216 }, '9:16': { width: 720, height: 1280 }, '21:9': { width: 1536, height: 640 } } }], set = (values, model) => Object.assign(desk, { touched: { ...desk.touched, ...values }, model })",
             "batch/values.js": "import { desk } from '../state.js'\nconst USUAL = { count: 4, variety: 40, quality: 'standard' }\nexport const valueNow = name => desk.touched[name] ?? USUAL[name], batchOf = () => Object.fromEntries(Object.entries(USUAL).map(([name, tested]) => [name, { tested }]))",
             "server.js": """
-                let sets = [{ id: 's-1', name: 'Poster', model: '', settings: { shape: 'tall', quality: 'hd' }, holds: ['HD', '2:3'], lacks: [] }]
+                let sets = [{ id: 's-1', name: 'Poster', model: '', settings: { shape: 'tall', quality: 'hd' }, holds: ['HD', '2:3'], lacks: [] }, { id: 's-3', name: 'Wall', model: '', settings: { shape: '16:9', quality: 'hd' }, shapes: [{ shape: '9:16', name: 'Phone' }, { shape: '21:9', name: 'Ultrawide' }], holds: [], lacks: [] }]
                 const does = { list_sets: () => ({ sets }), keep_set: ({ model, settings }) => { sets = [...sets, { id: 's-2', name: 'Two', model, settings: { steps: 8, cfg: 1, width: 1216, height: 832, count: 4, variety: 40, quality: 'standard', ...settings }, holds: [], lacks: [] }]; return {} } }
                 export const say = key => key, ask = async (name, given) => ({ ok: true, result: does[name](given) })
             """,
         }
         code = """
             globalThis.document = { querySelector: () => null }
-            const { desk } = await import('./state.js'), { learn, keptSets } = await import('./menus/server_side.js'), { sets, setsKey } = await import('./menus/sets.js')
+            const { desk } = await import('./state.js'), { learn, keptSets } = await import('./menus/server_side.js'), { nowCalled, sets, setsKey } = await import('./menus/sets.js')
             desk.offers = new Set(['list_sets', 'keep_set'])
             await learn()
             const all = one => [one, ...(one.inside ?? []).flatMap(all)]
@@ -138,12 +149,15 @@ class Feed(unittest.TestCase):
             await all(sets(keptSets())).find(({ given }) => given?.class?.includes('menu-keep')).given.onclick(); look()
             desk.touched = { count: 2, steps: 12 }; look()
             all(sets(keptSets())).filter(({ given }) => given?.class === 'menu-lay')[0].given.onclick(); look()
-            console.log(JSON.stringify({ told, touched: desk.touched }))
+            const { touched } = desk
+            all(sets(keptSets())).filter(({ given }) => given?.class === 'menu-lay')[1].given.onclick({}); globalThis.rows[1].act()
+            console.log(JSON.stringify({ told, touched, wall: [desk.touched, nowCalled()] }))
         """
         said = self.played(code, stubs)
         self.assertEqual([one[:2] for one in said["told"]], [[[], False], [[], True], [["s-2"], False], [[], True], [["s-1"], False]])
         self.assertEqual(len({one[2] for one in said["told"]}), 5, "what is shown is made anew each time")
         self.assertEqual(said["touched"], {"width": 832, "height": 1216, "quality": "hd"})
+        self.assertEqual(said["wall"], [{"width": 1536, "height": 640, "quality": "hd"}, "Wall 21:9"])
 
 
     def test_the_slip_holds_fast_near_an_edge_and_never_leaves_the_window(self):

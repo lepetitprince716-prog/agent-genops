@@ -20,11 +20,18 @@ export function comesHome() {
   slip = null
 }
 
-/** The slip is free for the next sentence; what was set stays, as it does with every press. */
+/** The words an AI wrote for a sentence, taken from an earlier press: `{ name, words, prompt, who, choice }`. They hold as long as the sentence is the same and the model is written to in the same way. */
+export function likeNow() {
+  const its = desk.like, writing = id => desk.card?.models.find(one => one.id === (id || desk.card.model))?.writing
+  return its && !desk.sheet && desk.words.trim() === its.words.trim() && writing(desk.model) === writing(its.choice) ? its : null
+}
+
+/** The sentence stays, marked, so that the next one takes its place and a small change needs no writing again. What was set stays too. */
 let last = ''
 /** The sentence of this visit that went out last, or else `newest`. */
 export const lastSaid = (newest = '') => last || newest
+export const isSaid = () => Boolean(last) && desk.words.trim() === last
 export function sent(idea) {
   last = idea || last
-  Object.assign(desk, { words: '', prompt: null, unsent: Boolean(desk.model || Object.keys(desk.touched).length) })
+  Object.assign(desk, { prompt: null, marks: true, unsent: Boolean(desk.model || Object.keys(desk.touched).length) })
 }

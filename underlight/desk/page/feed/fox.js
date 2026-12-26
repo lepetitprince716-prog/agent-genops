@@ -1,5 +1,6 @@
 import { isGoing, desk, view } from '../state.js'
 import { newest } from './feed.js'
+import { isSaid } from '../at_feed.js'
 
 /** A little fox looks over the upper edge of the slip: it reads along, shuts its eyes happily while pictures are on their way, and lets its ears hang when something went wrong. */
 const drawn = document.createRange().createContextualFragment(`<svg class="fox" viewBox="0 0 104 66" aria-hidden="true">
@@ -20,5 +21,5 @@ view(() => {
   const its = newest()
   drawn.classList.toggle('glad', Boolean(its && isGoing(its)))
   drawn.classList.toggle('sorry', Boolean(desk.trouble || its?.trouble && !isGoing(its)))
-  drawn.classList.toggle('reads', Boolean(desk.words))
+  drawn.classList.toggle('reads', Boolean(desk.words) && !isSaid())
 })

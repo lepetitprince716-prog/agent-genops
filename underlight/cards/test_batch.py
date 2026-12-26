@@ -67,6 +67,22 @@ def plain(graph, end):
     return {"class": graph[end]["class_type"], "inputs": {port: plain(graph, value[0]) | {"out": value[1]} if isinstance(value, list) and len(value) == 2 and value[0] in graph else value for port, value in graph[end]["inputs"].items()}}
 
 
+class WrittenBefore(Desk):
+    def draws(self, idea, like, **given):
+        operations.run("draw", {"idea": idea, "like": like, **given}, self.call("page"))
+        its = sheets.recent(self.call(), 1)[0].version()
+        return its.prompt, its.written_by, its.batch.get("views", [])
+
+    def test_words_an_ai_wrote_are_used_again_for_the_same_idea_with_other_settings(self):
+        views = ["safe, a cat from above", "safe, a cat asleep", "safe, a cat far away"]
+        sheet = self.make(model="moss-turbo", settings={"variety": 90}, views=views)["sheet"]
+        wrote = self.top(sheet).prompt
+        self.assertEqual(self.draws("a cat", f"{sheet}/v1", model="moss-turbo", settings={"variety": 95}), (wrote, "Claude", views))
+        self.assertNotEqual(sheets.recent(self.call(), 1)[0].id, sheet)
+        self.assertNotEqual(self.draws("a dog", f"{sheet}/v1", model="moss-turbo")[1], "Claude")
+        self.assertNotEqual(self.draws("a cat", f"{sheet}/v1", model="anima")[1], "Claude")
+
+
 class Several(Desk):
     def test_four_come_without_a_word_and_one_when_an_ai_wants_one(self):
         self.make()

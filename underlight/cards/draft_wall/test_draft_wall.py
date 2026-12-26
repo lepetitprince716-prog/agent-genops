@@ -163,7 +163,7 @@ class Wall(Desk):
         card = shelf.card(CARD)
         for choice in card.choices:
             self.assertEqual(card.standing(card.settings({}, choice), choice), {"shape": "tall"}, choice.id)
-            for shape in ("wide", "square", "tall", "16:9", "9:16"):
+            for shape in ("wide", "square", "tall", "16:9", "9:16", "21:9"):
                 size = card.settings({"shape": shape}, choice)
                 self.assertEqual(card.standing(size, choice), {"shape": shape}, choice.id)
 

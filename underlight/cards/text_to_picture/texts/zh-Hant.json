@@ -16,6 +16,7 @@
  "card.text_to_picture.shape.square": "方形",
  "card.text_to_picture.shape.tall": "直式",
  "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.21:9": "21:9",
  "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.negative": "反向提示詞",
  "card.text_to_picture.seed": "再來一張",

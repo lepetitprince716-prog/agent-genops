@@ -15,7 +15,7 @@ from .gallery import Picture, gallery, sittings
 from .hand import Hand, choice_for, of_sheet
 from .library import Thing, library
 from .memory import Memory
-from .on_sheets import with_sheet
+from .on_sheets import outgrown, with_sheet
 from .worn import trigger
 
 PAGE = 60
@@ -39,10 +39,11 @@ def open_drawer(
     """One page of a drawer, with what belongs to the sheet in hand first."""
     if what == "picture":
         wanted, made = {same(file) for file in among}, narrowed.made_with(call) if model_file or style_file else {}
+        away = frozenset() if narrow else outgrown(call, gallery(call).files())
 
         def fits(picture: Picture) -> bool:
             base, styles = made.get(picture.file, ("", frozenset()))
-            return (not narrow or same(picture.file) in wanted) and (not model_file or base == model_file) and (not style_file or style_file in styles)
+            return picture.file not in away and (not narrow or same(picture.file) in wanted) and (not model_file or base == model_file) and (not style_file or style_file in styles)
 
         page, total, unread = gallery(call).newest(words, after, PAGE, only=fits)
         begins = set(sittings(page))

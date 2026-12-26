@@ -127,6 +127,10 @@
  "cards.batch.vary.strong": "강하게",
  "cards.sets.s-ideas": "아이디어",
  "cards.sets.s-poster": "포스터",
+ "cards.sets.s-wallpaper": "배경화면",
+ "cards.sets.for.9:16": "휴대폰",
+ "cards.sets.for.16:9": "컴퓨터",
+ "cards.sets.for.21:9": "울트라와이드",
  "cards.sets.count": "{count}장",
  "trouble.unknown_set": "{given}(이)라는 설정 세트가 없습니다. 있는 것: {nearest}.",
  "trouble.set_name_taken": "{name}(이)라는 설정 세트가 이미 있습니다."

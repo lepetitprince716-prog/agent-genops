@@ -16,6 +16,7 @@
  "card.text_to_picture.shape.square": "方的",
  "card.text_to_picture.shape.tall": "竖的",
  "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.21:9": "21:9",
  "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.negative": "反向提示词",
  "card.text_to_picture.seed": "再来一张",

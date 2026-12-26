@@ -148,3 +148,6 @@ body.blank-room.feeding::after { display: none }
 .feeding #spread { position: absolute; inset: auto 0 calc(var(--bags-now, 46px) + 8px); z-index: 6; max-height: min(640px, 100dvh - 200px); overflow-y: auto; margin: 0; padding: 10px; gap: 4px 10px; border-radius: 14px; background: var(--card); box-shadow: 0 24px 64px rgb(0 8 12 / .55) }
 .feeding #spread .card { background: none; box-shadow: none; &::after { display: none } &:is(:hover, :focus-visible) { translate: none; background: color-mix(in srgb, var(--text) 8%, transparent) } }
 @media (prefers-reduced-motion: reduce) { .dock { transition: none } }
+/* what an AI wrote for this sentence and is used again: one line, whole in its title */
+.dock .theirs { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 2px; font: var(--type-small); color: inherit; &[hidden] { display: none }
+  & p { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis } & p > span:first-child { font-weight: 600 } & .act { flex: none; min-height: 28px } & wbr, & .act span { display: none } }

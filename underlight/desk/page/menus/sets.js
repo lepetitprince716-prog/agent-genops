@@ -4,6 +4,7 @@ import { desk, model, show } from '../state.js'
 import { presets, set as turnTo, valueOf } from '../dials.js'
 import { batchOf, valueNow } from '../batch/values.js'
 import { icon } from '../icons.js'
+import { listRow, openList } from '../knobs/list.js'
 import { changeSets, keptSets } from './server_side.js'
 
 const NEVER = ['seed', 'prompt', 'idea', 'mark', 'begins', 'picture', 'negative']
@@ -17,10 +18,15 @@ const nowOf = name => name === 'styles' ? (valueOf(name) ?? []) : ['count', 'var
 const fits = one => (!one.model || one.model === model()) && Object.entries({ ...one.model && { styles: [] }, ...inSizes(one.settings, model()) }).every(([name, value]) => alike(nowOf(name) ?? '', value ?? ''))
   && Object.keys(holds()).every(name => name in one.settings || name === 'styles' || ['width', 'height'].includes(name) && 'shape' in one.settings || alike(desk.touched[name], usual(name, model())))
 const isChanged = () => Boolean(desk.model) || Object.keys(holds()).length > 0
-export const nowSet = () => desk.card && isChanged() && keptSets().find(fits) || null
+/** A set for several screens is one set, laid down in the shape that was picked. */
+const inShape = (one, shape) => ({ ...one, settings: { ...one.settings, shape } })
+const shapeNow = one => one.shapes?.find(({ shape }) => fits(inShape(one, shape)))?.shape
+export const nowSet = () => desk.card && isChanged() && keptSets().find(one => one.shapes ? shapeNow(one) : fits(one)) || null
+/** What the slip calls the set that lies there. */
+export const nowCalled = () => { const one = nowSet(); return one && [one.name, one.shapes && shapeNow(one)].filter(Boolean).join(' ') }
 
 let naming = '', gone = null, dragged = ''
-export const setsKey = () => [keptSets(), nowSet()?.id, isChanged(), naming, gone?.id]
+export const setsKey = () => [keptSets(), nowCalled(), nowSet()?.id, isChanged(), naming, gone?.id]
 
 /** What a set holds goes onto the slip; what is as usual there says nothing. */
 function lay(one) {
@@ -65,17 +71,19 @@ function step(event, one) {
 const named = one => h('input', { type: 'text', value: one.name, maxlength: 40, 'aria-label': say('menus.set.name'), autocomplete: 'off', spellcheck: false, onblur: event => call(one, event.target.value),
   onkeydown: event => { event.stopPropagation(); if (event.key === 'Enter' && !composes(event)) call(one, event.target.value); if (event.key === 'Escape') call(one, '') } })
 
+const screens = (anchor, one) => openList(anchor, one.name, ({ close }) => one.shapes.map(({ shape, name }) => listRow({ name, value: shape, on: shape === shapeNow(one), act: () => { close(); lay(inShape(one, shape)) } })))
+
 /** The one that lies there needs no words about what it holds, that stands below. Its place is for the signs then. */
 function chip(one) {
   const on = nowSet()?.id === one.id, lacks = one.lacks.length > 0, signs = (on || lacks) && naming !== one.id
-  const said = [naming === one.id ? named(one) : h('b', { 'data-pen': 'ring' }, one.name), !signs && h('small', {}, one.holds.slice(0, 2).join(' '))]
+  const said = [naming === one.id ? named(one) : h('b', { 'data-pen': 'ring' }, one.name), !signs && h('small', {}, one.shapes ? one.shapes.map(({ shape }) => shape).join(' ') : one.holds.slice(0, 2).join(' '))]
   return h('div', { class: `menu-set ${on ? 'now' : ''} ${lacks ? 'lacks' : ''}`, 'data-id': one.id, draggable: naming !== one.id ? 'true' : null,
     ondragstart: event => { dragged = one.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', one.name) },
     ondragover: event => { if (dragged) event.preventDefault() },
     ondrop: event => { event.preventDefault(); const { left, width } = event.currentTarget.getBoundingClientRect(), all = keptSets().map(({ id }) => id); move(dragged, event.clientX < left + width / 2 ? one.id : all[all.indexOf(one.id) + 1] ?? ''); dragged = '' },
     ondragend: () => { dragged = '' }
   },
-  naming === one.id ? h('span', { class: 'menu-lay' }, ...said) : h('button', { type: 'button', class: 'menu-lay', 'aria-pressed': String(on), title: one.holds.join('\u2002'), disabled: lacks, onclick: () => lay(one), onkeydown: event => step(event, one) }, ...said),
+  naming === one.id ? h('span', { class: 'menu-lay' }, ...said) : h('button', { type: 'button', class: 'menu-lay', 'aria-pressed': String(on), title: one.holds.join('\u2002'), disabled: lacks, onclick: one.shapes ? event => screens(event.currentTarget, one) : () => lay(one), ...one.shapes && { 'aria-expanded': 'false' }, onkeydown: event => step(event, one) }, ...said),
   signs && h('span', { class: 'menu-set-signs' }, lacks && h('small', {}, say('menus.set.lacks')),
     h('button', { type: 'button', 'aria-label': say('menus.set.rename'), title: say('menus.set.rename'), onclick: () => write(one.id) }, icon('pen')),
     h('button', { type: 'button', 'aria-label': say('menus.set.away', { name: one.name }), title: say('menus.set.away', { name: one.name }), onclick: () => forget(one) }, icon('close'))))

@@ -456,6 +456,19 @@ def _with_the_tested_ones(call: Call, card: shelf.Card, choice: shelf.Choice, gi
     return Trouble("choice_not_here", Repair("make", again), setting=holding.name_of(call, card, name), given=was, tested=tested)
 
 
+def written_there(call: Call, like: str, card: shelf.Card, given: dict[str, Any]) -> dict[str, Any]:
+    """What an AI wrote for the same idea on another sheet, also for its other pictures. Nothing for a model that is written to in another way."""
+    sheet, _, version = like.partition("/")
+    its = sheets.read(call, sheet).version(version)
+    if its.card != card.id or its.idea != given["idea"] or not its.prompt or its.written_by in ("", BY):
+        return {}
+    choice = chosen_for(call, card, {**given, "prompt": its.prompt}, None)
+    if choice.writing != card.choice(its.choice).writing:
+        return {}
+    views = batch.views_of(its, its.prompt)
+    return {"prompt": its.prompt, "added": its.added, "written_by": its.written_by, "wrote": its.wrote, **({"views": views} if views else {})}
+
+
 def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:
     """A picture somebody gave on purpose, for which this model's graph has no place, would be left out without a word."""
     for name in thing.values.keys() & takes.given_on_purpose(card.takes):

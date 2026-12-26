@@ -16,6 +16,7 @@
  "card.text_to_picture.shape.square": "square",
  "card.text_to_picture.shape.tall": "tall",
  "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.21:9": "21:9",
  "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.negative": "Negative prompt",
  "card.text_to_picture.seed": "Another try",

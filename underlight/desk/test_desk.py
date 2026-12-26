@@ -1110,6 +1110,23 @@ class Page(unittest.TestCase):
         self.assertIn("addEventListener('click', event => { if (open && event.target.closest?.(KEYS)) close() })", script)
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_sentence_stays_after_the_press_and_takes_the_words_an_ai_wrote_along_until_it_changes(self):
+        code = self.ROOM + """
+            const { isSaid, likeNow, sent } = await import('./at_feed.js')
+            desk.card.models = [{ id: 'm', writing: 'long' }, { id: 'like m', writing: 'long' }, { id: 'other', writing: 'tags' }]
+            Object.assign(desk, { words: 'a fox', model: '', like: { name: 's/v2', words: 'a fox', prompt: 'a fox at dusk', who: 'Claude', choice: 'm' } })
+            const seen = [actions.wanted().like]
+            sent('a fox')
+            seen.push(desk.words, isSaid(), actions.wanted().like)
+            desk.model = 'like m'; seen.push(actions.wanted().like)
+            desk.model = 'other'; seen.push(likeNow())
+            Object.assign(desk, { model: '', words: 'two foxes' }); seen.push(isSaid(), likeNow())
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), ["s/v2", "a fox", True, "s/v2", "s/v2", None, False, None])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

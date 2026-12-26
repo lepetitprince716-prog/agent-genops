@@ -12,7 +12,7 @@ import { change } from './batch/going_on.js'
 import { countNow, qualityNow } from './batch/values.js'
 import { laysOut } from './batch/layout.js'
 import { isBatch, openedIn, picturesOf, promptOf, readOther } from './brothers.js'
-import { atFeed, lastSaid } from './at_feed.js'
+import { atFeed, isSaid, lastSaid, likeNow } from './at_feed.js'
 import { newest } from './feed/feed.js'
 import { fitLine, line, lineKey } from './feed/dock.js'
 import { fox } from './feed/fox.js'
@@ -57,6 +57,10 @@ function slip(id, field, go, change) {
   const text = h('textarea', { id, name: field, rows: 1, oninput: event => { desk[field] = event.target.value; change?.(); show() }, onkeydown: event => {
     if (event.key === 'Enter' && !event.shiftKey && !composes(event)) { event.preventDefault(); go() }
   } })
+  // what was sent already is marked as a whole; a second press sets the cursor
+  let whole = false
+  text.addEventListener('focus', () => { whole = field === 'words' && atFeed() && isSaid(); if (whole) text.select() })
+  text.addEventListener('click', () => { if (whole && text.selectionStart === text.selectionEnd) text.select(); whole = false })
   const read = reading(text), place = h('div', { onclick: () => text.focus() }, text, read.element)
   return { place, text, show(words, about, kind) {
     if (text.value !== words) text.value = words
@@ -362,13 +366,17 @@ function word(words) {
 const ages = (rated, lead, plain, yours) => h('button', { type: 'button', class: 'opt ages', 'data-pen': 'ring', 'aria-pressed': String(Boolean(lead)), disabled: !yours, onclick: () => word(lead ? plain : rated + plain) }, say('words.all_ages'))
 
 /** Over the feed the words and the line under them are one slip of paper, and the menus open from it. */
-const dock = h('div', { class: 'dock' }, fox(), h('div', { class: 'paper' }))
+const dock = h('div', { class: 'dock' }, fox(), h('div', { class: 'paper' })), likePlace = h('div', { class: 'theirs' })
 
 function heedOnce(feeding) {
   dock.hidden = !feeding
-  dock.classList.toggle('has-words', Boolean(desk.words))
+  dock.classList.toggle('has-words', Boolean(desk.words) && !isSaid())
+  if (desk.marks && feeding) { desk.marks = false; if (document.activeElement === idea.text) idea.text.select() }
+  const like = feeding && likeNow()
+  likePlace.hidden = !like
+  fill(likePlace, like && [spoken(), like.name], () => like ? [h('p', { title: like.prompt }, h('span', {}, say('desk.wrote', { who: like.who })), ' ', h('span', { lang: 'en' }, like.prompt)), act('close', say('feed.only_mine'), { title: say('feed.only_mine'), 'aria-label': say('feed.only_mine'), onclick: () => { desk.like = null; show() } })] : [])
   if (feeding === (foot.parentElement === dock)) return
-  if (feeding) { form.prepend(dock); dock.append(idea.place, foot); dock.after(glass) }
+  if (feeding) { form.prepend(dock); dock.append(idea.place, likePlace, foot); dock.after(glass) }
   else { anewPlace.after(foot); head.after(idea.place) }
 }
 

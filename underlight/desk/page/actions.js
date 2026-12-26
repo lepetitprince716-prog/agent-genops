@@ -2,7 +2,7 @@ import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { made } from './begun.js'
-import { belongsToFeed, comesHome, sent, setsOut } from './at_feed.js'
+import { belongsToFeed, comesHome, likeNow, sent, setsOut } from './at_feed.js'
 import { comesBack, staying } from './staying.js'
 import { desk, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view, wordsFor } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
@@ -117,7 +117,7 @@ export function home() {
 
 /** What the words on an empty desk ask for. A name of somebody who is known here calls for them. */
 export function wanted() {
-  const given = { idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' }
+  const like = likeNow()?.name, given = { idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '', ...like && { like } }
   return desk.called?.(given) ?? given
 }
 

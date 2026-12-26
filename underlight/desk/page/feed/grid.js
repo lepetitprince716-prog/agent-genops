@@ -1,6 +1,6 @@
 const FOUR = 4, SMALLEST = 72, WIDEST = 12, NEAR = 40
-/** How far a row may be from the height that was aimed at, the last one and those of four at a glance less than the others, and how small the pictures of a long press are beside them. */
-const MOST = 1.6, LAST = 1.15, TALLER = 1.25, LEAST = .62, MANY = .56
+/** How far a row may be from the height that was aimed at, the last one less than the others, and how small the pictures of a long press are beside them. */
+const MOST = 1.4, LAST = 1.15, FILLS = 1.6, LOW = .6, LEAST = .62, MANY = .56
 /** Of two rows that are equally far from it the one with the larger pictures. */
 const BOLD = 1.15
 /** With four at a glance a row is so high for its width, and two by two they have to be so much larger than in one line. */
@@ -33,6 +33,15 @@ function four({ ratio }, { wide, high, edge, foot, inside }) {
   return block.size > line.size * LARGER ? block : line
 }
 
+/** With four at a glance single pictures lie as those of one press do: as many in a row, and as high. `from` is where the row begins. */
+function row(presses, from, table) {
+  const { wide, high, edge, foot, between } = table, near = presses.slice(from, from + FOUR), next = near.findIndex(({ pictures }) => pictures >= FOUR), single = next < 0 ? near : near.slice(0, next)
+  const ratio = single.reduce((sum, one) => sum + one.ratio, 0) / single.length, across = four({ ratio }, table).across
+  let last = 0, count = 0
+  while (last < single.length && count + single[last].pictures <= across) count += single[last++].pictures
+  return { last: from + Math.max(1, last), lacks: Math.max(0, across - count), ratio, tall: high - edge - foot, room: wide + between }
+}
+
 /** The rows for pictures that are to be `aim` high: a full row takes the height with which it ends at the edge. */
 function laid(presses, aim, table) {
   const { count, wide, edge, foot, inside, between } = table, all = [], lying = presses.map(one => shapeOf(one, one.pictures, table))
@@ -52,10 +61,21 @@ function laid(presses, aim, table) {
   for (let first = 0; first < presses.length;) {
     const { pictures } = presses[first]
     if (isAlone(first) || pictures > 1 && fills(first, first + 1) < aim * LEAST) { lay(first, [pictures === FOUR && isAlone(first) ? four(presses[first], table) : alone(presses[first], aim, table)]); first++; continue }
+    if (count === FOUR && presses.length > 1) {
+      const its = row(presses, first, table), taken = lying.slice(first, its.last), share = taken.reduce((sum, one) => sum + one.share, 0), rest = taken.reduce((sum, one) => sum + one.rest, 0)
+      const even = Math.min((its.room - between * (taken.length + its.lacks) - rest - its.lacks * 2 * edge) / (share + its.lacks * its.ratio), its.tall), full = fills(first, its.last)
+      // a row that lacks one reaches the edge as long as its pictures do not grow far beyond the others
+      const tall = full <= Math.min(its.tall, Math.max(even * FILLS, its.tall * LOW)) ? full : even
+      lay(first, taken.map(({ across, down }, place) => ({ across, size: Math.floor((tall - inside * (down - 1)) / down * presses[first + place].ratio) })))
+      first = its.last
+      continue
+    }
     let last = first + 1
     while (last < presses.length && !isAlone(last) && fills(first, last) > aim) last++
     if (last > first + 1 && aim / fills(first, last) * BOLD > fills(first, last - 1) / aim) last--
-    const tall = Math.min(fills(first, last), aim * (count === FOUR ? first ? TALLER : 1 : last === presses.length ? LAST : MOST))
+    const full = fills(first, last), most = count === FOUR ? 1 : last === presses.length ? LAST : MOST
+    // what cannot reach the edge without growing too large keeps the height of the others
+    const tall = full <= aim * most ? full : aim
     lay(first, lying.slice(first, last).map(({ across, down }, place) => ({ across, size: Math.floor((tall - inside * (down - 1)) / down * presses[first + place].ratio) })))
     first = last
   }

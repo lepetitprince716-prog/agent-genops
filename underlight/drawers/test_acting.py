@@ -6,9 +6,11 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image
+
 from underlight import drawers
 from underlight.cards import drawing, shelf, trying, wearing
-from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, ours, own, sharing, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, gallery, made_up, order, ours, own, sharing, worn
 from underlight.drawers.hand import of_sheet
 from underlight.drawers.library import library
 from underlight.drawers.test_library import Shelf
@@ -103,6 +105,29 @@ class PuttingAway(Pictures):
         with self.assertRaises(Trouble) as raised:
             acting.use_thing(self.page, picture.id, "put_away")
         self.assertEqual(raised.exception.code, "still_in_use")
+
+    def test_a_picture_that_lies_there_larger_is_shown_once_until_the_larger_one_goes(self):
+        output = self.page.places.output
+        output.mkdir(parents=True, exist_ok=True)
+        paper = sheets.new(self.page, "a tram")
+        names = ["1.png", "2.png", "large.png", f"{paper.id}-v4_00001_.png", f"{paper.id}-v4_00002_.png", "stranger-v4_00001_.png"]
+        for name in names:
+            Image.new("RGB", (8, 8)).save(output / name)
+        piece = lambda name: (sheets.Piece(name),)
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", state="done", picture="1.png", pieces=(*piece("1.png"), *piece("2.png")))
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", source="v1", state="done", picture="2.png", pieces=piece("2.png"), width=8, settings={"seed": 7})
+        sheets.add(self.page, paper.id, card="enlarge", choice="", source="v2", state="done", picture="large.png", pieces=piece("large.png"), width=32)
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="", source="v2", state="done", picture=names[4], pieces=piece(names[4]), width=24, settings={"seed": 7})
+        for source, name in (("v4", "same.png"), ("v2", "other.png")):
+            Image.new("RGB", (8, 8)).save(output / name)
+            sheets.add(self.page, paper.id, card="text_to_picture", choice="", source=source, state="done", picture=name, pieces=piece(name), width=24 if source == "v4" else 8, settings={"seed": 7} if source == "v4" else {"seed": 7, "steps": 9})
+        shown = lambda **given: {one["file"] for one in drawer.open_drawer(self.page, "picture", **given).result["items"]}
+        self.assertEqual(shown(), {"1.png", "large.png", "other.png", "same.png", names[5]})
+        self.assertEqual(shown(narrow=True, among=["2.png"]), {"2.png"})
+        for name in ("large.png", names[4], "same.png"):
+            (output / name).rename(output.parent / name)
+        gallery.gallery(self.page).look_again()
+        self.assertEqual(shown(), {"1.png", "2.png", "other.png", names[3], names[5]})
 
     def test_of_four_only_the_one_that_was_gone_on_from_is_asked_about(self):
         paper = sheets.new(self.page, "a tram")

@@ -22,6 +22,7 @@ def draw(
     once_more: Annotated[bool, "The picture on top once more, with everything it was drawn with and a new seed. What was turned since does not count."] = False,
     number: Annotated[int, "Which picture of the version on top is meant, from 1. With settings.vary new ones begin from it."] = 0,
     views: Annotated[list[str], "Whole prompts for pictures 2 to 4, from the person's AI."] = [],
+    like: Annotated[str, "sheet/version: the words an AI wrote there are used again, if the idea is the same."] = "",
 ) -> Answer:
     """Draw what the page shows: the settings of the version on top with the person's own over them. Words an AI wrote stay in use until the person changes the idea."""
     wanted = sets.laid(call, {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet, "number": number})
@@ -29,6 +30,8 @@ def draw(
     chosen = shelf.card(card)
     before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet, **({"views": views} if views else {})}
+    if like and not sheet:
+        given |= drawing.written_there(call, like, chosen, given)
     if number:
         given = {**given, **drawing.from_one(call, given, number), "anew": once_more}
         given["only_one"] = given.get("only_one", False) or once_more and not {"vary", "count"} & {*settings}

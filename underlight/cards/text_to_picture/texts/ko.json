@@ -16,6 +16,7 @@
  "card.text_to_picture.shape.square": "정사각형",
  "card.text_to_picture.shape.tall": "세로",
  "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.21:9": "21:9",
  "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.negative": "네거티브 프롬프트",
  "card.text_to_picture.seed": "다시 한 장",
