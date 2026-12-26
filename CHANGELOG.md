@@ -2,7 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
-- 2026-12-24: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
+- 2026-12-26: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
   - One press brings four pictures, and a dial, Variety, says how different they are. The first is always drawn from the plain words.
   - Drafts, twenty small ones at once, standard and 4K. On an RTX 5080 a 4K picture took about 18 s with MOSS-Image Turbo and 32 s with Krea 2 Turbo from a cold start.
   - A set for wallpapers draws 9:16, 16:9 or 21:9 at up to 3840 pixels, and one press starts again from an older picture with its prompt and settings.
