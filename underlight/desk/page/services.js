@@ -9,7 +9,7 @@ export function services(close) {
     place.hidden = !addons.length
     place.replaceChildren(h('h3', {}, say('addons.title')), h('p', {}, say('addons.about')), ...addons.map(one), ...wrong ? [h('p', { role: 'alert' }, wrong)] : [])
   }
-  const look = async (wrong = '') => { const answer = await ask('list_addons'); if (answer.ok) lay(answer.result.addons, wrong) }
+  const look = async (wrong = '') => { const answer = await ask('list_addons'); if (answer.ok) lay(answer.result.addons, wrong) } // eslint-disable-line own/heard -- the settings stand without the services
   const press = async (event, name, given) => {
     event.target.disabled = true
     const answer = await ask(name, given)

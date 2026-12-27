@@ -10,7 +10,7 @@ const BETWEEN = 250
 /** All pictures on one grid: with a heart, by what drew them, and several at once. */
 export function gallery() {
   let liked = null, model = '', style = '', used = { models: [], styles: [] }, picks = null
-  const only = async on => { liked = on ? (await ask('list_hearts')).result?.files ?? [] : null }
+  const only = async on => { liked = on ? (await ask('list_hearts')).result?.files ?? [] : null } // eslint-disable-line own/heard -- no pictures with a heart are shown, and the button beside it shows all again
   const narrows = (words, all, now, choose) => all.length > 1 && h('span', { class: 'choose' }, h('select', { 'aria-label': words, onchange: event => choose(event.target.value) },
     h('option', { value: '' }, words), ...all.map(({ id, name, count }) => h('option', { value: id, selected: id === now }, `${name}  ${count}`))), icon('more'))
 
@@ -45,7 +45,10 @@ export function gallery() {
   }
 
   async function bringBack(gone, api) {
-    for (const { away } of gone) await ask('use_thing', { id: away, do: 'bring_back' })
+    for (const { away } of gone) {
+      const answer = await ask('use_thing', { id: away, do: 'bring_back' })
+      if (!answer.ok) return api.wrong(answer.trouble)
+    }
     await api.load()
     api.foot(...chosen(api))
   }

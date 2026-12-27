@@ -98,7 +98,12 @@ def open_door(server: Any) -> None:
     @ours
     async def page(request: web.Request) -> web.StreamResponse:
         call = call_of(request)
-        return await off_the_loop(lambda: front_of(PAGE / "index.html", *(chosen.ahead(call, request.query.get("language", "")) if chosen else (call.language, ()))))
+
+        def its_front() -> web.Response:
+            language, letters = chosen.ahead(call, request.query.get("language", "")) if chosen else (call.language, ())
+            return front_of(PAGE / "index.html", language, letters)
+
+        return await off_the_loop(its_front)
 
     @routes.get("/underlight/{folder:page|fonts}{stamp:(@[0-9a-f]+)?}/{path:.+}")
     @ours
@@ -292,8 +297,8 @@ def front_of(path: Path, language: str = "en", letters: tuple[str, ...] = ()) ->
 def scripts_of(html: str) -> list[str]:
     """The address of every script a page starts with: those it names, and all that these import."""
     found = re.findall(r'<script type="module" src="([^"]+)"', html)
-    for address in found:
-        found += [one for one in _imported_by(address) if one not in found]
+    for script in found:
+        found += [one for one in _imported_by(script) if one not in found]
     return found
 
 

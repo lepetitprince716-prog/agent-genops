@@ -1,6 +1,6 @@
 import { fill, h } from '../dom.js'
 import { ask, say, spoken } from '../server.js'
-import { desk, show } from '../state.js'
+import { desk, refused, show } from '../state.js'
 import { act as send } from '../actions.js'
 import { act, envelopes, knobs, knobsKey, missing, nameOf, nameSlip, paper } from './parts.js'
 
@@ -9,7 +9,8 @@ const seen = {}
 
 export async function look(card) {
   const answer = await ask('look_at_card', { card })
-  if (answer.ok) seen[card] = answer.result
+  if (!answer.ok) refused(answer)
+  else seen[card] = answer.result
   show()
   return seen[card]
 }
@@ -89,7 +90,7 @@ export const aside = envelope => {
 }
 
 export async function lookAside() {
-  const answer = await ask('put_away_cards')
+  const answer = await ask('put_away_cards') // eslint-disable-line own/heard -- the other cards stand without the ones put away
   if (answer.ok) desk.putAway = answer.result.cards
   show()
 }

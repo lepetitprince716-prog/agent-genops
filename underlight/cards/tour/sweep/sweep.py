@@ -212,6 +212,22 @@ THEN: dict[str, Callable[[Stand], Any]] = {"a question": ask}
 """What happens once the page is open."""
 
 
+REFUSED = """
+const plain = window.fetch
+window.refused = []
+window.fetch = async (...asked) => {
+  const answer = await plain(...asked), name = String(asked[0]).match(/\\/underlight\\/do\\/(\\w+)/)?.[1]
+  if (name) answer.clone().json().then(({ ok, trouble }) => { if (!ok) window.refused.push([name, trouble?.say ?? '']) }, () => {})
+  return answer
+}
+"""
+UNTOLD = """
+const plain = words => words.replace(/\\s+/g, ''), all = plain(deep(document, 'body, body *').filter(one => !one.children.length || one.shadowRoot).map(one => one.textContent).join('') + document.body.textContent)
+return window.refused.splice(0).filter(([, say]) => !all.includes(plain(say)))
+"""
+"""What the desk refused and the page says nowhere: something stays empty, and nobody learns why."""
+
+
 class Sweep:
     def __init__(self, share: tuple[int, int] = (1, 1), hands: int = 4, shots: Path | None = None, starts: dict[str, str] | None = None) -> None:
         self.share, self.hands, self.shots, self.starts = share, hands, shots, starts or STARTS
@@ -239,6 +255,7 @@ class Sweep:
             self.own.browser = Browser()
             self.own.browser.ask("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
             self.own.browser.ask("Browser.grantPermissions", permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
+            self.own.browser.ask("Page.addScriptToEvaluateOnNewDocument", source=REFUSED)
             self.browsers.append(self.own.browser)
         return self.own.browser
 
@@ -250,12 +267,14 @@ class Sweep:
             THEN[view.start](stand)
             time.sleep(0.4)
         browser.js(STILL)
+        self.own.untold = browser.js(UNTOLD)
         for press in view.way:
             with contextlib.suppress(PageFailed):  # On a busy computer an answer takes a moment.
                 browser.until(CONTROLS + "return found.some(one => one.where === given[0] && one.nth === given[1])", press.where, press.nth, seconds=4)
             if not browser.js(CONTROLS + "const it = found.find(one => one.where === given[0] && one.nth === given[1]); if (!it) return false; it.one.scrollIntoView({ block: 'nearest' }); it.one.focus?.(); it.one.click(); return true", press.where, press.nth):
                 return False
             browser.js(STILL)
+            self.own.untold += browser.js(UNTOLD)
         return True
 
     def visit(self, view: View, language: str, look: dict[str, str], widths: tuple[tuple[int, int], ...]) -> View:
@@ -278,6 +297,7 @@ class Sweep:
                 if self.shots:
                     browser.shot(self.shots / f"{view.number:03}-{language}-{wide}.png")
             view.wrong += [("server", said, str(view)) for said in stand.faults()]
+            view.wrong += [("untold", name, f"{say} [{view}]") for name, say in self.own.untold]
             view.wrong += [("script", said.split("\n")[0][:160], str(view)) for said in browser.said]
         except (PageFailed, TimeoutError) as error:
             view.broken = f"{type(error).__name__}: {error}"

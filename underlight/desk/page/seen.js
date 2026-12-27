@@ -11,7 +11,7 @@ function tell(again = false) {
   const now = JSON.stringify({ page, sheet: desk.sheet?.id ?? '', says: trouble?.say ?? '', buttons })
   if (now === last && !again) return
   last = now
-  ask('page_shows', JSON.parse(now))
+  ask('page_shows', JSON.parse(now)) // eslint-disable-line own/heard -- for the AI only, and the next change sends it again
 }
 
 hear('name', name => { page = name; tell(true) })

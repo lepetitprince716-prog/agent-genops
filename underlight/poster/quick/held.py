@@ -34,11 +34,13 @@ def desk(folder: Path, port: int) -> Iterator[dict[str, Any]]:
     with open(folder / "desk.log", "wb") as log:
         stands = subprocess.Popen([sys.executable, "-B", str(Path(__file__).parent), "stand-in", str(folder / "comfyui"), str(port)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
         try:
+            assert stands.stdin and stands.stdout
             line = stands.stdout.readline()
             if not line:
                 raise RuntimeError(f"the desk did not start:\n{(folder / 'desk.log').read_text('utf-8', 'replace')}")
             yield json.loads(line)
         finally:
+            assert stands.stdin
             stands.stdin.close()
             stands.wait(20)
 

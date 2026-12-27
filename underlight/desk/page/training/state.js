@@ -74,6 +74,8 @@ export async function act(name, given = {}) {
 export async function hearQuestions() {
   const answer = await ask('list_requests')
   if (answer.ok) school.questions = answer.result.requests
+  else if (answer.closed) school.closed = true
+  else school.trouble = answer.trouble
   show()
 }
 

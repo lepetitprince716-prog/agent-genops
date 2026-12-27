@@ -24,6 +24,13 @@ export function show() {
   })
 }
 
+/** Tells the person why there was no answer. */
+export function refused({ closed, trouble }) {
+  if (closed) desk.closed = true
+  else desk.trouble = trouble
+  show()
+}
+
 /** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. A file for a card of one's own is chosen on the card. */
 export const onlyWords = card => Object.values(card.takes).every(what => what === 'words' || what === 'file' && card.own)
 /** Whether a card has what it needs: a picture, unless words are enough or it brings one. */

@@ -1,7 +1,7 @@
 import { h } from '../dom.js'
 import { act, fetchFirst, lift, sendOrKeep, tellOf } from '../actions.js'
 import { ask, say, size } from '../server.js'
-import { desk, isBare, nameOf, pictureAt, show, top, view } from '../state.js'
+import { desk, isBare, nameOf, pictureAt, refused, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
 import { inUse } from '../hand.js'
 import { begun } from '../begun.js'
@@ -166,8 +166,9 @@ view(async () => {
   const last = desk.sheet.versions.findLast(stageOf), now = last && JSON.stringify(last.settings.stage)
   if (!now || now === written || now === asked || last.id === newest || last.touched.includes('stage') && !last.touched.includes('blender')) return
   asked = now
-  const { ok, result } = await ask('open_stage', { sheet, version: last.id })
-  if (ok && element && last.id !== newest) takeIn(element, result, last.id)
+  const answer = await ask('open_stage', { sheet, version: last.id })
+  if (!answer.ok) refused(answer)
+  else if (element && last.id !== newest) takeIn(element, answer.result, last.id)
 })
 
 /** A stage that an AI sets up while the table is free stands there at once. */

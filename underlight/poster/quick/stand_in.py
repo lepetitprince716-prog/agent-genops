@@ -116,7 +116,7 @@ async def serve(home: Path, port: int) -> None:
     # a tool that lies on what a model found cannot open here, so these cards wait for theirs
     waiting = {choice.model for card in shelf.cards().values() if {"lamps", "places", "things"} & {*card.takes.values()} for choice in card.choices}
     for part in (opening, drawing, sys.modules[suits.__module__]):
-        part.missing = lambda call, model, *known, lacks=part.missing: lacks(call, model, *known) if model in waiting else []
+        vars(part)["missing"] = lambda call, model, *known, lacks=part.missing: lacks(call, model, *known) if model in waiting else []
     settings.change(Call("en", "page", places.inside(), Comfy(f"http://127.0.0.1:{port}")), "desk", begun=True)
     found = _somebodys_things(home)
     runner = web.AppRunner(server.app, access_log=None)

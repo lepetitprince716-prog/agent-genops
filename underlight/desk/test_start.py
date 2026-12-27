@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 
 try:
-    from underlight.hub import http_door
+    from underlight.hub.http_door import front_of
 except ImportError:
-    http_door = None
+    front_of = None
 
 PAGE = Path(__file__).with_name("page")
 FONTS = PAGE.parents[1] / "fonts"
@@ -20,14 +20,23 @@ ROOM = "Bring in what only one tool needs with `import()` when that tool opens, 
 
 
 def file_of(address: str) -> Path:
-    folder, name = re.fullmatch(r"/underlight/(page|fonts)(?:@\w+)?/(.+)", address).groups()
+    found = re.fullmatch(r"/underlight/(page|fonts)(?:@\w+)?/(.+)", address)
+    assert found, address
+    folder, name = found.groups()
     return {"page": PAGE, "fonts": FONTS}[folder] / name
 
 
-@unittest.skipUnless(http_door, "needs aiohttp")
+def first(pattern: str, text: str, flags: re.RegexFlag) -> re.Match[str]:
+    found = re.search(pattern, text, flags)
+    assert found, f"there is no {pattern} any more"
+    return found
+
+
+@unittest.skipUnless(front_of, "needs aiohttp")
 class Start(unittest.TestCase):
     def ahead(self, page: str) -> set[Path]:
-        return {file_of(address).resolve() for address in re.findall(r'<link rel="modulepreload" href="([^"]+)"', http_door.front_of(PAGE / page).text)}
+        assert front_of
+        return {file_of(address).resolve() for address in re.findall(r'<link rel="modulepreload" href="([^"]+)"', front_of(PAGE / page).text or "")}
 
     def test_every_script_of_the_start_is_named_in_the_head(self):
         """Without that a browser finds them one layer after the other, and there are nine."""
@@ -51,9 +60,11 @@ class Start(unittest.TestCase):
         from underlight.desk import door
         from underlight.hub import texts
 
+        assert front_of
+
         for language in texts.LANGUAGES:
-            _, letters = door.ahead(None, language)
-            page = http_door.front_of(PAGE / "index.html", language, letters).text
+            _, letters = door.ahead(None, language)  # type: ignore[arg-type]
+            page = front_of(PAGE / "index.html", language, letters).text or ""
             self.assertIn(f'<html lang="{language}"', page)
             self.assertIn(f'href="/underlight/texts/{language}"', page)
             for name in letters:
@@ -63,10 +74,10 @@ class Start(unittest.TestCase):
     def test_one_round_of_questions_stands_before_the_first_view(self):
         """All answers come at once and only when nobody has anything left to ask, so every round is a question that waited for the answer of another."""
         html = (PAGE / "index.html").read_text("utf-8")
-        head = re.search(r"<script>(\{\n.*?)</script>", html, re.S)[1]
+        head = first(r"<script>(\{\n.*?)</script>", html, re.S)[1]
         fetched = re.findall(r'<link rel="preload" href="([^"]+)" as="fetch"', html)
         desk, cast = (PAGE / "desk.js").read_text("utf-8"), (PAGE / "cast" / "cast.js").read_text("utf-8")
-        parts = [re.search(rf"^(?:export )?async function {name}\(\) \{{.*?^\}}", text, re.M | re.S)[0].removeprefix("export ") for name, text in (("open", desk), ("askQuestions", desk), ("people", cast))]
+        parts = [first(rf"^(?:export )?async function {name}\(\) \{{.*?^\}}", text, re.M | re.S)[0].removeprefix("export ") for name, text in (("open", desk), ("askQuestions", desk), ("people", cast))]
         code = """
             const PAGE = { language: 'en', cards: [{ id: 'a', takes: { idea: 'words' } }], guest: {}, asks: [], sheets: [], sheet: null, tasks: [], drawing: [], models: [] }
             const says = path => path.includes('/texts/') ? { language: 'en', texts: { a: 'a' } } : path.endsWith('/operations') ? [{ name: 'list_cast' }] : { ok: true, result: path.includes('open_page') ? PAGE : { requests: [], cast: [] } }
@@ -102,9 +113,9 @@ class Start(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for script in ("server.js", "soon.js"):
                 shutil.copy(PAGE / script, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(code, encoding="utf-8")
-            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, encoding="utf-8", timeout=60, check=False)
         self.assertEqual(done.stderr, "")
         rounds = json.loads(done.stdout)
         self.assertEqual(len(rounds), 1, f"questions stand one behind the other before the desk is seen: {rounds}. Send them ahead in the head of index.html and take them with `sentAhead`")

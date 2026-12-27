@@ -18,7 +18,7 @@ export function titleOf(file) {
   const key = `${spoken()} ${file}`
   if (!titles.has(key)) {
     titles.set(key, fileName(file).replaceAll('_', ' '))
-    ask('about_thing', { id: file }).then(({ ok, result }) => { if (ok) { titles.set(key, result.name); show() } })
+    ask('about_thing', { id: file }).then(({ ok, result }) => { if (ok) { titles.set(key, result.name); show() } }) // eslint-disable-line own/heard -- the name of the file stands there
   }
   return titles.get(key)
 }

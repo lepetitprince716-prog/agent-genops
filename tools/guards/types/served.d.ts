@@ -138,7 +138,7 @@ declare namespace Served {
     open_ai: { ask: string }
     open_colours: { sheet: string, version: string, close?: ((number)[])[] }
     open_desk: { sheet?: string, beside?: boolean }
-    open_drawer: { what: "style" | "base" | "picture", sheet?: string, model?: string, worn?: (string)[], shelf?: string, words?: string, after?: number, narrow?: boolean, among?: (string)[], model_file?: string, style_file?: string }
+    open_drawer: { what: "style" | "base" | "picture", sheet?: string, model?: string, card?: string, worn?: (string)[], shelf?: string, words?: string, after?: number, narrow?: boolean, among?: (string)[], model_file?: string, style_file?: string }
     open_in_blender: { sheet?: string }
     open_page: { sheet?: string, language?: string }
     open_solid_in_blender: { sheet?: string, version?: string, pose?: string }

@@ -205,7 +205,7 @@ export function answered(answer) {
   return sendOrKeep('take_answer', { ...given, answer, written_for })
 }
 
-export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways
+export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways // eslint-disable-line own/heard -- without them the slip offers one way less
 
 /** What the slip of tracing paper gives back: a drawing over the picture, what should be there, and the model and the denoise if they chose them. */
 export async function changePlace(version, { drawing, words, model, denoise, gone }) {

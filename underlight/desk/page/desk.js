@@ -1,7 +1,7 @@
 import { put } from '/underlight/fonts/speaks.js'
 import { putWordsWith } from './dom.js'
 import { ask, broken, hear, listen, offered, speak, spoken, unread } from './server.js'
-import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
+import { desk, followTop, isWall, nameOf, onlyWords, refused, rest, show, top, view } from './state.js'
 import { flip, lay, lift, received, settled, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
@@ -101,7 +101,8 @@ async function learnCards() {
 
 async function askQuestions() {
   const answer = await ask('list_requests', {}, sentAhead('list_requests'))
-  if (answer.ok) desk.questions = answer.result.requests
+  if (!answer.ok) return refused(answer)
+  desk.questions = answer.result.requests
   show()
 }
 
