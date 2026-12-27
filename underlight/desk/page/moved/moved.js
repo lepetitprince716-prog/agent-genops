@@ -40,7 +40,7 @@ export function line(place, { anywhere = false } = {}) {
     grip.focus({ preventScroll: true, focusVisible: false })
     grip.setPointerCapture(event.pointerId)
     place.classList.remove('runs')
-    const { left, width } = place.getBoundingClientRect(), from = event.clientX, began = at
+    const { width } = place.getBoundingClientRect(), from = event.clientX, began = at
     let pulled = false
     grip.onpointermove = move => { pulled ||= Math.abs(move.clientX - from) > 3; if (pulled) to(began + (move.clientX - from) / width) }
     grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; if (!pulled) { place.classList.add('glides'); to(at > .5 ? 0 : 1); setTimeout(() => place.classList.remove('glides'), 500) } }

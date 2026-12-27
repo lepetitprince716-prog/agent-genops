@@ -219,7 +219,7 @@ class Keeper:
         if run.seconds_per_step and not run.rehearsal:
             measured.remember(self.data / "training", {
                 "trainer": self.plan.trainer, "version": self.plan.version, "house": self.plan.house, "base": self.plan.base, "card": run.card, "gb": run.card_gb, **measured.shape(self.plan.values),
-                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": not self.tries, "date": f"{datetime.now():%Y-%m-%d}",
+                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": not self.tries, "date": f"{datetime.now().astimezone():%Y-%m-%d}",
             })
 
     def _note(self, seen: Seen) -> None:

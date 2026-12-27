@@ -1,5 +1,5 @@
 import { put } from '/underlight/fonts/speaks.js'
-import { $, putWordsWith } from './dom.js'
+import { putWordsWith } from './dom.js'
 import { ask, broken, hear, listen, offered, speak, spoken, unread } from './server.js'
 import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
 import { flip, lay, lift, received, settled, tellOf } from './actions.js'

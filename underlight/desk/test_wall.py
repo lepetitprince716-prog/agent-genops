@@ -32,7 +32,7 @@ class Rounds(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name in ("rounds.js", "difference.js"):
                 shutil.copy(WALL / name, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "scene.js").write_text(f"{BEGIN}\nconsole.log(JSON.stringify({what}))", encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         if done.stderr:
@@ -91,7 +91,7 @@ class Frames(unittest.TestCase):
         code = "import { framesIn } from './frames.js'\nconst cut = (width, height, ratio) => { const { columns, wide } = framesIn(32, width, height, ratio), rows = (height - 6) / (wide / ratio + 28); return [32 / columns > rows, rows % 1] }\nconst seen = []\nfor (const [width, ratio] of [[370, 2 / 3], [370, 3 / 2], [340, 2 / 3], [370, 1]]) for (let height = 300; height < 520; height += 7) seen.push(cut(width, height, ratio))\nconsole.log(JSON.stringify(seen))"
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(WALL / "frames.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "scene.js").write_text(code, encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")

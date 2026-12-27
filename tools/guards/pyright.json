@@ -1,0 +1,19 @@
+{
+  "include": ["../.."],
+  "exclude": ["**/node_modules", "**/.*", "**/target"],
+  "extraPaths": ["../..", "../../tools", "../../tests", "../../lab/cwc/src", "../../comfyui/skills/comfyui/scripts", "../../prompt-qa/skills/image-prompt/scripts", "../../prompt-qa/skills/image-qa/scripts", "../../lab/gpt-curator", "../../lab/training", "../../lab/perf"],
+  "executionEnvironments": [
+    { "root": "../../underlight/canvas/cwc", "extraPaths": ["../../underlight/canvas"] },
+    { "root": "../../underlight/training/trainers", "extraPaths": ["../.."] },
+    { "root": "../.." }
+  ],
+  "pythonVersion": "3.10",
+  "pythonPlatform": "All",
+  "typeCheckingMode": "standard",
+  "reportMissingImports": "none",
+  "reportMissingModuleSource": "none",
+  "reportUnusedExpression": "none",
+  "reportUnusedCoroutine": "error",
+  "reportUnhashable": "error",
+  "reportSelfClsParameterName": "none"
+}

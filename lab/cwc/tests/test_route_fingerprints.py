@@ -75,6 +75,6 @@ class RouteFingerprints(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    with open(sys.argv[1], "w") as handle:
+    with open(sys.argv[1], "w", encoding="utf-8") as handle:
         json.dump(fingerprints(), handle, indent=1, sort_keys=True)
         handle.write("\n")

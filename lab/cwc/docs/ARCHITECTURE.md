@@ -416,7 +416,7 @@ otherwise. A user `/object_info` source (`--nodedefs FILE|URL`, a URL is read fr
 
 ### Truth snapshot format
 
-Produced by `tools/oracle` (and later `cwc snapshot --via-frontend`) by instantiating every
+Produced by `tools/oracle` by instantiating every
 node type in a real frontend with `LiteGraph.createNode`.
 
 ```json

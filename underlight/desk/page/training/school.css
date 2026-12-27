@@ -176,7 +176,7 @@ fieldset { border: 0; padding: 0; display: grid; gap: 14px }
 .unable ul { display: grid; gap: 4px; padding: 4px 0; color: var(--lit-soft) }
 .wrote { white-space: pre-wrap; font: var(--type-small); font-family: var(--file); max-height: 40dvh; overflow-y: auto; background: var(--page); border-radius: 8px; padding: 12px var(--space-reach); margin: 8px calc(-1 * var(--space-reach)) 0 }
 .numbers { font-family: var(--values); color: var(--lit-soft) }
-.recipe { padding-top: 14px; display: grid; gap: 14px; --knob-paper: var(--lit); --knob-text: var(--ink); --knob-quiet: var(--lit-soft); --knob-mark: var(--ink); --knob-tick: var(--tick); --knob-yellow: var(--you); --knob-youink: var(--you-ink); --knob-letters: var(--pen) }
+.recipe { padding-top: 14px; display: grid; gap: 14px; --knob-paper: var(--lit); --knob-text: var(--ink); --knob-quiet: var(--lit-soft); --knob-mark: var(--ink); --knob-tick: var(--tick); --knob-yellow: var(--you); --knob-youink: var(--you-ink); }
 .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 20px 40px }
 .values:empty { display: none }
 .knob button[class^=knob], .knob button[class^=knob]:hover:not(:disabled) { background: none; border-radius: 0; padding: 0; min-height: 0 }

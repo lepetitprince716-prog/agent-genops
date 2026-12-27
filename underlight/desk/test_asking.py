@@ -15,7 +15,7 @@ from underlight.cards import shelf
 from underlight.connect import reaching
 from underlight.desk import asking
 from underlight.desk.test_desk import CARD, Desk
-from underlight.hub import client, errands, guests, jobs, listening, operations, places, sheets, watching
+from underlight.hub import client, errands, guests, listening, operations, places, sheets, watching
 from underlight.hub.comfy import Comfy
 
 LATE = "2020-01-01T00:00:00+00:00"

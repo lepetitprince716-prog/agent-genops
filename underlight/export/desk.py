@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts, unseen, watching
+from ..hub import places as folders
 from ..models import DownloadStopped, fetch_file, told_size
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
@@ -680,7 +681,6 @@ def _sheet(call: Call, picture: Any, layout: Any, told: dict[str, Any]) -> bytes
 
 
 def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) -> bytes:
-    import tempfile
 
     from .cut import ground
     from .press import Shape, press_pdf
@@ -698,13 +698,12 @@ def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) 
         for one in _letters(call, layout.composition, fine, picture, part):
             x, y = one.x / fine - layout.frame[0], one.y / fine - layout.frame[1]
             shapes.append(Shape(one.cover, x * mm, y * mm, one.cover.shape[1] / fine * mm, one.cover.shape[0] / fine * mm, one.ink, rows.get(one.words, 100) * mm))
-    with tempfile.TemporaryDirectory(dir=call.places.data) as folder:
+    with folders.ForNow(dir=call.places.data) as folder:
         return press_pdf(Path(folder) / "page.pdf", seen, trim, goes.target.bleed_mm, profile, shapes, edge=edge, registered_as=_listed()["registered_as"], round_cut=goes.target.shape == "circle").read_bytes()
 
 
 def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> bytes:
     """The picture and each line of words, each on a layer with a name. What the picture was before may show what was taken out of it, so it stays here."""
-    import tempfile
 
     import numpy as np
 
@@ -732,7 +731,7 @@ def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: i
         ink[..., :3] = [int(one.ink[at:at + 2], 16) for at in (1, 3, 5)]
         ink[..., 3] = one.cover
         layers.append(Layer(" ".join(one.words.split())[:60], ink, one.x, one.y))
-    with tempfile.TemporaryDirectory(dir=call.places.data) as folder:
+    with folders.ForNow(dir=call.places.data) as folder:
         path = Path(folder) / "layers.psd"
         write_psd(path, (width, height), layers, icc=srgb_profile())
         return path.read_bytes()

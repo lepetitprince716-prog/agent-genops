@@ -13,7 +13,7 @@ from PIL import Image
 from underlight.hub import requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.training import card, checking, choosing, comparison_sheet, connecting, describing, keeping, measured, on_the_page, running, standing, state, trying, tuning, ways
+from underlight.training import card, checking, choosing, comparison_sheet, connecting, describing, keeping, measured, on_the_page, running, standing, state, tuning, ways
 from underlight.training.practice import painting
 from underlight.training.test_training import Home, drawing
 from underlight.training.trainers import about

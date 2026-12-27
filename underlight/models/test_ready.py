@@ -734,8 +734,7 @@ class Damage(Bench):
         })
 
     def test_the_hash_only_when_asked(self):
-        body = self.model(len(BODY))[: len(BODY)]
-        file = self.listing("good", bytes=len(self.model()), sha256=hashlib.sha256(self.model()).hexdigest())
+        self.listing("good", bytes=len(self.model()), sha256=hashlib.sha256(self.model()).hexdigest())
         self.target.parent.mkdir(parents=True)
         changed = bytearray(self.model())
         changed[-1] = 1

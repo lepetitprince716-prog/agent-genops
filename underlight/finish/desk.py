@@ -39,7 +39,6 @@ def find_parts(
     found = paper.version(version) if version else on_top(paper)
     picture = _opened(call, paper.id, before_letters(paper, found).id)
     seen = _seen(call, picture)
-    from . import places
 
     chosen = [place for place in seen if place.part == "face"]
     told = {

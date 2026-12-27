@@ -75,7 +75,7 @@ class Speaks(unittest.TestCase):
     def played(self, code, given=None):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "speaks.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "given.json").write_text(json.dumps(given), encoding="utf-8")
             Path(folder, "try.js").write_text("import { readFileSync } from 'node:fs'\nimport { languageOf, parts } from './speaks.js'\nconst given = JSON.parse(readFileSync('given.json', 'utf8'))\n" + code, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)

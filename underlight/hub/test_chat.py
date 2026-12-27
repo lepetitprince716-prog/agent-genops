@@ -418,7 +418,7 @@ class Chat(unittest.TestCase):
         content = self.reply(1)["result"]["content"]
         self.assertIn("PICTURE: A picture is attached", content[0]["text"])
         self.assertEqual(content[1]["type"], "image")
-        self.desk.picture = lambda path: open("gone")
+        self.desk.picture = lambda path: open("gone", encoding="utf-8")
         self.call(2, "look")
         content = self.reply(2)["result"]["content"]
         self.assertNotIn("attached", content[0]["text"])

@@ -6,7 +6,6 @@ import json
 import posixpath
 import re
 import shutil
-import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -182,7 +181,7 @@ def take(
         raise Trouble("whole_pack_is_there", folder=str(whole))
     before = Before.at(target)
     piece = Piece.of(list(dict.fromkeys([*before.asked, *_known(call, parts, into)])), tests or before.tests)
-    with tempfile.TemporaryDirectory(prefix=f"{placing.PIECE}.", suffix=".disabled", dir=comfyui.nodes) as draft:
+    with places.ForNow(prefix=f"{placing.PIECE}.", suffix=".disabled", dir=comfyui.nodes) as draft:
         ready = Path(draft) / placing.PIECE
         size = piece.write(ready)
         came, stayed = before.bring(target, ready)

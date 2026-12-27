@@ -1,6 +1,6 @@
 import { $, composes, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
-import { desk, canServe, drawnFromWords, filmOf, hears, isBroken, isGoing, isWall, mayRepeat, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
+import { desk, canServe, drawnFromWords, filmOf, hears, isGoing, isWall, mayRepeat, model, mover, onlyWords, show, top, turnedSince, view, wordsFor } from './state.js'
 import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, redraw, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'

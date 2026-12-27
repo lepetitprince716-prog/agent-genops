@@ -28,7 +28,7 @@ from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
 from underlight.training import card, checking, choosing, comparing, describing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, ways, words
 from underlight.training.files import Lock
-from underlight.training.trainers import about, fetching, installing
+from underlight.training.trainers import about, installing
 
 HERE = Path(__file__).parent
 
@@ -819,10 +819,10 @@ class Trained(Home):
         self.assertEqual(raised.exception.code, "training_card_taken_elsewhere")
 
     def test_what_was_paused_before_anything_was_kept_begins_from_the_start(self):
-        for run, words in ((state.Run(100, 50, 16, state="paused", why="person", part=1), "from the start"), (state.Run(100, 50, 16, state="waiting", why="game", who="Blender", lost=3, part=1), "from the start"),
+        for run, told in ((state.Run(100, 50, 16, state="paused", why="person", part=1), "from the start"), (state.Run(100, 50, 16, state="waiting", why="game", who="Blender", lost=3, part=1), "from the start"),
                            (state.Run(100, 50, 16, state="paused", why="cut_off", part=1), "from the start"), (state.Run(100, 50, 16, state="paused", why="person", step=50, resume_step=50, resume="x", part=1), "step 50")):
             said = running.sentence(self.call, run)
-            self.assertIn(words, said)
+            self.assertIn(told, said)
             self.assertNotIn("step 0", said)
 
     def test_a_try_that_fails_says_why_and_the_next_one_begins_anew(self):

@@ -54,6 +54,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install optional Pillow
-        run: python -m pip install --no-cache-dir pillow
+        run: python -m pip install --no-cache-dir pillow==13.0.0
       - name: Full unit tests
         run: python -B -m unittest discover -s tests -v

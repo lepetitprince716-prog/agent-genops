@@ -1,4 +1,3 @@
-import { say } from './hub.js'
 import { h, ringed } from './signs.js'
 import { heed, step, turn } from './said.js'
 import { facts, widget } from './sheet.js'

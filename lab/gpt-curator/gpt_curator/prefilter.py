@@ -129,7 +129,7 @@ def _gate_rows(stdout):
                 rows.append((name, verdict))
         if rows:
             return rows, True
-        raise GateError("SFW gate returned no JSON results or PASS/FAIL lines.")
+        raise GateError("SFW gate returned no JSON results or PASS/FAIL lines.") from None
 
     rows = []
     if isinstance(payload, dict) and isinstance(payload.get("results"), list):

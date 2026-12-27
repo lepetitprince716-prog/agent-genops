@@ -82,7 +82,8 @@ async function feel(going) {
   }
 }
 
-/** `sent`: the same question, on its way already. */
+/** `sent`: the same question, on its way already.
+ * @type {Served.Ask} */
 export async function ask(name, given = {}, sent = null) {
   let going = true
   const slow = setTimeout(() => feel(() => going), 1000)

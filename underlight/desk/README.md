@@ -52,7 +52,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - `kind` in `work.js` names what the words sheet shows now, and `press()` what its button does. A new state is one value of `kind`.
 - The newest version and all it came from are the main line of the way; the rest lies at its side. `did()` in `way.js` finds the words for a step.
 - A button appears only while the server offers its operation (`desk.offers`).
-- A button that begins with a download says so itself, in a second line: `first` in `press()`, or the `way` given to `button()` in `finish/beside.js`. Then one press does both, with `sendOrKeep(name, given, true)`.
+- A button that begins with a download says so itself, in a second line: `first` in `press()`, or the `way` given to `button()` in `page/finish/beside.js`. Then one press does both, with `sendOrKeep(name, given, true)`.
 - The name of a model is `what it does for the person (Name, what else has to be known)`. The part in brackets stands small behind it.
 - A tool that waits for its model has a second sentence, `card.<id>.waits`, for what will be there afterwards. The first sentence would tell people to use what does not lie there yet.
 - `draw` with `anything` is for somebody without an idea, and with `gone` for a marked place that shall only be emptied. The words for both come from the card.
@@ -62,7 +62,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 
 ## Themes
 
-- `Underlight` by night is what `page/room.css` says, and `training/room.css` and `drawers/drawers.css` for those two. Everything else comes from `/underlight/theme.css`, which is empty for whoever chose nothing. There is no class for day or night: a rule that differs by the hour is a named colour, or `--bright`, 0 or 1.
+- `Underlight` by night is what `page/room.css` says, and `page/training/room.css` and `page/drawers/drawers.css` for those two. Everything else comes from `/underlight/theme.css`, which is empty for whoever chose nothing. There is no class for day or night: a rule that differs by the hour is a named colour, or `--bright`, 0 or 1.
 - A new colour on the page gets a name in `room.css` and a line in `palette.py`, and one in `themes.json` for Underlight by day. What is read or pressed is added to `WORDS` or `SIGNS`, and `test_themes.py` measures it in every theme and in 300 random ones.
 - A preset is four colours, a paper (`page/themes/<name>.svg`) and what it sets by hand for night and for day. Each has one colour for what the person touched, and nothing else has it.
 - Next to the picture everything is nearly grey: `--glow` and `--mat` hardly take the colour of the room.

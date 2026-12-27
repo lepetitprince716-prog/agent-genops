@@ -9,7 +9,7 @@ import shutil
 import struct
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from . import state

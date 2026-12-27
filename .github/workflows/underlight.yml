@@ -7,12 +7,14 @@ on:
       - "underlight/**"
       - "addons/**"
       - "comfyui/skills/comfyui/data/errors.json"
+      - "midjourney/scripts/**"
       - ".github/workflows/underlight.yml"
   pull_request:
     paths:
       - "underlight/**"
       - "addons/**"
       - "comfyui/skills/comfyui/data/errors.json"
+      - "midjourney/scripts/**"
       - ".github/workflows/underlight.yml"
 
 permissions:
@@ -47,7 +49,7 @@ jobs:
         with:
           python-version: ${{ matrix.computer.python }}
       - name: Install what ComfyUI brings
-        run: python -m pip install aiohttp numpy packaging pillow scipy
+        run: python -m pip install aiohttp==3.14.5 numpy==2.2.6 packaging==26.4 pillow==12.3.0 scipy==1.15.3
       - name: Tests of every part
         run: python -B check.py --share ${{ matrix.share }}/5
 

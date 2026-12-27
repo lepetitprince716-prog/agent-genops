@@ -8,7 +8,7 @@ from typing import Literal, get_args
 import numpy as np
 
 from .contours import calm_surface, clean_contours, find_contours, resize, working_shape
-from .paper import are_lines, lift_marks
+from .paper import lift_marks
 from .sheet import find_sheet, is_old_photo, looks_like_paper, rim, straighten
 from .strokes import recover_strokes
 from .tone import drop_tone

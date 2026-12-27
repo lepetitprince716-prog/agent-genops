@@ -30,7 +30,7 @@ class Plain(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, "plain.js").write_text((HERE / "plain.js").read_text(encoding="utf-8").replace("import { app } from '/scripts/app.js'", ""), encoding="utf-8")
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(TRY, encoding="utf-8")
             done = subprocess.run(["node", "try.js", json.dumps(page)], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")

@@ -1,6 +1,7 @@
 import { joined } from './held.js'
 
-/** What the server last said, and the words and settings the person has not sent yet. */
+/** What the server last said, and the words and settings the person has not sent yet.
+ * @type {{ sheet: Served.Sheet | null, trouble: Served.Trouble | null, [name: string]: any }} */
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], answered: '', trouble: null, offers: new Set(),

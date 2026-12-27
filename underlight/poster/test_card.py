@@ -2,7 +2,6 @@ import copy
 import hashlib
 import http.server
 import json
-import sys
 import tempfile
 import threading
 import unittest
@@ -11,7 +10,6 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-import numpy as np
 from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas

@@ -360,9 +360,10 @@ try {
 
 def on_the_graphics_card(picture: np.ndarray, found: Forms, lamp_sets: list[tuple[Lamp, ...]]) -> list[np.ndarray]:
     """The same picture, lit by the page's own rule in a browser."""
+    none_here = posters.BrowserNotFound if posters else Trouble
     try:
         browser = posters.find_browser()
-    except (posters.BrowserNotFound if posters else Trouble):
+    except none_here:
         raise unittest.SkipTest("no Edge or Chrome on this computer, so the page's rule cannot be tried") from None
     height, width = picture.shape[:2]
     rgba = np.dstack([(picture * 255).round().astype(np.uint8), np.full((height, width), 255, np.uint8)])

@@ -40,7 +40,7 @@ def train_take_out(
     recipe, place = Recipe(**job.recipe), state.folder(call, job.id)
     out = next(path for n in range(1, 1000) if not (path := there / f"{_plain(job.name) or job.id}{'' if n == 1 else f' {n}'}").exists())
     try:
-        for picture, again in ((picture, again) for picture in job.kept_pictures for again in range(job.turns(picture))):
+        for picture, again in [(one, again) for one in job.kept_pictures for again in range(job.turns(one))]:
             file = out / "pictures" / f"{Path(picture.file).stem}{f'-{again + 1}' if again else ''}{Path(picture.file).suffix}"
             file.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(place / "pictures" / picture.file, file)

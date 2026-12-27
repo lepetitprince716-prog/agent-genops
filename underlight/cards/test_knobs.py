@@ -24,9 +24,9 @@ class Knobs(GoingOn):
         """A sheet whose picture wears styles, without the files of any."""
         sheet = self.first(model=model)
         top = self.top(sheet)
-        sheets.change(self.page, sheet, top.id, settings={**top.settings, "styles": [{"name": name, "strength": strength, "trigger": ""} for name, strength in styles]}, **known)
-        for name, act in {"known": title_and_best, "fitted": lambda call, choice, settings, given: {name: settings[name] for name in wearing.NAMES if name in settings}}.items():
-            patch = mock.patch.object(wearing, name, side_effect=act)
+        sheets.change(self.page, sheet, top.id, settings={**top.settings, "styles": [{"name": style, "strength": strength, "trigger": ""} for style, strength in styles]}, **known)
+        for method, act in {"known": title_and_best, "fitted": lambda call, choice, settings, given: {name: settings[name] for name in wearing.NAMES if name in settings}}.items():
+            patch = mock.patch.object(wearing, method, side_effect=act)
             patch.start()
             self.addCleanup(patch.stop)
         return sheet

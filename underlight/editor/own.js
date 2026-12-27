@@ -10,7 +10,8 @@ const watched = new ResizeObserver(layAgain)
  *  With `over` it lies over the whole sheet below the head, takes no room and lets clicks through.
  *  `label` is what ComfyUI calls it to a person.
  *  It takes no part in the job or the file, and stays through a visit inside and in another tab. The same name again exchanges the element.
- *  Returns a function that takes it away. */
+ *  Returns a function that takes it away.
+ *  @param {{ head?: boolean, grow?: boolean, over?: boolean, label?: string }} [how] */
 export function own(node, name, element, { head = false, grow = false, over = false, label } = {}) {
   if (head || over) return intoStrip(node, name, element, head ? 'ul-head' : 'ul-over')
   const there = node.widgets?.find(each => each.name === name)

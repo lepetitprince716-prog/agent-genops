@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths:
       - "lab/cwc/**"
+      - "comfyui/workbench/dist/**"
       - ".github/workflows/cwc.yml"
   pull_request:
     paths:
       - "lab/cwc/**"
+      - "comfyui/workbench/dist/**"
       - ".github/workflows/cwc.yml"
 
 permissions:

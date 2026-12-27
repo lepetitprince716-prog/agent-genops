@@ -1,7 +1,7 @@
 import { hands } from './hands.js'
 import { ask, hear, listening } from './server.js'
 import { desk, drewWith, followTop, listenToHand, model, nameOf, show, turnedSince } from './state.js'
-import { act, lift } from './actions.js'
+import { lift } from './actions.js'
 import { dials, own, valueOf } from './dials.js'
 
 const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'apartOn', 'keepsOn', 'savingOn']

@@ -36,7 +36,7 @@ class Plan(unittest.TestCase):
         """Each case is sheets, room and whether it is the window beside a chat. Every plan is whole, in the room and without overlaps."""
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(TRY, encoding="utf-8")
             done = subprocess.run(["node", "try.js", json.dumps(cases)], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
@@ -83,7 +83,7 @@ class Plan(unittest.TestCase):
         file = {"start": [0, 0, 225, 330], "words": [0, 380, 225, 370], "one": [280, 0, 340, 330], "two": [680, 0, 340, 330], "steps": [280, 380, 740, 370], "last": [1080, 0, 450, 750]}
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(TRY, encoding="utf-8")
             needs = {"start": 260, "words": 370, "one": 420, "two": 300, "steps": 230, "last": 380}
             boxes = json.loads(subprocess.run(["node", "try.js", json.dumps(file), json.dumps(needs)], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
@@ -94,7 +94,7 @@ class Plan(unittest.TestCase):
     def test_beside_a_chat_a_part_comes_after_all_it_gets_something_from(self):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text("""import { inOrder } from './plan.js'
 const flow = [['read', 'start'], ['start', 'move'], ['steps', 'move'], ['move', 'last'], ['outside', 'read']]
 console.log(JSON.stringify([inOrder(['start', 'read', 'move', 'steps', 'last'], flow), inOrder(['b', 'a'], []), inOrder(['a', 'b'], [['a', 'b'], ['b', 'a']])]))""", encoding="utf-8")
@@ -112,7 +112,7 @@ console.log(JSON.stringify([inOrder(['start', 'read', 'move', 'steps', 'last'], 
     def test_a_title_inside_gets_the_room_it_needs_from_the_window_or_from_the_picture(self):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text("""import { loosen } from './plan.js'
 const boxes = new Map(Object.entries({ first: [0, 0, 200, 90], under: [0, 100, 200, 90], next: [240, 0, 200, 90], wide: [240, 100, 440, 90], other: [480, 0, 200, 90], last: [720, 0, 500, 300] }))
 const out = (tight, room) => Object.fromEntries([...loosen(boxes, new Map(Object.entries(tight)), room, ['last', 360])].map(([id, box]) => [id, [box[0], box[2]]]))
@@ -126,7 +126,7 @@ console.log(JSON.stringify([out({ under: 30, next: 20 }, 100), out({ under: 30, 
     def test_inside_the_picture_takes_the_room_at_its_right_and_no_more(self):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "plan.js", folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text("import { widen } from './plan.js'\nconsole.log(JSON.stringify([[1590, 740], [1590, 500], [1300, 740]].map(([wide, high]) => widen([900, 0, 400, 340], { ratio: 1.5, chrome: 74 }, { wide, high }))))", encoding="utf-8")
             boxes = json.loads(subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
         self.assertEqual(boxes, [[900, 0, 690, 534], [900, 0, 639, 500], [900, 0, 400, 340]])

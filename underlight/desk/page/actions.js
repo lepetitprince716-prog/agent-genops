@@ -7,6 +7,7 @@ import { comesBack, staying } from './staying.js'
 import { desk, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view, wordsFor } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
 
+/** @type {Served.Ask} */
 export async function act(name, given = {}) {
   asking++
   const answer = await ask(name, given)
@@ -179,7 +180,7 @@ export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, she
 
 const notHere = trouble => ['model_missing', 'model_half_here', 'model_incomplete', 'model_elsewhere'].includes(trouble?.code)
 
-/** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
+/** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. @type {Served.Ask} */
 export async function sendOrKeep(name, given, told = false) {
   const drawn = await send(name, given)
   if (drawn || !notHere(desk.trouble)) return drawn

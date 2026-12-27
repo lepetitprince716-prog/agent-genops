@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -321,7 +322,7 @@ GLPAT_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
 class SecretScanRedactionTests(unittest.TestCase):
     """Findings are printed with sensitive paths redacted, or not at all."""
 
-    def staged_secret_scan(self, repo: SyntheticRepo, scanner: str | None) -> "subprocess.CompletedProcess[str]":
+    def staged_secret_scan(self, repo: SyntheticRepo, scanner: str | None) -> subprocess.CompletedProcess[str]:
         env = dict(repo.env)
         if scanner is not None:
             env["SECRET_SCAN_REDACT_SCANNER"] = scanner

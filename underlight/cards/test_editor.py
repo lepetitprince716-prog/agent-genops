@@ -110,9 +110,9 @@ class Turned(unittest.TestCase):
 
     def played(self, scene):
         with tempfile.TemporaryDirectory() as folder:
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             for name, code in STAGE.items():
-                Path(folder, name).write_text(code)
+                Path(folder, name).write_text(code, encoding="utf-8")
             for name in ("sheet.js", "live.js", "lamps.js", "aside.js", "said.js"):
                 Path(folder, name).write_text(CODE[name].replace("/scripts/", "./").replace("/underlight/page/", "./"), encoding="utf-8")
             Path(folder, "table_itself.js").write_text(CODE["table.js"].replace("/scripts/", "./"), encoding="utf-8")

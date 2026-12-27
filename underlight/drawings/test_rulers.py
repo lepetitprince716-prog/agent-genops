@@ -33,9 +33,9 @@ class Rulers(unittest.TestCase):
             for script in PAGE.glob("*.js"):
                 shutil.copy(script, folder)
             Path(folder, "finish").mkdir()
-            Path(folder, "finish", "beside.js").write_text("export const styled = () => {}, ruler = (dial, held, set) => ({ dial, held, set })")
-            Path(folder, "taking.js").write_text("import { desk } from './state.js'\nexport const linesCard = () => desk.cards[0]")
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "finish", "beside.js").write_text("export const styled = () => {}, ruler = (dial, held, set) => ({ dial, held, set })", encoding="utf-8")
+            Path(folder, "taking.js").write_text("import { desk } from './state.js'\nexport const linesCard = () => desk.cards[0]", encoding="utf-8")
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "scene.js").write_text(STAGE.replace("CARD", json.dumps({"id": card.id, "settings": numbers})) + scene + "\nprocess.exit(0)", encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")

@@ -62,7 +62,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
   const setting = new Setting(given, () => later()), starts = given.starts ?? {}
-  let now = structuredClone(given.stage), known = now, picked = begun ? given.stage.things.find(thing => thing.shape === 'figure')?.name ?? '' : given.picked ?? '', standing = [], visible = [], within = '', seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
+  let now = structuredClone(given.stage), known = now, picked = begun ? given.stage.things.find(thing => thing.shape === 'figure')?.name ?? '' : given.picked ?? '', standing = [], visible = [], within = '', seeing = null, drawn = null, due = 0, gone = false, saving = 0, busy = null, shaped = '', shoulder = ''
   const past = []
 
   const named = name => now.things.find(thing => thing.name === name)
@@ -71,7 +71,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   /** Everything a hand does ends here. `held` names what the person takes for themselves. */
   function change(next, ...held) {
     now = { ...now, ...next, held: [...new Set([...(now.held ?? []), ...held])] }
-    moved = hint.hidden = true
+    hint.hidden = true
     later()
     clearTimeout(saving)
     saving = setTimeout(save, SLOW)
@@ -306,7 +306,6 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     changeThing(thing.name, { on: land.on?.thing.name ?? '', at: land.on && land.on.thing.shape !== 'stairs' ? setting.spotOn(thing, land.on, at2) : at2, ...(busy.fresh && thing.shape === 'wall' && places().wall(at2)) })
   }
 
-  const restsOn = (thing, name, seen = 0) => Boolean(thing.on) && seen < 9 && (thing.on === name || restsOn(named(thing.on) ?? {}, name, seen + 1))
 
   function turnTo(at) {
     const here = one(picked), place = seeing.onLevel(at, here.figure ? groundOf(here) : here.foot[1])
@@ -538,7 +537,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     canvas = plain
     drawn = new Flat(canvas, setting)
   }
-  const pieces = shelf({ element: $('.shelf'), pieces: begun && ['figure', 'two'], set, given, say, picture, put: (shape, event) => put(shape, event) })
+  shelf({ element: $('.shelf'), pieces: begun && ['figure', 'two'], set, given, say, picture, put: (shape, event) => put(shape, event) })
 
   /** From the shelf: a touch puts it into the middle, a pull takes it along onto the stage. */
   function put(shape, event) {
@@ -631,7 +630,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   /** What somebody else set meanwhile, such as the person's AI, with the words it wrote for the model. */
   host.take = (answer, words = '') => {
     if (words) showPrompt(words)
-    moved = hint.hidden = true
+    hint.hidden = true
     const before = known, going = busy && !busy.still
     known = structuredClone(answer.stage)
     // a step back takes away what the hand is doing, not what came meanwhile
