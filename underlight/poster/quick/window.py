@@ -11,6 +11,7 @@ from .. import browser
 
 WIDE, HIGH = 1440, 900
 _PATIENCE = 60
+_WORK = 9.7
 FLAGS = (*silent.quiet("127.0.0.1"), *browser._PIPE)
 EYE = Path(__file__).with_name("eye.js").read_text(encoding="utf-8")
 
@@ -31,13 +32,18 @@ class Window(browser.Page):
     def slower(self, times: float) -> None:
         self.call("Emulation.setCPUThrottlingRate", rate=max(times, 1))
 
+    def pace(self) -> float:
+        """How this computer runs just now, beside the one the limit was set on: 1 is as fast, 2 half as fast. Whatever else runs here counts too."""
+        self.goes_blank()
+        return self.evaluate("eye.work()") / _WORK
+
     def _opens(self, address: str) -> None:
         self._loaded = False
         self.call("Page.navigate", url=address)
         while not self._loaded:
             self._receive()
 
-    def leaves(self) -> None:
+    def goes_blank(self) -> None:
         self._opens("about:blank")
 
     def goes_to(self, address: str) -> float:

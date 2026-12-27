@@ -1,4 +1,4 @@
-"""The whole desk without ComfyUI: `python -m underlight.poster.quick.stand_in <empty folder> <port>`. It answers what our doors ask a ComfyUI for, and nothing it is asked to draw ever arrives."""
+"""The whole desk without ComfyUI: `python underlight/poster/quick stand-in <empty folder> <port>`. It answers what our doors ask a ComfyUI for, and nothing it is asked to draw ever arrives. Of ComfyUI's own packages it needs torch and scipy, loaded from the start as they are there."""
 from __future__ import annotations
 
 import asyncio
@@ -7,11 +7,12 @@ import os
 import random
 import struct
 import sys
+from importlib import import_module
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
-KINDS = ("checkpoints", "diffusion_models", "text_encoders", "vae", "loras", "controlnet", "upscale_models", "embeddings", "clip_vision", "detection", "custom_nodes")
+KINDS = ("checkpoints", "diffusion_models", "text_encoders", "vae", "loras", "controlnet", "upscale_models", "embeddings", "clip_vision", "detection", "geometry_estimation", "background_removal", "custom_nodes")
 WORDS = ("清晨的盐田，一个人用扫帚扫着天上的倒影", "a fox under a paper lamp", "在补一只像山那么大的袜子", "an old tram in the rain, seen from above", "夜里的渔港，灯都亮着", "a letter that turns into a bird")
 SHAPES = ((1216, 832), (832, 1216), (1024, 1024), (1536, 864))
 
@@ -104,14 +105,18 @@ async def serve(home: Path, port: int) -> None:
     from ...models import suits
 
     server = _comfyui(home, port, web)
+    for its_own in ("numpy", "scipy.ndimage", "scipy.signal", "torch"):
+        import_module(its_own)
     places._LAST_START = home / "last_start.json"
     with http_door.beside(server) as beside:
         for part in (http_door, *parts):
             if hasattr(part, "open_door"):
                 part.open_door(beside)
     server.app.add_routes(_as_comfyui_answers(web, pretend.NODES))
+    # a tool that lies on what a model found cannot open here, so these cards wait for theirs
+    waiting = {choice.model for card in shelf.cards().values() if {"lamps", "places", "things"} & {*card.takes.values()} for choice in card.choices}
     for part in (opening, drawing, sys.modules[suits.__module__]):
-        part.missing = lambda *_, **__: []
+        part.missing = lambda call, model, *known, lacks=part.missing: lacks(call, model, *known) if model in waiting else []
     settings.change(Call("en", "page", places.inside(), Comfy(f"http://127.0.0.1:{port}")), "desk", begun=True)
     found = _somebodys_things(home)
     runner = web.AppRunner(server.app, access_log=None)
@@ -122,5 +127,5 @@ async def serve(home: Path, port: int) -> None:
     os._exit(0)
 
 
-if __name__ == "__main__":
-    asyncio.run(serve(Path(sys.argv[1]).resolve(), int(sys.argv[2])))
+def main() -> None:
+    asyncio.run(serve(Path(sys.argv[2]).resolve(), int(sys.argv[3])))

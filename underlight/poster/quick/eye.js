@@ -1,15 +1,24 @@
 // Says when a view is finished: opened, everything it asked for is there, and nothing in it has changed since. `eye.wait()` gives that moment, on the clock of the page.
-const eye = window.eye = { asked: 0, answered: 0, changed: 0, went: [], roots: [] }
+(() => {
+const eye = window.eye = { asked: 0, answered: 0, changed: 0, troubles: [], went: [], roots: [] }
 const QUIET = 250, LONGEST = 15000
-const watched = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src', 'hidden'] }
-const looks = new MutationObserver(() => { eye.changed = performance.now() })
+const watched = { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['src', 'hidden'] }
+const isSeen = place => Boolean((place.host ?? (place.nodeType === Node.ELEMENT_NODE ? place : place.parentElement))?.checkVisibility({ visibilityProperty: true }))
+// what is written once more as it was, or into something nobody sees, is no change
+const looks = new MutationObserver(all => {
+  if (all.some(({ type, target, attributeName, oldValue }) => type === 'attributes' ? oldValue !== target.getAttribute(attributeName) && (attributeName === 'hidden' || isSeen(target)) : isSeen(target))) eye.changed = performance.now()
+})
 const watch = root => { eye.roots.push(root); looks.observe(root, watched) }
 watch(document)
 const { attachShadow } = Element.prototype, { fetch } = window
 Element.prototype.attachShadow = function (given) { const root = attachShadow.call(this, given); watch(root); return root }
 window.fetch = async (...given) => {
   eye.asked++
-  try { return await fetch(...given) } finally { setTimeout(() => { eye.asked--; eye.answered = performance.now() }) }
+  try {
+    const answer = await fetch(...given)
+    if (String(given[0]).includes('/underlight/do/')) answer.clone().json().then(({ ok, trouble }) => { if (!ok) eye.troubles.push(`${given[0]}: ${trouble.say}`) })
+    return answer
+  } finally { setTimeout(() => { eye.asked--; eye.answered = performance.now() }) }
 }
 const all = css => eye.roots.flatMap(root => root.isConnected ? [...root.querySelectorAll(css)] : [])
 const inSight = one => {
@@ -28,7 +37,10 @@ eye.wait = async () => {
     await frame()
     if (!still()) since = 0
     else if (!since || seen !== eye.changed) { since = performance.now(); seen = eye.changed }
-    else if (!eye.asked && performance.now() - Math.max(since, eye.answered) > QUIET) return since
+    else if (!eye.asked && performance.now() - Math.max(since, eye.answered) > QUIET) {
+      if (eye.troubles.length) throw new Error(`a trouble instead of the view: ${eye.troubles.join(', ')}`)
+      return since
+    }
   }
   throw new Error(`never at rest: ${JSON.stringify({ asked: eye.asked, fonts: document.fonts.status, opening: document.body?.className })}`)
 }
@@ -40,3 +52,18 @@ eye.press = async css => {
   place.click()
   return await eye.wait() - began
 }
+
+/** Milliseconds this browser takes right now for a page of our own making: words cut and sorted, a thousand boxes laid out. */
+eye.work = () => {
+  const took = Array.from({ length: 7 }, () => {
+    const began = performance.now(), place = document.createElement('div')
+    const words = Array.from({ length: 6000 }, (_, at) => String(Math.sin(at) * 1e6)).sort().map(word => word.replace(/\d{3}/g, '$&,'))
+    place.innerHTML = words.slice(0, 1000).map(word => `<p style="display:inline-block;padding:2px"><b>${word}</b> ${word}</p>`).join('')
+    document.body.append(place)
+    const high = place.offsetHeight
+    place.remove()
+    return performance.now() - began + high * 0
+  }).sort((one, other) => one - other)
+  return took[1]
+}
+})()
