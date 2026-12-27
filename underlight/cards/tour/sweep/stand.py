@@ -214,12 +214,6 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
         done.clear()
         return web.json_response(told)
 
-    @routes.get("/stand/drawing")
-    async def drawing(_: web.Request) -> web.Response:
-        from underlight.hub import operations
-
-        return web.json_response([one.name for one in operations.offered("page") if one.draws])
-
     @routes.get("/stand/writing")
     async def writing(_: web.Request) -> web.Response:
         from underlight.hub import operations

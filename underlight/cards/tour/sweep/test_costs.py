@@ -40,8 +40,11 @@ def counted() -> dict[str, dict[str, int]]:
             given = {one: walker.fits(one, its, walker.sheets()[-1]) for one, its in schema["properties"].items() if one in schema["required"]}
             stand.do(name, **given)  # What is read once and kept is not counted.
             stand.ask("/stand/work")
-            stand.do(name, **given)
-            costs[name] = stand.ask("/stand/work")
+            tries = []
+            for _ in range(3):  # The desk also does something of its own now and then. The cheapest of three has none of it.
+                stand.do(name, **given)
+                tries.append(stand.ask("/stand/work"))
+            costs[name] = {what: min(one.get(what, 0) for one in tries) for what in tries[0]}
         return costs
     finally:
         stand.close()

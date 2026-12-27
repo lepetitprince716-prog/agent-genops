@@ -24,6 +24,8 @@ window.twice = []
 const underway = [], writes = new Set(given[2])
 window.fetch = async (...asked) => { window.pending++; const what = asked[1]?.method === 'POST' && writes.has(String(asked[0]).split('?')[0].split('/').at(-1)) && asked[0] + asked[1].body; if (what && underway.includes(what)) window.twice.push(what); underway.push(what); try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * given[1])); return answer } finally { window.pending--; underway.splice(underway.indexOf(what), 1) } }
 """
+ONCE = ["ask_ai", "open_ai", "connect_ai", "start_setup", "restart_comfyui", "add_pack", "try_pack_again", "get_trainer", "train_run", "train_again", "train_compare", "train_words"]
+"""What sets a program, a download or somebody's paid AI going. Two presses of Generate are two orders, and a version put on top twice lies there once."""
 SETTLED = """
 for (let n = 0, calm = 0; n < 200 && calm < 5; n++) { await new Promise(done => setTimeout(done, 60)); calm = window.pending ? 0 : calm + 1 }
 """
@@ -58,8 +60,7 @@ class Hand(unittest.TestCase):
         with contextlib.closing(stand):
             browser.ask("Emulation.setDeviceMetricsOverride", width=1280, height=1000, deviceScaleFactor=1, mobile=False)
             self.sweep.go(browser, stand, View("the desk", ()), "en")
-            # Two presses of Generate are two orders. Anything else is meant once.
-            browser.js(SLOW, seed, 350 if slow else 0, [one for one in stand.ask("/stand/writing") if one not in stand.ask("/stand/drawing") and "draw" not in one])
+            browser.js(SLOW, seed, 350 if slow else 0, ONCE)
             for _ in range(STEPS):
                 match chance.randrange(6):
                     case 0:

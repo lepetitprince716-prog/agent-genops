@@ -1,6 +1,7 @@
 """The workflows: every action and tool is pinned, no token stays in a checkout, every job has an end, and a suite runs whenever a file changes that its tests read."""
 import ast
 import re
+import tomllib
 from fnmatch import fnmatch
 from functools import cache
 from pathlib import Path
@@ -50,8 +51,26 @@ def covers(filters: list[str], file: str) -> bool:
     return hit
 
 
-def found(root: Path) -> list[tuple[str, int, str]]:
+SINCE = {"license-files": 77, "license-expression": 77}
+"""The first setuptools that knows a key of [project]."""
+
+
+def packages() -> list[tuple[str, int, str]]:
     wrong = []
+    for path in files("*pyproject.toml"):
+        told = tomllib.loads(path.read_text(encoding="utf-8"))
+        project = told.get("project", {})
+        keys = {*project} | ({"license-expression"} if isinstance(project.get("license"), str) else set())
+        for need in told.get("build-system", {}).get("requires", []):
+            least = re.fullmatch(r"setuptools\s*>=\s*(\d+).*", need)
+            for key in keys & SINCE.keys():
+                if least and int(least[1]) < SINCE[key]:
+                    wrong.append((name(path), 2, f"{need} cannot read {key}, which came with {SINCE[key]}"))
+    return wrong
+
+
+def found(root: Path) -> list[tuple[str, int, str]]:
+    wrong = packages()
     for path in files(".github/workflows/*.yml"):
         text, file = path.read_text(encoding="utf-8"), name(path)
         lines = text.splitlines()
@@ -64,6 +83,10 @@ def found(root: Path) -> list[tuple[str, int, str]]:
                 loose = [word for word in re.sub(r"[\"']", "", gets[1]).split() if re.fullmatch(r"[A-Za-z][\w\-\[\]]*(?:[<>~].*)?", word) and "$" not in word]
                 if loose:
                     wrong.append((file, number, f"{', '.join(loose)} is whatever is newest that day: pin it"))
+            if re.search(r"pip wheel|-m build\b", line) and "isolation" not in line:
+                wrong.append((file, number, "the package is built with whatever build tool is newest that day: --no-build-isolation, with a pinned one"))
+            if re.search(r"cancel-in-progress:\s*true", line):
+                wrong.append((file, number, "on a busy branch no run ever ends: cancel only on pull_request"))
             if re.match(r"\s*(?:- )?(?:run: )?\s*cargo (?:build|test|clippy|install)\b", line) and "--locked" not in line:
                 wrong.append((file, number, "cargo without --locked takes other versions than the lock file"))
         jobs = re.split(r"^  (?=[\w-]+:\s*$)", text.partition("\njobs:\n")[2], flags=re.M)
