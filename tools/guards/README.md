@@ -36,6 +36,10 @@ python tools/guards css docs  # some of them
 
 A finding that is right as it is gets its reason at the end of the line: `# noqa: RULE - why` for ruff, `// eslint-disable-line rule -- why` for eslint, `# guards: why` for the scans.
 
+## A slower computer
+
+`python underlight/check.py --slower 4` runs the desk's tests on a computer that seems four times slower (`busy/sitecustomize.py`), and `--computer large` on one with a large graphics card. For any other Python tests: `BUSY=4 PYTHONPATH=tools/guards/busy python -m unittest ...`.
+
 ## A new scan
 
 One file in `scans/` with `found(root)`, which returns file, line and sentence of everything that is wrong. `source.py` gives the files Git knows and their trees. A scan pays when it can find a fault nobody has made yet; a single fault belongs in a test beside its code.

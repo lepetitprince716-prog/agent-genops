@@ -38,7 +38,7 @@ class Shelf(unittest.TestCase):
         return Call(language, door, places.Places(places.PACK, root, root / "user", root / "input", root / "output", shelves), self.comfy)
 
     def look(self, kind):
-        return library.library(self.page).look(self.page, kind, patience=20)[0]
+        return library.library(self.page).look(self.page, kind, patience=120)[0]
 
     def style(self, name, family="anima", notes=None, way="lora"):
         return made_up.style(self.loras / f"{name}.safetensors", family, notes, way)

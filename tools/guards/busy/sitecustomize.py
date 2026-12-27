@@ -16,7 +16,7 @@ if TIMES := float(os.environ.get("BUSY") or 0):
         whole = type(began)
         setattr(time, name, lambda: began + whole((clock() - began) * TIMES))
 
-    for name in ("time", "monotonic", "perf_counter", "time_ns", "monotonic_ns", "perf_counter_ns"):
+    for name in ("monotonic", "perf_counter", "monotonic_ns", "perf_counter_ns"):  # Not time.time, which is compared with the times of files.
         fast(name)
 
     def shorter(owner: type, name: str, at: int, word: str = "timeout") -> None:
