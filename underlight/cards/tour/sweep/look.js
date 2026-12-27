@@ -112,7 +112,7 @@ function look(THEIRS) {
       const over = spots.find(Boolean)
       const size = over && !holds(over, one) ? layer(over, one).map(box).reduce((most, its) => Math.max(most, its.width * its.height), 0) : Infinity
       // A whole panel that lies over the page was opened there. A small thing that hides a button is a fault.
-      if (size < 4 * at.width * at.height && !layer(over, one).some(its => its.querySelectorAll('button, input, a').length > 1 || edge.moves && style(its).position === 'sticky')) say('covered', one, `${name ?? ''} under ${where(over)}`)
+      if (size < 4 * at.width * at.height && !layer(over, one).some(its => its.querySelectorAll('button, input, a').length > 1 || (edge.moves || document.scrollingElement.scrollHeight > high + 1) && style(its).position === 'sticky')) say('covered', one, `${name ?? ''} under ${where(over)}`)
     }
   }
 

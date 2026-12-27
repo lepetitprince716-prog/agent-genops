@@ -289,6 +289,7 @@ span.blank { flex: 1; width: 100% }
   .inside > header { flex-wrap: wrap; padding-top: 24px; gap: 0 20px }
   .body { overflow: visible }
   .inside > footer { min-height: 0; position: sticky; bottom: 0; flex-wrap: wrap; gap: 8px 20px; padding-block: 12px 16px; background: var(--lit); border-radius: 0 0 12px 12px; box-shadow: 0 -10px 16px -12px rgb(20 50 50 / .3); z-index: 2 }
+  .written textarea { scroll-margin-bottom: 130px }
   .inside > footer > p { flex-basis: 100%; font: var(--type-small); font-family: var(--values) }
   .asks { flex-wrap: wrap }
   .asks input { flex: 1 1 100% }
