@@ -21,6 +21,7 @@ STEPS = int(os.environ.get("UNDERLIGHT_STEPS", "150"))
 SEEDS = range(int(os.environ.get("UNDERLIGHT_FROM", "1")), int(os.environ.get("UNDERLIGHT_FROM", "1")) + 3)
 ODD: tuple[Any, ...] = ("", " ", "0", "-1", "nan", "../../x", "C:\\x", "//elsewhere/x", "一只蜗牛", "🐌" * 40, "a.b.c", "v1", "v999", 0, -1, 1e308, 0.5, True, None, [], {}, [[]], {"a": 1}, "x" * 5000)
 KEY = re.compile(r"^[a-z_]+(\.[a-z_0-9]+)+$")
+OWN_LETTERS = {"zh-Hans": r"[\u4e00-\u9fff]", "zh-Hant": r"[\u4e00-\u9fff]", "ja": r"[\u3040-\u30ff\u4e00-\u9fff]", "ko": r"[\uac00-\ud7a3]"}
 EMPTY = {"id": "v1", "picture": "", "card": "text_to_picture", "choice": ""}
 ENDS = {"close_comfyui", "restart_comfyui", "wait", "remove_underlight"}
 """These end the desk that is asked, or wait for something that will not come."""
@@ -106,7 +107,8 @@ class Walker:
             if self.chance.random() < odd:
                 given[one] = self.chance.choice(ODD)
         self.log.append(f"{name} {json.dumps(given, ensure_ascii=False)[:160]}")
-        asked = self.stand.do(name, _language=self.chance.choice(LANGUAGES), **given)
+        self.language = self.chance.choice(LANGUAGES)
+        asked = self.stand.do(name, _language=self.language, **given)
         return name, given, asked
 
 
@@ -123,7 +125,7 @@ class Walk(unittest.TestCase):
                 name, given, told = walker.step(odd)
                 with self.subTest(seed=seed, last=walker.log[-3:]):
                     self.assertEqual(stand.faults(), [], "the desk ended in an error of Python")
-                    self.says(told, walker)
+                    self.says(told, walker, walker.language)
                     papers = self.whole(stand, walker, papers, name, given)
                 if stand.faults():
                     break
@@ -133,7 +135,7 @@ class Walk(unittest.TestCase):
             after = {one["id"]: one for one in again.do("list_sheets")["result"]["sheets"]}
             self.assertEqual({id: [version["id"] for version in one["versions"]] for id, one in after.items()}, {id: [version["id"] for version in one["versions"]] for id, one in before.items()}, "a restart changes nothing that was finished")
 
-    def says(self, told: dict[str, Any], walker: Walker) -> None:
+    def says(self, told: dict[str, Any], walker: Walker, language: str = "en") -> None:
         """An answer is a result, or a sentence with ways out that are there."""
         if told["ok"]:
             following = [told["next"]] if told.get("next") else []
@@ -143,6 +145,9 @@ class Walk(unittest.TestCase):
                 return
             self.assertFalse(KEY.match(say) or re.search(r"\{\w+\}|\bNone\b|Traceback|<class ", say), say)
             self.assertNotEqual(told["trouble"]["code"], "our_fault", say)
+            self.assertFalse(re.search(r"\d\.0(?![\d.])|\d\.\d{5}", say), f"no person writes a number so: {say}")
+            if language in OWN_LETTERS and re.search(r"[a-z]+ (?:[a-z]+ ){3}", say):
+                self.assertRegex(say, OWN_LETTERS[language])
             following = told["trouble"]["repairs"]
         for one in following:
             self.assertFalse(KEY.match(one["say"]) or re.search(r"\{\w+\}", one["say"]), one["say"])

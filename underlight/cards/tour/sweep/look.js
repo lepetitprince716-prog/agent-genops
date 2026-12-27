@@ -46,7 +46,7 @@ function look(THEIRS) {
       const words = node.data.trim(), range = document.createRange()
       range.selectNodeContents(node)
       if (/^[a-z_]+(\.[a-z_0-9]+){1,6}$/.test(words) && !/\.(png|jpe?g|webp|json|pth|py|html?|txt|mp4|safetensors|cube|psd|com|org|net|ai|io|co)$/.test(words)) say('key', one, words)
-      if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}/.test(words)) say('raw', one, words)
+      if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}|\d\.\d{6}/.test(words)) say('raw', one, words)
       if (kept(one)) continue
       const edge = frame(one)
       for (const line of range.getClientRects()) {

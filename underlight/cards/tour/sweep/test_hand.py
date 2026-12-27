@@ -20,7 +20,9 @@ let lot = given[0]
 const next = () => (lot = (lot * 48271) % 2147483647) / 2147483647
 const plain = window.fetch.bind(window)
 window.pending = 0
-window.fetch = async (...asked) => { window.pending++; try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * given[1])); return answer } finally { window.pending-- } }
+window.twice = []
+const underway = [], writes = new Set(given[2])
+window.fetch = async (...asked) => { window.pending++; const what = asked[1]?.method === 'POST' && writes.has(String(asked[0]).split('?')[0].split('/').at(-1)) && asked[0] + asked[1].body; if (what && underway.includes(what)) window.twice.push(what); underway.push(what); try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * given[1])); return answer } finally { window.pending--; underway.splice(underway.indexOf(what), 1) } }
 """
 SETTLED = """
 for (let n = 0, calm = 0; n < 200 && calm < 5; n++) { await new Promise(done => setTimeout(done, 60)); calm = window.pending ? 0 : calm + 1 }
@@ -56,7 +58,8 @@ class Hand(unittest.TestCase):
         with contextlib.closing(stand):
             browser.ask("Emulation.setDeviceMetricsOverride", width=1280, height=1000, deviceScaleFactor=1, mobile=False)
             self.sweep.go(browser, stand, View("the desk", ()), "en")
-            browser.js(SLOW, seed, 350 if slow else 0)
+            # Two presses of Generate are two orders. Anything else is meant once.
+            browser.js(SLOW, seed, 350 if slow else 0, [one for one in stand.ask("/stand/writing") if one not in stand.ask("/stand/drawing") and "draw" not in one])
             for _ in range(STEPS):
                 match chance.randrange(6):
                     case 0:
@@ -86,7 +89,8 @@ class Hand(unittest.TestCase):
                             continue
                         press = chance.choice(offers)
                         done.append(f"press {press['says'] or press['where']}")
-                        browser.js(CONTROLS + "found.find(one => one.where === given[0] && one.nth === given[1])?.one.click()", press["where"], press["nth"])
+                        browser.js(CONTROLS + "const it = found.find(one => one.where === given[0] && one.nth === given[1])?.one; it?.click(); if (given[2] && it?.isConnected && !it.disabled) it.click()", press["where"], press["nth"], chance.random() < 0.3)
+                        self.assertEqual(browser.js("return window.twice"), [], f"a second press while the first is under way does the same again, after {done[-4:]}")
                 self.assertEqual(browser.said, [], f"after {done}")
             stand.hold("go")
             for paper in stand.do("list_sheets")["result"]["sheets"]:
