@@ -22,7 +22,7 @@ if __name__ == "__main__":
         module.__path__ = [str(folder)]
     __package__ = "underlight.training"
 
-from ..hub import Comfy, Refused, Repair, Trouble
+from ..hub import Comfy, Refused, Repair, Trouble  # guards: run as a file of its own, it first has to say what package it is in
 from . import card, measured, recipes, state, trainers
 from .files import Lock, read_json, write_json
 from .trainers import Plan, Seen, about, handing, hearing

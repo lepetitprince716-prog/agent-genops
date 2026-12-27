@@ -25,7 +25,9 @@ python tools/guards css docs  # some of them
 | `names` | names in `__all__` and in `mock.patch` that lead nowhere |
 | `paths` | folders compared by their letters, folders made twice, temporary folders that cannot be cleared |
 | `programs` | programs and connections without a time limit or an encoding |
+| `reached` | code below a `return`, and tests below the line that runs them |
 | `served` | whether `types/served.d.ts` is up to date |
+| `signatures` | functions that a page shows with other arguments than they take |
 | `skips` | tests that go quiet when a file moves |
 | `sweeps` | the tests that go over all texts, letters, cards and layers |
 | `ways` | actions and tools that are not pinned, and suites that do not run when a file changes that they read |
