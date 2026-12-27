@@ -546,6 +546,10 @@ class Words(unittest.TestCase):
             self.assertEqual(set(), {key for key in used if key not in self.texts["en"]}, script.name)
 
 
+IN_REPOSITORY = placing.FOLDER == placing.WHOLE and (places.PACK.parent / ".claude-plugin").is_dir()
+PAGES = [f"docs/sketchiii/README{language}.md" for language in ("", ".zh-CN", ".zh-TW", ".ja", ".ko")]
+
+
 class Unpacked(unittest.TestCase):
     """What lies on the computer of somebody who took the zip and let Windows extract it."""
 
@@ -566,7 +570,7 @@ class Unpacked(unittest.TestCase):
     @unittest.skipUnless(placing.FOLDER == placing.WHOLE, "only in the whole pack")
     def test_the_pages_name_files_that_are_there(self):
         repo = places.PACK.parent
-        named = {page: re.findall(r"underlight\\[\w\\.]+", (repo / page).read_text(encoding="utf-8")) for page in ("README.md", "README.zh-CN.md", "underlight/INSTALL.md") if (repo / page).is_file()}
+        named = {page: re.findall(r"underlight\\[\w\\.]+", (repo / page).read_text(encoding="utf-8")) for page in (*(PAGES if IN_REPOSITORY else ()), "underlight/INSTALL.md")}
         for page, paths in named.items():
             self.assertTrue(paths, page)
             for path in paths:
@@ -575,12 +579,12 @@ class Unpacked(unittest.TestCase):
         self.assertIn("$(Join-Path $script:Pack 'INSTALL.md')", (WINDOWS / "window.ps1").read_text(encoding="utf-8"))
         self.assertTrue((places.PACK / "INSTALL.md").is_file())
 
-    @unittest.skipUnless(placing.FOLDER == placing.WHOLE and (places.PACK.parent / "README.ko.md").is_file(), "only in the repository")
+    @unittest.skipUnless(IN_REPOSITORY, "only in the repository")
     def test_what_changing_a_picture_adds_is_named_where_the_disk_space_is(self):
         listed = json.loads((places.PACK / "models" / "models.json").read_text(encoding="utf-8"))
         needed = next(bundle for bundle in listed["bundles"] if bundle["id"] == "klein-4b")["files"]
         size = f"{sum(file['bytes'] for file in listed['files'] if file['id'] in needed) / 1e9:.1f}"
-        for page in ("README.md", "README.zh-CN.md", "README.zh-TW.md", "README.ja.md", "README.ko.md"):
+        for page in PAGES:
             line = next(line for line in (places.PACK.parent / page).read_text(encoding="utf-8").splitlines() if line.startswith("- ") and "MOSS-Image Turbo" in line)
             self.assertRegex(line, rf"{size} ?GB.*MOSS-Image Turbo", page)
 
