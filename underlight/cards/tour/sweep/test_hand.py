@@ -61,14 +61,18 @@ class Hand(unittest.TestCase):
             for _ in range(STEPS):
                 match chance.randrange(6):
                     case 0:
+                        # What was pressed before may still lay another slip, which has a field of its own. After that only the AI moves.
+                        browser.js(SETTLED)
+                        if chance.random() < 0.5:
+                            paper = chance.choice(stand.do("list_sheets")["result"]["sheets"])
+                            done.append(f"an AI draws again on {paper['id']} and meanwhile:")
+                            stand.do("draw", idea="", sheet=paper["id"], once_more=True, _door="chat")
                         words = f"boat {chance.randrange(1000)}"
                         typed = browser.js("const it = deep(document, 'textarea').find(one => seen(one) && !one.disabled); if (!it) return false; it.focus(); it.value = given[0]; it.dispatchEvent(new InputEvent('input', { bubbles: true, data: given[0] })); return true", words)
                         done.append(f"type {words}" if typed else "no field")
                         if typed:
-                            browser.js("await new Promise(done => setTimeout(done, given[0]))", chance.randrange(500))
-                            kept = browser.js("return deep(document, 'textarea').some(one => one.value === given[0])", words)
-                            # A press just before may still lay another slip, which has a field of its own.
-                            self.assertTrue(kept or done[-2:][0].startswith("press"), f"the words went from under the hand after {done}")
+                            browser.js("await new Promise(done => setTimeout(done, given[0]))", chance.randrange(900))
+                            self.assertTrue(browser.js("return deep(document, 'textarea').some(one => one.value === given[0])", words), f"the words went from under the hand after {done[-6:]}")
                     case 1:
                         paper = chance.choice(stand.do("list_sheets")["result"]["sheets"])
                         done.append(f"an AI draws again on {paper['id']}")
