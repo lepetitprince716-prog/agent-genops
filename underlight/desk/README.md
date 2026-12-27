@@ -5,6 +5,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | File | Does |
 |---|---|
 | `opening.py` | one answer with everything the page needs, and what the person chose for it |
+| `page/index.html`, `page/soon.js` | the first questions are sent from the head of the page, before any script is there, and taken once with `sentAhead`. The server names every script and typeface of the start there too (`front_of` in `hub/http_door.py`) |
 | `drawing.py` | draws what the page shows; an AI's words stay until the person changes the idea |
 | `waiting.py` | keeps an idea until its model has arrived, also across a restart |
 | `themes.py`, `themes.json`, `palette.py`, `colour.py` | how the desk looks. `themes.json` holds the presets, `palette.py` the one rule that makes every colour of the page out of four |
@@ -83,6 +84,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it. With a tool in the hand a question waits in the bar until it is pressed, and nothing changes its size while a finger is on it: the line one draws would go astray.
 - An example in an empty field begins with "For example" and is paler than what somebody writes, or it is taken for words that are there already. A button is never live on an example alone.
 - Envelopes may move their pictures under the pointer, never their words: people aim at them.
+- Whoever measures does so before anything is written: a size that is read after a style was set has the whole page laid out anew. The start is held below a second by `poster/quick`.
 - Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. In a low window (`low.js`, the one rule for it) the picture stands beside the words whatever its shape, a tool too, and the envelopes are a row of names; the page then carries `low`, in a pane also `flat`. An upright picture (`upright`) has the whole height there, and what one does with it stands over the words. On a sheet that rolls the button stays in view, and nothing written or asked is cut. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
 - `#stage` has a size container, so `cqh` inside a tool means the room for the picture. `--high-enough` tells the lamp and the colours how high it may be.
 - Firefox has no `field-sizing`; `fit()` in `work.js` does it there.
