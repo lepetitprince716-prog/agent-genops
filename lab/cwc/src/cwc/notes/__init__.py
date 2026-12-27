@@ -18,7 +18,7 @@ from cwc.canvas.geometry import snap_down, snap_up
 from cwc.canvas.model import Canvas, Node, NodeMode, id_order
 from cwc.canvas.textwidth import text_width
 from cwc.layout.types import LayoutResult, Preset
-from cwc.nodedefs.types import Behavior, NodeDef, WidgetKind
+from cwc.nodedefs.types import Behavior, NodeDef
 from cwc.normalize.types import Authoring
 from cwc.prompt.slots import DefLookup
 from cwc.verify.geometry_screen import GUIDE_MAX_HEIGHT, GUIDE_ROLE
