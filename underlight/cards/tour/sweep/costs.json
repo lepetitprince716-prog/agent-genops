@@ -1,0 +1,221 @@
+{
+ "about_thing": {},
+ "about_words": {
+  "files": 1
+ },
+ "ask_for_light": {
+  "files": 1
+ },
+ "colours_like": {
+  "files": 5
+ },
+ "draw_from_here": {
+  "files": 1
+ },
+ "explain": {},
+ "find_layers": {
+  "files": 7,
+  "folders": 20,
+  "questions": 3
+ },
+ "find_parts": {
+  "files": 5,
+  "folders": 1
+ },
+ "find_things": {},
+ "for_anyone": {},
+ "knobs_of": {
+  "files": 16,
+  "folders": 6,
+  "questions": 3
+ },
+ "lamps_in_answer": {},
+ "lay_again": {},
+ "lay_paper": {
+  "files": 8,
+  "folders": 13,
+  "questions": 1
+ },
+ "lay_sheet": {
+  "files": 10,
+  "folders": 7,
+  "questions": 14
+ },
+ "like": {
+  "files": 3
+ },
+ "list_addons": {
+  "files": 14,
+  "folders": 3
+ },
+ "list_cards": {
+  "files": 174,
+  "questions": 67
+ },
+ "list_cast": {
+  "files": 1
+ },
+ "list_drawn": {
+  "files": 1,
+  "folders": 1
+ },
+ "list_hearts": {
+  "files": 1,
+  "folders": 1
+ },
+ "list_loved": {
+  "files": 1
+ },
+ "list_models": {
+  "files": 1,
+  "folders": 178
+ },
+ "list_own_cards": {},
+ "list_packs": {
+  "files": 9,
+  "folders": 1
+ },
+ "list_put_away": {
+  "files": 1
+ },
+ "list_requests": {},
+ "list_sets": {
+  "files": 1
+ },
+ "list_sheets": {
+  "files": 12,
+  "folders": 1
+ },
+ "list_tasks": {},
+ "list_trainings": {},
+ "look": {
+  "files": 4,
+  "folders": 1
+ },
+ "look_at_card": {},
+ "love": {
+  "files": 2
+ },
+ "may_sell": {
+  "files": 12,
+  "folders": 145
+ },
+ "name_light": {},
+ "name_thing": {},
+ "near_ai": {
+  "files": 2
+ },
+ "open_colours": {
+  "files": 8
+ },
+ "open_drawer": {
+  "files": 1,
+  "folders": 4
+ },
+ "open_page": {
+  "files": 232,
+  "folders": 89,
+  "questions": 16
+ },
+ "open_stage": {
+  "files": 4,
+  "folders": 19
+ },
+ "open_training": {
+  "files": 1
+ },
+ "open_turntable": {
+  "files": 1
+ },
+ "open_workflow": {},
+ "page_in_front": {},
+ "page_shows": {},
+ "propose_setup": {
+  "files": 2,
+  "folders": 26
+ },
+ "put_away_cards": {},
+ "read_answer": {},
+ "read_card": {},
+ "read_sheet": {
+  "files": 1,
+  "folders": 1
+ },
+ "read_workflow": {},
+ "see_solid": {
+  "files": 1,
+  "folders": 1
+ },
+ "see_stage": {
+  "files": 1,
+  "folders": 1
+ },
+ "share_of_place": {
+  "files": 2
+ },
+ "shine": {
+  "files": 3
+ },
+ "show_cube": {},
+ "show_in_folder": {
+  "files": 1
+ },
+ "stage_words": {},
+ "steps_on": {
+  "files": 2
+ },
+ "take_colours": {
+  "files": 3
+ },
+ "take_lamp": {
+  "files": 7,
+  "folders": 3,
+  "questions": 3
+ },
+ "take_layers": {
+  "files": 1
+ },
+ "take_letters": {
+  "files": 6
+ },
+ "the page opens": {
+  "pictures": 3,
+  "requests": 250,
+  "the same again": 3,
+  "things": 1821
+ },
+ "the page rests": {
+  "questions": 1,
+  "requests": 0
+ },
+ "time_to_move": {
+  "files": 1
+ },
+ "train_status": {},
+ "train_ways": {},
+ "way_to_lines": {
+  "files": 2,
+  "folders": 3
+ },
+ "ways_to_change": {
+  "files": 11,
+  "folders": 15,
+  "questions": 3
+ },
+ "ways_to_enlarge": {
+  "files": 4
+ },
+ "what_goes": {},
+ "what_is_missing": {},
+ "what_moved": {
+  "files": 1,
+  "folders": 1
+ },
+ "who_is_this": {},
+ "workflow_document": {},
+ "write_letter": {},
+ "write_stage_letter": {
+  "files": 3,
+  "folders": 5
+ }
+}

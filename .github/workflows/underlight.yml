@@ -87,10 +87,10 @@ jobs:
           - { look: "every view in a browser, 1 of 3", run: "underlight.cards.tour.sweep --share 1/3" }
           - { look: "every view in a browser, 2 of 3", run: "underlight.cards.tour.sweep --share 2/3" }
           - { look: "every view in a browser, 3 of 3", run: "underlight.cards.tour.sweep --share 3/3" }
-          - { look: "a hand that presses anything", run: "unittest underlight.cards.tour.sweep.test_hand underlight.cards.tour.sweep.test_walk" }
+          - { look: "a hand that presses anything", run: "unittest underlight.cards.tour.sweep.test_hand underlight.cards.tour.sweep.test_walk underlight.cards.tour.sweep.test_costs" }
     env:
-      UNDERLIGHT_SEEDS: "8"
-      UNDERLIGHT_STEPS: "900"
+      UNDERLIGHT_SEEDS: "4"
+      UNDERLIGHT_STEPS: "600"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

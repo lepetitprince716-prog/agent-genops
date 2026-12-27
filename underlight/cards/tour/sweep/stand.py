@@ -55,6 +55,7 @@ class Cuts:
 
 
 cuts = Cuts()
+done = collections.Counter[str]()
 
 
 class MadeUp:
@@ -206,6 +207,13 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
         comfy.gate.clear() if gate == "hold" else comfy.gate.set()
         return web.json_response({})
 
+    @routes.get("/stand/work")
+    async def work(_: web.Request) -> web.Response:
+        """How many files were opened, folders listed and questions put to ComfyUI since this was last asked."""
+        told = {**done}
+        done.clear()
+        return web.json_response(told)
+
     @routes.get("/stand/drawing")
     async def drawing(_: web.Request) -> web.Response:
         from underlight.hub import operations
@@ -245,6 +253,8 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
 async def notes_who_writes(request: web.Request, handler: Any) -> web.StreamResponse:
     from underlight.hub import operations
 
+    if request.path.startswith("/api/"):
+        done["questions"] += 1
     name = request.path.rpartition("/")[2]
     if request.method == "POST" and not request.path.startswith("/stand/") and any(one.writes or one.draws for one in operations.offered("page") if one.name == name or "/do/" not in request.path):
         request.app[MADE_UP].touched = True
@@ -290,6 +300,7 @@ def shut_in(base: Path) -> None:
     home = base / "home"
     home.mkdir(exist_ok=True)
     os.environ.update({name: str(home) for name in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "TEMP", "TMP", "TMPDIR")})
+    os.environ.update(UNDERLIGHT_TESTS="1", UNDERLIGHT_PRETEND=json.dumps({"card": "NVIDIA GeForce RTX 5080", "card_gb": 16, "memory_gb": 64, "model_folders": []}))
     mine = tuple(os.path.normcase(os.path.realpath(place)) + os.sep for place in (base, PACK / ".state"))
     changes = {"os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.link", "os.symlink", "os.truncate", "shutil.rmtree", "shutil.move", "shutil.copyfile", "os.chmod"}
 
@@ -297,6 +308,8 @@ def shut_in(base: Path) -> None:
         return not isinstance(place, (str, bytes, os.PathLike)) or (os.path.normcase(os.path.realpath(os.fsdecode(place))) + os.sep).startswith(mine)
 
     def watch(event: str, given: tuple[Any, ...]) -> None:
+        if event in {"open", "os.listdir", "os.scandir"}:
+            done["files" if event == "open" else "folders"] += 1
         if cuts.into and (event in changes or event == "open" and isinstance(given[1], str) and set(given[1]) & set("wx")):
             cuts.take(base, str(given[0]) if event == "open" else "")
         if event in {"subprocess.Popen", "os.startfile", "os.system", "os.exec", "os.posix_spawn"}:

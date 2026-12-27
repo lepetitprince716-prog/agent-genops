@@ -34,7 +34,7 @@ if TIMES := float(os.environ.get("BUSY") or 0):
 
     sleep = time.sleep
     time.sleep = lambda seconds: sleep(seconds / TIMES)
-    threading._time = time.monotonic
+    vars(threading)["_time"] = time.monotonic
     shorter(threading.Condition, "wait", 1)
     shorter(threading.Thread, "join", 1)
     shorter(socket.socket, "settimeout", 1, "value")
