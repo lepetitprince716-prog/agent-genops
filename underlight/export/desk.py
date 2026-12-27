@@ -176,7 +176,8 @@ def _film(clip: Path, place: str) -> tuple[str, bytes]:
     from ..moving import film
 
     made = {"mine": lambda: clip.read_bytes(), "gif": lambda: film.as_gif(clip), "webp": lambda: film.as_webp(clip)}.get(place, lambda: film.without_words(clip))
-    return f".{place}" if place in ("gif", "webp") else ".mp4", made()
+    kind = {"mine": clip.suffix, "gif": ".gif", "webp": ".webp"}.get(place, ".mp4")
+    return kind, made()
 
 
 def can_be_shown(file: Path) -> None:

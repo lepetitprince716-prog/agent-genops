@@ -114,6 +114,13 @@ class Whole(Bench):
         self.assertIn(self.code / "main.py", gone)
         self.assertIn(self.code / "output", gone)
 
+    def test_a_note_beside_a_model_stays_and_what_a_download_left_goes(self):
+        folder, name = self.code / "models" / "loras", next(iter(removing.catalogue()["files"].values()))["name"]
+        folder.mkdir(parents=True, exist_ok=True)
+        for ending in ("", ".part", ".copy", ".damaged", "-2.damaged1", ".notes.txt", ".bak"):
+            (folder / f"{name}{ending}").write_text("")
+        self.assertEqual({Path(path).name for path in self.goes()["stays"]}, {f"{name}.notes.txt", f"{name}.bak"})
+
     def test_the_pictures_are_copied_and_no_folder_of_the_person_is_mixed_with_them(self):
         home = self.call.places.input / "Pictures"
         (home / "Underlight").mkdir(parents=True)

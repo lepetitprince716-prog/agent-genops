@@ -88,6 +88,12 @@ class Leaving(Table):
         self.assertTrue(answer["ok"], answer)
         return answer["result"]
 
+    def test_an_own_copy_of_a_clip_keeps_the_kind_of_file_it_is(self):
+        clip = self.call.places.output / "brought.webm"
+        clip.parent.mkdir(parents=True, exist_ok=True)
+        clip.write_bytes(b"as it came")
+        self.assertEqual(desk._film(clip, "mine"), (".webm", b"as it came"))
+
     def test_a_copy_for_others_tells_nothing_and_one_for_oneself_keeps_all(self):
         sheet = self.drawn(drawing(), idea="my secret idea")
         told = PngInfo()

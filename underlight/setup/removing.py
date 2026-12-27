@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -94,14 +95,15 @@ def made_by_us(portable: Path) -> Path | None:
 def strangers(comfyui: placing.ComfyUI) -> list[Path]:
     """What somebody laid into the places where people lay things. ComfyUI and Underlight bring or make everything else."""
     code, portable, whole = comfyui.nodes.parents[:3]
-    ours = {file["name"] for file in catalogue()["files"].values()}
+    names = "|".join(re.escape(file["name"]) for file in catalogue()["files"].values())
+    ours = re.compile(rf"(?:{names})(?:\.part|\.copy|(?:-\d+)?\.damaged\d*)?", re.I)
     found = [
         *_beside(whole, {_ENGINE["folder"], "_setup", start_file.NAME}), *_beside(portable, {*_ENGINE["came"]["portable"]}), *_beside(code, {*_ENGINE["came"]["ComfyUI"], *_MADE_BY_RUNNING}),
         *(path for path in _beside(comfyui.nodes, {"example_node.py.example", "websocket_image_save.py", "__pycache__"}) if not path.name.startswith(placing.FOLDER)),
         *_beside(code / "input", {"example.png", "underlight"}), *_beside(code / "user" / "default" / "workflows", set()),
     ]
     for kind in _beside(code / "models", _WITH_COMFYUI):
-        found += [path for path in ([kind] if kind.is_file() else kind.rglob("*")) if path.is_file() and not path.name.startswith("put_") and not any(path.name.startswith(name) for name in ours)]
+        found += [path for path in ([kind] if kind.is_file() else kind.rglob("*")) if path.is_file() and not path.name.startswith("put_") and not ours.fullmatch(path.name)]
     return sorted(found)
 
 
