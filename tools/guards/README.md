@@ -15,7 +15,7 @@ python tools/guards css docs  # some of them
 | `ruff` | names that do not exist, loops that hand their last value to every closure, files opened without an encoding |
 | `types` | Python types, with pyright |
 | `page_types` | the scripts of the page and the editor, with `tsc`. What the server sends and takes comes from its own dataclasses and operations: `types/served.d.ts` |
-| `eslint` | promises nobody waits for, imports nobody uses, code nobody reaches |
+| `eslint` | promises nobody waits for, imports nobody uses, code nobody reaches, a sheet used after a wait without looking whether it is still there (`gone.js`), a refusal of the desk that is told to nobody (`heard.js`) |
 | `workflows` | mistakes in the workflows, with actionlint |
 | `clocks` | tests that depend on how fast a computer is |
 | `css` | names nobody gives or nobody uses, classes with two owners |
@@ -48,4 +48,4 @@ One file in `scans/` with `found(root)`, which returns file, line and sentence o
 
 ## The desk in a browser
 
-`python -m underlight.cards.tour.sweep` opens the whole desk on a made-up ComfyUI, presses everything it finds up to three presses deep, and looks at each view in five widths, five languages and four looks. `--shots <folder>` keeps a picture of every view. The tests beside it press and type at random, on a slow line too, and compare the page with one opened just now. Nothing in there names a view or an operation, so what is new takes part from its first day.
+`python -m underlight.cards.tour.sweep` opens the whole desk on a made-up ComfyUI, presses everything it finds up to three presses deep, and looks at each view in five widths, five languages and four looks. `--shots <folder>` keeps a picture of every view. What the desk refuses has to be readable on the page. The tests beside it press and type at random, on a slow line too, and compare the page with one opened just now. Nothing in there names a view or an operation, so what is new takes part from its first day.

@@ -5,6 +5,7 @@ English | [中文](#中文)
 The privacy, secret, workflow and release checks. Scripts for speed tests are in [`lab/perf/`](../lab/perf/), scripts for training sets in [`lab/training/`](../lab/training/).
 
 - [`privacy_scan.py`](privacy_scan.py): keeps personal data out of this public repository. Standard library only.
+- [`guards/`](guards/README.md): types, lint rules and scans over the whole repository.
 - [`secret_scan.sh`](secret_scan.sh): second scan for secrets, a wrapper around the Betterleaks command line, called by the same three hooks. [Setup and false positives](#second-scan-betterleaks).
 
 ## What never goes in
@@ -176,6 +177,7 @@ Assume a pushed secret is already copied. Revoke or rotate it first, then remove
 隐私、密钥、工作流和发布检查。测速脚本在 [`lab/perf/`](../lab/perf/)，训练集脚本在 [`lab/training/`](../lab/training/)。
 
 - [`privacy_scan.py`](privacy_scan.py)：不让个人信息进这个公开仓库。只用标准库。
+- [`guards/`](guards/README.md)：对整个仓库做类型检查、lint 和源码扫描。
 - [`secret_scan.sh`](secret_scan.sh)：第二道密钥扫描，包装了 Betterleaks 命令行，由同样三个 hook 调用。[安装和误报放行](#第二道扫描betterleaks)。
 
 ### 绝不放进来的内容

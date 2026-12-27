@@ -136,6 +136,11 @@ def found(root: Path) -> list[tuple[str, int, str]]:
     for first, page in twins():
         ours, theirs = shape(first.read_text(encoding="utf-8")), shape(page.read_text(encoding="utf-8"))
         wrong += [(name(page), 1, f"its {what} differ from {name(first)}: {difference(ours[what], theirs[what])}") for what in ours if ours[what] != theirs[what]]
+    for page in files("*.md"):
+        first, both, second = page.read_text(encoding="utf-8").partition("\n## 中文\n")
+        if both:
+            ours, theirs = shape(first), shape(second)
+            wrong += [(name(page), 1, f"its two languages differ in their {what}: {difference(ours[what], theirs[what])}") for what in ("commands", "rows of tables", "points of lists") if theirs[what] and ours[what] != theirs[what]]
     return wrong
 
 
