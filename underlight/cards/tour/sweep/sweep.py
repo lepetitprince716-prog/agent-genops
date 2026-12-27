@@ -31,6 +31,12 @@ LACKS = re.compile(r"No module named '(torch|av|comfy|comfy_api|comfy_extras|com
 """What only a real ComfyUI brings. A step that needs it cannot be judged here."""
 FIRST = ((980, 1163),)
 WIDTHS = ((390, 844), (844, 390), (760, 1000), (1180, 600), (1440, 900), (2560, 1300))
+EDGES = """
+const found = new Set(), rules = list => { for (const one of list) { for (const [, side, much] of (one.conditionText ?? '').matchAll(/\\((min|max)-width: ?(\\d+)px\\)/g)) found.add(Number(much) + (side === 'max' ? 1 : 0)); if (one.cssRules) rules(one.cssRules) } }
+for (const sheet of [...document.styleSheets, ...deep(document, '*').flatMap(one => one.shadowRoot?.adoptedStyleSheets ?? [])]) try { rules(sheet.cssRules) } catch {}
+return [...found].filter(one => one > 390 && one < 1600).sort((a, b) => a - b).reduce((kept, one) => one - (kept.at(-1) ?? 0) > 40 ? [...kept, one] : kept, [])
+"""
+"""The narrowest width at which each layout of the page is used: there it is the tightest."""
 LANGUAGES = ("en", "zh-Hans", "ja", "ko", "zh-Hant")
 USUAL = {"skin": "handmade", "theme": "underlight", "when": "night"}
 LOOKS: tuple[dict[str, str], ...] = (USUAL, {**USUAL, "skin": "glass"}, {**USUAL, "theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
@@ -294,6 +300,8 @@ class Sweep:
                 view.broken = "the way there is gone"
                 return view
             view.offers = [Press(**one) for one in browser.js(CONTROLS + "return found.map(({ where, nth, says }) => ({ where, nth, says }))")]
+            if len(widths) > 1:
+                widths = (*widths, *((wide, (700, 900, 1100)[at % 3]) for at, wide in enumerate(browser.js(EDGES), view.number)))
             for wide, high in widths:
                 browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
                 browser.js(STILL)

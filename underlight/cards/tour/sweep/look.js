@@ -55,7 +55,7 @@ function look(THEIRS) {
         const ellipsis = style(one).textOverflow === 'ellipsis' || style(one).webkitLineClamp !== 'none'
         if (deep > 2 && seen > 2 && seen < line.width - 2 && !edge.moves && !ellipsis) say('cut', one, words)
         else if (seen > 2 && deep > line.height * .2 && deep < line.height * .7 && !edge.moves && line.bottom < high) say('half', one, words)
-        if (deep > 2 && seen > 2) lines.push({ one, words, left: line.left, right: line.right, top: line.top + line.height * .2, bottom: line.bottom - line.height * .2 })
+        if (deep > 2 && seen > 2) lines.push({ one, words, left: Math.max(line.left, edge.left), right: Math.min(line.right, edge.right), top: Math.max(line.top + line.height * .2, edge.top), bottom: Math.min(line.bottom - line.height * .2, edge.bottom) })
       }
     }
   }

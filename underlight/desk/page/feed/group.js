@@ -16,7 +16,7 @@ import { stage } from '../asking/asking.js'
 import { asTheySaid } from './asked.js'
 
 /** A print narrower than this has no room for words. */
-const SLIGHT = 96, STEP = 160, LINGERS = 90, TAPES = 3
+const SLIGHT = 120, STEP = 160, LINGERS = 90, TAPES = 3
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const nameOfIt = its => nameOf(its.sheet, its.version)
 const cardOf = its => desk.cards.find(({ id }) => id === its.card)
