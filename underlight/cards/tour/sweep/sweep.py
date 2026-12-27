@@ -21,6 +21,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from threading import Lock, local
 from typing import Any
+from zlib import crc32
 
 from underlight.cards.tour.browser import Browser, PageFailed
 
@@ -165,6 +166,10 @@ class View:
     offers: list[Press] = field(default_factory=list)
     broken: str = ""
 
+    def turn(self) -> int:
+        """The same for this view in every run, whatever was found before it: which language, which skin and which share it belongs to."""
+        return crc32(" ".join([self.start, *(f"{one.where} {one.nth}" for one in self.way)]).encode())
+
     def __str__(self) -> str:
         return " > ".join([self.start, *(one.says or one.where for one in self.way)])
 
@@ -228,10 +233,15 @@ window.fetch = async (...asked) => {
 }
 """
 UNTOLD = """
-const plain = words => words.replace(/\\s+/g, ''), all = plain([document.body, ...deep(document, '*').map(one => one.shadowRoot).filter(Boolean)].map(one => one.textContent).join(' '))
-const loud = window.refused.splice(0).filter(([name, code]) => !given[0].includes(name) && !given[0].includes(code)), told = loud.findLastIndex(([, , ...says]) => says.some(say => say && all.includes(plain(say))))
-// One that follows from another takes its place on the page.
-return loud.slice(told + 1).map(([name, , say]) => [name, say])
+const plain = words => words.replace(/\\s+/g, ''), loud = window.refused.splice(0).filter(([name, code]) => !given[0].includes(name) && !given[0].includes(code))
+let quiet = loud
+for (let n = 0; quiet.length && n < 30; n++) {
+  if (n) await new Promise(done => setTimeout(done, 100))
+  const all = plain([document.body, ...deep(document, '*').map(one => one.shadowRoot).filter(Boolean)].map(one => one.textContent).join(' '))
+  // One that follows from another takes its place on the page.
+  quiet = loud.slice(loud.findLastIndex(([, , ...says]) => says.some(say => say && all.includes(plain(say)))) + 1)
+}
+return quiet.map(([name, , say]) => [name, say])
 """
 """What the desk refused and the page says nowhere: something stays empty, and nobody learns why."""
 
@@ -240,8 +250,8 @@ OTHERWISE = ["what_is_missing", "still_in_use"]
 
 
 class Sweep:
-    def __init__(self, share: tuple[int, int] = (1, 1), hands: int = 4, shots: Path | None = None, starts: dict[str, str] | None = None) -> None:
-        self.share, self.hands, self.shots, self.starts = share, hands, shots, starts or STARTS
+    def __init__(self, share: tuple[int, int] = (1, 1), hands: int = 4, shots: Path | None = None, starts: dict[str, str] | None = None, whole: bool = False) -> None:
+        self.share, self.hands, self.shots, self.starts, self.whole = share, hands, shots, starts or STARTS, whole
         self.first = Stand()
         self.first.lay()
         self.sheet = self.first.do("list_sheets")["result"]["sheets"][0]["id"]
@@ -301,7 +311,7 @@ class Sweep:
                 return view
             view.offers = [Press(**one) for one in browser.js(CONTROLS + "return found.map(({ where, nth, says }) => ({ where, nth, says }))")]
             if len(widths) > 1:
-                widths = (*widths, *((wide, (700, 900, 1100)[at % 3]) for at, wide in enumerate(browser.js(EDGES), view.number)))
+                widths = (*widths, *((wide, (700, 900, 1100)[at % 3]) for at, wide in enumerate(browser.js(EDGES), 0 if self.whole else view.turn())))
             for wide, high in widths:
                 browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
                 browser.js(STILL)
@@ -340,16 +350,18 @@ class Sweep:
                         if alike[press.where] <= ALIKE and (press.where, press.says) not in met:
                             met.add((press.where, press.says))
                             ring.append(View(view.start, (*view.way, press)))
-            mine = [view for view in every if not view.broken and view.number % self.share[1] == self.share[0] - 1]
+            mine = [view for view in every if not view.broken and view.turn() % self.share[1] == self.share[0] - 1]
 
             def again(view: View) -> View:
-                for look in (LOOKS[view.number % len(LOOKS)], USUAL):  # The glass skin shows some buttons only under a pointer.
-                    other = View(view.start, view.way, view.number)
-                    self.visit(other, LANGUAGES[1 + view.number % 4], look, WIDTHS)
-                    if not other.broken:
-                        break
-                view.wrong += other.wrong
-                view.broken = view.broken or other.broken and f"in {LANGUAGES[1 + view.number % 4]}: {other.broken}"
+                turn = view.turn() // self.share[1]
+                for language, one in [(LANGUAGES[at], at) for at in range(5)] if self.whole else [(LANGUAGES[1 + turn % 4], turn // 4)]:
+                    for look in (LOOKS[one % len(LOOKS)], USUAL):  # The glass skin shows some buttons only under a pointer.
+                        other = View(view.start, view.way, view.number)
+                        self.visit(other, language, look, WIDTHS)
+                        if not other.broken:
+                            break
+                    view.wrong += other.wrong
+                    view.broken = view.broken or other.broken and f"in {language}: {other.broken}"
                 return view
 
             [*pool.map(again, mine)]
@@ -374,10 +386,11 @@ def main() -> int:
     asked.add_argument("--hands", type=int, default=min(4, os.cpu_count() or 1))
     asked.add_argument("--shots", type=Path, help="a folder for a picture of every view")
     asked.add_argument("--count", action="store_true", help="write known.json anew")
+    asked.add_argument("--whole", action="store_true", help="every view in all five languages, not in one of them: a quarter of an hour on twelve cores")
     asked.add_argument("--start", action="append", choices=[*STARTS])
     given = asked.parse_args()
     mine, _, of = given.share.partition("/")
-    with contextlib.closing(Sweep((int(mine), int(of)), given.hands, given.shots, {name: STARTS[name] for name in given.start} if given.start else None)) as sweep:
+    with contextlib.closing(Sweep((int(mine), int(of)), given.hands, given.shots, {name: STARTS[name] for name in given.start} if given.start else None, given.whole)) as sweep:
         every = sweep.run()
     return told(every, given.count) if not given.start else told(every, None)
 

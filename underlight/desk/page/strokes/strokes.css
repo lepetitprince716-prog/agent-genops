@@ -8,6 +8,8 @@
 .samples b { display: block; width: 100%; aspect-ratio: 1; background: #fff no-repeat; background-size: calc(var(--of) * 100%) 100%; background-position: calc(var(--place) / (var(--of) - 1) * 100%) 0; border-radius: 2px; box-shadow: 0 1px 2px rgb(20 40 44 / .3) }
 @media (max-width: 560px) {
   .samples { gap: 2px }
+  .feeding #work:has(.samples) .fox { display: none }
+  .feeding .samples { background: var(--sheet); border-radius: 8px }
   .samples .opt { padding: 5px 5px 3px; gap: 2px; font: var(--type-small) }
   .samples .opt span { padding: 2px 9px; margin-inline: -9px; white-space: nowrap }
 }

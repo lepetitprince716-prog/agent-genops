@@ -90,6 +90,8 @@ h1, h2, h3, .title { font: var(--type-title) }
 #bar > .act:not(.ai, .came) > svg:first-child { display: none }
 @media (max-width: 740px) { #bar > .act.act.act > svg:first-child { display: block } #bar .only span { display: none } }
 @media (max-width: 860px) { :lang(en) #bar > .act.act.act > svg:first-child { display: block } :lang(en) #bar .only span { display: none } }
+@media (min-width: 561px) and (max-width: 900px) { :lang(ja) #bar:has(> .ai) > .act > svg:first-child { display: block } :lang(ja) #bar:has(> .ai) .only span { display: none } }
+@media (min-width: 561px) and (max-width: 760px) { :lang(ja) #bar:has(> .ai) { & h1 { width: 141px } & > .act:not(.ai) span { display: none } } }
 @media (max-width: 1100px) { #bar:has(> .came) > .act > svg:first-child { display: block } #bar:has(> .came) .only span { display: none } }
 @media (max-width: 1700px) { :is(:lang(en), :lang(ja)) #bar:has(> .came) > .act > svg:first-child { display: block } :is(:lang(en), :lang(ja)) #bar:has(> .came) .only span { display: none } }
 @media (max-width: 1450px) { :is(:lang(en), :lang(ja)) #bar:has(> .came) { gap: 16px; & > .ai span { display: none } } }
