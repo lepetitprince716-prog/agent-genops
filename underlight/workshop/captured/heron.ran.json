@@ -1,0 +1,146 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "paper-v2.safetensors"
+  }
+ },
+ "3": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "D:\\models\\ink\\thin-lines.safetensors",
+   "strength_model": 0.6,
+   "model": [
+    "1",
+    0
+   ]
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "a heron in the reeds",
+   "clip": [
+    "1",
+    1
+   ]
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "blurry",
+   "clip": [
+    "1",
+    1
+   ]
+  }
+ },
+ "7": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 768,
+   "height": 512,
+   "batch_size": 1
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9:32:42",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "heron",
+   "images": [
+    "10",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "ImageScaleBy",
+  "inputs": {
+   "upscale_method": "lanczos",
+   "scale_by": 2,
+   "image": [
+    "10",
+    0
+   ]
+  }
+ },
+ "9:31": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 7,
+   "steps": 24,
+   "cfg": 7,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1,
+   "model": [
+    "3",
+    0
+   ],
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "5",
+    0
+   ],
+   "latent_image": [
+    "7",
+    0
+   ]
+  }
+ },
+ "9:32:41": {
+  "class_type": "LatentUpscaleBy",
+  "inputs": {
+   "upscale_method": "nearest-exact",
+   "scale_by": 1.5,
+   "samples": [
+    "9:31",
+    0
+   ]
+  }
+ },
+ "9:32:42": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 22,
+   "steps": 12,
+   "cfg": 6.5,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "denoise": 0.5,
+   "model": [
+    "3",
+    0
+   ],
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "5",
+    0
+   ],
+   "latent_image": [
+    "9:32:41",
+    0
+   ]
+  }
+ }
+}

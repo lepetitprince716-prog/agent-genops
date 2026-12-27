@@ -1,0 +1,415 @@
+{
+ "file_not_listed": {
+  "graph": {
+   "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+     "unet_name": "gone-model.safetensors",
+     "weight_dtype": "default"
+    }
+   },
+   "2": {
+    "class_type": "ModelSave",
+    "inputs": {
+     "model": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "refused": {
+   "error": {
+    "type": "prompt_outputs_failed_validation",
+    "message": "Prompt outputs failed validation",
+    "details": "",
+    "extra_info": {}
+   },
+   "node_errors": {
+    "1": {
+     "errors": [
+      {
+       "type": "value_not_in_list",
+       "message": "Value not in list",
+       "details": "unet_name: 'gone-model.safetensors' not in ['t_cut.safetensors', 't_header.safetensors', 't_lora.safetensors', 't_page.safetensors']",
+       "extra_info": {}
+      }
+     ],
+     "dependent_outputs": [
+      "2"
+     ],
+     "class_type": "UNETLoader"
+    }
+   }
+  }
+ },
+ "sampler_not_listed": {
+  "graph": {
+   "1": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+     "sampler_name": "euler_new"
+    }
+   },
+   "2": {
+    "class_type": "PreviewAny",
+    "inputs": {
+     "source": [
+      "1",
+      0
+     ]
+    }
+   }
+  },
+  "refused": {
+   "error": {
+    "type": "prompt_outputs_failed_validation",
+    "message": "Prompt outputs failed validation",
+    "details": "",
+    "extra_info": {}
+   },
+   "node_errors": {
+    "1": {
+     "errors": [
+      {
+       "type": "value_not_in_list",
+       "message": "Value not in list",
+       "details": "sampler_name: 'euler_new' not in (list of length 46)",
+       "extra_info": {}
+      }
+     ],
+     "dependent_outputs": [
+      "2"
+     ],
+     "class_type": "KSamplerSelect"
+    }
+   }
+  }
+ },
+ "node_gone": {
+  "graph": {
+   "1": {
+    "class_type": "WeatherNode",
+    "inputs": {}
+   },
+   "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+     "images": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "refused": {
+   "error": {
+    "type": "missing_node_type",
+    "message": "Node 'WeatherNode' not found. The custom node may not be installed.",
+    "details": "Node ID '#1'",
+    "extra_info": {
+     "node_id": "1",
+     "class_type": "WeatherNode",
+     "node_title": "WeatherNode"
+    }
+   },
+   "node_errors": {}
+  }
+ },
+ "picture_gone": {
+  "graph": {
+   "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+     "image": "gone.png"
+    }
+   },
+   "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+     "images": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "refused": {
+   "error": {
+    "type": "prompt_outputs_failed_validation",
+    "message": "Prompt outputs failed validation",
+    "details": "",
+    "extra_info": {}
+   },
+   "node_errors": {
+    "1": {
+     "errors": [
+      {
+       "type": "custom_validation_failed",
+       "message": "Custom validation failed for node",
+       "details": "image - Invalid image file: gone.png",
+       "extra_info": {}
+      }
+     ],
+     "dependent_outputs": [
+      "2"
+     ],
+     "class_type": "LoadImage"
+    }
+   }
+  }
+ },
+ "cut": {
+  "graph": {
+   "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+     "unet_name": "t_cut.safetensors",
+     "weight_dtype": "default"
+    }
+   },
+   "2": {
+    "class_type": "ModelSave",
+    "inputs": {
+     "model": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "safetensors._safetensors_rust.SafetensorError",
+   "exception_message": "Error while deserializing header: incomplete metadata, file not fully covered\n",
+   "node_type": "UNETLoader",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 1014, in load_unet\n    model = comfy.sd.load_diffusion_model(unet_path, model_options=model_options)\n",
+    "  File \"C:\\ComfyUI\\comfy\\sd.py\", line 2629, in load_diffusion_model\n    sd, metadata = comfy.utils.load_torch_file(unet_path, return_metadata=True)\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 219, in load_torch_file\n    raise e\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 203, in load_torch_file\n    with safetensors.safe_open(ckpt, framework=\"pt\", device=device.type) as f:\n         ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"
+   ]
+  }
+ },
+ "header": {
+  "graph": {
+   "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+     "unet_name": "t_header.safetensors",
+     "weight_dtype": "default"
+    }
+   },
+   "2": {
+    "class_type": "ModelSave",
+    "inputs": {
+     "model": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "safetensors._safetensors_rust.SafetensorError",
+   "exception_message": "Error while deserializing header: invalid header length\n",
+   "node_type": "UNETLoader",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 1014, in load_unet\n    model = comfy.sd.load_diffusion_model(unet_path, model_options=model_options)\n",
+    "  File \"C:\\ComfyUI\\comfy\\sd.py\", line 2629, in load_diffusion_model\n    sd, metadata = comfy.utils.load_torch_file(unet_path, return_metadata=True)\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 219, in load_torch_file\n    raise e\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 203, in load_torch_file\n    with safetensors.safe_open(ckpt, framework=\"pt\", device=device.type) as f:\n         ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"
+   ]
+  }
+ },
+ "page": {
+  "graph": {
+   "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+     "unet_name": "t_page.safetensors",
+     "weight_dtype": "default"
+    }
+   },
+   "2": {
+    "class_type": "ModelSave",
+    "inputs": {
+     "model": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "safetensors._safetensors_rust.SafetensorError",
+   "exception_message": "Error while deserializing header: header too large\n",
+   "node_type": "UNETLoader",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 1014, in load_unet\n    model = comfy.sd.load_diffusion_model(unet_path, model_options=model_options)\n",
+    "  File \"C:\\ComfyUI\\comfy\\sd.py\", line 2629, in load_diffusion_model\n    sd, metadata = comfy.utils.load_torch_file(unet_path, return_metadata=True)\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 219, in load_torch_file\n    raise e\n",
+    "  File \"C:\\ComfyUI\\comfy\\utils.py\", line 203, in load_torch_file\n    with safetensors.safe_open(ckpt, framework=\"pt\", device=device.type) as f:\n         ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"
+   ]
+  }
+ },
+ "lora_as_model": {
+  "graph": {
+   "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+     "unet_name": "t_lora.safetensors",
+     "weight_dtype": "default"
+    }
+   },
+   "2": {
+    "class_type": "ModelSave",
+    "inputs": {
+     "model": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "RuntimeError",
+   "exception_message": "ERROR: Could not detect model type of: C:\\ComfyUI\\models\\diffusion_models\\t_lora.safetensors\n\nHINT: This seems to be a Lora file and Lora files should be put in the lora folder and loaded with a lora loader node..\n",
+   "node_type": "UNETLoader",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 1014, in load_unet\n    model = comfy.sd.load_diffusion_model(unet_path, model_options=model_options)\n",
+    "  File \"C:\\ComfyUI\\comfy\\sd.py\", line 2633, in load_diffusion_model\n    raise RuntimeError(\"ERROR: Could not detect model type of: {}\\n{}\".format(unet_path, model_detection_error_hint(unet_path, sd)))\n"
+   ]
+  }
+ },
+ "memory": {
+  "graph": {
+   "1": {
+    "class_type": "EmptyImage",
+    "inputs": {
+     "width": 16384,
+     "height": 16384,
+     "batch_size": 4096,
+     "color": 0
+    }
+   },
+   "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+     "images": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "RuntimeError",
+   "exception_message": "[enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 4398046511104 bytes.\n",
+   "node_type": "EmptyImage",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 2007, in generate\n    r = torch.full([batch_size, height, width, 1], ((color >> 16) & 0xFF) / 0xFF, device=device, dtype=dtype)\n"
+   ]
+  }
+ },
+ "picture_broken": {
+  "graph": {
+   "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+     "image": "broken.png"
+    }
+   },
+   "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+     "images": [
+      "1",
+      0
+     ],
+     "filename_prefix": "t"
+    }
+   }
+  },
+  "error": {
+   "exception_type": "OSError",
+   "exception_message": "Truncated File Read\n",
+   "node_type": "LoadImage",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\nodes.py\", line 1775, in load_image\n    img = node_helpers.pillow(Image.open, image_path)\n",
+    "  File \"C:\\ComfyUI\\node_helpers.py\", line 62, in pillow\n    x = fn(arg)\n",
+    "  File \"C:\\\\python_embeded\\Lib\\site-packages\\PIL\\Image.py\", line 3704, in open\n    im = _open_core(fp, filename, prefix, formats)\n",
+    "  File \"C:\\\\python_embeded\\Lib\\site-packages\\PIL\\Image.py\", line 3692, in _open_core\n    im = factory(fp, filename)\n",
+    "  File \"C:\\\\python_embeded\\Lib\\site-packages\\PIL\\ImageFile.py\", line 154, in __init__\n    self._open()\n    ~~~~~~~~~~^^\n",
+    "  File \"C:\\\\python_embeded\\Lib\\site-packages\\PIL\\PngImagePlugin.py\", line 814, in _open\n    s = ImageFile._safe_read(self.fp, length)\n",
+    "  File \"C:\\\\python_embeded\\Lib\\site-packages\\PIL\\ImageFile.py\", line 744, in _safe_read\n    raise OSError(msg)\n"
+   ]
+  }
+ },
+ "pack_in_the_way": {
+  "graph": {
+   "paper": {
+    "class_type": "EmptyImage",
+    "inputs": {
+     "width": 64,
+     "height": 64,
+     "batch_size": 1,
+     "color": 4343871
+    }
+   },
+   "save": {
+    "class_type": "SaveImage",
+    "inputs": {
+     "images": [
+      "paper",
+      0
+     ],
+     "filename_prefix": "underlight/x"
+    }
+   }
+  },
+  "error": {
+   "node_type": "SaveImage",
+   "exception_message": "'Tensor' object has no attribute 'weather'\n",
+   "exception_type": "AttributeError",
+   "traceback": [
+    "  File \"C:\\ComfyUI\\execution.py\", line 571, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 354, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 328, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+    "  File \"C:\\ComfyUI\\execution.py\", line 316, in process_inputs\n    result = f(**inputs)\n",
+    "  File \"C:\\ComfyUI\\custom_nodes\\weather-nodes\\__init__.py\", line 7, in save_with_weather\n    return kept(self, images.weather, *given, **named)\n                      ^^^^^^^^^^^^^^\n"
+   ]
+  }
+ }
+}

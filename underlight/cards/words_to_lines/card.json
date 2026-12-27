@@ -1,0 +1,288 @@
+{
+ "id": "words_to_lines", "part": "ink",
+ "envelope": "line",
+ "place": 2,
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "hand",
+   "kind": "choice",
+   "default": "pen",
+   "options": {
+    "pencil": {
+     "hand": "pencil"
+    },
+    "pen": {
+     "hand": "pen"
+    },
+    "brush": {
+     "hand": "brush"
+    },
+    "even": {
+     "hand": "even"
+    },
+    "one": {
+     "hand": "one"
+    }
+   }
+  },
+  {
+   "id": "weight",
+   "kind": "number",
+   "default": 0.5,
+   "low": 0,
+   "high": 1,
+   "step": 0.05
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "krea2",
+    "anima"
+   ],
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    },
+    "16:9": {
+     "width": 1280,
+     "height": 720
+    },
+    "9:16": {
+     "width": 720,
+     "height": 1280
+    }
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "moss-turbo"
+   ],
+   "options": {
+    "wide": {
+     "width": 1440,
+     "height": 960
+    },
+    "square": {
+     "width": 1152,
+     "height": 1152
+    },
+    "tall": {
+     "width": 960,
+     "height": 1440
+    },
+    "16:9": {
+     "width": 1536,
+     "height": 864
+    },
+    "9:16": {
+     "width": 864,
+     "height": 1536
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "moss-turbo",
+   "graph": "moss_fast.json",
+   "model": "moss-turbo",
+   "writing": "lines",
+   "smallest_card": 16,
+   "took_gb": 10.6,
+   "pixels": [
+    600000,
+    1560000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1,
+     "high": 2.5,
+     "step": 0.1,
+     "inside": true
+    },
+    {
+     "id": "steps",
+     "low": 6,
+     "high": 20,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m"
+     ],
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "krea2",
+   "graph": "krea2.json",
+   "model": "krea2-turbo",
+   "writing": "lines",
+   "smallest_card": 16,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "strength": {
+    "low": 0,
+    "high": 1,
+    "step": 0.05,
+    "five": [
+     0,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ]
+   },
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ],
+     "inside": true
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "sgm_uniform",
+      "beta",
+      "normal"
+     ],
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "anima-turbo",
+   "writing": "anima_lines",
+   "example": "no humans, seen straight from the front, one knitted mitten on a washing line, held by two wooden pegs, small, in the upper right, the rope runs from edge to edge, a sparrow sits beside it, the lower half empty",
+   "reads": [
+    "en"
+   ],
+   "smallest_card": 16,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1,
+     "high": 2,
+     "step": 0.05,
+     "inside": true
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ],
+     "inside": true
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ],
+     "inside": true
+    },
+    {
+     "id": "shift",
+     "low": 1,
+     "high": 5,
+     "step": 0.5,
+     "inside": true
+    }
+   ]
+  }
+ ]
+}

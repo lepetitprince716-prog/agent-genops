@@ -1,0 +1,62 @@
+.over { position: relative; height: 100%; --at: 0; overflow: hidden }
+.over > a { display: block; height: 100% }
+.over .old { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0); pointer-events: none }
+.grip { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * 100%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; border-radius: 0 }
+.grip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 20.5px; width: 3px; background: #FFFFFF; box-shadow: 0 0 5px rgb(0 0 0 / .55) }
+.grip span { position: absolute; bottom: 14px; right: 22px; display: flex; align-items: center; gap: 5px; padding: 4px 12px 5px 7px; border-radius: 8px; background: var(--over-it); color: var(--over-ink); font: var(--type-small); white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc((100% + 8px) * (1 - min(var(--at) * 6, 1))) 0 }
+@media (hover: hover) { .grip:hover span { background: var(--you); color: var(--you-ink) } }
+.grip svg { width: 20px; height: 20px; flex: none }
+.over { touch-action: pan-y; cursor: ew-resize }
+.over.grading { cursor: auto }
+.grip:focus-visible { outline-offset: -3px }
+.glides .old { transition: clip-path .4s ease-out }
+.glides .grip { transition: left .4s ease-out }
+.runs .old { animation: back 1.5s .25s cubic-bezier(.45, 0, .3, 1) backwards }
+.runs .grip { animation: run 1.5s .25s cubic-bezier(.45, 0, .3, 1) backwards }
+@keyframes back { from { clip-path: inset(0 0 0 0) } }
+@keyframes run { from { left: 100% } }
+
+.with-words { --least: 88px; --under: max(var(--least), var(--told, 0px)); width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
+.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--least); padding: 8px var(--space-sheet) 10px }
+.what-moved p { text-wrap: pretty }
+@media (min-width: 561px) { .what-moved:not(:has(.may)) { flex-wrap: nowrap } }
+.what-moved > .act { flex: none }
+.elsewhere { margin: 0; gap: 14px }
+.may { align-items: center; margin-inline-start: -7px }
+.may .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
+.opened :is(.what-moved, .grip) { display: none }
+/* the sheet with the rulers needs its place */
+.dials .what-moved { display: none }
+@media (max-width: 560px) { .dials .glass { display: none } }
+@media (min-width: 761px) { .with-words { --least: 58px } }
+.tall .with-words { --least: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+.tall .what-moved { align-content: center }
+@media (min-width: 1101px) {
+  .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+  .tall:not(.opened, .taken) .with-words { width: max(440px, (var(--h) - var(--head) - var(--under)) * var(--ratio)); & .view { width: min(100%, (var(--h) - var(--head) - var(--under)) * var(--ratio)); margin-inline: auto } }
+}
+@media (max-width: 560px) {
+  .with-words { width: 100cqw }
+  .tall .with-words { width: min(100cqw, 44dvh * var(--ratio)) }
+  .tall:not(.opened, .dials, .connect, .taken, .circling) {
+    & #table:has(.with-words) { flex: 1 0 auto }
+    & .with-words { width: 100% }
+    & .with-words .view { width: min(100%, 44dvh * var(--ratio)); margin-inline: auto }
+  }
+  .tall #table:has(.with-words) { grid-template-columns: minmax(0, 1fr); justify-items: center }
+  .tall #table:has(.with-words) :is(.stage, .words) { grid-column: 1; width: 100% }
+  .tall .stage:has(.with-words) { display: flex; justify-content: center }
+  #table:has(.with-words) #beside { display: none }
+  .taken .with-words { --least: 0px; & .what-moved { display: none } }
+  .may { gap: 0 }
+  .may .opt { padding-inline: 6px }
+}
+.before .may { margin-inline-start: 0 }
+.taken .what-moved .may { display: none }
+.taken .with-words { --least: 58px }
+.taken :is(.what-moved:not(:has(.may)), .glass) { display: none }
+.taken .with-words:not(:has(.may)) { --least: 0px }
+.example { display: flex; align-items: center; gap: 12px; margin: 0 }
+.example img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px }
+body.opened .with-words { --least: 0px }
+@media (max-width: 1100px) { body.opened .with-words { width: min(100cqw, 100cqh * var(--ratio)) } }

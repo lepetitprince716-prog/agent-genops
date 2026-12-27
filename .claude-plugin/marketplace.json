@@ -14,6 +14,11 @@
       "name": "genops-comfyui",
       "source": "./comfyui",
       "description": "Check, run, tune and fix a ComfyUI server: exact next commands, known errors and fixes, tested settings per model family."
+    },
+    {
+      "name": "underlight-sketchiii",
+      "source": "./underlight",
+      "description": "The skills of Underlight Sketchiii, a drawing desk for the AI you already use: your AI sets the desk up on Windows, writes the words an image model draws from, and trains a style from your pictures. It works without the other plugins."
     }
   ]
 }

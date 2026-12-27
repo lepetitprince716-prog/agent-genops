@@ -1,0 +1,21 @@
+{
+ "solid.next.show": "Show it to the person: they can turn it with the mouse.",
+ "solid.next.see": "Look at all its sides.",
+ "hub.doing.see_solid": "is looking at all sides",
+ "trouble.solid_gone": "The 3D model {file} is no longer in ComfyUI’s output folder.",
+ "trouble.solid_not_read": "{file} could not be opened as a 3D model. ({detail})",
+ "solid.why.compressed": "it is compressed, so save it without compression",
+ "solid.why.elsewhere": "its data lies in another file, so save it as one GLB file",
+ "trouble.no_solid_here": "“{sheet}” has no 3D model yet.",
+ "trouble.no_solid_here.make": "Image to 3D first",
+ "trouble.no_joints_here": "{name} has no joints yet, so it stays in the pose it was made in.",
+ "trouble.no_joints_here.make": "Rigging first",
+ "trouble.nothing_solid": "Nothing in this picture stood out as one thing, so there is no form. A picture with one whole object on a plain background works best.",
+ "trouble.nothing_solid.make": "Try once more",
+ "trouble.solid_too_large": "The graphics card ran out of memory at this resolution. A step coarser needs much less.",
+ "trouble.solid_too_large.make": "Make it one step coarser",
+ "trouble.solid_size": "The longest side can be {low} to {high} cm.",
+ "trouble.no_blender_file.open_solid_in_blender": "Open it there",
+ "trouble.not_from_blender.bring_solid_from_blender": "Read it again",
+ "trouble.cannot_save.save_solid": "Save it in ComfyUI’s folder"
+}

@@ -1,0 +1,14 @@
+[project]
+name = "underlight-sketchiii"
+version = "0.1.0"
+description = "A drawing desk for the AI you already use. Say an idea, your AI writes it out for the image model, your own graphics card draws it, and the same picture opens as a node graph."
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/lepetitprince716-prog/agent-genops"
+
+[tool.comfy]
+DisplayName = "Underlight Sketchiii"
+requires-comfyui = ">=0.46.0"

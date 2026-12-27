@@ -1,0 +1,764 @@
+{
+ "UnderlightBase": {
+  "display_name": "베이스 모델 고르기",
+  "description": "베이스 모델과 함께 말을 읽는 부분, 결과를 그림으로 바꾸는 부분을 불러옵니다.",
+  "inputs": {
+   "base": {
+    "name": "베이스 모델"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "화풍 고르기",
+  "description": "화풍(LoRA)을 베이스 모델에 입히고, 화풍을 부르는 말을 넘겨줍니다. 다른 모델용 화풍이면 멈추고 알려 줍니다.",
+  "inputs": {
+   "style": {
+    "name": "화풍"
+   },
+   "strength": {
+    "name": "강도"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "화풍을 부르는 말"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "그림 고르기",
+  "description": "이 컴퓨터에서 그린 그림을 열고, 그릴 때 쓴 말을 넘겨줍니다.",
+  "inputs": {
+   "picture": {
+    "name": "그림"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "말"
+   }
+  }
+ },
+ "UnderlightLetters": {
+  "display_name": "글자 넣기",
+  "description": "그림의 주인공을 피해 진짜 글꼴로 글자를 짜요. 첫 줄이 가장 커요.",
+  "inputs": {
+   "picture": {
+    "name": "그림"
+   },
+   "words": {
+    "name": "글자",
+    "tooltip": "한 줄에 하나씩 써요. 첫 줄이 제목이에요. 줄 앞에 title:, line:, when:, where:, by: 를 붙일 수 있어요."
+   },
+   "look": {
+    "name": "짜임"
+   },
+   "voice": {
+    "name": "글꼴"
+   },
+   "poster": {
+    "name": "줄마다의 자리",
+    "tooltip": "책상이 채워 넣어요. 글자가 그대로면 계속 쓰여요."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "그림"
+   },
+   "1": {
+    "name": "글자"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "저장, 나머지는 그대로",
+  "description": "원본 파일의 픽셀에 글자만 넣어요. 나머지 바이트, 16비트, 색 프로필은 그대로예요.",
+  "inputs": {
+   "letters": {
+    "name": "글자"
+   },
+   "filename_prefix": {
+    "name": "파일 이름"
+   }
+  }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "주변을 보는 넓이"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   },
+   "outline": {
+    "name": "윤곽선"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "먼저 작게 그리기"
+   },
+   "seed": {
+    "name": "시드"
+   },
+   "tile": {
+    "name": "타일 크기"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "display_name": "작은 그림 여러 장 그리기",
+  "description": "한 번 실행하면 글 한 줄마다 작은 그림을 한 장씩 그리고 모두 저장합니다. 글을 전부 읽은 다음 그리기 시작하므로 텍스트 인코더와 그림 모델은 한 번만 바뀝니다.",
+  "inputs": {
+   "model": {
+    "name": "모델"
+   },
+   "clip": {
+    "name": "CLIP"
+   },
+   "vae": {
+    "name": "VAE"
+   },
+   "sampler": {
+    "name": "샘플러"
+   },
+   "sigmas": {
+    "name": "시그마",
+    "tooltip": "그림 한 장의 스텝입니다. 스케줄러 노드에서 연결합니다."
+   },
+   "paper": {
+    "name": "빈 잠재",
+    "tooltip": "그림 한 장의 크기입니다."
+   },
+   "words": {
+    "name": "글",
+    "tooltip": "한 줄에 그림 한 장입니다."
+   },
+   "count": {
+    "name": "장수",
+    "tooltip": "줄이 모자라면 시드를 바꿔 다시 그립니다. 남는 줄은 그리지 않습니다."
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "글을 얼마나 그대로 따를지 정합니다. 1보다 크면 스텝마다 시간이 두 배로 걸립니다."
+   },
+   "seed": {
+    "name": "시드",
+    "tooltip": "첫 장의 시드입니다. 다음 장부터 1씩 늘어납니다."
+   },
+   "begins": {
+    "name": "이 그림에서 시작",
+    "tooltip": "출력 폴더에 있는 그림을 한 줄에 하나씩 적으면 거기서부터 그립니다. 비워 두면 빈 잠재에서 시작합니다."
+   },
+   "denoise": {
+    "name": "다시 그리는 정도",
+    "tooltip": "그 그림에서 얼마나 달라질지 정합니다."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "작은 그림",
+    "tooltip": "모든 그림을 그린 순서대로 묶은 한 배치입니다."
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "메가픽셀"
+   },
+   "picture": {
+    "name": "그림"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "얼굴에 쓸 말"
+   },
+   "find": {
+    "name": "찾을 것"
+   },
+   "hand_words": {
+    "name": "손에 쓸 말"
+   },
+   "places": {
+    "name": "위치"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "나눌 것"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "찾은 영역"
+   },
+   "colours": {
+    "name": "바꿀 색"
+   },
+   "ground": {
+    "name": "종이 바탕색 유지"
+   },
+   "palette": {
+    "name": "이 색만 사용"
+   },
+   "shadow": {
+    "name": "그림자도 보이기"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "세밀함"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "대비"
+   },
+   "cube": {
+    "name": "LUT 파일"
+   },
+   "cube_amount": {
+    "name": "LUT 강도"
+   },
+   "exposure": {
+    "name": "노출"
+   },
+   "highlights_hue": {
+    "name": "밝은 부분 색상"
+   },
+   "highlights_strength": {
+    "name": "밝은 부분 농도"
+   },
+   "midtones_hue": {
+    "name": "중간톤 색상"
+   },
+   "midtones_strength": {
+    "name": "중간톤 농도"
+   },
+   "only_there": {
+    "name": "표시한 곳만 바꾸기"
+   },
+   "place": {
+    "name": "표시한 곳"
+   },
+   "saturation": {
+    "name": "채도"
+   },
+   "shadows_hue": {
+    "name": "어두운 부분 색상"
+   },
+   "shadows_strength": {
+    "name": "어두운 부분 농도"
+   },
+   "tint": {
+    "name": "색조"
+   },
+   "warmth": {
+    "name": "색온도"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT 파일"
+   },
+   "cube_amount": {
+    "name": "LUT 강도"
+   },
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "highlights_hue": {
+    "name": "밝은 부분 색상"
+   },
+   "highlights_strength": {
+    "name": "밝은 부분 농도"
+   },
+   "midtones_hue": {
+    "name": "중간톤 색상"
+   },
+   "midtones_strength": {
+    "name": "중간톤 농도"
+   },
+   "shadows_hue": {
+    "name": "어두운 부분 색상"
+   },
+   "shadows_strength": {
+    "name": "어두운 부분 농도"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "display_name": "이 필치로",
+  "description": "글 앞에 어떻게 그릴지를 적어 줘요. 연필, 가는 펜, 붓, 고른 선, 한 줄 그림 중에서 골라요.",
+  "inputs": {
+   "words": {
+    "name": "글",
+    "tooltip": "그림에 담을 것을 써요. 펜, 잉크, 종이 이야기는 쓰지 않아도 돼요. 필치가 알려 줘요."
+   },
+   "hand": {
+    "name": "필치",
+    "tooltip": "pencil: 연필, 힘준 곳과 뺀 곳이 있어요. pen: 가는 펜, 가늘고 또렷해요. brush: 붓, 굵었다 가늘어져요. even: 고른 선, 윤곽이 모두 닫혀 있어 색칠하기 좋아요. one: 한 줄 그림, 선 하나가 끊기지 않아요."
+   },
+   "way": {
+    "name": "말의 형식",
+    "tooltip": "모델이 읽는 방식에 맞춰요. tags는 태그로 Anima가 읽고, sentences는 문장으로 MOSS-Image와 Krea 2가 읽어요."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "글",
+    "tooltip": "필치 다음에 내가 쓴 글이 이어져요. ‘CLIP 텍스트 인코딩 (프롬프트)’처럼 글을 읽는 노드에 연결해요."
+   }
+  }
+ },
+ "UnderlightInEnglish": {
+  "display_name": "영어로 옮기기",
+  "description": "다른 언어로 쓴 말을 영어로 옮겨요. 영어만 읽는 그림 모델에 쓰는 노드예요. 영어는 텍스트 인코더가 쓰고, 원래 영어인 부분은 그대로 둬요.",
+  "inputs": {
+   "words": {
+    "name": "글",
+    "tooltip": "문장 하나든 프롬프트 전체든, 어느 언어든 괜찮아요. 한 줄씩 따로 옮겨요."
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "Qwen3처럼 글을 쓸 수 있는 텍스트 인코더를 연결하세요. CLIP-L, CLIP-G, T5는 읽기만 해요."
+   },
+   "sentence": {
+    "name": "옮길 부분",
+    "tooltip": "이 부분만 영어로 옮겨요. 예를 들면 태그 사이에 있는 문장이에요. 비워 두면 전부 옮겨요."
+   },
+   "clothes": {
+    "name": "옷 덧붙이기",
+    "tooltip": "적지 않은 옷을 빠뜨리는 모델을 위한 것입니다. 문장에 옷이 없으면 평상복을 덧붙입니다. 아이나 물놀이하는 사람이 나오는 문장은 그리지 않습니다."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "글",
+    "tooltip": "영어로 옮긴 글이에요. 인코더가 알아듣지 못한 문장은 그대로 나와요."
+   }
+  }
+ },
+ "UnderlightInk": {
+  "display_name": "선만 남기기",
+  "description": "선화에서 종이 색, 옅은 칠, 잡티를 걷어내고 선만 두 배 크기로 남겨요. 직접 그린 선화도, 모델이 그린 선화도 돼요. 모델은 필요 없어요.",
+  "inputs": {
+   "picture": {
+    "name": "그림",
+    "tooltip": "밝은 바탕에 짙은 선으로 그린 선화예요. 여러 장이 오면 첫 장만 써요."
+   },
+   "hand": {
+    "name": "필치",
+    "tooltip": "무엇으로 그린 선화인지 골라요. pencil: 다른 선보다 살살 그은 선은 옅은 그대로 남아요. pen, brush: 모든 선이 새까매져요. even, one: 모든 선이 새까매지고, 넓은 검은 면은 윤곽선이 돼요."
+   },
+   "weight": {
+    "name": "선 굵기",
+    "tooltip": "0.5면 그려진 굵기 그대로예요."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "선화",
+    "tooltip": "선만 있고 뒤에는 아무것도 없어요. 선을 저장하는 노드처럼 선화를 받는 노드에 연결해요."
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "lit": {
+    "name": "빛을 준 그림"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "longest_side": {
+    "name": "가장 긴 변(cm)"
+   },
+   "name": {
+    "name": "이름"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "끝과 처음 잇기"
+   },
+   "poses": {
+    "name": "그림과 간격"
+   },
+   "size": {
+    "name": "크기"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "배경도 비추기"
+   },
+   "front": {
+    "name": "뒤 ↔ 앞"
+   },
+   "hard": {
+    "name": "부드럽게 ↔ 단단하게"
+   },
+   "second_front": {
+    "name": "두 번째: 뒤 ↔ 앞"
+   },
+   "second_hard": {
+    "name": "두 번째: 부드럽게 ↔ 단단하게"
+   },
+   "second_strength": {
+    "name": "두 번째: 밝기"
+   },
+   "second_warm": {
+    "name": "두 번째: 차갑게 ↔ 따뜻하게"
+   },
+   "second_x": {
+    "name": "두 번째: 왼쪽 ↔ 오른쪽"
+   },
+   "second_y": {
+    "name": "두 번째: 위 ↔ 아래"
+   },
+   "strength": {
+    "name": "밝기"
+   },
+   "warm": {
+    "name": "차갑게 ↔ 따뜻하게"
+   },
+   "x": {
+    "name": "왼쪽 ↔ 오른쪽"
+   },
+   "y": {
+    "name": "위 ↔ 아래"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "언어"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "원본 종류"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "선 굵기"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "아래"
+   },
+   "left": {
+    "name": "왼쪽"
+   },
+   "right": {
+    "name": "오른쪽"
+   },
+   "top": {
+    "name": "위"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "끝과 처음 잇기"
+   },
+   "seconds": {
+    "name": "초"
+   },
+   "size": {
+    "name": "크기"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "파일"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "keep_finer": {
+    "name": "원본이 더 세밀한 곳은 유지"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "same_colours": {
+    "name": "원래 색 유지"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "다시 그리는 정도"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "look": {
+    "name": "두 번째를 첫 번째에 맞춤"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   },
+   "ring": {
+    "name": "한 번에 그리는 넓이"
+   },
+   "same_grain": {
+    "name": "원본 질감 잇기"
+   },
+   "sampler_name": {
+    "name": "샘플러"
+   },
+   "scheduler": {
+    "name": "스케줄러"
+   },
+   "seed": {
+    "name": "시드"
+   },
+   "sharpen": {
+    "name": "선명하게"
+   },
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "strokes": {
+    "name": "선 데이터도 저장"
+   }
+  }
+ },
+ "UnderlightShape": {
+  "display_name": "화면 모양",
+  "description": "하나만 고르면 너비와 높이가 정해집니다. 가로, 정사각형, 세로 모두 약 100만 화소입니다.",
+  "inputs": {
+   "shape": {
+    "name": "화면 모양",
+    "tooltip": "wide(가로): 1216 x 832, square(정사각형): 1024 x 1024, tall(세로): 832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "너비"
+   },
+   "1": {
+    "name": "높이"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "글"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "장면"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "이름"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "선"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "바뀌어도 되는 것"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "확대 배율"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "글",
+  "description": "선으로 들어온 글을 앞뒤 빈칸만 떼고 넘겨줍니다. 입력 칸이 없어서 서브그래프 바깥에 빈 칸이 생기지 않습니다.",
+  "inputs": {
+   "words": {
+    "name": "글"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "글"
+   }
+  }
+ },
+ "UnderlightVariety": {
+  "display_name": "다양성",
+  "description": "같은 프롬프트로 그린 그림들의 차이를 키웁니다. 구도가 잡히는 처음 몇 스텝에서만 프롬프트를 흔들고, 그 뒤로는 그대로 읽습니다. 샘플러 바로 앞에 연결하세요.",
+  "inputs": {
+   "model": {
+    "name": "모델"
+   },
+   "words": {
+    "name": "프롬프트"
+   },
+   "strength": {
+    "name": "세기",
+    "tooltip": "평소 그림에서 얼마나 멀어질지. 0이면 바뀌지 않습니다."
+   },
+   "until": {
+    "name": "어디까지",
+    "tooltip": "흔드는 스텝의 비율. 0.25는 처음 4분의 1입니다."
+   },
+   "seed": {
+    "name": "시드",
+    "tooltip": "다른 수는 다른 방향으로 바뀝니다. 같은 수는 세기가 커질수록 같은 방향으로 더 멀리 갑니다."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "모델"
+   },
+   "1": {
+    "name": "프롬프트"
+   }
+  }
+ }
+}

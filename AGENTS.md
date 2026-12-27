@@ -14,6 +14,23 @@ name, and test fixture must be safe to publish as written.
 Never copy whole files from a private repository without a line-by-line review. Do not bypass
 `.githooks/` (`--no-verify` or changing `core.hooksPath`).
 
+## Two halves
+
+The toolbox (`comfyui/`, `prompt-qa/`, `hardware/`, `midjourney/`, `lab/`, `workflows/`, `templates/`, `docs/`) is the base, where
+published techniques come in first. Underlight Sketchiii (`underlight/`, `addons/`, `docs/sketchiii/`) is a front to part of it.
+They are maintained apart. A change to the desk does not move, rename or edit files of the toolbox, and neither half
+loads a file of the other. What the desk needs it carries as its own copy. `tests/test_two_halves.py` checks this.
+
+- `underlight/` is shipped alone. `underlight/ARCHITECTURE.md` says how it is built, and
+  `python3 underlight/check.py [part ...]` runs its tests. `python3 underlight/doctor/copy_known.py` brings the error
+  patterns of the comfyui skill over to the desk's doctor.
+- `addons/` holds the add-ons of the desk, NovelAI and Midjourney. They are off until somebody switches one on.
+- The desk's page is `docs/sketchiii/README.md`, with zh-CN, zh-TW, ja and ko beside it and its pictures in
+  `assets/underlight/`. A fact that changes on one page changes on all five.
+- A new address the desk loads from is also a line in [PRIVACY.md](PRIVACY.md), in both languages.
+- [PRIVACY.md](PRIVACY.md#how-a-picture-gets-in) says when a picture may go in. Whatever comes from somebody else is
+  named in `underlight/NOTICE` or, outside of `underlight/`, in `NOTICE`, with its licence text.
+
 ## Where things go
 
 - `comfyui/`, `prompt-qa/`, `hardware/` and `midjourney/` hold skills that any agent can run,

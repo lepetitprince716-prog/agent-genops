@@ -22,6 +22,7 @@ what works, what does not yet, and how to report a barrier. Last checked on 2026
 
 - Pages: GitHub's web view and any Markdown reader.
 - `comfyui/canvas-turbo/`: inside the ComfyUI frontend, in the browsers ComfyUI supports.
+- `underlight/`: its page in a current Chrome, Edge or Firefox, its other parts inside ComfyUI's editor.
 - Workflow files: ComfyUI. Their accessibility is that of ComfyUI's own canvas, which this
   repository does not change.
 
@@ -34,6 +35,8 @@ what works, what does not yet, and how to report a barrier. Last checked on 2026
   focus does not move into it, and Escape does not close it; use its Close button. The panel keeps
   fixed dark colours and does not follow the ComfyUI theme. The setting `CanvasTurbo.ShowHUD`
   hides it.
+- The page of `underlight/` has not been tried with a screen reader. Marking a place on a picture and
+  moving the lamp need a pointer.
 
 ## Report a barrier
 

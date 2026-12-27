@@ -1,0 +1,46 @@
+/* Underlight by night. Every other look comes from `/underlight/theme.css` and changes only what stands here: `../../themes.py` */
+:root {
+  color-scheme: dark;
+  --room: #111D1D; --deep: #090F10; --slate: #2A3D3E; --slate-up: #3B4E4E;
+  --text: #ECEBE1; --soft: #BFC5BD;
+  --you: #FFD84A; --you-ink: #2E2300; --slip-off: #EAC769; --pencil: #FFEEC4;
+  --glow: #294344; --folded: #2A3D3E; --coming: #1B2A2A; --coming-ink: #97A59F; --done-ink: #F6F0E3; --side-shadow: rgb(0 8 12 / .4);
+  --lit: #364D4D; --ink: #ECEBE1; --lit-soft: #CBD0C8; --page: #2A3D3E; --key: #E2DAC8; --key-ink: #1B2B2B; --rule: #D3CFC2;
+  --warn: #FFB4A6;
+  --halo: 0 0 14px 1px rgb(255 232 186 / .34), 0 0 70px 14px rgb(255 226 166 / .16);
+}
+:root {
+  --pressed: color-mix(in srgb, var(--ink) 11%, transparent); --pressed-more: color-mix(in srgb, var(--ink) 19%, transparent); --tick: color-mix(in srgb, var(--ink) 36%, transparent); --you-soft: color-mix(in srgb, var(--you-ink) 74%, var(--you));
+}
+
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+[hidden] { display: none !important }
+html { background: var(--room) }
+body {
+  font: var(--type-word); color: var(--text); overflow-wrap: anywhere;
+  background: radial-gradient(ellipse 60% 62% at 63% 43%, var(--glow) 0, var(--room) 60%, var(--deep) 120%) fixed;
+}
+body.opening > * { visibility: hidden }
+
+h1, h2 { font: var(--type-title); text-wrap: balance }
+p, figcaption { text-wrap: pretty }
+ul { list-style: none; padding: 0 }
+
+button, .button, select, textarea, input { font: inherit; color: inherit }
+button, .button {
+  border: 0; border-radius: 6px; padding: 8px var(--space-apart); min-height: 40px; background: var(--slate); color: var(--text); cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; transition: background .15s
+}
+button:hover:not(:disabled), .button:hover { background: var(--slate-up) }
+button:disabled { cursor: default; opacity: .5 }
+.main { background: var(--key); color: var(--key-ink); min-height: var(--space-press) }
+.main:hover:not(:disabled) { background: color-mix(in srgb, var(--key) 86%, var(--slate)) }
+:focus-visible { outline: 2px solid var(--pencil); outline-offset: 3px }
+
+select { background: transparent; border: 0; padding: 4px 0; min-height: 32px; color: var(--soft); cursor: pointer }
+option { background: var(--room) }
+
+.line { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--pencil) 20%, transparent); overflow: hidden }
+.line::before { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--pencil); transform-origin: left; transform: scaleX(var(--share, 0)); transition: transform .4s linear }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }

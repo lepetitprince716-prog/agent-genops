@@ -1,0 +1,69 @@
+{
+ "anima": {
+  "name": "Anima",
+  "files": "^anima|[-_ ]anima",
+  "text_encoders": ["qwen_3_06b", "qwen3_0\\.?6b"],
+  "encoder_file": "qwen_3_06b_base.safetensors",
+  "vaes": ["qwen_image_vae"],
+  "vae_file": "qwen_image_vae.safetensors",
+  "smallest": 0.35,
+  "largest": 1.8
+ },
+ "moss": {
+  "name": "MOSS-Image",
+  "files": "moss[-_ ]?(image|base|sft|turbo)",
+  "text_encoders": ["qwen3\\.?5_9b"],
+  "encoder_file": "qwen3.5_9b_w4a8_gptq.safetensors",
+  "type": "moss_image",
+  "vaes": ["flux2"],
+  "vae_file": "flux2-vae_small.safetensors",
+  "smallest": 0.6,
+  "largest": 1.6,
+  "lora_loader": "LoraLoaderModelOnly",
+  "lora_needs": {"moss_image_edit": "moss_image_sft_int8_convrot.safetensors"}
+ },
+ "krea2": {
+  "name": "Krea 2",
+  "files": "krea[-_ ]?2",
+  "text_encoders": ["qwen3vl_4b"],
+  "encoder_file": "qwen3vl_4b_int8_convrot.safetensors",
+  "type": "krea2",
+  "vaes": ["qwen_image_vae"],
+  "vae_file": "qwen_image_vae.safetensors",
+  "smallest": 0.6,
+  "largest": 4.3,
+  "lora_loader": "LoraLoaderModelOnly"
+ },
+ "klein-4b": {
+  "name": "FLUX.2 klein 4B",
+  "files": "klein[-_ ]?(base[-_ ]?)?4b",
+  "text_encoders": ["qwen_3_4b"],
+  "encoder_file": "qwen_3_4b_fp4_flux2.safetensors",
+  "type": "flux2",
+  "vaes": ["flux2"],
+  "vae_file": "flux2-vae.safetensors",
+  "smallest": 0.25,
+  "largest": 4.3
+ },
+ "qwen21": {
+  "name": "Qwen-Image 2.1",
+  "files": "qwen[-_ ]?image[-_ ]?2\\.?1(?!.*vae)",
+  "text_encoders": ["qwen3vl_8b"],
+  "encoder_file": "qwen3vl_8b_w4a8.safetensors",
+  "type": "qwen_image",
+  "vaes": ["qwen_image_2\\.?1"],
+  "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
+  "smallest": 0.25,
+  "largest": 4.4
+ },
+ "trellis2": {
+  "name": "TRELLIS.2",
+  "files": "trellis[-_ ]?2(?!.*vae)",
+  "text_encoders": ["dino_v3"],
+  "encoder_file": "dino_v3_vit_l.safetensors",
+  "vaes": ["trellis_2"],
+  "vae_file": "trellis_2_shape_vae_bf16.safetensors",
+  "smallest": 0,
+  "largest": 100
+ }
+}

@@ -1,0 +1,764 @@
+{
+ "UnderlightBase": {
+  "display_name": "选一个底模",
+  "description": "加载底模，并带上读词的和把结果变成画面的部分。",
+  "inputs": {
+   "base": {
+    "name": "底模"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "选一个画风",
+  "description": "把画风（LoRA）加到底模上，并送出触发词。画风是给别的模型做的时候会停下来说明。",
+  "inputs": {
+   "style": {
+    "name": "画风"
+   },
+   "strength": {
+    "name": "强度"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "触发词"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "选一张图",
+  "description": "打开这台电脑上画过的图，并送出画它用的词。",
+  "inputs": {
+   "picture": {
+    "name": "图"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "词"
+   }
+  }
+ },
+ "UnderlightLetters": {
+  "display_name": "写上字",
+  "description": "给图写上真正的字，避开画面主体。第一行最大。",
+  "inputs": {
+   "picture": {
+    "name": "图"
+   },
+   "words": {
+    "name": "要写的字",
+    "tooltip": "每行一句，第一行是标题。行首可以写 title:、line:、when:、where: 或 by:。"
+   },
+   "look": {
+    "name": "排法"
+   },
+   "voice": {
+    "name": "字体"
+   },
+   "poster": {
+    "name": "每行字的位置",
+    "tooltip": "由工作台填写。只要字没改就一直有效。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "图"
+   },
+   "1": {
+    "name": "字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "保存，别处不动",
+  "description": "把字写进原文件自己的像素，其余的字节、16 位和颜色配置都不变。",
+  "inputs": {
+   "letters": {
+    "name": "字"
+   },
+   "filename_prefix": {
+    "name": "文件名"
+   }
+  }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "看多宽"
+   },
+   "megapixels": {
+    "name": "百万像素"
+   },
+   "outline": {
+    "name": "描边"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "先画一遍小的"
+   },
+   "seed": {
+    "name": "种子"
+   },
+   "tile": {
+    "name": "分块大小"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "display_name": "一次画许多小图",
+  "description": "运行一次就画出许多张小图，每行文字一张，每张都会保存。先读完所有文字再开始画，文本编码器和绘图模型只需要换一次。",
+  "inputs": {
+   "model": {
+    "name": "模型"
+   },
+   "clip": {
+    "name": "CLIP"
+   },
+   "vae": {
+    "name": "VAE"
+   },
+   "sampler": {
+    "name": "采样器"
+   },
+   "sigmas": {
+    "name": "Sigmas",
+    "tooltip": "每张小图的步数安排，从调度器节点接过来。"
+   },
+   "paper": {
+    "name": "空 Latent",
+    "tooltip": "一张小图的尺寸。"
+   },
+   "words": {
+    "name": "文字",
+    "tooltip": "一行画一张。"
+   },
+   "count": {
+    "name": "几张",
+    "tooltip": "行数不够时，换种子再画一轮。多出来的行不画。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "小图有多贴近文字。大于 1 时，每一步要花两倍的时间。"
+   },
+   "seed": {
+    "name": "种子",
+    "tooltip": "第一张用这个种子，后面每张加 1。"
+   },
+   "begins": {
+    "name": "从这些图开始",
+    "tooltip": "输出文件夹里的图，一行一张，小图从它们画起。留空就从空 Latent 画起。"
+   },
+   "denoise": {
+    "name": "重绘幅度",
+    "tooltip": "可以和那些图差多远。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小图",
+    "tooltip": "所有小图合成一批，按画的先后排列。"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "百万像素"
+   },
+   "picture": {
+    "name": "图片"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "写给脸的词"
+   },
+   "find": {
+    "name": "找什么"
+   },
+   "hand_words": {
+    "name": "写给手的词"
+   },
+   "places": {
+    "name": "在哪里"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "要拆出的东西"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "已找到的区域"
+   },
+   "colours": {
+    "name": "换掉的颜色"
+   },
+   "ground": {
+    "name": "保留纸上的底色"
+   },
+   "palette": {
+    "name": "只用这些颜色"
+   },
+   "shadow": {
+    "name": "显示影子"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "细节多少"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "对比"
+   },
+   "cube": {
+    "name": "LUT 文件"
+   },
+   "cube_amount": {
+    "name": "LUT 强度"
+   },
+   "exposure": {
+    "name": "曝光"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部浓淡"
+   },
+   "midtones_hue": {
+    "name": "中间调色相"
+   },
+   "midtones_strength": {
+    "name": "中间调浓淡"
+   },
+   "only_there": {
+    "name": "只改圈里"
+   },
+   "place": {
+    "name": "圈出的地方"
+   },
+   "saturation": {
+    "name": "饱和度"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部浓淡"
+   },
+   "tint": {
+    "name": "色调"
+   },
+   "warmth": {
+    "name": "冷暖"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT 文件"
+   },
+   "cube_amount": {
+    "name": "LUT 强度"
+   },
+   "filename_prefix": {
+    "name": "文件名前缀"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部浓淡"
+   },
+   "midtones_hue": {
+    "name": "中间调色相"
+   },
+   "midtones_strength": {
+    "name": "中间调浓淡"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部浓淡"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "display_name": "用这种笔法",
+  "description": "在文字前面写明怎么画：铅笔、细钢笔、毛笔、等粗线，或者一笔画。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "画面里要有什么。笔、墨、纸不用写，笔法已经写明了。"
+   },
+   "hand": {
+    "name": "笔法",
+    "tooltip": "pencil：铅笔，下笔有轻有重。pen：细钢笔，线条细而利落。brush：毛笔，有粗有细。even：等粗线，轮廓都闭合，适合填色。one：一笔画，一条线从头到尾不断。"
+   },
+   "way": {
+    "name": "词的写法",
+    "tooltip": "看模型读什么：tags 是标签，Anima 读这种；sentences 是整句话，MOSS-Image 和 Krea 2 读这种。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "先是笔法，再是你的文字。接到读文字的节点，比如“CLIP文本编码”。"
+   }
+  }
+ },
+ "UnderlightInEnglish": {
+  "display_name": "译成英文",
+  "description": "把其他语言写的词译成英文，给只看得懂英文的图像模型用。译文由文本编码器来写，本来就是英文的部分不动。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "一句话或整段提示词，什么语言都行。每行分开译。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "要接能生成文字的文本编码器，比如 Qwen3。CLIP-L、CLIP-G 和 T5 只会读，写不出来。"
+   },
+   "sentence": {
+    "name": "要译的部分",
+    "tooltip": "只译这一部分，比如夹在标签中间的那句话。留空就全部译。"
+   },
+   "clothes": {
+    "name": "补上穿着",
+    "tooltip": "给没写明穿着就会漏画衣服的模型用：句子没写时补上日常衣服。画里有孩子，或有人游泳、洗澡时不画。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "译成英文后的文字。编码器没读懂的句子会原样送出。"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "display_name": "只留墨线",
+  "description": "去掉线稿上的纸色、晕染和杂点，只留下线条，放大到两倍。自己画的、模型画的都可以，不需要模型。",
+  "inputs": {
+   "picture": {
+    "name": "图片",
+    "tooltip": "浅底深线的线稿。一次来了好几张时，只用第一张。"
+   },
+   "hand": {
+    "name": "笔法",
+    "tooltip": "这张线稿是用什么画的。pencil：画得比别处轻的线仍然浅一些。pen、brush：每条线都是全黑。even、one：每条线都是全黑，大块的黑变成轮廓线。"
+   },
+   "weight": {
+    "name": "线条粗细",
+    "tooltip": "0.5 就是画出来时的粗细。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "线稿",
+    "tooltip": "只有线条，后面什么都没有。接到收线稿的节点，比如保存线稿的那个。"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   },
+   "lit": {
+    "name": "打过光的图"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   },
+   "longest_side": {
+    "name": "最长边（厘米）"
+   },
+   "name": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "poses": {
+    "name": "几张图和间隔"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "背景也照亮"
+   },
+   "front": {
+    "name": "背后 ↔ 面前"
+   },
+   "hard": {
+    "name": "软 ↔ 硬"
+   },
+   "second_front": {
+    "name": "第二盏：背后 ↔ 面前"
+   },
+   "second_hard": {
+    "name": "第二盏：软 ↔ 硬"
+   },
+   "second_strength": {
+    "name": "第二盏：亮度"
+   },
+   "second_warm": {
+    "name": "第二盏：冷 ↔ 暖"
+   },
+   "second_x": {
+    "name": "第二盏：左 ↔ 右"
+   },
+   "second_y": {
+    "name": "第二盏：上 ↔ 下"
+   },
+   "strength": {
+    "name": "亮度"
+   },
+   "warm": {
+    "name": "冷 ↔ 暖"
+   },
+   "x": {
+    "name": "左 ↔ 右"
+   },
+   "y": {
+    "name": "上 ↔ 下"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "语言"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "原图是什么"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "线条粗细"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "下"
+   },
+   "left": {
+    "name": "左"
+   },
+   "right": {
+    "name": "右"
+   },
+   "top": {
+    "name": "上"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步数"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步数"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "seconds": {
+    "name": "几秒"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "文件"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "边缘过渡"
+   },
+   "keep_finer": {
+    "name": "原图更细的地方保留"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "边缘过渡"
+   },
+   "same_colours": {
+    "name": "保持原来的颜色"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "边缘过渡"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "重绘幅度"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "边缘过渡"
+   },
+   "look": {
+    "name": "第二遍贴着第一遍"
+   },
+   "megapixels": {
+    "name": "百万像素"
+   },
+   "ring": {
+    "name": "一次画多宽"
+   },
+   "same_grain": {
+    "name": "延续原图的颗粒"
+   },
+   "sampler_name": {
+    "name": "采样器"
+   },
+   "scheduler": {
+    "name": "调度器"
+   },
+   "seed": {
+    "name": "种子"
+   },
+   "sharpen": {
+    "name": "锐化"
+   },
+   "steps": {
+    "name": "步数"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "文件名前缀"
+   },
+   "strokes": {
+    "name": "保存笔画"
+   }
+  }
+ },
+ "UnderlightShape": {
+  "display_name": "画幅",
+  "description": "选一次就给出宽和高：横的、方的或竖的，都在一百万像素左右。",
+  "inputs": {
+   "shape": {
+    "name": "画幅",
+    "tooltip": "wide 横的：1216 x 832，square 方的：1024 x 1024，tall 竖的：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "宽"
+   },
+   "1": {
+    "name": "高"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "场景"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "线条"
+   },
+   "megapixels": {
+    "name": "百万像素"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "可以变的"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "放大几倍"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "文字",
+  "description": "把从连线进来的文字送出去，只去掉首尾的空白。它自己没有输入框，所以子图外面不会多出一个空框。",
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightVariety": {
+  "display_name": "多样性",
+  "description": "让同一段提示词画出来的图差别更大。只在构图的头几步打乱提示词，之后照原样读。接在采样器前面。",
+  "inputs": {
+   "model": {
+    "name": "模型"
+   },
+   "words": {
+    "name": "提示词"
+   },
+   "strength": {
+    "name": "强度",
+    "tooltip": "离平常那张多远。0 就是不变。"
+   },
+   "until": {
+    "name": "到哪里为止",
+    "tooltip": "打乱多少步。0.25 就是前四分之一。"
+   },
+   "seed": {
+    "name": "种子",
+    "tooltip": "换一个数，往另一个方向变。同一个数，强度越大，沿着同一个方向走得越远。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "模型"
+   },
+   "1": {
+    "name": "提示词"
+   }
+  }
+ }
+}

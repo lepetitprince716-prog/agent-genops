@@ -27,6 +27,14 @@ Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提�
   </picture>
 </p>
 
+## Underlight Sketchiii：想直接画图，用它
+
+<p><a href="docs/sketchiii/README.zh-CN.md"><img src="assets/underlight/front-zh-Hans.jpg" width="830" alt="夜里的水边，狐耳女孩坐在大石头一样的红毛线团上吃面，抬头看着挂在上方的一张发亮的纸。纸上是连好了 AI 的画桌：黄纸条上写着“一家人在补一只像山那么大的袜子”，按钮是“让 Claude 构思”，下面是照这句话画出来的四张画。另一张黄纸条朝她飘下来，写着：还有另一只。"></a></p>
+
+你写一句话，你的 AI 把它写成画图模型懂的词，你自己的显卡一次画四张。[Sketchiii](docs/sketchiii/README.zh-CN.md) 是浏览器里的一张画桌，挑了这个仓库里的一部分功能，做得简单好上手。它给不想打开 ComfyUI、只想画图的人用；底下干活的还是 ComfyUI，安装时会一起装好。
+
+平时就在 ComfyUI 里干活，或者让 agent 替你管 ComfyUI 的，用下面这套工具箱。它仍是底座：调度 agent 的方法、技能、LoRA 训练和各种工具都在这里继续更新，Sketchiii 不代替它们。两套分开维护、分开安装。加入 Sketchiii 之前的完整版本保留为 [v0.2.0](https://github.com/lepetitprince716-prog/agent-genops/tree/v0.2.0)。
+
 ## 安装
 
 先装好 Git 和 Python 3.10 或更新版本。

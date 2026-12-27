@@ -1,0 +1,523 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "figure_1": [
+    "figure_1.picture"
+   ],
+   "figure_2": [
+    "figure_2.picture"
+   ],
+   "figure_3": [
+    "figure_3.picture"
+   ],
+   "names": [
+    "compare.names"
+   ],
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "steps": [
+    "sigmas.steps"
+   ],
+   "seed": [
+    "noise.noise_seed"
+   ]
+  },
+  "cards": {
+   "figure_1": {
+    "parts": [
+     "figure_1"
+    ],
+    "title": "part.figure_1",
+    "at": [
+     0,
+     20
+    ],
+    "size": [
+     330,
+     110
+    ],
+    "names": {
+     "example": "part.figure_1",
+     "picture": "figure"
+    },
+    "show": []
+   },
+   "figure_2": {
+    "parts": [
+     "figure_2"
+    ],
+    "title": "part.figure_2",
+    "at": [
+     0,
+     210
+    ],
+    "size": [
+     330,
+     110
+    ],
+    "names": {
+     "example": "part.figure_2",
+     "picture": "figure"
+    },
+    "show": []
+   },
+   "figure_3": {
+    "parts": [
+     "figure_3"
+    ],
+    "title": "part.figure_3",
+    "at": [
+     0,
+     400
+    ],
+    "size": [
+     330,
+     110
+    ],
+    "names": {
+     "example": "part.figure_3",
+     "picture": "figure"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "words",
+     "reader",
+     "developer",
+     "said",
+     "model",
+     "read",
+     "look_1",
+     "look_2",
+     "look_3",
+     "nothing",
+     "paper",
+     "guide",
+     "noise",
+     "sampler",
+     "sigmas",
+     "draw",
+     "develop",
+     "compare"
+    ],
+    "title": "name",
+    "at": [
+     420,
+     0
+    ],
+    "size": [
+     440,
+     560
+    ],
+    "names": {
+     "STRING": "words",
+     "IMAGE": "result",
+     "same": "result"
+    },
+    "inside": {
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "reader",
+       "developer",
+       "said",
+       "read",
+       "look_1",
+       "look_2",
+       "look_3",
+       "nothing"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       736
+      ],
+      "names": {
+       "CONDITIONING": "words",
+       "words": "words",
+       "nothing.CONDITIONING": "avoid",
+       "vae": "developer",
+       "VAE": "developer",
+       "text": "words",
+       "look_1.example": "part.figure_1",
+       "look_2.example": "part.figure_2",
+       "look_3.example": "part.figure_3"
+      }
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "paper",
+       "guide",
+       "noise",
+       "sampler",
+       "sigmas",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       736
+      ],
+      "names": {
+       "positive": "words",
+       "negative": "avoid",
+       "draw.output": "undeveloped",
+       "draw.LATENT": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "compare"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       736
+      ],
+      "names": {
+       "samples": "undeveloped",
+       "vae": "developer",
+       "VAE": "developer",
+       "same": "result",
+       "names": "names",
+       "compare.figure_1": "part.figure_1",
+       "compare.figure_2": "part.figure_2",
+       "compare.figure_3": "part.figure_3"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     920,
+     0
+    ],
+    "names": {
+     "same": "result",
+     "images": "result",
+     "IMAGE": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "figure_1": "part.figure_1",
+   "figure_2": "part.figure_2",
+   "figure_3": "part.figure_3",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "model": "part.model",
+   "read": "part.read",
+   "look_1": "part.look_1",
+   "look_2": "part.look_2",
+   "look_3": "part.look_3",
+   "nothing": "part.nothing",
+   "paper": "part.paper",
+   "guide": "part.guide",
+   "noise": "part.noise",
+   "sampler": "part.sampler",
+   "sigmas": "part.sigmas",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "compare": "part.compare",
+   "save": "part.save"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "figure_1": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
+  }
+ },
+ "figure_2": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
+  }
+ },
+ "figure_3": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b_fp4_flux2.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "read": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "text": [
+    "said",
+    0
+   ]
+  }
+ },
+ "look_1": {
+  "class_type": "UnderlightLookAtExample",
+  "inputs": {
+   "conditioning": [
+    "read",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "example": [
+    "figure_1",
+    0
+   ]
+  }
+ },
+ "look_2": {
+  "class_type": "UnderlightLookAtExample",
+  "inputs": {
+   "conditioning": [
+    "look_1",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "example": [
+    "figure_2",
+    0
+   ]
+  }
+ },
+ "look_3": {
+  "class_type": "UnderlightLookAtExample",
+  "inputs": {
+   "conditioning": [
+    "look_2",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "example": [
+    "figure_3",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "look_3",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1216,
+   "height": 832,
+   "batch_size": 1
+  }
+ },
+ "guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "positive": [
+    "look_3",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sigmas": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "sigmas": [
+    "sigmas",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "compare": {
+  "class_type": "UnderlightStillThem",
+  "inputs": {
+   "picture": [
+    "develop",
+    0
+   ],
+   "names": "",
+   "figure_1": [
+    "figure_1",
+    0
+   ],
+   "figure_2": [
+    "figure_2",
+    0
+   ],
+   "figure_3": [
+    "figure_3",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "compare",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

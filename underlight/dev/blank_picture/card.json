@@ -1,0 +1,89 @@
+{
+ "id": "blank_picture",
+ "envelope": "draw",
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    },
+    "16:9": {
+     "width": 1280,
+     "height": 720
+    },
+    "9:16": {
+     "width": 720,
+     "height": 1280
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "blank",
+   "graph": "blank.json",
+   "writing": "strokes",
+   "model": "",
+   "pixels": [
+    160000,
+    2400000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 256,
+     "high": 2048,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 256,
+     "high": 2048,
+     "step": 16
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "lines",
+      "crossed",
+      "waves",
+      "rings",
+      "rays",
+      "dots"
+     ]
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 80,
+     "step": 1
+    },
+    {
+     "id": "cfg",
+     "low": 1,
+     "high": 8,
+     "step": 0.1
+    }
+   ]
+  }
+ ]
+}

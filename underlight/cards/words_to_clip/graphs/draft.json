@@ -1,0 +1,671 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "seconds": [
+    "begin.seconds"
+   ],
+   "size": [
+    "begin.size"
+   ],
+   "loop": [
+    "begin.loop"
+   ],
+   "steps": [
+    "lay.steps"
+   ],
+   "sampler": [
+    "lay.sampler"
+   ],
+   "scheduler": [
+    "lay.scheduler"
+   ],
+   "seed": [
+    "lay.seed",
+    "first_noise.noise_seed"
+   ],
+   "width": [
+    "first_paper.width"
+   ],
+   "height": [
+    "first_paper.height"
+   ]
+  },
+  "cards": {
+   "move": {
+    "parts": [
+     "words",
+     "said",
+     "first_model",
+     "first_shift",
+     "first_reader",
+     "first_developer",
+     "first_understand",
+     "first_nothing",
+     "first_paper",
+     "first_guide",
+     "first_noise",
+     "first_steps",
+     "first_stepper",
+     "first_draw",
+     "first_develop",
+     "models",
+     "reader",
+     "developer",
+     "wanted",
+     "unwanted",
+     "begin",
+     "lay",
+     "fill",
+     "develop"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     420,
+     560
+    ],
+    "names": {
+     "STRING": "words",
+     "words": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "picture": "picture",
+     "frames": "result",
+     "rate": "rate",
+     "frames a second": "rate",
+     "shots": "film",
+     "film": "film",
+     "UNDERLIGHT_SHOTS": "film"
+    },
+    "inside": {
+     "first": {
+      "title": "card.first",
+      "parts": [
+       "words",
+       "said",
+       "first_model",
+       "first_shift",
+       "first_reader",
+       "first_developer",
+       "first_understand",
+       "first_nothing",
+       "first_paper",
+       "first_guide",
+       "first_noise",
+       "first_steps",
+       "first_stepper",
+       "first_draw",
+       "first_develop"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       300,
+       710
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "said.STRING": "words",
+       "words": "words"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "reader",
+       "wanted",
+       "unwanted"
+      ],
+      "at": [
+       356,
+       0
+      ],
+      "size": [
+       300,
+       320
+      ],
+      "names": {
+       "wanted.CONDITIONING": "words",
+       "unwanted.CONDITIONING": "avoid",
+       "text": "words"
+      }
+     },
+     "begin": {
+      "title": "card.begin",
+      "parts": [
+       "begin",
+       "developer"
+      ],
+      "at": [
+       356,
+       420
+      ],
+      "size": [
+       300,
+       290
+      ],
+      "names": {
+       "positive": "words",
+       "negative": "avoid",
+       "developer.VAE": "developer",
+       "vae": "developer",
+       "UNDERLIGHT_SHOTS": "blank",
+       "FLOAT": "rate",
+       "picture": "picture",
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "begin.film": "blank"
+      }
+     },
+     "models": {
+      "title": "card.models",
+      "parts": [
+       "models"
+      ],
+      "at": [
+       712,
+       420
+      ],
+      "size": [
+       744,
+       290
+      ],
+      "names": {
+       "high noise model": "model_first",
+       "low noise model": "model_second",
+       "first": "model_first",
+       "second": "model_second",
+       "quick_first": "quick_first",
+       "quick_second": "quick_second"
+      }
+     },
+     "lay": {
+      "title": "card.lay",
+      "parts": [
+       "lay"
+      ],
+      "at": [
+       712,
+       0
+      ],
+      "size": [
+       344,
+       320
+      ],
+      "names": {
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "shots": "blank",
+       "lay.film": "laid",
+       "model": "model_first"
+      }
+     },
+     "fill": {
+      "title": "card.fill",
+      "parts": [
+       "fill"
+      ],
+      "at": [
+       1112,
+       0
+      ],
+      "size": [
+       344,
+       320
+      ],
+      "names": {
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "shots": "laid",
+       "fill.film": "film",
+       "model": "model_second"
+      }
+     },
+     "develop": {
+      "title": "card.develop",
+      "parts": [
+       "develop"
+      ],
+      "at": [
+       1512,
+       0
+      ],
+      "size": [
+       420,
+       710
+      ],
+      "names": {
+       "shots": "film",
+       "vae": "developer",
+       "IMAGE": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "seconds",
+      "label": "seconds"
+     },
+     {
+      "control": "size",
+      "label": "size"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     510,
+     0
+    ],
+    "names": {
+     "frames": "result",
+     "rate": "rate",
+     "filename_prefix": "file_name"
+    },
+    "picture": true
+   },
+   "first": {
+    "parts": [
+     "first_save"
+    ],
+    "title": "card.first",
+    "at": [
+     0,
+     700
+    ],
+    "size": [
+     330,
+     300
+    ],
+    "names": {
+     "images": "picture"
+    }
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "said": "part.said",
+   "first_model": "part.first_model",
+   "first_shift": "part.first_shift",
+   "first_reader": "part.first_reader",
+   "first_developer": "part.first_developer",
+   "first_understand": "part.first_understand",
+   "first_nothing": "part.first_nothing",
+   "first_paper": "part.first_paper",
+   "first_guide": "part.first_guide",
+   "first_noise": "part.first_noise",
+   "first_steps": "part.first_steps",
+   "first_stepper": "part.first_stepper",
+   "first_draw": "part.first_draw",
+   "first_develop": "part.first_develop",
+   "first_save": "part.first_save",
+   "models": "part.models",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "wanted": "part.wanted",
+   "unwanted": "part.unwanted",
+   "begin": "part.begin",
+   "lay": "part.lay",
+   "fill": "part.fill",
+   "develop": "part.develop",
+   "save": "part.save"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "first_model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_base_turbo_v1.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "first_shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 5.0,
+   "sampling": "flow",
+   "model": [
+    "first_model",
+    0
+   ]
+  }
+ },
+ "first_reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "first_developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "first_understand": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "said",
+    0
+   ],
+   "clip": [
+    "first_reader",
+    0
+   ]
+  }
+ },
+ "first_nothing": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "first_reader",
+    0
+   ]
+  }
+ },
+ "first_paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1216,
+   "height": 832,
+   "batch_size": 1
+  }
+ },
+ "first_guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": 1.0,
+   "model": [
+    "first_shift",
+    0
+   ],
+   "positive": [
+    "first_understand",
+    0
+   ],
+   "negative": [
+    "first_nothing",
+    0
+   ]
+  }
+ },
+ "first_noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "first_steps": {
+  "class_type": "UnderlightMossFastSteps",
+  "inputs": {
+   "steps": 10
+  }
+ },
+ "first_stepper": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "first_draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "first_noise",
+    0
+   ],
+   "guider": [
+    "first_guide",
+    0
+   ],
+   "sampler": [
+    "first_stepper",
+    0
+   ],
+   "sigmas": [
+    "first_steps",
+    0
+   ],
+   "latent_image": [
+    "first_paper",
+    0
+   ]
+  }
+ },
+ "first_develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "first_draw",
+    0
+   ],
+   "vae": [
+    "first_developer",
+    0
+   ]
+  }
+ },
+ "first_save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "first_develop",
+    0
+   ],
+   "filename_prefix": "underlight/first"
+  }
+ },
+ "models": {
+  "class_type": "UnderlightMovingPair",
+  "inputs": {
+   "first": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+   "second": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+   "quick_first": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+   "quick_second": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "shift": 5
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "wanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "said",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "still picture, frozen, no motion, slow motion, overexposed, blurred details, subtitles, text, watermark, worst quality, deformed hands, extra fingers, extra limbs",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "begin": {
+  "class_type": "UnderlightMovingStart",
+  "inputs": {
+   "picture": [
+    "first_develop",
+    0
+   ],
+   "seconds": 3,
+   "positive": [
+    "wanted",
+    0
+   ],
+   "negative": [
+    "unwanted",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "size": "576p",
+   "loop": false
+  }
+ },
+ "lay": {
+  "class_type": "UnderlightLayMovement",
+  "inputs": {
+   "model": [
+    "models",
+    0
+   ],
+   "shots": [
+    "begin",
+    0
+   ],
+   "seed": 0,
+   "steps": 4,
+   "cfg": 1,
+   "sampler": "euler",
+   "scheduler": "simple",
+   "hand_over": 0.9
+  }
+ },
+ "fill": {
+  "class_type": "UnderlightFillDetail",
+  "inputs": {
+   "model": [
+    "models",
+    1
+   ],
+   "shots": [
+    "lay",
+    0
+   ],
+   "steps": 0,
+   "cfg": 0
+  }
+ },
+ "develop": {
+  "class_type": "UnderlightDevelopFilm",
+  "inputs": {
+   "shots": [
+    "fill",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveClip",
+  "inputs": {
+   "frames": [
+    "develop",
+    0
+   ],
+   "rate": [
+    "begin",
+    1
+   ],
+   "filename_prefix": "underlight/clip"
+  }
+ }
+}

@@ -101,7 +101,10 @@ Fixing problems before a push:
 Standard library first. A new dependency needs a reason in the pull request. Code that talks to
 machines takes hosts, paths and credentials from configuration, never from literals.
 
-The repository has five modules, each with its own README: `comfyui/`, `prompt-qa/`, `hardware/` and
+`underlight/` is Underlight Sketchiii, a drawing desk kept apart from the toolbox: `python3 underlight/check.py` runs its
+tests, and [ARCHITECTURE.md](../underlight/ARCHITECTURE.md) shows how it is built.
+
+The toolbox has five modules, each with its own README: `comfyui/`, `prompt-qa/`, `hardware/` and
 `midjourney/` hold skills that any agent can run, and `lab/` holds development, training and research.
 Each of the first four keeps its tests in its own `tests/` folder and runs them from the module folder
 with `python3 -B -m unittest discover -s tests`; `midjourney/` also needs Bun and Pillow. The scripts in

@@ -1,0 +1,310 @@
+{
+ "id": "draft_wall",
+ "part": "cards",
+ "envelope": "draw",
+ "place": 2,
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "drafts",
+ "controls": [
+  {
+   "id": "count",
+   "kind": "number",
+   "default": 32,
+   "low": 4,
+   "high": 32,
+   "step": 1
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "anima",
+    "krea2"
+   ],
+   "options": {
+    "wide": {
+     "width": 832,
+     "height": 576
+    },
+    "square": {
+     "width": 704,
+     "height": 704
+    },
+    "tall": {
+     "width": 576,
+     "height": 832
+    },
+    "16:9": {
+     "width": 896,
+     "height": 512
+    },
+    "9:16": {
+     "width": 512,
+     "height": 896
+    },
+    "21:9": {
+     "width": 1024,
+     "height": 432
+    }
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "moss-turbo"
+   ],
+   "options": {
+    "wide": {
+     "width": 960,
+     "height": 640
+    },
+    "square": {
+     "width": 768,
+     "height": 768
+    },
+    "tall": {
+     "width": 640,
+     "height": 960
+    },
+    "16:9": {
+     "width": 1024,
+     "height": 576
+    },
+    "9:16": {
+     "width": 576,
+     "height": 1024
+    },
+    "21:9": {
+     "width": 1024,
+     "height": 432
+    }
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "moss"
+   ],
+   "options": {
+    "wide": {
+     "width": 928,
+     "height": 640
+    },
+    "square": {
+     "width": 768,
+     "height": 768
+    },
+    "tall": {
+     "width": 640,
+     "height": 928
+    },
+    "16:9": {
+     "width": 1024,
+     "height": 576
+    },
+    "9:16": {
+     "width": 576,
+     "height": 1024
+    },
+    "21:9": {
+     "width": 1024,
+     "height": 432
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "anima-turbo",
+   "writing": "anima",
+   "example": "safe, no humans, a stone lighthouse on a cliff, fishing boats far below, thick morning fog, seen from the sea\nsafe, no humans, a black and white cat asleep on a wide windowsill, potted geraniums, afternoon sun through the glass, close view\nsafe, no humans, an empty tram stop at night in the rain, one street lamp, puddles with yellow reflections, wide view\nsafe, no humans, a wooden table with a dented teapot, three lemons and a blue cloth, light from one side, seen from above\nsafe, no humans, a heron on the roof of a parked delivery van, deserted market square at dawn, long blue shadows\nsafe, no humans, a greenhouse glowing from inside, large leaves against the glass, snow all around it, night\nsafe, no humans, a red kite caught in the antennas of an old tiled roof, wide evening sky, seen from below\nsafe, no humans, a mountain hut in falling snow, smoke from the chimney, warm light in one window, dark firs behind",
+   "reads": [
+    "en"
+   ],
+   "smallest_card": 16,
+   "took_gb": 6.7,
+   "lead": "safe, ",
+   "pixels": [
+    240000,
+    900000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 12,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moss-turbo",
+   "graph": "moss_fast.json",
+   "model": "moss-turbo",
+   "writing": "moss",
+   "smallest_card": 16,
+   "took_gb": 10.8,
+   "pixels": [
+    240000,
+    900000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 6,
+     "high": 12,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moss",
+   "graph": "moss.json",
+   "model": "moss",
+   "writing": "moss",
+   "pixels": [
+    240000,
+    900000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1.5,
+     "high": 6,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 10,
+     "high": 20,
+     "step": 1
+    }
+   ],
+   "without": [
+    "moss-base-guide"
+   ]
+  },
+  {
+   "id": "krea2",
+   "graph": "krea2.json",
+   "model": "krea2-turbo",
+   "writing": "krea2",
+   "pixels": [
+    240000,
+    900000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 8,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "sgm_uniform",
+      "beta",
+      "normal"
+     ]
+    }
+   ]
+  }
+ ]
+}

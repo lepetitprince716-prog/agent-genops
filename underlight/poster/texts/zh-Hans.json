@@ -1,0 +1,18 @@
+{
+ "poster.fetching": "字体",
+ "ask.get_fonts": "再下载几款做海报的字体吗？{size}。字体免费，下好就留在这台电脑上。",
+ "poster.more": "Set in fonts this computer has. More fonts made for posters can be downloaded, {size}, free: tell the person so, once. If they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
+ "trouble.fonts_wanted": "这台电脑上还没有这些字要用的字体。这种文字的字体一共 {size}，免费。",
+ "trouble.fonts_wanted.get_fonts": "下载，{size}",
+ "trouble.browser_missing": "字要靠 Microsoft Edge 或 Google Chrome 来画，这台电脑上两个都没有。装上一个就能用。",
+ "trouble.fonts_on_the_way": "这些字要用的字体还在下载：已下载 {done}，共 {total}。",
+ "trouble.fonts_on_the_way.wait": "等它们到齐",
+ "trouble.fonts_unreachable": "“{name}”从哪儿都没能下载下来。已经下好的都留着。过会儿再试，或者用浏览器下载，放进 {folder}：{address}",
+ "trouble.fonts_unreachable.get_fonts": "再试一次",
+ "trouble.poster_unclear": "这张海报的内容读不懂：{detail}。",
+ "trouble.unknown_poster": "这里没有第 {given} 张。{version} 里有 {count} 张海报。",
+ "trouble.words_missing": "还没有要写的字。",
+ "trouble.words_missing.list_cards": "看看字怎么写",
+ "trouble.words_too_long": "“{longest}”太长，在这张图上放不大。标题短一点就行。",
+ "poster.band": "字在画旁边的一条底色上，画本身是完整的。"
+}

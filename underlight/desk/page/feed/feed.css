@@ -1,0 +1,153 @@
+/* the page at rest: the slip to write on, below it every press that was ever drawn, at the foot the tips of the envelopes */
+.feeding #table { --foot: 68px; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; align-items: stretch }
+.feeding .stage { order: 1; flex: 1; min-height: 0; container-type: normal; display: flex; margin-inline: calc(-1 * var(--side-gap)) }
+.feeding #beside { display: none }
+
+/* the slip */
+.feeding #work { position: relative; z-index: 4; flex: none; align-self: center; width: min(820px, 100%); padding: 0; gap: 0; margin-top: 4px; overflow: visible; max-height: none; background: none }
+.feeding #work::before, .feeding #work > .paper { display: none }
+.dock { position: relative; isolation: isolate; border-radius: 8px; color: var(--you-ink); --here: currentColor; --slip: var(--slip-off); --press-on: var(--you-ink); --press-ink: var(--you); --focus: #2F6FD6; padding: 14px 16px 12px 20px; box-shadow: 0 1px 2px rgb(0 8 12 / .3), 0 10px 26px rgb(0 8 12 / .38); transition: width .25s, padding .25s }
+.dock:is(.has-words, :focus-within) { --slip: var(--you) }
+.dock > .paper { border-radius: inherit; background-color: var(--slip); transition: background-color .15s }
+.dock .slip, .dock .slip.first { flex: none; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; color: inherit; --slip-by: 0px; --caret: currentColor }
+.dock .slip :is(textarea, .ul-read) { font: var(--type-sentence); color: inherit }
+.dock .slip textarea { min-height: 1lh; max-height: 6lh; overflow-y: hidden; scrollbar-width: thin; &.scrolls { overflow-y: auto } }
+.dock .slip textarea::placeholder { color: inherit; opacity: .74 }
+.dock .slip.empty::after { left: -4px; background: currentColor }
+.dock:has(textarea:focus-visible) { outline: 2px solid transparent; outline-offset: 1px }
+/* while an AI asks something its question has the place for words, and the fox sits on that */
+body.feeding .dock:not(:has(> .slip)) { padding: 0; background: none; backdrop-filter: none; box-shadow: none; & > .paper, &::before { display: none } }
+.slip-low.feeding .dock:not(:has(> .slip)) .fox { display: none }
+.dock .slip:has(textarea:focus-visible) { outline: 0 }
+.dock > .foot { display: flex; flex-flow: row nowrap; align-items: center; gap: 20px; margin-top: 8px; min-height: 42px; padding: 0 }
+.dock .act { color: inherit; gap: 6px; min-height: 36px }
+.dock > .foot .key { flex: none; display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 0; min-height: 42px; height: 42px; margin: 0; padding: 0 18px; border-radius: 12px; background: var(--press-on); color: var(--press-ink); font: var(--type-word); white-space: nowrap; & small { font: var(--type-small); opacity: .85 } & small:empty { display: none } }
+.dock > .foot .key:disabled { background: color-mix(in srgb, var(--press-on) 14%, transparent); color: inherit; opacity: .8 }
+
+/* nothing was drawn yet: the slip alone under the lamp */
+.blank-room.feeding .stage { visibility: hidden }
+.blank-room.feeding #work { width: min(820px, 100%); margin-top: max(24px, 29dvh - var(--high)) }
+.blank-room .dock { padding: 22px 20px 16px 28px; box-shadow: var(--halo); & .slip textarea { min-height: 2.6lh } & .fox { width: 116px } }
+/* chalk on the wall round the first note */
+@media (min-width: 701px) {
+  .blank-room .dock::before, .blank-room .dock::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; height: auto; aspect-ratio: 820 / 170; background: var(--soft-out); opacity: .4; pointer-events: none }
+  .blank-room .dock::before { bottom: 100%; mask: url(above.svg) 0 0 / 100% 100% no-repeat }
+  .blank-room .dock::after { top: 100%; mask: url(below.svg) 0 0 / 100% 100% no-repeat }
+}
+
+/* what is no setting lies as a strip under the slip */
+.feeding #work > :is(#notes, #tasks):not(:empty), .feeding #work > :is(.beyond, .before, .say):not([hidden], :empty) { background: var(--sheet); color: var(--text); padding: 14px 20px; border-radius: 0 0 14px 14px; box-shadow: 0 10px 26px rgb(0 8 12 / .3); clip-path: inset(0 -60px -60px) }
+.feeding #work > :is(#notes, #tasks):not(:empty):has(~ :is(.beyond, .before, .say):not([hidden], :empty)) { border-end-start-radius: 0; border-end-end-radius: 0; padding-bottom: 2px }
+.feeding.feeding #work > .dock:not(:has(> .slip)) ~ #notes:not(:empty) { border-start-start-radius: 14px; border-start-end-radius: 14px }
+.feeding #work > .say { margin: 0 !important }
+.feeding #work > .top { display: none }
+
+
+/* all of them, or those with a heart; and how many at a glance */
+.feed { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative }
+.feed-bar { flex: none; margin: 8px var(--side-gap) 0; height: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--soft); font: var(--type-line) }
+.which, .glances { display: flex; align-items: center; gap: 2px }
+.feed-pick { position: relative; min-width: 36px; min-height: 36px; padding: 0 10px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; border-radius: 3px }
+.feed-pick:hover { color: var(--text) }
+.feed-pick[aria-pressed=true] { color: var(--text) }
+.feed-pick:not([aria-pressed=true]) .pen { display: none }
+.under-line { stroke: currentColor; stroke-width: 2.4 }
+.which .feed-pick:first-child { margin-inline-start: -10px }
+.glances .feed-pick:last-child { margin-inline-end: -10px }
+
+.rolls { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; margin-top: -4px; padding: 14px var(--side-gap) var(--foot); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; outline: 0 }
+.presses { --print-edge: 8px; --print-foot: 36px; --print-inside: 6px; --print-between: 22px; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--print-between) }
+.feed-end { height: 1px }
+
+/* a print on the table: its words are written on the lower edge, a piece of tape holds the upper one. `feed.js` reads its measures from here */
+.press {
+  --here: var(--print-ink); --text: var(--print-ink); --quiet: var(--print-ink); --soft: var(--print-ink); position: relative; flex: none; width: var(--its-wide); min-width: 0; padding: var(--print-edge) var(--print-edge) 0; display: flex; flex-direction: column; border-radius: 5px; background: var(--print); color: var(--print-ink);
+  content-visibility: auto; contain-intrinsic-block-size: auto 300px; overflow-clip-margin: 40px; box-shadow: 0 1px 2px rgb(0 8 12 / .4), 0 12px 22px -8px rgb(0 8 12 / .62); transition: translate .22s cubic-bezier(.3, 1.7, .5, 1), background-color .3s
+}
+/* the newest one has the light round its edge */
+.press.lit { content-visibility: visible; box-shadow: var(--print-halo) }
+.press::before {
+  content: ''; position: absolute; z-index: 2; left: calc(50% - 29px); top: -11px; width: 58px; height: 20px; rotate: -3deg; background: var(--tape); pointer-events: none;
+  clip-path: polygon(0 0, 4% 16%, 0 33%, 4% 50%, 0 66%, 4% 83%, 0 100%, 100% 100%, 96% 83%, 100% 66%, 96% 50%, 100% 33%, 96% 16%, 100% 0)
+}
+.press[data-tape="2"]::before { rotate: 2.4deg }
+.press[data-tape="3"]::before { rotate: -1.2deg }
+@media (hover: hover) { .press:hover { translate: 0 -4px } }
+
+.press .cells { position: relative; grid-template-columns: repeat(var(--columns), var(--wide)); gap: var(--print-inside) }
+.press figure { position: relative }
+.press .shot { border-radius: 3px }
+.press:not(.lit) .grain { filter: brightness(.95) }
+/* what can be done with one of them lies on it as soon as somebody comes */
+.press figcaption { position: absolute; inset: auto 0 0; height: 52px; padding: 0 8px 2px; align-items: end; border-radius: 0 0 3px 3px; color: #F1FBF7; pointer-events: none; & b { min-height: 28px; display: grid; align-items: center; font: var(--type-line); opacity: 0 } }
+.press figure:is(:hover, :focus-within) figcaption { background: linear-gradient(transparent, rgb(0 8 12 / .66)); & b { opacity: 1 } }
+.press figcaption .run, .press figure:only-child figcaption .run { inset: auto 6px 6px }
+.press figcaption .act { color: inherit; pointer-events: auto; filter: drop-shadow(0 0 3px rgb(0 8 12 / .7)) }
+/* what has no room beside the heart falls into a second row that is not shown */
+.press figcaption .acts { color: inherit; flex-flow: row-reverse wrap; justify-content: flex-start; gap: 0 10px; height: 28px; overflow: hidden; & > :nth-last-child(2) { order: 1 } & > :nth-last-child(3) { order: 2 } & > :nth-last-child(4) { order: 3 } }
+.press .heart { padding: 0 2px; & svg { width: 18px; height: 18px } }
+.heart[aria-pressed=true] svg { fill: var(--heart); stroke: #fff; stroke-width: 1.6 }
+
+.its-words { min-width: 0; min-height: var(--print-foot); margin-top: auto; padding: 0 3px; display: flex; align-items: center; gap: 0 12px }
+.sentence { flex: 0 1 auto; min-width: 0; padding-block: 7px; font: var(--type-line); color: inherit; opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.its-words > .acts { flex: none; margin: 0 0 0 auto; display: flex; gap: 0 10px; & > .act { position: relative; min-width: 24px; min-height: 32px; justify-content: center; color: inherit; & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } & svg { width: 17px; height: 17px } } }
+.press:not(.arriving).single .its-words > .acts, .slight .sentence { display: none }
+/* what there is to say instead of a picture stands in its place: who writes, or why nothing was drawn */
+.tells .cells figure { visibility: hidden }
+.its-note {
+  position: absolute; z-index: 1; inset: 0; padding: 12px 18px; border-radius: 3px; background: radial-gradient(ellipse 90% 90% at 40% 40%, var(--draw-near), var(--draw-far)); color: var(--draw-ink); --here: currentColor; font: var(--type-word);
+  display: flex; flex-flow: row wrap; align-content: safe center; align-items: center; gap: 4px 22px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin;
+  &:empty { display: none }
+  & p { flex: 0 1 auto; margin: 0; text-wrap: pretty }
+  & .asks-says { color: inherit }
+  & :is(.acts, .choices) { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 18px; margin: 0; padding: 0; color: inherit }
+  & .key { width: auto; min-width: 0; min-height: 36px; margin: 0; padding: 0 14px; border-radius: 10px; background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; font: var(--type-word) }
+  & :is(.asks-answer, .asks-letter) { flex: 1 1 100%; order: 3; margin: 2px 0 0 }
+  & .asks-paste { field-sizing: content; min-height: 1lh }
+}
+@media (hover: hover) {
+  .press:not(:hover, :focus-within, .arriving) .its-words > .acts { display: none }
+  .press figcaption .acts { opacity: 0 }
+  .press figure:is(:hover, :focus-within) figcaption .acts { opacity: 1 }
+  .press figure.liked:not(:hover, :focus-within) figcaption .acts { opacity: 1; & > :not(.heart) { visibility: hidden } }
+}
+@media (hover: none) { .press figure:not(.liked) .acts { display: none } .press .liked .acts > :not(.heart) { display: none } }
+
+/* one key is filled, the other is a word */
+.dock > .foot .key.second { background: none; color: inherit; padding-inline: 10px; &:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent) } }
+.dock > .foot .key + .key { margin-inline-start: -10px }
+.flies { font: var(--type-sentence); position: fixed; z-index: 7; box-sizing: border-box; overflow: hidden; background: var(--you); color: var(--you-ink); border-radius: 2px; pointer-events: none }
+
+/* the fox */
+.settings-lie .fox { left: 62% }
+.fox { position: absolute; z-index: 1; left: 40%; bottom: 100%; width: 72px; height: auto; overflow: visible; pointer-events: none; transition: translate .3s cubic-bezier(.3, 1.6, .5, 1) }
+.fox-fur { fill: var(--fox) } .fox-dark { fill: var(--fox-dark) } .fox-cream { fill: var(--fox-cream) }
+.fox-eyes, .fox-nose { fill: #2A1A14 } .fox-shine { fill: #fff }
+.fox-shut { fill: none; stroke: #2A1A14; stroke-width: 2.6; stroke-linecap: round; opacity: 0 }
+.fox-toes { fill: none; stroke: var(--fox); stroke-width: 1.6; stroke-linecap: round }
+.fox-ear { transform-box: fill-box; transition: rotate .3s cubic-bezier(.3, 1.6, .5, 1) }
+.fox-ear.left { transform-origin: 80% 100%; animation: twitch 7s 2s infinite }
+.fox-ear.right { transform-origin: 20% 100% }
+.fox-eyes { transform-box: fill-box; transform-origin: 50% 60%; animation: blinks 5.2s infinite; transition: translate .2s }
+.fox-tail { transform-box: fill-box; transform-origin: 30% 100%; rotate: 0deg }
+@keyframes twitch { 0%, 94%, 100% { rotate: 0deg } 95.5% { rotate: -12deg } 97% { rotate: 3deg } 98.200% { rotate: -7deg } }
+@keyframes blinks { 0%, 95.500%, 100% { scale: 1 } 97.200% { scale: 1 .08 } }
+@keyframes wags { from { rotate: -7deg } to { rotate: 14deg } }
+.fox.reads .fox-eyes { translate: -1.500px 2px }
+.fox.glad { & .fox-eyes { opacity: 0 } & .fox-shut { opacity: 1 } & .fox-tail { animation: wags .5s ease-in-out infinite alternate } }
+.fox.sorry { & .fox-ear.left { animation: none; rotate: -34deg } & .fox-ear.right { rotate: 34deg } & .fox-eyes { translate: 0 2px } }
+
+/* beside pictures the envelopes show no more than their names; in the empty room they stand up */
+.feeding #bags { position: fixed; inset: auto var(--side-gap) 0; margin: 0; z-index: 5 }
+/* they stand on a shelf, so that no half word looks out between them */
+/* so far down words stand on the room itself, or on a wallpaper */
+.feeding:where(:not(.blank-room)) { --washed: calc(var(--high) + var(--slip-high, 112px) + 76px) }
+body.feeding::after { content: ''; position: fixed; inset: auto 0 0; height: 64px; background: linear-gradient(transparent, color-mix(in oklab, var(--ground) 70%, var(--rim)) 24px); z-index: 3; pointer-events: none }
+body.blank-room.feeding::after { display: none }
+/* an open one lays its cards out on one sheet over the pictures */
+.feeding #spread { position: absolute; inset: auto 0 calc(var(--bags-now, 46px) + 8px); z-index: 6; max-height: min(640px, 100dvh - 200px); overflow-y: auto; margin: 0; padding: 10px; gap: 4px 10px; border-radius: 14px; background: var(--card); box-shadow: 0 24px 64px rgb(0 8 12 / .55) }
+.feeding #spread .card { background: none; box-shadow: none; &::after { display: none } &:is(:hover, :focus-visible) { translate: none; background: color-mix(in srgb, var(--text) 8%, transparent) } }
+@media (prefers-reduced-motion: reduce) { .dock { transition: none } }
+/* what an AI wrote for this sentence and is used again: one line, whole in its title */
+.dock .theirs { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 2px; font: var(--type-small); color: inherit; &[hidden] { display: none }
+  & p { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis } & p > span:first-child { font-weight: 600 } & .act { flex: none; min-height: 28px } & wbr, & .act span { display: none } }

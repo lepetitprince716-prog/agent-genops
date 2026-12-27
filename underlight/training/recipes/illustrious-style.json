@@ -1,0 +1,64 @@
+{
+ "id": "illustrious-style",
+ "version": 2,
+ "aim": "style",
+ "base": "illustrious",
+ "state": "trial",
+ "source": "Settings of one passed run with 47 pictures and 994 steps on a 16 GB card, trained with an earlier version of the same trainer.",
+ "words": {
+  "guide": "tags-style",
+  "form": "tags",
+  "trigger": "{word}"
+ },
+ "pictures": {
+  "fewest": 30,
+  "enough": 55
+ },
+ "most_steps": 4000,
+ "strength": 0.85,
+ "values": {
+  "looks": 84,
+  "save_after_looks": 14,
+  "resolution": 1024,
+  "batch": 2,
+  "rank": 32,
+  "alpha": 16,
+  "learning_rate": 8e-05,
+  "gather": 2,
+  "conv_rank": 16,
+  "conv_alpha": 8,
+  "network": "lora",
+  "optimizer": "adamw8bit",
+  "scheduler": "cosine",
+  "min_snr": 5,
+  "noise_offset": 0.0357,
+  "seed": 42,
+  "precision": "bf16",
+  "checkpointing": true
+ },
+ "cards": {
+  "12": {},
+  "16": {}
+ },
+ "ladder": [
+  {
+   "batch": 1
+  },
+  {
+   "resolution": 896
+  },
+  {
+   "resolution": 768
+  },
+  {
+   "resolution": 640
+  }
+ ],
+ "own": {
+  "sd-scripts": {
+   "keys": {
+    "settings.toml:network_args[]": "loraplus_unet_lr_ratio=4"
+   }
+  }
+ }
+}

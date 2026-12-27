@@ -1,0 +1,68 @@
+INFO:musubi_tuner.training.trainer_base:preparing accelerator
+accelerator device: cuda
+INFO:musubi_tuner.training.trainer_base:DiT precision: torch.bfloat16, weight precision: None
+INFO:musubi_tuner.training.trainer_base:Loading DiT model from {models}/raw.safetensors
+INFO:musubi_tuner.krea2.krea2_utils:Loading Krea 2 DiT weights from {models}/raw.safetensors (fp8 scaled)
+INFO:musubi_tuner.utils.lora_utils:Loading model files: ['{models}/raw.safetensors']
+INFO:musubi_tuner.utils.lora_utils:Loading state dict with FP8 optimization. Dtype of weight: None, hook enabled: False
+INFO:musubi_tuner.modules.fp8_optimization_utils:Number of optimized Linear layers: 224
+INFO:musubi_tuner.modules.fp8_optimization_utils:Number of monkey-patched Linear layers: 224
+INFO:musubi_tuner.training.trainer_base:enable swap 16 blocks to CPU from device: cuda, use pinned memory: False, H2D-only: False
+Krea 2: Block swap enabled. Swapping 16 of 28 blocks to device cuda. Supports backward: True
+import network module: networks.lora_krea2
+INFO:musubi_tuner.networks.lora:create LoRA network. base dim (rank): 32, alpha: 32
+INFO:musubi_tuner.networks.lora:neuron dropout: p=None, rank dropout: p=None, module dropout: p=None
+INFO:musubi_tuner.networks.lora:create LoRA for U-Net/DiT: 264 modules.
+INFO:musubi_tuner.networks.lora:enable LoRA for U-Net: 264 modules
+prepare optimizer, data loader etc.
+W1223 12:12:15.835000 12172 venv\Lib\site-packages\torch\utils\flop_counter.py:113] triton not found; flop counting will not work for triton kernels
+INFO:musubi_tuner.training.trainer_base:use 8-bit AdamW optimizer | {}
+running training / 学習開始
+  num train items / 学習画像、動画数: 40
+  num batches per epoch / 1epochのバッチ数: 40
+  num epochs / epoch数: 1
+  batch size per device / バッチサイズ: 1
+  gradient accumulation steps / 勾配を合計するステップ数 = 1
+  total optimization steps / 学習ステップ数: 30
+INFO:musubi_tuner.training.trainer_base:set DiT model name for metadata: {models}/raw.safetensors
+INFO:musubi_tuner.training.trainer_base:set VAE model name for metadata: {models}/qwen_image_vae.safetensors
+steps:   0%|          | 0/30 [00:00<?, ?it/s]INFO:musubi_tuner.training.trainer_base:network weights will be saved as torch.bfloat16 (--save_precision bf16)
+INFO:musubi_tuner.training.trainer_base:DiT dtype: torch.float32, device: cuda:0
+epoch 1/1
+Trying to import sageattention
+Failed to import sageattention
+Trying to import sageattention
+Failed to import sageattention
+INFO:musubi_tuner.dataset.cache_io:epoch is incremented. current_epoch: 0, epoch: 1
+INFO:musubi_tuner.dataset.cache_io:epoch is incremented. current_epoch: 0, epoch: 1
+steps:   3%|▎         | 1/30 [00:40<19:32, 40.43s/it]steps:   0%|          | 0/30 [00:00<?, ?it/s]        steps:   3%|▎         | 1/30 [00:00<?, ?it/s]steps:   3%|▎         | 1/30 [00:00<?, ?it/s, avr_loss=0.00676]steps:   7%|▋         | 2/30 [00:05<02:24,  5.16s/it, avr_loss=0.00676]steps:   7%|▋         | 2/30 [00:05<02:24,  5.16s/it, avr_loss=0.00599]steps:  10%|█         | 3/30 [00:08<01:59,  4.41s/it, avr_loss=0.00599]steps:  10%|█         | 3/30 [00:08<01:59,  4.41s/it, avr_loss=0.019]  steps:  13%|█▎        | 4/30 [00:12<01:49,  4.20s/it, avr_loss=0.019]steps:  13%|█▎        | 4/30 [00:12<01:49,  4.20s/it, avr_loss=0.019]steps:  17%|█▋        | 5/30 [00:16<01:41,  4.08s/it, avr_loss=0.019]steps:  17%|█▋        | 5/30 [00:16<01:41,  4.08s/it, avr_loss=0.0218]steps:  20%|██        | 6/30 [00:20<01:36,  4.01s/it, avr_loss=0.0218]steps:  20%|██        | 6/30 [00:20<01:36,  4.01s/it, avr_loss=0.0195]steps:  23%|██▎       | 7/30 [00:23<01:31,  3.96s/it, avr_loss=0.0195]steps:  23%|██▎       | 7/30 [00:23<01:31,  3.96s/it, avr_loss=0.0178]steps:  27%|██▋       | 8/30 [00:27<01:27,  4.00s/it, avr_loss=0.0178]steps:  27%|██▋       | 8/30 [00:27<01:27,  4.00s/it, avr_loss=0.0171]steps:  30%|███       | 9/30 [00:32<01:24,  4.00s/it, avr_loss=0.0171]steps:  30%|███       | 9/30 [00:32<01:24,  4.00s/it, avr_loss=0.017] steps:  33%|███▎      | 10/30 [00:35<01:19,  4.00s/it, avr_loss=0.017]steps:  33%|███▎      | 10/30 [00:35<01:19,  4.00s/it, avr_loss=0.019]steps:  37%|███▋      | 11/30 [00:39<01:15,  3.97s/it, avr_loss=0.019]steps:  37%|███▋      | 11/30 [00:39<01:15,  3.97s/it, avr_loss=0.0191]steps:  40%|████      | 12/30 [00:43<01:11,  3.97s/it, avr_loss=0.0191]steps:  40%|████      | 12/30 [00:43<01:11,  3.97s/it, avr_loss=0.0177]steps:  43%|████▎     | 13/30 [00:47<01:07,  3.96s/it, avr_loss=0.0177]steps:  43%|████▎     | 13/30 [00:47<01:07,  3.96s/it, avr_loss=0.0169]steps:  47%|████▋     | 14/30 [00:51<01:03,  3.95s/it, avr_loss=0.0169]steps:  47%|████▋     | 14/30 [00:51<01:03,  3.95s/it, avr_loss=0.0164]steps:  50%|█████     | 15/30 [00:55<00:59,  3.94s/it, avr_loss=0.0164]
+saving checkpoint: {here}\style-step00000015.safetensors
+INFO:musubi_tuner.utils.train_utils:
+INFO:musubi_tuner.utils.train_utils:saving state at step 15
+INFO:accelerate.accelerator:[RANK 0] Saving current state to {here}\style-step00000015-state
+INFO:accelerate.checkpointing:[RANK 0] Model weights saved in {here}\style-step00000015-state\model.safetensors
+INFO:accelerate.checkpointing:[RANK 0] Optimizer state saved in {here}\style-step00000015-state\optimizer.bin
+INFO:accelerate.checkpointing:[RANK 0] Scheduler state saved in {here}\style-step00000015-state\scheduler.bin
+INFO:accelerate.checkpointing:[RANK 0] Sampler state for dataloader 0 saved in {here}\style-step00000015-state\sampler.bin
+INFO:accelerate.checkpointing:[RANK 0] Random states saved in {here}\style-step00000015-state\random_states_0.pkl
+steps:  50%|█████     | 15/30 [00:56<01:00,  4.02s/it, avr_loss=0.0155]steps:  53%|█████▎    | 16/30 [01:00<00:56,  4.02s/it, avr_loss=0.0155]steps:  53%|█████▎    | 16/30 [01:00<00:56,  4.02s/it, avr_loss=0.0154]steps:  57%|█████▋    | 17/30 [01:04<00:52,  4.03s/it, avr_loss=0.0154]steps:  57%|█████▋    | 17/30 [01:04<00:52,  4.03s/it, avr_loss=0.015] steps:  60%|██████    | 18/30 [01:08<00:48,  4.04s/it, avr_loss=0.015]steps:  60%|██████    | 18/30 [01:08<00:48,  4.04s/it, avr_loss=0.0147]steps:  63%|██████▎   | 19/30 [01:12<00:44,  4.05s/it, avr_loss=0.0147]steps:  63%|██████▎   | 19/30 [01:12<00:44,  4.05s/it, avr_loss=0.014] steps:  67%|██████▋   | 20/30 [01:17<00:40,  4.05s/it, avr_loss=0.014]steps:  67%|██████▋   | 20/30 [01:17<00:40,  4.05s/it, avr_loss=0.0137]steps:  70%|███████   | 21/30 [01:21<00:36,  4.09s/it, avr_loss=0.0137]steps:  70%|███████   | 21/30 [01:21<00:36,  4.09s/it, avr_loss=0.0132]steps:  73%|███████▎  | 22/30 [01:27<00:33,  4.17s/it, avr_loss=0.0132]steps:  73%|███████▎  | 22/30 [01:27<00:33,  4.17s/it, avr_loss=0.0128]steps:  77%|███████▋  | 23/30 [01:31<00:29,  4.17s/it, avr_loss=0.0128]steps:  77%|███████▋  | 23/30 [01:31<00:29,  4.17s/it, avr_loss=0.0124]steps:  80%|████████  | 24/30 [01:36<00:25,  4.17s/it, avr_loss=0.0124]steps:  80%|████████  | 24/30 [01:36<00:25,  4.17s/it, avr_loss=0.0126]steps:  83%|████████▎ | 25/30 [01:40<00:20,  4.18s/it, avr_loss=0.0126]steps:  83%|████████▎ | 25/30 [01:40<00:20,  4.18s/it, avr_loss=0.0127]steps:  87%|████████▋ | 26/30 [01:44<00:16,  4.19s/it, avr_loss=0.0127]steps:  87%|████████▋ | 26/30 [01:44<00:16,  4.19s/it, avr_loss=0.0124]steps:  90%|█████████ | 27/30 [01:48<00:12,  4.19s/it, avr_loss=0.0124]steps:  90%|█████████ | 27/30 [01:48<00:12,  4.19s/it, avr_loss=0.0156]steps:  93%|█████████▎| 28/30 [01:53<00:08,  4.19s/it, avr_loss=0.0156]steps:  93%|█████████▎| 28/30 [01:53<00:08,  4.19s/it, avr_loss=0.0152]steps:  97%|█████████▋| 29/30 [01:57<00:04,  4.19s/it, avr_loss=0.0152]steps:  97%|█████████▋| 29/30 [01:57<00:04,  4.19s/it, avr_loss=0.0148]steps: 100%|██████████| 30/30 [02:01<00:00,  4.20s/it, avr_loss=0.0148]
+saving checkpoint: {here}\style-step00000030.safetensors
+INFO:musubi_tuner.utils.train_utils:
+INFO:musubi_tuner.utils.train_utils:saving state at step 30
+INFO:accelerate.accelerator:[RANK 0] Saving current state to {here}\style-step00000030-state
+INFO:accelerate.checkpointing:[RANK 0] Model weights saved in {here}\style-step00000030-state\model.safetensors
+INFO:accelerate.checkpointing:[RANK 0] Optimizer state saved in {here}\style-step00000030-state\optimizer.bin
+INFO:accelerate.checkpointing:[RANK 0] Scheduler state saved in {here}\style-step00000030-state\scheduler.bin
+INFO:accelerate.checkpointing:[RANK 0] Sampler state for dataloader 0 saved in {here}\style-step00000030-state\sampler.bin
+INFO:accelerate.checkpointing:[RANK 0] Random states saved in {here}\style-step00000030-state\random_states_0.pkl
+steps: 100%|██████████| 30/30 [02:03<00:00,  4.25s/it, avr_loss=0.0143]INFO:musubi_tuner.utils.train_utils:
+INFO:musubi_tuner.utils.train_utils:saving last state.
+INFO:accelerate.accelerator:[RANK 0] Saving current state to {here}\style-state
+INFO:accelerate.checkpointing:[RANK 0] Model weights saved in {here}\style-state\model.safetensors
+INFO:accelerate.checkpointing:[RANK 0] Optimizer state saved in {here}\style-state\optimizer.bin
+INFO:accelerate.checkpointing:[RANK 0] Scheduler state saved in {here}\style-state\scheduler.bin
+INFO:accelerate.checkpointing:[RANK 0] Sampler state for dataloader 0 saved in {here}\style-state\sampler.bin
+INFO:accelerate.checkpointing:[RANK 0] Random states saved in {here}\style-state\random_states_0.pkl
+saving checkpoint: {here}\style.safetensors
+INFO:musubi_tuner.training.trainer_base:model saved.
+steps: 100%|██████████| 30/30 [02:04<00:00,  4.29s/it, avr_loss=0.0143]

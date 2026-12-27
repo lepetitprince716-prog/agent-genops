@@ -1,0 +1,14 @@
+{
+ "brings": [
+  "flat_colours/from.webp",
+  "make_it_move/from.webp"
+ ],
+ "bring": "bring_drawing",
+ "make": {
+  "idea": "The giant's sock in the colours of this evening",
+  "settings": {
+   "like": "{second}"
+  }
+ },
+ "page": [["press", ".beside .mine button"], ["press", ".beside .go"]]
+}

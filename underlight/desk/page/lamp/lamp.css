@@ -1,0 +1,86 @@
+:host { display: block; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1E2E2F)); font: var(--type-word) }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+[hidden] { display: none !important }
+
+.stage { max-width: calc(var(--high-enough, 9999px) * var(--shape, 1)); margin-inline: auto }
+.stage { position: relative; aspect-ratio: var(--shape, 1.46); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: var(--press, #DCE6E3); border-radius: 2px }
+.stage.moving { cursor: grabbing }
+.stage canvas, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 2px; opacity: 0; transition: opacity .2s }
+.stage.open canvas, .stage.open img { opacity: 1 }
+
+.lamp {
+  position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 44px; height: 44px; margin: -22px; padding: 0; border: 0; background: none; cursor: inherit; opacity: 0;
+  transform: scale(calc(1 + var(--near) * .28)); transition: opacity .2s
+}
+.open .lamp { opacity: 1 }
+.before .lamp { opacity: .25 }
+.lamp::before, .lamp::after { content: ''; position: absolute; border-radius: 50% }
+.lamp::before { inset: -70%; background: radial-gradient(closest-side, var(--light), transparent); opacity: calc(.15 + var(--power) * .5); pointer-events: none }
+.lamp::after { inset: 7px; background: radial-gradient(circle at 50% 50%, #FFFFFF 18%, var(--light) 72%); box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent), 0 3px 10px rgb(0 0 0 / .45) }
+.lamp.behind::before { opacity: calc(.08 + var(--power) * .2) }
+.lamp.behind::after { background: none; box-shadow: 0 0 0 3px var(--you, #FFD84A), 0 0 0 4.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--you-ink, #3A2C00) 60%, transparent) }
+.lamp.held::after { outline: 2px solid #FFFFFF; outline-offset: 6px }
+
+.told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 10px; background: var(--over-it); color: var(--over-ink); text-align: center; text-wrap: balance; pointer-events: none }
+.told.beside { font-weight: 600 }
+.told.beside.above { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
+
+/* the sheet reaches the envelopes; what is left over lies above and below the picture */
+.bench { display: grid; grid-template-rows: auto 1fr auto; height: 100% }
+.bench > .stage { align-self: center; width: 100% }
+.hand, .turned, .asked { display: grid; gap: 6px }
+.top { padding-bottom: 8px }
+.reason { font: var(--type-word); color: var(--quiet, var(--ink-soft, #4A5F60)) }
+.hand { padding-top: 10px; grid-template: auto 1fr / 100% }
+.turned, .asked { grid-area: 2 / 1 }
+.asking .turned { visibility: hidden }
+.lamps, .foot { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap }
+#before { margin-inline-start: auto; touch-action: none; user-select: none; -webkit-user-select: none }
+.which { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
+
+:where(button:not(.act, .key, .opt)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: var(--press, #DCEAE6); cursor: pointer }
+:where(button:not(.lamp, .act, .key, .opt)):hover:not(:disabled) { background: var(--press-over, #C9DDD7) }
+button:disabled { opacity: .5; cursor: default }
+#ai { margin-inline-start: auto }
+:focus-visible { outline: 2px solid var(--focus, #2F6FD6); outline-offset: 2px }
+.lamp:focus-visible, .stage.moving, .stage.by-hand { outline: 0 }
+
+.rulers { display: grid; grid-template-columns: repeat(2, max-content 1fr 3.2em); column-gap: 10px }
+.ruler { display: grid; grid-column: span 3; grid-template-columns: subgrid; align-items: start; min-height: 48px }
+.ruler:nth-child(even) { padding-inline-start: 18px }
+.line { display: grid; grid-template-columns: 1fr auto; padding-inline: 10px }
+.ruler .name, .ruler input { height: 32px; min-height: 0 }
+.line .knob-scale { grid-column: 1 / 3; margin-block: 6px }
+.end { color: var(--quiet, var(--ink-soft, #4A5F60)); font: var(--type-small); margin-top: -4px; white-space: nowrap }
+.end + .end { text-align: end }
+.name { justify-self: start; min-height: 32px; padding: 0 8px; background: none; font-weight: 600; white-space: nowrap }
+.name:disabled { opacity: 1 }
+.yours .name, .yours .name:hover:not(:disabled) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
+.ruler input { width: 100%; min-height: 32px; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
+.ruler input:hover { background: var(--press, #E4EFEB) }
+
+.far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }
+
+.asked { grid-template-rows: auto 1fr auto; padding-top: 4px }
+#answer { font: inherit; color: inherit; width: 100%; padding: 10px 14px; border: 0; border-radius: 4px; background: var(--press, #E4EFEB); resize: none }
+
+@container (max-width: 560px) {
+  .rulers { grid-template-columns: max-content 1fr 3.2em }
+  .ruler:nth-child(even) { padding: 0 }
+}
+/* where the rulers under the picture would leave it no height, they stand beside it */
+@media (min-width: 700px) and (max-height: 560px) {
+  .bench { grid-template: auto auto auto 1fr auto / minmax(0, 1fr) fit-content(376px); column-gap: 14px }
+  .top { grid-column: 1 / 3 }
+  .bench > .stage { grid-area: 2 / 1 / 5 / 2; justify-self: center; max-width: calc((var(--high-enough) - 56px) * var(--shape, 1)) }
+  .hand, .turned { display: contents }
+  .reason { grid-area: 2 / 2 }
+  .lamps { grid-area: 3 / 2; gap: 0 4px; min-width: 344px }
+  .which { padding-inline: 8px }
+  .rulers { grid-area: 4 / 2; grid-template-columns: max-content 1fr 3.2em; align-self: center }
+  .ruler { min-height: 44px }
+  .ruler:nth-child(even) { padding: 0 }
+  .asked { grid-area: 4 / 2 / 6 / 3 }
+  .turned > .foot { grid-area: 5 / 1 / 6 / 3 }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

@@ -107,6 +107,7 @@ SUITE_PREFIXES = (
     "prompt-qa/",
     "midjourney/",
     "hardware/",
+    "underlight/",
 )
 # visual-2afc-eye sits in prompt-qa/ but has no suite in ./check, so its code selects the guard
 # tests, as it did at the root.
@@ -572,6 +573,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     run_prompt_qa = any(p.startswith(("prompt-qa/", "comfyui/")) for p in module_paths)
     # hardware reads the comfyui skill's model file table and presets.
     run_hardware = any(p.startswith(("hardware/", "comfyui/")) for p in module_paths)
+    run_underlight = any(p.startswith("underlight/") for p in changed_paths)
     run_policy = any(p.startswith("workflows/") or p in WORKFLOW_POLICY_PATHS for p in changed_paths)
     run_guard = bool(guard_trigger_paths(root, changed_paths))
 
@@ -612,6 +614,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
             run_hardware,
             "hardware/ or comfyui/ changed" if run_hardware else "hardware/ and comfyui/ untouched",
         ),
+        "underlight-tests": (run_underlight, "underlight/ changed" if run_underlight else "underlight/ untouched"),
     }
 
 
@@ -663,6 +666,7 @@ def run_test_suite(root: Path, suite: str) -> StepResult:
         "midjourney-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "midjourney"),
         "prompt-qa-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "prompt-qa"),
         "hardware-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "hardware"),
+        "underlight-tests": ([sys.executable, "-B", "check.py"], root / "underlight"),
     }
     cmd, cwd = cmd_map[suite]
     if not cwd.is_dir():

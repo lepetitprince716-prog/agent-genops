@@ -1,0 +1,17 @@
+{
+ "slip.pencil": "올가미",
+ "slip.eraser": "지우개",
+ "slip.undo": "되돌리기",
+ "slip.done": "여기 다시 그리기",
+ "slip.gone": "객체 제거",
+ "slip.whole": "전체를 선택하면 가능",
+ "slip.first": "바꿀 영역을 선택하세요",
+ "slip.stage": "그림. 위에 마스크를 그립니다. 키보드: Enter로 상자 추가, 화살표 키로 이동, Shift+화살표 키로 크기 조절.",
+ "slip.words": "여기를 무엇으로 바꿀까요?",
+ "slip.hand": "잘못 그려진 손은 여기서 잘 고쳐지지 않습니다. 지금 그림은 남습니다.",
+ "slip.denoise": "디노이즈 강도",
+ "slip.keeps": "원본 유지",
+ "slip.new": "많이 바꿈",
+ "slip.back": "AI에게 맡기기",
+ "slip.ways": "편집에 쓸 모델"
+}

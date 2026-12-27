@@ -1,0 +1,13 @@
+{
+ "apart.circle": "ほかに分けたい物があれば囲みます。",
+ "apart.looking": "オブジェクトを検出中です。",
+ "apart.order": "手前から奥へ",
+ "apart.name": "レイヤー名",
+ "apart.go": "分離",
+ "apart.try": "レイヤーをずらすと、後ろが描き足されているのが分かります。",
+ "apart.push": "{name}、矢印キーで移動します",
+ "apart.back": "すべてリセット",
+ "apart.save": "PSD を書き出す",
+ "apart.saved": "書き出し完了。表示する",
+ "apart.number": "レイヤー {number}"
+}

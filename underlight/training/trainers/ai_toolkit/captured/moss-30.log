@@ -1,0 +1,128 @@
+Running 1 job
+W1223 12:00:09.440000 40136 venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work
+{
+    "type": "diffusion_trainer",
+    "training_folder": "/run/all",
+    "device": "cuda:0",
+    "sqlite_db_path": "/somewhere/stop.db",
+    "network": {
+        "type": "lora",
+        "linear": 32,
+        "linear_alpha": 32,
+        "network_kwargs": {
+            "ignore_if_contains": [
+                "layers.22."
+            ]
+        }
+    },
+    "save": {
+        "dtype": "bf16",
+        "save_every": 15,
+        "max_step_saves_to_keep": 4
+    },
+    "datasets": [
+        {
+            "folder_path": "/somewhere/pictures",
+            "caption_ext": "txt",
+            "caption_dropout_rate": 0.05,
+            "cache_latents_to_disk": true,
+            "resolution": [
+                1024
+            ]
+        }
+    ],
+    "train": {
+        "steps": 30,
+        "batch_size": 1,
+        "lr": 0.0001,
+        "optimizer": "adamw8bit",
+        "dtype": "bf16",
+        "gradient_checkpointing": true,
+        "train_text_encoder": false,
+        "cache_text_embeddings": true,
+        "disable_sampling": true,
+        "noise_scheduler": "flowmatch",
+        "timestep_type": "shift"
+    },
+    "logging": {
+        "log_every": 1,
+        "use_ui_logger": true
+    },
+    "model": {
+        "arch": "moss_image",
+        "name_or_path": "OpenMOSS-Team/MOSS-Image-Base",
+        "quantize": true,
+        "qtype": "convrot8",
+        "quantize_te": true,
+        "qtype_te": "convrot8",
+        "low_vram": true,
+        "model_kwargs": {
+            "uncond_skip_layers": [
+                22
+            ]
+        }
+    }
+}
+
+#############################################
+# Running job: style
+#############################################
+
+
+Running  1 process
+Loading MOSS-Image model
+Loading transformer (MossImageTransformer)
+ - transformer weights: /somewhere/moss_image_base_bf16.safetensors
+Quantizing (convrot8)
+ - quantizing 42 blocks
+  0%|          | 0/42 [00:00<?, ?it/s]  2%|▏         | 1/42 [00:06<04:32,  6.65s/it]  5%|▍         | 2/42 [00:06<01:53,  2.84s/it]  7%|▋         | 3/42 [00:06<01:02,  1.61s/it] 10%|▉         | 4/42 [00:07<00:39,  1.03s/it] 12%|█▏        | 5/42 [00:07<00:26,  1.39it/s] 14%|█▍        | 6/42 [00:07<00:18,  1.92it/s] 17%|█▋        | 7/42 [00:07<00:14,  2.46it/s] 19%|█▉        | 8/42 [00:07<00:11,  3.09it/s] 21%|██▏       | 9/42 [00:07<00:08,  3.68it/s] 24%|██▍       | 10/42 [00:08<00:07,  4.30it/s] 26%|██▌       | 11/42 [00:08<00:06,  4.82it/s] 29%|██▊       | 12/42 [00:08<00:05,  5.21it/s] 31%|███       | 13/42 [00:08<00:05,  5.68it/s] 33%|███▎      | 14/42 [00:08<00:04,  5.68it/s] 36%|███▌      | 15/42 [00:08<00:04,  5.87it/s] 38%|███▊      | 16/42 [00:08<00:04,  5.85it/s] 40%|████      | 17/42 [00:09<00:04,  6.04it/s] 43%|████▎     | 18/42 [00:09<00:03,  6.14it/s] 45%|████▌     | 19/42 [00:09<00:03,  6.31it/s] 48%|████▊     | 20/42 [00:09<00:03,  6.18it/s] 50%|█████     | 21/42 [00:09<00:03,  6.32it/s] 52%|█████▏    | 22/42 [00:09<00:03,  6.38it/s] 55%|█████▍    | 23/42 [00:10<00:02,  6.45it/s] 57%|█████▋    | 24/42 [00:10<00:02,  6.40it/s] 60%|█████▉    | 25/42 [00:10<00:02,  6.58it/s] 62%|██████▏   | 26/42 [00:10<00:02,  6.32it/s] 64%|██████▍   | 27/42 [00:10<00:02,  6.39it/s] 67%|██████▋   | 28/42 [00:10<00:02,  6.36it/s] 69%|██████▉   | 29/42 [00:11<00:02,  6.46it/s] 71%|███████▏  | 30/42 [00:11<00:01,  6.37it/s] 74%|███████▍  | 31/42 [00:11<00:01,  6.07it/s] 76%|███████▌  | 32/42 [00:11<00:01,  5.90it/s] 79%|███████▊  | 33/42 [00:11<00:01,  5.65it/s] 81%|████████  | 34/42 [00:11<00:01,  5.66it/s] 83%|████████▎ | 35/42 [00:12<00:01,  5.88it/s] 86%|████████▌ | 36/42 [00:12<00:00,  6.10it/s] 88%|████████▊ | 37/42 [00:12<00:00,  6.14it/s] 90%|█████████ | 38/42 [00:12<00:00,  6.29it/s] 93%|█████████▎| 39/42 [00:12<00:00,  6.18it/s] 95%|█████████▌| 40/42 [00:12<00:00,  6.26it/s] 98%|█████████▊| 41/42 [00:12<00:00,  6.26it/s]100%|██████████| 42/42 [00:13<00:00,  6.35it/s]100%|██████████| 42/42 [00:13<00:00,  3.19it/s]
+ - quantizing extras
+Loading Qwen3.5 text encoder from /somewhere/qwen3.5_9b_bf16.safetensors
+Quantizing (convrot8)
+ - quantizing 32 blocks
+  0%|          | 0/32 [00:00<?, ?it/s]  3%|▎         | 1/32 [00:01<00:50,  1.62s/it]  6%|▋         | 2/32 [00:02<00:26,  1.12it/s]  9%|▉         | 3/32 [00:02<00:19,  1.48it/s] 12%|█▎        | 4/32 [00:02<00:15,  1.77it/s] 16%|█▌        | 5/32 [00:03<00:14,  1.85it/s] 19%|█▉        | 6/32 [00:03<00:13,  1.91it/s] 22%|██▏       | 7/32 [00:04<00:12,  1.98it/s] 25%|██▌       | 8/32 [00:04<00:11,  2.16it/s] 28%|██▊       | 9/32 [00:05<00:10,  2.27it/s] 31%|███▏      | 10/32 [00:05<00:09,  2.35it/s] 34%|███▍      | 11/32 [00:05<00:08,  2.42it/s] 38%|███▊      | 12/32 [00:06<00:08,  2.45it/s] 41%|████      | 13/32 [00:06<00:07,  2.45it/s] 44%|████▍     | 14/32 [00:07<00:07,  2.43it/s] 47%|████▋     | 15/32 [00:07<00:07,  2.42it/s] 50%|█████     | 16/32 [00:07<00:06,  2.45it/s] 53%|█████▎    | 17/32 [00:08<00:06,  2.40it/s] 56%|█████▋    | 18/32 [00:08<00:05,  2.42it/s] 59%|█████▉    | 19/32 [00:09<00:05,  2.26it/s] 62%|██████▎   | 20/32 [00:09<00:05,  2.25it/s] 66%|██████▌   | 21/32 [00:10<00:05,  2.07it/s] 69%|██████▉   | 22/32 [00:10<00:04,  2.05it/s] 72%|███████▏  | 23/32 [00:11<00:04,  2.10it/s] 75%|███████▌  | 24/32 [00:11<00:04,  1.92it/s] 78%|███████▊  | 25/32 [00:12<00:03,  1.78it/s] 81%|████████▏ | 26/32 [00:13<00:03,  1.67it/s] 84%|████████▍ | 27/32 [00:13<00:02,  1.72it/s] 88%|████████▊ | 28/32 [00:15<00:03,  1.04it/s] 91%|█████████ | 29/32 [00:15<00:02,  1.25it/s] 94%|█████████▍| 30/32 [00:16<00:01,  1.45it/s] 97%|█████████▋| 31/32 [00:16<00:00,  1.66it/s]100%|██████████| 32/32 [00:17<00:00,  1.86it/s]100%|██████████| 32/32 [00:17<00:00,  1.86it/s]
+ - quantizing extras
+Loading VAE
+Model Loaded
+create LoRA network. base dim (rank): 32, alpha: 32
+neuron dropout: p=None, rank dropout: p=None, module dropout: p=None
+create LoRA for Text Encoder: 0 modules.
+create LoRA for U-Net: 164 modules.
+enable LoRA for U-Net
+Dataset: /somewhere/pictures
+  -  Preprocessing image dimensions
+  0%|          | 0/40 [00:00<?, ?it/s]100%|██████████| 40/40 [00:00<00:00, 26579.87it/s]
+Reading new or changed files:   0%|          | 0/40 [00:00<?, ?it/s]Reading new or changed files:  12%|█▎        | 5/40 [00:00<00:00, 48.23it/s]Reading new or changed files:  50%|█████     | 20/40 [00:00<00:00, 105.18it/s]Reading new or changed files:  90%|█████████ | 36/40 [00:00<00:00, 129.58it/s]Reading new or changed files: 100%|██████████| 40/40 [00:00<00:00, 119.41it/s]
+  -  Found 40 images
+Bucket sizes for /somewhere/pictures:
+1024x1024: 18 files
+832x1216: 17 files
+1216x832: 5 files
+3 buckets made
+Caching latents for /somewhere/pictures
+ - Saving latents to disk
+Caching latents to disk:   0%|          | 0/40 [00:00<?, ?it/s]Caching latents to disk:   2%|▎         | 1/40 [00:09<06:03,  9.31s/it]Caching latents to disk:   5%|▌         | 2/40 [00:09<02:28,  3.91s/it]Caching latents to disk:   8%|▊         | 3/40 [00:09<01:20,  2.18s/it]Caching latents to disk:  10%|█         | 4/40 [00:09<00:49,  1.36s/it]Caching latents to disk:  12%|█▎        | 5/40 [00:09<00:32,  1.09it/s]Caching latents to disk:  15%|█▌        | 6/40 [00:09<00:21,  1.55it/s]Caching latents to disk:  18%|█▊        | 7/40 [00:10<00:15,  2.12it/s]Caching latents to disk:  20%|██        | 8/40 [00:10<00:11,  2.80it/s]Caching latents to disk:  22%|██▎       | 9/40 [00:10<00:08,  3.54it/s]Caching latents to disk:  25%|██▌       | 10/40 [00:10<00:06,  4.36it/s]Caching latents to disk:  28%|██▊       | 11/40 [00:10<00:05,  5.11it/s]Caching latents to disk:  30%|███       | 12/40 [00:10<00:04,  5.86it/s]Caching latents to disk:  32%|███▎      | 13/40 [00:10<00:04,  6.56it/s]Caching latents to disk:  35%|███▌      | 14/40 [00:10<00:03,  7.13it/s]Caching latents to disk:  38%|███▊      | 15/40 [00:10<00:03,  7.64it/s]Caching latents to disk:  40%|████      | 16/40 [00:11<00:03,  7.89it/s]Caching latents to disk:  42%|████▎     | 17/40 [00:11<00:02,  8.18it/s]Caching latents to disk:  45%|████▌     | 18/40 [00:11<00:02,  8.26it/s]Caching latents to disk:  48%|████▊     | 19/40 [00:11<00:02,  8.34it/s]Caching latents to disk:  50%|█████     | 20/40 [00:11<00:02,  8.34it/s]Caching latents to disk:  52%|█████▎    | 21/40 [00:11<00:02,  8.40it/s]Caching latents to disk:  55%|█████▌    | 22/40 [00:11<00:02,  8.56it/s]Caching latents to disk:  57%|█████▊    | 23/40 [00:11<00:01,  8.69it/s]Caching latents to disk:  60%|██████    | 24/40 [00:11<00:01,  8.65it/s]Caching latents to disk:  62%|██████▎   | 25/40 [00:12<00:01,  8.54it/s]Caching latents to disk:  65%|██████▌   | 26/40 [00:12<00:01,  8.64it/s]Caching latents to disk:  68%|██████▊   | 27/40 [00:12<00:01,  8.70it/s]Caching latents to disk:  70%|███████   | 28/40 [00:12<00:01,  8.76it/s]Caching latents to disk:  72%|███████▎  | 29/40 [00:12<00:01,  8.84it/s]Caching latents to disk:  75%|███████▌  | 30/40 [00:12<00:01,  8.88it/s]Caching latents to disk:  78%|███████▊  | 31/40 [00:12<00:01,  8.89it/s]Caching latents to disk:  80%|████████  | 32/40 [00:12<00:00,  8.76it/s]Caching latents to disk:  82%|████████▎ | 33/40 [00:12<00:00,  8.66it/s]Caching latents to disk:  85%|████████▌ | 34/40 [00:13<00:00,  8.72it/s]Caching latents to disk:  88%|████████▊ | 35/40 [00:13<00:00,  8.80it/s]Caching latents to disk:  90%|█████████ | 36/40 [00:13<00:00,  8.84it/s]Caching latents to disk:  92%|█████████▎| 37/40 [00:13<00:00,  8.85it/s]Caching latents to disk:  95%|█████████▌| 38/40 [00:13<00:00,  8.82it/s]Caching latents to disk:  98%|█████████▊| 39/40 [00:13<00:00,  8.79it/s]Caching latents to disk: 100%|██████████| 40/40 [00:13<00:00,  8.91it/s]Caching latents to disk: 100%|██████████| 40/40 [00:13<00:00,  2.90it/s]
+Caching text_embeddings for /somewhere/pictures
+ - Saving text embeddings to disk
+Caching text embeddings to disk:   0%|          | 0/40 [00:00<?, ?it/s]Caching text embeddings to disk:   2%|▎         | 1/40 [00:12<07:55, 12.19s/it]Caching text embeddings to disk:  78%|███████▊  | 31/40 [00:12<00:02,  3.55it/s]ConvRot: triton is not available. The fused activation-quant kernel is disabled and activations will be quantized with plain torch ops instead — inference gets slower (most of the fp4 speedup is lost), but quality and training are unaffected.
+Caching text embeddings to disk: 100%|██████████| 40/40 [00:14<00:00,  2.73it/s]
+Caching embeddings and unloading text encoder
+
+***** UNLOADING TEXT ENCODER *****
+Embeddings cached to disk. We dont need the text encoder anymore
+***********************************
+
+Skipping first sample due to config setting
+style:   0%|          | 0/30 [00:00<?, ?it/s]W1223 12:02:19.662000 90308 venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work
+W1223 12:02:28.731000 52820 venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work
+style:   0%|          | 0/30 [00:05<?, ?it/s, lr: 1.0e-04 loss: 1.625e-02]style:   3%|▎         | 1/30 [00:05<02:48,  5.80s/it, lr: 1.0e-04 loss: 1.625e-02]style:   3%|▎         | 1/30 [00:12<02:48,  5.80s/it, lr: 1.0e-04 loss: 1.431e-01]style:   7%|▋         | 2/30 [00:12<03:05,  6.62s/it, lr: 1.0e-04 loss: 1.431e-01]style:   7%|▋         | 2/30 [00:16<03:05,  6.62s/it, lr: 1.0e-04 loss: 2.524e-02]style:  10%|█         | 3/30 [00:16<02:06,  4.69s/it, lr: 1.0e-04 loss: 2.524e-02]style:  10%|█         | 3/30 [00:20<02:06,  4.69s/it, lr: 1.0e-04 loss: 1.422e-02]style:  13%|█▎        | 4/30 [00:20<01:43,  3.99s/it, lr: 1.0e-04 loss: 1.422e-02]style:  13%|█▎        | 4/30 [00:23<01:43,  3.99s/it, lr: 1.0e-04 loss: 1.301e-02]style:  17%|█▋        | 5/30 [00:23<01:34,  3.78s/it, lr: 1.0e-04 loss: 1.301e-02]style:  17%|█▋        | 5/30 [00:27<01:34,  3.78s/it, lr: 1.0e-04 loss: 1.889e-01]style:  20%|██        | 6/30 [00:27<01:33,  3.91s/it, lr: 1.0e-04 loss: 1.889e-01]style:  20%|██        | 6/30 [00:31<01:33,  3.91s/it, lr: 1.0e-04 loss: 5.284e-02]style:  23%|██▎       | 7/30 [00:31<01:26,  3.75s/it, lr: 1.0e-04 loss: 5.284e-02]style:  23%|██▎       | 7/30 [00:35<01:26,  3.75s/it, lr: 1.0e-04 loss: 9.286e-02]style:  27%|██▋       | 8/30 [00:35<01:21,  3.71s/it, lr: 1.0e-04 loss: 9.286e-02]style:  27%|██▋       | 8/30 [00:39<01:21,  3.71s/it, lr: 1.0e-04 loss: 1.926e-01]style:  30%|███       | 9/30 [00:39<01:18,  3.71s/it, lr: 1.0e-04 loss: 1.926e-01]style:  30%|███       | 9/30 [00:42<01:18,  3.71s/it, lr: 1.0e-04 loss: 1.090e-02]style:  33%|███▎      | 10/30 [00:42<01:14,  3.70s/it, lr: 1.0e-04 loss: 1.090e-02]style:  33%|███▎      | 10/30 [00:46<01:14,  3.70s/it, lr: 1.0e-04 loss: 9.991e-03]style:  37%|███▋      | 11/30 [00:46<01:13,  3.86s/it, lr: 1.0e-04 loss: 9.991e-03]style:  37%|███▋      | 11/30 [00:50<01:13,  3.86s/it, lr: 1.0e-04 loss: 4.423e-02]style:  40%|████      | 12/30 [00:50<01:07,  3.76s/it, lr: 1.0e-04 loss: 4.423e-02]style:  40%|████      | 12/30 [00:54<01:07,  3.76s/it, lr: 1.0e-04 loss: 1.771e-02]style:  43%|████▎     | 13/30 [00:54<01:05,  3.86s/it, lr: 1.0e-04 loss: 1.771e-02]style:  43%|████▎     | 13/30 [00:58<01:05,  3.86s/it, lr: 1.0e-04 loss: 1.187e-01]style:  47%|████▋     | 14/30 [00:58<01:00,  3.76s/it, lr: 1.0e-04 loss: 1.187e-01]style:  47%|████▋     | 14/30 [01:01<01:00,  3.76s/it, lr: 1.0e-04 loss: 1.681e-01]style:  50%|█████     | 15/30 [01:01<00:58,  3.87s/it, lr: 1.0e-04 loss: 1.681e-01]style:  50%|█████     | 15/30 [01:05<00:58,  3.87s/it, lr: 1.0e-04 loss: 1.126e-02]
+Saving at step 15
+Saved checkpoint to /run/all\style\style_000000015.safetensors
+Saved optimizer to /run/all\style\optimizer.pt
+style:  53%|█████▎    | 16/30 [01:09<00:54,  3.87s/it, lr: 1.0e-04 loss: 1.259e-02]style:  57%|█████▋    | 17/30 [01:09<00:30,  2.34s/it, lr: 1.0e-04 loss: 1.259e-02]style:  57%|█████▋    | 17/30 [01:13<00:30,  2.34s/it, lr: 1.0e-04 loss: 2.347e-02]style:  60%|██████    | 18/30 [01:13<00:37,  3.12s/it, lr: 1.0e-04 loss: 2.347e-02]style:  60%|██████    | 18/30 [01:17<00:37,  3.12s/it, lr: 1.0e-04 loss: 5.541e-02]style:  63%|██████▎   | 19/30 [01:17<00:38,  3.51s/it, lr: 1.0e-04 loss: 5.541e-02]style:  63%|██████▎   | 19/30 [01:21<00:38,  3.51s/it, lr: 1.0e-04 loss: 1.581e-02]style:  67%|██████▋   | 20/30 [01:21<00:37,  3.79s/it, lr: 1.0e-04 loss: 1.581e-02]style:  67%|██████▋   | 20/30 [01:24<00:37,  3.79s/it, lr: 1.0e-04 loss: 1.907e-02]style:  70%|███████   | 21/30 [01:24<00:33,  3.72s/it, lr: 1.0e-04 loss: 1.907e-02]style:  70%|███████   | 21/30 [01:28<00:33,  3.72s/it, lr: 1.0e-04 loss: 4.315e-02]style:  73%|███████▎  | 22/30 [01:28<00:30,  3.80s/it, lr: 1.0e-04 loss: 4.315e-02]style:  73%|███████▎  | 22/30 [01:32<00:30,  3.80s/it, lr: 1.0e-04 loss: 1.073e-01]style:  77%|███████▋  | 23/30 [01:32<00:26,  3.82s/it, lr: 1.0e-04 loss: 1.073e-01]style:  77%|███████▋  | 23/30 [01:36<00:26,  3.82s/it, lr: 1.0e-04 loss: 1.040e-02]style:  80%|████████  | 24/30 [01:36<00:24,  4.01s/it, lr: 1.0e-04 loss: 1.040e-02]style:  80%|████████  | 24/30 [01:40<00:24,  4.01s/it, lr: 1.0e-04 loss: 1.246e-02]style:  83%|████████▎ | 25/30 [01:40<00:19,  3.89s/it, lr: 1.0e-04 loss: 1.246e-02]style:  83%|████████▎ | 25/30 [01:44<00:19,  3.89s/it, lr: 1.0e-04 loss: 1.178e-02]style:  87%|████████▋ | 26/30 [01:44<00:15,  3.86s/it, lr: 1.0e-04 loss: 1.178e-02]style:  87%|████████▋ | 26/30 [01:48<00:15,  3.86s/it, lr: 1.0e-04 loss: 1.645e-02]style:  90%|█████████ | 27/30 [01:48<00:11,  3.92s/it, lr: 1.0e-04 loss: 1.645e-02]style:  90%|█████████ | 27/30 [01:51<00:11,  3.92s/it, lr: 1.0e-04 loss: 2.421e-02]style:  93%|█████████▎| 28/30 [01:51<00:07,  3.77s/it, lr: 1.0e-04 loss: 2.421e-02]style:  93%|█████████▎| 28/30 [01:55<00:07,  3.77s/it, lr: 1.0e-04 loss: 1.191e-02]style:  97%|█████████▋| 29/30 [01:55<00:03,  3.92s/it, lr: 1.0e-04 loss: 1.191e-02]style:  97%|█████████▋| 29/30 [01:59<00:03,  3.92s/it, lr: 1.0e-04 loss: 1.335e-01]style: 100%|██████████| 30/30 [01:59<00:00,  3.99s/it, lr: 1.0e-04 loss: 1.335e-01]style: 100%|██████████| 30/30 [01:59<00:00,  4.00s/it, lr: 1.0e-04 loss: 1.335e-01]
+Saved checkpoint to /run/all\style\style.safetensors
+Saved optimizer to /run/all\style\optimizer.pt
+

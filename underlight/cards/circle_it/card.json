@@ -1,0 +1,84 @@
+{
+ "id": "circle_it", "part": "circle",
+ "envelope": "change",
+ "place": 1,
+ "takes": {
+  "idea": "words",
+  "mark": "mark"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "klein_place",
+   "gone": "Remove the thing in the middle. Keep everything else unchanged.",
+   "seconds": {
+    "RTX 5080": 3.8
+   },
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 2,
+     "high": 8,
+     "step": 1
+    }
+   ]
+  },
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "circle-it",
+   "writing": "anima_place",
+   "example": "safe, no humans, a round window with a dark wooden frame in a brick wall, a warm lamp behind the glass, flat cel shading",
+   "reads": [
+    "en"
+   ],
+   "seconds": {
+    "RTX 5080": 2.6
+   },
+   "smallest_card": 16,
+   "took_gb": 5.9,
+   "lead": "safe, ",
+   "gone": "safe, no humans, nothing here, the empty background goes on, scenery",
+   "dials": [
+    {
+     "id": "denoise",
+     "low": 0.3,
+     "high": 1,
+     "step": 0.05
+    },
+    {
+     "id": "steps",
+     "low": 8,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ]
+    }
+   ]
+  }
+ ]
+}

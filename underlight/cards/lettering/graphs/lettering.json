@@ -1,0 +1,125 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "words": [
+    "letters.words"
+   ],
+   "poster": [
+    "letters.poster"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "letters": {
+    "parts": [
+     "letters"
+    ],
+    "title": "card.letters",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     380,
+     460
+    ],
+    "names": {
+     "IMAGE": "result",
+     "picture": "picture",
+     "UNDERLIGHT_LETTERS": "letters"
+    },
+    "fold": true,
+    "show": [
+     {
+      "control": "words",
+      "label": "words"
+     },
+     {
+      "control": "look",
+      "label": "look",
+      "to": [
+       "letters.look"
+      ]
+     },
+     {
+      "control": "voice",
+      "label": "voice",
+      "to": [
+       "letters.voice"
+      ]
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     0
+    ],
+    "names": {
+     "letters": "letters"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "letters": "part.letters",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "letters": {
+  "class_type": "UnderlightLetters",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "words": "",
+   "look": "auto",
+   "voice": "auto",
+   "poster": ""
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepLetters",
+  "inputs": {
+   "letters": [
+    "letters",
+    1
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

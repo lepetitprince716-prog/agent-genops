@@ -1,0 +1,259 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "count": [
+    "drafts.count"
+   ],
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "steps": [
+    "steps.steps"
+   ],
+   "cfg": [
+    "drafts.cfg"
+   ],
+   "seed": [
+    "drafts.seed"
+   ]
+  },
+  "cards": {
+   "draw": {
+    "parts": [
+     "words",
+     "model",
+     "shift",
+     "structure",
+     "fewer_calls",
+     "steps",
+     "reader",
+     "developer",
+     "said",
+     "paper",
+     "drafts"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     440,
+     600
+    ],
+    "names": {
+     "STRING": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "images": "result",
+     "words": "words",
+     "LATENT": "paper"
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "count",
+      "label": "count"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "wall"
+    ],
+    "title": "card.result",
+    "at": [
+     496,
+     0
+    ],
+    "names": {
+     "IMAGE": "result",
+     "images": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "model": "part.model",
+   "shift": "part.shift",
+   "structure": "part.structure",
+   "fewer_calls": "part.fewer_calls",
+   "steps": "part.steps",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "paper": "part.paper",
+   "drafts": "part.drafts",
+   "wall": "part.wall"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_image_base_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 5.0,
+   "sampling": "flow",
+   "model": [
+    "model",
+    0
+   ]
+  }
+ },
+ "structure": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "double_layers": "",
+   "single_layers": "22",
+   "start_percent": 0.0,
+   "end_percent": 1.0,
+   "model": [
+    "shift",
+    0
+   ]
+  }
+ },
+ "fewer_calls": {
+  "class_type": "MOSSImageAccelerate",
+  "inputs": {
+   "preset": "exact",
+   "warmup": 0.6,
+   "pattern": [
+    "steps",
+    2
+   ],
+   "skip_mode": "hold",
+   "cache_space": "x0",
+   "model": [
+    "structure",
+    0
+   ]
+  }
+ },
+ "steps": {
+  "class_type": "UnderlightMossSteps",
+  "inputs": {
+   "steps": 10
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 640,
+   "height": 928,
+   "batch_size": 1
+  }
+ },
+ "drafts": {
+  "class_type": "UnderlightDrafts",
+  "inputs": {
+   "model": [
+    "fewer_calls",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "sampler": [
+    "steps",
+    1
+   ],
+   "sigmas": [
+    "steps",
+    0
+   ],
+   "paper": [
+    "paper",
+    0
+   ],
+   "words": [
+    "said",
+    0
+   ],
+   "count": 32,
+   "cfg": 3.0,
+   "seed": 0,
+   "begins": "",
+   "denoise": 0.8
+  }
+ },
+ "wall": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "drafts",
+    0
+   ]
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "brings": [
+  "circle_it/from.webp"
+ ],
+ "first": [
+  [
+   "mark_place",
+   {
+    "change": [
+     [
+      0.34,
+      0.3,
+      0.63,
+      0.76
+     ]
+    ],
+    "sheet": "{sheet}"
+   }
+  ]
+ ],
+ "make": {
+  "idea": "A round window with a lamp in it",
+  "prompt": "Replace the round dark red patch in the sock with a round window of the same size: a frame of dark brown wood, old glass, and behind it a small room lit by a warm lamp. Keep the same person and everything else unchanged."
+ },
+ "page": [["circle", ".stage canvas", [0.34, 0.3, 0.63, 0.76]], ["type", "#words"], ["press", "#done"]]
+}

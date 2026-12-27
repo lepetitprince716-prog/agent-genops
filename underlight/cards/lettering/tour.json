@@ -1,0 +1,16 @@
+{
+ "brings": [
+  "lettering/from.webp"
+ ],
+ "make": {
+  "idea": "Mending Day, large on yellow paper",
+  "settings": {
+   "poster": {
+    "words": "title: Mending Day",
+    "look": "sheet",
+    "voice": "loud"
+   }
+  }
+ },
+ "page": [["type", "textarea.title"], ["press", ".card"], ["press", "#done"]]
+}

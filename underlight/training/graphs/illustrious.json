@@ -1,0 +1,10 @@
+{
+ "_sheet": {"format": 1, "bind": {"prompt": ["words.text"], "width": ["paper.width"], "height": ["paper.height"], "seed": ["draw.seed"]}},
+ "model": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "Illustrious-XL-v2.0.safetensors"}},
+ "words": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["model", 1], "text": ""}},
+ "nothing": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["model", 1], "text": "worst quality, low quality, jpeg artifacts, signature, watermark"}},
+ "paper": {"class_type": "EmptyLatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+ "draw": {"class_type": "KSampler", "inputs": {"model": ["model", 0], "positive": ["words", 0], "negative": ["nothing", 0], "latent_image": ["paper", 0], "seed": 0, "steps": 26, "cfg": 5.0, "sampler_name": "euler_ancestral", "scheduler": "normal", "denoise": 1.0}},
+ "develop": {"class_type": "VAEDecode", "inputs": {"samples": ["draw", 0], "vae": ["model", 2]}},
+ "save": {"class_type": "SaveImage", "inputs": {"images": ["develop", 0], "filename_prefix": "underlight/compare"}}
+}

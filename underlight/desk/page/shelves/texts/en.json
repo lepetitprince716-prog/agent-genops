@@ -1,0 +1,19 @@
+{
+ "shelves.train": "Train a LoRA",
+ "shelves.folder": "Open the LoRA folder",
+ "shelves.computer": "Check this computer",
+ "shelves.packs": "ComfyUI node packs",
+ "shelves.yours": "Other files",
+ "shelves.now": "In use",
+ "shelves.find.style": "Find a LoRA by its name or what it does",
+ "shelves.find.base": "Find a model",
+ "shelves.pick": "Select",
+ "shelves.picked": "{count} selected",
+ "shelves.done": "Done",
+ "shelves.gone": "{count} archived",
+ "shelves.in_use": "{count} are used on a sheet.",
+ "shelves.anyway": "Archive anyway",
+ "shelves.keep": "Keep",
+ "shelves.sheets": "Sheets",
+ "shelves.back": "Restore"
+}

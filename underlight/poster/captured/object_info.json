@@ -1,0 +1,216 @@
+{
+ "LoadImage": {
+  "input": {
+   "required": {
+    "image": [
+     [],
+     {
+      "image_upload": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "IMAGE",
+   "MASK"
+  ],
+  "name": "LoadImage",
+  "display_name": "Load Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "load image",
+   "open image",
+   "import image",
+   "image input",
+   "upload image",
+   "read image",
+   "image loader"
+  ],
+  "essentials_category": "Basics"
+ },
+ "UnderlightLetters": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "words": [
+     "STRING",
+     {
+      "tooltip": "One line each. The first is the title. Lines may start with title:, line:, when:, where: or by:.",
+      "multiline": true
+     }
+    ],
+    "look": [
+     "COMBO",
+     {
+      "default": "auto",
+      "multiselect": false,
+      "options": [
+       "auto",
+       "open",
+       "wall",
+       "tower",
+       "apart",
+       "sheet",
+       "behind"
+      ]
+     }
+    ],
+    "voice": [
+     "COMBO",
+     {
+      "default": "auto",
+      "multiselect": false,
+      "options": [
+       "auto",
+       "loud",
+       "tin",
+       "round",
+       "book",
+       "cut",
+       "tale",
+       "quiet"
+      ]
+     }
+    ],
+    "poster": [
+     "STRING",
+     {
+      "tooltip": "Where every line stands. It is written by the desk and holds as long as the words stay the same.",
+      "advanced": true,
+      "default": "",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "words",
+    "look",
+    "voice",
+    "poster"
+   ],
+   "hidden": [
+    "prompt",
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "UNDERLIGHT_LETTERS"
+  ],
+  "output_is_list": [
+   true,
+   false
+  ],
+  "output_name": [
+   "picture",
+   "letters"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightLetters",
+  "display_name": "Letter it",
+  "description": "Sets words on the picture with real type, beside what the picture is about. The first line is the largest.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightKeepLetters": {
+  "input": {
+   "required": {
+    "letters": [
+     "UNDERLIGHT_LETTERS",
+     {}
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "letters",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeepLetters",
+  "display_name": "Save, the rest untouched",
+  "description": "Puts the letters into the original file's own pixels. Everything else keeps its bytes, its 16 bits and its colour profile.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ }
+}

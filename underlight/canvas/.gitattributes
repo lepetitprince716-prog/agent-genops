@@ -1,0 +1,2 @@
+# Data files are compared and printed byte for byte, so Git must not turn their line ends into Windows ones.
+* text=auto eol=lf

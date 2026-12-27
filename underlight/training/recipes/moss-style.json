@@ -1,0 +1,40 @@
+{
+ "id": "moss-style",
+ "version": 2,
+ "aim": "style",
+ "base": "moss",
+ "state": "trial",
+ "source": "A starting point. No whole training was run with it from here yet.",
+ "words": {
+  "guide": "prose-style",
+  "form": "prose",
+  "trigger": ""
+ },
+ "pictures": {
+  "fewest": 30,
+  "enough": 55
+ },
+ "most_steps": 4000,
+ "strength": 1.0,
+ "values": {
+  "looks": 24,
+  "save_after_looks": 4,
+  "resolution": 1024,
+  "batch": 1,
+  "rank": 32,
+  "alpha": 32,
+  "learning_rate": 0.0001,
+  "gather": 1,
+  "network": "lora",
+  "seed": 42,
+  "precision": "bf16"
+ },
+ "cards": {
+  "16": {}
+ },
+ "ladder": [
+  {
+   "resolution": 768
+  }
+ ]
+}

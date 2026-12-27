@@ -1,0 +1,19 @@
+# my own remarks stay
+model = "gpt-5.5"
+
+[projects.'D:\work\作品集']
+trust_level = "trusted"
+
+[mcp_servers.context7] # remark behind a header
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+
+[mcp_servers.context7.env]
+MODE = """
+[mcp_servers.underlight]
+this is text, not a table
+"""
+
+# remark about the terminal
+[tui]
+theme = "dark"

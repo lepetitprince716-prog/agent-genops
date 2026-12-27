@@ -1,0 +1,13 @@
+{
+ "apart.circle": "Circle anything else to separate.",
+ "apart.looking": "Detecting objects.",
+ "apart.order": "From front to back",
+ "apart.name": "Layer name",
+ "apart.go": "Split layers",
+ "apart.try": "Move a layer aside to see the filled-in area behind it.",
+ "apart.push": "{name}, move with the arrow keys",
+ "apart.back": "Reset all",
+ "apart.save": "Export PSD",
+ "apart.saved": "Saved. Show file",
+ "apart.number": "Layer {number}"
+}

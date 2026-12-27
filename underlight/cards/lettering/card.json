@@ -1,0 +1,19 @@
+{
+ "id": "lettering", "part": "poster",
+ "envelope": "use", "place": 2,
+ "takes": {
+  "idea": "words",
+  "picture": "unlettered",
+  "poster": "poster"
+ },
+ "gives": "picture",
+ "controls": [],
+ "choices": [
+  {
+   "id": "type",
+   "graph": "lettering.json",
+   "model": "",
+   "writing": ""
+  }
+ ]
+}

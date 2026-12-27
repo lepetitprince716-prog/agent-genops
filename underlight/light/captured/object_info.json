@@ -1,0 +1,525 @@
+{
+ "LoadDA3Model": {
+  "input": {
+   "required": {
+    "model_name": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "depth_anything_3_mono_large.safetensors"
+      ]
+     }
+    ],
+    "weight_dtype": [
+     "COMBO",
+     {
+      "default": "default",
+      "multiselect": false,
+      "options": [
+       "default",
+       "fp16",
+       "bf16",
+       "fp32"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model_name",
+    "weight_dtype"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "DA3_MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "DA3_MODEL"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "LoadDA3Model",
+  "display_name": "Load Depth Anything 3",
+  "description": "",
+  "python_module": "comfy_extras.nodes_depth_anything_3",
+  "category": "model/loaders",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "DA3Inference": {
+  "input": {
+   "required": {
+    "da3_model": [
+     "DA3_MODEL",
+     {}
+    ],
+    "image": [
+     "IMAGE",
+     {}
+    ],
+    "resolution": [
+     "INT",
+     {
+      "tooltip": "Resolution the model runs at (longest side, multiple of 14).\nLower = faster / less VRAM.\nHigher = more detail.\nOutput is upsampled back to the original size.",
+      "default": 504,
+      "min": 140,
+      "max": 2520,
+      "step": 14
+     }
+    ],
+    "resize_method": [
+     "COMBO",
+     {
+      "tooltip": "upper_bound_resize: scale so the longest side = resolution (caps memory, default).\nlower_bound_resize: scale so the shortest side = resolution (preserves more detail on tall/wide images, uses more memory).",
+      "default": "upper_bound_resize",
+      "multiselect": false,
+      "options": [
+       "upper_bound_resize",
+       "lower_bound_resize"
+      ]
+     }
+    ],
+    "mode": [
+     "COMFY_DYNAMICCOMBO_V3",
+     {
+      "tooltip": "mono: single view image (works with any model variant).\nmultiview: all images processed together for geometric consistency + camera pose (for Small/Base models only).",
+      "options": [
+       {
+        "key": "mono",
+        "inputs": {
+         "required": {}
+        }
+       },
+       {
+        "key": "multiview",
+        "inputs": {
+         "required": {
+          "ref_view_strategy": [
+           "COMBO",
+           {
+            "tooltip": "Which view acts as the geometric anchor.\n- saddle_balanced: the view most 'average' across all others (best general choice).\n- saddle_sim_range: the view most visually distinct from the others.\n- first / middle: fixed positional picks.",
+            "default": "saddle_balanced",
+            "multiselect": false,
+            "options": [
+             "saddle_balanced",
+             "saddle_sim_range",
+             "first",
+             "middle"
+            ]
+           }
+          ],
+          "pose_method": [
+           "COMBO",
+           {
+            "tooltip": "How the camera field-of-view is estimated (for Small/Base models only).\n- cam_dec: learned from image features.\n- ray_pose: derived geometrically from the model's 3D ray output.\nAffects perspective correctness of the 3D output. Try both if results look distorted.",
+            "default": "cam_dec",
+            "multiselect": false,
+            "options": [
+             "cam_dec",
+             "ray_pose"
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "da3_model",
+    "image",
+    "resolution",
+    "resize_method",
+    "mode"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "DA3_GEOMETRY"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "da3_geometry"
+  ],
+  "output_tooltips": [
+   "Dictionary of non-normalized tensors.\nAlways has the keys: depth, image, mode.\nOptional keys: sky (for Mono/Metric), confidence (for Small/Base), extrinsics + intrinsics (for multi-view)."
+  ],
+  "output_matchtypes": null,
+  "name": "DA3Inference",
+  "display_name": "Run Depth Anything 3",
+  "description": "Run Depth Anything 3 on an image. In multi-view mode each image is treated as a separate view of the same scene.",
+  "python_module": "comfy_extras.nodes_depth_anything_3",
+  "category": "image/geometry estimation",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": [
+   "depth",
+   "geometry",
+   "da3",
+   "depth anything",
+   "monocular",
+   "pointmap",
+   "sky",
+   "3d",
+   "metric depth",
+   "disparity"
+  ],
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightForms": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "depth": [
+     "DA3_GEOMETRY",
+     {
+      "lazy": true
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "unique_id": [
+     "UNIQUE_ID"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "depth"
+   ],
+   "hidden": [
+    "prompt",
+    "unique_id",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "UNDERLIGHT_FORMS"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "forms"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightForms",
+  "display_name": "Feel the forms",
+  "description": "Turns depth into what a lamp needs: where every surface looks, what stands before what, and what is far away. Kept for each picture, so depth is worked out only once.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightLamps": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "forms": [
+     "UNDERLIGHT_FORMS",
+     {}
+    ],
+    "x": [
+     "FLOAT",
+     {
+      "tooltip": "0 is the left edge of the picture, 1 the right edge.",
+      "default": 0.12,
+      "min": -0.3,
+      "max": 1.3,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "y": [
+     "FLOAT",
+     {
+      "tooltip": "0 is the upper edge, 1 the lower edge.",
+      "default": 0.15,
+      "min": -0.3,
+      "max": 1.3,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "front": [
+     "FLOAT",
+     {
+      "tooltip": "1 stands before the picture, 0 beside what is drawn, -1 behind it.",
+      "default": 0.4,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "strength": [
+     "FLOAT",
+     {
+      "tooltip": "The stronger the lamp, the deeper the shade.",
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "warm": [
+     "FLOAT",
+     {
+      "tooltip": "1 is warm like a candle, -1 cold like the moon.",
+      "default": 0.5,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "hard": [
+     "FLOAT",
+     {
+      "tooltip": "0 is a soft lamp, 1 a hard one.",
+      "default": 0.2,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_x": [
+     "FLOAT",
+     {
+      "tooltip": "0 is the left edge of the picture, 1 the right edge.",
+      "default": 0.95,
+      "min": -0.3,
+      "max": 1.3,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_y": [
+     "FLOAT",
+     {
+      "tooltip": "0 is the upper edge, 1 the lower edge.",
+      "default": 0.2,
+      "min": -0.3,
+      "max": 1.3,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_front": [
+     "FLOAT",
+     {
+      "tooltip": "1 stands before the picture, 0 beside what is drawn, -1 behind it.",
+      "default": -0.5,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_strength": [
+     "FLOAT",
+     {
+      "tooltip": "The stronger the lamp, the deeper the shade.",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_warm": [
+     "FLOAT",
+     {
+      "tooltip": "1 is warm like a candle, -1 cold like the moon.",
+      "default": -0.3,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "second_hard": [
+     "FLOAT",
+     {
+      "tooltip": "0 is a soft lamp, 1 a hard one.",
+      "default": 0.3,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "background": [
+     "BOOLEAN",
+     {
+      "tooltip": "Also light what lies far away, such as the sky.",
+      "default": false
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "forms",
+    "x",
+    "y",
+    "front",
+    "strength",
+    "warm",
+    "hard",
+    "second_x",
+    "second_y",
+    "second_front",
+    "second_strength",
+    "second_warm",
+    "second_hard",
+    "background"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "UNDERLIGHT_LIGHT"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "lit picture",
+   "light"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightLamps",
+  "display_name": "Light it",
+  "description": "One or two lamps over the picture. Only light and shade change. A second lamp with strength 0 is off.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightKeepLight": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "light": [
+     "UNDERLIGHT_LIGHT",
+     {}
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "light",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeepLight",
+  "display_name": "Save, in the picture's own bits",
+  "description": "Puts the light into the original file's own pixels: 8 or 16 bits, transparency and colour profile stay.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ }
+}

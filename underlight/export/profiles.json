@@ -1,0 +1,44 @@
+{
+  "note": "No CMYK profile is shipped. The first one is fetched when somebody first prints; pass another one's path to proof(), save_cmyk() or press_pdf() when the print shop asks for it.",
+  "profiles": [
+    {
+      "id": "coated_fogra39",
+      "name": "Coated FOGRA39L VIGC 300",
+      "condition": "Coated paper, Europe (FOGRA39), 300% ink",
+      "owner": "VIGC (copyright X-Rite)",
+      "url": "https://registry.color.org/profile-registry/profiles/Coated_Fogra39L_VIGC_300.icc",
+      "terms_url": "https://registry.color.org/profile-registry/Coated_Fogra39L_VIGC_300",
+      "terms": "May be used, embedded, exchanged and shared without restriction; not altered or sold without written permission of VIGC.",
+      "checked": "2026-12-22",
+      "bytes": 8652444,
+      "sha256": "6df43849a84d2632e7900a125f657bd09364ed56775bc4740c1e39a5492d47e3",
+      "registered_as": "FOGRA39"
+    },
+    {
+      "id": "gracol2006",
+      "name": "GRACoL2006 Coated1v2",
+      "condition": "Coated sheetfed offset, North America, 310% ink",
+      "owner": "Idealliance (copyright X-Rite)",
+      "url": "https://registry.color.org/profile-registry/profiles/GRACoL2006_Coated1v2.icc",
+      "terms_url": "https://registry.color.org/profile-registry/GRACoL2006_Coated1v2",
+      "terms": "May be used, embedded, exchanged and shared without restriction; not altered or sold without written permission of Idealliance.",
+      "checked": "2026-12-22",
+      "bytes": 2747956,
+      "sha256": "7f822b354f3f4081e3b1dadd381c9f16d583257d1574e583be7d0e3433a6b45b",
+      "registered_as": "CGATS TR 006"
+    },
+    {
+      "id": "psocoated_v3",
+      "name": "PSO Coated v3 (FOGRA51)",
+      "condition": "Premium coated offset, Europe, 300% ink",
+      "owner": "European Color Initiative",
+      "url": "https://registry.color.org/profile-registry/profiles/PSOcoated_v3.icc",
+      "terms_url": "https://registry.color.org/profile-registry/PSOcoated_v3",
+      "terms": "May be used, embedded and exchanged without restriction; not to be distributed, sold or altered without written permission of ECI. Do not bundle it.",
+      "checked": "2026-12-22",
+      "bytes": 2195228,
+      "sha256": "c30ad2c01e8f93135ec7682c535e0a81bc2d177c301e196376c5f5838b5c8e86",
+      "registered_as": "FOGRA51"
+    }
+  ]
+}

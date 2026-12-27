@@ -2,6 +2,15 @@
 
 One line per change: what changed, the key number, the verdict.
 
+- 2026-12-26: first release of Underlight Sketchiii 0.1.0, a drawing desk that makes part of this toolbox simple to use, in `underlight/`. It is a front beside the toolbox and does not replace it. The two are maintained and installed apart, and the state before it joined is tagged v0.2.0.
+  - One press brings four pictures, and a dial, Variety, says how different they are. The first is always drawn from the plain words.
+  - Drafts, twenty small ones at once, standard and 4K. On an RTX 5080 a 4K picture took about 18 s with MOSS-Image Turbo and 32 s with Krea 2 Turbo from a cold start.
+  - A set for wallpapers draws 9:16, 16:9 or 21:9 at up to 3840 pixels, and one press starts again from an older picture with its prompt and settings.
+  - The gallery grows and shrinks with a slider, Ctrl and the wheel, or two fingers, and a picture opens over the whole window up to its own size.
+  - The page at rest is a slip of paper and everything drawn so far, newest first, with menus for base model, LoRA and settings, sets of settings to keep, and two skins.
+  - A button on the page calls the AI the person already has. It writes and draws, or moves the sliders and says why. Claude Code and Codex answer by themselves.
+  - Nothing of the toolbox was moved or taken out. The desk carries its own copy of cwc, and its skill for training a style is called train-a-style beside the toolbox's lora-training.
+  - The marketplace has a third plugin, `underlight-sketchiii`.
 - 2026-12-24: the secret scan of the whole history reads each object once. It copied the rest of the output for every object, and at 12,626 file versions (158 MB) that step alone ran past the 10-minute limit of the Privacy scan workflow; it now takes under 0.1 s. What is scanned does not change.
 - 2026-12-24: page 2 is a short page about machine roles and what to record about your own machines; the other pages and the agent-genops references keep rules with their reasons and say what to do with a plain ComfyUI. The scanner notes for contributors move from PRIVACY.md to tools/README.md. The READMEs of artfetch and the workbench open with what they do, and cwc installs from this repository. Three speed-up factors in the style-LoRA table now use the 20.792 s baseline printed in the same table (3.92x, 5.84x, 12.87x).
 - 2026-12-22: the privacy guard no longer takes the four-part version in a Python wheel file name for an IPv4 address. Only the version of a complete wheel name is spared; private-range addresses are refused there too, and every other address is still found.

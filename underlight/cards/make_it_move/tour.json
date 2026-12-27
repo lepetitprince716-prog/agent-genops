@@ -1,0 +1,14 @@
+{
+ "brings": [
+  "make_it_move/from.webp"
+ ],
+ "make": {
+  "idea": "Wind over the hill",
+  "prompt": "Wind blows over the snowy hill from left to right, powder snow streams past the giant sock, the coats flap. The sock and the ladder stand still. The camera stays still.",
+  "settings": {
+   "seconds": 2,
+   "size": "480p"
+  }
+ },
+ "page": [["type", "#work [name=moves]"], ["press", "#work .key"]]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "flat_colours", "part": "drawings",
+ "envelope": "colour", "place": 1,
+ "takes": {
+  "idea": "words",
+  "drawing": "drawing",
+  "palette": "palette",
+  "like": "coloured",
+  "areas": "areas",
+  "colours": "colours"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "strength",
+   "kind": "number",
+   "default": 1.0,
+   "low": 0,
+   "high": 1,
+   "step": 0.05,
+   "only_for": [
+    "words"
+   ]
+  },
+  {
+   "id": "shadow",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "id": "ground",
+   "kind": "switch",
+   "default": false,
+   "only_for": [
+    "picture"
+   ]
+  },
+  {
+   "id": "seed",
+   "kind": "seed",
+   "only_for": [
+    "words",
+    "picture"
+   ]
+  }
+ ],
+ "choices": [
+  {
+   "id": "words",
+   "graph": "words.json",
+   "model": "colour-lines",
+   "writing": "anima_colours",
+   "example": "safe, flat color, fully clothed, pink coat, long navy blue trousers, brown boots, white hair, fair skin, brown eyes, pale violet sky, plain cream background",
+   "reads": [
+    "en"
+   ],
+   "lead": "safe, flat color, ",
+   "smallest_card": 16
+  },
+  {
+   "id": "picture",
+   "graph": "picture.json",
+   "model": "klein-4b",
+   "writing": "",
+   "without": [
+    "find-faces",
+    "find-photo-faces",
+    "find-hands",
+    "drawn-or-photo"
+   ],
+   "smallest_card": 16,
+   "took_gb": 8.9
+  },
+  {
+   "id": "chart",
+   "graph": "chart.json",
+   "model": "",
+   "writing": ""
+  }
+ ]
+}

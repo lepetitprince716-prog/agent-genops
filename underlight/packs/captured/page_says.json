@@ -1,0 +1,28 @@
+{
+ "method": "Runtime.consoleAPICalled",
+ "params": {
+  "type": "warning",
+  "args": [
+   {
+    "type": "string",
+    "value": "[Reported error]: error_loading_extension"
+   },
+   {
+    "type": "object",
+    "subtype": "error",
+    "className": "AggregateError",
+    "description": "AggregateError: Error loading extensions\n    at reportCustomNodeLoadFailures (http://127.0.0.1:65195/assets/GraphView-CrSNhGA7.js:42:7495)\n    at loadCustomNodeScripts (http://127.0.0.1:65195/assets/GraphView-CrSNhGA7.js:43:729)\nFailed extensions: /extensions/ComfyUI-NKD-VFX-Tools%401.19.4/lens_distort_widget.js\nFailed extension: /extensions/ComfyUI-NKD-VFX-Tools%401.19.4/lens_distort_widget.js: the lens widget is broken"
+   }
+  ],
+  "stackTrace": {
+   "callFrames": [
+    {
+     "functionName": "logReport",
+     "url": "http://127.0.0.1:65195/assets/reportError-DzpY-ams.js",
+     "lineNumber": 0,
+     "columnNumber": 12393
+    }
+   ]
+  }
+ }
+}

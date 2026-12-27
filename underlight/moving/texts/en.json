@@ -1,0 +1,17 @@
+{
+ "moving.next.go_on": "The picture lies on top now. It can be changed like any other, or move on from here.",
+ "trouble.no_clip_here": "There is no clip on “{sheet}” yet.",
+ "trouble.no_clip_here.make": "Image to video",
+ "trouble.poses_missing": "This needs at least two pictures, in order.",
+ "trouble.poses_missing.list_cards": "Read how they are given",
+ "trouble.wrong_poses": "Two to {most} pictures can go in a row, not {given}.",
+ "trouble.wrong_poses.list_cards": "Read how they are given",
+ "trouble.clip_only_begins": "The small clip model only knows where a clip begins. A loop needs the large one.",
+ "trouble.clip_only_begins.make": "Use the large one",
+ "trouble.clip_memory_full": "This computer’s memory was nearly full, so the drawing was stopped before everything froze. A shorter, smaller clip needs less. Closing other programs helps too.",
+ "trouble.clip_memory_full.make": "Draw 2 seconds at 480p",
+ "trouble.clip_card_full": "This clip does not fit into the memory of this graphics card.",
+ "trouble.clip_card_full.make": "Draw 2 seconds at 480p",
+ "trouble.not_a_clip": "{given} is not a clip this computer can open. MP4, MOV, WebM and MKV work.",
+ "moving.next.brought": "The clip lies on its own sheet. Look at it."
+}

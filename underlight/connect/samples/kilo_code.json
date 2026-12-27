@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "my-local-server": {
+      "type": "local",
+      "command": ["node", "/path/to/server.js"],
+      "environment": {
+        "API_KEY": "your_api_key"
+      },
+      "enabled": true,
+      "timeout": 30000
+    }
+  }
+}

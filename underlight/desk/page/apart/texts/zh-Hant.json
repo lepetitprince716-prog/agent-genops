@@ -1,0 +1,13 @@
+{
+ "apart.circle": "圈選還要分離的物件。",
+ "apart.looking": "正在偵測物件。",
+ "apart.order": "從前到後",
+ "apart.name": "圖層名稱",
+ "apart.go": "分離圖層",
+ "apart.try": "移開一層，可以看到背後已經補全。",
+ "apart.push": "{name}，用方向鍵移動",
+ "apart.back": "全部重設",
+ "apart.save": "匯出 PSD",
+ "apart.saved": "已匯出，開啟查看",
+ "apart.number": "圖層 {number}"
+}

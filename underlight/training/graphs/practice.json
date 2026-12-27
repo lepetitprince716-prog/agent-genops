@@ -1,0 +1,5 @@
+{
+ "_sheet": {"format": 1, "bind": {"prompt": ["picture.words"], "width": ["picture.width"], "height": ["picture.height"], "seed": ["picture.seed"]}},
+ "picture": {"class_type": "UnderlightPracticePicture", "inputs": {"words": "", "seed": 0, "width": 1024, "height": 1024, "training": "", "version": "", "strength": 0.0}},
+ "save": {"class_type": "SaveImage", "inputs": {"images": ["picture", 0], "filename_prefix": "underlight/compare"}}
+}

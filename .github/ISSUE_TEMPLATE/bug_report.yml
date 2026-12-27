@@ -13,6 +13,7 @@ body:
     attributes:
       label: Where / 位置
       options:
+        - Underlight Sketchiii, the drawing desk / Underlight Sketchiii 画桌
         - Pages and rules (docs/)
         - Skill (skills/)
         - Templates (templates/)

@@ -1,0 +1,112 @@
+/* `--ink`, `--paper`, `--glass`, `--you`, `--you-ink`, `--pencil`, `--text`, `--soft` are used by the tools that lie on the picture */
+/* Underlight by night. Every other look, also this one by day, comes from `/underlight/theme.css` and changes only what stands here: `../themes.py` */
+:root {
+  --drawn-name: url(/underlight/fonts/name.svg) 0 0 / 257px 28px no-repeat;
+  color-scheme: dark;
+  --lit: #F6F0E3; --ink: #1B2B2B; --ink-soft: #455B5B; --paper: var(--lit); --glass: var(--lit); --you: #FFD84A; --you-ink: #2E2300; --pencil: #2F6FD6;
+  --glow: #294344; --ground: #111D1D; --rim: #090F10; --sheet: #2A3D3E; --text: #ECEBE1; --soft: #CBD0C8; --shadow: rgb(0 0 0 / .55); --wrong: #FFAEA0;
+  --lead-off: #D3CFC2; --lead-lit: #2E4344; --tick-off: #6E8585; --tick-lit: #7D9694; --draw-near: #5C7271; --draw-far: #3E5353; --draw-ink: #F6F0E3; --draw-line: #AFC2C3;
+  --slip-off: #EAC769; --slip-empty: #1B2A2A; --slip-empty-ink: #CBD0C8; --side: 244 226 184; --side-by: .1; --key-ink: #162727; --key-off-ink: #162727; --key-off: #E2DAC8;
+  --open: #476061; --blue: var(--soft); --run: var(--you); --bag: #2E4647; --bag-side: #283E40; --bag-in: #152526; --peek: .84; --bar: #DEDACD; --focus: #FFEEC4;
+  --name: var(--text); --soft-out: var(--soft); --sign: var(--slip-off); --blue-off: var(--blue); --card: var(--sheet); --raised: #465657; --press: #3E5556; --press-over: #4B6465; --bag-text: var(--text); --bag-soft: var(--soft); --open-side: #3E5657; --open-in: #1E3232; --looking: #203435; --veil: rgb(6 12 14 / .55); --caret: var(--slip-off); --over-it: color-mix(in srgb, var(--rim) 84%, transparent); --over-ink: var(--text); --marked: color-mix(in oklab, var(--you) 84%, var(--you-ink)); --bright: 0;
+  --halo: 0 0 14px 1px rgb(255 232 186 / .34), 0 0 70px 14px rgb(255 226 166 / .16); --open-halo: none; --now-ring: 0 0 0 2px #FFEEC4, 0 0 14px 3px rgb(255 230 170 / .4);
+  --print: #364D4D; --print-ink: #E9E0CB; --print-halo: 0 0 0 1.5px rgb(255 238 196 / .8), 0 0 14px 2px rgb(255 230 170 / .4), 0 0 70px 18px rgb(255 226 166 / .22); --tape: rgb(233 224 203 / .5); --fox: #F08A3E; --fox-dark: #4A2C22; --fox-cream: #FFF1D8; --heart: #F4695C;
+  --gap: 16px; --side-gap: 20px; --bags: 156px; --high: 52px; --head: 44px;
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html { background: var(--ground) }
+body {
+  position: relative; isolation: isolate; height: 100dvh; display: flex; flex-direction: column; padding: 0 var(--side-gap); font: var(--type-word); color: var(--text); overflow-x: clip;
+  background: radial-gradient(ellipse 1050px 820px at var(--lamp-x, 50%) var(--lamp-y, 45%), var(--glow) 0, var(--ground) 62%, var(--rim) 150%) fixed;
+}
+body.opening > * { visibility: hidden }
+/* a computer that is busy takes a while to answer */
+body.opening::after { content: ''; position: fixed; inset: 0; margin: auto; width: 257px; height: 28px; background: currentColor; mask: var(--drawn-name); opacity: 0; animation: comes .6s .9s forwards }
+@keyframes comes { to { opacity: 1 } }
+/* the next state comes up over the last one: browsers by themselves add the two, and now and then a frame flashes */
+::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+::view-transition-new(root) { animation: rises .25s; mix-blend-mode: normal }
+@keyframes rises { from { opacity: 0 } }
+/* the page can be pressed while it still moves */
+::view-transition { pointer-events: none }
+/* the picture that was pressed goes to its new place and lies over everything on its way */
+::view-transition-group(carried) { z-index: 1; animation-duration: .26s; animation-timing-function: cubic-bezier(.2, 0, 0, 1) }
+::view-transition-image-pair(carried) { border-radius: 2px; overflow: clip }
+:is(::view-transition-old(carried), ::view-transition-new(carried)) { width: 100%; height: 100%; object-fit: cover; animation-duration: .2s }
+button, select, textarea, input { font: inherit; color: inherit }
+button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
+button:disabled { cursor: default; opacity: .55 }
+a { color: inherit }
+img { display: block }
+ul { list-style: none; padding: 0 }
+h1, h2, h3, .title { font: var(--type-title) }
+.quiet { color: var(--quiet, var(--soft)); font-variant-numeric: tabular-nums }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px }
+
+/* every sheet has the colour of the room, so that nothing round a picture is lighter than the picture. The lamp under the one that is worked on shines out round its edge: light.js */
+.lamp { position: absolute; z-index: -1; border-radius: 8px; box-shadow: var(--halo); opacity: var(--glow-by, 0); pointer-events: none; transition: opacity .3s, left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out }
+.sheet {
+  position: relative; isolation: isolate; border-radius: 8px; min-width: 0; color: var(--here);
+  --leaf: var(--sheet); --here: var(--text); --quiet: var(--soft); --mark: var(--lead-off); --tick: var(--tick-off); --yours: var(--slip-off); --cast: calc(10px + var(--by, .4) * 22px);
+}
+.sheet::before { content: ''; position: absolute; inset: 0; z-index: -3; border-radius: 8px; box-shadow: 0 1px 3px var(--shadow), calc(var(--dx, 0) * var(--cast)) calc(var(--dy, .5) * var(--cast) + 8px) 30px 0 var(--shadow) }
+.paper { position: absolute; inset: 0; z-index: -1; border-radius: 8px; background-color: var(--leaf) }
+.paper::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5 }
+.paper::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07);
+  background: radial-gradient(ellipse var(--fw, 340px) var(--fh, 620px) at var(--nx, 0) var(--ny, 0), rgb(var(--side) / calc(var(--side-by) * var(--by, 0))) 0, rgb(var(--side) / calc(var(--side-by) * var(--by, 0) * .34)) 42%, rgb(var(--side) / 0) 100%)
+}
+.sheet h2 { font: var(--type-title); white-space: nowrap }
+
+#bar:has([aria-expanded=true]) { z-index: 13 }
+#bar { flex: none; height: var(--high); display: flex; align-items: center; gap: 24px; position: relative; z-index: 6 }
+/* the name is drawn: three i, in pencil, in line and in full. Its foot stands on the line of the words at the right */
+#bar h1 { color: var(--name); flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px }
+#bar h1 .home { position: relative; display: block; width: 100%; height: 100%; font-size: 0; color: inherit }
+#bar h1 .home::before { content: ''; position: absolute; inset: 0; background: currentColor; mask: var(--drawn-name) }
+#bar .act { color: var(--bar) }
+#bar .ai { color: var(--text) }
+#bar .ai svg { color: var(--sign) }
+#bar .came { color: var(--text) }
+
+/* what hangs from the bar: language and look, or the shelves */
+.menu { --here: var(--text); --quiet: var(--soft); --mark: var(--lead-off); position: absolute; right: 0; border-radius: 8px; top: calc(var(--high) - 6px); width: min(420px, 100vw - 2 * var(--side-gap)); max-height: calc(100dvh - var(--high) - 12px); overflow-y: auto; color: var(--text); padding: 18px var(--space-sheet) 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--card); box-shadow: 0 1px 3px var(--shadow), 0 20px 50px var(--shadow) }
+#bar .menu .act { color: var(--text) }
+.menu .several { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-inline: -10px }
+.menu .opt { height: 40px; min-width: 0; padding: 4px 10px; justify-content: center }
+@media (max-width: 430px) { .menu .several:first-child { display: grid; grid-template-columns: repeat(3, max-content) } }
+.menu .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px }
+
+.contents { display: contents }
+
+@media (min-width: 1101px) {
+  :root { --side-gap: 32px; --gap: 20px; --bags: 142px; --high: 60px; --head: 48px }
+  #bar { gap: 30px }
+}
+:is(#models, #styles).menu { width: min(340px, 100vw - 2 * var(--side-gap)) }
+/* a wide bar has words, a narrow one signs. What tells by its colour that an AI is there, and what waits, have both */
+@media (max-width: 900px) { #bar { gap: 18px } }
+#bar > .act:not(.ai, .came) > svg:first-child { display: none }
+@media (max-width: 740px) { #bar > .act.act.act > svg:first-child { display: block } #bar .only span { display: none } }
+@media (max-width: 860px) { :lang(en) #bar > .act.act.act > svg:first-child { display: block } :lang(en) #bar .only span { display: none } }
+@media (max-width: 1100px) { #bar:has(> .came) > .act > svg:first-child { display: block } #bar:has(> .came) .only span { display: none } }
+@media (max-width: 1700px) { :is(:lang(en), :lang(ja)) #bar:has(> .came) > .act > svg:first-child { display: block } :is(:lang(en), :lang(ja)) #bar:has(> .came) .only span { display: none } }
+@media (max-width: 1450px) { :is(:lang(en), :lang(ja)) #bar:has(> .came) { gap: 16px; & > .ai span { display: none } } }
+@media (max-width: 1279px) { :is(:lang(en), :lang(ja)) #bar:has(> .came) > .act:not(.came) span { display: none } }
+@media (max-width: 660px) { #bar h1 { width: 141px } }
+@media (max-width: 560px) {
+  :root { --side-gap: 10px; --gap: 10px; --high: 46px; --head: 40px }
+  #bar { gap: 10px }
+  #bar h1 span { display: none }
+  #bar .only { flex: none; gap: 0 }
+  /* signs alone; only what waits for an answer says its words */
+  #bar { gap: 0; & > .act { flex: none; min-width: 40px; height: 40px; justify-content: center } }
+  #bar > .act:not(.came) span { position: absolute; clip-path: inset(50%); width: 1px }
+  #bar .came { flex: 0 1 auto; & span { overflow: hidden; text-overflow: ellipsis } }
+  .acts { gap: 14px }
+  .act { gap: 5px }
+}
+/* a narrow bar has a smaller name, so that every word and sign beside it stays whole */
+@media (max-width: 430px) { #bar h1 { --drawn-name: url(/underlight/fonts/name.svg) 0 0 / 224px 24.4px no-repeat; width: 122px; height: 24.4px; translate: 0 -1px } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }

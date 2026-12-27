@@ -1,0 +1,202 @@
+{
+ "name": "ai-toolkit",
+ "home": "https://github.com/ostris/ai-toolkit",
+ "licence": "MIT",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "AI-Toolkit-Easy-Install",
+   "marks": ["ai-toolkit/run.py", "ai-toolkit/toolkit/job.py", "ai-toolkit/extensions_built_in/sd_trainer", "python_embeded"],
+   "inside": "ai-toolkit",
+   "pythons": ["python_embeded"],
+   "version": ["ai-toolkit/version.py~VERSION\\s*=\\s*[\"']([^\"']+)"],
+   "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"}
+  },
+  {
+   "name": "ai-toolkit (Pinokio)",
+   "marks": ["app/run.py", "app/toolkit/job.py", "app/extensions_built_in/sd_trainer"],
+   "inside": "app",
+   "pythons": ["env", "venv", ".venv"],
+   "version": ["app/version.py~VERSION\\s*=\\s*[\"']([^\"']+)"],
+   "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"}
+  },
+  {
+   "name": "Next Trainer (ai-toolkit)",
+   "marks": ["VERSION", "mikazuki/engines", "extensions/ai_toolkit/source/run.py", "extensions/ai_toolkit/source/toolkit/job.py", "extensions/ai_toolkit/source/extensions_built_in/sd_trainer"],
+   "inside": "extensions/ai_toolkit/source",
+   "pythons": ["extensions/ai_toolkit/.venv"],
+   "version": ["VERSION"],
+   "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"},
+   "called": ["lora-scripts-next", "Next-Trainer"]
+  },
+  {
+   "name": "ai-toolkit",
+   "marks": ["run.py", "toolkit/job.py", "extensions_built_in/sd_trainer"],
+   "pythons": [".venv", "venv", "env", "../python_embeded"],
+   "version": ["version.py~VERSION\\s*=\\s*[\"']([^\"']+)"],
+   "environment": {"AITK_JOB_ID": "underlight", "MODELS_PATH": "{run}/models", "HF_HUB_CACHE": "{folder}/hub"}
+  }
+ ],
+ "bases": {
+  "moss": {
+   "program": "extensions_built_in/diffusion_models/moss_image/moss_image.py",
+   "files": {
+    "dit": "config.process.0.model.name_or_path",
+    "text_encoder": "config.process.0.model.te_name_or_path",
+    "vae": "config.process.0.model.vae_path",
+    "folder": ""
+   },
+   "networks": ["lora"],
+   "keys": {
+    "config.process.0.model.arch": "moss_image",
+    "config.process.0.model.quantize": true,
+    "config.process.0.model.qtype": "convrot8",
+    "config.process.0.model.quantize_te": true,
+    "config.process.0.model.qtype_te": "convrot8",
+    "config.process.0.model.low_vram": true,
+    "config.process.0.model.model_kwargs.uncond_skip_layers": [22],
+    "config.process.0.network.network_kwargs.ignore_if_contains": ["layers.22."],
+    "config.process.0.train.noise_scheduler": "flowmatch",
+    "config.process.0.train.timestep_type": "shift"
+   },
+   "words": {"alpha": null, "conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null},
+   "pairs": {"lora": 246}
+  },
+  "anima": {
+   "program": "extensions_built_in/diffusion_models/anima/anima.py",
+   "files": {"folder": "config.process.0.model.name_or_path"},
+   "networks": ["lora"],
+   "keys": {"config.process.0.model.arch": "anima", "config.process.0.train.noise_scheduler": "flowmatch"},
+   "words": {"alpha": null, "conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null}
+  },
+  "illustrious": {
+   "program": "toolkit/stable_diffusion_model.py",
+   "files": {"checkpoint": "config.process.0.model.name_or_path", "folder": ""},
+   "networks": ["lora"],
+   "keys": {"config.process.0.model.arch": "sdxl", "config.process.0.train.noise_scheduler": "ddpm"},
+   "words": {"timesteps": null}
+  }
+ },
+ "knows": {
+  "config.yaml:config.process.0.network": [{"asks_in": {"toolkit/config_modules.py": ["NetworkConfig"]}, "says": ["toolkit/lora_special.py", "jobs/process/BaseSDTrainProcess.py"]}],
+  "config.yaml:config.process.0.save": [{"asks_in": {"toolkit/config_modules.py": ["SaveConfig"]}}],
+  "config.yaml:config.process.0.datasets": [{"asks_in": {"toolkit/config_modules.py": ["DatasetConfig"]}}],
+  "config.yaml:config.process.0.train": [{"asks_in": {"toolkit/config_modules.py": ["TrainConfig", "EMAConfig"]}, "says": ["toolkit/scheduler.py"]}],
+  "config.yaml:config.process.0.model": [{"asks_in": {"toolkit/config_modules.py": ["ModelConfig"]}, "asks": ["{program}"]}],
+  "config.yaml:config.process.0.logging": [{"asks_in": {"toolkit/config_modules.py": ["LoggingConfig"]}}],
+  "config.yaml:config.process.0.train.optimizer": [{"says": ["toolkit/optimizer.py"]}],
+  "config.yaml:config.process.0.train.timestep_type": [{"says": ["toolkit/samplers/custom_flowmatch_sampler.py", "jobs/process/BaseSDTrainProcess.py"]}],
+  "config.yaml:config.process.0.train.lr_scheduler": [{"says": ["toolkit/scheduler.py"]}],
+  "config.yaml:config.process.0.training_seed": [{"says": ["jobs/process/BaseTrainProcess.py"]}]
+ },
+ "needs": [
+  "config.yaml:steps", "config.yaml:lr", "config.yaml:linear", "config.yaml:folder_path", "config.yaml:caption_ext", "config.yaml:arch", "config.yaml:name_or_path",
+  "config.yaml:te_name_or_path", "config.yaml:vae_path", "config.yaml:noise_scheduler", "config.yaml:save_every", "config.yaml:max_step_saves_to_keep"
+ ],
+ "writes": {
+  "config.yaml": {
+   "job": "extension",
+   "config": {
+    "name": "{name}",
+    "process": [
+     {
+      "type": "diffusion_trainer",
+      "training_folder": "{here}",
+      "sqlite_db_path": "{run}/asks.db",
+      "device": "cuda:0",
+      "network": {"type": "lora"},
+      "save": {"dtype": "bf16", "save_every": "{save_every}", "max_step_saves_to_keep": 1000},
+      "datasets": [{"folder_path": "{pictures}", "caption_ext": "txt", "resolution": ["{resolution}"], "cache_latents_to_disk": true}],
+      "train": {
+       "steps": "{steps}",
+       "batch_size": "{batch}",
+       "gradient_accumulation": "{gather}",
+       "optimizer": "adamw8bit",
+       "dtype": "bf16",
+       "gradient_checkpointing": true,
+       "train_text_encoder": false,
+       "cache_text_embeddings": true,
+       "disable_sampling": true
+      },
+      "logging": {"log_every": 1, "use_ui_logger": true},
+      "model": {}
+     }
+    ]
+   }
+  }
+ },
+ "runs": [{"does": "train", "words": ["{python}", "run.py", "{here}/config.yaml"]}],
+ "words": {
+  "network": {"to": "config.process.0.network.type", "as": {"lora": "lora", "lokr": "lokr"}},
+  "rank": "config.process.0.network.linear",
+  "alpha": "config.process.0.network.linear_alpha",
+  "conv_rank": {"to": "config.process.0.network.conv", "unless": [0]},
+  "conv_alpha": {"to": "config.process.0.network.conv_alpha", "unless": [0]},
+  "learning_rate": "config.process.0.train.lr",
+  "optimizer": {
+   "to": "config.process.0.train.optimizer",
+   "as": {"adamw": "adamw", "adamw8bit": "adamw8bit", "lion": "lion", "lion8bit": "lion8bit", "adafactor": "adafactor", "prodigy": "prodigy", "automagic": "automagic"}
+  },
+  "scheduler": {"to": "config.process.0.train.lr_scheduler", "as": {"constant": "constant", "constant_with_warmup": "constant_with_warmup", "cosine": "cosine"}},
+  "timesteps": {"to": "config.process.0.train.timestep_type", "as": {"uniform": "linear", "sigmoid": "sigmoid", "shift": "shift", "flux_shift": "flux_shift"}},
+  "min_snr": {"to": "config.process.0.train.min_snr_gamma", "unless": [0]},
+  "noise_offset": {"to": "config.process.0.train.noise_offset", "unless": [0]},
+  "leave_out_words": {"to": "config.process.0.datasets.*.caption_dropout_rate", "unless": [0]},
+  "seed": "config.process.0.training_seed",
+  "warmup": {"to": "config.process.0.train.lr_scheduler_params.num_warmup_steps", "unless": [0]},
+  "precision": {
+   "as": {
+    "bf16": {"config.process.0.train.dtype": "bf16", "config.process.0.save.dtype": "bf16"},
+    "fp16": {"config.process.0.train.dtype": "fp16", "config.process.0.save.dtype": "fp16"},
+    "full": {"config.process.0.train.dtype": "fp32", "config.process.0.save.dtype": "fp16"}
+   }
+  },
+  "checkpointing": "config.process.0.train.gradient_checkpointing",
+  "average": {"to": "config.process.0.train.ema_config.ema_decay", "unless": [0]}
+ },
+ "reports": {
+  "bar": "style:",
+  "loss": "loss: ([0-9.]+(?:e[+-]?[0-9]+)?)",
+  "versions": "style/style_{step}.safetensors",
+  "last": "style/style.safetensors",
+  "states": "style/style_{step}.safetensors",
+  "ended": "style.safetensors"
+ },
+ "folder": "one",
+ "goes_on": {"counts_from": "by_itself"},
+ "fetch": {
+  "version": "0.14.6",
+  "source": {
+   "url": "https://github.com/ostris/ai-toolkit/archive/6eb28f05499e115caab83de46e65756d60bd3c00.zip",
+   "bytes": 36221226,
+   "digest": "565f402b616a455f07217b86617c4cf5914f1d36fb21df8d4f15bc957e768e1e"
+  },
+  "python": "3.12",
+  "packages": "packages.txt",
+  "beside": [
+   {
+    "name": "diffusers",
+    "version": "0.39.0.dev0",
+    "inside": "src/diffusers",
+    "url": "https://github.com/huggingface/diffusers/archive/c943837899b16cbae2f619b8dd4f7bb6f07dd81a.zip",
+    "bytes": 13695514,
+    "digest": "42ca606e326c09326fbcf9da9c2a31e5760b84f80c8b0424a2ba1cec22bd378e"
+   },
+   {
+    "name": "lycoris-lora",
+    "version": "1.8.3",
+    "inside": "lycoris",
+    "url": "https://files.pythonhosted.org/packages/1a/ee/5bbb454b107bb6e47107edab90a4fcc13e9fe94c88c075647de642590461/lycoris_lora-1.8.3.tar.gz",
+    "bytes": 96496,
+    "digest": "432d4b0b3ebdf3753e1062afe987178b967abae563d048208edda97bf0085571"
+   }
+  ],
+  "disk_bytes": 4079103245,
+  "files": []
+ },
+ "tried": [
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "moss", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 30, "seconds": 5.55, "mib": 9546, "whole": false, "date": "2026-12-24"},
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 25, "seconds": 2.34, "mib": 6856, "whole": false, "date": "2026-12-24"},
+  {"version": "0.14.6", "house": "ai-toolkit", "base": "illustrious", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 25, "seconds": 3.04, "mib": 9388, "whole": false, "date": "2026-12-24"}
+ ]
+}

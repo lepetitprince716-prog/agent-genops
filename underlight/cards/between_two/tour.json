@@ -1,0 +1,23 @@
+{
+ "brings": [
+  "between_two/from.webp",
+  "between_two/to.webp"
+ ],
+ "make": {
+  "idea": "The hole in the sock closes",
+  "prompt": "The torn edge of the hole draws together and the dark red patch closes over it, loop by loop. The camera stays still.",
+  "settings": {
+   "size": "480p",
+   "poses": [
+    {
+     "version": "v1",
+     "seconds": 1.5
+    },
+    {
+     "sheet": "{second}"
+    }
+   ]
+  }
+ },
+ "page": [["press", "#work .tray [aria-label]:not(.bring):nth-of-type(3)"], ["type", "#work [name=moves]"], ["press", "#work .key"]]
+}

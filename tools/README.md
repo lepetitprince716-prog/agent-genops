@@ -13,7 +13,7 @@ The privacy, secret, workflow and release checks. Scripts for speed tests are in
 - Emails, usernames, account handles other than the repository's own, home-directory paths.
 - API keys, tokens, cookies, passwords, credential file locations, anything token-shaped.
 - Names of private repositories, private tools that reveal infrastructure, personal characters.
-- Generated images and videos. Their metadata carries the full workflow (prompts, paths, model files).
+- Generated images and videos as they come out of a program. Their metadata carries the full workflow (prompts, paths, model files). Which picture may go in is written in [PRIVACY.md](../PRIVACY.md#how-a-picture-gets-in).
 - Model weights, datasets, ledgers, logs and screenshots of private systems.
 - Health or personal details about anyone.
 
@@ -109,7 +109,7 @@ Your own patterns (names, handles, machine names) live outside the repository in
 
 - Pattern based: base64, URL-encoded or split-up values are not decoded.
 - The workflow policy (`tools/workflow_policy.py`) undoes percent-encoding up to four rounds and refuses a string that a fifth round would still change (`over_encoded`); it does not decode HTML entities.
-- File names and ref names are scanned against the same rules, and a name that matches is printed as a redacted alias. Pixel data is not inspected, so keep generated images out of the repository.
+- File names and ref names are scanned against the same rules, and a name that matches is printed as a redacted alias. Pixel data is not inspected, so look at every picture at full size before you commit it.
 - A PNG's text chunks are decoded and read, and so is every other chunk except the pixel chunks (`IDAT`, `fdAT`): bytes in the pixel chunks are not matched against the rules.
 - A hostname with an underscore right in front of it (`_name.local_`, as Markdown emphasis writes it) is not caught by the `lan_hostname` rule.
 - JPEG, WEBP, GIF and WOFF2 are scanned as raw bytes; a large file can rarely trip a rule by chance.
@@ -184,7 +184,7 @@ Assume a pushed secret is already copied. Revoke or rotate it first, then remove
 - 邮箱、用户名、除本仓库账号以外的账号名、用户目录路径。
 - API key、token、cookie、密码、凭据文件位置，以及一切长得像密钥的字符串。
 - 私有仓库的名字、会暴露基础设施的私有工具名、私人角色。
-- 生成的图片和视频。它们的元数据里带着完整的工作流（提示词、路径、模型文件名）。
+- 从程序里直接拿出来的图片和视频。它们的元数据里带着完整的工作流（提示词、路径、模型文件名）。什么样的图可以进来，见 [PRIVACY.md](../PRIVACY.md#图片怎么进来)。
 - 模型权重、数据集、账本、日志，以及私有系统的截图。
 - 任何人的健康或个人细节。
 
@@ -269,7 +269,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 
 - 只做模式匹配：base64、URL 编码、被拆开的值都不会解码。
 - 工作流策略（`tools/workflow_policy.py`）最多解四轮百分号编码，第五轮还会变的字符串直接拒绝（`over_encoded`）；它不解 HTML 实体。
-- 文件名和 ref 名也按同一套规则检查，命中的名字以脱敏别名输出。不检查像素数据，所以生成的图片不要放进仓库。
+- 文件名和 ref 名也按同一套规则检查，命中的名字以脱敏别名输出。不检查像素数据，所以提交图片前要按原大看一遍。
 - PNG 的文本块（`tEXt`、`zTXt`、`iTXt`）会解码后读，除像素块（`IDAT`、`fdAT`）以外的其他块也按原始字节读；像素块里的字节不参与规则匹配。
 - 下划线紧贴在主机名开头的写法（如 Markdown 强调写成的 `_name.local_`）不会被 `lan_hostname` 规则抓到。
 - JPEG、WEBP、GIF、WOFF2 按原始字节扫描，较大的文件偶尔会碰巧触发规则。

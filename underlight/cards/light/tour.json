@@ -1,0 +1,21 @@
+{
+ "brings": [
+  "light/from.webp"
+ ],
+ "make": {
+  "idea": "As if a lamp stood on the left",
+  "settings": {
+   "lamps": [
+    {
+     "x": -0.1,
+     "y": 0.4,
+     "front": 0.3,
+     "strength": 0.8,
+     "warm": 0.8,
+     "hard": 0.3
+    }
+   ]
+  }
+ },
+ "page": [["drag", "button.lamp", [0.1, 0.5]], ["press", "#keep"]]
+}

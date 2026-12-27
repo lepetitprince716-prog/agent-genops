@@ -1,0 +1,5360 @@
+{
+ "prompt": {
+  "1": {
+   "inputs": {
+    "image": "example.png"
+   },
+   "class_type": "LoadImage",
+   "_meta": {
+    "title": "Your picture"
+   }
+  },
+  "3": {
+   "inputs": {
+    "filename_prefix": "video/Wan2.2_i2v",
+    "format": "auto",
+    "format.codec": "auto",
+    "codec": "auto",
+    "video": [
+     "2:2106:2011",
+     0
+    ]
+   },
+   "class_type": "SaveVideo",
+   "_meta": {
+    "title": "Result"
+   }
+  },
+  "2:2101:2005": {
+   "inputs": {
+    "vae_name": "wan_2.1_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "Load VAE"
+   }
+  },
+  "2:2101:2017": {
+   "inputs": {
+    "value": 16
+   },
+   "class_type": "PrimitiveFloat",
+   "_meta": {
+    "title": "Float"
+   }
+  },
+  "2:2101:2019": {
+   "inputs": {
+    "value": 5
+   },
+   "class_type": "PrimitiveFloat",
+   "_meta": {
+    "title": "Float"
+   }
+  },
+  "2:2101:2012": {
+   "inputs": {
+    "expression": "floor (a * b + 1)",
+    "values.a": [
+     "2:2101:2019",
+     0
+    ],
+    "values.b": [
+     "2:2101:2017",
+     0
+    ]
+   },
+   "class_type": "ComfyMathExpression",
+   "_meta": {
+    "title": "Math Expression"
+   }
+  },
+  "2:2101:2001": {
+   "inputs": {
+    "width": 640,
+    "height": 640,
+    "length": [
+     "2:2101:2012",
+     1
+    ],
+    "batch_size": 1,
+    "positive": [
+     "2:2102:2025",
+     0
+    ],
+    "negative": [
+     "2:2102:2024",
+     0
+    ],
+    "vae": [
+     "2:2101:2005",
+     0
+    ],
+    "start_image": [
+     "1",
+     0
+    ]
+   },
+   "class_type": "WanImageToVideo",
+   "_meta": {
+    "title": "WanImageToVideo"
+   }
+  },
+  "2:2102:2018": {
+   "inputs": {
+    "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "type": "wan",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "Load CLIP"
+   }
+  },
+  "2:2102:2024": {
+   "inputs": {
+    "text": "{a|b} // dull",
+    "clip": [
+     "2:2102:2018",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP Text Encode (Prompt)"
+   }
+  },
+  "2:2102:2025": {
+   "inputs": {
+    "text": "a red \\(kite\\) {x|y} // sky",
+    "clip": [
+     "2:2102:2018",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP Text Encode (Prompt)"
+   }
+  },
+  "2:2103:2013": {
+   "inputs": {
+    "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "Load Diffusion Model"
+   }
+  },
+  "2:2103:2015": {
+   "inputs": {
+    "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+    "strength_model": 1,
+    "model": [
+     "2:2103:2013",
+     0
+    ]
+   },
+   "class_type": "LoraLoaderModelOnly",
+   "_meta": {
+    "title": "Load LoRA"
+   }
+  },
+  "2:2103:2027": {
+   "inputs": {
+    "switch": [
+     "2:2105:2006",
+     0
+    ],
+    "on_false": [
+     "2:2103:2013",
+     0
+    ],
+    "on_true": [
+     "2:2103:2015",
+     0
+    ]
+   },
+   "class_type": "ComfySwitchNode",
+   "_meta": {
+    "title": "If/Else Switch"
+   }
+  },
+  "2:2103:2020": {
+   "inputs": {
+    "shift": 5,
+    "model": [
+     "2:2103:2027",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingSD3",
+   "_meta": {
+    "title": "ModelSamplingSD3"
+   }
+  },
+  "2:2103:2007": {
+   "inputs": {
+    "add_noise": "enable",
+    "noise_seed": 77,
+    "steps": [
+     "2:2105:2030",
+     0
+    ],
+    "cfg": [
+     "2:2105:2026",
+     0
+    ],
+    "sampler_name": "euler",
+    "scheduler": "beta",
+    "start_at_step": 0,
+    "end_at_step": [
+     "2:2105:2028",
+     0
+    ],
+    "return_with_leftover_noise": "enable",
+    "model": [
+     "2:2103:2020",
+     0
+    ],
+    "positive": [
+     "2:2101:2001",
+     0
+    ],
+    "negative": [
+     "2:2101:2001",
+     1
+    ],
+    "latent_image": [
+     "2:2101:2001",
+     2
+    ]
+   },
+   "class_type": "KSamplerAdvanced",
+   "_meta": {
+    "title": "KSampler (Advanced)"
+   }
+  },
+  "2:2104:2014": {
+   "inputs": {
+    "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "Load Diffusion Model"
+   }
+  },
+  "2:2104:2016": {
+   "inputs": {
+    "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+    "strength_model": 1,
+    "model": [
+     "2:2104:2014",
+     0
+    ]
+   },
+   "class_type": "LoraLoaderModelOnly",
+   "_meta": {
+    "title": "Load LoRA"
+   }
+  },
+  "2:2104:2029": {
+   "inputs": {
+    "switch": [
+     "2:2105:2006",
+     0
+    ],
+    "on_false": [
+     "2:2104:2014",
+     0
+    ],
+    "on_true": [
+     "2:2104:2016",
+     0
+    ]
+   },
+   "class_type": "ComfySwitchNode",
+   "_meta": {
+    "title": "If/Else Switch"
+   }
+  },
+  "2:2104:2021": {
+   "inputs": {
+    "shift": 8,
+    "model": [
+     "2:2104:2029",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingSD3",
+   "_meta": {
+    "title": "Mine"
+   }
+  },
+  "2:2104:2008": {
+   "inputs": {
+    "add_noise": "disable",
+    "noise_seed": 77,
+    "steps": [
+     "2:2105:2030",
+     0
+    ],
+    "cfg": [
+     "2:2105:2026",
+     0
+    ],
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": [
+     "2:2105:2028",
+     0
+    ],
+    "end_at_step": [
+     "2:2105:2030",
+     0
+    ],
+    "return_with_leftover_noise": "disable",
+    "model": [
+     "2:2104:2021",
+     0
+    ],
+    "positive": [
+     "2:2101:2001",
+     0
+    ],
+    "negative": [
+     "2:2101:2001",
+     1
+    ],
+    "latent_image": [
+     "2:2103:2007",
+     0
+    ]
+   },
+   "class_type": "KSamplerAdvanced",
+   "_meta": {
+    "title": "KSampler (Advanced)"
+   }
+  },
+  "2:2105:2002": {
+   "inputs": {
+    "value": 4.5
+   },
+   "class_type": "PrimitiveFloat",
+   "_meta": {
+    "title": "Float"
+   }
+  },
+  "2:2105:2003": {
+   "inputs": {
+    "value": 1
+   },
+   "class_type": "PrimitiveFloat",
+   "_meta": {
+    "title": "Float"
+   }
+  },
+  "2:2105:2006": {
+   "inputs": {
+    "value": true
+   },
+   "class_type": "PrimitiveBoolean",
+   "_meta": {
+    "title": "Boolean"
+   }
+  },
+  "2:2105:2009": {
+   "inputs": {
+    "value": 10
+   },
+   "class_type": "PrimitiveInt",
+   "_meta": {
+    "title": "Int"
+   }
+  },
+  "2:2105:2010": {
+   "inputs": {
+    "value": 2
+   },
+   "class_type": "PrimitiveInt",
+   "_meta": {
+    "title": "Int"
+   }
+  },
+  "2:2105:2022": {
+   "inputs": {
+    "value": 24
+   },
+   "class_type": "PrimitiveInt",
+   "_meta": {
+    "title": "Int"
+   }
+  },
+  "2:2105:2023": {
+   "inputs": {
+    "value": 6
+   },
+   "class_type": "PrimitiveInt",
+   "_meta": {
+    "title": "Int"
+   }
+  },
+  "2:2105:2026": {
+   "inputs": {
+    "switch": [
+     "2:2105:2006",
+     0
+    ],
+    "on_false": [
+     "2:2105:2002",
+     0
+    ],
+    "on_true": [
+     "2:2105:2003",
+     0
+    ]
+   },
+   "class_type": "ComfySwitchNode",
+   "_meta": {
+    "title": "If/Else Switch"
+   }
+  },
+  "2:2105:2028": {
+   "inputs": {
+    "switch": [
+     "2:2105:2006",
+     0
+    ],
+    "on_false": [
+     "2:2105:2009",
+     0
+    ],
+    "on_true": [
+     "2:2105:2010",
+     0
+    ]
+   },
+   "class_type": "ComfySwitchNode",
+   "_meta": {
+    "title": "If/Else Switch"
+   }
+  },
+  "2:2105:2030": {
+   "inputs": {
+    "switch": [
+     "2:2105:2006",
+     0
+    ],
+    "on_false": [
+     "2:2105:2022",
+     0
+    ],
+    "on_true": [
+     "2:2105:2023",
+     0
+    ]
+   },
+   "class_type": "ComfySwitchNode",
+   "_meta": {
+    "title": "If/Else Switch"
+   }
+  },
+  "2:2106:2004": {
+   "inputs": {
+    "samples": [
+     "2:2104:2008",
+     0
+    ],
+    "vae": [
+     "2:2101:2005",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "VAE Decode"
+   }
+  },
+  "2:2106:2011": {
+   "inputs": {
+    "fps": [
+     "2:2101:2017",
+     0
+    ],
+    "bit_depth": 8,
+    "color_space": "sRGB",
+    "chroma_subsampling": "auto",
+    "codec": "none",
+    "images": [
+     "2:2106:2004",
+     0
+    ]
+   },
+   "class_type": "CreateVideo",
+   "_meta": {
+    "title": "Create Video"
+   }
+  }
+ },
+ "saved": {
+  "id": "76ccc9d4-efba-5f48-8164-b5dccb9a91ac",
+  "revision": 0,
+  "last_node_id": 2107,
+  "last_link_id": 101,
+  "nodes": [
+   {
+    "id": 1,
+    "type": "LoadImage",
+    "pos": [
+     0,
+     52
+    ],
+    "size": [
+     340,
+     400
+    ],
+    "flags": {},
+    "order": 0,
+    "mode": 0,
+    "properties": {
+     "Node name for S&R": "LoadImage",
+     "underlight": "picture"
+    },
+    "inputs": [
+     {
+      "label": "Your picture",
+      "name": "image",
+      "type": "COMBO",
+      "widget": {
+       "name": "image"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "name": "IMAGE",
+      "type": "IMAGE",
+      "links": [
+       100
+      ]
+     },
+     {
+      "name": "MASK",
+      "type": "MASK",
+      "links": []
+     }
+    ],
+    "title": "Your picture",
+    "widgets_values": [
+     "example.png",
+     "image"
+    ],
+    "widgets_values_named": {
+     "image": "example.png",
+     "upload": "image"
+    }
+   },
+   {
+    "id": 2,
+    "type": "89c35775-237e-52c6-b9f2-08680abd9a9b",
+    "pos": [
+     500,
+     90
+    ],
+    "size": [
+     398,
+     440
+    ],
+    "flags": {},
+    "order": 2,
+    "mode": 0,
+    "properties": {
+     "underlight": "move",
+     "previewExposures": []
+    },
+    "inputs": [
+     {
+      "label": "picture",
+      "name": "start_image",
+      "shape": 7,
+      "type": "IMAGE",
+      "link": 100
+     },
+     {
+      "label": "what should happen",
+      "name": "prompt",
+      "type": "STRING",
+      "widget": {
+       "name": "prompt"
+      },
+      "link": null
+     },
+     {
+      "label": "seconds",
+      "name": "seconds",
+      "type": "FLOAT",
+      "widget": {
+       "name": "seconds"
+      },
+      "link": null
+     },
+     {
+      "label": "fast draft",
+      "name": "fast",
+      "type": "BOOLEAN",
+      "widget": {
+       "name": "fast"
+      },
+      "link": null
+     },
+     {
+      "label": "try another",
+      "name": "seed",
+      "type": "INT",
+      "widget": {
+       "name": "seed"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "label": "video",
+      "name": "VIDEO",
+      "type": "VIDEO",
+      "links": [
+       101
+      ]
+     }
+    ],
+    "widgets_values": [
+     "a red \\(kite\\) {x|y} // sky",
+     5,
+     true,
+     77
+    ],
+    "widgets_values_named": {
+     "prompt": "a red \\(kite\\) {x|y} // sky",
+     "seconds": 5,
+     "fast": true,
+     "seed": 77
+    }
+   },
+   {
+    "id": 3,
+    "type": "SaveVideo",
+    "pos": [
+     850,
+     0
+    ],
+    "size": [
+     620,
+     106
+    ],
+    "flags": {},
+    "order": 3,
+    "mode": 0,
+    "properties": {
+     "Node name for S&R": "SaveVideo",
+     "underlight": "save"
+    },
+    "inputs": [
+     {
+      "name": "video",
+      "type": "VIDEO",
+      "link": 101
+     },
+     {
+      "label": "file name",
+      "name": "filename_prefix",
+      "type": "STRING",
+      "widget": {
+       "name": "filename_prefix"
+      },
+      "link": null
+     },
+     {
+      "label": "format",
+      "name": "format",
+      "type": "COMFY_DYNAMICCOMBO_V3",
+      "widget": {
+       "name": "format"
+      },
+      "link": null
+     },
+     {
+      "label": "codec",
+      "name": "codec",
+      "shape": 7,
+      "type": "COMFY_DYNAMICCOMBO_V3",
+      "widget": {
+       "name": "codec"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "name": "video",
+      "type": "VIDEO",
+      "links": []
+     }
+    ],
+    "title": "Result",
+    "widgets_values": [
+     "video/Wan2.2_i2v",
+     "auto",
+     "auto",
+     "auto"
+    ],
+    "widgets_values_named": {
+     "filename_prefix": "video/Wan2.2_i2v",
+     "format": "auto",
+     "format.codec": "auto",
+     "codec": "auto"
+    }
+   },
+   {
+    "id": 2107,
+    "type": "MarkdownNote",
+    "pos": [
+     0,
+     -300
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "flags": {},
+    "order": 1,
+    "mode": 0,
+    "properties": {},
+    "inputs": [],
+    "outputs": [],
+    "widgets_values": [
+     "remember"
+    ],
+    "widgets_values_named": {
+     "text": "remember"
+    },
+    "color": "#432",
+    "bgcolor": "#653"
+   }
+  ],
+  "links": [
+   [
+    100,
+    1,
+    0,
+    2,
+    0,
+    "IMAGE"
+   ],
+   [
+    101,
+    2,
+    0,
+    3,
+    0,
+    "VIDEO"
+   ]
+  ],
+  "groups": [],
+  "definitions": {
+   "subgraphs": [
+    {
+     "id": "5a79a7d0-6d9a-5f1d-a8ac-425ccd6da822",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Beginning",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -443.7957633,
+       20,
+       260,
+       140
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1406.1910615,
+       20,
+       140,
+       140
+      ]
+     },
+     "inputs": [
+      {
+       "id": "ed468f25-ab3a-5847-9b09-b3d98e9c81c6",
+       "name": "start_image",
+       "type": "IMAGE",
+       "linkIds": [
+        10
+       ],
+       "label": "picture",
+       "pos": [
+        -183.79576329999998,
+        40
+       ]
+      },
+      {
+       "id": "3fc09375-2067-5b0c-9185-66cbd62ce850",
+       "name": "positive",
+       "type": "CONDITIONING",
+       "linkIds": [
+        11
+       ],
+       "label": "wanted",
+       "pos": [
+        -183.79576329999998,
+        60
+       ]
+      },
+      {
+       "id": "cf40a1b2-f46e-5409-bba9-eb7f97af97db",
+       "name": "negative",
+       "type": "CONDITIONING",
+       "linkIds": [
+        12
+       ],
+       "label": "not wanted",
+       "pos": [
+        -183.79576329999998,
+        80
+       ]
+      },
+      {
+       "id": "3d5e9452-5351-5bd2-a0a8-bc9c19cfdd23",
+       "name": "fps",
+       "type": "FLOAT",
+       "linkIds": [
+        13
+       ],
+       "label": "frames a second",
+       "pos": [
+        -183.79576329999998,
+        100
+       ]
+      },
+      {
+       "id": "6495bbb0-eb5d-5479-86a8-ba1db2cf6917",
+       "name": "seconds",
+       "type": "FLOAT",
+       "linkIds": [
+        14
+       ],
+       "label": "seconds",
+       "pos": [
+        -183.79576329999998,
+        120
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "67ab3dbb-1ff6-51f6-9e25-78e39eae6570",
+       "name": "VAE",
+       "type": "VAE",
+       "linkIds": [
+        3
+       ],
+       "label": "developer",
+       "pos": [
+        1406.1910615,
+        40
+       ]
+      },
+      {
+       "id": "9d6f7b08-2e93-5f82-a1f1-31b5500eacca",
+       "name": "positive",
+       "type": "CONDITIONING",
+       "linkIds": [
+        4
+       ],
+       "label": "wanted",
+       "pos": [
+        1406.1910615,
+        60
+       ]
+      },
+      {
+       "id": "aa08f8c7-2e2c-55f7-80ed-75f412ee85ba",
+       "name": "negative",
+       "type": "CONDITIONING",
+       "linkIds": [
+        5
+       ],
+       "label": "not wanted",
+       "pos": [
+        1406.1910615,
+        80
+       ]
+      },
+      {
+       "id": "27c49771-b17e-5537-b466-71bc82416ccf",
+       "name": "latent",
+       "type": "LATENT",
+       "linkIds": [
+        6
+       ],
+       "label": "blank film",
+       "pos": [
+        1406.1910615,
+        100
+       ]
+      },
+      {
+       "id": "fdccbe16-0235-54dd-a948-e2d2bc6d5ce3",
+       "name": "FLOAT",
+       "type": "FLOAT",
+       "linkIds": [
+        7
+       ],
+       "label": "frames a second",
+       "pos": [
+        1406.1910615,
+        120
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2005,
+       "type": "VAELoader",
+       "pos": [
+        406.6636732,
+        0
+       ],
+       "size": [
+        400,
+        58
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAELoader",
+        "underlight": "developer"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "VAE",
+         "name": "VAE",
+         "type": "VAE",
+         "links": [
+          1,
+          3
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wan_2.1_vae.safetensors"
+       ],
+       "widgets_values_named": {
+        "vae_name": "wan_2.1_vae.safetensors"
+       }
+      },
+      {
+       "id": 2017,
+       "type": "PrimitiveFloat",
+       "pos": [
+        0,
+        162
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "underlight": "rate"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "FLOAT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 13
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "FLOAT",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": [
+          7,
+          9
+         ]
+        }
+       ],
+       "widgets_values": [
+        16
+       ],
+       "widgets_values_named": {
+        "value": 16
+       }
+      },
+      {
+       "id": 2019,
+       "type": "PrimitiveFloat",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "underlight": "seconds"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "FLOAT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 14
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "FLOAT",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": [
+          8
+         ]
+        }
+       ],
+       "widgets_values": [
+        5
+       ],
+       "widgets_values_named": {
+        "value": 5
+       }
+      },
+      {
+       "id": 2012,
+       "type": "ComfyMathExpression",
+       "pos": [
+        406.6636732,
+        162
+       ],
+       "size": [
+        400,
+        200
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "underlight": "length"
+       },
+       "inputs": [
+        {
+         "name": "values",
+         "type": "COMFY_AUTOGROW_V3",
+         "link": null
+        },
+        {
+         "localized_name": "a",
+         "name": "values.a",
+         "shape": 7,
+         "type": "FLOAT,INT,BOOLEAN",
+         "link": 8
+        },
+        {
+         "localized_name": "b",
+         "name": "values.b",
+         "shape": 7,
+         "type": "FLOAT,INT,BOOLEAN",
+         "link": 9
+        },
+        {
+         "localized_name": "c",
+         "name": "values.c",
+         "shape": 7,
+         "type": "FLOAT,INT,BOOLEAN",
+         "link": null
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "FLOAT",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": null
+        },
+        {
+         "localized_name": "INT",
+         "name": "INT",
+         "type": "INT",
+         "links": [
+          2
+         ]
+        },
+        {
+         "localized_name": "BOOL",
+         "name": "BOOL",
+         "type": "BOOLEAN",
+         "links": null
+        }
+       ],
+       "widgets_values": [
+        "floor (a * b + 1)"
+       ],
+       "widgets_values_named": {
+        "expression": "floor (a * b + 1)"
+       }
+      },
+      {
+       "id": 2001,
+       "type": "WanImageToVideo",
+       "pos": [
+        999.5273883,
+        0
+       ],
+       "size": [
+        270,
+        230
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "WanImageToVideo",
+        "underlight": "begin"
+       },
+       "inputs": [
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 11
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 12
+        },
+        {
+         "localized_name": "vae",
+         "name": "vae",
+         "type": "VAE",
+         "link": 1
+        },
+        {
+         "localized_name": "length",
+         "name": "length",
+         "type": "INT",
+         "widget": {
+          "name": "length"
+         },
+         "link": 2
+        },
+        {
+         "localized_name": "clip_vision_output",
+         "name": "clip_vision_output",
+         "shape": 7,
+         "type": "CLIP_VISION_OUTPUT",
+         "link": null
+        },
+        {
+         "localized_name": "start_image",
+         "name": "start_image",
+         "shape": 7,
+         "type": "IMAGE",
+         "link": 10
+        },
+        {
+         "localized_name": "ref_pad_image",
+         "name": "ref_pad_image",
+         "shape": 7,
+         "type": "IMAGE",
+         "link": null
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "links": [
+          4
+         ]
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "links": [
+          5
+         ]
+        },
+        {
+         "localized_name": "latent",
+         "name": "latent",
+         "type": "LATENT",
+         "links": [
+          6
+         ]
+        }
+       ],
+       "widgets_values": [
+        640,
+        640,
+        81,
+        1
+       ],
+       "widgets_values_named": {
+        "width": 640,
+        "height": 640,
+        "length": 81,
+        "batch_size": 1
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 1,
+       "origin_id": 2005,
+       "origin_slot": 0,
+       "target_id": 2001,
+       "target_slot": 2,
+       "type": "VAE"
+      },
+      {
+       "id": 3,
+       "origin_id": 2005,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "VAE",
+       "hidden": true,
+       "label": "developer"
+      },
+      {
+       "id": 4,
+       "origin_id": 2001,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 1,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 5,
+       "origin_id": 2001,
+       "origin_slot": 1,
+       "target_id": -20,
+       "target_slot": 2,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 6,
+       "origin_id": 2001,
+       "origin_slot": 2,
+       "target_id": -20,
+       "target_slot": 3,
+       "type": "LATENT"
+      },
+      {
+       "id": 7,
+       "origin_id": 2017,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 4,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "frames a second"
+      },
+      {
+       "id": 8,
+       "origin_id": 2019,
+       "origin_slot": 0,
+       "target_id": 2012,
+       "target_slot": 1,
+       "type": "FLOAT"
+      },
+      {
+       "id": 9,
+       "origin_id": 2017,
+       "origin_slot": 0,
+       "target_id": 2012,
+       "target_slot": 2,
+       "type": "FLOAT"
+      },
+      {
+       "id": 2,
+       "origin_id": 2012,
+       "origin_slot": 1,
+       "target_id": 2001,
+       "target_slot": 3,
+       "type": "INT"
+      },
+      {
+       "id": 10,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2001,
+       "target_slot": 5,
+       "type": "IMAGE",
+       "hidden": true,
+       "label": "picture"
+      },
+      {
+       "id": 11,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2001,
+       "target_slot": 0,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "wanted"
+      },
+      {
+       "id": 12,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2001,
+       "target_slot": 1,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "not wanted"
+      },
+      {
+       "id": 13,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2017,
+       "target_slot": 0,
+       "type": "FLOAT"
+      },
+      {
+       "id": 14,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2019,
+       "target_slot": 0,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "seconds"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "d1a1b691-de58-5bb4-a864-2c366c2eb952",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Read the words",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -417.12210569999996,
+       20,
+       260,
+       80
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1026.5641113,
+       20,
+       140,
+       80
+      ]
+     },
+     "inputs": [
+      {
+       "id": "adf51304-6b0f-58e9-b205-2f0a61641277",
+       "name": "unwanted",
+       "type": "STRING",
+       "linkIds": [
+        19
+       ],
+       "label": "not wanted",
+       "pos": [
+        -157.12210569999996,
+        40
+       ]
+      },
+      {
+       "id": "3027bae8-2c6c-5acc-a704-282b910226c0",
+       "name": "prompt",
+       "type": "STRING",
+       "linkIds": [
+        20
+       ],
+       "label": "what should happen",
+       "pos": [
+        -157.12210569999996,
+        60
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "2fb79864-2dcd-5e90-bfb4-6be703a82e25",
+       "name": "CONDITIONING",
+       "type": "CONDITIONING",
+       "linkIds": [
+        15
+       ],
+       "label": "words",
+       "pos": [
+        1026.5641113,
+        40
+       ]
+      },
+      {
+       "id": "983ec41e-0c7e-5c32-ac96-771e77508831",
+       "name": "CONDITIONING_2",
+       "type": "CONDITIONING",
+       "linkIds": [
+        16
+       ],
+       "label": "not wanted",
+       "pos": [
+        1026.5641113,
+        60
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2018,
+       "type": "CLIPLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "underlight": "reader"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "CLIP",
+         "name": "CLIP",
+         "type": "CLIP",
+         "links": [
+          17,
+          18
+         ]
+        }
+       ],
+       "widgets_values": [
+        "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "wan",
+        "default"
+       ],
+       "widgets_values_named": {
+        "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "type": "wan",
+        "device": "default"
+       }
+      },
+      {
+       "id": 2024,
+       "type": "CLIPTextEncode",
+       "pos": [
+        427.12210569999996,
+        0
+       ],
+       "size": [
+        400,
+        100
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "underlight": "unwanted"
+       },
+       "inputs": [
+        {
+         "localized_name": "text",
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": 19
+        },
+        {
+         "localized_name": "clip",
+         "name": "clip",
+         "type": "CLIP",
+         "link": 17
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          16
+         ]
+        }
+       ],
+       "widgets_values": [
+        "overexposed, static, blurred details, subtitles"
+       ],
+       "widgets_values_named": {
+        "text": "overexposed, static, blurred details, subtitles"
+       }
+      },
+      {
+       "id": 2025,
+       "type": "CLIPTextEncode",
+       "pos": [
+        427.12210569999996,
+        208
+       ],
+       "size": [
+        400,
+        100
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "underlight": "wanted"
+       },
+       "inputs": [
+        {
+         "localized_name": "text",
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": 20
+        },
+        {
+         "localized_name": "clip",
+         "name": "clip",
+         "type": "CLIP",
+         "link": 18
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          15
+         ]
+        }
+       ],
+       "widgets_values": [
+        "Rain runs down the glass, the lamp flickers once, she turns a page of the book"
+       ],
+       "widgets_values_named": {
+        "text": "Rain runs down the glass, the lamp flickers once, she turns a page of the book"
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 15,
+       "origin_id": 2025,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 16,
+       "origin_id": 2024,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 1,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "not wanted 2"
+      },
+      {
+       "id": 17,
+       "origin_id": 2018,
+       "origin_slot": 0,
+       "target_id": 2024,
+       "target_slot": 1,
+       "type": "CLIP"
+      },
+      {
+       "id": 18,
+       "origin_id": 2018,
+       "origin_slot": 0,
+       "target_id": 2025,
+       "target_slot": 1,
+       "type": "CLIP"
+      },
+      {
+       "id": 19,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2024,
+       "target_slot": 0,
+       "type": "STRING",
+       "hidden": true,
+       "label": "not wanted"
+      },
+      {
+       "id": 20,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2025,
+       "target_slot": 0,
+       "type": "STRING",
+       "hidden": true,
+       "label": "what should happen"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "54ecebb4-c879-5aae-b2e2-bb499431ec73",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Lay down the movement",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -428.9403426,
+       20,
+       260,
+       200
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1052.6099592,
+       242,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "18f05c2b-8405-5b4b-afe6-2a79b4c04ea7",
+       "name": "positive",
+       "type": "CONDITIONING",
+       "linkIds": [
+        27
+       ],
+       "pos": [
+        -168.94034259999998,
+        40
+       ]
+      },
+      {
+       "id": "fca95008-e4f0-5f91-bc95-fb753210c9a7",
+       "name": "negative",
+       "type": "CONDITIONING",
+       "linkIds": [
+        28
+       ],
+       "pos": [
+        -168.94034259999998,
+        60
+       ]
+      },
+      {
+       "id": "b3925e5e-dd69-5821-bf00-9ee0a3b2f6c9",
+       "name": "latent_image",
+       "type": "LATENT",
+       "linkIds": [
+        29
+       ],
+       "label": "film",
+       "pos": [
+        -168.94034259999998,
+        80
+       ]
+      },
+      {
+       "id": "d4e4f4b7-eb8f-594b-b3aa-06d0903f885c",
+       "name": "steps",
+       "type": "INT",
+       "linkIds": [
+        30
+       ],
+       "label": "steps",
+       "pos": [
+        -168.94034259999998,
+        100
+       ]
+      },
+      {
+       "id": "c84ecd08-a0f3-5da3-8732-076ed6348991",
+       "name": "cfg",
+       "type": "FLOAT",
+       "linkIds": [
+        31
+       ],
+       "label": "cfg",
+       "pos": [
+        -168.94034259999998,
+        120
+       ]
+      },
+      {
+       "id": "05a63657-c1f5-5554-8c44-496e592c99a9",
+       "name": "end_at_step",
+       "type": "INT",
+       "linkIds": [
+        32
+       ],
+       "label": "hand over",
+       "pos": [
+        -168.94034259999998,
+        140
+       ]
+      },
+      {
+       "id": "2933c066-cfad-51d4-b732-c792b02dbb28",
+       "name": "switch",
+       "type": "BOOLEAN",
+       "linkIds": [
+        33
+       ],
+       "label": "draft",
+       "pos": [
+        -168.94034259999998,
+        160
+       ]
+      },
+      {
+       "id": "563ff7ab-7dd6-5a48-8f4e-d8eb4ef0f5da",
+       "name": "seed",
+       "type": "INT",
+       "linkIds": [
+        34
+       ],
+       "label": "try another",
+       "pos": [
+        -168.94034259999998,
+        180
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "345e8e1d-27e1-5123-9738-b3bbe70b4e1f",
+       "name": "LATENT",
+       "type": "LATENT",
+       "linkIds": [
+        22
+       ],
+       "label": "film",
+       "pos": [
+        1052.6099592,
+        230
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2013,
+       "type": "UNETLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "UNETLoader",
+        "underlight": "model_first"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          23,
+          25
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+        "default"
+       ],
+       "widgets_values_named": {
+        "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+       }
+      },
+      {
+       "id": 2015,
+       "type": "LoraLoaderModelOnly",
+       "pos": [
+        353.4911116,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "underlight": "quick_first"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 23
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          26
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+        1
+       ],
+       "widgets_values_named": {
+        "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+        "strength_model": 1
+       }
+      },
+      {
+       "id": 2027,
+       "type": "ComfySwitchNode",
+       "pos": [
+        706.9822232,
+        0
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "underlight": "which_first"
+       },
+       "inputs": [
+        {
+         "localized_name": "switch",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 33
+        },
+        {
+         "localized_name": "on_false",
+         "name": "on_false",
+         "shape": 7,
+         "type": "MODEL",
+         "link": 25
+        },
+        {
+         "localized_name": "on_true",
+         "name": "on_true",
+         "shape": 7,
+         "type": "MODEL",
+         "link": 26
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "output",
+         "name": "output",
+         "type": "MODEL",
+         "links": [
+          24
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "switch": false
+       }
+      },
+      {
+       "id": 2020,
+       "type": "ModelSamplingSD3",
+       "pos": [
+        0,
+        222
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ModelSamplingSD3",
+        "underlight": "shift_first"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 24
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          21
+         ]
+        }
+       ],
+       "widgets_values": [
+        5
+       ],
+       "widgets_values_named": {
+        "shift": 5
+       }
+      },
+      {
+       "id": 2007,
+       "type": "KSamplerAdvanced",
+       "pos": [
+        373.3126066,
+        222
+       ],
+       "size": [
+        312.353515625,
+        334
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "KSamplerAdvanced",
+        "underlight": "draw_first"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 21
+        },
+        {
+         "localized_name": "noise_seed",
+         "name": "noise_seed",
+         "type": "INT",
+         "widget": {
+          "name": "noise_seed"
+         },
+         "link": 34
+        },
+        {
+         "localized_name": "steps",
+         "name": "steps",
+         "type": "INT",
+         "widget": {
+          "name": "steps"
+         },
+         "link": 30
+        },
+        {
+         "localized_name": "cfg",
+         "name": "cfg",
+         "type": "FLOAT",
+         "widget": {
+          "name": "cfg"
+         },
+         "link": 31
+        },
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 27
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 28
+        },
+        {
+         "localized_name": "latent_image",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 29
+        },
+        {
+         "localized_name": "end_at_step",
+         "name": "end_at_step",
+         "type": "INT",
+         "widget": {
+          "name": "end_at_step"
+         },
+         "link": 32
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          22
+         ]
+        }
+       ],
+       "widgets_values": [
+        "enable",
+        264244520398999,
+        "fixed",
+        20,
+        3.5,
+        "euler",
+        "beta",
+        0,
+        10,
+        "enable"
+       ],
+       "widgets_values_named": {
+        "add_noise": "enable",
+        "noise_seed": 264244520398999,
+        "control_after_generate": "fixed",
+        "steps": 20,
+        "cfg": 3.5,
+        "sampler_name": "euler",
+        "scheduler": "beta",
+        "start_at_step": 0,
+        "end_at_step": 10,
+        "return_with_leftover_noise": "enable"
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 21,
+       "origin_id": 2020,
+       "origin_slot": 0,
+       "target_id": 2007,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 22,
+       "origin_id": 2007,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "LATENT"
+      },
+      {
+       "id": 23,
+       "origin_id": 2013,
+       "origin_slot": 0,
+       "target_id": 2015,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 24,
+       "origin_id": 2027,
+       "origin_slot": 0,
+       "target_id": 2020,
+       "target_slot": 0,
+       "type": "MODEL",
+       "hidden": true,
+       "label": "model"
+      },
+      {
+       "id": 25,
+       "origin_id": 2013,
+       "origin_slot": 0,
+       "target_id": 2027,
+       "target_slot": 1,
+       "type": "MODEL",
+       "hidden": true,
+       "label": "MODEL"
+      },
+      {
+       "id": 26,
+       "origin_id": 2015,
+       "origin_slot": 0,
+       "target_id": 2027,
+       "target_slot": 2,
+       "type": "MODEL"
+      },
+      {
+       "id": 27,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2007,
+       "target_slot": 4,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "positive"
+      },
+      {
+       "id": 28,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2007,
+       "target_slot": 5,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "negative"
+      },
+      {
+       "id": 29,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2007,
+       "target_slot": 6,
+       "type": "LATENT",
+       "hidden": true,
+       "label": "film"
+      },
+      {
+       "id": 30,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2007,
+       "target_slot": 2,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 31,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2007,
+       "target_slot": 3,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 32,
+       "origin_id": -10,
+       "origin_slot": 5,
+       "target_id": 2007,
+       "target_slot": 7,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over"
+      },
+      {
+       "id": 33,
+       "origin_id": -10,
+       "origin_slot": 6,
+       "target_id": 2027,
+       "target_slot": 0,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 34,
+       "origin_id": -10,
+       "origin_slot": 7,
+       "target_id": 2007,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "try another"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "f9f5023f-7848-58b8-bc24-4f6c1767dd67",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Fill in detail",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -428.9403426,
+       20,
+       260,
+       200
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1052.6099592,
+       242,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "076c3ea5-0d26-5302-ba31-4f947aa8954b",
+       "name": "positive",
+       "type": "CONDITIONING",
+       "linkIds": [
+        41
+       ],
+       "pos": [
+        -168.94034259999998,
+        40
+       ]
+      },
+      {
+       "id": "be8dce5a-e79e-517c-bacf-eb9c10eb10e0",
+       "name": "negative",
+       "type": "CONDITIONING",
+       "linkIds": [
+        42
+       ],
+       "pos": [
+        -168.94034259999998,
+        60
+       ]
+      },
+      {
+       "id": "9bd9945b-c7f9-5105-b2de-299bffc6b230",
+       "name": "latent_image",
+       "type": "LATENT",
+       "linkIds": [
+        43
+       ],
+       "label": "film",
+       "pos": [
+        -168.94034259999998,
+        80
+       ]
+      },
+      {
+       "id": "8e5b34ea-8c5c-5557-805a-c03c1a67458f",
+       "name": "steps",
+       "type": "INT",
+       "linkIds": [
+        44,
+        47
+       ],
+       "label": "steps",
+       "pos": [
+        -168.94034259999998,
+        100
+       ]
+      },
+      {
+       "id": "a3bd1aa5-f4d8-577e-b382-8aacf0473b87",
+       "name": "cfg",
+       "type": "FLOAT",
+       "linkIds": [
+        45
+       ],
+       "label": "cfg",
+       "pos": [
+        -168.94034259999998,
+        120
+       ]
+      },
+      {
+       "id": "1380de05-dd94-5ac0-817f-5534b5e00ca8",
+       "name": "start_at_step",
+       "type": "INT",
+       "linkIds": [
+        46
+       ],
+       "label": "hand over",
+       "pos": [
+        -168.94034259999998,
+        140
+       ]
+      },
+      {
+       "id": "25288a00-1abe-507b-bec5-bf6eca5c8dfe",
+       "name": "switch",
+       "type": "BOOLEAN",
+       "linkIds": [
+        48
+       ],
+       "label": "draft",
+       "pos": [
+        -168.94034259999998,
+        160
+       ]
+      },
+      {
+       "id": "aa8e70fa-2251-5567-a111-e66034ffc4f6",
+       "name": "seed",
+       "type": "INT",
+       "linkIds": [
+        49
+       ],
+       "label": "try another",
+       "pos": [
+        -168.94034259999998,
+        180
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "df646505-e8d4-5ae4-8198-af0e3115b3f3",
+       "name": "LATENT",
+       "type": "LATENT",
+       "linkIds": [
+        35
+       ],
+       "label": "film",
+       "pos": [
+        1052.6099592,
+        230
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2014,
+       "type": "UNETLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "UNETLoader",
+        "underlight": "model_second"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          37,
+          39
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+        "default"
+       ],
+       "widgets_values_named": {
+        "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+       }
+      },
+      {
+       "id": 2016,
+       "type": "LoraLoaderModelOnly",
+       "pos": [
+        353.4911116,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "underlight": "quick_second"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 37
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          40
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+        1
+       ],
+       "widgets_values_named": {
+        "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+        "strength_model": 1
+       }
+      },
+      {
+       "id": 2029,
+       "type": "ComfySwitchNode",
+       "pos": [
+        706.9822232,
+        0
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "underlight": "which_second"
+       },
+       "inputs": [
+        {
+         "localized_name": "switch",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 48
+        },
+        {
+         "localized_name": "on_false",
+         "name": "on_false",
+         "shape": 7,
+         "type": "MODEL",
+         "link": 39
+        },
+        {
+         "localized_name": "on_true",
+         "name": "on_true",
+         "shape": 7,
+         "type": "MODEL",
+         "link": 40
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "output",
+         "name": "output",
+         "type": "MODEL",
+         "links": [
+          38
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "switch": false
+       }
+      },
+      {
+       "id": 2021,
+       "type": "ModelSamplingSD3",
+       "pos": [
+        10,
+        300
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ModelSamplingSD3",
+        "underlight": "shift_second"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 38
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          36
+         ]
+        }
+       ],
+       "title": "Mine",
+       "widgets_values": [
+        8
+       ],
+       "widgets_values_named": {
+        "shift": 8
+       }
+      },
+      {
+       "id": 2008,
+       "type": "KSamplerAdvanced",
+       "pos": [
+        373.3126066,
+        222
+       ],
+       "size": [
+        312.353515625,
+        334
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "KSamplerAdvanced",
+        "underlight": "draw_second"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 36
+        },
+        {
+         "localized_name": "noise_seed",
+         "name": "noise_seed",
+         "type": "INT",
+         "widget": {
+          "name": "noise_seed"
+         },
+         "link": 49
+        },
+        {
+         "localized_name": "steps",
+         "name": "steps",
+         "type": "INT",
+         "widget": {
+          "name": "steps"
+         },
+         "link": 44
+        },
+        {
+         "localized_name": "cfg",
+         "name": "cfg",
+         "type": "FLOAT",
+         "widget": {
+          "name": "cfg"
+         },
+         "link": 45
+        },
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 41
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 42
+        },
+        {
+         "localized_name": "latent_image",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 43
+        },
+        {
+         "localized_name": "start_at_step",
+         "name": "start_at_step",
+         "type": "INT",
+         "widget": {
+          "name": "start_at_step"
+         },
+         "link": 46
+        },
+        {
+         "localized_name": "end_at_step",
+         "name": "end_at_step",
+         "type": "INT",
+         "widget": {
+          "name": "end_at_step"
+         },
+         "link": 47
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          35
+         ]
+        }
+       ],
+       "widgets_values": [
+        "disable",
+        264244520398999,
+        "fixed",
+        20,
+        3.5,
+        "euler",
+        "simple",
+        10,
+        20,
+        "disable"
+       ],
+       "widgets_values_named": {
+        "add_noise": "disable",
+        "noise_seed": 264244520398999,
+        "control_after_generate": "fixed",
+        "steps": 20,
+        "cfg": 3.5,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "start_at_step": 10,
+        "end_at_step": 20,
+        "return_with_leftover_noise": "disable"
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 35,
+       "origin_id": 2008,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "LATENT"
+      },
+      {
+       "id": 36,
+       "origin_id": 2021,
+       "origin_slot": 0,
+       "target_id": 2008,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 37,
+       "origin_id": 2014,
+       "origin_slot": 0,
+       "target_id": 2016,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 38,
+       "origin_id": 2029,
+       "origin_slot": 0,
+       "target_id": 2021,
+       "target_slot": 0,
+       "type": "MODEL",
+       "hidden": true,
+       "label": "model"
+      },
+      {
+       "id": 39,
+       "origin_id": 2014,
+       "origin_slot": 0,
+       "target_id": 2029,
+       "target_slot": 1,
+       "type": "MODEL",
+       "hidden": true,
+       "label": "MODEL"
+      },
+      {
+       "id": 40,
+       "origin_id": 2016,
+       "origin_slot": 0,
+       "target_id": 2029,
+       "target_slot": 2,
+       "type": "MODEL"
+      },
+      {
+       "id": 41,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2008,
+       "target_slot": 4,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "positive"
+      },
+      {
+       "id": 42,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2008,
+       "target_slot": 5,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "negative"
+      },
+      {
+       "id": 43,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2008,
+       "target_slot": 6,
+       "type": "LATENT",
+       "hidden": true,
+       "label": "film"
+      },
+      {
+       "id": 44,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2008,
+       "target_slot": 2,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 47,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2008,
+       "target_slot": 8,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 45,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2008,
+       "target_slot": 3,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 46,
+       "origin_id": -10,
+       "origin_slot": 5,
+       "target_id": 2008,
+       "target_slot": 7,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over"
+      },
+      {
+       "id": 48,
+       "origin_id": -10,
+       "origin_slot": 6,
+       "target_id": 2029,
+       "target_slot": 0,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 49,
+       "origin_id": -10,
+       "origin_slot": 7,
+       "target_id": 2008,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "try another"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "5caa9ed6-a58e-5303-a4b9-a2bd8c3962ef",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "In how many steps",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -509.4573954,
+       20,
+       260,
+       160
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1358.3496186,
+       20,
+       140,
+       120
+      ]
+     },
+     "inputs": [
+      {
+       "id": "9c4a0709-f941-5b8d-8fe7-943013612a7c",
+       "name": "steps",
+       "type": "INT",
+       "linkIds": [
+        63
+       ],
+       "label": "steps",
+       "pos": [
+        -249.4573954,
+        40
+       ]
+      },
+      {
+       "id": "f43e2790-7e45-51fb-978b-d89ab300adab",
+       "name": "hand_over",
+       "type": "INT",
+       "linkIds": [
+        64
+       ],
+       "label": "hand over at",
+       "pos": [
+        -249.4573954,
+        60
+       ]
+      },
+      {
+       "id": "842b9ac8-2188-5712-91b8-8aa2f583eb35",
+       "name": "cfg",
+       "type": "FLOAT",
+       "linkIds": [
+        65
+       ],
+       "label": "cfg",
+       "pos": [
+        -249.4573954,
+        80
+       ]
+      },
+      {
+       "id": "63019572-c9eb-5d8b-8787-cd14c0c01276",
+       "name": "draft_steps",
+       "type": "INT",
+       "linkIds": [
+        66
+       ],
+       "label": "steps, draft",
+       "pos": [
+        -249.4573954,
+        100
+       ]
+      },
+      {
+       "id": "ebd331cf-a1fa-59a0-9f38-62d0e5753c9e",
+       "name": "draft_hand_over",
+       "type": "INT",
+       "linkIds": [
+        67
+       ],
+       "label": "hand over at, draft",
+       "pos": [
+        -249.4573954,
+        120
+       ]
+      },
+      {
+       "id": "c6e71fba-f99f-51b0-8829-8aba6f09c876",
+       "name": "fast",
+       "type": "BOOLEAN",
+       "linkIds": [
+        68
+       ],
+       "label": "fast draft",
+       "pos": [
+        -249.4573954,
+        140
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "e27bed5f-7c38-569d-b871-9d64c682b067",
+       "name": "output",
+       "type": "INT",
+       "linkIds": [
+        50
+       ],
+       "label": "steps",
+       "pos": [
+        1358.3496186,
+        40
+       ]
+      },
+      {
+       "id": "933fa5a8-69f2-5388-a6a1-8e04e5bd11c2",
+       "name": "output_2",
+       "type": "FLOAT",
+       "linkIds": [
+        51
+       ],
+       "label": "cfg",
+       "pos": [
+        1358.3496186,
+        60
+       ]
+      },
+      {
+       "id": "f07b7170-c3b4-54ef-8ea8-2cbbacbacb7c",
+       "name": "output_3",
+       "type": "INT",
+       "linkIds": [
+        52
+       ],
+       "label": "hand over",
+       "pos": [
+        1358.3496186,
+        80
+       ]
+      },
+      {
+       "id": "48ac18e3-fd70-51ea-80b0-bdc55b5e1710",
+       "name": "BOOLEAN",
+       "type": "BOOLEAN",
+       "linkIds": [
+        56
+       ],
+       "label": "draft",
+       "pos": [
+        1358.3496186,
+        100
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2002,
+       "type": "PrimitiveFloat",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "underlight": "cfg"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "FLOAT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 65
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "FLOAT",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": [
+          53
+         ]
+        }
+       ],
+       "widgets_values": [
+        3.5
+       ],
+       "widgets_values_named": {
+        "value": 3.5
+       }
+      },
+      {
+       "id": 2003,
+       "type": "PrimitiveFloat",
+       "pos": [
+        519.4573954,
+        0
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "underlight": "cfg_draft"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "FLOAT",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": [
+          54
+         ]
+        }
+       ],
+       "widgets_values": [
+        1
+       ],
+       "widgets_values_named": {
+        "value": 1
+       }
+      },
+      {
+       "id": 2006,
+       "type": "PrimitiveBoolean",
+       "pos": [
+        0,
+        486
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveBoolean",
+        "underlight": "draft"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "value"
+         },
+         "link": 68
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "BOOLEAN",
+         "name": "BOOLEAN",
+         "type": "BOOLEAN",
+         "links": [
+          55,
+          56,
+          59,
+          62
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "value": false
+       }
+      },
+      {
+       "id": 2009,
+       "type": "PrimitiveInt",
+       "pos": [
+        0,
+        162
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "underlight": "hand_over"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "INT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 64
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "INT",
+         "name": "INT",
+         "type": "INT",
+         "links": [
+          57
+         ]
+        }
+       ],
+       "widgets_values": [
+        10,
+        "fixed"
+       ],
+       "widgets_values_named": {
+        "value": 10,
+        "control_after_generate": "fixed"
+       }
+      },
+      {
+       "id": 2010,
+       "type": "PrimitiveInt",
+       "pos": [
+        519.4573954,
+        162
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "underlight": "hand_over_draft"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "INT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 67
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "INT",
+         "name": "INT",
+         "type": "INT",
+         "links": [
+          58
+         ]
+        }
+       ],
+       "widgets_values": [
+        2,
+        "fixed"
+       ],
+       "widgets_values_named": {
+        "value": 2,
+        "control_after_generate": "fixed"
+       }
+      },
+      {
+       "id": 2022,
+       "type": "PrimitiveInt",
+       "pos": [
+        0,
+        324
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 5,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "underlight": "steps"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "INT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 63
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "INT",
+         "name": "INT",
+         "type": "INT",
+         "links": [
+          60
+         ]
+        }
+       ],
+       "widgets_values": [
+        20,
+        "fixed"
+       ],
+       "widgets_values_named": {
+        "value": 20,
+        "control_after_generate": "fixed"
+       }
+      },
+      {
+       "id": 2023,
+       "type": "PrimitiveInt",
+       "pos": [
+        519.4573954,
+        324
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 6,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "underlight": "steps_draft"
+       },
+       "inputs": [
+        {
+         "localized_name": "value",
+         "name": "value",
+         "type": "INT",
+         "widget": {
+          "name": "value"
+         },
+         "link": 66
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "INT",
+         "name": "INT",
+         "type": "INT",
+         "links": [
+          61
+         ]
+        }
+       ],
+       "widgets_values": [
+        4,
+        "fixed"
+       ],
+       "widgets_values_named": {
+        "value": 4,
+        "control_after_generate": "fixed"
+       }
+      },
+      {
+       "id": 2026,
+       "type": "ComfySwitchNode",
+       "pos": [
+        901.9602457999999,
+        0
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 7,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "underlight": "which_cfg"
+       },
+       "inputs": [
+        {
+         "localized_name": "switch",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 55
+        },
+        {
+         "localized_name": "on_false",
+         "name": "on_false",
+         "shape": 7,
+         "type": "FLOAT",
+         "link": 53
+        },
+        {
+         "localized_name": "on_true",
+         "name": "on_true",
+         "shape": 7,
+         "type": "FLOAT",
+         "link": 54
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "output",
+         "name": "output",
+         "type": "FLOAT",
+         "links": [
+          51
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "switch": false
+       }
+      },
+      {
+       "id": 2028,
+       "type": "ComfySwitchNode",
+       "pos": [
+        901.9602457999999,
+        182
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 8,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "underlight": "which_hand_over"
+       },
+       "inputs": [
+        {
+         "localized_name": "switch",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 59
+        },
+        {
+         "localized_name": "on_false",
+         "name": "on_false",
+         "shape": 7,
+         "type": "INT",
+         "link": 57
+        },
+        {
+         "localized_name": "on_true",
+         "name": "on_true",
+         "shape": 7,
+         "type": "INT",
+         "link": 58
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "output",
+         "name": "output",
+         "type": "INT",
+         "links": [
+          52
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "switch": false
+       }
+      },
+      {
+       "id": 2030,
+       "type": "ComfySwitchNode",
+       "pos": [
+        901.9602457999999,
+        364
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 9,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "underlight": "which_steps"
+       },
+       "inputs": [
+        {
+         "localized_name": "switch",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 62
+        },
+        {
+         "localized_name": "on_false",
+         "name": "on_false",
+         "shape": 7,
+         "type": "INT",
+         "link": 60
+        },
+        {
+         "localized_name": "on_true",
+         "name": "on_true",
+         "shape": 7,
+         "type": "INT",
+         "link": 61
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "output",
+         "name": "output",
+         "type": "INT",
+         "links": [
+          50
+         ]
+        }
+       ],
+       "widgets_values": [
+        false
+       ],
+       "widgets_values_named": {
+        "switch": false
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 50,
+       "origin_id": 2030,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "INT"
+      },
+      {
+       "id": 51,
+       "origin_id": 2026,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 1,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg 2"
+      },
+      {
+       "id": 52,
+       "origin_id": 2028,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 2,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over"
+      },
+      {
+       "id": 56,
+       "origin_id": 2006,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 3,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 53,
+       "origin_id": 2002,
+       "origin_slot": 0,
+       "target_id": 2026,
+       "target_slot": 1,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 54,
+       "origin_id": 2003,
+       "origin_slot": 0,
+       "target_id": 2026,
+       "target_slot": 2,
+       "type": "FLOAT"
+      },
+      {
+       "id": 55,
+       "origin_id": 2006,
+       "origin_slot": 0,
+       "target_id": 2026,
+       "target_slot": 0,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 57,
+       "origin_id": 2009,
+       "origin_slot": 0,
+       "target_id": 2028,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over at"
+      },
+      {
+       "id": 58,
+       "origin_id": 2010,
+       "origin_slot": 0,
+       "target_id": 2028,
+       "target_slot": 2,
+       "type": "INT"
+      },
+      {
+       "id": 59,
+       "origin_id": 2006,
+       "origin_slot": 0,
+       "target_id": 2028,
+       "target_slot": 0,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 60,
+       "origin_id": 2022,
+       "origin_slot": 0,
+       "target_id": 2030,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 61,
+       "origin_id": 2023,
+       "origin_slot": 0,
+       "target_id": 2030,
+       "target_slot": 2,
+       "type": "INT"
+      },
+      {
+       "id": 62,
+       "origin_id": 2006,
+       "origin_slot": 0,
+       "target_id": 2030,
+       "target_slot": 0,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 63,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2022,
+       "target_slot": 0,
+       "type": "INT"
+      },
+      {
+       "id": 64,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2009,
+       "target_slot": 0,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over at"
+      },
+      {
+       "id": 65,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2002,
+       "target_slot": 0,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 66,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2023,
+       "target_slot": 0,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps, draft"
+      },
+      {
+       "id": 67,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2010,
+       "target_slot": 0,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over at, draft"
+      },
+      {
+       "id": 68,
+       "origin_id": -10,
+       "origin_slot": 5,
+       "target_id": 2006,
+       "target_slot": 0,
+       "type": "BOOLEAN"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "b92ae6dd-c389-57ab-b535-26350efd0db1",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Develop",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -447.828342,
+       20,
+       260,
+       100
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       645.6674341678571,
+       20,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "4a4e0353-5208-58e8-a4e2-64fb06920693",
+       "name": "vae",
+       "type": "VAE",
+       "linkIds": [
+        71
+       ],
+       "label": "developer",
+       "pos": [
+        -187.828342,
+        40
+       ]
+      },
+      {
+       "id": "66489dfd-a5c8-53e2-9296-933a1e791888",
+       "name": "samples",
+       "type": "LATENT",
+       "linkIds": [
+        72
+       ],
+       "label": "film",
+       "pos": [
+        -187.828342,
+        60
+       ]
+      },
+      {
+       "id": "7760460e-b47a-5e67-8786-369c27c2bd07",
+       "name": "fps",
+       "type": "FLOAT",
+       "linkIds": [
+        73
+       ],
+       "label": "frames a second",
+       "pos": [
+        -187.828342,
+        80
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "71dd3bec-5d99-5fda-b587-02d1a10e89fe",
+       "name": "VIDEO",
+       "type": "VIDEO",
+       "linkIds": [
+        70
+       ],
+       "label": "video",
+       "pos": [
+        645.6674341678571,
+        40
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2004,
+       "type": "VAEDecode",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        168.84555784285712,
+        46
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAEDecode",
+        "underlight": "develop"
+       },
+       "inputs": [
+        {
+         "localized_name": "samples",
+         "name": "samples",
+         "type": "LATENT",
+         "link": 72
+        },
+        {
+         "localized_name": "vae",
+         "name": "vae",
+         "type": "VAE",
+         "link": 71
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "IMAGE",
+         "name": "IMAGE",
+         "type": "IMAGE",
+         "links": [
+          69
+         ]
+        }
+       ]
+      },
+      {
+       "id": 2011,
+       "type": "CreateVideo",
+       "pos": [
+        305.5092310428571,
+        0
+       ],
+       "size": [
+        284.158203125,
+        174
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CreateVideo",
+        "underlight": "join"
+       },
+       "inputs": [
+        {
+         "localized_name": "images",
+         "name": "images",
+         "type": "IMAGE",
+         "link": 69
+        },
+        {
+         "localized_name": "fps",
+         "name": "fps",
+         "type": "FLOAT",
+         "widget": {
+          "name": "fps"
+         },
+         "link": 73
+        },
+        {
+         "localized_name": "audio",
+         "name": "audio",
+         "shape": 7,
+         "type": "AUDIO",
+         "link": null
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "VIDEO",
+         "name": "VIDEO",
+         "type": "VIDEO",
+         "links": [
+          70
+         ]
+        }
+       ],
+       "widgets_values": [
+        16,
+        8,
+        "sRGB",
+        "auto",
+        "none"
+       ],
+       "widgets_values_named": {
+        "fps": 16,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 69,
+       "origin_id": 2004,
+       "origin_slot": 0,
+       "target_id": 2011,
+       "target_slot": 0,
+       "type": "IMAGE"
+      },
+      {
+       "id": 70,
+       "origin_id": 2011,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "VIDEO"
+      },
+      {
+       "id": 71,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2004,
+       "target_slot": 1,
+       "type": "VAE"
+      },
+      {
+       "id": 72,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2004,
+       "target_slot": 0,
+       "type": "LATENT",
+       "hidden": true,
+       "label": "film"
+      },
+      {
+       "id": 73,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2011,
+       "target_slot": 1,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "frames a second"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "89c35775-237e-52c6-b9f2-08680abd9a9b",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2107,
+      "lastLinkId": 101,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Make it move",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -370,
+       20,
+       260,
+       140
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1593,
+       20,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "8dd49c5a-1776-58d7-aa02-bb2cada109ed",
+       "name": "start_image",
+       "type": "IMAGE",
+       "linkIds": [
+        94
+       ],
+       "label": "picture",
+       "pos": [
+        -110,
+        40
+       ]
+      },
+      {
+       "id": "ed11c946-fea9-5d91-a707-f581d66ceb7e",
+       "name": "prompt",
+       "type": "STRING",
+       "linkIds": [
+        95
+       ],
+       "label": "what should happen",
+       "pos": [
+        -110,
+        60
+       ]
+      },
+      {
+       "id": "c96928a6-5b93-54cb-bdda-7f5c4e6d4d13",
+       "name": "seconds",
+       "type": "FLOAT",
+       "linkIds": [
+        96
+       ],
+       "label": "seconds",
+       "pos": [
+        -110,
+        80
+       ]
+      },
+      {
+       "id": "f800f1c4-76a1-5745-9d56-a486e8b680f2",
+       "name": "fast",
+       "type": "BOOLEAN",
+       "linkIds": [
+        97
+       ],
+       "label": "fast draft",
+       "pos": [
+        -110,
+        100
+       ]
+      },
+      {
+       "id": "32d651e0-b111-5a63-83ee-9a1adf834332",
+       "name": "seed",
+       "type": "INT",
+       "linkIds": [
+        98,
+        99
+       ],
+       "label": "try another",
+       "pos": [
+        -110,
+        120
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "3ed50494-b40b-5d1a-bd98-e7ed7491ad00",
+       "name": "VIDEO",
+       "type": "VIDEO",
+       "linkIds": [
+        91
+       ],
+       "label": "video",
+       "pos": [
+        1593,
+        40
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2101,
+       "type": "5a79a7d0-6d9a-5f1d-a8ac-425ccd6da822",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        225,
+        284
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "underlight": "start",
+        "previewExposures": []
+       },
+       "inputs": [
+        {
+         "label": "picture",
+         "name": "start_image",
+         "shape": 7,
+         "type": "IMAGE",
+         "link": 94
+        },
+        {
+         "label": "wanted",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 74
+        },
+        {
+         "label": "not wanted",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 75
+        },
+        {
+         "label": "frames a second",
+         "name": "fps",
+         "type": "FLOAT",
+         "widget": {
+          "name": "fps"
+         },
+         "link": null
+        },
+        {
+         "label": "seconds",
+         "name": "seconds",
+         "type": "FLOAT",
+         "widget": {
+          "name": "seconds"
+         },
+         "link": 96
+        }
+       ],
+       "outputs": [
+        {
+         "label": "developer",
+         "name": "VAE",
+         "type": "VAE",
+         "links": [
+          77
+         ]
+        },
+        {
+         "label": "wanted",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "links": [
+          78,
+          84
+         ]
+        },
+        {
+         "label": "not wanted",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "links": [
+          79,
+          85
+         ]
+        },
+        {
+         "label": "blank film",
+         "name": "latent",
+         "type": "LATENT",
+         "links": [
+          80
+         ]
+        },
+        {
+         "label": "frames a second",
+         "name": "FLOAT",
+         "type": "FLOAT",
+         "links": [
+          90
+         ]
+        }
+       ],
+       "widgets_values": [
+        16,
+        5
+       ],
+       "widgets_values_named": {
+        "fps": 16,
+        "seconds": 5
+       }
+      },
+      {
+       "id": 2102,
+       "type": "d1a1b691-de58-5bb4-a864-2c366c2eb952",
+       "pos": [
+        0,
+        380
+       ],
+       "size": [
+        225,
+        328
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "underlight": "words",
+        "previewExposures": []
+       },
+       "inputs": [
+        {
+         "label": "not wanted",
+         "name": "unwanted",
+         "type": "STRING",
+         "widget": {
+          "name": "unwanted"
+         },
+         "link": null
+        },
+        {
+         "label": "what should happen",
+         "name": "prompt",
+         "type": "STRING",
+         "widget": {
+          "name": "prompt"
+         },
+         "link": 95
+        }
+       ],
+       "outputs": [
+        {
+         "label": "words",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          74
+         ]
+        },
+        {
+         "label": "not wanted",
+         "name": "CONDITIONING_2",
+         "type": "CONDITIONING",
+         "links": [
+          75
+         ]
+        }
+       ],
+       "widgets_values": [
+        "{a|b} // dull",
+        "Rain runs down the glass, the lamp flickers once, she turns a page of the book"
+       ],
+       "widgets_values_named": {
+        "unwanted": "{a|b} // dull",
+        "prompt": "Rain runs down the glass, the lamp flickers once, she turns a page of the book"
+       }
+      },
+      {
+       "id": 2103,
+       "type": "54ecebb4-c879-5aae-b2e2-bb499431ec73",
+       "pos": [
+        281,
+        0
+       ],
+       "size": [
+        344,
+        284
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "underlight": "first",
+        "previewExposures": [
+         {
+          "name": "developing_2007",
+          "sourceNodeId": "2007",
+          "sourcePreviewName": "$$canvas-image-preview"
+         }
+        ]
+       },
+       "inputs": [
+        {
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 78
+        },
+        {
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 79
+        },
+        {
+         "label": "film",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 80
+        },
+        {
+         "label": "steps",
+         "name": "steps",
+         "type": "INT",
+         "widget": {
+          "name": "steps"
+         },
+         "link": 81
+        },
+        {
+         "label": "cfg",
+         "name": "cfg",
+         "type": "FLOAT",
+         "widget": {
+          "name": "cfg"
+         },
+         "link": 82
+        },
+        {
+         "label": "hand over",
+         "name": "end_at_step",
+         "type": "INT",
+         "widget": {
+          "name": "end_at_step"
+         },
+         "link": 83
+        },
+        {
+         "label": "draft",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 92
+        },
+        {
+         "label": "try another",
+         "name": "seed",
+         "type": "INT",
+         "widget": {
+          "name": "seed"
+         },
+         "link": 98
+        }
+       ],
+       "outputs": [
+        {
+         "label": "film",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          86
+         ]
+        }
+       ],
+       "widgets_values": [
+        20,
+        3.5,
+        10,
+        false,
+        264244520398999
+       ],
+       "widgets_values_named": {
+        "steps": 20,
+        "cfg": 3.5,
+        "end_at_step": 10,
+        "switch": false,
+        "seed": 264244520398999
+       }
+      },
+      {
+       "id": 2104,
+       "type": "f9f5023f-7848-58b8-bc24-4f6c1767dd67",
+       "pos": [
+        681,
+        0
+       ],
+       "size": [
+        344,
+        284
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "underlight": "second",
+        "previewExposures": [
+         {
+          "name": "developing_2008",
+          "sourceNodeId": "2008",
+          "sourcePreviewName": "$$canvas-image-preview"
+         }
+        ]
+       },
+       "inputs": [
+        {
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 84
+        },
+        {
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 85
+        },
+        {
+         "label": "film",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 86
+        },
+        {
+         "label": "steps",
+         "name": "steps",
+         "type": "INT",
+         "widget": {
+          "name": "steps"
+         },
+         "link": 87
+        },
+        {
+         "label": "cfg",
+         "name": "cfg",
+         "type": "FLOAT",
+         "widget": {
+          "name": "cfg"
+         },
+         "link": 88
+        },
+        {
+         "label": "hand over",
+         "name": "start_at_step",
+         "type": "INT",
+         "widget": {
+          "name": "start_at_step"
+         },
+         "link": 89
+        },
+        {
+         "label": "draft",
+         "name": "switch",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "switch"
+         },
+         "link": 93
+        },
+        {
+         "label": "try another",
+         "name": "seed",
+         "type": "INT",
+         "widget": {
+          "name": "seed"
+         },
+         "link": 99
+        }
+       ],
+       "outputs": [
+        {
+         "label": "film",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          76
+         ]
+        }
+       ],
+       "widgets_values": [
+        20,
+        3.5,
+        10,
+        false,
+        264244520398999
+       ],
+       "widgets_values_named": {
+        "steps": 20,
+        "cfg": 3.5,
+        "start_at_step": 10,
+        "switch": false,
+        "seed": 264244520398999
+       }
+      },
+      {
+       "id": 2105,
+       "type": "5caa9ed6-a58e-5303-a4b9-a2bd8c3962ef",
+       "pos": [
+        300,
+        420
+       ],
+       "size": [
+        744,
+        328
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "underlight": "steps",
+        "previewExposures": []
+       },
+       "inputs": [
+        {
+         "label": "steps",
+         "name": "steps",
+         "type": "INT",
+         "widget": {
+          "name": "steps"
+         },
+         "link": null
+        },
+        {
+         "label": "hand over at",
+         "name": "hand_over",
+         "type": "INT",
+         "widget": {
+          "name": "hand_over"
+         },
+         "link": null
+        },
+        {
+         "label": "cfg",
+         "name": "cfg",
+         "type": "FLOAT",
+         "widget": {
+          "name": "cfg"
+         },
+         "link": null
+        },
+        {
+         "label": "steps, draft",
+         "name": "draft_steps",
+         "type": "INT",
+         "widget": {
+          "name": "draft_steps"
+         },
+         "link": null
+        },
+        {
+         "label": "hand over at, draft",
+         "name": "draft_hand_over",
+         "type": "INT",
+         "widget": {
+          "name": "draft_hand_over"
+         },
+         "link": null
+        },
+        {
+         "label": "fast draft",
+         "name": "fast",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "fast"
+         },
+         "link": 97
+        }
+       ],
+       "outputs": [
+        {
+         "label": "steps",
+         "name": "output",
+         "type": "INT",
+         "links": [
+          81,
+          87
+         ]
+        },
+        {
+         "label": "cfg",
+         "name": "output_2",
+         "type": "FLOAT",
+         "links": [
+          82,
+          88
+         ]
+        },
+        {
+         "label": "hand over",
+         "name": "output_3",
+         "type": "INT",
+         "links": [
+          83,
+          89
+         ]
+        },
+        {
+         "label": "draft",
+         "name": "BOOLEAN",
+         "type": "BOOLEAN",
+         "links": [
+          92,
+          93
+         ]
+        }
+       ],
+       "title": "My numbers",
+       "widgets_values": [
+        24,
+        10,
+        4.5,
+        6,
+        2,
+        false
+       ],
+       "widgets_values_named": {
+        "steps": 24,
+        "hand_over": 10,
+        "cfg": 4.5,
+        "draft_steps": 6,
+        "draft_hand_over": 2,
+        "fast": false
+       },
+       "color": "#335533"
+      },
+      {
+       "id": 2106,
+       "type": "b92ae6dd-c389-57ab-b535-26350efd0db1",
+       "pos": [
+        1081,
+        0
+       ],
+       "size": [
+        456,
+        708
+       ],
+       "flags": {},
+       "order": 5,
+       "mode": 0,
+       "properties": {
+        "underlight": "last",
+        "previewExposures": []
+       },
+       "inputs": [
+        {
+         "label": "developer",
+         "name": "vae",
+         "type": "VAE",
+         "link": 77
+        },
+        {
+         "label": "film",
+         "name": "samples",
+         "type": "LATENT",
+         "link": 76
+        },
+        {
+         "label": "frames a second",
+         "name": "fps",
+         "type": "FLOAT",
+         "widget": {
+          "name": "fps"
+         },
+         "link": 90
+        }
+       ],
+       "outputs": [
+        {
+         "label": "video",
+         "name": "VIDEO",
+         "type": "VIDEO",
+         "links": [
+          91
+         ]
+        }
+       ],
+       "widgets_values": [
+        16
+       ],
+       "widgets_values_named": {
+        "fps": 16
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 74,
+       "origin_id": 2102,
+       "origin_slot": 0,
+       "target_id": 2101,
+       "target_slot": 1,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "words"
+      },
+      {
+       "id": 75,
+       "origin_id": 2102,
+       "origin_slot": 1,
+       "target_id": 2101,
+       "target_slot": 2,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "not wanted"
+      },
+      {
+       "id": 76,
+       "origin_id": 2104,
+       "origin_slot": 0,
+       "target_id": 2106,
+       "target_slot": 1,
+       "type": "LATENT"
+      },
+      {
+       "id": 77,
+       "origin_id": 2101,
+       "origin_slot": 0,
+       "target_id": 2106,
+       "target_slot": 0,
+       "type": "VAE",
+       "hidden": true,
+       "label": "developer"
+      },
+      {
+       "id": 78,
+       "origin_id": 2101,
+       "origin_slot": 1,
+       "target_id": 2103,
+       "target_slot": 0,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 79,
+       "origin_id": 2101,
+       "origin_slot": 2,
+       "target_id": 2103,
+       "target_slot": 1,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 80,
+       "origin_id": 2101,
+       "origin_slot": 3,
+       "target_id": 2103,
+       "target_slot": 2,
+       "type": "LATENT"
+      },
+      {
+       "id": 81,
+       "origin_id": 2105,
+       "origin_slot": 0,
+       "target_id": 2103,
+       "target_slot": 3,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 82,
+       "origin_id": 2105,
+       "origin_slot": 1,
+       "target_id": 2103,
+       "target_slot": 4,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 83,
+       "origin_id": 2105,
+       "origin_slot": 2,
+       "target_id": 2103,
+       "target_slot": 5,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over"
+      },
+      {
+       "id": 84,
+       "origin_id": 2101,
+       "origin_slot": 1,
+       "target_id": 2104,
+       "target_slot": 0,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "wanted"
+      },
+      {
+       "id": 85,
+       "origin_id": 2101,
+       "origin_slot": 2,
+       "target_id": 2104,
+       "target_slot": 1,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "not wanted 2"
+      },
+      {
+       "id": 86,
+       "origin_id": 2103,
+       "origin_slot": 0,
+       "target_id": 2104,
+       "target_slot": 2,
+       "type": "LATENT"
+      },
+      {
+       "id": 87,
+       "origin_id": 2105,
+       "origin_slot": 0,
+       "target_id": 2104,
+       "target_slot": 3,
+       "type": "INT",
+       "hidden": true,
+       "label": "steps"
+      },
+      {
+       "id": 88,
+       "origin_id": 2105,
+       "origin_slot": 1,
+       "target_id": 2104,
+       "target_slot": 4,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "cfg"
+      },
+      {
+       "id": 89,
+       "origin_id": 2105,
+       "origin_slot": 2,
+       "target_id": 2104,
+       "target_slot": 5,
+       "type": "INT",
+       "hidden": true,
+       "label": "hand over"
+      },
+      {
+       "id": 90,
+       "origin_id": 2101,
+       "origin_slot": 4,
+       "target_id": 2106,
+       "target_slot": 2,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "frames a second"
+      },
+      {
+       "id": 91,
+       "origin_id": 2106,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "VIDEO"
+      },
+      {
+       "id": 92,
+       "origin_id": 2105,
+       "origin_slot": 3,
+       "target_id": 2103,
+       "target_slot": 6,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 93,
+       "origin_id": 2105,
+       "origin_slot": 3,
+       "target_id": 2104,
+       "target_slot": 6,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "draft"
+      },
+      {
+       "id": 94,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2101,
+       "target_slot": 0,
+       "type": "IMAGE"
+      },
+      {
+       "id": 95,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2102,
+       "target_slot": 1,
+       "type": "STRING"
+      },
+      {
+       "id": 96,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2101,
+       "target_slot": 4,
+       "type": "FLOAT",
+       "hidden": true,
+       "label": "seconds"
+      },
+      {
+       "id": 97,
+       "origin_id": -10,
+       "origin_slot": 3,
+       "target_id": 2105,
+       "target_slot": 5,
+       "type": "BOOLEAN",
+       "hidden": true,
+       "label": "fast draft"
+      },
+      {
+       "id": 98,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2103,
+       "target_slot": 7,
+       "type": "INT",
+       "hidden": true,
+       "label": "try another"
+      },
+      {
+       "id": 99,
+       "origin_id": -10,
+       "origin_slot": 4,
+       "target_id": 2104,
+       "target_slot": 7,
+       "type": "INT",
+       "hidden": true,
+       "label": "try another"
+      }
+     ],
+     "extra": {
+      "underlight": {
+       "arrows": [
+        [
+         2102,
+         2101
+        ],
+        [
+         2104,
+         2106
+        ],
+        [
+         2101,
+         2103
+        ],
+        [
+         2103,
+         2104
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "config": {},
+  "extra": {
+   "underlight": {
+    "format": 1,
+    "recipe": {
+     "format": 1,
+     "cards": {
+      "picture": {
+       "parts": [
+        "picture"
+       ],
+       "title": "Your picture",
+       "names": {
+        "image": "Your picture"
+       },
+       "at": [
+        0,
+        52
+       ],
+       "size": [
+        340,
+        400
+       ]
+      },
+      "move": {
+       "parts": [
+        "begin",
+        "join",
+        "shift_first",
+        "unwanted",
+        "steps",
+        "develop",
+        "wanted",
+        "draft",
+        "developer",
+        "reader",
+        "model_second",
+        "model_first",
+        "hand_over",
+        "cfg",
+        "quick_second",
+        "quick_first",
+        "draw_first",
+        "draw_second",
+        "cfg_draft",
+        "hand_over_draft",
+        "steps_draft",
+        "which_first",
+        "which_hand_over",
+        "which_steps",
+        "which_cfg",
+        "shift_second",
+        "which_second",
+        "seconds",
+        "rate",
+        "length"
+       ],
+       "title": "Make it move",
+       "names": {
+        "VIDEO": "video",
+        "start_image": "picture"
+       },
+       "show": [
+        {
+         "control": "prompt",
+         "label": "what should happen"
+        },
+        {
+         "control": "seconds",
+         "to": [
+          "seconds.value"
+         ],
+         "label": "seconds"
+        },
+        {
+         "control": "fast",
+         "to": [
+          "draft.value"
+         ],
+         "label": "fast draft"
+        },
+        {
+         "control": "seed",
+         "label": "try another"
+        }
+       ],
+       "at": [
+        396,
+        52
+       ],
+       "size": [
+        398,
+        440
+       ],
+       "inside": {
+        "start": {
+         "title": "Beginning",
+         "parts": [
+          "begin",
+          "seconds",
+          "rate",
+          "length",
+          "developer"
+         ],
+         "at": [
+          0,
+          0
+         ],
+         "size": [
+          225,
+          284
+         ],
+         "names": {
+          "begin.positive": "wanted",
+          "begin.negative": "not wanted",
+          "begin.latent": "blank film",
+          "developer.VAE": "developer",
+          "rate.FLOAT": "frames a second",
+          "start_image": "picture"
+         },
+         "show": [
+          {
+           "control": "fps",
+           "to": [
+            "rate.value"
+           ],
+           "label": "frames a second"
+          }
+         ]
+        },
+        "words": {
+         "title": "Read the words",
+         "parts": [
+          "reader",
+          "wanted",
+          "unwanted"
+         ],
+         "at": [
+          0,
+          380
+         ],
+         "size": [
+          225,
+          328
+         ],
+         "names": {
+          "wanted.CONDITIONING": "words",
+          "unwanted.CONDITIONING": "not wanted"
+         },
+         "show": [
+          {
+           "control": "unwanted",
+           "to": [
+            "unwanted.text"
+           ],
+           "label": "not wanted"
+          }
+         ]
+        },
+        "first": {
+         "title": "Lay down the movement",
+         "parts": [
+          "model_first",
+          "quick_first",
+          "which_first",
+          "shift_first",
+          "draw_first"
+         ],
+         "at": [
+          281,
+          0
+         ],
+         "size": [
+          344,
+          284
+         ],
+         "names": {
+          "LATENT": "film",
+          "steps": "steps",
+          "cfg": "cfg",
+          "end_at_step": "hand over",
+          "switch": "draft"
+         }
+        },
+        "second": {
+         "title": "Fill in detail",
+         "parts": [
+          "model_second",
+          "quick_second",
+          "which_second",
+          "shift_second",
+          "draw_second"
+         ],
+         "at": [
+          681,
+          0
+         ],
+         "size": [
+          344,
+          284
+         ],
+         "names": {
+          "LATENT": "film",
+          "steps": "steps",
+          "cfg": "cfg",
+          "start_at_step": "hand over",
+          "switch": "draft"
+         }
+        },
+        "steps": {
+         "title": "In how many steps",
+         "parts": [
+          "steps",
+          "hand_over",
+          "cfg",
+          "steps_draft",
+          "hand_over_draft",
+          "cfg_draft",
+          "which_steps",
+          "which_hand_over",
+          "which_cfg",
+          "draft"
+         ],
+         "at": [
+          281,
+          380
+         ],
+         "size": [
+          744,
+          328
+         ],
+         "names": {
+          "which_steps.output": "steps",
+          "which_cfg.output": "cfg",
+          "which_hand_over.output": "hand over",
+          "draft.BOOLEAN": "draft"
+         },
+         "show": [
+          {
+           "control": "steps",
+           "to": [
+            "steps.value"
+           ],
+           "label": "steps"
+          },
+          {
+           "control": "hand_over",
+           "to": [
+            "hand_over.value"
+           ],
+           "label": "hand over at"
+          },
+          {
+           "control": "cfg",
+           "to": [
+            "cfg.value"
+           ],
+           "label": "cfg"
+          },
+          {
+           "control": "draft_steps",
+           "to": [
+            "steps_draft.value"
+           ],
+           "label": "steps, draft"
+          },
+          {
+           "control": "draft_hand_over",
+           "to": [
+            "hand_over_draft.value"
+           ],
+           "label": "hand over at, draft"
+          }
+         ]
+        },
+        "last": {
+         "title": "Develop",
+         "parts": [
+          "develop",
+          "join"
+         ],
+         "at": [
+          1081,
+          0
+         ],
+         "size": [
+          456,
+          708
+         ],
+         "names": {
+          "VIDEO": "video",
+          "samples": "film",
+          "vae": "developer",
+          "fps": "frames a second"
+         }
+        }
+       }
+      },
+      "result": {
+       "parts": [
+        "save"
+       ],
+       "title": "Result",
+       "names": {
+        "filename_prefix": "file name",
+        "format": "format",
+        "codec": "codec"
+       },
+       "picture": true,
+       "at": [
+        850,
+        0
+       ],
+       "size": [
+        620,
+        700
+       ]
+      }
+     },
+     "bind": {
+      "prompt": [
+       "wanted.text"
+      ],
+      "seed": [
+       "draw_first.noise_seed",
+       "draw_second.noise_seed"
+      ]
+     }
+    },
+    "parts": {
+     "1": "picture",
+     "3": "save",
+     "2:2101:2001": "begin",
+     "2:2105:2002": "cfg",
+     "2:2105:2003": "cfg_draft",
+     "2:2106:2004": "develop",
+     "2:2101:2005": "developer",
+     "2:2105:2006": "draft",
+     "2:2103:2007": "draw_first",
+     "2:2104:2008": "draw_second",
+     "2:2105:2009": "hand_over",
+     "2:2105:2010": "hand_over_draft",
+     "2:2106:2011": "join",
+     "2:2101:2012": "length",
+     "2:2103:2013": "model_first",
+     "2:2104:2014": "model_second",
+     "2:2103:2015": "quick_first",
+     "2:2104:2016": "quick_second",
+     "2:2101:2017": "rate",
+     "2:2102:2018": "reader",
+     "2:2101:2019": "seconds",
+     "2:2103:2020": "shift_first",
+     "2:2104:2021": "shift_second",
+     "2:2105:2022": "steps",
+     "2:2105:2023": "steps_draft",
+     "2:2102:2024": "unwanted",
+     "2:2102:2025": "wanted",
+     "2:2105:2026": "which_cfg",
+     "2:2103:2027": "which_first",
+     "2:2105:2028": "which_hand_over",
+     "2:2104:2029": "which_second",
+     "2:2105:2030": "which_steps"
+    },
+    "said": {
+     "Your picture": "Your picture",
+     "developer": "developer",
+     "wanted": "wanted",
+     "not wanted": "not wanted",
+     "blank film": "blank film",
+     "frames a second": "frames a second",
+     "picture": "picture",
+     "seconds": "seconds",
+     "Beginning": "Beginning",
+     "words": "words",
+     "what should happen": "what should happen",
+     "Read the words": "Read the words",
+     "film": "film",
+     "steps": "steps",
+     "cfg": "cfg",
+     "hand over": "hand over",
+     "draft": "draft",
+     "try another": "try another",
+     "Lay down the movement": "Lay down the movement",
+     "Fill in detail": "Fill in detail",
+     "hand over at": "hand over at",
+     "steps, draft": "steps, draft",
+     "hand over at, draft": "hand over at, draft",
+     "fast draft": "fast draft",
+     "In how many steps": "In how many steps",
+     "video": "video",
+     "Develop": "Develop",
+     "Make it move": "Make it move",
+     "Result": "Result",
+     "file name": "file name",
+     "format": "format",
+     "codec": "codec"
+    },
+    "wiring": "7b3c0a992417c2a8",
+    "language": "en"
+   },
+   "ds": {
+    "scale": 0.8456375838926175,
+    "offset": [
+     194.07407407407413,
+     447.4074074074074
+    ]
+   },
+   "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+ }
+}

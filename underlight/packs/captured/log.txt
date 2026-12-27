@@ -1,0 +1,17 @@
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\My ComfyUI\custom_nodes\ComfyUI-GGUF\__init__.py", line 7, in <module>
+    from .nodes import NODE_CLASS_MAPPINGS
+  File "C:\My ComfyUI\custom_nodes\ComfyUI-GGUF\nodes.py", line 15, in <module>
+    from .ops import GGMLOps, move_patch_to_device
+  File "C:\My ComfyUI\custom_nodes\ComfyUI-GGUF\ops.py", line 2, in <module>
+    import gguf
+ModuleNotFoundError: No module named 'gguf'
+
+[1m[33m[WARNING][0m Cannot import C:\My ComfyUI\custom_nodes\ComfyUI-GGUF module for custom nodes: No module named 'gguf'
+[1m[33m[WARNING][0m Error while calling comfy_entrypoint in C:\My ComfyUI\custom_nodes\Entry: no nodes today
+[32m[INFO][0m 
+Import times for custom nodes:
+[32m[INFO][0m    0.0 seconds (IMPORT FAILED): C:\My ComfyUI\custom_nodes\Entry
+[32m[INFO][0m    0.0 seconds (IMPORT FAILED): C:\My ComfyUI\custom_nodes\ComfyUI-GGUF
+[32m[INFO][0m 
+[32m[INFO][0m Using RAM pressure cache.

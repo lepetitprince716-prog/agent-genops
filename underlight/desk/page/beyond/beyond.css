@@ -1,0 +1,53 @@
+.picture.papered { width: 100cqw; height: 100%; align-self: stretch }
+.picture.papered::before, .picture.papered > .paper { display: none }
+.table-top { position: relative; height: 100%; overflow: clip; overflow-clip-margin: 64px; touch-action: none; user-select: none; -webkit-user-select: none }
+.more-paper { position: absolute; background: var(--press); box-shadow: var(--halo); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
+.more-paper > img { position: absolute; max-width: none; object-fit: fill; transition: inherit; cursor: grab }
+.more-paper.offered > img { cursor: default }
+.pulls :is(.more-paper, img) { transition: none }
+.pulls img { cursor: grabbing }
+.more-paper::before { content: ''; position: absolute; inset: calc(-1 * var(--top)) calc(-1 * var(--right)) calc(-1 * var(--bottom)) calc(-1 * var(--left)); border: 2px dashed currentColor; opacity: 0; transition: opacity .2s; pointer-events: none }
+.more-paper.offered::before { opacity: .6 }
+.more-paper.holds { box-shadow: 0 0 0 3px var(--you), var(--halo) }
+
+.pull { position: absolute; width: 48px; height: 48px; translate: -50% -50%; touch-action: none; z-index: 1 }
+.pull::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 14px; height: 14px; translate: -50% -50%; border-radius: 9px; background: #FFFFFF; box-shadow: 0 0 0 2px rgb(18 28 32 / .85), 0 2px 8px rgb(0 0 0 / .5); transition: scale .15s }
+.pull:is(:hover, :focus-visible)::before { scale: 1.25; background: var(--you) }
+.pull:focus-visible { outline: 0 }
+.pull[data-way^='-1'] { left: 0 }
+.pull[data-way^='0'] { left: 50% }
+.pull[data-way^='1'] { left: 100% }
+.pull[data-way$=',-1'] { top: 0 }
+.pull[data-way$=',0'] { top: 50% }
+.pull[data-way$=',1'] { top: 100% }
+.pull:is([data-way='0,-1'], [data-way='0,1']) { width: min(60%, 200px); cursor: ns-resize }
+.pull:is([data-way='0,-1'], [data-way='0,1'])::before { width: 46px; height: 11px }
+.pull:is([data-way='-1,0'], [data-way='1,0']) { height: min(60%, 200px); cursor: ew-resize }
+.pull:is([data-way='-1,0'], [data-way='1,0'])::before { width: 11px; height: 46px }
+.pull:is([data-way='-1,-1'], [data-way='1,1']) { cursor: nwse-resize }
+.pull:is([data-way='1,-1'], [data-way='-1,1']) { cursor: nesw-resize }
+.measure { position: absolute; left: 50%; top: calc(100% + var(--bottom) + 16px); translate: -50% 0; display: flex; gap: 10px; white-space: nowrap; font: var(--type-number); font-family: var(--values); pointer-events: none }
+.measure b { font-weight: 600 }
+.measure span:empty { display: none }
+.holds .measure span { padding: 0 8px; border-radius: 2px; background: var(--you); color: var(--you-ink) }
+
+@media (min-width: 1101px) { .circling:has(.papered) #table { grid-template-columns: 400px minmax(0, 1fr) } .circling:has(.papered) .stage { container-type: size } }
+@media (max-width: 560px) {
+  #table:has(.papered) > .stage { flex: 1 1 0; height: auto }
+  #table:has(.papered) > .words { flex: 0 1 auto }
+}
+
+.choosing .shapes .opt { height: 60px; justify-content: flex-end }
+.choosing .farther { position: relative; width: 30px; height: 22px }
+.choosing .farther::after { content: ''; position: absolute; inset: 4px 7px; background: currentColor }
+.choosing .slip { min-height: 0 }
+
+.view.grows > img { filter: none; scale: none }
+.view.grows { background: var(--press) }
+.view.grows .old-one { position: absolute; max-width: none; object-fit: fill }
+.grown-over { position: relative; height: 100% }
+.grown-over > a { display: block; height: 100% }
+.old-edge { position: absolute; pointer-events: none; box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 3px rgb(18 28 32 / .7); opacity: 0; transition: opacity .3s; animation: was-here 3s ease-in }
+@keyframes was-here { 0%, 55% { opacity: 1 } 100% { opacity: 0 } }
+.picture:has(.where-old:is(:hover, :focus)) .old-edge { opacity: 1; animation: none }
+.where-old { cursor: help }

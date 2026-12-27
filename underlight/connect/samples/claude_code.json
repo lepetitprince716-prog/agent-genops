@@ -1,0 +1,14 @@
+{
+  "numStartups": 42,
+  "autoUpdates": true,
+  "projects": {
+    "D:/work/作品集": {
+      "allowedTools": [],
+      "mcpServers": {},
+      "history": [
+        "say \"hello\", then stop"
+      ]
+    }
+  },
+  "userID": "sample"
+}

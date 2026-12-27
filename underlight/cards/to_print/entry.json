@@ -1,0 +1,16 @@
+{
+ "id": "to_print",
+ "envelope": "use",
+ "place": 9,
+ "opens": "save_as",
+ "begins": "paper",
+ "takes": {
+  "picture": "picture"
+ },
+ "first": {
+  "do": "save_as",
+  "with": {
+   "place": "a3"
+  }
+ }
+}

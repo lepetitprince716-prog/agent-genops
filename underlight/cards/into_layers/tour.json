@@ -1,0 +1,30 @@
+{
+ "brings": [
+  "into_layers/from.webp"
+ ],
+ "make": {
+  "settings": {
+   "things": [
+    {
+     "name": "sock",
+     "box": [
+      0.25,
+      0.01,
+      0.9,
+      0.84
+     ]
+    },
+    {
+     "name": "father",
+     "box": [
+      0.325,
+      0.69,
+      0.525,
+      0.95
+     ]
+    }
+   ]
+  }
+ },
+ "page": [["press", "#work .key"]]
+}

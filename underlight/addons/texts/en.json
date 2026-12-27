@@ -1,0 +1,14 @@
+{
+ "addons.title": "Paid online services",
+ "addons.about": "They cost money, they draw on somebody else’s computer, and your words and pictures go there. Everything else on the desk works without them.",
+ "addons.on": "Switch on",
+ "addons.off": "Switch off",
+ "addons.terms": "Its terms",
+ "addons.off_now": "This sheet is waiting for a service that is switched off.",
+ "trouble.unknown_addon": "There is no paid service called {given}. There is: {nearest}.",
+ "trouble.addon_broken": "This paid service does not start ({detail}). Nothing else is affected.",
+ "trouble.addon_busy": "“{sheet}” is still being drawn out there. Switch the service off once the picture is here.",
+ "trouble.only_by_hand": "“{card}” draws one picture at a time, and the person starts each one on the desk.",
+ "addons.forget": "Remove it",
+ "addons.use": "Use it"
+}

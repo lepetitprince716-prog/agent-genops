@@ -1,0 +1,74 @@
+{
+ "id": "anima-style",
+ "version": 2,
+ "aim": "style",
+ "base": "anima",
+ "state": "trial",
+ "source": "Settings of one passed run with 40 pictures and 960 steps on a 16 GB card, and of an earlier one with 47 pictures and 1,316 steps.",
+ "words": {
+  "guide": "tags-style",
+  "form": "tags",
+  "trigger": "@{word}"
+ },
+ "pictures": {
+  "fewest": 30,
+  "enough": 55
+ },
+ "most_steps": 4000,
+ "strength": 1.0,
+ "values": {
+  "looks": 24,
+  "save_after_looks": 4,
+  "resolution": 1024,
+  "batch": 1,
+  "rank": 32,
+  "alpha": 32,
+  "learning_rate": 5e-05,
+  "gather": 1,
+  "network": "lora",
+  "optimizer": "adamw8bit",
+  "scheduler": "constant",
+  "timesteps": "sigmoid",
+  "timestep_scale": 1.3,
+  "seed": 42,
+  "precision": "bf16",
+  "checkpointing": true
+ },
+ "cards": {
+  "8": {
+   "resolution": 640
+  },
+  "12": {
+   "shows": 768
+  },
+  "16": {
+   "shows": 768
+  }
+ },
+ "ladder": [
+  {
+   "batch": 1
+  },
+  {
+   "blocks_out": 10
+  },
+  {
+   "blocks_out": 20
+  },
+  {
+   "resolution": 768
+  },
+  {
+   "resolution": 640
+  },
+  {
+   "resolution": 512
+  }
+ ],
+ "shows": {
+  "idea": "face",
+  "sample_steps": 24,
+  "scale": 4,
+  "negative_prompt": "low quality, blurry"
+ }
+}

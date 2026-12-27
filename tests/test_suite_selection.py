@@ -34,6 +34,7 @@ class SuiteSelectionTests(unittest.TestCase):
             ("lab/artfetch/src/decision.rs", "artfetch-tests"),
             ("comfyui/workbench/build_workbench.py", "workbench-tests"),
             ("comfyui/canvas-turbo/nodes.py", "canvas-turbo-tests"),
+            ("underlight/hub/operations.py", "underlight-tests"),
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.selected(path), {suite})

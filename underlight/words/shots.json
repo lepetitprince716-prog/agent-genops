@@ -1,0 +1,32 @@
+{
+ "zh": [
+  ["一个红头发的女孩坐在屋顶上吃西瓜，夏天的傍晚", "A girl with red hair sits on a roof eating a watermelon, on a summer evening"],
+  ["我家的橘猫趴在键盘上睡着了", "An orange cat has fallen asleep on a keyboard"],
+  ["画一张海报，写着\"晚安\"，月亮上睡着一只白猫", "A poster with the words \"晚安\", a white cat asleep on the moon"],
+  ["三个人在天桥上看烟花：穿旗袍的女人，戴墨镜的大叔，还有骑在他肩上的小男孩", "Three people watch fireworks on a footbridge: a woman in a qipao dress, a middle-aged man in sunglasses, and a little boy riding on his shoulders"],
+  ["古风女子在竹林里舞剑，逆光，有雾", "A woman in ancient Chinese style dances with a sword in a bamboo forest, light from behind, fog"],
+  ["小林在图书馆打瞌睡，桌上堆着 5 本书", "Xiaolin is dozing off in a library, with 5 books piled on the desk"],
+  ["雨天的猫", "A cat in the rain"],
+  ["把企鹅画成宇航员", "A penguin drawn as an astronaut"]
+ ],
+ "ja": [
+  ["雪の中で傘をさして待つ黒髪の少年、駅のホーム", "A boy with black hair waits under an umbrella in the snow, on a station platform"],
+  ["巫女が夕暮れの鳥居の前で狐に油揚げをあげている", "A shrine maiden gives fried tofu to a fox in front of a torii gate at dusk"],
+  ["「おやすみ」と書かれた看板の下で眠る白猫", "A white cat sleeps under a sign with the words \"おやすみ\""],
+  ["三人の友達が屋上で花火を見ている。浴衣の女の子、眼鏡の男の子、背の高い女性", "Three friends watch fireworks on a rooftop: a girl in a yukata, a boy with glasses, and a tall woman"],
+  ["縁側でスイカを食べるおばあちゃんと柴犬、夏の午後", "A grandmother and a Shiba Inu eat watermelon on the wooden veranda of a Japanese house, on a summer afternoon"],
+  ["さくらが図書館で居眠りしている、机の上に本が5冊", "Sakura is dozing off in a library, with 5 books on the desk"],
+  ["雨の猫", "A cat in the rain"],
+  ["ペンギンを宇宙飛行士にして", "A penguin as an astronaut"]
+ ],
+ "ko": [
+  ["비 오는 밤 골목에서 우산을 든 소녀가 고양이를 쓰다듬는다", "A girl holding an umbrella strokes a cat in an alley on a rainy night"],
+  ["눈 쌓인 역 승강장에서 기차를 기다리는 검은 머리 소년", "A boy with black hair waits for a train on a station platform covered in snow"],
+  ["\"잘 자\"라고 적힌 간판 아래에서 자는 하얀 고양이", "A white cat sleeps under a sign with the words \"잘 자\""],
+  ["친구 세 명이 옥상에서 불꽃놀이를 본다. 한복 입은 여자, 안경 쓴 소년, 키 큰 남자", "Three friends watch fireworks on a rooftop: a woman in a hanbok, a boy with glasses, and a tall man"],
+  ["할머니와 강아지가 마루에 앉아 수박을 먹는 여름 오후", "A grandmother and a puppy sit on a wooden porch eating watermelon, on a summer afternoon"],
+  ["민지가 도서관에서 졸고 있다, 책상 위에 책 5권", "Minji is dozing off in a library, with 5 books on the desk"],
+  ["비 맞는 고양이", "A cat in the rain"],
+  ["펭귄을 우주비행사로 그려 줘", "A penguin drawn as an astronaut"]
+ ]
+}

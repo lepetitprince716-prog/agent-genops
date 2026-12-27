@@ -1,0 +1,15 @@
+{
+ "feed.write": "Write what you want to see. One line is enough.",
+ "feed.picture": "Image",
+ "feed.settings": "Settings",
+ "feed.like": "Favourite",
+ "feed.again": "Rerun",
+ "feed.again.one": "Rerun",
+ "feed.only_mine": "Only my line",
+ "feed.reuse": "Use prompt and settings",
+ "feed.all": "All",
+ "feed.liked": "Favourites",
+ "feed.glance": "At a glance",
+ "feed.as_said": "Use my words",
+ "feed.prompt": "Prompt"
+}

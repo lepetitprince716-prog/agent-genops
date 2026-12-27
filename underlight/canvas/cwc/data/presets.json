@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "presets": {
+    "bento": {
+      "axis": "x",
+      "wrap_ratio": 2.4,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {"zones": ["model", "prompt"], "stack": "x"},
+            {"zones": ["sampling", "stage"], "repeat": "x"},
+            {"zones": ["postprocess"]},
+            {"zones": ["output"]}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"], "stack": "x"}
+          ]
+        }
+      ],
+      "corridors": [{"kind": "bus"}]
+    },
+    "swimlanes": {
+      "axis": "x",
+      "wrap_ratio": 2.4,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {
+              "zones": ["model", "prompt", "control", "sampling", "stage", "postprocess", "optional", "output"],
+              "repeat": "x",
+              "attach": ["control"]
+            }
+          ]
+        }
+      ],
+      "corridors": [{"kind": "skybridge"}]
+    },
+    "cockpit-split": {
+      "axis": "x",
+      "wrap_ratio": 2.4,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {
+              "zones": ["model", "prompt", "control", "sampling", "stage", "postprocess", "optional", "output"],
+              "stack": "y",
+              "repeat": "x",
+              "attach": ["control"]
+            }
+          ]
+        }
+      ],
+      "corridors": [{"kind": "spine", "after_slot": 0}],
+      "cockpit_split": {"core": ["positive", "negative", "reference", "size", "seed"]}
+    },
+    "tower-preview": {
+      "axis": "x",
+      "wrap_ratio": 2.4,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {"zones": ["model", "prompt"], "stack": "x"},
+            {"zones": ["sampling", "stage"], "repeat": "x"},
+            {"zones": ["postprocess"]},
+            {"zones": ["output"]}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"], "stack": "x"}
+          ]
+        }
+      ],
+      "corridors": [{"kind": "bus"}],
+      "preview": {"zone": "output", "share": 0.55, "min_height": 680}
+    },
+    "stepped": {
+      "axis": "x",
+      "wrap_ratio": 2.4,
+      "guide_width": 480,
+      "numbering": "step",
+      "hide_links": "none",
+      "palette": "official",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["model", "cockpit"]},
+            {"zones": ["prompt"]},
+            {"zones": ["sampling", "stage"], "repeat": "x"},
+            {"zones": ["postprocess"]},
+            {"zones": ["output"]}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"], "stack": "x"}
+          ]
+        }
+      ],
+      "corridors": []
+    },
+    "stack": {
+      "axis": "y",
+      "wrap_ratio": 1,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "resources",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {"zones": ["model", "prompt"]},
+            {"zones": ["sampling", "stage"]},
+            {"zones": ["postprocess"]},
+            {"zones": ["output"]}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"]}
+          ]
+        }
+      ],
+      "corridors": []
+    },
+    "gallery": {
+      "axis": "x",
+      "wrap_ratio": 2.6,
+      "guide_note": true,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {"zones": ["model", "prompt"], "stack": "x"},
+            {"zones": ["sampling", "stage"], "repeat": "x"},
+            {"zones": ["postprocess"], "stack": "x"},
+            {"zones": ["output"], "stack": "x"}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"], "stack": "x"}
+          ]
+        }
+      ],
+      "corridors": [{"kind": "bus"}, {"kind": "spine", "after_slot": 0}],
+      "cockpit_split": {
+        "core": ["positive", "negative", "reference", "size", "seed"],
+        "axis": "x",
+        "min_nodes": 5
+      },
+      "preview": {
+        "zone": "output",
+        "extra_zones": ["optional", "sampling", "stage", "postprocess", "control"],
+        "dock_steps": true,
+        "share": 0.34,
+        "min_height": 540
+      }
+    },
+    "square": {
+      "axis": "x",
+      "wrap_ratio": 1.85,
+      "wrap_rows": true,
+      "compact": true,
+      "compact_under_guide": true,
+      "guide_note": true,
+      "guide_width": 460,
+      "numbering": "number",
+      "hide_links": "none",
+      "palette": "semantic",
+      "bands": [
+        {
+          "slots": [
+            {"zones": ["cockpit"]},
+            {"zones": ["model", "prompt"], "stack": "x"},
+            {"zones": ["sampling", "stage"], "repeat": "x"},
+            {"zones": ["postprocess"], "stack": "x"},
+            {"zones": ["output"], "stack": "x"}
+          ]
+        },
+        {
+          "slots": [
+            {"zones": ["control", "optional"], "stack": "x"}
+          ]
+        }
+      ],
+      "corridors": [{"kind": "bus"}, {"kind": "spine", "after_slot": 0}],
+      "cockpit_split": {
+        "core": ["positive", "negative", "reference", "size", "seed"],
+        "axis": "x",
+        "min_nodes": 5
+      },
+      "preview": {
+        "zone": "output",
+        "extra_zones": ["optional", "sampling", "stage", "postprocess", "control"],
+        "dock_steps": true,
+        "share": 0.34,
+        "min_height": 540
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+ "on": "card",
+ "graph": {
+  "model": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "anima-turbo-v1.2b.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "reader": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   }
+  },
+  "developer": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   }
+  },
+  "reference": {
+   "class_type": "EmptyImage",
+   "inputs": {
+    "width": 256,
+    "height": 256,
+    "batch_size": 1,
+    "color": 12092939
+   }
+  },
+  "like": {
+   "class_type": "AnimaRefAdapter",
+   "inputs": {
+    "model": [
+     "model",
+     0
+    ],
+    "vae": [
+     "developer",
+     0
+    ],
+    "image": [
+     "reference",
+     0
+    ],
+    "lora_name": "anima_ref_adapter_v2_r64.safetensors",
+    "ref_guidance": 1.0,
+    "correction": "none",
+    "strength": 1.0,
+    "ref_end": 1.0
+   }
+  },
+  "said": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "reader",
+     0
+    ],
+    "text": "masterpiece, best quality, safe, a red teapot on a wooden table, window, day"
+   }
+  },
+  "nothing": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "said",
+     0
+    ]
+   }
+  },
+  "paper": {
+   "class_type": "EmptyLatentImage",
+   "inputs": {
+    "width": 512,
+    "height": 512,
+    "batch_size": 1
+   }
+  },
+  "draw": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "like",
+     0
+    ],
+    "positive": [
+     "said",
+     0
+    ],
+    "negative": [
+     "nothing",
+     0
+    ],
+    "latent_image": [
+     "paper",
+     0
+    ],
+    "seed": 7,
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "develop": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "draw",
+     0
+    ],
+    "vae": [
+     "developer",
+     0
+    ]
+   }
+  },
+  "shown": {
+   "class_type": "PreviewImage",
+   "inputs": {
+    "images": [
+     "develop",
+     0
+    ]
+   }
+  }
+ }
+}

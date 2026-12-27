@@ -1,0 +1,764 @@
+{
+ "UnderlightBase": {
+  "display_name": "選一個基礎模型",
+  "description": "載入基礎模型，並帶上讀詞的和把結果變成畫面的部分。",
+  "inputs": {
+   "base": {
+    "name": "基礎模型"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "選一個畫風",
+  "description": "把畫風（LoRA）加到基礎模型上，並送出觸發詞。畫風是給別的模型做的時候會停下來說明。",
+  "inputs": {
+   "style": {
+    "name": "畫風"
+   },
+   "strength": {
+    "name": "強度"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "觸發詞"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "選一張圖",
+  "description": "打開這台電腦上畫過的圖，並送出畫它用的詞。",
+  "inputs": {
+   "picture": {
+    "name": "圖"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "詞"
+   }
+  }
+ },
+ "UnderlightLetters": {
+  "display_name": "寫上字",
+  "description": "為圖寫上真正的字，避開畫面主體。第一行最大。",
+  "inputs": {
+   "picture": {
+    "name": "圖"
+   },
+   "words": {
+    "name": "要寫的字",
+    "tooltip": "每行一句，第一行是標題。行首可以寫 title:、line:、when:、where: 或 by:。"
+   },
+   "look": {
+    "name": "排法"
+   },
+   "voice": {
+    "name": "字體"
+   },
+   "poster": {
+    "name": "每行字的位置",
+    "tooltip": "由工作檯填寫。只要字沒改就一直有效。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "圖"
+   },
+   "1": {
+    "name": "字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "儲存，其他不動",
+  "description": "把字寫進原檔案自己的像素，其餘的位元組、16 位元和色彩設定檔都不變。",
+  "inputs": {
+   "letters": {
+    "name": "字"
+   },
+   "filename_prefix": {
+    "name": "檔名"
+   }
+  }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "看多寬"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   },
+   "outline": {
+    "name": "描邊"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "先畫一遍小的"
+   },
+   "seed": {
+    "name": "種子"
+   },
+   "tile": {
+    "name": "分塊大小"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "display_name": "一次畫許多小圖",
+  "description": "執行一次就畫出許多張小圖，每行文字一張，每張都會存檔。先讀完所有文字才開始畫，文字編碼器和繪圖模型只需要換一次。",
+  "inputs": {
+   "model": {
+    "name": "模型"
+   },
+   "clip": {
+    "name": "CLIP"
+   },
+   "vae": {
+    "name": "VAE"
+   },
+   "sampler": {
+    "name": "取樣器"
+   },
+   "sigmas": {
+    "name": "Sigma 值",
+    "tooltip": "每張小圖的步數安排，從排程器節點接過來。"
+   },
+   "paper": {
+    "name": "空白 Latent",
+    "tooltip": "一張小圖的尺寸。"
+   },
+   "words": {
+    "name": "文字",
+    "tooltip": "一行畫一張。"
+   },
+   "count": {
+    "name": "幾張",
+    "tooltip": "行數不夠時，換種子再畫一輪。多出來的行不畫。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "小圖有多貼近文字。大於 1 時，每一步要花兩倍的時間。"
+   },
+   "seed": {
+    "name": "種子",
+    "tooltip": "第一張用這個種子，之後每張加 1。"
+   },
+   "begins": {
+    "name": "從這些圖開始",
+    "tooltip": "輸出資料夾裡的圖，一行一張，小圖從它們畫起。留空就從空白 Latent 畫起。"
+   },
+   "denoise": {
+    "name": "重繪幅度",
+    "tooltip": "可以和那些圖差多遠。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小圖",
+    "tooltip": "所有小圖合成一批，依畫的先後排列。"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "百萬像素"
+   },
+   "picture": {
+    "name": "圖片"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "寫給臉的詞"
+   },
+   "find": {
+    "name": "找什麼"
+   },
+   "hand_words": {
+    "name": "寫給手的詞"
+   },
+   "places": {
+    "name": "在哪裡"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "要拆出的東西"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "已找到的區域"
+   },
+   "colours": {
+    "name": "換掉的顏色"
+   },
+   "ground": {
+    "name": "保留紙上的底色"
+   },
+   "palette": {
+    "name": "只用這些顏色"
+   },
+   "shadow": {
+    "name": "顯示影子"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "細節多少"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "對比"
+   },
+   "cube": {
+    "name": "LUT 檔案"
+   },
+   "cube_amount": {
+    "name": "LUT 強度"
+   },
+   "exposure": {
+    "name": "曝光"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部濃淡"
+   },
+   "midtones_hue": {
+    "name": "中間調色相"
+   },
+   "midtones_strength": {
+    "name": "中間調濃淡"
+   },
+   "only_there": {
+    "name": "只改圈裡"
+   },
+   "place": {
+    "name": "圈出的地方"
+   },
+   "saturation": {
+    "name": "飽和度"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部濃淡"
+   },
+   "tint": {
+    "name": "色調"
+   },
+   "warmth": {
+    "name": "冷暖"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT 檔案"
+   },
+   "cube_amount": {
+    "name": "LUT 強度"
+   },
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部濃淡"
+   },
+   "midtones_hue": {
+    "name": "中間調色相"
+   },
+   "midtones_strength": {
+    "name": "中間調濃淡"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部濃淡"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "display_name": "用這種筆法",
+  "description": "在文字前面寫明怎麼畫：鉛筆、細鋼筆、毛筆、等粗線，或是一筆畫。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "畫面裡要有什麼。筆、墨、紙都不用寫，筆法已經寫明了。"
+   },
+   "hand": {
+    "name": "筆法",
+    "tooltip": "pencil：鉛筆，下筆有輕有重。pen：細鋼筆，線條細而俐落。brush：毛筆，有粗有細。even：等粗線，輪廓全部閉合，適合著色。one：一筆畫，一條線從頭到尾不斷。"
+   },
+   "way": {
+    "name": "詞的寫法",
+    "tooltip": "看模型讀什麼：tags 是標籤，Anima 讀這種；sentences 是完整的句子，MOSS-Image 和 Krea 2 讀這種。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "先是筆法，再來是你的文字。接到讀文字的節點，例如「CLIP 文字編碼（提示詞）」。"
+   }
+  }
+ },
+ "UnderlightInEnglish": {
+  "display_name": "翻成英文",
+  "description": "把其他語言寫的文字翻成英文，給只看得懂英文的圖像模型用。英文由文字編碼器來寫，原本就是英文的部分不會動。",
+  "inputs": {
+   "words": {
+    "name": "文字",
+    "tooltip": "一句話或整段提示詞，什麼語言都可以。每一行分開翻。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "要接能產生文字的文字編碼器，例如 Qwen3。CLIP-L、CLIP-G 和 T5 只會讀，寫不出來。"
+   },
+   "sentence": {
+    "name": "要翻的部分",
+    "tooltip": "只翻這一部分，例如夾在標籤中間的那句話。留空就全部翻。"
+   },
+   "clothes": {
+    "name": "補上穿著",
+    "tooltip": "給沒寫明穿著就會漏畫衣服的模型用：句子沒寫時補上日常衣服。畫裡有孩子，或有人游泳、洗澡時不畫。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字",
+    "tooltip": "翻成英文後的文字。編碼器看不懂的句子會原封不動送出。"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "display_name": "只留墨線",
+  "description": "拿掉線稿上的紙色、暈染和雜點，只留下線條，放大成兩倍。自己畫的、模型畫的都可以，不需要模型。",
+  "inputs": {
+   "picture": {
+    "name": "圖片",
+    "tooltip": "淺底深線的線稿。一次傳來好幾張時，只用第一張。"
+   },
+   "hand": {
+    "name": "筆法",
+    "tooltip": "這張線稿是用什麼畫的。pencil：畫得比別處輕的線仍然淡一些。pen、brush：每條線都是全黑。even、one：每條線都是全黑，大塊的黑會變成輪廓線。"
+   },
+   "weight": {
+    "name": "線條粗細",
+    "tooltip": "0.5 就是畫出來時的粗細。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "線稿",
+    "tooltip": "只有線條，後面什麼都沒有。接到收線稿的節點，例如儲存線稿的那一個。"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "lit": {
+    "name": "打過光的圖"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "longest_side": {
+    "name": "最長邊（公分）"
+   },
+   "name": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "poses": {
+    "name": "幾張圖和間隔"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "背景也照亮"
+   },
+   "front": {
+    "name": "背後 ↔ 面前"
+   },
+   "hard": {
+    "name": "軟 ↔ 硬"
+   },
+   "second_front": {
+    "name": "第二盞：背後 ↔ 面前"
+   },
+   "second_hard": {
+    "name": "第二盞：軟 ↔ 硬"
+   },
+   "second_strength": {
+    "name": "第二盞：亮度"
+   },
+   "second_warm": {
+    "name": "第二盞：冷 ↔ 暖"
+   },
+   "second_x": {
+    "name": "第二盞：左 ↔ 右"
+   },
+   "second_y": {
+    "name": "第二盞：上 ↔ 下"
+   },
+   "strength": {
+    "name": "亮度"
+   },
+   "warm": {
+    "name": "冷 ↔ 暖"
+   },
+   "x": {
+    "name": "左 ↔ 右"
+   },
+   "y": {
+    "name": "上 ↔ 下"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "語言"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "原圖是什麼"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "線條粗細"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "下"
+   },
+   "left": {
+    "name": "左"
+   },
+   "right": {
+    "name": "右"
+   },
+   "top": {
+    "name": "上"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "seconds": {
+    "name": "幾秒"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "檔案"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "keep_finer": {
+    "name": "原圖更細的地方保留"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "same_colours": {
+    "name": "保持原來的顏色"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "重繪幅度"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "look": {
+    "name": "第二遍貼著第一遍"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   },
+   "ring": {
+    "name": "一次畫多寬"
+   },
+   "same_grain": {
+    "name": "延續原圖的顆粒"
+   },
+   "sampler_name": {
+    "name": "取樣器"
+   },
+   "scheduler": {
+    "name": "排程器"
+   },
+   "seed": {
+    "name": "種子"
+   },
+   "sharpen": {
+    "name": "銳化"
+   },
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "strokes": {
+    "name": "儲存筆畫"
+   }
+  }
+ },
+ "UnderlightShape": {
+  "display_name": "畫幅",
+  "description": "選一次就給出寬和高：橫式、方形或直式，都在一百萬像素上下。",
+  "inputs": {
+   "shape": {
+    "name": "畫幅",
+    "tooltip": "wide 橫式：1216 x 832，square 方形：1024 x 1024，tall 直式：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "寬"
+   },
+   "1": {
+    "name": "高"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "場景"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "線條"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "可以變的"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "放大幾倍"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "文字",
+  "description": "把從連線進來的文字送出去，只去掉頭尾的空白。它自己沒有輸入欄位，所以子圖外面不會多出一個空欄位。",
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightVariety": {
+  "display_name": "多樣性",
+  "description": "讓同一段提示詞畫出來的圖差別更大。只在構圖的頭幾步打亂提示詞，之後照原樣讀。接在採樣器前面。",
+  "inputs": {
+   "model": {
+    "name": "模型"
+   },
+   "words": {
+    "name": "提示詞"
+   },
+   "strength": {
+    "name": "強度",
+    "tooltip": "離平常那張多遠。0 就是不變。"
+   },
+   "until": {
+    "name": "到哪裡為止",
+    "tooltip": "打亂多少步。0.25 就是前四分之一。"
+   },
+   "seed": {
+    "name": "種子",
+    "tooltip": "換一個數，往另一個方向變。同一個數，強度越大，沿著同一個方向走得越遠。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "模型"
+   },
+   "1": {
+    "name": "提示詞"
+   }
+  }
+ }
+}

@@ -1,0 +1,764 @@
+{
+ "UnderlightBase": {
+  "display_name": "ベースモデルを選ぶ",
+  "description": "ベースモデルと、言葉を読む部分、結果を絵にする部分をまとめて読み込みます。",
+  "inputs": {
+   "base": {
+    "name": "ベースモデル"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "画風を選ぶ",
+  "description": "画風（LoRA）をベースモデルに重ね、呼び出しの言葉を渡します。別のモデル用の画風なら、そこで止まって知らせます。",
+  "inputs": {
+   "style": {
+    "name": "画風"
+   },
+   "strength": {
+    "name": "強さ"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "呼び出しの言葉"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "絵を選ぶ",
+  "description": "このパソコンで描いた絵を開き、描いたときの言葉を渡します。",
+  "inputs": {
+   "picture": {
+    "name": "絵"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "言葉"
+   }
+  }
+ },
+ "UnderlightLetters": {
+  "display_name": "文字を入れる",
+  "description": "絵の主役を避けて、本物の書体で文字を組みます。一行目がいちばん大きくなります。",
+  "inputs": {
+   "picture": {
+    "name": "絵"
+   },
+   "words": {
+    "name": "文字",
+    "tooltip": "一行に一つずつ。一行目が題名です。行の頭に title:、line:、when:、where:、by: を付けられます。"
+   },
+   "look": {
+    "name": "組み方"
+   },
+   "voice": {
+    "name": "書体"
+   },
+   "poster": {
+    "name": "各行の位置",
+    "tooltip": "デスクが書き込みます。文字が同じあいだ有効です。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "絵"
+   },
+   "1": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "保存（ほかはそのまま）",
+  "description": "元のファイルのピクセルに文字だけを入れます。ほかのバイト、16ビット、カラープロファイルは変わりません。",
+  "inputs": {
+   "letters": {
+    "name": "文字"
+   },
+   "filename_prefix": {
+    "name": "ファイル名"
+   }
+  }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "まわりを見る広さ"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   },
+   "outline": {
+    "name": "輪郭線"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "先に小さく描く"
+   },
+   "seed": {
+    "name": "シード"
+   },
+   "tile": {
+    "name": "タイルの大きさ"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "display_name": "小さな絵をたくさん描く",
+  "description": "一度の実行で、言葉一行につき一枚ずつ小さな絵を描き、すべて保存します。先に全部の行を読んでから描き始めるので、テキストエンコーダーと絵のモデルの入れ替えは一度で済みます。",
+  "inputs": {
+   "model": {
+    "name": "モデル"
+   },
+   "clip": {
+    "name": "CLIP"
+   },
+   "vae": {
+    "name": "VAE"
+   },
+   "sampler": {
+    "name": "サンプラー"
+   },
+   "sigmas": {
+    "name": "シグマ",
+    "tooltip": "一枚ごとのステップです。スケジューラーのノードからつなぎます。"
+   },
+   "paper": {
+    "name": "空の潜在",
+    "tooltip": "一枚の大きさです。"
+   },
+   "words": {
+    "name": "言葉",
+    "tooltip": "一行に一枚ずつ描きます。"
+   },
+   "count": {
+    "name": "枚数",
+    "tooltip": "行が足りないときは、シードを変えてもう一度描きます。余った行は描きません。"
+   },
+   "cfg": {
+    "name": "CFG",
+    "tooltip": "どれだけ言葉どおりに描くか。1 より大きいと、1 ステップに倍の時間がかかります。"
+   },
+   "seed": {
+    "name": "シード",
+    "tooltip": "一枚目のシードです。二枚目からは 1 ずつ増えます。"
+   },
+   "begins": {
+    "name": "この絵から始める",
+    "tooltip": "出力フォルダーにある絵を一行に一枚ずつ書くと、そこから描き始めます。空なら空の潜在から描きます。"
+   },
+   "denoise": {
+    "name": "描き直しの強さ",
+    "tooltip": "もとの絵からどれだけ離れるか。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "小さな絵",
+    "tooltip": "全部を描いた順に並べた一つのバッチです。"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "メガピクセル"
+   },
+   "picture": {
+    "name": "絵"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "顔に向けた言葉"
+   },
+   "find": {
+    "name": "探すもの"
+   },
+   "hand_words": {
+    "name": "手に向けた言葉"
+   },
+   "places": {
+    "name": "場所"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "分けるもの"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "見つけた領域"
+   },
+   "colours": {
+    "name": "変える色"
+   },
+   "ground": {
+    "name": "紙の地色を残す"
+   },
+   "palette": {
+    "name": "この色だけ使う"
+   },
+   "shadow": {
+    "name": "影も見せる"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "細かさ"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "コントラスト"
+   },
+   "cube": {
+    "name": "LUT ファイル"
+   },
+   "cube_amount": {
+    "name": "LUT の強さ"
+   },
+   "exposure": {
+    "name": "露出"
+   },
+   "highlights_hue": {
+    "name": "明部の色相"
+   },
+   "highlights_strength": {
+    "name": "明部の濃さ"
+   },
+   "midtones_hue": {
+    "name": "中間調の色相"
+   },
+   "midtones_strength": {
+    "name": "中間調の濃さ"
+   },
+   "only_there": {
+    "name": "囲んだ所だけ変える"
+   },
+   "place": {
+    "name": "囲んだ所"
+   },
+   "saturation": {
+    "name": "彩度"
+   },
+   "shadows_hue": {
+    "name": "暗部の色相"
+   },
+   "shadows_strength": {
+    "name": "暗部の濃さ"
+   },
+   "tint": {
+    "name": "色かぶり"
+   },
+   "warmth": {
+    "name": "色温度"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT ファイル"
+   },
+   "cube_amount": {
+    "name": "LUT の強さ"
+   },
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "highlights_hue": {
+    "name": "明部の色相"
+   },
+   "highlights_strength": {
+    "name": "明部の濃さ"
+   },
+   "midtones_hue": {
+    "name": "中間調の色相"
+   },
+   "midtones_strength": {
+    "name": "中間調の濃さ"
+   },
+   "shadows_hue": {
+    "name": "暗部の色相"
+   },
+   "shadows_strength": {
+    "name": "暗部の濃さ"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "display_name": "このタッチで",
+  "description": "言葉の前に、どう描くかを書き添えます。鉛筆、細いペン、筆、均一な線、一筆書きから選べます。",
+  "inputs": {
+   "words": {
+    "name": "言葉",
+    "tooltip": "絵に描きたいもの。ペンやインク、紙のことは書かなくて大丈夫です。タッチのほうで伝えます。"
+   },
+   "hand": {
+    "name": "タッチ",
+    "tooltip": "pencil：鉛筆。力の入れ方に強弱があります。pen：細いペン。細くくっきりした線です。brush：筆。太いところと細いところがあります。even：均一な線。輪郭がすべて閉じていて、塗り絵に向きます。one：一筆書き。一本の線が途切れません。"
+   },
+   "way": {
+    "name": "言葉の書き方",
+    "tooltip": "モデルが読む形に合わせます。tags はタグで Anima 向け、sentences は文章で MOSS-Image と Krea 2 向けです。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "言葉",
+    "tooltip": "タッチの説明のあとに、あなたの言葉が続きます。「CLIPテキストエンコード（プロンプト）」など、言葉を読むノードにつなぎます。"
+   }
+  }
+ },
+ "UnderlightInEnglish": {
+  "display_name": "英語にする",
+  "description": "ほかの言語で書いた言葉を英語にします。英語しか読めない画像モデルのためのノードです。英語はテキストエンコーダーが書き、もともと英語の部分はそのまま残します。",
+  "inputs": {
+   "words": {
+    "name": "言葉",
+    "tooltip": "一つの文でも、プロンプト全体でもかまいません。どの言語でも使えます。一行ずつ別々に英語にします。"
+   },
+   "clip": {
+    "name": "CLIP",
+    "tooltip": "Qwen3 のように、文章を書けるテキストエンコーダーをつなぎます。CLIP-L、CLIP-G、T5 は読むだけで、書けません。"
+   },
+   "sentence": {
+    "name": "英語にする部分",
+    "tooltip": "ここに入れた部分だけを英語にします。たとえばタグの間にある文です。空なら全部を英語にします。"
+   },
+   "clothes": {
+    "name": "服を書き足す",
+    "tooltip": "書かれていない服を描かないモデル向けです。文に服がなければ普段着を書き足します。子どもや、泳ぐ人、入浴する人のいる文は描きません。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "言葉",
+    "tooltip": "英語になった言葉です。エンコーダーが読み取れなかった文は、元のまま出てきます。"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "display_name": "線だけにする",
+  "description": "線画から紙の色、薄い塗り、細かい汚れを取りのぞき、線だけを二倍の大きさで残します。自分で描いた線画にも、モデルが描いた線画にも使えます。モデルは要りません。",
+  "inputs": {
+   "picture": {
+    "name": "絵",
+    "tooltip": "明るい地に濃い線で描いた線画。何枚か届いたときは、最初の一枚だけを使います。"
+   },
+   "hand": {
+    "name": "タッチ",
+    "tooltip": "何で描いた線画か。pencil：ほかより軽く描いた線は薄いまま残ります。pen、brush：どの線も真っ黒になります。even、one：どの線も真っ黒になり、大きな黒い部分は輪郭線に変わります。"
+   },
+   "weight": {
+    "name": "線の太さ",
+    "tooltip": "0.5 で描いたままの太さです。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "線画",
+    "tooltip": "線だけで、後ろには何もありません。線を保存するノードなど、線画を受け取るノードにつなぎます。"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "lit": {
+    "name": "光を当てた絵"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "longest_side": {
+    "name": "最長辺（cm）"
+   },
+   "name": {
+    "name": "名前"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "最後を最初につなぐ"
+   },
+   "poses": {
+    "name": "絵と間隔"
+   },
+   "size": {
+    "name": "サイズ"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "背景も照らす"
+   },
+   "front": {
+    "name": "後ろ ↔ 手前"
+   },
+   "hard": {
+    "name": "やわらか ↔ かたい"
+   },
+   "second_front": {
+    "name": "2灯目：後ろ ↔ 手前"
+   },
+   "second_hard": {
+    "name": "2灯目：やわらか ↔ かたい"
+   },
+   "second_strength": {
+    "name": "2灯目：明るさ"
+   },
+   "second_warm": {
+    "name": "2灯目：寒色 ↔ 暖色"
+   },
+   "second_x": {
+    "name": "2灯目：左 ↔ 右"
+   },
+   "second_y": {
+    "name": "2灯目：上 ↔ 下"
+   },
+   "strength": {
+    "name": "明るさ"
+   },
+   "warm": {
+    "name": "寒色 ↔ 暖色"
+   },
+   "x": {
+    "name": "左 ↔ 右"
+   },
+   "y": {
+    "name": "上 ↔ 下"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "言語"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "元の絵の種類"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "線の太さ"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "下"
+   },
+   "left": {
+    "name": "左"
+   },
+   "right": {
+    "name": "右"
+   },
+   "top": {
+    "name": "上"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "最後を最初につなぐ"
+   },
+   "seconds": {
+    "name": "秒数"
+   },
+   "size": {
+    "name": "サイズ"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "ファイル"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "keep_finer": {
+    "name": "元の方が細かい所は残す"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "same_colours": {
+    "name": "元の色を保つ"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "描き直しの強さ"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "look": {
+    "name": "2回目を1回目に合わせる"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   },
+   "ring": {
+    "name": "一度に描く広さ"
+   },
+   "same_grain": {
+    "name": "元の粒子を続ける"
+   },
+   "sampler_name": {
+    "name": "サンプラー"
+   },
+   "scheduler": {
+    "name": "スケジューラー"
+   },
+   "seed": {
+    "name": "シード"
+   },
+   "sharpen": {
+    "name": "シャープ"
+   },
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "strokes": {
+    "name": "線データも保存"
+   }
+  }
+ },
+ "UnderlightShape": {
+  "display_name": "画面の形",
+  "description": "一つ選ぶだけで幅と高さが決まります。横長、正方形、縦長、どれも約 100 万画素です。",
+  "inputs": {
+   "shape": {
+    "name": "画面の形",
+    "tooltip": "wide（横長）：1216 x 832、square（正方形）：1024 x 1024、tall（縦長）：832 x 1216"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "幅"
+   },
+   "1": {
+    "name": "高さ"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "言葉"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "場面"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "名前"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "線"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "変わってよいもの"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "拡大率"
+   }
+  }
+ },
+ "UnderlightWords": {
+  "display_name": "言葉",
+  "description": "線でつないだ言葉を、前後の空白だけ取って次へ渡します。入力欄がないので、サブグラフの外に空の欄が出ません。",
+  "inputs": {
+   "words": {
+    "name": "言葉"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "言葉"
+   }
+  }
+ },
+ "UnderlightVariety": {
+  "display_name": "多様性",
+  "description": "同じプロンプトの絵の違いを大きくします。構図が決まる最初のステップだけプロンプトを乱し、そのあとは元のまま読みます。サンプラーのすぐ前につなぎます。",
+  "inputs": {
+   "model": {
+    "name": "モデル"
+   },
+   "words": {
+    "name": "プロンプト"
+   },
+   "strength": {
+    "name": "強さ",
+    "tooltip": "いつもの絵からどれだけ離れるか。0 なら変わりません。"
+   },
+   "until": {
+    "name": "どこまで",
+    "tooltip": "乱すステップの割合。0.25 は最初の四分の一です。"
+   },
+   "seed": {
+    "name": "シード",
+    "tooltip": "数を変えると別の方向へ変わります。同じ数なら、強くするほど同じ方向へ遠く進みます。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "モデル"
+   },
+   "1": {
+    "name": "プロンプト"
+   }
+  }
+ }
+}

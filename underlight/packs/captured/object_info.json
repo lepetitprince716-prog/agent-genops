@@ -1,0 +1,428 @@
+{
+ "NKDLensDistort": {
+  "input": {
+   "required": {
+    "image": [
+     "IMAGE",
+     {}
+    ],
+    "lens_state": [
+     "STRING",
+     {
+      "default": "{}",
+      "socketless": true,
+      "multiline": false
+     }
+    ],
+    "mode": [
+     "COMBO",
+     {
+      "display_name": "Mode",
+      "tooltip": "Distort: bend a clean image as a lens would. Undistort: straighten a real plate.",
+      "default": "distort",
+      "multiselect": false,
+      "options": [
+       "distort",
+       "undistort"
+      ]
+     }
+    ],
+    "k1": [
+     "FLOAT",
+     {
+      "tooltip": "Main barrel (negative) / pincushion (positive).",
+      "default": 0.0,
+      "min": -0.75,
+      "max": 0.75,
+      "step": 0.001
+     }
+    ],
+    "k2": [
+     "FLOAT",
+     {
+      "tooltip": "Edge correction. Opposite sign to k1 gives moustache distortion.",
+      "default": 0.0,
+      "min": -0.5,
+      "max": 0.5,
+      "step": 0.001
+     }
+    ],
+    "k3": [
+     "FLOAT",
+     {
+      "tooltip": "Extreme-corner term. Only matters near fisheye.",
+      "default": 0.0,
+      "min": -0.25,
+      "max": 0.25,
+      "step": 0.001
+     }
+    ],
+    "p1": [
+     "FLOAT",
+     {
+      "tooltip": "Tangential: vertical decentring of the lens elements. Keep tiny.",
+      "default": 0.0,
+      "min": -0.05,
+      "max": 0.05,
+      "step": 0.0005
+     }
+    ],
+    "p2": [
+     "FLOAT",
+     {
+      "tooltip": "Tangential: horizontal decentring. Keep tiny.",
+      "default": 0.0,
+      "min": -0.05,
+      "max": 0.05,
+      "step": 0.0005
+     }
+    ],
+    "center_x": [
+     "FLOAT",
+     {
+      "display_name": "Center X",
+      "tooltip": "Optical centre offset, fraction of half-width.",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.005
+     }
+    ],
+    "center_y": [
+     "FLOAT",
+     {
+      "display_name": "Center Y",
+      "tooltip": "Optical centre offset, fraction of half-height.",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.005
+     }
+    ],
+    "squeeze": [
+     "FLOAT",
+     {
+      "display_name": "Anamorphic Squeeze",
+      "tooltip": "Anamorphic factor. 1.0 for spherical lenses, 2.0 for a classic anamorphic.",
+      "default": 1.0,
+      "min": 0.25,
+      "max": 4.0,
+      "step": 0.01
+     }
+    ],
+    "zoom": [
+     "FLOAT",
+     {
+      "display_name": "Zoom (direction follows Mode)",
+      "tooltip": "Covers the empty corners the warp leaves. WHICH WAY depends on Mode: in Undistort raise it above 1, in Distort LOWER it below 1. That is not a quirk — zoom is measured in the rectified image, which is what makes it cancel exactly when lens_data feeds the return trip. Open the editor and switch Frame on to see the gaps you are covering.",
+      "default": 1.0,
+      "min": 0.25,
+      "max": 4.0,
+      "step": 0.005
+     }
+    ],
+    "ca_red": [
+     "FLOAT",
+     {
+      "display_name": "CA Red",
+      "tooltip": "Radial scale of the red channel. 1.0 is off; 1.002 is already a visible edge fringe.",
+      "default": 1.0,
+      "min": 0.98,
+      "max": 1.02,
+      "step": 0.0002
+     }
+    ],
+    "ca_blue": [
+     "FLOAT",
+     {
+      "display_name": "CA Blue",
+      "tooltip": "Radial scale of the blue channel.",
+      "default": 1.0,
+      "min": 0.98,
+      "max": 1.02,
+      "step": 0.0002
+     }
+    ],
+    "ca_falloff": [
+     "FLOAT",
+     {
+      "display_name": "CA Falloff",
+      "tooltip": "How the fringe ramps out from the centre. 1 is linear; higher keeps the middle of the frame clean and concentrates the colour split in the corners, the way real glass behaves. The corner amount is always CA Red/Blue, whatever the exponent.",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 6.0,
+      "step": 0.05
+     }
+    ],
+    "vignette_amount": [
+     "FLOAT",
+     {
+      "display_name": "Vignette Amount",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ],
+    "vignette_falloff": [
+     "FLOAT",
+     {
+      "display_name": "Vignette Falloff",
+      "tooltip": "Higher keeps the centre clean and darkens only the corners.",
+      "default": 2.5,
+      "min": 0.5,
+      "max": 6.0,
+      "step": 0.05
+     }
+    ],
+    "edge_mode": [
+     "COMBO",
+     {
+      "display_name": "Edges",
+      "tooltip": "What to sample where the warp reaches outside the frame.",
+      "default": "black",
+      "multiselect": false,
+      "options": [
+       "black",
+       "edge",
+       "reflect"
+      ]
+     }
+    ],
+    "composite": [
+     "BOOLEAN",
+     {
+      "display_name": "Composite Over Plate",
+      "tooltip": "Distort mode only, and only once lens_data carries a plate. Instead of rebuilding the photo from the straightened image — which cannot return the outer ring straightening threw away — paste just the masked region back onto the untouched original.",
+      "default": true
+     }
+    ],
+    "feather": [
+     "INT",
+     {
+      "display_name": "Composite Feather",
+      "tooltip": "Soften the edge of the pasted region, in pixels.",
+      "default": 8,
+      "min": 0,
+      "max": 256
+     }
+    ],
+    "edge_hardness": [
+     "FLOAT",
+     {
+      "display_name": "Composite Edge Hardness",
+      "tooltip": "Push the feathered edge back towards hard.",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+     }
+    ],
+    "diff_threshold": [
+     "FLOAT",
+     {
+      "display_name": "Auto-mask Threshold",
+      "tooltip": "Only used when no mask is connected: how much a channel must move to count as edited.",
+      "default": 0.02,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.005
+     }
+    ]
+   },
+   "optional": {
+    "mask": [
+     "MASK",
+     {
+      "tooltip": "Undistort: the mask is straightened with the image, ready for the sampler. Distort with composite on: the region to paste back onto the plate — normally the same inpaint mask, in the straightened frame. Leave unconnected to derive it from what actually changed."
+     }
+    ],
+    "lens_data": [
+     "NKD_LENSDATA",
+     {
+      "tooltip": "Connect the lens_data of the node that did the outbound warp. When connected it OVERRIDES every coefficient widget above (CA, vignette and edges stay local)."
+     }
+    ]
+   },
+   "hidden": {
+    "unique_id": [
+     "UNIQUE_ID"
+    ],
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image",
+    "lens_state",
+    "mode",
+    "k1",
+    "k2",
+    "k3",
+    "p1",
+    "p2",
+    "center_x",
+    "center_y",
+    "squeeze",
+    "zoom",
+    "ca_red",
+    "ca_blue",
+    "ca_falloff",
+    "vignette_amount",
+    "vignette_falloff",
+    "edge_mode",
+    "composite",
+    "feather",
+    "edge_hardness",
+    "diff_threshold"
+   ],
+   "optional": [
+    "mask",
+    "lens_data"
+   ],
+   "hidden": [
+    "unique_id",
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "NKD_LENSDATA",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "image",
+   "lens_data",
+   "mask"
+  ],
+  "output_tooltips": [
+   null,
+   "Wire into the node that reverses this warp. Carries the plate, so the return trip can composite instead of rebuild.",
+   "The mask carried through the same warp — straightened alongside the image, or (after a composite) the region that was pasted back."
+  ],
+  "output_matchtypes": null,
+  "name": "NKDLensDistort",
+  "display_name": "😺NKD Lens Distort",
+  "description": "Brown-Conrady lens distortion with chromatic aberration and vignette. Set mode to Undistort to straighten a plate before solving or generating, then feed lens_data into a second copy in Distort mode to put the exact same lens back on the result. Open the editor to trace features that should be straight and solve k1/k2 from them.",
+  "python_module": "custom_nodes.ComfyUI-NKD-VFX-Tools@1.18.2",
+  "category": "😺NKD Nodes/3D",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "LoadImage": {
+  "input": {
+   "required": {
+    "image": [
+     [
+      "a.png"
+     ],
+     {
+      "image_upload": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "IMAGE",
+   "MASK"
+  ],
+  "name": "LoadImage",
+  "display_name": "Load Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "load image",
+   "open image",
+   "import image",
+   "image input",
+   "upload image",
+   "read image",
+   "image loader"
+  ],
+  "essentials_category": "Basics"
+ },
+ "PreviewImage": {
+  "input": {
+   "required": {
+    "images": [
+     "IMAGE"
+    ]
+   },
+   "hidden": {
+    "prompt": "PROMPT",
+    "extra_pnginfo": "EXTRA_PNGINFO"
+   }
+  },
+  "input_order": {
+   "required": [
+    "images"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "images"
+  ],
+  "name": "PreviewImage",
+  "display_name": "Preview Image",
+  "description": "Preview the images without saving them to the ComfyUI output directory.",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": true,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "preview",
+   "preview image",
+   "show image",
+   "view image",
+   "display image",
+   "image viewer"
+  ],
+  "essentials_category": "Basics"
+ }
+}

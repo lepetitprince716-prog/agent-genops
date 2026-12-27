@@ -27,6 +27,14 @@ Agent GenOps hands routine local image generation to a coding agent. Its scripts
   </picture>
 </p>
 
+## Underlight Sketchiii, the easy way to draw
+
+<p><a href="docs/sketchiii/README.md"><img src="assets/underlight/front-en.jpg" width="830" alt="A fox-eared girl sits by dark water on a ball of red wool as big as a boulder and eats noodles. She looks up at a lit sheet that hangs over her. It shows the desk with an AI connected: a yellow note that says A family is darning a sock as big as a hill, a button, Let Claude imagine it, and four pictures of that sock. A yellow slip falls towards her: Now the other one."></a></p>
+
+You write one line, your AI writes it out for the image model, and your own graphics card draws four pictures. [Sketchiii](docs/sketchiii/README.md) is a page in your browser that takes part of this repository and makes it simple to use. It is for people who want to draw without opening ComfyUI, which runs underneath and comes with the installer.
+
+If you work in ComfyUI itself, or have an agent run it for you, the toolbox below is yours. It stays the base: the methods for directing agents, the skills, LoRA training and the tools are developed here, and Sketchiii does not replace them. Each is looked after and installed by itself. The state before Sketchiii joined is kept as [v0.2.0](https://github.com/lepetitprince716-prog/agent-genops/tree/v0.2.0).
+
 ## Install
 
 You need Git and Python 3.10 or newer.

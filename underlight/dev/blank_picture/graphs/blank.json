@@ -1,0 +1,112 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "paper.words"
+   ],
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "sampler": [
+    "paper.sampler_name"
+   ],
+   "steps": [
+    "paper.steps"
+   ],
+   "cfg": [
+    "paper.cfg"
+   ],
+   "seed": [
+    "paper.seed"
+   ]
+  },
+  "cards": {
+   "paper": {
+    "parts": [
+     "paper"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     360,
+     520
+    ],
+    "fold": true,
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "name",
+    "at": [
+     440,
+     0
+    ],
+    "size": [
+     950,
+     760
+    ],
+    "picture": true
+   }
+  }
+ },
+ "paper": {
+  "class_type": "UnderlightStrokes",
+  "inputs": {
+   "words": "",
+   "width": 1216,
+   "height": 832,
+   "steps": 24,
+   "cfg": 5.0,
+   "sampler_name": "lines",
+   "seed": 0
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "paper",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

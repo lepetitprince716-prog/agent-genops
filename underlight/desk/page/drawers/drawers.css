@@ -1,0 +1,173 @@
+/* Underlight by night, as it also lies over ComfyUI's editor. On our own pages the theme sets these names on the host: `../../themes.py` */
+:host {
+  color-scheme: dark;
+  --room: #121F1F; --slate: #2A3F40; --slate-up: #385152; --raised: #436263; --glass: #EDF8F4; --ink: #1E2E2F; --text: #ECEBE1; --soft: #BFC5BD; --lit: #FFEEC4;
+  --over: #537576; --bare: #1F3335; --main: #EDF8F4; --main-over: #FFFFFF; --main-ink: #1E2E2F; --here: #FFFFFF;
+  --round: 6px; --round-face: 4px;
+  font: var(--type-word);
+}
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+[hidden] { display: none !important }
+dialog {
+  border: 0; padding: 0; margin: 0 0 0 auto; width: min(1080px, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--slate); backdrop-filter: var(--frost, none); color: var(--text);
+  box-shadow: -20px 0 60px rgb(0 0 0 / .5); overflow: hidden; overflow-wrap: anywhere
+}
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: slide .2s ease-out }
+dialog:focus-visible { outline: 0 }
+dialog::backdrop { background: var(--veil, rgb(6 12 14 / .55)) }
+@keyframes slide { from { transform: translateX(40px); opacity: 0 } }
+
+button, input, a.button { font: inherit; color: inherit }
+button, a.button { border: 0; border-radius: var(--round); padding: 7px 16px; min-height: 40px; background: var(--raised); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center }
+button:hover:not(:disabled), a.button:hover { background: var(--over) }
+button.main { background: var(--main); color: var(--main-ink); font: var(--type-name); padding: 9px 24px; min-height: 44px }
+button.main:hover { background: var(--main-over) }
+button.quiet, a.quiet { background: none; padding: 6px 0; min-height: 32px; color: var(--soft); text-decoration: none }
+button.quiet:hover, a.quiet:hover { background: none; color: var(--text) }
+main:focus { outline: 0 }
+:focus-visible { outline: 2px solid var(--lit); outline-offset: 3px }
+h2, h3 { text-wrap: balance }
+h2 { font: var(--type-title) }
+h3 { font: var(--type-name); grid-column: 1 / -1 }
+.soft { color: var(--soft) }
+
+header { padding: 26px 32px 18px; display: grid; gap: 16px }
+.row { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline }
+.top > .quiet { min-height: 40px }
+nav { display: flex; flex-wrap: wrap; gap: 0 26px }
+nav button { background: none; padding: 2px 0; min-height: 40px; color: var(--soft); font: var(--type-title) }
+nav button:hover:not(:disabled) { background: none; color: var(--text) }
+nav button[aria-current] { color: var(--here) }
+input[type=search] { width: 100%; border: 0; border-radius: var(--round); background: var(--room); padding: 11px 16px; min-height: 46px }
+input[type=search]:focus-visible { outline-width: 2px; outline-offset: -2px }
+input[type=search]::placeholder { color: var(--soft); opacity: 1 }
+
+main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollbar-color: var(--raised) transparent }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 24px 18px; align-items: start }
+.tiles h3:not(:first-child) { margin-top: 16px }
+.tile { background: none; padding: 0; display: grid; gap: 8px; text-align: start; justify-content: stretch; border-radius: var(--round-face); min-height: 0 }
+.tile:hover:not(:disabled) { background: none }
+.thing .face { aspect-ratio: 1 }
+.face { display: grid; place-items: center; aspect-ratio: 4 / 5; width: 100%; border-radius: var(--round-face); background: var(--room); overflow: hidden; color: var(--soft); transition: filter .15s }
+.bare { background: var(--bare) }
+.own { background: var(--glass) }
+.own svg { width: 100%; height: 100% }
+.own path { stroke-linejoin: round; stroke-linecap: round }
+.drawn { fill: none; stroke: #2F6FD6; stroke-width: 4 }
+.stem { fill: #2F6FD6 }
+.edge { fill: none; stroke: #7FA9EE; stroke-width: 3 }
+.wood { fill: #E9CFA6 }
+.tip { fill: var(--ink) }
+.face img { width: 100%; height: 100%; object-fit: cover; display: block }
+.tile:hover .face { filter: brightness(1.12) }
+.name { font-family: var(--file); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+.wide .face, .tiles:not(:has(img)) .face { aspect-ratio: 3 / 2 }
+
+.sittings { --row: calc(196px * var(--near, 1)); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px }
+.sittings h3 { flex: 1 0 100%; padding: 18px 0 2px; font: var(--type-small); color: var(--soft) }
+.sittings h3:first-child { padding-top: 0 }
+/* every row is as high as its pictures make it when they fill it together, so each keeps its own shape */
+.sittings .tile { flex: var(--shape) 1 calc(var(--shape) * var(--row)); aspect-ratio: var(--shape); max-width: 100%; overflow: hidden }
+.sittings .rest { flex: 100000 0 0; margin-inline-start: -8px }
+.sittings .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .15s }
+.sittings .tile:hover img { filter: brightness(1.12) }
+
+.one { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 32px; align-items: start }
+.back { grid-column: 1 / -1; justify-self: start; margin: -8px 0 -20px }
+.one > div { display: grid; gap: 18px; justify-items: start }
+.one figure { position: sticky; top: 0; display: grid; place-items: center; min-height: 240px; border-radius: var(--round-face); background: var(--room); overflow: hidden; color: var(--soft) }
+.one figure img { display: block; max-width: 100%; height: auto; max-height: calc(100dvh - 210px); object-fit: contain }
+.one figure:has(img) { background: none; min-height: 0; justify-items: start }
+.one figure img { border-radius: var(--round-face) }
+.one .larger { background: none; padding: 0; min-height: 0; display: block; cursor: zoom-in }
+.one .larger:hover:not(:disabled) { background: none }
+.one section { display: grid; gap: 4px }
+.one section p { white-space: pre-line }
+.one .long { max-height: 16em; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--raised) transparent }
+.acts { display: flex; flex-wrap: wrap; gap: 10px }
+.strong { display: grid; grid-template-columns: auto minmax(120px, 220px) 3em; gap: 14px; align-items: center; min-height: 40px }
+input[type=range], input[type=checkbox] { accent-color: var(--main) }
+input[type=range] { height: 24px; width: 100% }
+input[type=checkbox] { width: 20px; height: 20px; flex: none }
+.copy { background: var(--room); border-radius: var(--round-face); padding: 18px 20px; display: grid; gap: 14px }
+.copy pre { font: inherit; white-space: pre-wrap; max-height: 12em; overflow-y: auto; color: var(--soft) }
+
+.list { display: grid; gap: 26px; list-style: none; padding: 0 }
+.list li { display: grid; gap: 6px; justify-items: start }
+footer { padding: 14px 32px; background: var(--room); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px }
+.end { margin-top: 36px; display: grid; gap: 14px; justify-items: start }
+.end label { display: flex; gap: 12px; align-items: center; min-height: 32px; cursor: pointer }
+
+@media (max-width: 720px) {
+  header { padding: 16px 16px 12px; gap: 10px }
+  main { padding: 4px 16px 32px }
+  footer { padding: 12px 16px }
+  /* the names keep one line; where they fill it, the way out stands above them */
+  .top { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 0 16px }
+  .top > .quiet { margin-inline-start: auto }
+  nav { flex-wrap: nowrap; white-space: nowrap; gap: 0 16px }
+  nav button { font: var(--type-name); min-height: 36px }
+  .back { margin: -4px 0 -8px }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px }
+  .one { grid-template-columns: minmax(0, 1fr); gap: 20px }
+  .one figure { position: static }
+  .one figure img { max-height: 60dvh }
+}
+@media (prefers-reduced-motion: reduce) { *, dialog[open] { transition: none !important; animation: none !important } }
+.services { border: 0; padding-top: 34px; gap: 14px !important }
+.services > h3 { font: var(--type-title) }
+.service { display: grid; gap: 6px; justify-items: start; padding-top: 10px }
+.service .soft a { color: inherit; text-underline-offset: 4px }
+
+/* a page of its own for one kind of thing */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px }
+.thing { position: relative; display: grid; container-type: inline-size; --tall: 100cqw }
+:is(.wide, .tiles:not(:has(img))) .thing { --tall: 66.67cqw }
+.thing .name { padding-inline-end: 36px }
+.heart { background: none; padding: 0; width: 40px; min-height: 40px; color: var(--soft) }
+.heart:hover:not(:disabled) { background: none; color: var(--text) }
+.heart svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+.heart[aria-pressed=true] { color: var(--here); & svg { fill: currentColor } }
+.thing > .heart { position: absolute; right: -8px; top: calc(var(--tall) - 1px) }
+.thing > .tile { align-content: start }
+.ours { display: grid; gap: 14px; margin-bottom: 26px }
+.ours h3:not(:first-child) { margin-top: 24px }
+.ours ul { display: grid; gap: 20px; list-style: none; padding: 0 }
+.ours li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 0 20px; align-items: center }
+.ours li > div:nth-child(2) { display: grid; gap: 2px; justify-items: start }
+.ours .name { background: none; padding: 0; min-height: 0; text-align: start; font: var(--type-name) }
+.ours button.name:hover { background: none; text-decoration: underline; text-underline-offset: 4px }
+.ours .soft span:not(:last-child) { margin-inline-end: 18px }
+.ours .soft span { display: inline-block }
+.can { display: flex; align-items: center; gap: 8px 14px }
+.sample { aspect-ratio: 1; border-radius: var(--round-face); background: var(--bare); overflow: hidden }
+.sample img { display: block; width: 100%; height: 100%; object-fit: cover }
+.by-model { display: block; height: 100%; background: center / cover }
+.by-model[style*='--of'] { background-size: calc(var(--of) * 100%) auto; background-position: calc(var(--place) / (var(--of) - 1) * 100%) 50% }
+.by-model .plays { display: none }
+.called { display: grid; gap: 4px; justify-self: stretch }
+.called input { border: 0; border-radius: var(--round); background: var(--room); padding: 10px 14px; min-height: 46px; font: var(--type-title); width: 100% }
+@media (max-width: 720px) {
+  .ours li { grid-template-columns: 72px minmax(0, 1fr); gap: 6px 14px; align-items: start }
+  .can { grid-column: 2 }
+}
+.which { display: flex; gap: 0 20px }
+.which button[aria-pressed=true] { color: var(--here); font-weight: 650 }
+select { font: inherit; color: var(--text); background: var(--raised); border: 0; border-radius: var(--round); min-height: 40px; padding: 7px 36px 7px 14px; max-width: 220px; cursor: pointer; appearance: none; text-overflow: ellipsis }
+.choose { position: relative; display: grid; & svg { position: absolute; right: 12px; top: calc(50% - 8px); width: 16px; height: 16px; pointer-events: none } }
+.near { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; color: var(--soft); & svg { flex: none; width: 18px; height: 18px } & input { width: 132px; height: 32px; appearance: none; background: linear-gradient(var(--over), var(--over)) center / 100% 3px no-repeat; cursor: pointer } }
+.near input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 8px; background: var(--main) }
+.near input::-moz-range-thumb { border: 0; width: 16px; height: 16px; border-radius: 8px; background: var(--main) }
+select:hover { background: var(--over) }
+.sittings .tile[aria-pressed] { position: relative; &::after { content: ''; position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--glass), 0 0 0 1px rgb(0 0 0 / .45); background: rgb(0 0 0 / .35) } }
+.sittings .tile[aria-pressed=true] { outline: 4px solid var(--here); outline-offset: -4px; &::after { background: center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2D33' stroke-width='4'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") #EDF8F4 } }
+.count { font-variant-numeric: tabular-nums }
+@media (max-width: 720px) {
+  .tools { gap: 4px 16px }
+  .which { gap: 0 16px }
+  select { max-width: 40vw }
+  .near { display: none }
+  .sittings { --row: calc(116px * var(--near, 1)); gap: 6px }
+  .sittings .rest { margin-inline-start: -6px }
+}

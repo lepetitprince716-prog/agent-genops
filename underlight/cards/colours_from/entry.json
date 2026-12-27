@@ -1,0 +1,17 @@
+{
+ "id": "colours_from",
+ "envelope": "colour",
+ "place": 2,
+ "opens": "flat_colours",
+ "begins": "picture",
+ "first": {
+  "do": "make",
+  "with": {
+   "card": "flat_colours",
+   "model": "picture",
+   "settings": {
+    "like": "..."
+   }
+  }
+ }
+}

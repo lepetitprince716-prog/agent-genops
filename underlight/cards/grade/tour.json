@@ -1,0 +1,21 @@
+{
+ "brings": [
+  "light/from.webp"
+ ],
+ "make": {
+  "idea": "Like late afternoon",
+  "settings": {
+   "look": "afternoon"
+  }
+ },
+ "page": [
+  [
+   "press",
+   ".look[data-id=afternoon]"
+  ],
+  [
+   "press",
+   "#work .key"
+  ]
+ ]
+}

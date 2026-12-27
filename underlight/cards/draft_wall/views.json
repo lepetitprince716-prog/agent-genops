@@ -1,0 +1,10 @@
+[
+ {"words": "seen from above", "unless": ["from above", "bird's", "aerial", "top view", "from below", "俯视", "俯瞰", "从上", "從上", "鸟瞰", "鳥瞰", "上から", "見下ろ", "俯瞰", "위에서", "내려다"]},
+ {"words": "at night, one lamp", "unless": ["night", "dark", "lamp", "noon", "midday", "sun", "dawn", "dusk", "evening", "morning", "day", "夜", "晚", "灯", "燈", "太阳", "太陽", "阳光", "陽光", "早", "午", "黄昏", "傍晚", "日落", "日出", "朝", "夕", "昼", "晴", "밤", "램프", "등불", "햇", "아침", "저녁", "노을", "낮"]},
+ {"words": "close-up of one small thing in it", "unless": ["close-up", "close up", "closeup", "macro", "far away", "特写", "特寫", "近景", "远处", "遠處", "アップ", "接写", "遠く", "클로즈업", "근접", "멀리"]},
+ {"words": "seen from below, against the light", "unless": ["from below", "from above", "backlit", "against the light", "night", "仰视", "仰視", "从下", "從下", "逆光", "夜", "下から", "見上げ", "아래에서", "올려다", "역광", "밤"]},
+ {"words": "seen through a window", "unless": ["window", "glass", "窗", "玻璃", "窓", "ガラス", "창문", "창가", "유리"]},
+ {"words": "in thick morning fog", "unless": ["fog", "mist", "haze", "rain", "snow", "night", "sunny", "indoor", "雾", "霧", "雨", "雪", "夜", "晴", "霞", "안개", "비가", "빗", "눈이", "눈 ", "밤"]},
+ {"words": "past something blurred close in front", "unless": ["blurred", "bokeh", "foreground", "虚化", "虛化", "前景", "ボケ", "手前", "흐릿", "앞쪽"]},
+ {"words": "low evening sun, very long shadows", "unless": ["sun", "evening", "dusk", "dawn", "shadow", "night", "dark", "noon", "midday", "morning", "rain", "fog", "snow", "indoor", "太阳", "太陽", "阳光", "陽光", "傍晚", "黄昏", "黃昏", "夕", "影", "夜", "晚", "早", "午", "雨", "雾", "霧", "雪", "朝", "昼", "햇", "저녁", "노을", "그림자", "밤", "아침", "낮", "비가", "안개"]}
+]

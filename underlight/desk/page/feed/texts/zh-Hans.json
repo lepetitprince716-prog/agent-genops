@@ -1,0 +1,15 @@
+{
+ "feed.write": "写下你想看见的画面，一句就够",
+ "feed.picture": "图片",
+ "feed.settings": "参数",
+ "feed.like": "收藏",
+ "feed.again": "再来一组",
+ "feed.again.one": "再来一张",
+ "feed.only_mine": "只用我这句",
+ "feed.reuse": "沿用提示词和参数",
+ "feed.all": "全部",
+ "feed.liked": "收藏",
+ "feed.glance": "一屏",
+ "feed.as_said": "按原话",
+ "feed.prompt": "提示词"
+}

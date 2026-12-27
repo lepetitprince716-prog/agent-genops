@@ -1,0 +1,234 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "places": [
+    "find.places"
+   ],
+   "detail": [
+    "blend.blend_factor"
+   ],
+   "seed": [
+    "draw.seed"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "find",
+     "cut",
+     "model",
+     "developer",
+     "draw",
+     "blend",
+     "back",
+     "skin"
+    ],
+    "title": "name",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     420,
+     290
+    ],
+    "names": {
+     "IMAGE": "result",
+     "picture": "picture",
+     "UNDERLIGHT_CUT": "where",
+     "find.each": "places",
+     "cut.piece": "piece",
+     "draw.result": "fresh",
+     "blend.IMAGE": "fresh"
+    },
+    "show": [
+     {
+      "control": "detail",
+      "label": "detail"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     930,
+     0
+    ],
+    "names": {
+     "picture": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "find": "part.find",
+   "cut": "part.cut",
+   "model": "part.model",
+   "developer": "part.developer",
+   "draw": "part.sharpen",
+   "blend": "part.blend",
+   "back": "part.back",
+   "skin": "part.skin",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "find": {
+  "class_type": "UnderlightFindParts",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "find": "faces",
+   "places": "",
+   "face_words": "safe, close-up of a face, clear eyes",
+   "hand_words": "safe, close-up of a hand, five fingers"
+  }
+ },
+ "cut": {
+  "class_type": "UnderlightCutOut",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "mark": [
+    "find",
+    1
+   ],
+   "around": 2.0,
+   "megapixels": 1.0
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_3b_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "draw": {
+  "class_type": "UnderlightDetail",
+  "inputs": {
+   "picture": [
+    "cut",
+    0
+   ],
+   "model": [
+    "model",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "seed": 0,
+   "tile": 0,
+   "prepass": 0.0
+  }
+ },
+ "blend": {
+  "class_type": "ImageBlend",
+  "inputs": {
+   "image1": [
+    "cut",
+    0
+   ],
+   "image2": [
+    "draw",
+    0
+   ],
+   "blend_factor": 0.7,
+   "blend_mode": "normal"
+  }
+ },
+ "back": {
+  "class_type": "UnderlightPutAllBack",
+  "inputs": {
+   "pieces": [
+    "blend",
+    0
+   ],
+   "cuts": [
+    "cut",
+    2
+   ],
+   "edge": 12,
+   "keep_finer": true
+  }
+ },
+ "skin": {
+  "class_type": "UnderlightSkinBack",
+  "inputs": {
+   "picture": [
+    "back",
+    0
+   ],
+   "before": [
+    "picture",
+    0
+   ],
+   "words": [
+    "find",
+    2
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeep",
+  "inputs": {
+   "picture": [
+    "skin",
+    0
+   ],
+   "cut": [
+    "back",
+    1
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

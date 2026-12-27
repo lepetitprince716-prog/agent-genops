@@ -1,0 +1,34 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    "https://raw.githubusercontent.com/pytorch/pytorch/main/RELEASE.md",
+    "https://raw.githubusercontent.com/pytorch/pytorch/v2.7.0/.ci/manywheel/build_cuda.sh",
+    "https://raw.githubusercontent.com/pytorch/pytorch/v2.11.0/.ci/manywheel/build_cuda.sh",
+    "https://github.com/pytorch/pytorch/releases/tag/v2.8.0",
+    "https://github.com/pytorch/pytorch/releases/tag/v2.15.0",
+    "https://dev-discuss.pytorch.org/t/introducing-cuda-13-2-and-deprecating-cuda-12-8-release-2-12/3337",
+    "https://dev-discuss.pytorch.org/t/notice-cuda-12-6-wheels-will-no-longer-be-published-from-pytorch-2-15-drops-maxwell-pascal-volta/3432",
+    "https://pytorch.org/get-started/previous-versions/",
+    "https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html",
+    "https://developer.nvidia.com/cuda/gpus"
+  ],
+  "builds": [
+    {"tag": "cu118", "cuda": "11.8", "torch_first": "2.0", "torch_last": "2.7", "min_capability": 3.7, "max_capability": 9.0, "driver_windows": "452.39", "driver_linux": "450.80.02"},
+    {"tag": "cu126", "cuda": "12.6", "torch_first": "2.6", "torch_last": "2.14", "min_capability": 5.0, "max_capability": 9.0, "driver_windows": "528.33", "driver_linux": "525.60.13"},
+    {"tag": "cu128", "cuda": "12.8", "torch_first": "2.7", "torch_last": "2.11", "min_capability": 7.5, "max_capability": 12.0, "driver_windows": "528.33", "driver_linux": "525.60.13"},
+    {"tag": "cu130", "cuda": "13.0", "torch_first": "2.9", "torch_last": "2.14", "min_capability": 7.5, "max_capability": 12.1, "driver_windows": "580", "driver_linux": "580"},
+    {"tag": "cu132", "cuda": "13.2", "torch_first": "2.12", "torch_last": "2.16", "min_capability": 7.5, "max_capability": 12.1, "driver_windows": "580", "driver_linux": "580"}
+  ],
+  "families": [
+    {"pattern": "RTX PRO \\d+.*Blackwell|RTX 50\\d\\d", "family": "rtx50", "capability": 12.0},
+    {"pattern": "RTX 40\\d\\d|RTX \\d{4} Ada", "family": "rtx40", "capability": 8.9},
+    {"pattern": "RTX 30\\d\\d|RTX A\\d{3,4}", "family": "rtx30", "capability": 8.6},
+    {"pattern": "RTX 20\\d\\d|TITAN RTX|Quadro RTX", "family": "rtx20", "capability": 7.5},
+    {"pattern": "GTX 16\\d\\d", "family": "gtx16", "capability": 7.5},
+    {"pattern": "GTX 10\\d\\d|TITAN Xp|Quadro P\\d{3,4}", "family": "gtx10", "capability": 6.1},
+    {"pattern": "GTX 9\\d\\d|GTX TITAN X|Quadro M\\d{3,4}", "family": "gtx900", "capability": 5.2},
+    {"pattern": "GTX 75\\d", "family": "gtx700", "capability": 5.0},
+    {"pattern": "GTX [67]\\d\\d|GT [67]\\d\\d", "family": "kepler", "capability": 3.5}
+  ],
+  "capability_families": {"12": "rtx50", "8.9": "rtx40", "8.6": "rtx30", "7.5": "turing", "7.0": "volta", "6": "gtx10", "5": "gtx900"}
+}

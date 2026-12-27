@@ -1,0 +1,119 @@
+{
+ "cudnn-sdpa-no-plan": [
+  "cuDNN Frontend error.*No (valid )?execution plans"
+ ],
+ "torch-no-float8": [
+  "module 'torch' has no attribute 'float8_e4m3fn'"
+ ],
+ "numpy2-abi": [
+  "A module that was compiled using NumPy 1\\.x cannot be run in NumPy 2"
+ ],
+ "sageattention-missing": [
+  "No module named 'sageattention'",
+  "Can't import SageAttention"
+ ],
+ "triton-missing": [
+  "No module named 'triton(\\.\\w+)*'"
+ ],
+ "cannot-import-name": [
+  "cannot import name '[^']+' from '[^']+'"
+ ],
+ "class-type-missing": [
+  "missing the class_type property",
+  "has no class_type\\. The workflow may be corrupted"
+ ],
+ "prompt-no-outputs": [
+  "Prompt has no outputs"
+ ],
+ "required-input-missing": [
+  "Required input is missing"
+ ],
+ "return-type-mismatch": [
+  "Return type mismatch between linked nodes"
+ ],
+ "value-out-of-range": [
+  "Value -?[\\d.]+ (smaller|bigger) than (min|max) of",
+  "Failed to convert an input value to a (INT|FLOAT|BOOLEAN|STRING) value"
+ ],
+ "dependency-cycle": [
+  "Dependency cycle detected"
+ ],
+ "exception-validating-node": [
+  "Exception when validating (inner )?node"
+ ],
+ "safetensors-incomplete": [
+  "MetadataIncompleteBuffer",
+  "file not fully covered",
+  "safetensors file is corrupt/incomplete"
+ ],
+ "safetensors-header-invalid": [
+  "HeaderTooLarge",
+  "HeaderTooSmall",
+  "header too (large|small)",
+  "invalid header length",
+  "Error while deserializing header",
+  "safetensors file is corrupt or invalid"
+ ],
+ "pickle-invalid-load-key": [
+  "UnpicklingError: invalid load key",
+  "invalid load key, '"
+ ],
+ "weights-only-load-failed": [
+  "Weights only load failed",
+  "WeightsUnpickler error"
+ ],
+ "state-dict-missing-keys": [
+  "Missing key\\(s\\) in state_dict"
+ ],
+ "channels-4-vs-16": [
+  "expected input\\[[^\\]]*\\] to have \\d+ channels, but got \\d+ channels"
+ ],
+ "latent-shape-invalid": [
+  "shape '\\[[\\d, ]+\\]' is invalid for input of size \\d+"
+ ],
+ "hf-gated-repo": [
+  "gated repo",
+  "GatedRepoError",
+  "Cannot access gated repo",
+  "401 Client Error",
+  "403 Client Error: Forbidden"
+ ],
+ "clipvision-model-not-found": [
+  "ClipVision model not found"
+ ],
+ "gguf-unexpected-architecture": [
+  "Unexpected (text model )?architecture type in GGUF file",
+  "Unknown model architecture"
+ ],
+ "cuda-hostbuffer-read-slice": [
+  "HostBuffer\\.read_file_slice failed"
+ ],
+ "aimdo-memory-compile-error": [
+  "aimdo memory compile error"
+ ],
+ "onnxruntime-cuda-missing": [
+  "CUDAExecutionProvider"
+ ],
+ "dtype-mismatch-half-float": [
+  "Input type \\(.*\\) and bias type \\(.*\\) should be the same"
+ ],
+ "ssl-certificate-verify-failed": [
+  "CERTIFICATE_VERIFY_FAILED",
+  "SSLError\\(SSLCertVerificationError"
+ ],
+ "hf-connection-proxy": [
+  "HTTPSConnectionPool\\(host='(huggingface\\.co|cdn-lfs\\S*|raw\\.githubusercontent\\.com|github\\.com|api\\.github\\.com)'.*(Max retries exceeded|Connection)",
+  "MaxRetryError\\(.*huggingface",
+  "ProxyError",
+  "Cannot connect to proxy",
+  "Unable to connect to proxy"
+ ],
+ "download-read-timeout": [
+  "Read timed out",
+  "ReadTimeoutError"
+ ],
+ "custom-node-no-module": [
+  "(ModuleNotFoundError|ImportError): No module named '[^']+'",
+  "\\bNo module named '[^']+'"
+ ]
+}
