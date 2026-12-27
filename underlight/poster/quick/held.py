@@ -14,7 +14,7 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from ...hub.places import ForNow
+from ...hub import places
 from .. import browser
 from .views import View, views
 from .window import Windows, windows
@@ -66,7 +66,7 @@ def main() -> int:
     ask.add_argument("--port", type=int, default=8391)
     given = ask.parse_args()
     mine, of = map(int, given.share.split("/"))
-    with ForNow(prefix="quick ") as name:
+    with places.ForNow(prefix="quick ") as name:
         folder, slow = Path(name), []
         with desk(folder, given.port) as told, windows(folder) as all_:
             home = f"http://127.0.0.1:{given.port}/underlight/"

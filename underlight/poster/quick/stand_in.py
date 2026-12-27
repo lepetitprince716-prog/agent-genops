@@ -101,7 +101,7 @@ async def serve(home: Path, port: int) -> None:
     from ...cards import drawing, pretend, shelf
     from ...desk import opening
     from ...hub import Call, Comfy, http_door, places, settings
-    from ...models import choosing
+    from ...models import suits
 
     server = _comfyui(home, port, web)
     places._LAST_START = home / "last_start.json"
@@ -110,7 +110,7 @@ async def serve(home: Path, port: int) -> None:
             if hasattr(part, "open_door"):
                 part.open_door(beside)
     server.app.add_routes(_as_comfyui_answers(web, pretend.NODES))
-    for part in (opening, choosing, drawing):
+    for part in (opening, drawing, sys.modules[suits.__module__]):
         part.missing = lambda *_, **__: []
     settings.change(Call("en", "page", places.inside(), Comfy(f"http://127.0.0.1:{port}")), "desk", begun=True)
     found = _somebodys_things(home)
