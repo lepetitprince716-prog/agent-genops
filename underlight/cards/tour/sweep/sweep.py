@@ -59,9 +59,12 @@ const found = deep(own, 'button, a[href^="/"], a[href^="#"], summary, [role=butt
 STILL = """
 const mark = () => deep(document, '*').length + ' ' + [...document.querySelectorAll('img')].filter(one => !one.complete).length + document.title
 for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime !== Infinity) try { one.finish() } catch {}
+// Words that lie by a measure are laid again when a frame is drawn, and without a graphics card that can take longer than any wait.
+const frame = () => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 2000) })
 let was = mark(), same = 0
-for (let n = 0; n < 60 && same < 3; n++) { await new Promise(done => setTimeout(done, 60)); const now = mark(); same = now === was ? same + 1 : 0; was = now }
+for (let n = 0; n < 60 && same < 3; n++) { await new Promise(done => setTimeout(done, 60)); await frame(); const now = mark(); same = now === was ? same + 1 : 0; was = now }
 await document.fonts.ready
+await frame()
 """
 
 
