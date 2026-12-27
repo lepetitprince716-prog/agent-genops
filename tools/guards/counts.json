@@ -506,6 +506,7 @@
  "paths": {
   "lab/gpt-curator/gpt_curator/pipeline.py paths": 2,
   "tools/release_check.py paths": 1,
+  "underlight/cards/tour/sweep/stand.py paths": 1,
   "underlight/check.py paths": 1,
   "underlight/doctor/faults.py paths": 1,
   "underlight/doctor/folders.py paths": 1,

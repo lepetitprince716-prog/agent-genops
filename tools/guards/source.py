@@ -6,6 +6,7 @@ import subprocess
 from collections.abc import Iterator
 from functools import cache
 from pathlib import Path
+from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,9 +18,16 @@ def files(*patterns: str) -> list[Path]:
     return [path for path in (ROOT / name for name in sorted({*told.split("\0")} - {""})) if path.is_file()]
 
 
-@cache
+_trees: dict[Path, ast.Module] = {}
+_parsing = Lock()
+
+
 def tree(path: Path) -> ast.Module:
-    return ast.parse(path.read_text(encoding="utf-8-sig"), str(path))
+    """Parsed once for all scans, which run side by side."""
+    with _parsing:
+        if path not in _trees:
+            _trees[path] = ast.parse(path.read_text(encoding="utf-8-sig"), str(path))
+        return _trees[path]
 
 
 def name(path: Path) -> str:

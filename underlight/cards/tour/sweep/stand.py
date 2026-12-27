@@ -5,6 +5,7 @@ Nothing is loaded, nothing leaves this computer."""
 from __future__ import annotations
 
 import asyncio
+import collections
 import io
 import json
 import os
@@ -13,6 +14,7 @@ import sys
 import types
 import uuid
 from pathlib import Path
+from threading import RLock, local
 from typing import Any
 
 from aiohttp import web
@@ -23,18 +25,51 @@ NODES = {name: node for path in sorted(PACK.glob("*/captured/object_info.json"))
 CARD = {"name": "cuda:0 NVIDIA GeForce RTX 5080 : native", "type": "cuda", "index": 0, "vram_total": 17094934528, "vram_free": 15000000000, "torch_vram_total": 0, "torch_vram_free": 0}
 
 
+MADE_UP: web.AppKey[Any] = web.AppKey("made up", object)
+
+
+class Cuts:
+    stop_after = 0
+    into: Path | None = None
+    count = 0
+
+    def __init__(self) -> None:
+        self.in_place: list[str] = []
+        self.busy = local()
+        self.lock = RLock()
+
+    def take(self, base: Path, written: str) -> None:
+        """Runs inside of whatever is about to change something, and copying changes something too."""
+        if not self.into or getattr(self.busy, "now", False):
+            return
+        self.busy.now = True
+        try:
+            with self.lock:
+                self.count += 1
+                if self.count <= 40:
+                    shutil.copytree(base / "user", self.into / f"{self.count:02}", ignore=lambda _, names: [one for one in names if not one.endswith((".json", ".jsonl", ".txt")) and "." in one])
+                if written.endswith(".json") and written.startswith(str(base / "user")) and Path(written).is_file():
+                    self.in_place.append(Path(written).relative_to(base).as_posix())
+        finally:
+            self.busy.now = False
+
+
+cuts = Cuts()
+
+
 class MadeUp:
     """What ComfyUI is for us: a queue, a history, and people who listen."""
 
     def __init__(self, base: Path, port: int) -> None:
         self.base, self.port = base, port
-        self.app, self.loop = web.Application(client_max_size=1 << 28), asyncio.get_running_loop()
+        self.app, self.loop = web.Application(client_max_size=1 << 28, middlewares=[notes_who_writes]), asyncio.get_running_loop()
         self.routes = web.RouteTableDef()
         self.history: dict[str, Any] = {}
         self.waiting: list[tuple[str, dict[str, Any]]] = []
         self.ears: dict[str, web.WebSocketResponse] = {}
         self.handlers: list[Any] = []
-        self.refuses = False
+        self.refuses = self.touched = False
+        self.app[MADE_UP] = self
         self.gate = asyncio.Event()
         self.gate.set()
         self.supports: list[str] = []
@@ -171,7 +206,43 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
         comfy.gate.clear() if gate == "hold" else comfy.gate.set()
         return web.json_response({})
 
+    @routes.get("/stand/writing")
+    async def writing(_: web.Request) -> web.Response:
+        from underlight.hub import operations
+
+        return web.json_response([one.name for one in operations.offered("page") if one.writes])
+
+    @routes.post("/stand/stop/{after}")
+    async def stop(asked: web.Request) -> web.Response:
+        """From now on every long work is stopped at this report of it."""
+        cuts.stop_after = int(asked.match_info["after"])
+        return web.json_response({})
+
+    @routes.post("/stand/cuts/{into:[a-z_0-9]*}")
+    async def cut(asked: web.Request) -> web.Response:
+        """From now on what lies on the disk is copied before each change, as a computer that goes out would leave it. Without a name it ends, and says what was written in place."""
+        into = asked.match_info["into"]
+        cuts.into, cuts.count = comfy.base / "cuts" / into if into else None, 0
+        told, cuts.in_place = cuts.in_place, []
+        return web.json_response(told)
+
+    @routes.get("/stand/touched")
+    async def touched(_: web.Request) -> web.Response:
+        """Whether somebody has written something since the last time this was asked."""
+        was, comfy.touched = comfy.touched, False
+        return web.json_response(was)
+
     return routes
+
+
+@web.middleware
+async def notes_who_writes(asked: web.Request, handler: Any) -> web.StreamResponse:
+    from underlight.hub import operations
+
+    name = asked.path.rpartition("/")[2]
+    if asked.method == "POST" and not asked.path.startswith("/stand/") and any(one.writes or one.draws for one in operations.offered("page") if one.name == name or "/do/" not in asked.path):
+        asked.app[MADE_UP].touched = True
+    return await handler(asked)
 
 
 def lay_out(base: Path) -> dict[str, tuple[list[str], set[str]]]:
@@ -220,6 +291,8 @@ def shut_in(base: Path) -> None:
         return not isinstance(place, (str, bytes, os.PathLike)) or (os.path.normcase(os.path.realpath(os.fsdecode(place))) + os.sep).startswith(mine)
 
     def watch(event: str, given: tuple[Any, ...]) -> None:
+        if cuts.into and (event in changes or event == "open" and isinstance(given[1], str) and set(given[1]) & set("wx")):
+            cuts.take(base, str(given[0]) if event == "open" else "")
         if event in {"subprocess.Popen", "os.startfile", "os.system", "os.exec", "os.posix_spawn", "webbrowser.open"}:
             raise FileNotFoundError(f"no program starts here: {given[0]}")
         if event == "socket.connect" and isinstance(given[1], tuple) and str(given[1][0]) not in {"127.0.0.1", "::1", "localhost"}:
@@ -252,6 +325,17 @@ def open_every_door(base: Path) -> None:
     import_module("underlight")
     vars(import_module("underlight.training.trainers.installing"))["_to_bin"] = lambda path: shutil.rmtree(path, ignore_errors=True)
     folders, *others = (import_module(f"underlight.models.{name}") for name in ("folders", "ready", "damage"))
+    import_module("underlight.training.card").memory = lambda: import_module("underlight.training.card").Memory(16384, 15000)
+    progress = import_module("underlight.hub.tasks").Progress
+    ask, reports = progress.ask, collections.Counter[str]()
+
+    def ask_or_stop(self: Any) -> None:
+        reports[self._task] += 1
+        if reports[self._task] == cuts.stop_after:
+            import_module("underlight.hub.tasks").stop(self._task)
+        ask(self)
+
+    progress.ask = ask_or_stop
     look = folders.look_up
     for one in (folders, *others):  # An empty file stands for gigabytes.
         vars(one)["look_up"] = lambda known, file: (path, True) if (path := look(known, file)[0]) else (None, False)
@@ -275,7 +359,10 @@ async def serve(base: Path, port: int = 0) -> None:
     await web.SockSite(runner, held).start()
     comfy.loop.create_task(comfy.draw())
     print(f"http://127.0.0.1:{port}", flush=True)
-    await asyncio.to_thread(sys.stdin.read)  # Whoever started it holds the other end, and goes with it.
+    # Whoever started it holds the other end, and goes with it. Windows lets no library load that looks at stdin while somebody reads there, so it is read under another number.
+    other_end = os.fdopen(os.dup(0), "rb")
+    os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+    await asyncio.to_thread(other_end.read)
 
 
 if __name__ == "__main__":

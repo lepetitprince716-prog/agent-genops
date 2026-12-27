@@ -6,7 +6,9 @@ function look() {
   const all = [], collect = root => { for (const one of root.querySelectorAll('*')) { all.push(one); if (one.shadowRoot) collect(one.shadowRoot) } }
   collect(document)
   const styles = new Map(), style = one => styles.get(one) ?? (styles.set(one, getComputedStyle(one)), styles.get(one))
-  const shown = one => one.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+  /** Words only a screen reader says are cut down to one point, or to none. */
+  const heard = one => { for (let at = one; at; at = up(at)) if (style(at).clipPath === 'inset(50%)' || style(at).position === 'absolute' && at.offsetWidth <= 1 && at.offsetHeight <= 1) return true; return false }
+  const shown = one => one.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !heard(one)
   const kept = one => { for (let at = one; at; at = up(at)) if (at.inert || at.hasAttribute?.('data-loose') || at.getAttribute?.('aria-hidden') === 'true') return true; return false }
   const label = one => {
     const own = [...one.classList].filter(name => !/^(is|on|open|now)$|\d/.test(name)).slice(0, 2)

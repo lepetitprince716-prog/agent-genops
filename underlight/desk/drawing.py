@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from ..cards import batch, drawing, holding, sets, shelf
-from ..hub import Answer, Call, operation, sheets
+from ..hub import Answer, Call, Trouble, operation, sheets
 from ..models import suits
 from ..words import BY
 
@@ -38,6 +38,8 @@ def draw(
         sheet, before = given["sheet"], holding.before(sheets.read(call, given["sheet"]), chosen)
     if gone:
         able = [choice for choice in chosen.choices if choice.gone]
+        if not able:
+            raise Trouble("wrong_argument", argument="gone", wanted="a card that takes something away", given=card)
         choice = next((choice for choice in able if choice.id == model), None) or suits(call, able)
         return drawing.draw(call, {**given, "model": choice.id, "prompt": choice.gone}, (*settings, *(["model"] if model else [])))
     if anything:

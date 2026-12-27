@@ -37,12 +37,12 @@ class Loader(unittest.TestLoader):
 unittest.main(module=None, testLoader=Loader())
 """
 # These take minutes and run beside their part instead of in it.
-APART = ("cards/tour",)
+APART = ("cards/tour/sweep", "cards/tour")
 # Too long for one suite: each of their files is one.
 BY_FILE = ("training",)
 SECONDS = {
     "canvas/cwc": 255, "training/test_training": 205, "setup": 200, "poster": 170, "stage": 135, "drawings": 125, "change": 120, "trace": 115, "hub": 110, "export": 100,
-    "grade": 95, "cards": 80, "keep": 80, "doctor": 70, "cards/tour": 70, "flats": 70, "desk": 65, "editor": 60, "connect": 55, "light": 55, "ink": 40, "models": 40,
+    "grade": 95, "cards": 80, "keep": 80, "doctor": 70, "cards/tour": 70, "cards/tour/sweep": 200, "flats": 70, "desk": 65, "editor": 60, "connect": 55, "light": 55, "ink": 40, "models": 40,
     "workshop": 40, "solid": 35, "circle": 35, "drawers": 30, "training/test_outside": 30, "beyond": 25,
 }
 """About what a suite takes on GitHub's Windows. The others take less than twenty-five seconds. A wrong number costs time and no test."""

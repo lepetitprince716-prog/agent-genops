@@ -30,7 +30,8 @@ LACKS = re.compile(r"No module named '(torch|av|comfy|comfy_api|comfy_extras|com
 """What only a real ComfyUI brings. A step that needs it cannot be judged here."""
 WIDTHS = ((390, 844), (760, 1000), (980, 1163), (1440, 900), (2560, 1300))
 LANGUAGES = ("en", "zh-Hans", "ja", "ko", "zh-Hant")
-LOOKS: tuple[dict[str, str], ...] = ({}, {"skin": "glass"}, {"theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
+USUAL = {"skin": "handmade", "theme": "underlight", "when": "night"}
+LOOKS: tuple[dict[str, str], ...] = (USUAL, {**USUAL, "skin": "glass"}, {**USUAL, "theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
 DEEP, ALIKE = 3, 2
 """How many presses one after the other, and how many of the presses that look alike in one view."""
 LONG = "a snail that carries a house over a wet road at night while seventeen lanterns swing in the wind"
@@ -57,8 +58,8 @@ await document.fonts.ready
 class Stand:
     """The desk of one visit. It goes with everything that was pressed in it."""
 
-    def __init__(self, laid: Path | None = None) -> None:
-        self.base = Path(tempfile.mkdtemp(prefix="underlight-sweep-"))
+    def __init__(self, laid: Path | None = None, base: Path | None = None) -> None:
+        self.base = base or Path(tempfile.mkdtemp(prefix="underlight-sweep-"))
         if laid:
             for name in ("output", "user", "input"):
                 shutil.copytree(laid / name, self.base / name, dirs_exist_ok=True)
@@ -75,6 +76,10 @@ class Stand:
         with urlopen(asked, timeout=60) as answer:
             told: dict[str, Any] = json.load(answer)
         return told
+
+    def touched(self) -> bool:
+        with urlopen(f"{self.address}/stand/touched", timeout=60) as answer:
+            return bool(json.load(answer))
 
     def hold(self, gate: str) -> None:
         with urlopen(Request(f"{self.address}/stand/{gate}", b""), timeout=60):
@@ -106,7 +111,7 @@ class Stand:
                 way = []
             elif own := re.match(r'\s+File ".*?/underlight/(?!cards/tour/)(.*?)", line (\d+), in (.*)', line.replace("\\", "/")):
                 way.append(f"{own[1]}:{own[2]} {own[3]}")
-            elif before.startswith("  ") and re.match(r"[\w.]*(?:Error|Exception|Interrupt|Timeout)\b", line) and not LACKS.search(line) and "from here" not in line and "nothing is" not in line and "no program" not in line:
+            elif before.startswith("  ") and re.match(r"[\w.]*(?:Error|Exception|Interrupt|Timeout)\b", line) and not LACKS.search(line) and "from here" not in line and "nothing is" not in line and "no program" not in line and (way or not line.startswith("ConnectionResetError")):  # the browser went on to the next view
                 found.append(f"{line[:200]} at {' < '.join(way[:-5:-1])}")
         return found
 
@@ -158,12 +163,16 @@ class Sweep:
         self.sheet = self.first.do("list_sheets")["result"]["sheets"][0]["id"]
         self.ready: deque[Future[Stand]] = deque()
         self.makers = ThreadPoolExecutor(hands)
+        self.clean: list[Stand] = []
+        """Where nobody has written anything yet, so that the next visit finds what the first one found."""
         self.own = local()
         self.browsers: list[Browser] = []
         self.lock = Lock()
 
     def stand(self) -> Stand:
         with self.lock:
+            if self.clean:
+                return self.clean.pop()
             self.ready.append(self.makers.submit(Stand, self.first.base))
             next_one = self.ready.popleft() if len(self.ready) > self.hands else self.makers.submit(Stand, self.first.base)
         return next_one.result()
@@ -192,8 +201,8 @@ class Sweep:
     def visit(self, view: View, language: str, look: dict[str, str], widths: tuple[tuple[int, int], ...]) -> View:
         browser, stand = self.browser(), self.stand()
         try:
-            if look:
-                stand.do("choose", **look)
+            stand.do("choose", language=language, **look)
+            stand.touched()
             if view.start in GATES:
                 stand.hold(GATES[view.start])
                 stand.do("draw", idea=LONG)
@@ -206,7 +215,7 @@ class Sweep:
                 browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
                 browser.js(STILL)
                 for kind, where, words in browser.js(LOOK):
-                    view.wrong.append((kind, where, f"{words} [{wide} {language}{' ' + '/'.join(look.values()) if look else ''}]"))
+                    view.wrong.append((kind, where, f"{words} [{wide} {language}{'' if look == USUAL else ' ' + '/'.join(look.values())}]"))
                 if self.shots:
                     browser.shot(self.shots / f"{view.number:03}-{language}-{wide}.png")
             view.wrong += [("server", said, str(view)) for said in stand.faults()]
@@ -214,7 +223,10 @@ class Sweep:
         except (PageFailed, TimeoutError) as error:
             view.broken = f"{type(error).__name__}: {error}"
         finally:
-            self.makers.submit(stand.close)
+            if view.start in GATES or view.broken or stand.faults() or stand.touched():
+                self.makers.submit(stand.close)
+            else:
+                self.clean.append(stand)
         return view
 
     def run(self) -> list[View]:
@@ -227,7 +239,7 @@ class Sweep:
                 for view in ring:
                     view.number = len(every)
                     every.append(view)
-                seen = [*pool.map(lambda view: self.visit(view, "en", {}, WIDTHS[2:3]), ring)]
+                seen = [*pool.map(lambda view: self.visit(view, "en", USUAL, WIDTHS[2:3]), ring)]
                 ring = []
                 for view in seen if deep < DEEP else ():
                     alike: dict[str, int] = {}
@@ -239,7 +251,7 @@ class Sweep:
             mine = [view for view in every if not view.broken and view.number % self.share[1] == self.share[0] - 1]
 
             def again(view: View) -> View:
-                for look in (LOOKS[view.number % len(LOOKS)], {}):  # The glass skin shows some buttons only under a pointer.
+                for look in (LOOKS[view.number % len(LOOKS)], USUAL):  # The glass skin shows some buttons only under a pointer.
                     other = View(view.start, view.way, view.number)
                     self.visit(other, LANGUAGES[1 + view.number % 4], look, WIDTHS)
                     if not other.broken:
@@ -254,6 +266,8 @@ class Sweep:
     def close(self) -> None:
         for browser in self.browsers:
             browser.close()
+        for stand in self.clean:
+            stand.close()
         while self.ready:
             self.ready.popleft().result().close()
         self.makers.shutdown()

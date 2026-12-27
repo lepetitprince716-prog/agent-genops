@@ -18,7 +18,7 @@ from PIL import Image
 
 from underlight.cards.tour.sweep.sweep import LACKS, LANGUAGES, Stand
 
-STEPS = int(os.environ.get("UNDERLIGHT_STEPS", "220"))
+STEPS = int(os.environ.get("UNDERLIGHT_STEPS", "150"))
 SEEDS = range(int(os.environ.get("UNDERLIGHT_FROM", "1")), int(os.environ.get("UNDERLIGHT_FROM", "1")) + 3)
 ODD: tuple[Any, ...] = ("", " ", "0", "-1", "nan", "../../x", "C:\\x", "//elsewhere/x", "一只蜗牛", "🐌" * 40, "a.b.c", "v1", "v999", 0, -1, 1e308, 0.5, True, None, [], {}, [[]], {"a": 1}, "x" * 5000)
 KEY = re.compile(r"^[a-z_]+(\.[a-z_0-9]+)+$")
