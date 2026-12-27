@@ -12,6 +12,8 @@ const watch = root => { eye.roots.push(root); looks.observe(root, watched) }
 watch(document)
 const { attachShadow } = Element.prototype, { fetch } = window
 Element.prototype.attachShadow = function (given) { const root = attachShadow.call(this, given); watch(root); return root }
+const { drawImage } = CanvasRenderingContext2D.prototype
+CanvasRenderingContext2D.prototype.drawImage = function (...given) { if (isSeen(this.canvas)) eye.changed = performance.now(); return drawImage.apply(this, given) }
 window.fetch = async (...given) => {
   eye.asked++
   try { return await fetch(...given) } finally { setTimeout(() => { eye.asked--; eye.answered = performance.now() }) }
