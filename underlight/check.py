@@ -23,6 +23,7 @@ LIMIT = 480
 THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
 # A test that needs a certain computer pretends it itself. All others see one of these, and one that passes on the small one alone is found by the large one.
 COMPUTERS = {name: json.dumps({"card": f"a {name} card", "card_gb": card, "memory_gb": memory, "model_folders": []}) for name, card, memory in (("small", 3, 4), ("large", 24, 64))}
+SLOWER: dict[str, str] = {}
 WATCHED = """
 import faulthandler, os, sys, unittest
 faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True)
@@ -95,7 +96,7 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     # A file instead of a pipe: a program that a test left behind would keep a pipe open for ever.
     with tempfile.TemporaryFile() as told:
         try:
-            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**THREADS, "UNDERLIGHT_TESTS": "1", "UNDERLIGHT_PRETEND": COMPUTERS["small"], **os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
+            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**THREADS, "UNDERLIGHT_TESTS": "1", "UNDERLIGHT_PRETEND": COMPUTERS["small"], **os.environ, **SLOWER, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
         except subprocess.TimeoutExpired:
             code = None
         told.seek(0)
@@ -119,9 +120,12 @@ def main() -> int:
     asked.add_argument("parts", nargs="*", metavar="part")
     asked.add_argument("--share", type=share, default=(1, 1), metavar="1/5")
     asked.add_argument("--computer", choices=[*COMPUTERS], default="small", help="what the tests take this computer for")
+    asked.add_argument("--slower", type=int, default=0, metavar="6", help="run them on a computer that is so many times slower: a test that hangs on its speed fails every time, and not on a busy morning")
     asked.add_argument("--no-guards", action="store_true", help="leave out tools/guards, which looks at the whole repository")
     asked = asked.parse_args()
     os.environ["UNDERLIGHT_PRETEND"] = COMPUTERS[asked.computer]
+    if asked.slower:
+        SLOWER.update(BUSY=str(asked.slower), PYTHONPATH=os.pathsep.join(filter(None, [str(HERE.parent / "tools" / "guards" / "busy"), os.environ.get("PYTHONPATH", "")])))
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     guards = HERE.parent / "tools" / "guards"

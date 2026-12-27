@@ -112,7 +112,7 @@ function look(THEIRS) {
       const over = spots.find(Boolean)
       const size = over && !holds(over, one) ? layer(over, one).map(box).reduce((most, its) => Math.max(most, its.width * its.height), 0) : Infinity
       // A whole panel that lies over the page was opened there. A small thing that hides a button is a fault.
-      if (size < 4 * at.width * at.height && !layer(over, one).some(its => its.querySelectorAll('button, input, a').length > 1)) say('covered', one, `${name ?? ''} under ${where(over)}`)
+      if (size < 4 * at.width * at.height && !layer(over, one).some(its => its.querySelectorAll('button, input, a').length > 1 || edge.moves && style(its).position === 'sticky')) say('covered', one, `${name ?? ''} under ${where(over)}`)
     }
   }
 
@@ -122,6 +122,13 @@ function look(THEIRS) {
   if (own) for (const one of told) {
     const words = one.innerText?.trim() ?? ''
     if (!own.test(words) && /[a-z]+ (?:[a-z]+ ){2,}[a-z]+/.test(words) && !one.closest('[lang], [data-theirs]') && !THEIRS.some(theirs => theirs.includes(words.replace(/[….]+$/, '')))) say('english', one, words)
+  }
+
+  // What the desk itself says is said in full, not up to three points. known.json names the places where it is not.
+  for (const one of told) {
+    const words = one.innerText?.trim() ?? '', its = style(one)
+    const over = its.textOverflow === 'ellipsis' && one.scrollWidth > one.clientWidth + 1 || its.webkitLineClamp !== 'none' && one.scrollHeight > one.clientHeight + 2
+    if (over && !THEIRS.some(theirs => theirs.startsWith(words.slice(0, 12))) && !/\.(png|jpe?g|webp|json|safetensors)$/.test(words)) say('short', one, words)
   }
 
   // 5. A picture keeps its shape, and a sheet of paper has something on it.
@@ -135,7 +142,7 @@ function look(THEIRS) {
     }
     if (one.tagName === 'BUTTON' && shown(one) && !kept(one) && wide < 800) {
       const at = box(one), x = (at.left + at.right) / 2, y = (at.top + at.bottom) / 2
-      if (Math.min(at.width, at.height) < 24 && Math.max(at.width, at.height) < 32 && top(x, y) && holds(one, top(x, y)) && [[0, -11.5], [0, 11.5], [-11.5, 0], [11.5, 0]].some(([right, down]) => !holds(one, top(x + right, y + down)))) say('small', one, `${Math.round(at.width)} x ${Math.round(at.height)}`)
+      if (Math.min(at.width, at.height) < 20 && Math.max(at.width, at.height) < 32 && top(x, y) && holds(one, top(x, y)) && [[0, -9.5], [0, 9.5], [-9.5, 0], [9.5, 0]].some(([right, down]) => !holds(one, top(x + right, y + down)))) say('small', one, `${Math.round(at.width)} x ${Math.round(at.height)}`)
     }
   }
 

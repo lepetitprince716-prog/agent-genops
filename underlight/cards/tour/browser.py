@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import json
 import re
 import shutil
@@ -104,7 +105,8 @@ class Browser:
             return
         act = self._answers.get(path.rsplit("/", 1)[-1]) if request["method"] == "POST" else None
         if act is None:
-            await self._ask("Fetch.continueRequest", requestId=id)
+            with contextlib.suppress(PageFailed):  # The page may have gone on meanwhile, and its questions with it.
+                await self._ask("Fetch.continueRequest", requestId=id)
             return
         body = request.get("postData") or (await self._ask("Fetch.getRequestPostData", requestId=id)).get("postData", "{}") if request.get("hasPostData") else "{}"
         answer = await self._loop.run_in_executor(None, act, json.loads(body))

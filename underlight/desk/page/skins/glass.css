@@ -102,6 +102,7 @@
   &[data-page=training] {
     --sheet: var(--slate); --lit: var(--clear); --folded: color-mix(in srgb, var(--sheet) 34%, transparent); --coming: color-mix(in srgb, var(--sheet) 18%, transparent); --ink: var(--text); --lit-soft: var(--soft); --page: var(--tint); --key: var(--text); --key-ink: var(--room); --halo: 0 18px 50px rgb(0 8 12 / .42), var(--rim-light); --side-shadow: transparent;
     & .sheet { border-radius: 20px; backdrop-filter: var(--frost) }
+    & .inside > footer { --lit: color-mix(in srgb, var(--sheet) 95%, var(--ground)) }
     & .picked .word { margin-inline-start: -10px; padding: 2px 10px; border-radius: 9px; background: var(--tint-more) }
     & .slip { border-radius: 14px; background: var(--tint); color: var(--text); box-shadow: none; --you-soft: var(--soft) }
     & .paper { border-radius: 14px }

@@ -14,12 +14,13 @@ import sys
 import tempfile
 import time
 from collections import deque
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from threading import Lock, local
 from typing import Any
-from urllib.request import Request, urlopen
 
 from underlight.cards.tour.browser import Browser, PageFailed
 
@@ -65,7 +66,7 @@ class Stand:
         if laid:
             for name in ("output", "user", "input"):
                 shutil.copytree(laid / name, self.base / name, dirs_exist_ok=True)
-        self.told = 0
+        self.told, self.lines = 0, local()
         self.said = (self.base / "log.txt").open("wb")
         self.program = subprocess.Popen([sys.executable, "-B", str(HERE / "stand.py"), str(self.base)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.said, encoding="utf-8")
         assert self.program.stdout
@@ -74,18 +75,30 @@ class Stand:
             raise RuntimeError((self.base / "log.txt").read_text(encoding="utf-8")[-3000:])
 
     def do(self, name: str, /, _language: str = "en", _door: str = "page", **given: Any) -> dict[str, Any]:
-        asked = Request(f"{self.address}/underlight/do/{name}?language={_language}", json.dumps(given).encode(), {"X-Underlight": "1", "X-Underlight-Door": _door, "Content-Type": "application/json"})
-        with urlopen(asked, timeout=60) as answer:
-            told: dict[str, Any] = json.load(answer)
+        told: dict[str, Any] = self.ask(f"/underlight/do/{name}?language={_language}", json.dumps(given).encode(), {"X-Underlight": "1", "X-Underlight-Door": _door, "Content-Type": "application/json"})
         return told
 
+    def ask(self, path: str, body: bytes | None = None, headers: dict[str, str] | None = None) -> Any:
+        """One line for all questions of a thread: Windows has no more than sixteen thousand of them in two minutes."""
+        if hasattr(self.lines, "one"):
+            with contextlib.suppress(ConnectionError, HTTPException):  # The other end lays down after a minute of silence.
+                return self._ask(path, body, headers)
+        self.lines.one = HTTPConnection(self.address.removeprefix("http://"), timeout=60)
+        return self._ask(path, body, headers)
+
+    def _ask(self, path: str, body: bytes | None, headers: dict[str, str] | None) -> Any:
+        self.lines.one.request("GET" if body is None else "POST", path, body, headers or {})
+        answer = self.lines.one.getresponse()
+        said = answer.read()
+        if answer.status >= 400:
+            raise RuntimeError(f"{path}: {answer.status} {said[:300]!r}")
+        return json.loads(said or b"null")
+
     def touched(self) -> bool:
-        with urlopen(f"{self.address}/stand/touched", timeout=60) as answer:
-            return bool(json.load(answer))
+        return bool(self.ask("/stand/touched"))
 
     def hold(self, gate: str) -> None:
-        with urlopen(Request(f"{self.address}/stand/{gate}", b""), timeout=60):
-            pass
+        self.ask(f"/stand/{gate}", b"")
 
     def lay(self) -> None:
         """What a desk holds after a week: a row of pictures, a change, a wall, one that failed."""
@@ -152,9 +165,51 @@ class View:
 
 STARTS = {
     "the desk": "/underlight/", "on its way": "/underlight/", "refused": "/underlight/", "one picture": "/underlight/#{sheet}", "the training": "/underlight/training/",
+    "nothing here yet": "/underlight/", "upright and flat": "/underlight/", "one upright": "/underlight/#{sheet}", "a question": "/underlight/", "pictures to learn from": "/underlight/training/",
 }
-GATES = {"on its way": "hold", "refused": "refuse"}
-"""What ComfyUI does with the drawing that was asked for just before the page opened."""
+
+
+def held(gate: str) -> Callable[[Stand], None]:
+    def scene(stand: Stand) -> None:
+        stand.hold(gate)
+        stand.do("draw", idea=LONG)
+    return scene
+
+
+def odd_shapes(stand: Stand) -> None:
+    for wide, high in ((1536, 640), (832, 1216)):
+        stand.done(stand.do("draw", idea=LONG, settings={"width": wide, "height": high})["result"]["sheet"])
+
+
+def one_upright(stand: Stand) -> None:
+    sheet = stand.do("list_sheets")["result"]["sheets"][0]["id"]
+    for _ in range(3):
+        stand.do("draw", idea=LONG, sheet=sheet, settings={"width": 832, "height": 1216})
+        stand.done(sheet)
+
+
+def to_learn_from(stand: Stand) -> None:
+    batch = stand.base / "user" / "underlight" / "training" / "incoming" / "ab12"
+    batch.mkdir(parents=True, exist_ok=True)
+    for picture in [*(stand.base / "output").rglob("*.png")][:8]:
+        shutil.copy2(picture, batch / picture.name)
+    task = stand.do("train_dropped", batch="ab12", name="Dots")["result"]["task"]
+    stand.do("wait", _door="shell", id=task)
+
+
+SCENES: dict[str, Callable[[Stand], Any]] = {
+    "on its way": held("hold"), "refused": held("refuse"), "nothing here yet": lambda stand: stand.hold("bare"), "upright and flat": odd_shapes, "one upright": one_upright, "pictures to learn from": to_learn_from,
+}
+"""What happened before the page opened."""
+
+
+def ask(stand: Stand) -> None:
+    papers = stand.do("list_sheets")["result"]["sheets"]
+    stand.do("ask_person", _door="chat", question="Which one shall go on the wall beside the window in the kitchen?", choices=[{"words": "The upright one with the lanterns", "sheet": papers[0]["id"]}, {"words": "The other"}])
+
+
+THEN: dict[str, Callable[[Stand], Any]] = {"a question": ask}
+"""What happens once the page is open."""
 
 
 class Sweep:
@@ -191,6 +246,9 @@ class Sweep:
         path, _, sheet = self.starts[view.start].format(sheet=self.sheet).partition("#")
         browser.open(f"{stand.address}{path}?language={language}" + (f"#{sheet}" if sheet else ""))
         browser.until("return document.body && !document.body.classList.contains('opening') && document.body.innerText.trim().length > 40", what="the page")
+        if view.start in THEN:
+            THEN[view.start](stand)
+            time.sleep(0.4)
         browser.js(STILL)
         for press in view.way:
             with contextlib.suppress(PageFailed):  # On a busy computer an answer takes a moment.
@@ -201,13 +259,12 @@ class Sweep:
         return True
 
     def visit(self, view: View, language: str, look: dict[str, str], widths: tuple[tuple[int, int], ...]) -> View:
-        browser, stand = self.browser(), self.stand()
+        browser, stand = self.browser(), Stand() if view.start == "nothing here yet" else self.stand()
         try:
             stand.do("choose", language=language, **look)
             stand.touched()
-            if view.start in GATES:
-                stand.hold(GATES[view.start])
-                stand.do("draw", idea=LONG)
+            if view.start in SCENES:
+                SCENES[view.start](stand)
             browser.ask("Emulation.setDeviceMetricsOverride", width=980, height=1163, deviceScaleFactor=1, mobile=False)
             if not self.go(browser, stand, view, language):
                 view.broken = "the way there is gone"
@@ -225,7 +282,7 @@ class Sweep:
         except (PageFailed, TimeoutError) as error:
             view.broken = f"{type(error).__name__}: {error}"
         finally:
-            if view.start in GATES or view.broken or stand.faults() or stand.touched():
+            if view.start in {*SCENES, *THEN} or view.broken or stand.faults() or stand.touched():
                 self.makers.submit(stand.close)
             else:
                 self.clean.append(stand)

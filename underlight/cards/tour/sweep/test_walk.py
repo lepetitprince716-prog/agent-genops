@@ -11,7 +11,6 @@ import re
 import unittest
 from pathlib import Path
 from typing import Any
-from urllib.request import Request, urlopen
 
 import numpy as np
 from PIL import Image
@@ -60,12 +59,9 @@ def odd_files(folder: Path) -> list[Path]:
 class Walker:
     def __init__(self, stand: Stand, seed: int) -> None:
         self.stand, self.chance, self.log = stand, random.Random(seed), []  # type: ignore[var-annotated]
-        with urlopen(f"{stand.address}/underlight/operations", timeout=30) as answer:
-            self.operations = {one["name"]: one["schema"] for one in json.load(answer) if one["name"] not in ENDS}
-        with urlopen(Request(f"{stand.address}/underlight/operations", headers={"X-Underlight-Door": "shell"}), timeout=30) as answer:
-            self.typed = {one["name"] for one in json.load(answer)}
-        with urlopen(f"{stand.address}/stand/writing", timeout=30) as answer:
-            self.writing = {*json.load(answer)}
+        self.operations = {one["name"]: one["schema"] for one in stand.ask("/underlight/operations") if one["name"] not in ENDS}
+        self.typed = {one["name"] for one in stand.ask("/underlight/operations", headers={"X-Underlight-Door": "shell"})}
+        self.writing = {*stand.ask("/stand/writing")}
         self.moved: set[str] = set()
 
     def world(self) -> None:

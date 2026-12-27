@@ -68,7 +68,7 @@ class MadeUp:
         self.waiting: list[tuple[str, dict[str, Any]]] = []
         self.ears: dict[str, web.WebSocketResponse] = {}
         self.handlers: list[Any] = []
-        self.refuses = self.touched = False
+        self.refuses = self.touched = self.bare = False
         self.app[MADE_UP] = self
         self.gate = asyncio.Event()
         self.gate.set()
@@ -198,11 +198,11 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
     routes.get("/api/ws")(ears)
     routes.get("/ws")(ears)
 
-    @routes.post("/stand/{gate:hold|go|refuse}")
+    @routes.post("/stand/{gate:hold|go|refuse|bare}")
     async def hold(asked: web.Request) -> web.Response:
         """A drawing waits at `hold` until `go`, so that a test sees the desk while something is on its way. After `refuse` ComfyUI takes no graph any more."""
         gate = asked.match_info["gate"]
-        comfy.refuses = gate == "refuse"
+        comfy.refuses, comfy.bare = gate == "refuse", gate == "bare"
         comfy.gate.clear() if gate == "hold" else comfy.gate.set()
         return web.json_response({})
 
@@ -294,7 +294,7 @@ def shut_in(base: Path) -> None:
         if cuts.into and (event in changes or event == "open" and isinstance(given[1], str) and set(given[1]) & set("wx")):
             cuts.take(base, str(given[0]) if event == "open" else "")
         if event in {"subprocess.Popen", "os.startfile", "os.system", "os.exec", "os.posix_spawn"}:
-            raise FileNotFoundError(f"no program starts here: {given[0]}")
+            raise FileNotFoundError(f"no program starts here: {given[0] or 'it'}")
         if event == "socket.connect" and isinstance(given[1], tuple) and str(given[1][0]) not in {"127.0.0.1", "::1", "localhost"}:
             raise ConnectionRefusedError("no other computer is reached from here")
         if event == "socket.getaddrinfo" and str(given[0]) not in {"127.0.0.1", "::1", "localhost", "None"}:
@@ -307,7 +307,7 @@ def shut_in(base: Path) -> None:
     sys.addaudithook(watch)
 
 
-def open_every_door(base: Path) -> None:
+def open_every_door(base: Path, comfy: MadeUp) -> None:
     """The pack as ComfyUI loads it, with every model of the list at hand."""
     from importlib import import_module
 
@@ -339,7 +339,7 @@ def open_every_door(base: Path) -> None:
     progress.ask = ask_or_stop
     look = folders.look_up
     for one in (folders, *others):  # An empty file stands for gigabytes.
-        vars(one)["look_up"] = lambda known, file: (path, True) if (path := look(known, file)[0]) else (None, False)
+        vars(one)["look_up"] = lambda known, file: (path, True) if not comfy.bare and (path := look(known, file)[0]) else (None, False)
 
 
 async def serve(base: Path, port: int = 0) -> None:
@@ -352,7 +352,7 @@ async def serve(base: Path, port: int = 0) -> None:
     shut_in(base)
     comfy = MadeUp(base, port)
     stand_in_modules(base, port, comfy)
-    open_every_door(base)
+    open_every_door(base, comfy)
     comfy.app.add_routes(own_doors(comfy))
     comfy.app.add_routes(comfy.routes)
     runner = web.AppRunner(comfy.app, access_log=None)

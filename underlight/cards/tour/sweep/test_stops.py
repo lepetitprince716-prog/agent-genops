@@ -6,7 +6,6 @@ import shutil
 import unittest
 from pathlib import Path
 from typing import Any
-from urllib.request import Request, urlopen
 
 from PIL import Image
 
@@ -14,11 +13,6 @@ from underlight.cards.tour.sweep.sweep import Stand
 from underlight.cards.tour.sweep.test_walk import Walker
 
 PICTURES = 5
-
-
-def post(stand: Stand, path: str) -> None:
-    with urlopen(Request(f"{stand.address}{path}", b""), timeout=30):
-        pass
 
 
 def known(user: Path) -> set[str]:
@@ -77,7 +71,7 @@ class Stops(unittest.TestCase):
         for after in range(1, PICTURES + 3):
             stand = self.stand()
             self.give(stand)
-            post(stand, f"/stand/stop/{after}")
+            stand.ask(f"/stand/stop/{after}", b"")
             begun = stand.do("train_dropped", batch="ab12", name="Dots")
             self.assertTrue(begun["ok"], begun)
             with self.subTest(after=after):
@@ -103,14 +97,13 @@ class Stops(unittest.TestCase):
             papers = walker.sheets()
             given = {one: walker.fits(one, its, papers[0]) for one, its in schema["properties"].items() if one in schema["required"]}
             before = known(stand.base / "user")
-            post(stand, f"/stand/cuts/{name}")
+            stand.ask(f"/stand/cuts/{name}", b"")
             stand.do(name, **given)
             for task in self.tasks(stand):
                 stand.do("stop", id=task["id"])
             self.ended(stand)
             stand.done(papers[0]["id"])
-            with urlopen(Request(f"{stand.address}/stand/cuts/", b""), timeout=30) as answer:
-                in_place = json.load(answer)
+            in_place = stand.ask("/stand/cuts/", b"")
             stay = before & known(stand.base / "user")
             with self.subTest(operation=name):
                 self.assertEqual(in_place, [], "written in place: whoever reads it now, or finds it after the computer went out, has half a file")
@@ -120,8 +113,7 @@ class Stops(unittest.TestCase):
         self.assertGreater(seen, 60)
 
     def writing(self, stand: Stand) -> set[str]:
-        with urlopen(f"{stand.address}/stand/writing", timeout=30) as answer:
-            return {*json.load(answer)}
+        return {*stand.ask("/stand/writing")}
 
 
 if __name__ == "__main__":
