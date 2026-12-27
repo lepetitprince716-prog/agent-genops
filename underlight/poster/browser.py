@@ -8,10 +8,11 @@ import os
 import posixpath
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -330,6 +331,16 @@ class _Browser:
             raise
         finally:
             watchdog.cancel()
+
+
+def start_quiet(command: list[str]) -> tuple[subprocess.Popen, Callable[[], None]]:
+    """A browser somebody else speaks to, and what to call once it is closed. On Windows it ends with this Python, whatever ends that."""
+    if sys.platform == "win32":
+        from .windows_job import start_quiet
+
+        process, job = start_quiet(command)
+        return process, job.close
+    return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), lambda: None
 
 
 @contextmanager

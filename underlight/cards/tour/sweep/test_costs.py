@@ -4,13 +4,19 @@ costs.json holds what each took. One that takes half as much again is red, and s
 `python -m underlight.cards.tour.sweep.test_costs --count` writes it anew."""
 from __future__ import annotations
 
+import contextlib
 import json
+import os
+import socket
 import sys
+import threading
 import time
 import unittest
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from underlight.cards.tour.browser import Browser
 from underlight.cards.tour.sweep.sweep import STILL, Stand
@@ -23,31 +29,60 @@ ABOUT_THIS_COMPUTER = {"check_computer", "list_ai", "list_comfyui"}
 """They look at the drives of the real one, so everybody counts something else."""
 
 
+@contextlib.contextmanager
+def an_ear() -> Iterator[tuple[Stand, list[str]]]:
+    """What starts inside believes that this computer has a proxy, as many have one. Whatever that hears would have gone to another computer."""
+    heard: list[str] = []
+
+    def listen() -> None:
+        with contextlib.suppress(OSError):
+            while True:
+                with ear.accept()[0] as caller:
+                    caller.settimeout(5)
+                    heard.append(caller.recv(200).decode(errors="replace").split("\r\n")[0])
+
+    with socket.create_server(("127.0.0.1", 0)) as ear:
+        threading.Thread(target=listen, daemon=True).start()
+        there = "http://127.0.0.1:{}".format(ear.getsockname()[1])
+        with mock.patch.dict(os.environ, {name: there for name in ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")}):
+            stand = Stand()
+        try:
+            yield stand, heard
+        finally:
+            stand.close()
+
+
 def counted() -> dict[str, dict[str, int]]:
-    stand = Stand()
-    try:
-        for number in range(SHEETS):
-            stand.do("draw", idea=f"a boat {number}")
-        for paper in stand.do("list_sheets")["result"]["sheets"]:
-            stand.done(paper["id"])
-        costs: dict[str, dict[str, int]] = {}
-        if has_browser():
-            costs |= of_the_page(stand)
-        walker = Walker(stand, 1)
-        for name, schema in sorted(walker.operations.items()):
-            if name in walker.writing or name in ABOUT_THIS_COMPUTER:
-                continue
-            given = {one: walker.fits(one, its, walker.sheets()[-1]) for one, its in schema["properties"].items() if one in schema["required"]}
-            stand.do(name, **given)  # What is read once and kept is not counted.
-            stand.ask("/stand/work")
-            tries = []
-            for _ in range(3):  # The desk also does something of its own now and then. The cheapest of three has none of it.
-                stand.do(name, **given)
-                tries.append(stand.ask("/stand/work"))
-            costs[name] = {what: min(one.get(what, 0) for one in tries) for what in tries[0]}
-        return costs
-    finally:
-        stand.close()
+    with an_ear() as (stand, heard):
+        costs = costs_of(stand)
+    if heard:
+        raise AssertionError(f"the stand reached another computer: {heard}")
+    return costs
+
+
+def costs_of(stand: Stand) -> dict[str, dict[str, int]]:
+    for number in range(SHEETS):
+        stand.do("draw", idea=f"a boat {number}")
+    for paper in stand.do("list_sheets")["result"]["sheets"]:
+        stand.done(paper["id"])
+    costs: dict[str, dict[str, int]] = {}
+    if has_browser():
+        costs |= of_the_page(stand)
+    walker = Walker(stand, 1)
+    for name, schema in sorted(walker.operations.items()):
+        if name in walker.writing or name in ABOUT_THIS_COMPUTER:
+            continue
+        given = {one: walker.fits(one, its, walker.sheets()[-1]) for one, its in schema["properties"].items() if one in schema["required"]}
+        first = stand.do(name, **given)  # What is read once and kept is not counted.
+        if first.get("trouble", {}).get("code") == "our_fault":  # Without torch it breaks off early, and that would be counted as cheap.
+            continue
+        stand.ask("/stand/work")
+        tries = []
+        for _ in range(3):  # The desk also does something of its own now and then. The cheapest of three has none of it.
+            stand.do(name, **given)
+            tries.append(stand.ask("/stand/work"))
+        costs[name] = {what: min(one.get(what, 0) for one in tries) for what in tries[0]}
+    return costs
 
 
 def of_the_page(stand: Stand) -> dict[str, dict[str, int]]:

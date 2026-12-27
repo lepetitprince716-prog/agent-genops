@@ -7,7 +7,6 @@ import contextlib
 import json
 import re
 import shutil
-import subprocess
 import tempfile
 import threading
 import time
@@ -19,7 +18,8 @@ from .. import posters
 
 WIDE, HIGH = 980, 1163
 """The pane beside a conversation, where the page is used most."""
-_FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--hide-scrollbars", "--remote-debugging-port=0")
+_FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--remote-debugging-port=0")
+"""The page is drawn by the processor: the card may be full of a picture or a training."""
 _KEPT = re.compile(r"^\w+://[^/]+(/api)?/settings(/|$)")
 _SETTINGS = {"Comfy.TutorialCompleted": True, "Comfy.VueNodes.Enabled": True, "Comfy.Locale": "en", "Comfy.Workflow.Persist": False, "Comfy.Workflow.ShowMissingModelsWarning": False, "Comfy.Workflow.ShowMissingNodesWarning": False}
 _DEEP = """
@@ -43,10 +43,7 @@ class Browser:
         self._profile = Path(tempfile.mkdtemp(prefix="underlight-tour-"))
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, daemon=True).start()
-        self._program = subprocess.Popen(
-            [program(wanted), *_FLAGS, *posters.SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        self._program, self._let_go = posters.start_quiet([program(wanted), *_FLAGS, *posters.SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"])
         self._waiting: dict[int, asyncio.Future[Any]] = {}
         self._count, self._session, self._answers = 0, "", {}
         self.said: list[str] = []
@@ -197,5 +194,6 @@ class Browser:
         except Exception:  # whatever holds it, this browser is ours alone
             self._program.kill()
             self._program.wait()
+        self._let_go()
         self._loop.call_soon_threadsafe(self._loop.stop)
         shutil.rmtree(self._profile, ignore_errors=True)

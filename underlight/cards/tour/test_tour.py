@@ -77,11 +77,12 @@ class Beginning(unittest.TestCase):
 
     def test_a_browser_that_does_not_come_up_is_ended_and_leaves_no_folder(self):
         with tempfile.TemporaryDirectory() as folder:
-            program = mock.Mock(**{"poll.return_value": 1})
-            with mock.patch.object(tempfile, "tempdir", folder), mock.patch.object(browser.subprocess, "Popen", return_value=program), self.assertRaises(browser.PageFailed):
+            program, let_go = mock.Mock(**{"poll.return_value": 1}), mock.Mock()
+            with mock.patch.object(tempfile, "tempdir", folder), mock.patch("underlight.poster.browser.start_quiet", return_value=(program, let_go)), self.assertRaises(browser.PageFailed):
                 browser.Browser("a browser")
             self.assertEqual([*Path(folder).iterdir()], [])
         program.kill.assert_called_once()
+        let_go.assert_called_once()
 
 
 class WhatIsSeen(unittest.TestCase):

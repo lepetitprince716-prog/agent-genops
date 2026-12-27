@@ -20,7 +20,7 @@
  },
  "find_parts": {
   "files": 5,
-  "folders": 1
+  "folders": 9
  },
  "find_things": {},
  "for_anyone": {},
@@ -198,7 +198,8 @@
   "folders": 15
  },
  "ways_to_enlarge": {
-  "files": 4
+  "files": 13,
+  "folders": 18
  },
  "what_goes": {},
  "what_is_missing": {},

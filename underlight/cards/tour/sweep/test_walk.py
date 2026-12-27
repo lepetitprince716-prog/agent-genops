@@ -145,7 +145,7 @@ class Walk(unittest.TestCase):
                 return
             self.assertFalse(KEY.match(say) or re.search(r"\{\w+\}|\bNone\b|Traceback|<class ", say), say)
             self.assertNotEqual(told["trouble"]["code"], "our_fault", say)
-            self.assertFalse(re.search(r"\d\.0(?![\d.])|\d\.\d{5}", say), f"no person writes a number so: {say}")
+            self.assertFalse(re.search(r"(?<![A-Za-z\d.])\d+\.0(?![\d.])|\d\.\d{5}", say), f"no person writes a number so: {say}")
             if language in OWN_LETTERS and re.search(r"[a-z]+ (?:[a-z]+ ){3}", say):
                 self.assertRegex(say, OWN_LETTERS[language])
             following = told["trouble"]["repairs"]

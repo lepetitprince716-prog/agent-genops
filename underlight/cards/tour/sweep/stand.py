@@ -294,6 +294,7 @@ def shut_in(base: Path) -> None:
     home = base / "home"
     home.mkdir(exist_ok=True)
     os.environ.update({name: str(home) for name in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "TEMP", "TMP", "TMPDIR")})
+    os.environ.update(NO_PROXY="*", no_proxy="*")  # A proxy of this computer would carry a question out through 127.0.0.1.
     os.environ.update(UNDERLIGHT_TESTS="1", UNDERLIGHT_PRETEND=json.dumps({"card": "NVIDIA GeForce RTX 5080", "card_gb": 16, "memory_gb": 64, "model_folders": []}))
     mine = tuple(os.path.normcase(os.path.realpath(place)) + os.sep for place in (base, PACK / ".state"))
     changes = {"os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.link", "os.symlink", "os.truncate", "shutil.rmtree", "shutil.move", "shutil.copyfile", "os.chmod"}

@@ -95,6 +95,18 @@ def start(command: list[str], child_in: int, child_out: int) -> tuple[subprocess
     return process, job
 
 
+def start_quiet(command: list[str]) -> tuple[subprocess.Popen, Job]:
+    """For a browser that is spoken to through a port."""
+    job = Job()
+    try:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=_CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW)
+        job.adopt(process)
+    except BaseException:
+        job.close()
+        raise
+    return process, job
+
+
 def _inheritable(*descriptors: int) -> list[int]:
     handles = [msvcrt.get_osfhandle(descriptor) for descriptor in descriptors]
     for handle in handles:
