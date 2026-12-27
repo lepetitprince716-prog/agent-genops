@@ -2,17 +2,25 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import unquote
 
 from aiohttp import web
 
-from ..hub import Call, Comfy, Trouble, http_door, places, texts
+from ..hub import Call, Comfy, Trouble, http_door, places, settings, texts
 from . import looks, themes, wallpaper
+
+
+def ahead(call: Call, language: str) -> tuple[str, tuple[str, ...]]:
+    """The language `open_page` will answer in, and the letters every first view in it is written with. English takes the Latin ones of the Chinese hand."""
+    language = texts.nearest(language or settings.read(call).get("desk", {}).get("language") or call.language)
+    return language, ("hand-zh-Hans-latin",) if language == "en" else (f"pen-{language}", f"hand-{language}-0", f"hand-{language}-latin")
 
 
 def open_door(server: Any) -> None:
     """The colours every page waits for, and the picture behind them."""
+    http_door.chosen.bring(SimpleNamespace(ahead=ahead))
 
     def call_of(request: web.Request) -> Call:
         start = places.last_start()

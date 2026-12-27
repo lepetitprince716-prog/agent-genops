@@ -82,13 +82,14 @@ async function feel(going) {
   }
 }
 
-export async function ask(name, given = {}) {
+/** `sent`: the same question, on its way already. */
+export async function ask(name, given = {}, sent = null) {
   let going = true
   const slow = setTimeout(() => feel(() => going), 1000)
   try {
-    const answer = await fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
+    const answer = await (sent ?? fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
       method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given)
-    })
+    }))
     return await answer.json().catch(() => ({ ok: false, trouble: broken() }))
   } catch {
     return { ok: false, closed: true, trouble: { code: 'comfy_not_running', facts: {}, say: say('desk.closed'), repairs: [] } }

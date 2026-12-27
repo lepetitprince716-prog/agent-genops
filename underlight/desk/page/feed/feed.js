@@ -1,5 +1,6 @@
 import { h, remember, remembered } from '../dom.js'
 import { ask, say, spoken } from '../server.js'
+import { sentAhead } from '../soon.js'
 import { desk, show, view } from '../state.js'
 
 import { atFeed } from '../at_feed.js'
@@ -75,7 +76,7 @@ const ends = new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersec
 async function load() {
   if (loading || below === '') return
   loading = true
-  const only = liked, { ok, result } = await ask('list_drawn', { before: below ?? '', count: PORTION, liked: only })
+  const only = liked, { ok, result } = await ask('list_drawn', { before: below ?? '', count: PORTION, liked: only }, only || below ? null : sentAhead('list_drawn'))
   loading = false
   if (!ok) return
   if (only !== liked) return load()

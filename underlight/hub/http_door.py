@@ -7,6 +7,7 @@ import json
 import locale
 import mimetypes
 import os
+import posixpath
 import re
 import socket
 import time
@@ -24,6 +25,7 @@ from aiohttp import web
 from . import errands, guests, jobs, operations, paths, pictures, places, requests, texts
 from .call import Call, Door, Missed, Talk
 from .comfy import Comfy, address
+from .handed import Handed
 from .troubles import Trouble
 from .watcher import watch
 
@@ -39,8 +41,13 @@ _SHOWN_AT_ONCE = "private, max-age=3600, stale-while-revalidate=2592000"
 _FOR_GOOD = "private, max-age=31536000, immutable"
 _stamp = ""
 """Of the page's files, as they were when it was last opened."""
+_held: dict[tuple[str, str], tuple[bytes, str]] = {}
+"""The files under that stamp that a page has asked for. To read them from the disk each time takes longer than all else about them."""
+_IMPORTED = re.compile(r"""^(?:import\s*|(?:import|export)\b[^'"`;()=]*?\bfrom\s*)(['"])([^'"]+)\1""", re.M)
 _LOOKS, _BREATHES = 0.2, 10
 """Seconds between two looks for somebody who listens, and between two signs of life on their line."""
+chosen = Handed("desk")
+"""Says in which language the desk is going to speak, and with which letters."""
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 
 
@@ -90,16 +97,24 @@ def open_door(server: Any) -> None:
     @routes.get("/underlight/")
     @ours
     async def page(request: web.Request) -> web.StreamResponse:
-        return await off_the_loop(front_of, PAGE / "index.html")
+        call = call_of(request)
+        return await off_the_loop(lambda: front_of(PAGE / "index.html", *(chosen.ahead(call, request.query.get("language", "")) if chosen else (call.language, ()))))
 
     @routes.get("/underlight/{folder:page|fonts}{stamp:(@[0-9a-f]+)?}/{path:.+}")
     @ours
     async def part(request: web.Request) -> web.StreamResponse:
-        folder = {"page": PAGE, "fonts": FONTS}[request.match_info["folder"]].resolve()
+        stamped = request.match_info["stamp"] == f"@{_stamp}"
+        name = (request.match_info["folder"], request.match_info["path"])
+        if stamped and (held := _held.get(name)):
+            return _said(*held)
+        folder = {"page": PAGE, "fonts": FONTS}[name[0]].resolve()
         path = (folder / request.match_info["path"]).resolve()
         if not path.is_relative_to(folder) or not path.is_file():
             raise web.HTTPNotFound()
-        return _file(path, _FOR_GOOD if request.match_info["stamp"] == f"@{_stamp}" else "no-cache")
+        if not stamped:
+            return _file(path)
+        _held[name] = path.read_bytes(), _kind_of(path)
+        return _said(*_held[name])
 
     @routes.get("/underlight/picture/{sheet}/{version}")
     @ours
@@ -260,12 +275,32 @@ def _is_this_computer(name: str) -> bool:
         return name == "localhost" or name.endswith((".localhost", ".local")) or name == own or name.startswith(own + ".")
 
 
-def front_of(path: Path) -> web.Response:
-    """A page of ours. The two hundred files it brings lie under an address that changes when one of them does, so a browser asks for each only once."""
+def front_of(path: Path, language: str = "en", letters: tuple[str, ...] = ()) -> web.Response:
+    """A page of ours, in the language it is going to speak. The files it brings lie under an address that changes when one of them does, so a browser asks for each only once. Every script of its start is named in its head, or the browser would find them one layer after the other, and so are its `letters`, which it would ask for only once it has laid out the words."""
     global _stamp
-    _stamp = _as_they_are()
-    html = re.sub(r"/underlight/(page|fonts)/", rf"/underlight/\1@{_stamp}/", path.read_text(encoding="utf-8"))
-    return web.Response(text=html, content_type="text/html", headers={"Cache-Control": "no-cache"})
+    now = _as_they_are()
+    if now != _stamp:
+        _held.clear()
+        _stamp = now
+    html = path.read_text(encoding="utf-8").replace('<html lang="en"', f'<html lang="{language}"', 1).replace("/underlight/texts/en", f"/underlight/texts/{language}")
+    ahead = "".join(f'<link rel="modulepreload" href="{address}">\n' for address in scripts_of(html))
+    ahead += "".join(f'<link rel="preload" href="/underlight/fonts/files/{name}.woff2" as="font" type="font/woff2" crossorigin>\n' for name in letters if (FONTS / "files" / f"{name}.woff2").is_file())
+    html = html.replace('<script type="module"', f'{ahead}<script type="module"', 1)
+    return web.Response(text=re.sub(r"/underlight/(page|fonts)/", rf"/underlight/\1@{_stamp}/", html), content_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+def scripts_of(html: str) -> list[str]:
+    """The address of every script a page starts with: those it names, and all that these import."""
+    found = re.findall(r'<script type="module" src="([^"]+)"', html)
+    for address in found:
+        found += [one for one in _imported_by(address) if one not in found]
+    return found
+
+
+def _imported_by(address: str) -> list[str]:
+    _, _, folder, name = address.split("/", 3)
+    text = ({"page": PAGE, "fonts": FONTS}[folder] / name).read_text(encoding="utf-8")
+    return list(dict.fromkeys(posixpath.normpath(posixpath.join(posixpath.dirname(address), told)) for _, told in _IMPORTED.findall(text)))
 
 
 def _as_they_are() -> str:
@@ -279,6 +314,13 @@ def _as_they_are() -> str:
     return seen.hexdigest()
 
 
-def _file(path: Any, keeps: str = "no-cache") -> web.FileResponse:
-    kind = _KINDS.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    return web.FileResponse(path, headers={"Content-Type": kind, "Cache-Control": keeps})
+def _kind_of(path: Path) -> str:
+    return _KINDS.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+
+
+def _said(body: bytes, kind: str) -> web.Response:
+    return web.Response(body=body, headers={"Content-Type": kind, "Cache-Control": _FOR_GOOD})
+
+
+def _file(path: Path) -> web.FileResponse:
+    return web.FileResponse(path, headers={"Content-Type": _kind_of(path), "Cache-Control": "no-cache"})

@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Underlight Sketchiii</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131E22'/%3E%3Crect x='6' y='6' width='20' height='20' rx='3' fill='%23EDF8F4'/%3E%3C/svg%3E">
+<script>{
+  const asked = new URLSearchParams(location.search).get('language') ?? ''
+  const sent = (name, given) => fetch(`/underlight/do/${name}?language=${document.documentElement.lang}`, { method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given) })
+  window.sent = { open_page: sent('open_page', { sheet: location.hash.slice(1), language: asked }), list_drawn: sent('list_drawn', { before: '', count: 16, liked: false }), list_requests: sent('list_requests', {}), list_cast: sent('list_cast', {}) }
+}</script>
+<link rel="preload" href="/underlight/texts/en" as="fetch" crossorigin>
+<link rel="preload" href="/underlight/operations" as="fetch" crossorigin>
 <link rel="preload" href="/underlight/fonts/files/pen-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/underlight/fonts/files/heavy-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/underlight/fonts/faces.css">
