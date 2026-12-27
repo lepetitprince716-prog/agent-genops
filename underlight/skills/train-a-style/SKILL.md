@@ -41,7 +41,7 @@ Without the desk the way is the same with any trainer. Starting values are in [p
 - Before the first picture is shown to you, say that it goes to the company whose AI you are. If they do not want that, use the describer.
 - Read ten of them to the person, chosen at random. If more than one is wrong, write all of them again.
 
-**Train.** Take the recipe that fits the base model and the card, and change nothing in it the first time. About 20 looks at each picture is where styles have come out best; the recipes go a little beyond and keep several versions on the way. The person can use the computer meanwhile, and they can have the card back at any time without losing much. A falling number in the log says that it runs, not that it is good.
+**Train.** Take the recipe that fits the base model and the card, and change nothing in it the first time. How many looks at each picture it takes differs with the base model; the recipe says so and keeps several versions on the way. The person can use the computer meanwhile, and they can have the card back at any time without losing much. A falling number in the log says that it runs, not that it is good.
 
 **Compare.** See the next section.
 
@@ -49,7 +49,7 @@ Without the desk the way is the same with any trainer. Starting values are in [p
 
 ## Has it learnt?
 
-Draw six new ideas that are not among the pictures: a person close up, a person moving, an animal, a plain object, a place, bright light. Same words and same seed in every row; the first column without the style, then one column for each kept version. Put no word about the manner into these prompts, or the words do the work of the style.
+Draw six new ideas that are not among the pictures: a person close up, a person moving, two people, an animal, a plain object, a place in bright light. Same words and same seed in every row; the first column without the style, then one column for each of the last four kept versions. Put no word about the manner into these prompts, or the words do the work of the style.
 
 You trained it, so you do not judge it. You hope that it worked, and that is enough to see it. Say what you notice, broken hands or a lamp in every picture, and then ask the person for each row: does this look like your pictures? This is the second moment in which they are needed.
 

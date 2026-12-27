@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import re
 import secrets
 import shutil
@@ -127,7 +128,7 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
     pictures.mkdir(exist_ok=True)
     traits = read_json(place / "traits.json") or {}
     job = state.load(place)
-    fresh, done = [], 0
+    fresh, used, done = [], [], 0
     refused = [{"source": str(file), "why": "lines", "lines": lines} for file, lines in beside.unread(sources)]
     number = max((p.number for p in job.pictures), default=0)
 
@@ -136,25 +137,32 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
         taken, refusals = tuple(fresh), tuple(refused)
         fresh.clear(), refused.clear()
         state.change(place, lambda now: replace(now, pictures=(*now.pictures, *taken), refused=(*now.refused, *refusals)))
+        while used:
+            used.pop().unlink(missing_ok=True)
 
-    for source in sources:
-        try:
-            made = imaging.prepare(source, pictures / f"{number + 1:04d}", _AREA)
-            traits[made.file] = imaging.traits(pictures / made.file)
-            number += 1
-            fresh.append(state.Picture(number, made.file, str(source), made.width, made.height, made.changes, repeats=beside.repeats_of(source), **beside.as_theirs(beside.words_of(source), job.recipe["words"]["form"], job.trigger)))
-        except imaging.Unreadable as why:
-            refused.append({"source": str(source), "why": why.args[0]})
-        except OSError as error:
-            if shutil.disk_usage(place).free < 50_000_000:
-                raise Trouble("training_disk_full", needs="1") from error
-            refused.append({"source": str(source), "why": "broken"})
-        if source.is_relative_to(place.parent / INCOMING):
-            source.unlink(missing_ok=True)
-        done += 1
-        progress.at(done)
-        if done % 50 == 0:
+    try:
+        for source in sources:
+            try:
+                made = imaging.prepare(source, pictures / f"{number + 1:04d}", _AREA)
+                traits[made.file] = imaging.traits(pictures / made.file)
+                number += 1
+                fresh.append(state.Picture(number, made.file, str(source), made.width, made.height, made.changes, repeats=beside.repeats_of(source), **beside.as_theirs(beside.words_of(source), job.recipe["words"]["form"], job.trigger)))
+            except imaging.Unreadable as why:
+                refused.append({"source": str(source), "why": why.args[0]})
+            except OSError as error:
+                if shutil.disk_usage(place).free < 50_000_000:
+                    raise Trouble("training_disk_full", needs="1") from error
+                refused.append({"source": str(source), "why": "broken"})
+            if source.is_relative_to(place.parent / INCOMING):
+                used.append(source)
+            done += 1
+            progress.at(done)
+            if done % 50 == 0:
+                keep()
+    except BaseException:
+        with contextlib.suppress(OSError):
             keep()
+        raise
     keep()
     for batch in {place.parent / INCOMING / source.relative_to(place.parent / INCOMING).parts[0] for source in sources if source.is_relative_to(place.parent / INCOMING)}:
         shutil.rmtree(batch, ignore_errors=True)

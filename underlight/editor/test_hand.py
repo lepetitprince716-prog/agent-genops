@@ -33,7 +33,7 @@ class Hand(unittest.TestCase):
                 Path(folder, name).write_text((HERE / name).read_text(encoding="utf-8").replace("/scripts/app.js", "./page.js"), encoding="utf-8")
             for name, code in STAND_INS.items():
                 Path(folder, name).write_text(code, encoding="utf-8")
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text("import './page.js'\n" + script, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(done.stderr, "")

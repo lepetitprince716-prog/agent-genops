@@ -66,7 +66,7 @@ met ourselves.
 Search https://github.com/Comfy-Org/ComfyUI/issues (and the issues of the node pack involved)
 for the exact error line. To ask, include:
 
-- `comfy.py doctor --json` output (versions, devices, launch flags);
+- `comfy.py --json doctor` output (versions, devices, launch flags);
 - the full error from the log, not a screenshot;
 - the workflow as an API-format JSON;
 - what changed since it last worked.

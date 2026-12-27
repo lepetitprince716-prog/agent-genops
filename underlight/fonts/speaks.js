@@ -1,11 +1,8 @@
 /** Whose language a line is in, and where a Chinese or Japanese line may break. What somebody wrote is set in one face, whatever the page speaks. */
 const signs = (encoding, from, to, trails) => {
-  const read = new TextDecoder(encoding), found = new Set()
-  for (let lead = from; lead <= to; lead++) for (const trail of trails) {
-    const sign = read.decode(new Uint8Array([lead, trail]))
-    if (/^\p{sc=Han}$/u.test(sign)) found.add(sign)
-  }
-  return found
+  // a line break behind each pair, so that one without a sign takes nothing of the next
+  const pairs = span(from, to).flatMap(lead => trails.flatMap(trail => [lead, trail, 10]))
+  return new Set(new TextDecoder(encoding).decode(new Uint8Array(pairs)).match(/^\p{sc=Han}$/gmu))
 }
 const span = (from, to) => Array.from({ length: to - from + 1 }, (_, at) => from + at)
 let simple, full, japan

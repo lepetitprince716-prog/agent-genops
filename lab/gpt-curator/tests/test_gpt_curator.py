@@ -373,7 +373,7 @@ class SchemaAndBackendTests(unittest.TestCase):
             outputs.append(out)
             if len(outputs) == 1:
                 return subprocess.CompletedProcess(argv, 1, "", "HTTP 503")
-            out.write_text("not json" if len(outputs) == 2 else json.dumps(response))
+            out.write_text("not json" if len(outputs) == 2 else json.dumps(response), encoding="utf-8")
             return subprocess.CompletedProcess(argv, 0, "", "")
 
         with patch("gpt_curator.gpt_backend.subprocess.run", side_effect=invoke) as process:

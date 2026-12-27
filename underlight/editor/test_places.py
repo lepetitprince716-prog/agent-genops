@@ -97,7 +97,7 @@ class Places(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(HERE / "places.js", folder)
             Path(folder, "table.js").write_text("export const markOf = graph => graph?.extra?.underlight", encoding="utf-8")
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(TRY, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(done.stderr, "")

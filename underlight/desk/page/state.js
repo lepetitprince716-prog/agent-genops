@@ -1,6 +1,7 @@
 import { joined } from './held.js'
 
-/** What the server last said, and the words and settings the person has not sent yet. */
+/** What the server last said, and the words and settings the person has not sent yet.
+ * @type {{ sheet: Served.Sheet | null, trouble: Served.Trouble | null, [name: string]: any }} */
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], answered: '', trouble: null, offers: new Set(),
@@ -21,6 +22,13 @@ export function show() {
     // one part that breaks leaves the others standing
     for (const draw of views) try { draw(desk) } catch (error) { setTimeout(() => { throw error }) }
   })
+}
+
+/** Tells the person why there was no answer. */
+export function refused({ closed, trouble }) {
+  if (closed) desk.closed = true
+  else desk.trouble = trouble
+  show()
 }
 
 /** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. A file for a card of one's own is chosen on the card. */

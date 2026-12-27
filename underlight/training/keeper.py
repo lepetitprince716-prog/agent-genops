@@ -22,7 +22,7 @@ if __name__ == "__main__":
         module.__path__ = [str(folder)]
     __package__ = "underlight.training"
 
-from ..hub import Comfy, Refused, Repair, Trouble
+from ..hub import Comfy, Refused, Repair, Trouble  # guards: run as a file of its own, it first has to say what package it is in
 from . import card, measured, recipes, state, trainers
 from .files import Lock, read_json, write_json
 from .trainers import Plan, Seen, about, handing, hearing
@@ -219,7 +219,7 @@ class Keeper:
         if run.seconds_per_step and not run.rehearsal:
             measured.remember(self.data / "training", {
                 "trainer": self.plan.trainer, "version": self.plan.version, "house": self.plan.house, "base": self.plan.base, "card": run.card, "gb": run.card_gb, **measured.shape(self.plan.values),
-                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": not self.tries, "date": f"{datetime.now():%Y-%m-%d}",
+                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": not self.tries, "date": f"{datetime.now().astimezone():%Y-%m-%d}",
             })
 
     def _note(self, seen: Seen) -> None:

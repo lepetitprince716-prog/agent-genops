@@ -9,10 +9,7 @@ try:
     import comfy.options
 
     comfy.options.enable_args_parsing()
-    import torch
-
     from underlight.ink import nodes
-    from underlight.ink.node import Ink
 except ImportError as error:
     raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
 

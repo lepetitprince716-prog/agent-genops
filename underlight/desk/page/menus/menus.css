@@ -36,8 +36,9 @@
 .menu-row.now { background: var(--lifted); --quiet: var(--here) }
 .menu-row:not(.now):has(> .menu-take:hover) { background: color-mix(in srgb, var(--text) 8%, transparent) }
 .menu-take { grid-column: 1; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 6px; text-align: start; color: inherit; border-radius: 10px; & > span:last-child { min-width: 0 } }
-.menu-take b { display: block; font: var(--type-word); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.menu-take small { display: block; font: var(--type-small); color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.menu-take :is(b, small) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere }
+.menu-take b { font: var(--type-word); font-weight: 600 }
+.menu-take small { font: var(--type-small); color: var(--quiet) }
 .menu-face { flex: none; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--lifted); & img { display: block; width: 100%; height: 100%; object-fit: cover } }
 .menu-sign { width: 40px; height: 40px; display: grid; place-items: center; color: var(--quiet); border-radius: 5px; & svg { width: 20px; height: 20px } }
 .menu-sign.heart { grid-column: 3 }

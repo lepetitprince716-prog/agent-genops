@@ -16,7 +16,6 @@ try:
     comfy.options.enable_args_parsing()
     import folder_paths
     import nodes as core
-    import torch
 
     from underlight.beyond import painting
     from underlight.circle import cutting, pixels

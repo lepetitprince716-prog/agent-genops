@@ -185,12 +185,13 @@ export function gradeOver(version, name, width, card, away) {
 
   const key = h('button', { type: 'button', class: 'key', onclick: keep }, h('span', {}, say('grade.keep')))
   async function keep() {
+    const sheet = desk.sheet
     key.disabled = true
     if (rests(said) && !cube) { close(); await putOnTop(first); return away() }
     // only what is different from what lies there is the person's own
     const lies = standsOn(top(), card.id), now = { ...said, cube: cube?.name ?? '', ...cube && { cube_amount: amount }, ...model.id === 'picture' && { place, ...place && { only_there: onlyThere } } }
     const changed = Object.fromEntries(Object.entries(now).filter(([name, value]) => value !== (lies[name] ?? RESTS[name] ?? 0)))
-    if (await sendOrKeep('draw', { idea: desk.sheet.title, card: card.id, sheet: desk.sheet.id, settings: { picture: first, ...changed } }, true)) return close()
+    if (await sendOrKeep('draw', { idea: sheet.title, card: card.id, sheet: sheet.id, settings: { picture: first, ...changed } }, true)) return close()
     key.disabled = false
   }
 
@@ -218,7 +219,7 @@ export function gradeOver(version, name, width, card, away) {
 
   async function begin() {
     known = await must('take_colours', { sheet: desk.sheet.id, version: version.id })
-    if (!known) return away()
+    if (!known || !desk.sheet) return away()
     first = known.version
     reason.textContent = known.why ? [known.by, known.why].filter(Boolean).join(say('knobs.colon')) : ''
     reason.hidden = !known.why

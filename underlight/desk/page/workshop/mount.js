@@ -58,6 +58,7 @@ async function follow() {
   asked = key
   const answer = await ask('steps_on', { sheet: desk.sheet.id })
   if (!answer.ok || asked !== key) return
+  if (!desk.sheet || nameOf(desk.sheet.id, top()?.id) !== key) return
   desk.running = { sheet: desk.sheet.id, steps: answer.result.steps, keep: answer.result.could_keep, brought: answer.result.begins_with }
   waitForHand()
   show()
@@ -119,7 +120,7 @@ view(() => {
 
 view(() => {
   follow()
-  const { steps, keep = [], brought } = isHere() ? desk.running : {}
+  const { steps, keep = [] } = isHere() ? desk.running : {}
   const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && !desk.hand && !toolOn() && desk.carries
   const could = !steps && !document.body.classList.contains('tooled') && !toolOn() && !desk.connecting && keep.length > 1 && top()?.state === 'done' && !refused
   const mine = inHand(), beside = document.body.classList.contains('own') && document.body.classList.contains('flanked')

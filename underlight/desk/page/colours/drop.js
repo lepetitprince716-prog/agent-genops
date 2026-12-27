@@ -1,5 +1,5 @@
 import { h } from '../dom.js'
-import { canBeRead, say, spoken } from '../server.js'
+import { canBeRead, say } from '../server.js'
 import { desk, followTop, nameOf, pictureAt, show } from '../state.js'
 import { act, lay } from '../actions.js'
 import { widest } from '../table.js'

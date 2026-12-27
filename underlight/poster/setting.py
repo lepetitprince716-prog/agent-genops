@@ -15,7 +15,7 @@ from PIL import Image
 from .browser import Asset, Page, RenderError, open_page
 from .faces import Face, faces, voices
 from .pages import READY, check_viewport
-from .scene import Box, flat_figure, read_scene
+from .scene import Box, read_scene
 
 ENGINE = Path(__file__).resolve().parents[1] / "desk" / "page" / "lettering"
 _MODULES = ("alone.js", "compose.js", "draw.js", "ground.js", "type.js", "words.js")

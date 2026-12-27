@@ -7,12 +7,14 @@ on:
       - "underlight/**"
       - "addons/**"
       - "comfyui/skills/comfyui/data/errors.json"
+      - "midjourney/scripts/**"
       - ".github/workflows/underlight.yml"
   pull_request:
     paths:
       - "underlight/**"
       - "addons/**"
       - "comfyui/skills/comfyui/data/errors.json"
+      - "midjourney/scripts/**"
       - ".github/workflows/underlight.yml"
 
 permissions:
@@ -35,9 +37,9 @@ jobs:
       fail-fast: false
       matrix:
         computer:
-          - { os: windows-2025, python: "3.10" }
-          - { os: windows-2025, python: "3.13" }
-          - { os: ubuntu-24.04, python: "3.12" }
+          - { os: windows-2025, python: "3.10", pretends: small }
+          - { os: windows-2025, python: "3.13", pretends: large }
+          - { os: ubuntu-24.04, python: "3.12", pretends: small, slower: "--slower 4" }
         share: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,6 +49,62 @@ jobs:
         with:
           python-version: ${{ matrix.computer.python }}
       - name: Install what ComfyUI brings
-        run: python -m pip install aiohttp numpy packaging pillow scipy
+        run: python -m pip install aiohttp==3.14.5 numpy==2.2.6 packaging==26.4 pillow==12.3.0 scipy==1.15.3
       - name: Tests of every part
-        run: python -B check.py --share ${{ matrix.share }}/5
+        run: python -B check.py --share ${{ matrix.share }}/5 --computer ${{ matrix.computer.pretends }} ${{ matrix.computer.slower }}
+
+  quick:
+    name: every view below a second (share ${{ matrix.share }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install what ComfyUI brings
+        run: |
+          python -m pip install aiohttp==3.14.5 numpy==2.2.6 packaging==26.4 pillow==12.3.0 scipy==1.15.3
+          python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Open every page and view in Chrome
+        run: python -B poster/quick --share ${{ matrix.share }}/3
+        env:
+          UNDERLIGHT_BROWSER: /usr/bin/google-chrome-stable
+
+  sweep:
+    name: ${{ matrix.look }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { look: "every view in a browser, 1 of 6", run: "underlight.cards.tour.sweep --share 1/6" }
+          - { look: "every view in a browser, 2 of 6", run: "underlight.cards.tour.sweep --share 2/6" }
+          - { look: "every view in a browser, 3 of 6", run: "underlight.cards.tour.sweep --share 3/6" }
+          - { look: "every view in a browser, 4 of 6", run: "underlight.cards.tour.sweep --share 4/6" }
+          - { look: "every view in a browser, 5 of 6", run: "underlight.cards.tour.sweep --share 5/6" }
+          - { look: "every view in a browser, 6 of 6", run: "underlight.cards.tour.sweep --share 6/6" }
+          - { look: "a hand that presses anything", run: "unittest underlight.cards.tour.sweep.test_hand underlight.cards.tour.sweep.test_walk underlight.cards.tour.sweep.test_costs" }
+    env:
+      UNDERLIGHT_SEEDS: "4"
+      UNDERLIGHT_STEPS: "600"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install what ComfyUI brings
+        run: python -m pip install aiohttp==3.14.5 numpy==2.2.6 packaging==26.4 pillow==12.3.0 scipy==1.15.3
+      # The runner brings Chrome.
+      - name: Press and look
+        working-directory: .
+        run: python -B -m ${{ matrix.run }}

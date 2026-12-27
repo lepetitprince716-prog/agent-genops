@@ -8,7 +8,6 @@ import { inTwo, named } from '../names.js'
 import { choice, written } from '../tool/tool.js'
 import { act } from '../sign.js'
 import { toolOn } from '../hand.js'
-import { begun } from '../begun.js'
 
 styled()
 

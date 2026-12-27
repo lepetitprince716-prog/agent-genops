@@ -154,13 +154,13 @@ class PosixHost(Host):
 
     def memory(self) -> MemoryNumbers:
         info = {}
-        for line in Path("/proc/meminfo").read_text().splitlines():
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             key, _, rest = line.partition(":")
             info[key] = int(rest.split()[0]) * 1024
         limit = info.get("CommitLimit")
         used = info.get("Committed_AS")
         # Linux hands out more than it has unless it was told not to, so what was promised says nothing about what is left.
-        strict = Path("/proc/sys/vm/overcommit_memory").read_text().strip() == "2"
+        strict = Path("/proc/sys/vm/overcommit_memory").read_text(encoding="utf-8").strip() == "2"
         free = max(limit - used, 0) if strict and limit is not None and used is not None else info.get("MemAvailable", info["MemFree"]) + info.get("SwapFree", 0)
         return MemoryNumbers(info["MemTotal"], info.get("MemAvailable", info["MemFree"]), limit, free)
 

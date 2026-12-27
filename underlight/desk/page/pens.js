@@ -50,14 +50,19 @@ const known = new WeakMap(), grown = new ResizeObserver(sized => new Set(sized.m
 /** An element with `data-pen` is drawn over, again only when its size or its facts change. `data-facts` is JSON for the pen that needs more than a size. A tool with a root of its own calls `penned` once. */
 export function drawPens(root = document) {
   let seed = 11
+  const drawn = []
+  // all are measured before the first one is drawn, or every line would have the page laid out anew
   for (const place of root.querySelectorAll('[data-pen]')) {
     const { pen, facts = '{}' } = place.dataset, width = place.offsetWidth, height = place.offsetHeight, key = `${pen} ${width} ${height} ${facts}`
     seed += 17
     if (!known.has(place)) { known.set(place, ''); grown.observe(place) }
     if (!width || known.get(place) === key) continue
     known.set(place, key)
+    drawn.push([place, `<svg class="pen ${pen}-line" aria-hidden="true">${DRAWN[pen](width, height, seed, JSON.parse(facts), place)}</svg>`])
+  }
+  for (const [place, svg] of drawn) {
     place.querySelector(':scope > svg.pen')?.remove()
-    place.insertAdjacentHTML('afterbegin', `<svg class="pen ${pen}-line" aria-hidden="true">${DRAWN[pen](width, height, seed, JSON.parse(facts), place)}</svg>`)
+    place.insertAdjacentHTML('afterbegin', svg)
   }
 }
 

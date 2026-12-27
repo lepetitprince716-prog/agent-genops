@@ -23,7 +23,7 @@ export function onItsWay(ask, ...more) {
   const give = async () => { go.disabled = true; if (!await answer(ask, field.value)) go.disabled = false }
   return [
     h('p', { class: `asks-says ${busy ? 'busy' : ''}`, role: 'status' }, says),
-    text && h('textarea', { class: 'asks-letter', readOnly: true, rows: 3, onfocus: event => event.target.select() }, text),
+    text && h('textarea', { class: 'asks-letter', readOnly: true, rows: 3, 'aria-label': says, onfocus: event => event.target.select() }, text),
     field && h('div', { class: 'asks-answer' }, field, go),
     h('div', { class: 'acts' }, ...more, ...acts.map(name => act(SIGNS[name], say(`desk.ask.${name}`), { onclick: () => DOES[name](ask) })))
   ]

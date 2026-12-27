@@ -43,8 +43,9 @@ function keep(data, compared, version) {
 /** A name counts as soon as the field is left. Only the title of the page changes, so that a click on the way out is not lost. */
 async function call(data, name) {
   if (!name.trim() || name.trim() === data.name) return
-  await ask('train_call', { training: data.id, name })
+  const answer = await ask('train_call', { training: data.id, name })
   await refresh()
+  if (!answer.ok) { school.trouble = answer.trouble; show() }
 }
 
 const hold = () => { school.keepName = document.querySelector('#keep-name')?.value }

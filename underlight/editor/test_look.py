@@ -48,7 +48,7 @@ class Look(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name in ("skins.js", "from_picture.js", "oklab.js"):
                 shutil.copy(HERE / name, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(SKINS, encoding="utf-8")
             cls.skins = json.loads(subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
 

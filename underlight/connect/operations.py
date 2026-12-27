@@ -41,6 +41,10 @@ def _what_connecting_writes(call: Call, program: str) -> dict[str, Any]:
     except Trouble as trouble:
         trouble.beside = (_lines(), call.say("connect.lines"), call.say("connect.by_hand"))
         raise
+    return _writes(found)
+
+
+def _writes(found: AiProgram) -> dict[str, Any]:
     guides = {"text": "connect.guides", "folder": str(found.skills)} if found.skills else ""
     return {"name": found.name, "file": str(found.file), "guides": guides, "entry": _entry(found)}
 
@@ -91,7 +95,7 @@ def _leave(program: AiProgram, host: Host | None = None) -> Path | None:
 
 def _told(call: Call, program: AiProgram, connected: bool) -> dict[str, Any]:
     told = {"id": program.id, "name": program.name, "connected": connected, "file": str(program.file), "writes": _entry(program)}
-    return {**told, **({**_half(call, program), "then": _then(call, program)} if connected else {"question": call.say("ask.connect_ai", **_what_connecting_writes(call, program.id))})}
+    return {**told, **({**_half(call, program), "then": _then(call, program)} if connected else {"question": call.say("ask.connect_ai", **_writes(program))})}
 
 
 def _half(call: Call, program: AiProgram) -> dict[str, Any]:

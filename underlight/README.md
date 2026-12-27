@@ -98,5 +98,5 @@ How far each one was run:
 ## Before you change something
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the parts fit, which may use which, and how to add an operation or a card.
-- `python check.py` runs the tests, `python check.py doctor desk` those of two parts.
+- `python check.py` runs the tests, `python check.py doctor desk` those of two parts. The types, lint rules and scans of `tools/guards` run first; `python tools/guards --setup` fetches them once.
 - [NOTICE](NOTICE): typefaces, code and pictures that come from others, and their licences.

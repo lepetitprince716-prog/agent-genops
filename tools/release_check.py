@@ -635,6 +635,17 @@ def run_workflow_policy(root: Path) -> StepResult:
     return StepResult("workflow-policy", status, dt, tail or f"exit {proc.returncode}")
 
 
+def run_repository_guards(root: Path) -> StepResult:
+    """Types, lint rules and scans over the whole repository: tools/guards."""
+    t0 = time.monotonic()
+    done = subprocess.run(
+        [sys.executable, "-B", "tools/guards"], cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=900, check=False
+    )
+    lines = (done.stdout + done.stderr).strip().splitlines()
+    status = "PASS" if done.returncode == 0 else "FAIL"
+    return StepResult("guards", status, time.monotonic() - t0, "\n".join(lines[-1:] if status == "PASS" else lines[-40:]))
+
+
 def run_test_suite(root: Path, suite: str) -> StepResult:
     t0 = time.monotonic()
     if suite == "doc-links":
@@ -666,7 +677,7 @@ def run_test_suite(root: Path, suite: str) -> StepResult:
         "midjourney-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "midjourney"),
         "prompt-qa-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "prompt-qa"),
         "hardware-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "hardware"),
-        "underlight-tests": ([sys.executable, "-B", "check.py"], root / "underlight"),
+        "underlight-tests": ([sys.executable, "-B", "check.py", "--no-guards"], root / "underlight"),
     }
     cmd, cwd = cmd_map[suite]
     if not cwd.is_dir():
@@ -841,6 +852,9 @@ def cmd_changed(args: argparse.Namespace) -> int:
             test_results.append(run_test_suite(root, suite))
         else:
             test_results.append(StepResult(suite, "NOT RUN", 0.0, reason))
+
+    if all_changed and not args.no_tests and (root / "tools" / "guards" / "__main__.py").is_file():
+        test_results.append(run_repository_guards(root))
 
     elapsed = time.monotonic() - t_total
     failed_tests = [r for r in test_results if r.status in ("FAIL", "ERROR")]

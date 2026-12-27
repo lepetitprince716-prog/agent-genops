@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import io
-import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
@@ -10,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..hub import pictures as media
+from ..hub import places
 
 if TYPE_CHECKING:
     from PIL.Image import Image
@@ -83,7 +83,7 @@ def without_words(path: Path) -> bytes:
     """The same film, its sound too, without the graph and the words that are kept in our own, and with its table in front, so that it plays while it loads."""
     import av
 
-    with tempfile.TemporaryDirectory() as folder:
+    with places.ForNow() as folder:
         clean = Path(folder, "clip.mp4")
         with media.opened_media(path) as opened, av.open(str(clean), "w", options={"movflags": "faststart"}) as written:
             copied = {stream.index: written.add_stream_from_template(stream) for stream in (opened.streams.video[0], *opened.streams.audio)}

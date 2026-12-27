@@ -185,7 +185,6 @@
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.lineWidth = 3;
     const rows = [];
-    const rerouteIds = new Set([...g.reroutes.values()].map((r) => r.id));
     for (const link of g.links.values()) {
       const a = g.getNodeById(link.origin_id), b = g.getNodeById(link.target_id);
       if (!a || !b) continue;

@@ -231,7 +231,7 @@ class WithoutComfy(unittest.IsolatedAsyncioTestCase):
         with mock.patch.multiple(http_door, PAGE=Path(folder, "page"), FONTS=Path(folder, "fonts")):
             for name, inside in (("page/index.html", '<script src="/underlight/page/desk.js"></script><link href="/underlight/fonts/faces.css">'), ("page/desk.js", "1"), ("page/feed/feed.js", "2"), ("fonts/faces.css", "3")):
                 Path(folder, name).parent.mkdir(parents=True, exist_ok=True)
-                Path(folder, name).write_text(inside)
+                Path(folder, name).write_text(inside, encoding="utf-8")
             async with self.desk() as page:
                 async def opened():
                     return re.findall(r'"(/underlight/[^"]+)"', await (await page.get("/underlight/")).text())
@@ -245,7 +245,7 @@ class WithoutComfy(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([await kept(address) for address in (desk, faces, "/underlight/page/desk.js", re.sub("@[0-9a-f]+", "@0123456789ab", desk))], [(200, True), (200, True), (200, False), (200, False)])
                 self.assertEqual((await kept(desk.replace("desk.js", "..%2Ffonts%2Ffaces.css")))[0], 404)
                 self.assertEqual(await opened(), before)
-                Path(folder, "page/feed/feed.js").write_text("another")
+                Path(folder, "page/feed/feed.js").write_text("another", encoding="utf-8")
                 after = await opened()
                 self.assertTrue(set(after).isdisjoint(before))
                 self.assertEqual([await kept(address) for address in (after[0], desk)], [(200, True), (200, False)])

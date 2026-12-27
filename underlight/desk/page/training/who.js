@@ -84,7 +84,7 @@ async function look(data) {
   school.looking = false
   if (told) {
     const come = told.ways.filter(way => way.folder && !before.has(key(way))), here = come[0] ?? told.ways.find(way => folder && way.folder === folder)
-    school.found = come.length ? say('training.page.way.found', { names: come.map(way => way.name).join(', ') }) : here ? '' : told.cannot.find(one => !could.has(one.why))?.why ?? say('training.page.way.nothing')
+    school.found = come.length ? say('training.page.way.found', { names: come.map(way => way.name) }) : here ? '' : told.cannot.find(one => !could.has(one.why))?.why ?? say('training.page.way.nothing')
     if (folder && here) await take(data, here)
   }
   show()

@@ -128,8 +128,8 @@ ComfyUI custom node packs stay in standalone repositories rather than subfolders
 | [workflow_policy.py](../tools/workflow_policy.py) | Allowlist for `workflows/`: registered files, node types and model names only |
 | `check` | `./check changed` while working, scans changes and runs the tests the paths select; `./check release` before publishing, read-only, maintainers only |
 | `.githooks/` | pre-commit, commit-msg, pre-push; turn on with `git config core.hooksPath .githooks` after cloning |
-| `tests/` | Tests for the guard itself |
-| `.github/workflows/` | `privacy.yml` on every push and pull request; each module's and tool's CI on pushes to `main` and pull requests when its folder changes; `cwc-sweeps.yml` on demand |
+| `tests/` | Tests for the guard and for the scripts in `lab/perf/` and `lab/training/` |
+| `.github/workflows/` | `privacy.yml` on every push and pull request; module and tool CI on pushes to `main` and pull requests when its folder changes (none for `workbench`, `canvas-turbo`, `perf`, `training`); `cwc-sweeps.yml` on demand |
 
 ## How it fits together
 

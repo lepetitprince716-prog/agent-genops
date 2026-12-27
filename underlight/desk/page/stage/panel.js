@@ -6,6 +6,8 @@ import { looksFrom } from './setting.js'
 
 const SIZES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const AROUND = ['front', 'front_right', 'right', 'back_right', 'back', 'back_left', 'left', 'front_left']
+const TOGETHER = 9
+
 /** How somebody stands who was just put there. What differs from it was chosen. */
 const NEW = { build: 'woman', pose: 'at_ease' }
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
@@ -151,12 +153,12 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     chosen([...opening.children], ({ open }) => open === (!picked.window ? 'none' : picked.window[2] < 0.1 ? 'door' : 'window'))
   }
 
-  /** A few at a time, so that the hand never waits for them. */
+  /** A row or two at a time, so that the hand never waits for them. */
   function portraits(options, build) {
     const next = n => {
-      if (drawnFor !== build || !element.isConnected) return
-      for (const option of options.slice(n, n + 3)) small({ name: '', shape: 'figure', turn: 0, build, height: 1.7, pose: option.dataset.pose, joints: {} }, option.firstChild, { from: 28 })
-      if (n + 3 < options.length) setTimeout(() => next(n + 3), 30)
+      if (drawnFor !== build || !element.isConnected || n >= options.length) return
+      small(options.slice(n, n + TOGETHER).map(option => [{ name: '', shape: 'figure', turn: 0, build, height: 1.7, pose: option.dataset.pose, joints: {} }, option.firstChild, { from: 28 }]))
+      setTimeout(() => next(n + TOGETHER))
     }
     setTimeout(() => next(0), 0)
   }

@@ -38,7 +38,7 @@ export function noted({ id, prompt = '' }) {
   if (!prompt) return NOTHING
   if (!known.has(key)) {
     known.set(key, NOTHING)
-    ask('about_words', { sheet: desk.sheet.id, version: id }).then(({ result }) => { if (result && Object.keys(result).length) { known.set(key, result); show() } })
+    ask('about_words', { sheet: desk.sheet.id, version: id }).then(({ result }) => { if (result && Object.keys(result).length) { known.set(key, result); show() } }) // eslint-disable-line own/heard -- the words stand there without the notes too
   }
   return known.get(key)
 }

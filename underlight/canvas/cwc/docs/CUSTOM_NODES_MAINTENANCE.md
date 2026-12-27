@@ -15,7 +15,8 @@ perpetual schema drift. Instead, `cwc` follows a three-tier strategy:
    used by real workflows (`rgthree-comfy`, `ComfyUI-Easy-Use`, `ComfyUI-KJNodes`,
    `ComfyUI-Impact-Pack`, `ComfyUI-Lora-Manager`, `comfyui_controlnet_aux`, `ComfyUI_IPAdapter_plus`,
    `ComfyUI_UltimateSDUpscale`, `ComfyUI-Detail-Daemon`, `ComfyUI-TeaCache`, `ComfyUI_LayerStyle`,
-   `ComfyUI-Florence2`, `ComfyUI-GGUF`, `ComfyUI-Crystools`, `ComfyUI-Prompt-Assistant`) plus our
+   `ComfyUI-GGUF`, `ComfyUI-Crystools`; `ComfyUI-Florence2` and
+   `ComfyUI-Prompt-Assistant` have a pack entry and no node yet) plus our
    first-party companion pack ([canvas-turbo](https://github.com/lepetitprince716-prog/agent-genops/tree/main/comfyui/canvas-turbo)).
 3. **Live server or learned templates (`--nodedefs <FILE|URL>` + `cwc learn`)**: Always overrides bundled
    custom packs whenever a user points `cwc` at their live ComfyUI `/api/object_info` or records widget
@@ -55,13 +56,12 @@ Nodes whose frontend JS injects extra widgets not declared in `/object_info` (e.
 - Record a curated widget template using `cwc learn <sample.ui.json> -o custom_templates.json` (paired with
   `<sample.api.json>` or PNG metadata), then verify `canvas_to_prompt` round-trip fidelity.
 
-### Step D — Mandatory Verification Gates (Run All 4 Before Commit)
+### Step D — Mandatory Verification Gates (Run All 3 Before Commit)
 ```bash
 cd underlight/canvas/cwc
 python3 -B tools/lint_no_node_names.py
-ruff check src tests tools
 python3 -B tests
-cd .. && ./check changed
+cd ../.. && python3 -B check.py canvas
 ```
 
 ## 4. Precedence Rules (Never Break These Invariants)
@@ -81,4 +81,4 @@ When an upstream custom node pack renames or drops a node:
 1. Keep the legacy entry only if existing community workflows still reference it; mark its `category` clearly
    or move version-specific widget orders into `templates.json` keyed by `ver`.
 2. Remove entries only after verifying zero showcase or test workflows depend on them and running the full
-   4-gate checklist above.
+   3-gate checklist above.

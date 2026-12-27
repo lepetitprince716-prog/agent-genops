@@ -48,7 +48,7 @@ One ComfyUI canvas for 18 model families, with optional face repair, upscaling, 
 - `S02` **ControlNet & IPAdapter Armory**: `AIO_Preprocessor`, `DWPreprocessor`, `DepthAnythingV2Preprocessor` + lazy `easy anythingIndexSwitch` + `ControlNetLoader`.
 - `S03` **Anatomy SEGS Surgical Lab**: 4-organ sequential refinement (`Face`, `Eyes`, `Hands`, `Feet`) via `UltralyticsDetectorProvider`, `FaceDetailer`, and `DetailerForEach`.
 - `S04` **Dual-Track 4x GAN & Tiled HiRes Forge**: Architecture-agnostic `4x-UltraSharp` pixel upscale + target megapixel clamp + optional `UltimateSDUpscale` tiled 2nd pass.
-- `S05` **Film, Relight & De-AI Darkroom**: `LayerColor` (ColorBalance, Levels, Exposure) + `LayerFilter: FilmPost` (35mm grain/halation/vignette) + `ChromaticAberration` + `ImageSharpen` + optional `BiRefNetUltraV2` alpha cutout.
+- `S05` **Film, Relight & De-AI Darkroom**: `LayerColor` (ColorBalance, Levels, Brightness & Contrast) + `LayerFilter: FilmPost` (35mm grain/halation/vignette) + `ChromaticAberration` + `ImageSharpen` + optional `BiRefNetUltraV2` alpha cutout.
 - `S06` **Motion & Video Tail**: Optional `Wan 2.2 I2V` / `LTX-V 2` keyframe animation switcher.
 - `S07` **Low-VRAM Auto-Flush Gate**: clears GPU memory between `S04` and `S05`.
 

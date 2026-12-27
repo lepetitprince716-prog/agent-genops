@@ -22,7 +22,7 @@ def played(test, script, scene):
     with tempfile.TemporaryDirectory() as folder:
         shutil.copy(PAGE / script, folder)
         shutil.copy(CLOCK, folder)
-        Path(folder, "package.json").write_text('{"type": "module"}')
+        Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
         Path(folder, "scene.js").write_text(scene + "\nprocess.exit(0)", encoding="utf-8")
         done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
     test.assertEqual(done.stderr, "")

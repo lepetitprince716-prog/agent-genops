@@ -20,7 +20,6 @@ CLI lakehouse commands lazily import `numpy`, `lancedb`, `pyarrow`, `PIL`, `torc
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os

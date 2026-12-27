@@ -6,7 +6,6 @@ repository with runtime-generated fake tokens (no secret-looking literal lives i
 
 from __future__ import annotations
 
-import os
 import struct
 import sys
 import unittest
@@ -355,7 +354,7 @@ class PngAndBinaryAdjacentTokenTests(unittest.TestCase):
             with self.subTest(args=args):
                 res = repo.secret(*args)
                 refused_by_secret_scan(self, res, tok)
-                self.assertIn(f"z.png#png-text:", combined(res))
+                self.assertIn("z.png#png-text:", combined(res))
                 self.assertIn(c1, combined(res))
 
         pushed = repo.push("main")

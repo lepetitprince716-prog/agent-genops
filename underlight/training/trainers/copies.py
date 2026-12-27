@@ -11,7 +11,7 @@ from typing import Any
 
 from ...hub import Call, settings
 from ..files import read_json
-from . import PRACTICE, about, home, is_installed, python_of
+from . import PRACTICE, home, is_installed, python_of
 from .about import About, House
 
 _NAMES = ("Scripts/python.exe", "python.exe") if os.name == "nt" else ("bin/python", "bin/python3", "python")

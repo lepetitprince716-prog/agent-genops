@@ -1,4 +1,3 @@
-import { h } from '../dom.js'
 import { say, size, spoken } from '../server.js'
 import { desk, model } from '../state.js'
 import { set, valueOf } from '../dials.js'

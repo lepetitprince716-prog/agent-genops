@@ -239,6 +239,10 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 
 ## Checking a change
 
-`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. What takes minutes is named in `APART` and runs beside its part. A part in which no test is found has failed.
+`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. What takes minutes is named in `APART` and runs beside its part. A part in which no test is found has failed. `--computer small` and `--computer large` pretend a graphics card, `--slower 4` a computer that is four times slower.
+
+`python -m underlight.cards.tour.sweep`, from the folder above, opens the desk on a made-up ComfyUI, presses everything it finds and looks at each view in five widths, five languages and four looks. The tests beside it press and type at random, stop every task at each of its steps, cut the power at every change of a file and count what each operation costs.
 
 `python hub/walk.py` goes through all three doors of a desk started with `UNDERLIGHT_DEV=1` and prints one line per promise. `UNDERLIGHT_COMFY=<ComfyUI folder> python check.py hub` starts a ComfyUI of its own on the processor, kills it in the middle of drawing, and looks at what is left.
+
+`python poster/quick` opens every page and every view of the desk in Chrome, with an empty memory and the processor held four times slower, against a desk without ComfyUI, and holds each below a second. It needs ComfyUI's Python, or `aiohttp`, `scipy` and `torch`. `--only gallery` opens one of them. `desk/test_start.py` holds what stands before the first view without a browser: one round of questions, every script named in the head, and how many there may be.

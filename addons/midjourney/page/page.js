@@ -68,7 +68,7 @@ async function copy() {
     const made = await act('draw', wanted())
     if (made) { desk.unsent = false; await lift(made.sheet) }
   }
-  if (!desk.trouble) await act('midjourney_copied', { sheet: desk.sheet.id, version: top().id })
+  if (!desk.trouble && desk.sheet) await act('midjourney_copied', { sheet: desk.sheet.id, version: top().id })
   busy = false
   show()
 }

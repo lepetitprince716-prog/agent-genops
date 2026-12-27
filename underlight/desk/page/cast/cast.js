@@ -1,5 +1,6 @@
 import { composes, fill, h } from '../dom.js'
 import { ask, say } from '../server.js'
+import { sentAhead } from '../soon.js'
 import { desk, nameOf, show, top, view } from '../state.js'
 import { act as tell } from '../actions.js'
 import { act } from '../sign.js'
@@ -19,7 +20,7 @@ export const drawsAgain = card => Boolean(card) && Object.values(card.takes).inc
 /** Those who are kept on the desk. Their names are wishes for this card, so that a sentence with one of them finds it. */
 export async function people() {
   if (!desk.offers.has('list_cast')) return
-  const answer = await ask('list_cast', {})
+  const answer = await ask('list_cast', {}, sentAhead('list_cast'))
   if (!answer.ok) return
   known = answer.result.cast
   names = known.map(one => one.name)

@@ -18,7 +18,7 @@ class Places(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for script in (PLACES, PLACES.with_name("brought.js")):
                 shutil.copy(script, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "scene.js").write_text(f"import * as p from './places.js'\nimport * as b from './brought.js'\nconsole.log(JSON.stringify({what}))", encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         if done.stderr:

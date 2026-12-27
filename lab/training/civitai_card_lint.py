@@ -247,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         for f in failures:
             print(f"FAIL: {f}", file=sys.stderr)
         return 1
-    print(f"PASS: all checked job files passed sanitizer + copy gates.")
+    print("PASS: all checked job files passed sanitizer + copy gates.")
     return 0
 
 

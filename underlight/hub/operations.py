@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import difflib
+import errno
 import inspect
 import logging
 import sys
@@ -196,6 +197,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
     except Trouble as trouble:
         return {"ok": False, "trouble": trouble.told(call.language)}
     except Exception as error:
+        if isinstance(error, OSError) and error.errno in (errno.ENAMETOOLONG, errno.EINVAL) and (long := next((one for one, value in given.items() if isinstance(value, str) and len(value) > 150), "")):
+            return {"ok": False, "trouble": Trouble("wrong_argument", argument=long, wanted="short name", given=f"{given[long][:80]}…").told(call.language)}
         log.exception("operation %s failed", name)
         trouble = Trouble.of_the_disk(error) or Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}")
         return {"ok": False, "trouble": trouble.told(call.language)}
@@ -251,7 +254,7 @@ def _field(hint: Any, default: Any) -> dict[str, Any]:
     elif origin is list:
         field = {"type": "array", "items": _field(inside[0], inspect.Parameter.empty)}
     elif origin is dict:
-        field = {"type": "object"}
+        field = {"type": "object", **({"additionalProperties": {"type": "string"}} if inside[1] is str else {})}
     else:
         field = {"type": _NAMES[hint]}
     if default is not inspect.Parameter.empty and default not in ("", None):
@@ -301,6 +304,8 @@ def _value(name: str, field: dict[str, Any], given: Any, wanted: str = "") -> An
         raise Trouble("wrong_argument", argument=name, wanted=wanted or called, given=str(given)[:80])
     if "enum" in field and value not in field["enum"]:
         raise Trouble("not_a_choice", argument=name, given=value, choices=", ".join(filter(None, field["enum"])))
+    if kind == "object" and "additionalProperties" in field:
+        return {key: _value(name, field["additionalProperties"], one) for key, one in value.items()}
     return [_value(name, field["items"], one, wanted or called) for one in value] if kind == "array" else value
 
 

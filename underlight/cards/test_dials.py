@@ -6,7 +6,7 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import dials, drawing, from_editor, holding, knobs, on_the_canvas, picking, pretend, shelf, timing, trying, turning, wearing
+from underlight.cards import dials, drawing, from_editor, knobs, on_the_canvas, picking, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.troubles import Trouble

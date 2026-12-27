@@ -10,7 +10,7 @@ let programs = null
 
 async function meet() {
   programs = []
-  const answer = await ask('list_ai')
+  const answer = await ask('list_ai') // eslint-disable-line own/heard -- the place at the table stays empty, as before any AI came
   if (answer.ok) { programs = answer.result.programs; show() }
 }
 

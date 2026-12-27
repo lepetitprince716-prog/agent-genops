@@ -160,7 +160,7 @@ def manifest_entries(path: Path) -> list[dict]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise SystemExit(f"sheet.py: cannot read manifest {path}: {exc}")
+        raise SystemExit(f"sheet.py: cannot read manifest {path}: {exc}") from exc
     if isinstance(data, dict):
         entries = data.get("tiles") or data.get("files") or data.get("images")
         if entries is None:

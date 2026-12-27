@@ -20,7 +20,7 @@ let told = null, answered = false
 /** The models of our list, with what this computer makes of each. */
 function learnModels(again) {
   if (!desk.offers.has('list_models')) return
-  ask('list_models').then(({ ok, result }) => { if (ok) told = result; answered = true; again() })
+  ask('list_models').then(({ ok, result }) => { if (ok) told = result; answered = true; again() }) // eslint-disable-line own/heard -- the files stand there without what our list says of them
 }
 
 const wayOf = id => desk.cards.find(({ id }) => id === 'text_to_picture')?.models.find(({ loads }) => loads === id)

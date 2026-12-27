@@ -41,7 +41,7 @@ function roleOf(node) {
 
 /** Inside, the sheet the picture leaves by. */
 function isLast({ id, graph }) {
-  return isInner(graph) && graph.nodes.some(({ subgraph }) => subgraph) && graph.outputs.some(({ type, linkIds }) => /IMAGE|VIDEO/.test(type) && linkIds.some(link => graph.links.get(link)?.origin_id == id))
+  return isInner(graph) && graph.nodes.some(({ subgraph }) => subgraph) && graph.outputs.some(({ type, linkIds }) => /IMAGE|VIDEO/.test(type) && linkIds.some(link => String(graph.links.get(link)?.origin_id) === String(id)))
 }
 
 /** Inside, whether this sheet is one a picture grows on. */

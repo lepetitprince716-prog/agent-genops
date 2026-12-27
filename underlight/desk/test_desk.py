@@ -16,7 +16,7 @@ from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.cards.pretend import with_cards
 from underlight.desk import letter, noted, opening, waiting
-from underlight.hub import Trouble, jobs, operations, places, settings, sheets, tasks, texts
+from underlight.hub import jobs, operations, places, settings, sheets, tasks, texts
 from underlight.hub.call import Call
 from underlight.machine import Computer
 from underlight.models import choosing, files, folders, told_size
@@ -399,8 +399,8 @@ class Page(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for script in self.PAGE.glob("*.js"):
                 shutil.copy(script, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
-            Path(folder, "try.js").write_text(code)
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
+            Path(folder, "try.js").write_text(code, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
 
@@ -501,9 +501,9 @@ class Page(unittest.TestCase):
                 shutil.copy(script, folder)
             for name, script in instead.items():
                 Path(folder, name).parent.mkdir(exist_ok=True)
-                Path(folder, name).write_text(script)
-            Path(folder, "package.json").write_text('{"type": "module"}')
-            Path(folder, "try.js").write_text(code)
+                Path(folder, name).write_text(script, encoding="utf-8")
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
+            Path(folder, "try.js").write_text(code, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
@@ -1327,9 +1327,9 @@ class Page(unittest.TestCase):
         self.assertGreaterEqual((whole - arrow) * slip / (slip + picture), 6 * 16)
 
     def test_what_goes_on_past_an_edge_fades_there(self):
-        for file, places, name in (("stage/stage.css", 2, "under-edge"), ("turntable/turntable.css", 1, "more-beside")):
+        for file, count, name in (("stage/stage.css", 2, "under-edge"), ("turntable/turntable.css", 1, "more-beside")):
             css = (self.PAGE / file).read_text(encoding="utf-8")
-            self.assertEqual(len(re.findall(rf"animation: {name} linear; animation-timeline: scroll\(self", css)), places, file)
+            self.assertEqual(len(re.findall(rf"animation: {name} linear; animation-timeline: scroll\(self", css)), count, file)
             self.assertRegex(css, rf"@keyframes {name} {{ [\d%, ]+ {{ mask-image")
 
     def test_what_one_script_calls_of_another_is_imported(self):

@@ -77,7 +77,7 @@ def _pictures(call: Call, words: str, after: int) -> Answer:
 
 def _picture(call: Call, picture: Picture) -> dict[str, Any]:
     known = picture.memory
-    made = {"id": picture.id, "made": datetime.fromtimestamp(picture.made).isoformat(" ", "minutes")}
+    made = {"id": picture.id, "made": f"{datetime.fromtimestamp(picture.made).astimezone():%Y-%m-%d %H:%M}"}
     if known is None or not known.made_by:
         return {**made, "words": None}
     if not may_tell(call, picture):

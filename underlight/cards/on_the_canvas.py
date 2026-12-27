@@ -106,7 +106,8 @@ def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:
     except Trouble as trouble:
         if version or trouble.code not in ("unknown_sheet", "desk_is_empty"):
             raise
-    return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(_undrawn(call, shelf.card(card)),))
+    its = shelf.card(card)
+    return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{its.id}.name"), versions=(_undrawn(call, its),))
 
 
 def _brought_along(call: Call, card: shelf.Card, given: dict[str, Any]) -> takes.Taken:

@@ -8,7 +8,7 @@ from unittest import mock
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, shelf, trying, turning
+from underlight.cards import from_editor, holding, knobs, on_the_canvas, shelf, trying, turning
 from underlight.cards.test_dials import GoingOn
 from underlight.desk import drawing as page
 from underlight.hub import events, jobs, operations, settings, sheets, table, texts, turned

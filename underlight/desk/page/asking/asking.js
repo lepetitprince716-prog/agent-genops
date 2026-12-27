@@ -48,7 +48,14 @@ async function copy(text, ask) {
 }
 
 /** One press. Where a chat listens it goes out at once, else the program is opened with a line in it, else a letter is copied for any AI. */
+let underway = false
 export async function askAi(kind, given = {}) {
+  if (underway) return null // a second press while the first is on its way would ask, and cost, twice
+  underway = true
+  try { return await askOnce(kind, given) } finally { underway = false }
+}
+
+async function askOnce(kind, given) {
   const told = near().far ? await byLetter(kind, given) : await act('ask_ai', { kind, beside: BESIDE, ...given })
   if (!told) return null
   note(told.ask.id, { given, reached: told.way, who: near().who, waitsSince: Date.now() })

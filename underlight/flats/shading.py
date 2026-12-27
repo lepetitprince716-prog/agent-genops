@@ -132,8 +132,8 @@ def _refill(
         total = np.zeros((edge.size, 3), np.float32)
         votes = np.zeros(edge.size, np.float32)
         for offsets, share in ((straight, 1.0), (slanted, 0.7)):
-            for offset in offsets:
-                other = edge + offset
+            for step in offsets:
+                other = edge + step
                 weight = (known[other] & (kind[other] == kind[edge])) * np.float32(share)
                 total += padded[other] * weight[:, None]
                 votes += weight
@@ -156,8 +156,8 @@ def _refill(
         for offsets in (straight, slanted):
             total = padded[everything]
             votes = np.ones(everything.size, np.float32)
-            for offset in offsets:
-                other = everything + offset * step
+            for away in offsets:
+                other = everything + away * step
                 same = (kind[other] == own).astype(np.float32)
                 total += padded[other] * same[:, None]
                 votes += same

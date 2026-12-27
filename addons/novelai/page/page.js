@@ -1,4 +1,4 @@
-import { h } from '/underlight/page/dom.js'
+import { composes, h } from '/underlight/page/dom.js'
 import { ask, say, spoken, told } from '/underlight/page/server.js'
 import { act, lift, reply, wanted } from '/underlight/page/actions.js'
 import { dials, said, valueOf } from '/underlight/page/dials.js'
@@ -57,6 +57,7 @@ async function begin(cost, fresh) {
 
 async function laidOut(fresh) {
   await allTold()
+  if (!fresh && !desk.sheet) return null
   const made = await act('draw', fresh ? wanted() : { idea: top().idea, card: CARD, sheet: desk.sheet.id, once_more: true })
   if (!made) return null
   desk.unsent = desk.turning = false
@@ -65,7 +66,7 @@ async function laidOut(fresh) {
 }
 
 const typed = h('input', { type: 'password', class: 'secret', id: 'novelai-key', autocomplete: 'off', spellcheck: false, placeholder: 'pst-', oninput: () => { wrong = null; show() },
-  onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); keep() } } })
+  onkeydown: event => { if (event.key === 'Enter' && !composes(event)) { event.preventDefault(); keep() } } })
 
 /** Not through `act`, which keeps what was sent for a second try. */
 async function keep() {

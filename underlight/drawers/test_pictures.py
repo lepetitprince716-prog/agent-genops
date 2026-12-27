@@ -48,8 +48,8 @@ class Remembering(Pictures):
 
     def test_pictures_of_comfyui_and_of_other_programs_are_read(self):
         novelai = {"Software": "NovelAI", "Source": "Some model", "Comment": json.dumps({"prompt": "a tram", "uc": "blurry", "seed": 41, "steps": 28})}
-        for texts, by, words in ({"prompt": json.dumps(GRAPH)}, "comfyui", "a tram in the rain"), ({"parameters": WEBUI}, "webui", "a tram, <lora:rain:0.7>"), (novelai, "novelai", "a tram"):
-            known = self.picture(f"{by}.png", texts).memory
+        for notes, by, words in ({"prompt": json.dumps(GRAPH)}, "comfyui", "a tram in the rain"), ({"parameters": WEBUI}, "webui", "a tram, <lora:rain:0.7>"), (novelai, "novelai", "a tram"):
+            known = self.picture(f"{by}.png", notes).memory
             self.assertEqual((known.made_by, known.words, known.negative, known.seed), (by, words, "blurry", 41))
 
     def test_every_way_a_graph_can_wear_styles_is_read(self):

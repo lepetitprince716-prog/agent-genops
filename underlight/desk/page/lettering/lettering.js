@@ -55,7 +55,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
 
   /** Letters that are still being composed on the keyboard are not words yet. */
   function written_in(field, then) {
-    field.oninput = event => { if (!event.isComposing) then() }
+    field.oninput = event => { if (!event.isComposing) then() } // eslint-disable-line no-restricted-syntax -- an input event has no key
     field.addEventListener('compositionend', then)
   }
 

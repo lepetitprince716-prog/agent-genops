@@ -225,7 +225,7 @@ class Feed(unittest.TestCase):
             "dom.js": "export const h = (tag, given, ...inside) => ({ tag, given, inside: inside.flat().filter(Boolean) }), composes = () => false",
             "icons.js": "export const icon = () => ''",
             "knobs/list.js": "export const listRow = row => row, openList = (anchor, name, make) => { globalThis.rows = make({ close() {} }) }",
-            "state.js": "export const desk = { card: { id: 'text_to_picture', model: 'moss', models: [{ id: 'moss', dials: [{ id: 'steps', tested: 8 }, { id: 'cfg', tested: 1 }] }] }, touched: {}, model: '' }, model = () => desk.model || 'moss', show = () => {}",
+            "state.js": "export const desk = { card: { id: 'text_to_picture', model: 'moss', models: [{ id: 'moss', dials: [{ id: 'steps', tested: 8 }, { id: 'cfg', tested: 1 }] }] }, touched: {}, model: '' }, model = () => desk.model || 'moss', show = () => {}, refused = () => {}",
             "dials.js": "import { desk } from './state.js'\nconst USUAL = { steps: 8, cfg: 1, width: 1216, height: 832 }\nexport const valueOf = name => desk.touched[name] ?? USUAL[name], presets = () => [{ id: 'shape', stands_for: { tall: { width: 832, height: 1216 }, '9:16': { width: 720, height: 1280 }, '21:9': { width: 1536, height: 640 } } }], set = (values, model) => Object.assign(desk, { touched: { ...desk.touched, ...values }, model })",
             "batch/values.js": "import { desk } from '../state.js'\nconst USUAL = { count: 4, variety: 40, quality: 'standard' }\nexport const valueNow = name => desk.touched[name] ?? USUAL[name], batchOf = () => Object.fromEntries(Object.entries(USUAL).map(([name, tested]) => [name, { tested }]))",
             "server.js": """

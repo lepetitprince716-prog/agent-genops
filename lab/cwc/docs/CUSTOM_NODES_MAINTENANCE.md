@@ -61,7 +61,7 @@ cd lab/cwc
 python3 -B tools/lint_no_node_names.py
 ruff check src tests tools
 python3 -B -m unittest discover -s tests
-cd .. && ./check changed
+cd ../.. && ./check changed
 ```
 
 ## 4. Precedence Rules (Never Break These Invariants)

@@ -1,5 +1,5 @@
 import { $, fill, h } from './dom.js'
-import { known, say, sentences, spoken, told } from './server.js'
+import { known, say, spoken, told } from './server.js'
 import { desk, drawnFromWords, filmOf, isBroken, isGoing, isLettered, isWall, leftToSay, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
 import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, putOnTop, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { exactly, openDrawer } from './drawer.js'

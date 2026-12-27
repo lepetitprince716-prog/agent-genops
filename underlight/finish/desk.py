@@ -39,7 +39,6 @@ def find_parts(
     found = paper.version(version) if version else on_top(paper)
     picture = _opened(call, paper.id, before_letters(paper, found).id)
     seen = _seen(call, picture)
-    from . import places
 
     chosen = [place for place in seen if place.part == "face"]
     told = {
@@ -50,7 +49,7 @@ def find_parts(
     if call.door == "page":
         return Answer(told)
     if large := [str(place["number"]) for place in told["places"] if "large" in place]:
-        told["large"] = call.say("finish.large", numbers=", ".join(large))
+        told["large"] = call.say("finish.large", numbers=large)
     told |= {"you_see": call.say("finish.you_see" if seen else "finish.none"), "pictures": [{"path": _shown(picture, seen)}]}
     return Answer(told, Next("make", {"card": CARD, "sheet": paper.id, "settings": {"picture": found.id, "places": [place.told() for place in chosen or seen]}}, call.say("finish.next.make")) if seen else None)
 

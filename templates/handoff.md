@@ -1,6 +1,6 @@
 # Handoff templates
 
-Four pieces, lightest first. See `docs/en/12-continuity.md` for when to use each.
+Five pieces, lightest first. See `docs/en/12-continuity.md` for when to use each.
 
 ## 1. Pre-compaction checkpoint (same session)
 

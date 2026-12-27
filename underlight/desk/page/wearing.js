@@ -18,7 +18,7 @@ export function titleOf(file) {
   const key = `${spoken()} ${file}`
   if (!titles.has(key)) {
     titles.set(key, fileName(file).replaceAll('_', ' '))
-    ask('about_thing', { id: file }).then(({ ok, result }) => { if (ok) { titles.set(key, result.name); show() } })
+    ask('about_thing', { id: file }).then(({ ok, result }) => { if (ok) { titles.set(key, result.name); show() } }) // eslint-disable-line own/heard -- the name of the file stands there
   }
   return titles.get(key)
 }
@@ -74,7 +74,7 @@ export const renamed = () => { titles.clear(); show() }
 export const drawWith = ({ model, base, styles = [] }) => change({ base, styles }, model)
 
 export const drawers = (on, said = '') => openDrawers({
-  on, said, alone: pages[on]?.() ?? { title: say(`drawers.${on}`) }, packs, sheet: desk.sheet?.id, model: desk.model, styles: worn('styles') ?? [],
+  on, said, alone: pages[on]?.() ?? { title: say(`drawers.${on}`) }, packs, sheet: desk.sheet?.id, card: desk.card?.id, model: desk.model, styles: worn('styles') ?? [],
   wear: styles => change({ styles }),
   drawWith,
   lay: ({ sheet }) => lift(sheet)

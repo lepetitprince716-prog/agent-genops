@@ -50,7 +50,7 @@ export function fill(place, key, make) {
 const sameAs = element => element.id || [element.tagName, element.id, element.name, element.value, element.textContent, element.getAttribute('aria-label')].join('|')
 
 /** The Enter that takes a word out of a Chinese, Japanese or Korean keyboard. Safari has ended the word by then and only the old number tells. */
-export const composes = event => event.isComposing || event.keyCode === 229
+export const composes = event => event.isComposing || event.keyCode === 229 // eslint-disable-line no-restricted-syntax -- this is composes() itself
 
 /** One picture that lies there before the next change and after it: it goes to its new place while everything around it fades. `find` looks for that place once the change is done. */
 let same = null

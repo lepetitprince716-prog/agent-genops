@@ -72,7 +72,7 @@ def look(program: str, url: str, nodes: Iterable[str]) -> Seen:
 def _door(note: Path, process: subprocess.Popen) -> int:
     for _ in range(150):
         try:
-            return int(note.read_text().split()[0])
+            return int(note.read_text(encoding="utf-8").split()[0])
         except (OSError, IndexError, ValueError):
             if process.poll() is not None:
                 break

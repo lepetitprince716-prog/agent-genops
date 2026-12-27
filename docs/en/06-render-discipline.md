@@ -52,7 +52,7 @@ rules below come from one bad probe round; see "Real cases".
 ### Isolation
 
 6. **Move every render to its own destination as soon as it lands, before the next render starts.**
-   Why: engines name files by their own rules. Reuse the isolation helpers the repo already has (a
+   Why: engines name files by their own rules. Reuse the isolation helpers your project has (a
    `--keep-into DIR` flag that moves the PNG and its metadata JSON as a group with a `__vN` no-clobber
    suffix); the command shape is `render && keep`. Do not write a new one.
 7. **Assume filenames collide unless the engine proves otherwise.**

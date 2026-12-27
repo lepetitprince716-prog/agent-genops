@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import json
 import re
 import shutil
-import subprocess
 import tempfile
 import threading
 import time
@@ -18,7 +18,8 @@ from .. import posters
 
 WIDE, HIGH = 980, 1163
 """The pane beside a conversation, where the page is used most."""
-_FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--hide-scrollbars", "--remote-debugging-port=0")
+_FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--hide-scrollbars", "--disable-gpu", "--enable-unsafe-swiftshader", "--remote-debugging-port=0")
+"""The page is drawn by the processor: the card may be full of a picture or a training."""
 _KEPT = re.compile(r"^\w+://[^/]+(/api)?/settings(/|$)")
 _SETTINGS = {"Comfy.TutorialCompleted": True, "Comfy.VueNodes.Enabled": True, "Comfy.Locale": "en", "Comfy.Workflow.Persist": False, "Comfy.Workflow.ShowMissingModelsWarning": False, "Comfy.Workflow.ShowMissingNodesWarning": False}
 _DEEP = """
@@ -42,12 +43,10 @@ class Browser:
         self._profile = Path(tempfile.mkdtemp(prefix="underlight-tour-"))
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, daemon=True).start()
-        self._program = subprocess.Popen(
-            [program(wanted), *_FLAGS, *posters.SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        self._program, self._let_go = posters.start_quiet([program(wanted), *_FLAGS, *posters.SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"])
         self._waiting: dict[int, asyncio.Future[Any]] = {}
         self._count, self._session, self._answers = 0, "", {}
+        self.asked, self._on_the_way = 0, set[str]()
         self.said: list[str] = []
         try:
             self._run(self._connect())
@@ -71,7 +70,7 @@ class Browser:
         self._ears = self._loop.create_task(self._listen())
         target = await self._ask("Target.createTarget", url="about:blank")
         self._session = (await self._ask("Target.attachToTarget", targetId=target["targetId"], flatten=True))["sessionId"]
-        for part in ("Page", "Runtime"):
+        for part in ("Page", "Runtime", "Network"):
             await self._ask(f"{part}.enable")
         await self._ask("Emulation.setDeviceMetricsOverride", width=WIDE, height=HIGH, deviceScaleFactor=1, mobile=False)
         await self._ask("Fetch.enable", patterns=[{"urlPattern": pattern} for pattern in ("*/underlight/do/*", "*/prompt*", "*/settings*")])
@@ -91,6 +90,12 @@ class Browser:
                     answer.set_exception(PageFailed(told["error"]["message"])) if "error" in told else answer.set_result(told["result"])
             elif told["method"] == "Fetch.requestPaused":
                 self._loop.create_task(self._pass(told["params"]))
+            elif told["method"] == "Network.requestWillBeSent":
+                if told["params"].get("type") not in ("EventSource", "WebSocket"):
+                    self.asked += 1
+                    self._on_the_way.add(told["params"]["requestId"])
+            elif told["method"] in ("Network.loadingFinished", "Network.loadingFailed"):
+                self._on_the_way.discard(told["params"]["requestId"])
             elif told["method"] == "Runtime.exceptionThrown":
                 details = told["params"]["exceptionDetails"]
                 self.said.append(str(details.get("exception", {}).get("description") or details.get("text"))[:400])
@@ -104,7 +109,8 @@ class Browser:
             return
         act = self._answers.get(path.rsplit("/", 1)[-1]) if request["method"] == "POST" else None
         if act is None:
-            await self._ask("Fetch.continueRequest", requestId=id)
+            with contextlib.suppress(PageFailed):  # The page may have gone on meanwhile, and its questions with it.
+                await self._ask("Fetch.continueRequest", requestId=id)
             return
         body = request.get("postData") or (await self._ask("Fetch.getRequestPostData", requestId=id)).get("postData", "{}") if request.get("hasPostData") else "{}"
         answer = await self._loop.run_in_executor(None, act, json.loads(body))
@@ -126,6 +132,7 @@ class Browser:
     def open(self, address: str) -> None:
         self.said = []
         self.ask("Page.navigate", url="about:blank")
+        self._on_the_way.clear()
         self.ask("Storage.clearDataForOrigin", origin=address.split("/", 3)[0] + "//" + address.split("/", 3)[2], storageTypes="local_storage")
         self.ask("Page.navigate", url=address)
 
@@ -143,6 +150,12 @@ class Browser:
                 raise PageFailed(f"{what or body} did not come")
             time.sleep(0.1)
         return found
+
+    def arrived(self, seconds: float = 10) -> None:
+        """Everything the page has asked for is there, or takes longer than anybody waits."""
+        end = time.monotonic() + seconds
+        while self._on_the_way and time.monotonic() < end:
+            time.sleep(0.02)
 
     def place(self, selector: str, seconds: float = 20) -> list[float]:
         """The middle and the size of the first thing one can see and touch, once it stands still, and a spot on it where nothing else lies over it."""
@@ -195,5 +208,6 @@ class Browser:
         except Exception:  # whatever holds it, this browser is ours alone
             self._program.kill()
             self._program.wait()
+        self._let_go()
         self._loop.call_soon_threadsafe(self._loop.stop)
         shutil.rmtree(self._profile, ignore_errors=True)

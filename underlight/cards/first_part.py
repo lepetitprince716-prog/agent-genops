@@ -8,7 +8,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Trouble, jobs
+from ..hub import Call, Refused, Trouble, jobs
 from ..models import as_comfy_names, missing
 from . import shelf
 from .drawing import not_here
@@ -44,7 +44,11 @@ def _ask(call: Call, card_id: str, nodes: Sequence[str], values: dict[str, Any])
     graph = as_comfy_names(call, choice.model, card.graph(choice, values))
     prompt = str(uuid.uuid4())
     graph[nodes[-1]]["inputs"]["asked"] = prompt  # ComfyUI would answer a graph it knows from memory, and a file that was cleared away would stay away
-    call.running().post("/prompt", {"prompt": {name: graph[name] for name in nodes}, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
+    first = {name: graph[name] for name in nodes}
+    try:
+        call.running().post("/prompt", {"prompt": first, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
+    except Refused as refused:
+        raise jobs.explained(call, jobs.refusal(first, refused.body)) from None
     return prompt
 
 

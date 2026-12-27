@@ -66,7 +66,7 @@ function drawer(host, given, offers) {
     from?.focus?.()
   }
 
-  const inHand = () => ({ sheet: given.sheet, model: given.model, shelf: given.shelf, worn: state.styles.map(style => style.name) })
+  const inHand = () => ({ sheet: given.sheet, card: given.card, model: given.model, shelf: given.shelf, worn: state.styles.map(style => style.name) })
 
   function begin() {
     state.one = null
@@ -194,7 +194,14 @@ function drawer(host, given, offers) {
     putAway(place, answer.result, { act, back: begin })
   }
 
-  const allow = yes => { state.tellAi = yes; ask('let_ai_read_pictures', { yes }) }
+  const allow = async yes => {
+    state.tellAi = yes
+    const answer = await ask('let_ai_read_pictures', { yes })
+    if (answer.ok) return
+    state.tellAi = !yes
+    lay()
+    place.prepend(wrong(answer.trouble))
+  }
 
   const wrong = trouble => h('p', { role: 'alert' }, told(trouble).say)
 

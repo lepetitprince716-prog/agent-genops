@@ -5,6 +5,7 @@ import os
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -579,6 +580,24 @@ class LeftoverTest(unittest.TestCase):
                 os.utime(Path(folder) / name, (time.time() - minutes * 60,) * 2)
             browser._clear_leftovers(Path(folder))
             self.assertEqual(sorted(os.listdir(folder)), ["poster-now", "somebody-else"])
+
+    @unittest.skipUnless(sys.platform == "win32", "elsewhere the browser is ended when we close it")
+    def test_what_was_started_quietly_ends_with_the_python_that_started_it(self) -> None:
+        with socket.create_server(("127.0.0.1", 0)) as ear:
+            ear.settimeout(30)
+            calls = f"import socket; socket.create_connection(('127.0.0.1', {ear.getsockname()[1]})).recv(1)"
+            starts = f"import sys, time; from underlight.poster.browser import start_quiet; kept = start_quiet([sys.executable, '-c', {calls!r}]); time.sleep(60)"
+            with subprocess.Popen([sys.executable, "-B", "-c", starts], cwd=Path(__file__).parents[2]) as first:
+                try:
+                    caller = ear.accept()[0]
+                finally:
+                    first.kill()
+            with caller:
+                caller.settimeout(10)
+                try:
+                    self.assertEqual(caller.recv(1), b"")
+                except ConnectionResetError:
+                    pass
 
 
 class SceneTest(unittest.TestCase):

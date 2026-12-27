@@ -10,7 +10,7 @@ PACK = Path(__file__).resolve().parents[1]
 NAME = "Underlight-Sketchiii.zip"
 INSIDE = "underlight-sketchiii"
 ADDONS, EXTRAS = PACK.parent / "addons", "extras"
-_FOR_BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/first_look/")
+_FOR_BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/first_look/", "poster/quick/")
 
 
 def files(folder: Path = PACK) -> list[Path]:

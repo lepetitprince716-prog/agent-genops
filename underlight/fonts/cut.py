@@ -22,7 +22,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-from letters import HERE, LANGUAGES, faces, held, ranges, spread, wanted
+from letters import HERE, faces, held, ranges, spread, wanted
 
 GOOGLE = "https://github.com/google/fonts/raw/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/"
 SOURCES = {

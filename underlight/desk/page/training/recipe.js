@@ -93,7 +93,7 @@ function below(data) {
       h('tbody', {}, ...rows.map(row => line(data, row, can_change)), ...added.map(name => line(data, { name, is: name, value: null, shipped: null, ...more[name] }, can_change)))),
     school.table && can_change && Object.keys(more).length > added.length && h('select', { 'aria-label': say('training.page.recipe.add'), onchange: event => { school.added = [...added, event.target.value]; show() } },
       h('option', { value: '', disabled: true, selected: true }, say('training.page.recipe.add')), ...Object.keys(more).filter(name => !added.includes(name)).map(name => h('option', { value: name }, name))),
-    school.table && can_change && not_here.length > 0 && h('p', { class: 'soft' }, say('training.page.recipe.not_here', { what: not_here.join(', ') }))
+    school.table && can_change && not_here.length > 0 && h('p', { class: 'soft' }, say('training.page.recipe.not_here', { what: not_here }))
   ]
 }
 

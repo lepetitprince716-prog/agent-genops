@@ -7,6 +7,7 @@ import { comesBack, staying } from './staying.js'
 import { desk, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view, wordsFor } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
 
+/** @type {Served.Ask} */
 export async function act(name, given = {}) {
   asking++
   const answer = await ask(name, given)
@@ -179,7 +180,7 @@ export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, she
 
 const notHere = trouble => ['model_missing', 'model_half_here', 'model_incomplete', 'model_elsewhere'].includes(trouble?.code)
 
-/** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
+/** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. @type {Served.Ask} */
 export async function sendOrKeep(name, given, told = false) {
   const drawn = await send(name, given)
   if (drawn || !notHere(desk.trouble)) return drawn
@@ -204,18 +205,18 @@ export function answered(answer) {
   return sendOrKeep('take_answer', { ...given, answer, written_for })
 }
 
-export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways
+export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways // eslint-disable-line own/heard -- without them the slip offers one way less
 
 /** What the slip of tracing paper gives back: a drawing over the picture, what should be there, and the model and the denoise if they chose them. */
 export async function changePlace(version, { drawing, words, model, denoise, gone }) {
-  const marked = await act('mark_drawn', { sheet: desk.sheet.id, version: version.id, drawing })
-  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, ...gone && { gone }, ...model && { model }, sheet: desk.sheet.id, settings: { mark: marked.mark, ...denoise && { denoise } } }, true)
+  const sheet = desk.sheet.id, marked = await act('mark_drawn', { sheet, version: version.id, drawing })
+  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, ...gone && { gone }, ...model && { model }, sheet, settings: { mark: marked.mark, ...denoise && { denoise } } }, true)
 }
 
 /** The lamp is held over the picture without lamps, also when a lit one lies on top. */
 export async function takeLamp(version, wait) {
   const taken = await act('take_lamp', { sheet: desk.sheet.id, version: version.id, wait })
-  if (!taken) return null
+  if (!taken || !desk.sheet) return null
   const { width, height } = desk.sheet.versions.find(other => other.id === taken.version)
   return { ...taken, width, height, name: nameOf(desk.sheet.id, taken.version) }
 }
@@ -233,8 +234,8 @@ export async function lampsInAnswer(answer) {
 }
 
 export async function keepLight(version, { lamps, background }) {
-  const named = await act('name_light', { lamps }), lies = standsOn(top(), desk.light)
-  if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, ...background !== Boolean(lies.background) && { background } } })
+  const sheet = desk.sheet.id, lies = standsOn(top(), desk.light), named = await act('name_light', { lamps })
+  if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet, settings: { picture: version, lamps, ...background !== Boolean(lies.background) && { background } } })
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {

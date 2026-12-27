@@ -1,0 +1,27 @@
+# Rules that find faults. None of them is about style.
+target-version = "py310"
+preview = true
+
+[lint]
+explicit-preview-rules = true
+select = [
+  "F", "E9", "E711", "E712", "E714", "E721", "E722", "W605",
+  "PLE", "PLW0120", "PLW0127", "PLW0128", "PLW0129", "PLW0131", "PLW0177", "PLW0211", "PLW0245", "PLW0406", "PLW0602", "PLW0604", "PLW0642", "PLW0711", "PLW1501", "PLW1508", "PLW1509", "PLW1510", "PLW1514",
+  "B002", "B003", "B004", "B005", "B006", "B012", "B013", "B014", "B015", "B016", "B017", "B018", "B019", "B020", "B021", "B022", "B023", "B024", "B025", "B026", "B029", "B030", "B031", "B032", "B033", "B034", "B035", "B039", "B904", "B911",
+  "ASYNC", "DTZ", "RUF006", "RUF008", "RUF016", "RUF017", "RUF018", "RUF024", "RUF026", "RUF028", "RUF032", "RUF033", "RUF034", "RUF040", "RUF048", "RUF053", "RUF058", "RUF060",
+  "SIM101", "SIM201", "SIM202", "SIM220", "SIM221", "SIM222", "SIM223", "SIM911",
+  "S113", "S306", "S602", "S604", "S605", "LOG", "G010", "T10", "TRY002", "TRY203", "UP005", "FURB171", "PLR0133", "PLR1704",
+]
+ignore = [
+  "ASYNC110", "ASYNC230", "ASYNC240", # waiting for a flag, and a small file written in a handler, are meant
+  "F811", # `_` is a name for what nobody needs, imported once and bound again
+]
+
+[lint.per-file-ignores]
+"**/__init__.py" = [
+  "F401",    # loading a module here is what offers its operations
+  "F822", "PLE0604", # names that are loaded when somebody asks for them; scans/given.py asks for each
+]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["pathlib.Path"]

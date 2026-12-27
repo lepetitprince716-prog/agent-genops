@@ -36,7 +36,7 @@ ComfyUI speaks two different JSON dialects:
 Requires **Python 3.10+**; the core compiler uses **nothing outside the Python standard library**.
 
 ### Option 1: Zero-Install Single File (`cwc.pyz`) or Drag-and-Drop Portable Pack
-Download `cwc.pyz` (`~395 KB`) or `cwc-portable.zip` from Releases (or build them locally in one second with `python3 tools/build_pyz.py --portable -o dist`):
+Download `cwc.pyz` (`~387 KB`) or `cwc-portable.zip` from Releases (or build them locally in one second with `python3 tools/build_pyz.py --portable -o dist`):
 
 - **Windows Drag & Drop**: Unzip `cwc-portable.zip` and drag any ComfyUI API `.json` file onto **`compile-drop-here.bat`**. An `out/` folder appears right next to your file with `<name>.ui.json` (ready to drag into ComfyUI) and `<name>.svg` (vector preview).
 - **Single-File CLI (Windows / macOS / Linux)**:
@@ -298,14 +298,15 @@ Designed for **minimal-area 2D compact dashboards (`~1.2–1.8:1`)** with maxima
 ## CLI Reference
 
 ```text
-cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--json]
+cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--custom-packs] [--json]
 cwc compile  GRAPH.json -o DIR [--nodedefs FILE|URL] [--preset NAME] [--hide-links none|resources]
-             [--guide-note | --no-guide-note] [--all-enabled] [--portable] [--allow-unknown] [--json]
+             [--custom-packs] [--pack-subgraphs] [--guide-note | --no-guide-note] [--all-enabled]
+             [--portable] [--allow-unknown] [--json]
 cwc presets  [--json]
 cwc guide
 cwc learn    FILE [FILE ...] -o FILE [--nodedefs FILE|URL] [--json]
 cwc render   GRAPH.ui.json -o OUT.svg [--skin debug|diagram] [--theme light|dark]
-             [--nodedefs FILE|URL] [--values] [--json]
+             [--nodedefs FILE|URL] [--custom-packs] [--values] [--json]
 ```
 
 | Command | Description |

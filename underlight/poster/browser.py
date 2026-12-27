@@ -8,10 +8,11 @@ import os
 import posixpath
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -37,7 +38,8 @@ _ELSEWHERE = (
 )
 
 # Started by an administrator, the browser would start itself again without those rights, out of reach of our pipe.
-_FLAGS = (*silent.quiet(), "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--remote-debugging-pipe", "--do-not-de-elevate")
+_PIPE = ("--remote-debugging-pipe", "--do-not-de-elevate")
+_FLAGS = (*silent.quiet(), "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", *_PIPE)
 
 SYSTEM_FLAGS = () if os.name == "nt" else ("--no-sandbox", "--password-store=basic", "--disable-dev-shm-usage")
 """For every start of the browser. Many systems and every container refuse it its sandbox; the pages are our own."""
@@ -331,8 +333,18 @@ class _Browser:
             watchdog.cancel()
 
 
+def start_quiet(command: list[str]) -> tuple[subprocess.Popen, Callable[[], None]]:
+    """A browser somebody else speaks to, and what to call once it is closed. On Windows it ends with this Python, whatever ends that."""
+    if sys.platform == "win32":
+        from .windows_job import start_quiet
+
+        process, job = start_quiet(command)
+        return process, job.close
+    return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), lambda: None
+
+
 @contextmanager
-def _started(program: Path, work_dir: str | os.PathLike | None) -> Iterator[_Browser]:
+def _started(program: Path, work_dir: str | os.PathLike | None, flags: tuple[str, ...] = _FLAGS) -> Iterator[_Browser]:
     if os.name == "nt":
         from .windows_job import start
     else:
@@ -345,7 +357,7 @@ def _started(program: Path, work_dir: str | os.PathLike | None) -> Iterator[_Bro
     try:
         with open(parent_out, "wb") as to_browser, open(parent_in, "rb") as from_browser:
             try:
-                process, family = start([str(program), *_FLAGS, *SYSTEM_FLAGS, f"--user-data-dir={profile}", "about:blank"], child_in, child_out)
+                process, family = start([str(program), *flags, *SYSTEM_FLAGS, f"--user-data-dir={profile}", "about:blank"], child_in, child_out)
             finally:
                 os.close(child_in)
                 os.close(child_out)

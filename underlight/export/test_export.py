@@ -234,7 +234,7 @@ class SheetTests(unittest.TestCase):
 
     def test_bleed_comes_from_the_picture_where_it_can_and_is_mirrored_elsewhere(self):
         sheet = print_sheet(gradient(2000, 1480), "postcard", marks=False, orientation="portrait")
-        (l, t, r, b), art = sheet.trim_box, sheet.pixels
+        (l, t, _, _), art = sheet.trim_box, sheet.pixels
         self.assertLess(art[t + 50, l - 1, 0], art[t + 50, l, 0])
         self.assertLess(art[t + 50, 0, 0], art[t + 50, l, 0] - 0.01)
         np.testing.assert_allclose(art[:t], art[t : 2 * t][::-1], atol=1e-6)

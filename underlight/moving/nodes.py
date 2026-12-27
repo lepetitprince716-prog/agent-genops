@@ -221,7 +221,6 @@ def _noise(model: Any, way: dict[str, Any]) -> list[float]:
 
 def _drawn(model: Any, film: dict[str, Any], noise: list[float], way: dict[str, Any], fresh: bool) -> dict[str, Any]:
     """All parts of the film one after the other, so that a model is loaded once."""
-    import comfy.model_management
     import comfy.sample
     import comfy.samplers
     import comfy.utils

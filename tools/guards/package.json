@@ -1,0 +1,11 @@
+{
+  "name": "guards",
+  "private": true,
+  "description": "Developer tools of tools/guards. Nothing of the desk or the toolbox needs them to run.",
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "pyright": "1.1.414",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

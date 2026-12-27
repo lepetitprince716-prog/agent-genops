@@ -2,7 +2,7 @@ import { app } from '/scripts/app.js'
 import { fold } from './pane.js'
 import { boxes, keptOf, takeNote } from './places.js'
 import { HEAD, hang, inOrder, loosen, plan, shelves, widen } from './plan.js'
-import { elementOf, front, markOf, paints, sheets } from './table.js'
+import { front, markOf, paints, sheets } from './table.js'
 
 const TITLE = 30, EDGE = 17, TABLE = { left: 73, top: 103, right: 17, bottom: 65 }
 const FIELD = { least: 96, wants: 165, blank: 150 }, STOCK = '[data-part=widget-textarea] textarea'

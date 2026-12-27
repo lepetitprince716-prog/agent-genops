@@ -24,7 +24,7 @@
 在 ComfyUI 设置里开启 **Dev Mode Options（开发者选项）**，点击菜单上的 **Save (API Format)** 导出 `.json` 文件（或者直接拿本目录下的 `.json` 试手）。
 
 ### 第 2 步：一键编译
-先在克隆的仓库里进入 `lab/cwc/`，运行一次 `python3 tools/build_pyz.py --portable -o dist`，`dist/` 里会有 `cwc-portable.zip` 和 `cwc.pyz`。
+先进入本目录的上一级文件夹，运行一次 `python3 tools/build_pyz.py --portable -o dist`，`dist/` 里会有 `cwc-portable.zip` 和 `cwc.pyz`。
 
 - **Windows 拖拽懒人法**：解压 `cwc-portable.zip`，直接用鼠标把 `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。
 - **macOS / Linux / 单文件法**：把 `cwc.pyz` 放到 `.json` 文件旁边（不用 `pip install`，也不用虚拟环境），运行：
@@ -71,13 +71,16 @@
 
 编译时加上 `--all-enabled`，`cwc` 会同时校验「默认旁路」与「全部可选模块开启（`<name>.full.api.json`）」两条通路是否都 100% 合法。
 
-### 3. 一键切换 5 套布局预设 (`--preset`)
+### 3. 一键切换 8 套布局预设 (`--preset`)
 你可以在命令行传 `--preset <名称>`，或者在 JSON 顶层写 `"_workflow": {"format": 1, "layout": {"preset": "<名称>"}}`：
 - `bento`（默认）：主干走上排、控制分支与可选模块走下排，长图自动折行。
 - `tower-preview`：把最右侧的输出组撑大到至少 `880×680` 像素，边调参数边看大图预览。
 - `swimlanes`：多条 ControlNet / 遮罩分支各自对齐在它所控制的采样阶段正下方。
 - `cockpit-split`：适合 60+ 节点的巨型工作流，把核心控制项（提示词、尺寸、种子）与次要调参框上下分舱。
 - `stepped`：按 `Step 1`、`Step 2`、`Step 3` 分列编号，最适合做教学演示工作流。
+- `stack`：自上而下阅读，每个组一个框，阶段预览放在旁边。
+- `gallery`：宽屏布局，中间步骤的预览停靠在主干下方。
+- `square`：把多阶段工作流压进最小的画布面积。
 
 ---
 

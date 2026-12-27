@@ -104,7 +104,7 @@ def _taken_over(call: Call, file: str, told: dict[str, Any]) -> list[str]:
         "gone": like.get("not_there", []),
         "off": [name(word) for word in like.get("off", [])],
     }
-    return [call.say("training.like.taken", file=file, count=len(like["taken"])), *(call.say(f"training.like.{kind}", what=", ".join(what)) for kind, what in lines.items() if what)]
+    return [call.say("training.like.taken", file=file, count=len(like["taken"])), *(call.say(f"training.like.{kind}", what=what) for kind, what in lines.items() if what)]
 
 
 @operation(doors=("page",), writes=True)

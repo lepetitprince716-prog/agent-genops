@@ -372,8 +372,24 @@ class Card:
         graph = self._file(choice)
         places = {dial: graph["_sheet"]["bind"][dial.id][0].rpartition(".") for dial in choice.dials}
         kinds = {graph[node]["class_type"] for node, _, _ in places.values()}
-        nodes = {kind: call.running().get(f"/object_info/{quote(kind)}").get(kind, {}) for kind in sorted(kinds)}
+        told = call.running()
+        nodes = {kind: _described(told, kind, self.is_own) for kind in sorted(kinds)}
         return {dial.id: (_ends if dial.is_number else _listed)(nodes[graph[node]["class_type"]], port) for dial, (node, _, port) in places.items()}
+
+
+def _described(comfy: Any, kind: str, anew: bool) -> dict[str, Any]:
+    """The dials of our own cards are turned on nodes whose lists stand from the start of ComfyUI to its end. On a card of the person's own any list may turn, also one of files."""
+    if anew:
+        return comfy.get(f"/object_info/{quote(kind)}").get(kind, {})
+    try:
+        return _node(comfy, kind)
+    except KeyError:
+        return {}
+
+
+@lru_cache(maxsize=256)
+def _node(comfy: Any, kind: str) -> dict[str, Any]:
+    return comfy.get(f"/object_info/{quote(kind)}")[kind]
 
 
 def _said(node: dict[str, Any], port: str) -> list[Any]:

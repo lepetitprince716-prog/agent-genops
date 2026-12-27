@@ -123,6 +123,7 @@
   .heap { grid-column: 1 / -1; width: calc(100vw - 2 * var(--side-gap) + 16px); max-height: 340px }
   #spread:has(.heap) { display: block }
 }
+@media (min-width: 561px) and (max-width: 860px) { .names button { white-space: normal } .front { padding-inline: 3px } }
 @media (max-width: 560px) {
   #bags { flex: 1; grid-template-columns: repeat(3, 1fr); grid-template-rows: var(--thirds); --between: 7px; gap: 0 7px }
   .bag { grid-row: span 3 }

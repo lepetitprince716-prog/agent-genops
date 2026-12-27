@@ -27,4 +27,4 @@ What cost us pictures:
 
 What to turn (each value looked at):
 - `moss-turbo`: `steps` 6 is dull and dark, 10 right, 20 harder. `sampler`: euler_ancestral or er_sde for another arrangement and clearer letters, dpmpp_2m for harder grain. `cfg` above 1 doubles the time: colours deepen, shadows and letters get heavier. From 2 on `negative` is heard and takes away what nobody asked for, such as houses, rain or shoes.
-- `moss`, the plain base, has steps, CFG and negative words of its own that belong together. Only its size and seed are turned. Its negative words name text, photographs and 3D renders: for those take `moss-turbo`.
+- `moss`, the plain base, has steps, CFG and negative words of its own that belong together. On a single picture only its size and seed are turned. Its negative words name text, photographs and 3D renders: for those take `moss-turbo`.

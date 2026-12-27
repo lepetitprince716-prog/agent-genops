@@ -138,7 +138,7 @@ class Lacking(unittest.TestCase):
             Path(folder, "trouble.js").write_text((HERE / "trouble.js").read_text(encoding="utf-8").replace("/scripts/app.js", "./page.js"), encoding="utf-8")
             for name, stand_in in STAND_INS.items():
                 Path(folder, name).write_text(stand_in, encoding="utf-8")
-            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "package.json").write_text('{"type": "module"}', encoding="utf-8")
             Path(folder, "try.js").write_text(code, encoding="utf-8")
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(done.stderr, "")

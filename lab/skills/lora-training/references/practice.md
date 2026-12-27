@@ -49,7 +49,8 @@ Write each as a short program, or use your trainer's tool. In the order a run ne
   outpainted ones) side by side against the original before they enter.
 - Coverage table: counts per subject, shot size, lighting and background, with the gaps written down. Fill gaps from
   the original source, not from derivatives.
-- Counts. Fewer than 20 valid images: no dataset. 20 to 23: hold out 4. 24 or more: hold out 6. The training pool has
+- Counts. Fewer than 20 valid images: no dataset. 20 to 23: hold out 4. 24 or more: hold out 6. In this repository
+  `lab/training/pretrain_gate.py` asks for more (55 for a style) unless `--min-images` says otherwise. The training pool has
   no hard cap, so take the whole supply. Choose the holdout now, stratified by period and shot size, and lock it.
   Assign whole work families to a side and keep a crop on its parent's side. Training and checkpoint choice never use
   the holdout.

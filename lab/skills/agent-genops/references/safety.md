@@ -82,7 +82,8 @@ Never commit:
 - Tunnel or domain names, private service ports (ComfyUI's default 8188 is fine), bucket names.
 - API keys, token shapes, credential file locations.
 - Names of private tools that reveal infrastructure; machine nicknames; personal characters; the owner's taste.
-- Generated images (they embed the workflow graph and may carry prompts, paths and box details) or any binary file.
+- Images as they come out of a program (they embed the workflow graph and may carry prompts, paths and box details),
+  or any other binary file. `PRIVACY.md` says which picture may go in and how it is saved first.
 
 Structure:
 

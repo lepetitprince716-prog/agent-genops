@@ -26,7 +26,6 @@ const columnar = script => ['hans', 'hant', 'ja'].includes(script)
 const groundOf = ({ scene, script, weight }, more) => new Ground(scene, { dense: script !== 'latin', heavy: weight > 0.65, ...more })
 
 const range = (count, make) => Array.from({ length: count }, (_, n) => make(n))
-const cross = lists => Object.entries(lists).reduce((all, [key, values]) => all.flatMap(item => values.map(value => ({ ...item, [key]: value }))), [{}])
 
 /** Where a look that is asked for cannot stand, another one comes. */
 export function compose(given) {
@@ -282,7 +281,6 @@ const BUILDERS = {
     const letters = [...page.words.title.replace(/\s/g, '')]
     const facts = (align, wide = 0.5) => credits(page, { wide: area.wide * wide, align, size: 3.5 * page.u })
     if (solid && letters.length > 1 && letters.length < 7 && letters.every(isTall) && !/[^\p{L}ー]/u.test(letters.join(''))) {
-      const stack = stackOf(page.voice, page.script)
       for (const s of [1, 0.8, 0.62]) for (const way of ['across', 'down']) {
         const long = way === 'across' ? area.wide : area.high
         const size = Math.min(long / (letters.length * 1.28), 24 * page.u) * s

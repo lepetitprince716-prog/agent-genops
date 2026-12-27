@@ -50,7 +50,7 @@ PowerShell: do not run these commands in cmd.exe, which does not read single quo
 | The lint says | Write | Example |
 |---|---|---|
 | form tags (NoobAI, Pony) | Danbooru tags, commas, in the order the model card gives | `1girl, solo, red scarf, leaning on railing, harbor, dusk` |
-| form either (SD 1.5, SDXL, Illustrious, Anima) | tags, short phrases, or sentences | `1girl, red scarf, leaning on a railing at a harbor at dusk` |
+| form either (SD 1.5, SDXL, Illustrious, Anima, MOSS-Image, NetaYume) | tags, short phrases, or sentences | `1girl, red scarf, leaning on a railing at a harbor at dusk` |
 | form sentences (Flux, Qwen-Image, Z-Image, HiDream, Wan, most newer models) | one to three plain sentences | `A woman in a red scarf leans on a harbor railing at dusk, low sun behind her.` |
 | form xml (NewBie) | the XML sections from the model's docs | |
 

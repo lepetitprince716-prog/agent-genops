@@ -43,7 +43,7 @@ function goesIn(kinds, gives, words, picture) {
 function workflow(read) {
   return [
     (read.by || read.page) && h('p', { class: 'quiet' }, say('workshop.page.by', { name: read.by || new URL(read.page).hostname })),
-    read.doubtful.length > 0 && h('div', { class: 'need' }, h('p', {}, say('workshop.page.doubtful', { nodes: read.doubtful.join(', ') })), act('inside', say('workshop.page.exactly'), { href: `/?underlight_read=${read.id}`, target: '_blank' })),
+    read.doubtful.length > 0 && h('div', { class: 'need' }, h('p', {}, say('workshop.page.doubtful', { nodes: read.doubtful })), act('inside', say('workshop.page.exactly'), { href: `/?underlight_read=${read.id}`, target: '_blank' })),
     missing(read), knobs(read), envelopes(read),
     h('div', { class: 'say' }, nameSlip(read), h('button', { type: 'button', class: 'key', disabled: Boolean(read.making), onclick: () => make(read) }, say('workshop.page.make')))
   ]

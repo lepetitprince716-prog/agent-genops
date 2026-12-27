@@ -55,7 +55,7 @@ export async function refresh() {
   if (!answer.ok || !answer.result.same) show()
 }
 
-/** One operation. The page shows what came of it before the next click. */
+/** One operation. The page shows what came of it before the next click. @type {Served.Ask} */
 export async function act(name, given = {}) {
   school.busy = name
   school.trouble = null
@@ -74,6 +74,8 @@ export async function act(name, given = {}) {
 export async function hearQuestions() {
   const answer = await ask('list_requests')
   if (answer.ok) school.questions = answer.result.requests
+  else if (answer.closed) school.closed = true
+  else school.trouble = answer.trouble
   show()
 }
 

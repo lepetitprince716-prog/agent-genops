@@ -84,7 +84,7 @@ def normalise(data: Any, name: str = "graph") -> dict:
     if isinstance(data, dict) and isinstance(data.get("nodes"), list) and "links" in data:
         raise GraphError(
             f"{name} is a UI workflow (canvas format). Commands need the API format: in ComfyUI open "
-            "the workflow, then Workflow menu > Export (API). Or pass a PNG that ComfyUI saved."
+            "the workflow, then Comfy menu > File > Export (API). Or pass a PNG that ComfyUI saved."
         )
     if not isinstance(data, dict) or not data:
         raise GraphError(f"{name} does not contain a graph")

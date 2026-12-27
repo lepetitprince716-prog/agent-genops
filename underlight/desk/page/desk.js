@@ -1,7 +1,7 @@
 import { put } from '/underlight/fonts/speaks.js'
-import { $, putWordsWith } from './dom.js'
+import { putWordsWith } from './dom.js'
 import { ask, broken, hear, listen, offered, speak, spoken, unread } from './server.js'
-import { desk, followTop, isWall, nameOf, onlyWords, rest, show, top, view } from './state.js'
+import { desk, followTop, isWall, nameOf, onlyWords, refused, rest, show, top, view } from './state.js'
 import { flip, lay, lift, received, settled, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
@@ -10,7 +10,7 @@ import './top.js'
 import './first.js'
 import './table.js'
 import { goesOn } from './going.js'
-import { openPage } from './soon.js'
+import { openPage, sentAhead } from './soon.js'
 import { inUse } from './hand.js'
 import { atFeed, belongsToFeed, seesNewest, wantsTable } from './at_feed.js'
 import { take, takeAgain } from './taking.js'
@@ -50,8 +50,6 @@ async function open() {
   const page = answer.result
   const offers = await (soon.offers ?? offered())
   if (mine !== openings) return
-  // the names of the cards came in the language that was asked in
-  const other = page.language !== (spoken() || navigator.language)
   if (!await speak(page.language) && !spoken()) return unread(page.language)
   if (!offers && !desk.opened) {
     desk.trouble = broken()
@@ -81,7 +79,6 @@ async function open() {
   document.body.classList.remove('opening')
   show()
   takeCard()
-  if (other) learnCards()
 }
 
 /** `?card=circle_it#<sheet>` takes that card for the picture on top. It then leaves the address, so that the same address works once more. */
@@ -103,8 +100,9 @@ async function learnCards() {
 }
 
 async function askQuestions() {
-  const answer = await ask('list_requests')
-  if (answer.ok) desk.questions = answer.result.requests
+  const answer = await ask('list_requests', {}, sentAhead('list_requests'))
+  if (!answer.ok) return refused(answer)
+  desk.questions = answer.result.requests
   show()
 }
 

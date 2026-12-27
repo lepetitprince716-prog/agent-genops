@@ -26,6 +26,10 @@ A card does one thing. "Text to image" is the first. The page, a chat and ComfyU
 | `picking.py` | one of several pictures goes on by its number, with its own seed, noise and words |
 | `varying.py` | the noise in the words that sets pictures 2 to 4 apart |
 | `high_definition.py` | the way from a picture to 4K |
+| `first_part.py` | the first nodes of a card's graph, for what the page needs to see before anything is drawn |
+| `giving.py` | a card as a workflow for any ComfyUI, with what it needs named beside it |
+| `selling.py` | what may be done with a picture, by the terms of everything it was made with |
+| `sizes.py` | the shapes `small_nodes.py` offers |
 | `draft_wall/` | many small pictures in one go, with its own README |
 | `small_nodes.py` | the nodes ComfyUI lacks |
 | `pretend.py` | a made-up ComfyUI for tests |
@@ -41,7 +45,7 @@ A card does one thing. "Text to image" is the first. The page, a chat and ComfyU
 | `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. `good.webp`, if there is one, shows several things the card does well once somebody holds it over a picture. `moves.webp`, 480 x 360, is `to` in motion for a card that makes clips; `to` stays the still one, for the envelope and for people who want no movement. `samples.webp`, a strip of squares 240 pixels wide, shows one sample for each option of the card's first choice, and the page offers them as pictures. On a card without such a choice there is one for each of its models, in the order of `card.json`, and the list of models shows them. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
 | `wishes.json` | 8 to 20 everyday words for each language |
 | `tour.json` | what it is given when all cards are tried, see `tour/README.md` |
-| `test_wishes.json` | ten things somebody would say, for each language, none of them in `wishes.json` |
+| `test_wishes.json` | ten or more things somebody would say, for each language, none of them in `wishes.json` |
 
 The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.
 
@@ -69,8 +73,8 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `graph`, `model`, `writing` | the three from above |
 | `seconds` | measured time by the name of the graphics card, from a second run with the models already loaded. Never worked out from something else. No other card is ever told this number |
 | `reads` | the languages it reads. Left out: any. A sentence it cannot read is put into English first, see `words/`. The graph then needs its `UnderlightWords` and its text encoder |
-| `lead` | put before plain words of a person. The words of an AI go as they are. A card for Anima needs one that begins with `safe, `, and `test_giving.py` holds every card to it |
-| `example` | a whole prompt with everybody's clothes named, or nobody in it. A model whose `lead` is `safe, ` needs one: it goes into every file that goes to somebody else |
+| `lead` | put before plain words of a person. The words of an AI go as they are. A card for Anima needs one that begins with `safe, `, unless its `UnderlightHand` says `safe` itself, and `test_giving.py` holds every card to it |
+| `example` | a whole prompt with everybody's clothes named, or nobody in it. A model whose `lead` is `safe, ` needs one or a `gone`: it goes into every file that goes to somebody else |
 | `gone` | for a card with a mark: the words that only take away what is marked. For new paper: the words that stand in when the field stays empty |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |

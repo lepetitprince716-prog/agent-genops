@@ -1,0 +1,8 @@
+# Developer tools and what the types are read from. Python 3.12.
+actionlint-py==1.7.12.*
+ruff==0.17.8
+aiohttp==3.14.5
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+scipy==1.18.1

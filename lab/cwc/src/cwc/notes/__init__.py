@@ -18,7 +18,7 @@ from cwc.canvas.geometry import snap_down, snap_up
 from cwc.canvas.model import Canvas, Node, NodeMode, id_order
 from cwc.canvas.textwidth import text_width
 from cwc.layout.types import LayoutResult, Preset
-from cwc.nodedefs.types import Behavior, NodeDef, WidgetKind
+from cwc.nodedefs.types import Behavior, NodeDef
 from cwc.normalize.types import Authoring
 from cwc.prompt.slots import DefLookup
 from cwc.verify.geometry_screen import GUIDE_MAX_HEIGHT, GUIDE_ROLE
@@ -226,18 +226,13 @@ def guide_markdown(info: GuideSummary, *, max_visual_lines: int = 34) -> str:
 
 def _find_note_def(defs: DefLookup) -> NodeDef | None:
     """Find the builtin Markdown note definition via Behavior.NOTE (no hardcoded type names)."""
-    fallback: NodeDef | None = None
     if not hasattr(defs, "__iter__"):
         return None
     for item in defs:  # type: ignore[union-attr]
         nd = defs.get(item) if isinstance(item, str) else item
-        if nd is None or nd.behavior is not Behavior.NOTE:
-            continue
-        if any(w.kind is WidgetKind.VALUE and w.type == "MARKDOWN" for w in nd.widgets):
-            return nd
-        if fallback is None:
-            fallback = nd
-    return fallback
+        if nd is not None and nd.behavior is Behavior.NOTE:
+            return nd  # in alphabetical order the Markdown note comes before the plain one
+    return None
 
 
 def _fit_title(text: str, width: float) -> str:

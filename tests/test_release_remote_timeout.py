@@ -153,7 +153,7 @@ class EscapedTransportChildTests(unittest.TestCase):
     @staticmethod
     def stop_helper(pidfile: Path) -> None:
         try:
-            pid = int(pidfile.read_text().strip())
+            pid = int(pidfile.read_text(encoding="utf-8").strip())
         except (OSError, ValueError):
             return
         try:

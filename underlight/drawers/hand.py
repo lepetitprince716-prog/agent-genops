@@ -34,8 +34,8 @@ class Hand:
         return lib.fit(style, self.thing if self.thing and self.thing.sizes else self.family)
 
 
-def of_sheet(call: Call, sheet: str = "", model: str = "") -> Hand:
-    """The hand of a sheet, or of a model named by the kind of picture it draws or by its file."""
+def of_sheet(call: Call, sheet: str = "", model: str = "", on: str = "") -> Hand:
+    """The hand of a sheet, or of a model named by the kind of picture it draws or by its file. `on` is the card it is about to be drawn with."""
     try:
         paper = sheets.read(call, sheet)
         version = paper.version() if paper.now else None
@@ -43,7 +43,7 @@ def of_sheet(call: Call, sheet: str = "", model: str = "") -> Hand:
         if sheet:
             raise
         paper = version = None
-    card = shelf.cards().get(version.card if version else "") or shelf.card("text_to_picture")
+    card = shelf.cards().get(on or (version.card if version else "")) or shelf.card("text_to_picture")
     settings = version.settings if version else {}
     if model and model not in {choice.id for choice in card.choices}:
         return _of_file(call, model)

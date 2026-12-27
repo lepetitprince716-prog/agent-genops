@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import BinaryIO
@@ -13,7 +12,7 @@ from comfy_api.latest import InputImpl, io, ui
 from PIL import Image
 
 from ..circle import file_of, pixels, texts_of
-from ..hub import pictures
+from ..hub import pictures, places
 from . import clip, cube, numbers, place
 from .work import Grade
 
@@ -121,7 +120,7 @@ class GradeClip(io.ComfyNode):
     def execute(cls, video: io.Video.Type, cube: str, cube_amount: float, filename_prefix: str, **values: float) -> io.NodeOutput:
         from comfy.utils import ProgressBar
 
-        with tempfile.TemporaryDirectory() as own:
+        with places.ForNow() as own:
             source = _source(video, Path(own))
             width, height = video.get_dimensions()
             folder, name, number, inside, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), width, height)

@@ -84,7 +84,7 @@ def _redactor():
 
 
 def _pretended() -> dict[str, Any]:
-    return json.loads(os.environ.get("UNDERLIGHT_PRETEND") or "{}") if os.environ.get("UNDERLIGHT_DEV") else {}
+    return json.loads(os.environ.get("UNDERLIGHT_PRETEND") or "{}") if os.environ.get("UNDERLIGHT_DEV") or os.environ.get("UNDERLIGHT_TESTS") else {}
 
 
 def _once(name: str, seconds: float, ask, keep=lambda found: True) -> Any:

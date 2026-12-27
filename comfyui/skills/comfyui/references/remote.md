@@ -39,5 +39,5 @@ the one line or page you need.
 ## More than one GPU computer
 
 Several render computers, choosing one per job, a shared queue and handing work between agents go
-beyond this skill. This chapter of agent-genops describes one way to do it:
+beyond this skill. agent-genops' chapter on machine roles is a place to start:
 https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/02-environment.md

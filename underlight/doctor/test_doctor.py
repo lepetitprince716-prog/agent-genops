@@ -19,7 +19,7 @@ from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
 from underlight.doctor.last_run import Run
 from underlight.doctor.stage import Stage, computer as a_computer, getting
-from underlight.hub import Call, Desk, Repair, Trouble, jobs, operations, places, requests, sheets, shell_door, texts
+from underlight.hub import Desk, Repair, Trouble, jobs, operations, places, requests, sheets, shell_door, texts
 from underlight.models import choosing
 
 HERE = Path(__file__).parent

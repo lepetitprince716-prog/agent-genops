@@ -27,8 +27,9 @@ export function movesOver(version, name, width, card, away) {
     choice(say(words), { chosen: end === last, yours: picked, onclick: () => { last = end; picked = true; show(); redraw() } })))
 
   const { place } = choices(card, made, { work: { had: work.had, keep: ({ its }) => work.keep({ its, own: { last, picked } }) }, hint: say('clip.hint'), beside, pictures: () => [last ? ending() : still()], async go(given) {
-    if (last && !await ask('keep_frame', { sheet: desk.sheet.id, version: version.id, at: 'last' })) return null
-    return sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true)
+    const sheet = desk.sheet.id
+    if (last && !await ask('keep_frame', { sheet, version: version.id, at: 'last' })) return null
+    return sendOrKeep('draw', { ...given, sheet }, true)
   } })
   return { beside: place, picture: h('div', { class: 'parts' }, view), leave: () => back(away) }
 }

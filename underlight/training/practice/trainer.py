@@ -44,7 +44,7 @@ class Run:
         self.total, self.began = settings["max_train_steps"], time.time()
         # Copies from before 0.13 write no status and take no orders.
         self.old = bool(os.environ.get("UNDERLIGHT_PRACTICE_OLD"))
-        self.id = f"{datetime.now():%Y%m%d-%H%M%S}-{os.getpid()}"
+        self.id = f"{datetime.now().astimezone():%Y%m%d-%H%M%S}-{os.getpid()}"
         self.status = {"schema_version": 1, "run_id": self.id, "pid": os.getpid(), "state": "starting", "started_at": self.began, "updated_at": self.began,
                        "progress": {"global_step": 0, "max_train_steps": self.total, "epoch": 0, "num_train_epochs": 1}, "loss": {"current": None, "average": None},
                        "speed": {"steps_per_sec": None, "sec_per_step": None, "elapsed_sec": 0, "eta_sec": None}, "vram": [], "last_checkpoint": None, "last_state": None,
@@ -68,7 +68,7 @@ class Run:
         folder = self.out / "sample"
         folder.mkdir(exist_ok=True)
         learnt = min(1, step / self.total * 1.2)
-        paint(shown["prompt"], shown["seed"], shown["width"], shown["height"], learnt).save(folder / f"{self.name}_{step:06d}_00_{datetime.now():%Y%m%d%H%M%S}_{shown['seed']}.png")
+        paint(shown["prompt"], shown["seed"], shown["width"], shown["height"], learnt).save(folder / f"{self.name}_{step:06d}_00_{datetime.now().astimezone():%Y%m%d%H%M%S}_{shown['seed']}.png")
 
     def event(self, kind: str, step: int, **known) -> None:
         with open(self.folder / "events.jsonl", "a", encoding="utf-8") as log:
@@ -80,7 +80,7 @@ class Run:
         rng = np.random.default_rng(step)
         layer = "lora_unet_blocks_0_self_attn_q_proj"
         save_file({f"{layer}.lora_down.weight": rng.normal(size=(32, 64)).astype(np.float32), f"{layer}.lora_up.weight": rng.normal(size=(64, 32)).astype(np.float32),
-                   f"{layer}.alpha": np.array(self.s["network_alpha"], dtype=np.float32)}, path, {"ss_output_name": self.name, "modelspec.title": "Rehearsal: nothing was learnt", "underlight.rehearsal": "true", "modelspec.date": f"{datetime.now():%Y-%m-%dT%H:%M:%S}"})
+                   f"{layer}.alpha": np.array(self.s["network_alpha"], dtype=np.float32)}, path, {"ss_output_name": self.name, "modelspec.title": "Rehearsal: nothing was learnt", "underlight.rehearsal": "true", "modelspec.date": f"{datetime.now().astimezone():%Y-%m-%dT%H:%M:%S}"})
         self.status["last_checkpoint"] = {"path": str(path), "step": step, "epoch": 1, "time": time.time()}
         self.event("checkpoint_saved", step, path=str(path))
         return str(path)
