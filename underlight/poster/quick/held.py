@@ -16,7 +16,7 @@ from statistics import median
 from typing import Any
 
 from ...hub import places
-from .. import browser
+from .. import RenderError, browser
 from .views import View, views
 from .window import Windows, windows
 
@@ -65,7 +65,11 @@ def held(all_: Windows, home: str, view: View, given: argparse.Namespace) -> boo
     while len(took) < given.runs * ROUNDS and not quick(took):
         if took:
             time.sleep(BREATH)
-        took = sorted([*took, *(once(all_, home, view, given.slower, given.again) for _ in range(given.runs))])
+        try:
+            took = sorted([*took, *(once(all_, home, view, given.slower, given.again) for _ in range(given.runs))])
+        except RenderError as error:
+            print(f"FAIL {view.name}: {error}", flush=True)
+            return False
     best = took[: given.runs]
     print(f"{'ok  ' if quick(best) else 'SLOW'} {view.name:32} {median(best):5.0f} ms, at worst {max(best):5.0f}{f'   the quickest of {len(took)}' if len(took) > given.runs else ''}", flush=True)
     return quick(best)
@@ -96,5 +100,5 @@ def main() -> int:
             slow = [view.name for view in asked if not held(all_, home, view, given)]
         browser.finish_clearing(30)
     if slow:
-        print(f"\n{len(slow)} of {len(asked)} take longer than {MOST} ms, or once longer than {WORST}: {', '.join(slow)}.\n{HELP}")
+        print(f"\n{len(slow)} of {len(asked)} did not open, or take longer than {MOST} ms, or once longer than {WORST}: {', '.join(slow)}.\n{HELP}")
     return 1 if slow else 0

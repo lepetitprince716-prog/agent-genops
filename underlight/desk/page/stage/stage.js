@@ -485,7 +485,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     pose: (name, id) => { remember(); changeThing(name, { pose: id, joints: {} }); if (shoulder !== name) return; standing = setting.placed(now); lookPast(name); pick(name); past.pop() },
     mirror: name => { remember(); changeThing(name, { joints: mirrored(setting.turnsOf(named(name))) }) },
     fromPicture: takePose && fromPicture,
-    small: (thing, canvas, camera) => picture(thing, canvas, camera)
+    small: all => pictures(all)
   })
 
   async function fromPicture(name, file) {
@@ -498,20 +498,34 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   }
 
   /** One thing alone, small and on nothing: for the shelf and the poses. */
-  function picture(thing, target, { from = 25, height = 1.25 } = {}) {
-    const [wide, high] = [target.width, target.height], a = from * Math.PI / 180
+  const picture = (thing, target, camera) => pictures([[thing, target, camera]])
+
+  /** Several of one size are drawn beside each other and fetched together: to fetch one waits until the graphics card is done with all before it. */
+  function pictures(all) {
+    const { width: wide, height: high } = all[0][1]
+    if (canvas.width < wide || canvas.height < high) Object.assign(canvas, { width: Math.max(canvas.width, wide), height: Math.max(canvas.height, high) })
+    const across = Math.floor(canvas.width / wide), room = across * Math.floor(canvas.height / high)
+    for (let from = 0; from < all.length; from += room) {
+      const lying = all.slice(from, from + room).map(([thing, target, camera], n) => ({ thing, target, camera, left: n % across * wide, low: Math.floor(n / across) * high }))
+      for (const { thing, camera, left, low } of lying) drawSmall(thing, [left, low, wide, high], camera)
+      for (const { target, left, low } of lying) {
+        const pen = target.getContext('2d')
+        pen.clearRect(0, 0, wide, high)
+        pen.drawImage(canvas, left, canvas.height - low - high, wide, high, 0, 0, wide, high)
+      }
+    }
+    later()
+  }
+
+  function drawSmall(thing, box, { from = 25, height = 1.25 } = {}) {
+    const [, , wide, high] = box, a = from * Math.PI / 180
     const [there] = setting.placed({ things: [{ ...thing, at: [0, 0], on: '', up: 0 }] })
     let low = Infinity, top = -Infinity, broad = 0
     const { points } = there.figure ?? setting.shape(thing)
     for (let n = 1; n < points.length; n += 3) { low = Math.min(low, points[n]); top = Math.max(top, points[n]); const [x, , z] = turn(there.frame, [points[n - 1], 0, points[n + 1]]); broad = Math.max(broad, Math.abs(x * Math.cos(a) - z * Math.sin(a)) * 2) }
     const middle = (low + top) / 2 + there.foot[1], far = Math.max((top - low) * 1.06, broad * 1.06 * high / wide) * 85 / 36 * Math.max(wide, high) / high
     const small = { size: [wide, high], camera: { at: [Math.sin(a) * far, Math.cos(a) * far], height: middle + far * 0.16 * height, lens: 85, looks_at: [0, middle, 0] }, lamp: { comes_from: -50, height: 50, strength: 0.7 } }
-    if (canvas.width < wide || canvas.height < high) Object.assign(canvas, { width: Math.max(canvas.width, wide), height: Math.max(canvas.height, high) })
-    drawn.draw(small, [there], '', { bare: true, box: [0, 0, wide, high] })
-    const pen = target.getContext('2d')
-    pen.clearRect(0, 0, wide, high)
-    pen.drawImage(canvas, 0, canvas.height - high, wide, high, 0, 0, wide, high)
-    later()
+    drawn.draw(small, [there], '', { bare: true, box })
   }
 
   try {
