@@ -33,8 +33,8 @@ if TIMES := float(os.environ.get("BUSY") or 0):
         setattr(owner, name, waits)
 
     sleep = time.sleep
-    time.sleep = lambda seconds: sleep(seconds / TIMES)
-    vars(threading)["_time"] = time.monotonic
+    time.sleep = lambda seconds: sleep(float(seconds) / TIMES)
+    threading._time = time.monotonic  # type: ignore[attr-defined]
     shorter(threading.Condition, "wait", 1)
     shorter(threading.Thread, "join", 1)
     shorter(socket.socket, "settimeout", 1, "value")
