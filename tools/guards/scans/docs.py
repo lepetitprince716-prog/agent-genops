@@ -14,7 +14,7 @@ SHELLS = {"sh", "bash", "shell", "console", "powershell", "ps1", "zsh", "bat", "
 SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 FLAG = re.compile(r"(?<![\w-])(--[a-z][\w-]+)")
 PLACE = re.compile(r"[<>*{}$|…]|\.\.\.|^~|^/|:|\s|^http|YOUR|YYYY")
-MADE = {"node_modules", ".venv", "venv", "target", "dist", "build", "out", "output", "outputs", "runs", "custom_nodes", "models", "input", "user", "temp"}
+MADE = {"node_modules", ".venv", "venv", "target", "dist", "build", "out", "output", "outputs", "runs", "custom_nodes", "models", "input", "user", "temp", ".state"}
 KNOWN = {"cwc": ("lab/cwc/src/cwc", "underlight/canvas/cwc"), "underlight": ("underlight",), "gpt_curator": ("lab/gpt-curator/gpt_curator",), "gpt-curator": ("lab/gpt-curator/gpt_curator",)}
 
 

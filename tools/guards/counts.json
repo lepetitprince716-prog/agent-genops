@@ -67,8 +67,7 @@
  "docs": {
   "comfyui/canvas-turbo/README.zh-CN.md docs": 2,
   "comfyui/workbench/README.zh-CN.md docs": 3,
-  "midjourney/README.zh-CN.md docs": 1,
-  "underlight/doctor/README.md docs": 2
+  "midjourney/README.zh-CN.md docs": 1
  },
  "eslint": {
   "underlight/desk/page/actions.js typed/no-floating-promises": 1,
