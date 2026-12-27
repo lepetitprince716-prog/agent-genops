@@ -62,6 +62,6 @@ eye.work = () => {
     place.remove()
     return performance.now() - began + high * 0
   }).sort((one, other) => one - other)
-  return took[1]
+  return took[3]
 }
 })()
