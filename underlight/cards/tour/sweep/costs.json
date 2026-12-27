@@ -26,20 +26,18 @@
  "for_anyone": {},
  "knobs_of": {
   "files": 16,
-  "folders": 6,
-  "questions": 3
+  "folders": 6
  },
  "lamps_in_answer": {},
  "lay_again": {},
  "lay_paper": {
   "files": 8,
-  "folders": 13,
-  "questions": 1
+  "folders": 13
  },
  "lay_sheet": {
   "files": 10,
   "folders": 7,
-  "questions": 14
+  "questions": 11
  },
  "like": {
   "files": 3
@@ -49,8 +47,7 @@
   "folders": 3
  },
  "list_cards": {
-  "files": 174,
-  "questions": 67
+  "files": 174
  },
  "list_cast": {
   "files": 1
@@ -114,8 +111,7 @@
  },
  "open_page": {
   "files": 232,
-  "folders": 89,
-  "questions": 16
+  "folders": 89
  },
  "open_stage": {
   "files": 4,
@@ -170,7 +166,7 @@
  "take_lamp": {
   "files": 4,
   "folders": 0,
-  "questions": 2
+  "questions": 1
  },
  "take_layers": {
   "files": 1
@@ -179,13 +175,13 @@
   "files": 4
  },
  "the page opens": {
-  "pictures": 3,
+  "pictures": 1,
   "requests": 250,
-  "the same again": 3,
-  "things": 1821
+  "the same again": 1,
+  "things": 2007
  },
  "the page rests": {
-  "questions": 1,
+  "questions": 0,
   "requests": 0
  },
  "time_to_move": {
@@ -199,8 +195,7 @@
  },
  "ways_to_change": {
   "files": 11,
-  "folders": 15,
-  "questions": 3
+  "folders": 15
  },
  "ways_to_enlarge": {
   "files": 4
