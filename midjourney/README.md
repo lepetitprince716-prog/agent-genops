@@ -18,6 +18,6 @@ mj doctor --offline
 
 `mj sheet grid S01.jpg --inputs images` numbers local pictures. Use `mj picks resolve outputs/run` to resolve picks.md and `mj verify outputs/run` to check jobs and sheets.
 
-Midjourney does not support browser automation; you use this at your own risk. It runs in your signed-in session through [ego lite](https://lite.ego.app/) (`ego-browser` on PATH), sends at most 3 prompts per pack, 10 to 14 seconds apart, and stops at a login or CAPTCHA for you to handle. Commands emit JSONL on stdout; diagnostics go to stderr.
+Midjourney does not support browser automation; you use this at your own risk. It runs in your signed-in session through [ego lite](https://lite.ego.app/) (`ego-browser` on PATH), sends at most 3 prompts per pack, 10 to 14 seconds apart, and stops at a login or CAPTCHA for you to handle. Browser commands emit JSONL on stdout; diagnostics go to stderr.
 
 See the [quick start](MIDJOURNEY_LAZY_PACK.md) (Chinese), [agent skill](skills/midjourney/SKILL.md) and [batch example](examples/prompts.example.json).

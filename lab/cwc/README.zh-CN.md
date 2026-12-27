@@ -229,7 +229,7 @@ wrote out/steps.report.json
   <img src="docs/images/swimlanes-light.png" width="830" alt="swimlanes 预设">
 </picture>
 
-左侧放 `Controls`，其余各个处理阶段按数据流顺序严格一阶段一列；每条控制或遮罩分支直接停靠在它所控制的采样阶段正下方。
+左侧放 `Controls`，其余各个处理阶段按数据流顺序严格一阶段一列；每条控制或遮罩分支停靠在它所控制阶段所在的列里。
 
 ### `cockpit-split`（双层分舱驾驶舱）
 
@@ -272,7 +272,7 @@ wrote out/steps.report.json
 ### `gallery`（多步预览与对照画廊）
 
 专为**带中间步骤预览或可选 A/B 对比分支的多阶段工作流**打造：
-- 左侧固定 `Controls` 驾驶舱（超过 5 个控件时自动拆为紧凑的左右双列，不再把整张画布拉出纵向大空洞），经 80 px 竖向中轴通道与右侧主干流水线齐平展开，最终成品预览紧贴右上角。
+- 左侧固定 `Controls` 驾驶舱（达到 5 个控件时自动拆为紧凑的左右双列，不再把整张画布拉出纵向大空洞），经 80 px 竖向中轴通道与右侧主干流水线齐平展开，最终成品预览紧贴右上角。
 - 自动识别并把中间阶段的预览组（如一阶段构图预览、ROI 裁剪框预览）及可选对照模块紧贴停靠在对应主干步骤正下方（`dock_steps` + 中轴右侧紧凑吸顶），彻底消除传统排版中主干下方的大片死空间。
 - 统一放大输出、中间预览与可选对照区的预览窗口（至少 `560 × 540` 像素）；配合节点级 `_meta.ui_collapsed: true`，可在保留阶段分组的前提下折叠纯连线节点（如 `VAEDecode`、`BasicGuider`、`DisableNoise`），让整张画布紧凑且条理清晰。
 
@@ -298,14 +298,15 @@ wrote out/steps.report.json
 ## 命令行一览
 
 ```text
-cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--json]
+cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--custom-packs] [--json]
 cwc compile  GRAPH.json -o DIR [--nodedefs FILE|URL] [--preset NAME] [--hide-links none|resources]
              [--guide-note | --no-guide-note] [--all-enabled] [--portable] [--allow-unknown] [--json]
+             [--custom-packs] [--pack-subgraphs]
 cwc presets  [--json]
 cwc guide
 cwc learn    FILE [FILE ...] -o FILE [--nodedefs FILE|URL] [--json]
 cwc render   GRAPH.ui.json -o OUT.svg [--skin debug|diagram] [--theme light|dark]
-             [--nodedefs FILE|URL] [--values] [--json]
+             [--nodedefs FILE|URL] [--custom-packs] [--values] [--json]
 ```
 
 | 命令 | 功能说明 |
@@ -317,7 +318,7 @@ cwc render   GRAPH.ui.json -o OUT.svg [--skin debug|diagram] [--theme light|dark
 | `learn` | 从成对的 `.ui.json` 画布与 API prompt 中自动学习自定义节点的控件排列模板。 |
 | `render` | 无需启动浏览器或 ComfyUI，直接把 `.ui.json` 画布渲染成 `.svg` 矢量图；加 `--values` 可在节点内直出关键参数值、导览说明卡排版与 `IMAGE PREVIEW` / `INPUT IMAGE` 预览框占位。 |
 
-ComfyUI 的 **702 个核心节点定义**已直接打包在 `cwc` 内部。若工作流包含第三方自定义节点（Custom Nodes），只需用 `--nodedefs` 传入导出的 `/object_info` JSON 文件，或正在运行的 ComfyUI 服务器地址（自动读取 `<URL>/api/object_info`，最多跟随 3 次 `http`/`https` 重定向且绝不从 `https` 降级到 `http`；请仅填入你信任的服务器地址）。
+ComfyUI 的 **702 个核心节点定义**已直接打包在 `cwc` 内部。`--custom-packs` 另外载入一批常用自定义节点的精选定义。其他第三方自定义节点（Custom Nodes）则用 `--nodedefs` 传入导出的 `/object_info` JSON 文件，或正在运行的 ComfyUI 服务器地址（自动读取 `<URL>/api/object_info`，最多跟随 3 次 `http`/`https` 重定向且绝不从 `https` 降级到 `http`；请仅填入你信任的服务器地址）。
 
 <details>
 <summary>编写检查的结论代码 (E1–E8)</summary>
@@ -337,7 +338,7 @@ ComfyUI 的 **702 个核心节点定义**已直接打包在 `cwc` 内部。若�
 
 E7 也涵盖 `cwc` 不认识的 `_meta` 键：以 `ui_` 开头的是错误并提示最接近的键；其他的是警告。同一个节点上一个 `_meta` 键被另一个键覆盖时，会给出一条 E7 警告，点出两个键并提示该删哪个（退出码和 `ok` 不变）。优先级顺序：`ui_role: cockpit` 高于 `ui_group`，`ui_group` 高于 `ui_role: plumbing`，`ui_optional` 高于 `ui_role` 的 `cockpit` 和 `plumbing`。
 
-`ui_note`、`_workflow.title`、`_workflow.groups.<id>.note` 会同时写入画布左上角的 `MarkdownNote` 快速使用指南卡与 `extra.cwc`（供 `cwc render --skin diagram` 画成模块注释、图头标题和面板右上的元信息）。`cwc` 已接受但当前暂不生效的预留键（`ui_locked`、`ui_expose`、`_workflow.locale`）每次编译汇总为一条 `E8` info 结论（退出码和 `ok` 不变）。
+`ui_note`、`_workflow.title`、`_workflow.groups.<id>.note` 会写入 `extra.cwc`（供 `cwc render --skin diagram` 画成模块注释、图头标题和面板右上的元信息）；用 `gallery`、`square` 预设或加 `--guide-note` 时，还会写入画布左上角的 `MarkdownNote` 快速使用指南卡。`cwc` 已接受但当前暂不生效的预留键（`ui_locked`、`ui_expose`、`_workflow.locale`）每次编译汇总为一条 `E8` info 结论（退出码和 `ok` 不变）。
 
 </details>
 

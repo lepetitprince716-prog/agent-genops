@@ -122,8 +122,8 @@ ComfyUI 自定义节点包保留在各自独立的公开仓库里，不作为子
 | [workflow_policy.py](../tools/workflow_policy.py) | `workflows/` 白名单：只许登记过的文件、节点和模型名 |
 | `check` | `./check changed` 平时用，扫改动并按路径选测试；`./check release` 由维护者在推送前跑，只读 |
 | `.githooks/` | pre-commit、commit-msg、pre-push；克隆后运行 `git config core.hooksPath .githooks` 打开 |
-| `tests/` | 护栏自身的测试 |
-| `.github/workflows/` | `privacy.yml` 在每次推送和 pull request 都跑；各模块和工具的 CI 在推送到 `main` 和 pull request 且各自目录改动时跑；`cwc-sweeps.yml` 手动触发 |
+| `tests/` | 护栏的测试，以及 `lab/perf/`、`lab/training/` 里脚本的测试 |
+| `.github/workflows/` | `privacy.yml` 在每次推送和 pull request 都跑；模块和工具的 CI 在推送到 `main` 和 pull request 且各自目录改动时跑（`workbench`、`canvas-turbo`、`perf`、`training` 没有）；`cwc-sweeps.yml` 手动触发 |
 
 ## 怎么串起来
 

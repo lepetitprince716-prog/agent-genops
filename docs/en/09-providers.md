@@ -102,6 +102,8 @@ On this page: [Routing table](#routing-table) · [Rules for every provider](#rul
 4. **Verify speed from the submit response, not the settings panel.** Why: the response states the
    speed each job got.
 5. **Never open a job URL directly.** Stay on the create page and read job ids from page data.
+   The one exception is `mj-page.mjs`, which opens the job once to press a button that only that page has
+   (upscale, vary, rerun, animate).
    Why: loading a job page triggered two Cloudflare checks; the second needed the
    owner.
 6. **A rising rate of Cloudflare challenges in one day means slow down.** Fewer full page loads,

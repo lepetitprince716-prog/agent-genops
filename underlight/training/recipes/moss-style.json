@@ -4,7 +4,7 @@
  "aim": "style",
  "base": "moss",
  "state": "trial",
- "source": "A starting point. No whole training was run with it from here yet.",
+ "source": "Settings of one run with 69 pictures and 1,400 steps. No whole training was run with the trainers offered here yet.",
  "words": {
   "guide": "prose-style",
   "form": "prose",

@@ -247,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         facts = fam.get("prompt", {})
         cfg = args.cfg if args.cfg is not None else ((fam.get("settings") or {}).get("default") or {}).get("cfg")
         tested = f"; cfg {cfg}" if cfg is not None else ""
-        report.info(f"family {family_id}: {fam.get('prompt_style', '')}; weights "
+        report.info(f"family {family_id}: form {facts.get('form', 'unknown')}; {fam.get('prompt_style', '')}; weights "
                     f"{facts.get('weights', 'unknown')}{tested}")
     elif not args.model:
         report.info("no --model given: only the general rules were checked")

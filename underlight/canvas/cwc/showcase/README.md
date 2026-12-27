@@ -24,7 +24,7 @@ Have a messy ComfyUI workflow—or an API JSON exported via **Save (API Format)*
 In ComfyUI, turn on **Dev Mode Options** in Settings and click **Save (API Format)** (or use any `.json` file in this `showcase/` folder).
 
 ### Step 2: Compile in One Click
-In a clone of the repository, run `python3 tools/build_pyz.py --portable -o dist` from `lab/cwc/` once. It writes `cwc-portable.zip` and `cwc.pyz` into `dist/`.
+Run `python3 tools/build_pyz.py --portable -o dist` once from the folder above this one. It writes `cwc-portable.zip` and `cwc.pyz` into `dist/`.
 
 - **Windows (Drag & Drop)**: Unzip `cwc-portable.zip`, then drag your `.json` file onto **`compile-drop-here.bat`**.
 - **macOS / Linux (Single File)**: Put `cwc.pyz` next to your `.json` file (no `pip install` needed) and run:
@@ -78,6 +78,9 @@ Pass `--preset <name>` on the command line or set `"_workflow": {"format": 1, "l
 - `swimlanes`: Aligns multiple ControlNet / IPAdapter / mask branches directly below the pipeline stage they steer.
 - `cockpit-split`: Splits primary prompts/seeds above secondary tuning controls for large 60+ node graphs.
 - `stepped`: Labels columns `Step 1`, `Step 2`, `Step 3` for tutorial workflows.
+- `stack`: Reads top to bottom, each group a box with its stage's preview beside it.
+- `gallery`: Widescreen, with intermediate step previews docked under the main row.
+- `square`: Packs a many-stage graph into the smallest area.
 
 ---
 

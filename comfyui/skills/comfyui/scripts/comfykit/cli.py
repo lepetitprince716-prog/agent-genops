@@ -78,7 +78,7 @@ def _load(report: Report, path_text: str, hint: bool = True) -> dict | None:
         problem = str(exc)
     report.fail(problem)
     if hint:
-        report.next("pass the path of an API-format workflow (in ComfyUI: Workflow menu > Export (API)) "
+        report.next("pass the path of an API-format workflow (in ComfyUI: Comfy menu > File > Export (API)) "
                     "or of a PNG that ComfyUI saved")
     report.code = EXIT_USAGE
     return None
@@ -377,7 +377,7 @@ def cmd_fix(args) -> Report:
     workflow = _load(report, args.workflow or args.image, hint=bool(args.workflow))
     if workflow is None:
         if not args.workflow:
-            report.next("ask the user for the API workflow this image was made with (in ComfyUI: Workflow menu > "
+            report.next("ask the user for the API workflow this image was made with (in ComfyUI: Comfy menu > File > "
                         "Export (API)), then add --workflow and that file's path to the same command")
         return report
     try:

@@ -298,14 +298,15 @@ Designed for **minimal-area 2D compact dashboards (`~1.2–1.8:1`)** with maxima
 ## CLI Reference
 
 ```text
-cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--json]
+cwc node     [TYPE | --search KW] [--nodedefs FILE|URL] [--custom-packs] [--json]
 cwc compile  GRAPH.json -o DIR [--nodedefs FILE|URL] [--preset NAME] [--hide-links none|resources]
              [--guide-note | --no-guide-note] [--all-enabled] [--portable] [--allow-unknown] [--json]
+             [--custom-packs] [--pack-subgraphs]
 cwc presets  [--json]
 cwc guide
 cwc learn    FILE [FILE ...] -o FILE [--nodedefs FILE|URL] [--json]
 cwc render   GRAPH.ui.json -o OUT.svg [--skin debug|diagram] [--theme light|dark]
-             [--nodedefs FILE|URL] [--values] [--json]
+             [--nodedefs FILE|URL] [--custom-packs] [--values] [--json]
 ```
 
 | Command | Description |
@@ -317,7 +318,7 @@ cwc render   GRAPH.ui.json -o OUT.svg [--skin debug|diagram] [--theme light|dark
 | `learn` | Learn widget templates for custom nodes from paired `.ui.json` + `.api.json` exports. |
 | `render` | Render a `.ui.json` canvas to a standalone `.svg` diagram without a browser. Pass `--values` (debug skin) to display inline widget values and dashed preview viewports, or `--skin diagram [--theme light|dark]` for a clean architecture figure using `extra.cwc` notes. |
 
-Definitions for all **702 core ComfyUI nodes** are bundled inside `cwc`. For custom node packs, pass `--nodedefs` with either a saved `/object_info` JSON file or the base URL of a running ComfyUI server (fetched from `<URL>/api/object_info`, following at most 3 `http`/`https` redirects without downgrading `https` to `http`; only point at servers you trust).
+Definitions for all **702 core ComfyUI nodes** are bundled inside `cwc`. `--custom-packs` adds curated definitions of some widely used custom nodes. For other custom node packs, pass `--nodedefs` with either a saved `/object_info` JSON file or the base URL of a running ComfyUI server (fetched from `<URL>/api/object_info`, following at most 3 `http`/`https` redirects without downgrading `https` to `http`; only point at servers you trust).
 
 <details>
 <summary>Finding codes of the authoring checks</summary>
@@ -341,9 +342,10 @@ node overrides is an E7 warning that names both keys and says what to remove; th
 `ok` do not change. `ui_role: cockpit` beats `ui_group`, `ui_group` beats `ui_role: plumbing`,
 and `ui_optional` beats `ui_role` `cockpit` and `plumbing`.
 
-`ui_note`, `_workflow.title` and `_workflow.groups.<id>.note` are written into both the in-canvas
-`MarkdownNote` Quick Guide card (top-left guide lane) and the canvas's `extra.cwc` block (which
-`cwc render --skin diagram` draws as module notes, the figure title and panel meta lines). A key
+`ui_note`, `_workflow.title` and `_workflow.groups.<id>.note` are written into the canvas's
+`extra.cwc` block (which `cwc render --skin diagram` draws as module notes, the figure title and
+panel meta lines) and, under `gallery`, `square` or `--guide-note`, into the in-canvas
+`MarkdownNote` Quick Guide card (top-left guide lane). A key
 `cwc` accepts but does not use yet (`ui_locked`, `ui_expose`, `_workflow.locale`) is named in one
 info finding, E8, per compile: one stderr line that lists the keys and the nodes that set them,
 and, in the report of a successful compile, the keys one by one in `data.keys`. The exit code and

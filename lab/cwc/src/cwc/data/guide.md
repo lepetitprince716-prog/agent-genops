@@ -45,6 +45,9 @@ can be compared; the line does not change the exit code or `ok`.
 The keys marked "no effect yet" are listed, with the nodes that set them, in one `E8 info` line
 on stderr and in the report when any is set. It does not change the exit code or `ok`.
 
+The Quick Guide note card (from `ui_note`, group notes and the title) is placed by default under
+`gallery` and `square`; other presets need `--guide-note`. `extra.cwc` is written under every preset.
+
 A key starting with `ui_` that is not in this table is an error that names the closest key. A
 key from the table written without `ui_` (`optional`, `group`, `role`) is ignored with a warning
 that names the right key. Any other key is ignored with a warning, so prompts written by other

@@ -39,6 +39,6 @@ Pick the first command that works in your shell:
   - `gallery` — widescreen horizontal studio layout with intermediate step previews and optional A/B branches tucked cleanly under the main pipeline rail.
   - `tower-preview` — single-stage / small workflows (`<= 16` nodes) with a large right-hand preview box.
   - `bento` / `swimlanes` / `cockpit-split` / `stepped` / `auto` — classic single-row, lane-aligned, split-cockpit, tutorial, and automatic layouts.
-- **In-canvas Quick Guide card**: set `_workflow.title` (plus optional `_workflow.groups.<id>.note` or per-node `_meta.ui_note`) to generate a verified top-left `MarkdownNote` guide lane (`C5` / `G8` checked).
+- **In-canvas Quick Guide card**: set `_workflow.title` (plus optional `_workflow.groups.<id>.note` or per-node `_meta.ui_note`) to generate a verified top-left `MarkdownNote` guide lane (`C5` / `G8` checked); on by default for `gallery` and `square`, add `--guide-note` for other presets.
 - **Compact panels**: set `_meta.ui_collapsed: true` on zero-widget plumbing nodes (`VAEDecode`, `BasicGuider`, `DisableNoise`, `ModelSampling*`, etc.) inside named stages to save space without hiding tunable knobs.
 - **Optional switches**: set `_meta.ui_optional: true` on LoRA / refiner / A/B compare branches so they compile into a clean bypassed (`mode: 4`) module users can toggle with one click.

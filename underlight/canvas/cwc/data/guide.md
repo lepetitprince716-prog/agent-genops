@@ -48,7 +48,7 @@ on stderr and in the report when any is set. It does not change the exit code or
 A key starting with `ui_` that is not in this table is an error that names the closest key. A
 key from the table written without `ui_` (`optional`, `group`, `role`) is ignored with a warning
 that names the right key. Any other key is ignored with a warning, so prompts written by other
-tools still compile.
+tools still compile; the editor's own `cnr_id`, `aux_id` and `ver` are ignored without one.
 
 Two keys on one node can disagree. `ui_role: "cockpit"` beats `ui_group` (the node stays in
 Controls), `ui_group` beats `ui_role: "plumbing"` (the node is not collapsed), and `ui_optional`

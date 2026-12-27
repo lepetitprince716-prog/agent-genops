@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -117,6 +118,15 @@ class GeneralRuleTests(unittest.TestCase):
         code, report = lint("a cat with no tail sitting on a wall", "--model", "my_merge_v3.safetensors")
         self.assertIsNone(report["data"]["family"])
         self.assertTrue(any("no tail" in t for t in levels(report, "warn")))
+
+    def test_the_lint_names_the_form_that_the_skills_table_is_keyed_by(self):
+        skill = Path(prompt_lint.__file__).parents[1] / "SKILL.md"
+        listed = set(re.findall(r"^\| form (\w+)", skill.read_text(encoding="utf-8"), re.M))
+        known = {name: family["prompt"]["form"] for name, family in prompt_lint.presets.families().items()}
+        self.assertEqual(listed, set(known.values()))
+        for name, form in known.items():
+            _, report = lint("a red scarf", "--family", name)
+            self.assertTrue(any(line.startswith(f"family {name}: form {form};") for line in levels(report, "info")), name)
 
 
 if __name__ == "__main__":

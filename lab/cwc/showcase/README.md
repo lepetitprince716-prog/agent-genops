@@ -75,9 +75,12 @@ When you run `cwc compile --all-enabled`, `cwc` verifies **both** the default pr
 Pass `--preset <name>` on the command line or set `"_workflow": {"format": 1, "layout": {"preset": "<name>"}}` at the top of the JSON:
 - `bento` (default): Compact two-row grid for everyday pipelines.
 - `tower-preview`: Expands the final output group (`>= 880×680 px`) so the generated image preview dominates the right side.
-- `swimlanes`: Aligns multiple ControlNet / IPAdapter / mask branches directly below the pipeline stage they steer.
+- `swimlanes`: Aligns multiple ControlNet / IPAdapter / mask branches in the column of the stage they steer.
 - `cockpit-split`: Splits primary prompts/seeds above secondary tuning controls for large 60+ node graphs.
 - `stepped`: Labels columns `Step 1`, `Step 2`, `Step 3` for tutorial workflows.
+- `stack`: Reads top to bottom like an architecture diagram.
+- `gallery`: Widescreen layout for multi-step previews and A/B comparisons.
+- `square`: Compact, near-square dashboard with the smallest canvas area.
 
 ---
 

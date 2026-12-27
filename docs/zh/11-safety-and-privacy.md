@@ -10,7 +10,7 @@ agent 要连外网、连远程渲染机、调付费 API，怎么做才不泄露�
 > - 被拒的调用根本没执行。命令形状改一次；还不行，就交给机主一条能直接跑的命令。
 > - 密钥不进 argv、URL、日志，也不进作业环境。作业环境按白名单构造。
 > - 预算就是闸门：先报价，每笔扣费记账，读不到用量就拒绝。
-> - 公开树和私有树分开。出图结果永不公开。`tools/privacy_scan.py` 挂在 git hook 和 CI 上。
+> - 公开树和私有树分开。图片只有符合 [PRIVACY.md](../../PRIVACY.md#图片怎么进来) 才能公开。`tools/privacy_scan.py` 挂在 git hook 和 CI 上。
 
 ## 受管出网
 
@@ -116,10 +116,10 @@ git 传输（clone、fetch、push）用原生 git，不算直连 SSH。
 
 永不公开的东西：IP 和 MAC 地址、邮箱、用户名和账号、家目录路径、主机名、隧道和域名、
 私有服务端口、bucket 名、API key 和 token 的形状、凭据文件位置、能暴露基础设施的私有工具名、
-个人角色、机主的真实口味，以及生成的图片。
+个人角色、机主的真实口味，以及从程序里直接拿出来的图片。
 
-- **出图结果留在私有侧。** ComfyUI 会把提交的图嵌进 PNG，流水线还可能给每张图写一份元数据 JSON。
-  一张图可能带着提示词、模型名、路径和机器信息。公开仓库不放任何出图结果；这里的示意图都是手写 SVG 或 Mermaid。
+- **原样的出图结果留在私有侧。** ComfyUI 会把提交的图嵌进 PNG，流水线还可能给每张图写一份元数据 JSON。
+  一张图可能带着提示词、模型名、路径和机器信息。这样的原图不进公开仓库；哪些图可以进、进之前怎么存，见 [PRIVACY.md](../../PRIVACY.md#图片怎么进来)。
 - **必须保密的内容住在自己的目录树里，有自己的闸门。** 目录边界分开，常驻 CI 任务里跑隔离检查，
   隔离测试要断言输出确实落在这棵树里面，而不只是「配置加载成功」。
 - **公开仓库是新建的，绝不是私有仓库的 fork，也不是把私有仓库改成公开。** 这样私有历史不会意外泄露。
@@ -144,13 +144,14 @@ python3 tools/privacy_scan.py --tracked --history
 1. 在克隆里跑一次 `git config core.hooksPath .githooks`。
 2. 按需创建 `~/.config/agent-genops/private_rules.json`，写进你的私有模式。
 3. 跑 `python3 tools/privacy_scan.py --tracked --history`，结果应当是干净的。
-4. 照常提交；每次 commit、写提交信息和 push 时 hook 都会跑扫描。
+4. 装好 [Betterleaks](../../tools/README.md#第二道扫描betterleaks)，把 `user.email` 设成 GitHub 的 noreply 地址，然后照常提交；
+   每次 commit、写提交信息和 push 时 hook 会跑两道扫描。
 
 公开 push 之前的检查单：
 
 - [ ] hook 已启用（`git config core.hooksPath` 输出 `.githooks`）。
 - [ ] 对已跟踪文件和历史的全量扫描是干净的。
-- [ ] 没有新增二进制或图片文件。
+- [ ] 没有 [PRIVACY.md](../../PRIVACY.md#图片怎么进来) 不允许的图片，也没有别的二进制文件。
 - [ ] diff 里没有私有工具名、机器昵称，也没有 ComfyUI 默认 8188 以外的端口。
 - [ ] 提交信息也查过；它们同样是历史。
 

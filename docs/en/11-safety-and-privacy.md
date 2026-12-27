@@ -11,7 +11,7 @@ this repository check itself before every commit and push?
 > - A denied call never ran. Fix the command shape once; if it still fails, hand the owner one runnable command.
 > - Secrets never appear in argv, URLs, logs or job environments. Job environments are built from an allow-list.
 > - Budgets are gates: quote first, ledger every charged item, fail closed when usage cannot be read.
-> - Public and private trees are separate. Output images never go public. `tools/privacy_scan.py` runs in git hooks and CI.
+> - Public and private trees are separate. An image goes public only as [PRIVACY.md](../../PRIVACY.md#how-a-picture-gets-in) allows. `tools/privacy_scan.py` runs in git hooks and CI.
 
 ## Managed egress
 
@@ -136,12 +136,12 @@ This repository follows the same split it describes.
 What never goes public: IP and MAC addresses, emails, usernames and account handles, home
 paths, hostnames, tunnel and domain names, private service ports, bucket names, API keys and
 token shapes, credential file locations, the names of private tools that reveal
-infrastructure, personal characters, the owner's actual taste, and generated images.
+infrastructure, personal characters, the owner's actual taste, and images as they come out of a program.
 
-- **Output images stay private.** ComfyUI embeds the submitted graph in the PNG, and a
+- **Output images stay private as they come out.** ComfyUI embeds the submitted graph in the PNG, and a
   pipeline may write a metadata JSON per image. An image can carry prompts, model names,
-  paths and box details. No output images go into a public repo; diagrams here are
-  hand-written SVG or Mermaid.
+  paths and box details. None goes into a public repo like that; which picture may go in,
+  and how it is saved first, is in [PRIVACY.md](../../PRIVACY.md#how-a-picture-gets-in).
 - **Content that must stay private lives in its own tree with its own gates.** A separate
   directory boundary, a containment check in the always-on CI job, and isolation tests that
   assert outputs resolve inside that tree, not just that a config loaded.
@@ -168,13 +168,14 @@ Setup after cloning:
 1. Run `git config core.hooksPath .githooks` once in the clone.
 2. Optionally create `~/.config/agent-genops/private_rules.json` with your private patterns.
 3. Run `python3 tools/privacy_scan.py --tracked --history` and expect a clean result.
-4. Commit as usual; the hooks run the scan on each commit, commit message and push.
+4. Install [Betterleaks](../../tools/README.md#second-scan-betterleaks) and set a GitHub noreply address
+   as `user.email`; then commit as usual. The hooks run both scans on each commit, message and push.
 
 Checklist before a public push:
 
 - [ ] Hooks active (`git config core.hooksPath` prints `.githooks`).
 - [ ] Full scan over tracked files and history is clean.
-- [ ] No binary or image files added.
+- [ ] No image that [PRIVACY.md](../../PRIVACY.md#how-a-picture-gets-in) does not allow, and no other binary file.
 - [ ] No private tool names, machine nicknames or ports other than ComfyUI's 8188 in the diff.
 - [ ] Commit messages checked too; they are history.
 
