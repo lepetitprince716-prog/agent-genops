@@ -17,14 +17,14 @@ import { isBatch } from './brothers.js'
 /** What `knobs_of` said last, and for what. Something new is asked once the hand has rested. */
 let told = null, asked = '', soon = 0
 function knobs() {
-  const version = own(), given = version ? {} : desk.touched
+  const version = own(), given = version ? {} : desk.touched, sheet = version ? desk.sheet.id : ''
   const key = JSON.stringify([spoken(), desk.card.id, model(), desk.sheet?.id, version?.id, version?.state, version?.given_back, turnedSince(version), given, desk.finished])
   if (key !== asked) {
     const first = !told || told.card !== desk.card.id || told.model !== model()
     asked = key
     clearTimeout(soon)
     soon = setTimeout(async () => {
-      const { ok, result } = await ask('knobs_of', { sheet: version ? desk.sheet.id : '', card: desk.card.id, model: model(), settings: given })
+      const { ok, result } = await ask('knobs_of', { sheet, card: desk.card.id, model: model(), settings: given })
       if (key !== asked || !ok) return
       told = { ...result, card: desk.card.id, model: model() }
       show()

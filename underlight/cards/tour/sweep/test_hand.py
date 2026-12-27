@@ -31,9 +31,14 @@ for (let n = 0, calm = 0; n < 200 && calm < 5; n++) { await new Promise(done => 
 """
 SHOWN = """
 const file = one => new URL(one.currentSrc || one.src, location).pathname.replace('/underlight/picture/', '')
-// A press further down fetches its pictures when it is looked at.
-for (const one of [...document.querySelectorAll('article.press')].slice(0, 2)) { one.scrollIntoView(); await new Promise(done => setTimeout(done, 100)) }
-const press = [...document.querySelectorAll('article.press')].slice(0, 2).map(one => [...one.querySelectorAll('img')].filter(one => one.src).map(file).join(' ')).filter(Boolean)
+// A press fetches its pictures when it is looked at and lets go of them when it is far away.
+const press = []
+for (const one of [...document.querySelectorAll('article.press')].slice(0, 2)) {
+  one.scrollIntoView()
+  let its = ''
+  for (let n = 0; n < 20 && !its; n++) { await new Promise(done => setTimeout(done, 50)); its = [...one.querySelectorAll('img')].filter(one => one.src).map(file).join(' ') }
+  if (its) press.push(its)
+}
 return { feed: press, bar: [...document.querySelectorAll('#bar > button, #bar > nav > button')].filter(seen).map(one => one.innerText.trim()), bags: [...document.querySelectorAll('#bags button')].filter(seen).length }
 """
 LEAVES = ("Text to image", "Train", "Show in folder", "Open the", "ComfyUI", "Undo", "Archive", "Remove", "All", "Favourites", "4", "8", "16")
