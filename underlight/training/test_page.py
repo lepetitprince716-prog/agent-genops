@@ -54,6 +54,28 @@ class Page(Home):
         self.assertEqual((self.shown(job)["kept"], self.shown(job)["stage"]), (3, "describe"))
         self.assertFalse(list((state.home(self.page) / choosing.INCOMING).rglob("*.png")))
 
+    def test_what_was_taken_in_before_a_stop_is_kept(self):
+        """A picture that no list names would be written over by the next one that comes in."""
+        folder = state.home(self.page) / choosing.INCOMING / "cd34"
+        folder.mkdir(parents=True)
+        for number in (1, 2, 3):
+            drawing(number).save(folder / f"{number}.png")
+        at = tasks.Progress.at
+
+        def stops(progress, done, *rest, **facts):
+            if done == 2:
+                raise tasks.Stopped
+            return at(progress, done, *rest, **facts)
+
+        with mock.patch.object(tasks.Progress, "at", stops):
+            begun = on_the_page.train_dropped(self.page, "cd34", "Dots").result
+            tasks.wait(begun["task"], 60)
+        job = state.read(self.page, begun["training"])
+        lying = {path.name for path in (state.home(self.page) / job.id / "pictures").iterdir()}
+        self.assertEqual({picture.file for picture in job.pictures}, lying)
+        self.assertEqual(len(lying), 2)
+        self.assertEqual([path.name for path in folder.iterdir()], ["3.png"])
+
     def test_the_training_page_loads_nothing_that_needs_the_desk(self):
         needed, seen = [SHEETS / "school.js"], set()
         while needed:
