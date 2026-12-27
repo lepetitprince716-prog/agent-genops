@@ -217,15 +217,20 @@ const plain = window.fetch
 window.refused = []
 window.fetch = async (...asked) => {
   const answer = await plain(...asked), name = String(asked[0]).match(/\\/underlight\\/do\\/(\\w+)/)?.[1]
-  if (name) answer.clone().json().then(({ ok, trouble }) => { if (!ok) window.refused.push([name, trouble?.say ?? '']) }, () => {})
+  if (name) answer.clone().json().then(({ ok, trouble }) => { if (!ok) window.refused.push([name, trouble?.code ?? '', trouble?.say ?? '', ...(trouble?.repairs ?? []).filter(one => one.do === 'get_ready').map(one => one.say)]) }, () => {})
   return answer
 }
 """
 UNTOLD = """
-const plain = words => words.replace(/\\s+/g, ''), all = plain(deep(document, 'body, body *').filter(one => !one.children.length || one.shadowRoot).map(one => one.textContent).join('') + document.body.textContent)
-return window.refused.splice(0).filter(([, say]) => !all.includes(plain(say)))
+const plain = words => words.replace(/\\s+/g, ''), all = plain([document.body, ...deep(document, '*').map(one => one.shadowRoot).filter(Boolean)].map(one => one.textContent).join(' '))
+const loud = window.refused.splice(0).filter(([name, code]) => !given[0].includes(name) && !given[0].includes(code)), told = loud.findLastIndex(([, , ...says]) => says.some(say => say && all.includes(plain(say))))
+// One that follows from another takes its place on the page.
+return loud.slice(told + 1).map(([name, , say]) => [name, say])
 """
 """What the desk refused and the page says nowhere: something stays empty, and nobody learns why."""
+
+OTHERWISE = ["what_is_missing", "still_in_use"]
+"""The first is asked before anybody wants the model, and whoever then fetches it is told. For the second the gallery has words of its own."""
 
 
 class Sweep:
@@ -267,14 +272,14 @@ class Sweep:
             THEN[view.start](stand)
             time.sleep(0.4)
         browser.js(STILL)
-        self.own.untold = browser.js(UNTOLD)
+        self.own.untold = browser.js(UNTOLD, OTHERWISE)
         for press in view.way:
             with contextlib.suppress(PageFailed):  # On a busy computer an answer takes a moment.
                 browser.until(CONTROLS + "return found.some(one => one.where === given[0] && one.nth === given[1])", press.where, press.nth, seconds=4)
             if not browser.js(CONTROLS + "const it = found.find(one => one.where === given[0] && one.nth === given[1]); if (!it) return false; it.one.scrollIntoView({ block: 'nearest' }); it.one.focus?.(); it.one.click(); return true", press.where, press.nth):
                 return False
             browser.js(STILL)
-            self.own.untold += browser.js(UNTOLD)
+            self.own.untold += browser.js(UNTOLD, OTHERWISE)
         return True
 
     def visit(self, view: View, language: str, look: dict[str, str], widths: tuple[tuple[int, int], ...]) -> View:
