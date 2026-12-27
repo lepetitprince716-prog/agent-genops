@@ -1,4 +1,4 @@
-"""Everything a hand reaches on the page within a few presses, looked at in every width, language and look: `python -m underlight.cards.tour.sweep [--share 1/3] [--shots folder]`.
+"""Everything a hand reaches on the page within a few presses, looked at in every width, language and look: `python -m underlight.cards.tour.sweep [--share 1/6] [--shots folder]`.
 
 Nobody lists the views. The sweep presses what it finds, goes on from every view that offers something new, and asks of each the same few questions: `look.js`.
 What was wrong when the sweep came is written down in known.json by kind and place; a place may leave that list and none may join it."""
@@ -47,8 +47,9 @@ LONG = "a snail that carries a house over a wet road at night while seventeen la
 IDEAS = ("a lighthouse in fog", LONG)
 
 CONTROLS = """
+// A class that says how things stand, such as what gave way to a long word, is no part of a name: in another language it is not there.
 const own = [...document.querySelectorAll('dialog[open], [popover]:popover-open')].at(-1) ?? document
-const name = one => one.tagName.toLowerCase() + (one.id ? '#' + one.id : '') + [...one.classList].filter(name => !/^(is|on|open|now|lit)$|\\d/.test(name)).slice(0, 3).map(name => '.' + name).join('')
+const name = one => one.tagName.toLowerCase() + (one.id ? '#' + one.id : '') + [...one.classList].filter(name => !/^(is|on|open|now|lit)$|^(is|has|gives)-|\\d/.test(name)).slice(0, 3).map(name => '.' + name).join('')
 const place = one => { const way = []; for (let at = one; at && at !== document.body && way.length < 3; at = at.parentElement ?? at.getRootNode().host) if (at.id || at.classList.length || at === one) way.unshift(name(at)); return way.join(' ') }
 const count = {}
 const found = deep(own, 'button, a[href^="/"], a[href^="#"], summary, [role=button], input[type=checkbox], input[type=radio]').filter(one => (seen(one) || one.labels?.[0] && seen(one.labels[0])) && !one.disabled && !one.closest('[inert]')).map(one => {
@@ -62,10 +63,20 @@ for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().
 // Words that lie by a measure are laid again when a frame is drawn, and without a graphics card that can take longer than any wait.
 const frame = () => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 2000) })
 let was = mark(), same = 0
-for (let n = 0; n < 60 && same < 3; n++) { await new Promise(done => setTimeout(done, 60)); await frame(); const now = mark(); same = now === was ? same + 1 : 0; was = now }
+for (let n = 0; n < 60 && same < 3; n++) { await new Promise(done => setTimeout(done, 60)); const now = mark(); same = now === was ? same + 1 : 0; was = now }
 await document.fonts.ready
 await frame()
 """
+
+
+def settle(browser: Browser) -> None:
+    """The page stands still and waits for nothing. What a press opens is often fetched first, and on a busy computer the page is quiet meanwhile."""
+    for _ in range(8):
+        browser.arrived()
+        asked = browser.asked
+        browser.js(STILL)
+        if browser.asked == asked:
+            return
 
 
 class Stand:
@@ -290,14 +301,14 @@ class Sweep:
         if view.start in THEN:
             THEN[view.start](stand)
             time.sleep(0.4)
-        browser.js(STILL)
+        settle(browser)
         self.own.untold = browser.js(UNTOLD, OTHERWISE)
         for press in view.way:
             with contextlib.suppress(PageFailed):  # On a busy computer an answer takes a moment.
                 browser.until(CONTROLS + "return found.some(one => one.where === given[0] && one.nth === given[1])", press.where, press.nth, seconds=4)
             if not browser.js(CONTROLS + "const it = found.find(one => one.where === given[0] && one.nth === given[1]); if (!it) return false; it.one.scrollIntoView({ block: 'nearest' }); it.one.focus?.(); it.one.click(); return true", press.where, press.nth):
                 return False
-            browser.js(STILL)
+            settle(browser)
             self.own.untold += browser.js(UNTOLD, OTHERWISE)
         return True
 
@@ -317,7 +328,7 @@ class Sweep:
                 widths = (*widths, *((wide, (700, 900, 1100)[at % 3]) for at, wide in enumerate(browser.js(EDGES), 0 if self.whole else view.turn())))
             for wide, high in widths:
                 browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
-                browser.js(STILL)
+                settle(browser)
                 for kind, where, words in browser.js(LOOK, IDEAS):
                     view.wrong.append((kind, where, f"{words} [{wide} {language}{'' if look == USUAL else ' ' + '/'.join(look.values())}]"))
                 if self.shots:
@@ -334,8 +345,11 @@ class Sweep:
                 self.clean.append(stand)
         return view
 
+    def mine(self, view: View) -> bool:
+        return view.turn() % self.share[1] == self.share[0] - 1
+
     def run(self) -> list[View]:
-        """In widening circles: what one view offers for the first time is pressed in the next."""
+        """In widening circles: what one view offers for the first time is pressed in the next. The shares part at the first press, and each goes on from its own."""
         met: set[tuple[str, str]] = set()
         every: list[View] = []
         ring = [View(start, ()) for start in self.starts]
@@ -353,7 +367,9 @@ class Sweep:
                         if alike[press.where] <= ALIKE and (press.where, press.says) not in met:
                             met.add((press.where, press.says))
                             ring.append(View(view.start, (*view.way, press)))
-            mine = [view for view in every if not view.broken and view.turn() % self.share[1] == self.share[0] - 1]
+                if deep == 0:
+                    ring = [view for view in ring if self.mine(view)]
+            mine = [view for view in every if not view.broken and (view.way or self.mine(view))]
 
             def again(view: View) -> View:
                 turn = view.turn() // self.share[1]
@@ -395,19 +411,19 @@ def main() -> int:
     mine, _, of = given.share.partition("/")
     with contextlib.closing(Sweep((int(mine), int(of)), given.hands, given.shots, {name: STARTS[name] for name in given.start} if given.start else None, given.whole)) as sweep:
         every = sweep.run()
-    return told(every, given.count) if not given.start else told(every, None)
+    return told(every, None if given.start else given.count, int(of))
 
 
-def lost(every: list[View]) -> bool:
+def lost(every: list[View], shares: int) -> bool:
     """A sweep that hardly gets anywhere has seen nothing, and that is no good news."""
     away = sum(bool(view.broken) for view in every)
-    if len(every) < 60 or away > len(every) / 4:
+    if len(every) < 220 // shares or away > len(every) / 4:
         print(f"the sweep did not get around: {away} of {len(every)} views were not reached")
         return True
     return False
 
 
-def told(every: list[View], count: bool | None) -> int:
+def told(every: list[View], count: bool | None, shares: int) -> int:
     """Whether something is wrong that was not known. A place that is well again may leave the list, and says so."""
     found: dict[str, list[str]] = {}
     for view in every:
@@ -425,4 +441,4 @@ def told(every: list[View], count: bool | None) -> int:
         if view.broken:
             print(f"BROKEN {view}: {view.broken}")
     print(f"{len(every)} views, {sum(bool(view.broken) for view in every)} not reached, {len(new)} new faults, {len(found) - len(new)} known")
-    return 1 if new or lost(every) else 0
+    return 1 if new or lost(every, shares) else 0
