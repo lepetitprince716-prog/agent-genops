@@ -30,7 +30,7 @@ KNOWN = HERE / "known.json"
 LACKS = re.compile(r"No module named '(torch|av|comfy|comfy_api|comfy_extras|comfy_execution|nodes|execution|kornia|safetensors|transformers|psutil)\b")
 """What only a real ComfyUI brings. A step that needs it cannot be judged here."""
 FIRST = ((980, 1163),)
-WIDTHS = ((390, 844), (760, 1000), (1180, 600), (1440, 900), (2560, 1300))
+WIDTHS = ((390, 844), (844, 390), (760, 1000), (1180, 600), (1440, 900), (2560, 1300))
 LANGUAGES = ("en", "zh-Hans", "ja", "ko", "zh-Hant")
 USUAL = {"skin": "handmade", "theme": "underlight", "when": "night"}
 LOOKS: tuple[dict[str, str], ...] = (USUAL, {**USUAL, "skin": "glass"}, {**USUAL, "theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
@@ -44,9 +44,9 @@ const own = [...document.querySelectorAll('dialog[open], [popover]:popover-open'
 const name = one => one.tagName.toLowerCase() + (one.id ? '#' + one.id : '') + [...one.classList].filter(name => !/^(is|on|open|now|lit)$|\\d/.test(name)).slice(0, 3).map(name => '.' + name).join('')
 const place = one => { const way = []; for (let at = one; at && at !== document.body && way.length < 3; at = at.parentElement ?? at.getRootNode().host) if (at.id || at.classList.length || at === one) way.unshift(name(at)); return way.join(' ') }
 const count = {}
-const found = deep(own, 'button, a[href^="/"], a[href^="#"], summary, [role=button], input[type=checkbox], input[type=radio]').filter(one => seen(one) && !one.disabled && !one.closest('[inert]')).map(one => {
+const found = deep(own, 'button, a[href^="/"], a[href^="#"], summary, [role=button], input[type=checkbox], input[type=radio]').filter(one => (seen(one) || one.labels?.[0] && seen(one.labels[0])) && !one.disabled && !one.closest('[inert]')).map(one => {
   const where = place(one); count[where] = (count[where] ?? 0) + 1
-  return { one, where, nth: count[where] - 1, says: (one.getAttribute('aria-label') || one.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40) }
+  return { one, where, nth: count[where] - 1, says: (one.getAttribute('aria-label') || one.innerText || one.labels?.[0]?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40) }
 })
 """
 STILL = """
