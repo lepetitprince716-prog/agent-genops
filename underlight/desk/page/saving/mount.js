@@ -28,7 +28,7 @@ export function savingOver(version, picture) {
     async enlarge(card) {
       const back = desk.entry, ways = await ask('ways_to_enlarge', which)
       if (ways.result?.small_faces) return take(card) // there it is told, with the way to mend them first
-      const larger = await sendOrKeep('draw', { idea: version.idea, card, sheet: desk.sheet.id, settings: { picture: version.id } })
+      const larger = await sendOrKeep('draw', { idea: version.idea, card, sheet: which.sheet, settings: { picture: version.id } })
       // the same print goes on with the larger picture
       const print = now
       if (larger) takeWhenDone(back, larger, version => begun(`savingOn ${back}`, nameOf(larger.sheet, version.id)).keep(print))

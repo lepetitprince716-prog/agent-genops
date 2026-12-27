@@ -57,6 +57,7 @@ async function begin(cost, fresh) {
 
 async function laidOut(fresh) {
   await allTold()
+  if (!fresh && !desk.sheet) return null
   const made = await act('draw', fresh ? wanted() : { idea: top().idea, card: CARD, sheet: desk.sheet.id, once_more: true })
   if (!made) return null
   desk.unsent = desk.turning = false

@@ -158,6 +158,7 @@ export const door = {
   async tryFive(setting, style = '', given = []) {
     await allTold(true)
     for (let left = LONGEST; left && isUnderWay(top()); left--) await new Promise(done => setTimeout(done, 100))
+    if (!desk.sheet) return
     const drawn = await act('try_values', { setting, sheet: desk.sheet.id, ...style && { style }, ...given.length && { values: given } })
     if (!drawn) return
     desk.unsent = false
@@ -174,7 +175,7 @@ export const door = {
   },
   async drawWith(version, knob, value) {
     await door.closeFive(version)
-    const its = desk.sheet.versions.find(other => other.id === version.id)
+    const its = desk.sheet?.versions.find(other => other.id === version.id)
     if (its && its.card !== desk.card.id) return drawFor(its, { [knob.id]: value })
     set(knob.style ? { styles: valueOf('styles').map(style => style.name === knob.style ? { ...style, strength: value } : style) } : { [knob.id]: value })
     await allTold(true)

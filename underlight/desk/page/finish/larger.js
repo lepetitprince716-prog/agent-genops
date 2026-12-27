@@ -49,11 +49,12 @@ export function largerOver(version, name, width, card, away) {
   const taken = () => known.ways.find(({ id, stands }) => way ? id === way : stands)
   const start = () => sendOrKeep('draw', { idea: wordsFor(card, version), card: card.id, model: taken().id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale }, ...much !== null && { detail: much } } }, true)
 
+  const sheet = desk.sheet.id
   draw()
-  ask('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }).then(async answer => {
-    if (!answer.ok) { await ask_for('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }); return away() }
+  ask('ways_to_enlarge', { sheet, version: version.id }).then(async answer => {
+    if (!answer.ok) { await ask_for('ways_to_enlarge', { sheet, version: version.id }); return away() }
     known = answer.result
-    aims[nameOf(desk.sheet.id, known.source)] = known.look_at
+    aims[nameOf(sheet, known.source)] = known.look_at
     draw()
   })
   return { picture, beside }

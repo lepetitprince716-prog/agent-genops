@@ -20,7 +20,7 @@ let lot = given[0]
 const next = () => (lot = (lot * 48271) % 2147483647) / 2147483647
 const plain = window.fetch.bind(window)
 window.pending = 0
-window.fetch = async (...asked) => { window.pending++; try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * 350)); return answer } finally { window.pending-- } }
+window.fetch = async (...asked) => { window.pending++; try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * given[1])); return answer } finally { window.pending-- } }
 """
 SETTLED = """
 for (let n = 0, calm = 0; n < 200 && calm < 5; n++) { await new Promise(done => setTimeout(done, 60)); calm = window.pending ? 0 : calm + 1 }
@@ -56,13 +56,12 @@ class Hand(unittest.TestCase):
         with contextlib.closing(stand):
             browser.ask("Emulation.setDeviceMetricsOverride", width=1280, height=1000, deviceScaleFactor=1, mobile=False)
             self.sweep.go(browser, stand, View("the desk", ()), "en")
-            if slow:
-                browser.js(SLOW, seed)
+            browser.js(SLOW, seed, 350 if slow else 0)
             for _ in range(STEPS):
                 match chance.randrange(6):
                     case 0:
                         # What was pressed before may still lay another slip, which has a field of its own. After that only the AI moves.
-                        browser.js(SETTLED)
+                        browser.js(SETTLED + STILL)
                         if chance.random() < 0.5:
                             paper = chance.choice(stand.do("list_sheets")["result"]["sheets"])
                             done.append(f"an AI draws again on {paper['id']} and meanwhile:")

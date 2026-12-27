@@ -6,7 +6,7 @@ module.exports = [
   { ignores: ['**/node_modules/**', '**/captured/**', '**/*.min.js'] },
   {
     files: ['underlight/**/*.js', 'underlight/**/*.mjs', 'addons/**/*.js'],
-    plugins: { typed: typed.plugin },
+    plugins: { typed: typed.plugin, own: { rules: { gone: require('./gone.js') } } },
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
@@ -18,6 +18,7 @@ module.exports = [
       'no-unused-private-class-members': 'error', 'no-use-before-define': ['error', { functions: false, classes: false, variables: false }], 'no-useless-backreference': 'error', 'use-isnan': 'error', 'valid-typeof': 'error',
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }], 'eqeqeq': ['error', 'always', { null: 'ignore' }], 'array-callback-return': 'error',
       'no-shadow-restricted-names': 'error', 'no-redeclare': 'error', 'no-empty-character-class': 'error', 'no-control-regex': 'off', 'no-implied-eval': 'error',
+      'own/gone': 'error',
       'no-restricted-syntax': ['error', { selector: 'MemberExpression[property.name="isComposing"]', message: 'Safari has ended the word by then: ask composes() of dom.js' }],
     },
   },

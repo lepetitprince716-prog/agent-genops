@@ -15,10 +15,10 @@ export function lettersOver(version, name, width) {
   return lettering({
     language: spoken(), name: nameOfTool('lettersOn'), say, size, away: () => put(''), begun: begun('lettersOn', name),
     async take() {
-      const taken = await act('take_letters', { sheet: desk.sheet.id, version: version.id })
+      const sheet = desk.sheet.id, taken = await act('take_letters', { sheet, version: version.id })
       if (!taken) return null
       bare = taken.version
-      return { ...taken, picture: pictureAt(nameOf(desk.sheet.id, bare), taken.file, width) }
+      return { ...taken, picture: pictureAt(nameOf(sheet, bare), taken.file, width) }
     },
     async fetchFonts(script, told) {
       const begun = await act('get_fonts', { script })
