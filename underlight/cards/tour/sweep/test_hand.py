@@ -14,7 +14,7 @@ from typing import Any
 from underlight.cards import posters
 from underlight.cards.tour.sweep.sweep import CONTROLS, STILL, Sweep, View
 
-FROM, SEEDS, STEPS = int(os.environ.get("UNDERLIGHT_FROM", "1")), int(os.environ.get("UNDERLIGHT_SEEDS", "2")), int(os.environ.get("UNDERLIGHT_STEPS", "18"))
+FROM, SEEDS, STEPS = int(os.environ.get("UNDERLIGHT_FROM", "1")), int(os.environ.get("UNDERLIGHT_SEEDS", "2")), int(os.environ.get("UNDERLIGHT_PRESSES", "18"))
 SLOW = """
 let lot = given[0]
 const next = () => (lot = (lot * 48271) % 2147483647) / 2147483647
