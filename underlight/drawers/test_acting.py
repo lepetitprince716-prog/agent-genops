@@ -10,7 +10,7 @@ from PIL import Image
 
 from underlight import drawers
 from underlight.cards import drawing, shelf, trying, wearing
-from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, gallery, made_up, order, ours, own, sharing, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, gallery, made_up, memory, order, ours, own, sharing, worn
 from underlight.drawers.hand import of_sheet
 from underlight.drawers.library import library
 from underlight.drawers.test_library import Shelf
@@ -24,6 +24,18 @@ from underlight.models import catalogue
 PENCIL = catalogue()["styles"]["anima-pencil"]["words"]
 NODES = json.loads((Path(shelf.__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 LORA = {"input": {"required": {"model": ["MODEL"], "lora_name": [["x"]], "strength_model": ["FLOAT", {}]}}, "output": ["MODEL"], "output_name": ["MODEL"], "output_is_list": [False], "name": "LoraLoaderModelOnly", "display_name": "Load LoRA", "input_order": {"required": ["model", "lora_name", "strength_model"]}, "python_module": "nodes", "category": "loaders", "output_node": False}
+
+
+class GoingOn(Pictures):
+    def test_carry_on_with_the_second_of_four_goes_on_from_that_one(self):
+        for name in "bcd":
+            made_up.picture(self.root / "output" / "Underlight" / f"{name}.png")
+        _, sheet = self.drawn(pieces=tuple(sheets.Piece(f"Underlight/{name}.png", facts={"seed": seed}) for seed, name in enumerate("abcd", 5)))
+        second = self.picture("Underlight/b.png", {"underlight": json.dumps(memory.block(sheet, sheets.read(self.page, sheet).version("v1"))), "prompt": "{}"})
+        self.comfy.get.side_effect = lambda path: NODES if "object_info" in path else {}
+        told = acting.use_thing(self.page, second.id, "carry_on").result
+        top = sheets.read(self.page, sheet).version()
+        self.assertEqual((told, top.picture, top.settings["seed"], [piece.file for piece in top.pieces]), ({"sheet": sheet, "version": "v2"}, "Underlight/b.png", 6, ["Underlight/b.png"]))
 
 
 class PuttingAway(Pictures):

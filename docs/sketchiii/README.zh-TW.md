@@ -18,8 +18,9 @@
 
 <p><img src="../../assets/underlight/beside-zh-Hant.webp" width="100%" alt="左邊是和 AI 的對話。右邊是畫桌：上面是寫字的紙條，中間是 AI 剛畫好的四張圖，下面是七類能做的事。"></p>
 
-<!-- FILM: put the address here -->
-<p><a href="../../assets/underlight/film-zh-Hant.webp"><img src="../../assets/underlight/film-zh-Hant.webp" width="100%" alt="播放影片：一句話怎麼變成一張圖，一分鐘。"></a><br><sub>影片裡的文字是簡體中文。</sub></p>
+https://github.com/user-attachments/assets/05b8b1fc-1ba6-4f2c-80b8-96a1bbbda38e
+
+<p><sub>影片裡的文字是簡體中文。</sub></p>
 
 ## 能做什麼
 

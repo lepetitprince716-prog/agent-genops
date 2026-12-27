@@ -18,8 +18,7 @@
 
 <p><img src="../../assets/underlight/beside-zh-Hans.webp" width="100%" alt="左边是和 AI 的聊天。右边是画桌：上面是写字的纸条，中间是 AI 刚画好的四张画，下面是七类能做的事。"></p>
 
-<!-- FILM: put the address here -->
-<p><a href="../../assets/underlight/film-zh-Hans.webp"><img src="../../assets/underlight/film-zh-Hans.webp" width="100%" alt="播放短片：一句话怎么变成一张画，一分钟。"></a></p>
+https://github.com/user-attachments/assets/05b8b1fc-1ba6-4f2c-80b8-96a1bbbda38e
 
 ## 能做什么
 

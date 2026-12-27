@@ -18,8 +18,9 @@
 
 <p><img src="../../assets/underlight/beside-ko.webp" width="100%" alt="왼쪽은 AI와 나눈 대화예요. 오른쪽은 책상이에요. 한 줄을 쓰는 쪽지와 AI가 방금 그린 그림 네 장이 있고, 아래에 할 수 있는 일 일곱 가지가 있어요."></p>
 
-<!-- FILM: put the address here -->
-<p><a href="../../assets/underlight/film-ko.webp"><img src="../../assets/underlight/film-ko.webp" width="100%" alt="영상 보기: 한마디가 그림 한 장이 되기까지 1분."></a><br><sub>영상 속 글은 영어예요.</sub></p>
+https://github.com/user-attachments/assets/a0461d7a-1d7d-45d2-a272-31bcbea2864a
+
+<p><sub>영상 속 글은 영어예요.</sub></p>
 
 ## 할 수 있는 것
 

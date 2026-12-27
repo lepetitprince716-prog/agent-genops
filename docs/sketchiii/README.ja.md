@@ -18,8 +18,9 @@
 
 <p><img alt="左は AI とのチャット。右は机のページで、ひとことを書く紙と、AI が描いたばかりの四枚の絵。下にはできることが七つ並んでいます。" src="../../assets/underlight/beside-ja.webp" width="100%"></p>
 
-<!-- FILM: put the address here -->
-<p><a href="../../assets/underlight/film-ja.webp"><img alt="動画を見る：ひとことが一枚の絵になるまでの 1 分。" src="../../assets/underlight/film-ja.webp" width="100%"></a><br><sub>動画の中の文字は英語です。</sub></p>
+https://github.com/user-attachments/assets/a0461d7a-1d7d-45d2-a272-31bcbea2864a
+
+<p><sub>動画の中の文字は英語です。</sub></p>
 
 ## できること
 

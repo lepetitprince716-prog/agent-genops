@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from ..cards import drawing, shelf
+from ..cards import drawing, picking, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, parsing, sheets
 from . import away, picture_file, sharing
 from .finding import asks_for_words
@@ -105,8 +105,14 @@ def carry_on(call: Call, picture: Picture) -> Answer:
     """Lay the picture on top of a sheet. The next thing the person asks for starts from it."""
     known = picture.memory
     if sheet := _sheet_of(call, picture):
-        version = known.version
-        sheets.update(call, sheet, lambda paper: replace(paper, now=version))
+        paper = sheets.read(call, sheet)
+        many = paper.version(known.version)
+        version = many.id
+        files = [piece.file for piece in picking.pictures(many)]
+        if len(files) > 1 and picture.file in files:
+            version = picking.lay(call, paper, many, files.index(picture.file) + 1).id
+        else:
+            sheets.update(call, sheet, lambda paper: replace(paper, now=version))
     else:
         sheet = sheets.new(call, _title(call, picture)).id
         settings = {**known.settings, "seed": known.seed, "styles": list(known.styles)} if known and known.made_by == "desk" else {}

@@ -18,8 +18,7 @@ Some of what the AI wrote for the first of the four:
 
 <p><img src="../../assets/underlight/beside-en.webp" width="100%" alt="A chat with an AI on the left. On the right the desk, with the note to write on, the four pictures the AI has just drawn, and the seven kinds of work below."></p>
 
-<!-- FILM: put the address here -->
-<p><a href="../../assets/underlight/film-en.webp"><img src="../../assets/underlight/film-en.webp" width="100%" alt="Play the film: one line becomes a picture, in one minute."></a></p>
+https://github.com/user-attachments/assets/a0461d7a-1d7d-45d2-a272-31bcbea2864a
 
 ## What you can do with it
 

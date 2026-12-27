@@ -27,6 +27,6 @@ def ready() -> None:
 
 
 __all__ = [
-    "SIZE", "Dial", "Taken", "batch", "dials", "draft_wall", "drawing", "first_part", "foreign", "giving", "holding", "kind", "knobs", "laying", "lighter", "loadable", "nodes", "not_here", "on_the_canvas", "on_top", "posters",
+    "SIZE", "Dial", "Taken", "batch", "dials", "draft_wall", "drawing", "first_part", "foreign", "giving", "holding", "kind", "knobs", "laying", "lighter", "loadable", "nodes", "not_here", "on_the_canvas", "on_top", "picking", "posters",
     "pretend", "ready", "selling", "sets", "shelf", "takes", "timing", "trying", "turning", "wearing", "whole",
 ]
