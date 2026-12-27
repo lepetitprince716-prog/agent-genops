@@ -27,6 +27,7 @@ def open_drawer(
     what: Annotated[Literal["style", "base", "picture"], "Which drawer."],
     sheet: Annotated[str, "The sheet in hand."] = "",
     model: Annotated[str, "The kind of picture, when the person chose one that the sheet does not have yet; or the base model of a node. A dash when nobody knows."] = "",
+    card: Annotated[str, "The card in hand, when it is another one than the sheet was drawn with. Every card has its own names for its models."] = "",
     worn: Annotated[list[str], "The styles in hand, by name, when they differ from the sheet's."] = [],
     shelf: Annotated[str, "Only what lies in this folder of ComfyUI, for a node that loads nothing else."] = "",
     words: Annotated[str, "What to look for."] = "",
@@ -52,7 +53,7 @@ def open_drawer(
         items = [_picture(with_sheet(call, picture), n in begins) for n, picture in enumerate(page)]
         return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0, "tell_ai": may_tell_all(call), **({} if after else {"used": narrowed.told(call)})})
     lib = library(call)
-    hand = Hand() if model == "-" else of_sheet(call, sheet, model)
+    hand = Hand() if model == "-" else of_sheet(call, sheet, model, card)
     if worn:
         hand = Hand(**{**vars(hand), "styles": tuple({"name": name} for name in worn)})
     last = gallery(call).last_with()

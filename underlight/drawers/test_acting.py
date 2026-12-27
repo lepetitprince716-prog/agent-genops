@@ -325,6 +325,16 @@ class Wearing(Shelf):
         heard = {one["id"] for one in finding.find_things(self.chat, "base", model="anima").result["found"]}
         self.assertEqual({Path(one["file"]).name for one in items if one["id"] in heard} & {edits, turbo, "my_moss.safetensors"}, {turbo, "my_moss.safetensors"})
 
+    def test_the_drawers_open_for_every_card_and_each_of_its_models(self):
+        """The menus ask for whatever card lies in hand, and stay empty without a word when the answer is a trouble."""
+        self.make()
+        for card in shelf.cards().values():
+            for model in ("", *(choice.id for choice in card.choices)):
+                for what in ("base", "style"):
+                    with self.subTest(card=card.id, model=model, what=what):
+                        hand = drawer.open_drawer(self.page, what, card=card.id, model=model).result["hand"]
+                        self.assertIn(hand["choice"], {choice.id for choice in card.choices} if not model else {model})
+
     def test_wearing_is_no_setting_of_a_card_and_nonsense_is_said(self):
         self.assertNotIn("styles", {control.id for control in shelf.card("text_to_picture").controls})
         with self.assertRaises(Trouble) as raised:

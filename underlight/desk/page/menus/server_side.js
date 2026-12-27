@@ -38,10 +38,10 @@ export async function changeSets(name, given) {
 /** One question at a time for each list; what was told before stays until the new answer is there. */
 const lists = new Map()
 export function listed(what, given) {
-  const key = JSON.stringify([model(), desk.finished, given]), its = lists.get(what) ?? { key: '', result: null }
+  const key = JSON.stringify([desk.card.id, model(), desk.finished, given]), its = lists.get(what) ?? { key: '', result: null }
   if (its.key !== key && desk.offers.has('open_drawer')) {
     lists.set(what, { ...its, key })
-    ask('open_drawer', { what, model: model(), ...given }).then(({ ok, result }) => { if (ok && lists.get(what).key === key) { lists.set(what, { key, result }); show() } })
+    ask('open_drawer', { what, card: desk.card.id, model: model(), ...given }).then(({ ok, result }) => { if (ok && lists.get(what).key === key) { lists.set(what, { key, result }); show() } })
   }
   return (lists.get(what) ?? its).result
 }

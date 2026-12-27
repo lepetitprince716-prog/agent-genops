@@ -66,7 +66,7 @@ function drawer(host, given, offers) {
     from?.focus?.()
   }
 
-  const inHand = () => ({ sheet: given.sheet, model: given.model, shelf: given.shelf, worn: state.styles.map(style => style.name) })
+  const inHand = () => ({ sheet: given.sheet, card: given.card, model: given.model, shelf: given.shelf, worn: state.styles.map(style => style.name) })
 
   function begin() {
     state.one = null
