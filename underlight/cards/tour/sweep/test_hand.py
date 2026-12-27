@@ -1,0 +1,108 @@
+"""A hand and an AI at one desk, both quick, on a line that is slow and answers out of order. In the end the page shows what is there, as one that was opened just now does.
+
+The steps are drawn by lot from what the page offers, so what is new on it takes part from its first day."""
+from __future__ import annotations
+
+import contextlib
+import os
+import random
+import unittest
+from typing import Any
+
+from underlight.cards import posters
+from underlight.cards.tour.sweep.sweep import CONTROLS, STILL, Sweep, View
+
+FROM, SEEDS, STEPS = int(os.environ.get("UNDERLIGHT_FROM", "1")), int(os.environ.get("UNDERLIGHT_SEEDS", "4")), int(os.environ.get("UNDERLIGHT_STEPS", "18"))
+SLOW = """
+let lot = given[0]
+const next = () => (lot = (lot * 48271) % 2147483647) / 2147483647
+const plain = window.fetch.bind(window)
+window.pending = 0
+window.fetch = async (...asked) => { window.pending++; try { const answer = await plain(...asked); await new Promise(done => setTimeout(done, next() * 350)); return answer } finally { window.pending-- } }
+"""
+SETTLED = """
+for (let n = 0, calm = 0; n < 200 && calm < 5; n++) { await new Promise(done => setTimeout(done, 60)); calm = window.pending ? 0 : calm + 1 }
+"""
+SHOWN = """
+const file = one => new URL(one.currentSrc || one.src, location).pathname.replace('/underlight/picture/', '')
+const press = [...document.querySelectorAll('article.press')].slice(0, 2).map(one => [...one.querySelectorAll('img')].filter(one => one.src).map(file).join(' ')).filter(Boolean)
+return { feed: press, bar: [...document.querySelectorAll('#bar > button, #bar > nav > button')].filter(seen).map(one => one.innerText.trim()), bags: [...document.querySelectorAll('#bags button')].filter(seen).length }
+"""
+LEAVES = ("Text to image", "Train", "Show in folder", "Open the", "ComfyUI", "Undo", "Archive", "Remove", "All", "Favourites", "4", "8", "16")
+
+
+def has_browser() -> bool:
+    try:
+        return bool(posters.find_browser())
+    except posters.BrowserNotFound:
+        return False
+
+
+@unittest.skipUnless(has_browser(), "needs a browser")
+class Hand(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.sweep = Sweep(hands=1)
+        cls.addClassCleanup(cls.sweep.close)
+
+    def walk(self, seed: int, slow: bool) -> None:
+        chance, browser, stand, done = random.Random(seed), self.sweep.browser(), self.sweep.stand(), []
+        with contextlib.closing(stand):
+            browser.ask("Emulation.setDeviceMetricsOverride", width=1280, height=1000, deviceScaleFactor=1, mobile=False)
+            self.sweep.go(browser, stand, View("the desk", ()), "en")
+            if slow:
+                browser.js(SLOW, seed)
+            for _ in range(STEPS):
+                match chance.randrange(6):
+                    case 0:
+                        words = f"boat {chance.randrange(1000)}"
+                        typed = browser.js("const it = deep(document, 'textarea').find(one => seen(one) && !one.disabled); if (!it) return false; it.focus(); it.value = given[0]; it.dispatchEvent(new InputEvent('input', { bubbles: true, data: given[0] })); return true", words)
+                        done.append(f"type {words}" if typed else "no field")
+                        if typed:
+                            browser.js("await new Promise(done => setTimeout(done, given[0]))", chance.randrange(500))
+                            kept = browser.js("return deep(document, 'textarea').some(one => one.value === given[0])", words)
+                            # A press just before may still lay another slip, which has a field of its own.
+                            self.assertTrue(kept or done[-2:][0].startswith("press"), f"the words went from under the hand after {done}")
+                    case 1:
+                        paper = chance.choice(stand.do("list_sheets")["result"]["sheets"])
+                        done.append(f"an AI draws again on {paper['id']}")
+                        stand.do("draw", idea="", sheet=paper["id"], once_more=True, _door="chat")
+                    case 2:
+                        done.append("Escape")
+                        for kind in ("keyDown", "keyUp"):
+                            browser.ask("Input.dispatchKeyEvent", type=kind, key="Escape", code="Escape", windowsVirtualKeyCode=27)
+                    case _:
+                        offers = [one for one in browser.js(CONTROLS + "return found.map(({ where, nth, says }) => ({ where, nth, says }))") if not one["says"].startswith(LEAVES)]
+                        if not offers:
+                            continue
+                        press = chance.choice(offers)
+                        done.append(f"press {press['says'] or press['where']}")
+                        browser.js(CONTROLS + "found.find(one => one.where === given[0] && one.nth === given[1])?.one.click()", press["where"], press["nth"])
+                self.assertEqual(browser.said, [], f"after {done}")
+            stand.hold("go")
+            for paper in stand.do("list_sheets")["result"]["sheets"]:
+                stand.done(paper["id"])
+            browser.js(SETTLED)
+            self.assertEqual(stand.faults(), [], done)
+            self.assertEqual(browser.said, [], done)
+            left = self.shown(browser)
+            self.sweep.go(browser, stand, View("the desk", ()), "en")
+            if left["feed"]:
+                self.assertEqual(left, self.shown(browser), f"the page and one opened just now differ after {done}")
+
+    def shown(self, browser: Any) -> dict[str, Any]:
+        return browser.js(STILL + SHOWN)
+
+    def test_quick(self) -> None:
+        for seed in range(FROM, FROM + SEEDS):
+            with self.subTest(seed=seed):
+                self.walk(seed, slow=False)
+
+    def test_on_a_slow_line(self) -> None:
+        for seed in range(FROM, FROM + SEEDS):
+            with self.subTest(seed=seed):
+                self.walk(seed, slow=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

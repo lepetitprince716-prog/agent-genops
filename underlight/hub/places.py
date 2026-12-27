@@ -148,6 +148,8 @@ class ForNow(tempfile.TemporaryDirectory):
     end with a folder that is held."""
 
     def __init__(self, **given: Any) -> None:
+        if given.get("dir"):
+            Path(given["dir"]).mkdir(parents=True, exist_ok=True)
         super().__init__(ignore_cleanup_errors=True, **given)
 
     def cleanup(self) -> None:

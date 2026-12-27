@@ -64,7 +64,7 @@ def drawing(path: Path) -> Drawing | None:
     rgb = found.on_white
     if (rgb.min(2) > 0.999).mean() > 0.3:
         return replace(found, marks=_off_white(rgb))
-    taken = from_paper(rgb)
+    taken = from_paper(rgb) if min(rgb.shape[:2]) >= 16 else None
     return replace(found, marks=taken.marks) if taken else None
 
 

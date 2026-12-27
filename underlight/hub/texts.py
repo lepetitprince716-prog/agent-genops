@@ -55,7 +55,10 @@ def say(language: str, key: str, **facts: Any) -> str:
 
 
 def worded(language: str, fact: Any) -> Any:
-    """A fact that is itself a text travels as `{"text": key, ...its facts}`, so that whoever shows it later can do so in another language. A whole number is said whole."""
+    """A fact that is itself a text travels as `{"text": key, ...its facts}`, so that whoever shows it later can do so in another language. A whole number is said whole,
+    and a row of things is joined as the language does it."""
+    if isinstance(fact, (list, tuple)):
+        return ("、" if language.startswith(("zh", "ja")) else ", ").join(str(worded(language, one)) for one in fact)
     if isinstance(fact, float) and fact.is_integer():
         return int(fact)
     return say(language, **{"key" if name == "text" else name: value for name, value in fact.items()}) if isinstance(fact, dict) and "text" in fact else fact

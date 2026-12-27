@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from typing import Annotated, Any
 
 from ..cards import giving
-from ..hub import Answer, Call, operation
+from ..hub import Answer, Call, Trouble, operation
 from . import partners
 from .library import library
 from .worn import trigger
@@ -19,6 +19,8 @@ _HEIGHT = 110
 @operation(doors=("page",))
 def for_anyone(call: Call, document: Annotated[dict[str, Any], "A graph as ComfyUI's editor saves it."]) -> Answer:
     """The same graph with ComfyUI's own nodes in place of ours, for people who do not have Underlight. Says which other packs it still needs."""
+    if not all(isinstance(graph, dict) and isinstance(graph.get("nodes"), list) for graph in _graphs(document)):
+        raise Trouble("wrong_argument", argument="document", wanted="object", given=str(document)[:80])
     document = giving.with_example(copy.deepcopy(document))
     swapped = _Swap(call, document).all()
     known = call.running().get("/object_info")

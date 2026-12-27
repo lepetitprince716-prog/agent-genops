@@ -120,11 +120,11 @@ def _outcome(call: Call, chosen: Offer, fits: fitting.Fits) -> Iterator[str]:
     new, to_mend, before = (sorted({card.name for card in fits.cards if card.verdict == verdict}) for verdict in ("works_now", "needs_mending", "broken_before"))
     yield call.say("packs.works", pack=chosen.name) if to_mend else call.say("packs.fits", pack=chosen.name)
     if new:
-        yield call.say("packs.works_now", uses=", ".join(new))
+        yield call.say("packs.works_now", uses=new)
     if to_mend:
-        yield call.say("packs.to_mend", uses=", ".join(to_mend))
+        yield call.say("packs.to_mend", uses=to_mend)
     if before:
-        yield call.say("packs.broken_before", uses=", ".join(before))
+        yield call.say("packs.broken_before", uses=before)
     if not fits.page_checked:
         yield call.say("packs.page_not_checked")
     yield call.say("packs.after_restart" if _restart_too(call) else "packs.next_start", pack=chosen.name)
@@ -207,7 +207,7 @@ def _known(call: Call, pack: theirs.Theirs) -> dict[str, Any]:
 
 def _news(call: Call, state: dict[str, Any], one: dict[str, Any]) -> dict[str, Any]:
     packs = [pack["name"] for pack in state["sets"].get(one.get("set", ""), sets.NONE)["packs"]]
-    return {"code": one["code"], "at": one["at"], "say": call.say(f"packs.news.{one['code']}", packs=", ".join(packs))}
+    return {"code": one["code"], "at": one["at"], "say": call.say(f"packs.news.{one['code']}", packs=packs)}
 
 
 def _missing(home: Any, new: dict[str, Any], chosen: Offer) -> list[Any]:

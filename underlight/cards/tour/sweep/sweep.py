@@ -1,0 +1,306 @@
+"""Everything a hand reaches on the page within a few presses, looked at in every width, language and look: `python -m underlight.cards.tour.sweep [--share 1/3] [--shots folder]`.
+
+Nobody lists the views. The sweep presses what it finds, goes on from every view that offers something new, and asks of each the same few questions: `look.js`.
+What was wrong when the sweep came is written down in known.json by kind and place; a place may leave that list and none may join it."""
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import deque
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from threading import Lock, local
+from typing import Any
+from urllib.request import Request, urlopen
+
+from underlight.cards.tour.browser import Browser, PageFailed
+
+HERE = Path(__file__).resolve().parent
+LOOK = (HERE / "look.js").read_text(encoding="utf-8").removesuffix("look()\n") + "return look()"
+KNOWN = HERE / "known.json"
+LACKS = re.compile(r"No module named '(torch|av|comfy|comfy_api|comfy_extras|comfy_execution|nodes|execution|kornia|safetensors|transformers|psutil)\b")
+"""What only a real ComfyUI brings. A step that needs it cannot be judged here."""
+WIDTHS = ((390, 844), (760, 1000), (980, 1163), (1440, 900), (2560, 1300))
+LANGUAGES = ("en", "zh-Hans", "ja", "ko", "zh-Hant")
+LOOKS: tuple[dict[str, str], ...] = ({}, {"skin": "glass"}, {"theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
+DEEP, ALIKE = 3, 2
+"""How many presses one after the other, and how many of the presses that look alike in one view."""
+LONG = "a snail that carries a house over a wet road at night while seventeen lanterns swing in the wind"
+
+CONTROLS = """
+const own = [...document.querySelectorAll('dialog[open], [popover]:popover-open')].at(-1) ?? document
+const name = one => one.tagName.toLowerCase() + (one.id ? '#' + one.id : '') + [...one.classList].filter(name => !/^(is|on|open|now|lit)$|\\d/.test(name)).slice(0, 3).map(name => '.' + name).join('')
+const place = one => { const way = []; for (let at = one; at && at !== document.body && way.length < 3; at = at.parentElement ?? at.getRootNode().host) if (at.id || at.classList.length || at === one) way.unshift(name(at)); return way.join(' ') }
+const count = {}
+const found = deep(own, 'button, a[href^="/"], a[href^="#"], summary, [role=button], input[type=checkbox], input[type=radio]').filter(one => seen(one) && !one.disabled && !one.closest('[inert]')).map(one => {
+  const where = place(one); count[where] = (count[where] ?? 0) + 1
+  return { one, where, nth: count[where] - 1, says: (one.getAttribute('aria-label') || one.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40) }
+})
+"""
+STILL = """
+const mark = () => deep(document, '*').length + ' ' + [...document.querySelectorAll('img')].filter(one => !one.complete).length + document.title
+for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime !== Infinity) try { one.finish() } catch {}
+let was = mark(), same = 0
+for (let n = 0; n < 60 && same < 3; n++) { await new Promise(done => setTimeout(done, 60)); const now = mark(); same = now === was ? same + 1 : 0; was = now }
+await document.fonts.ready
+"""
+
+
+class Stand:
+    """The desk of one visit. It goes with everything that was pressed in it."""
+
+    def __init__(self, laid: Path | None = None) -> None:
+        self.base = Path(tempfile.mkdtemp(prefix="underlight-sweep-"))
+        if laid:
+            for name in ("output", "user", "input"):
+                shutil.copytree(laid / name, self.base / name, dirs_exist_ok=True)
+        self.told = 0
+        self.said = (self.base / "log.txt").open("wb")
+        self.program = subprocess.Popen([sys.executable, "-B", str(HERE / "stand.py"), str(self.base)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.said, encoding="utf-8")
+        assert self.program.stdout
+        self.address = self.program.stdout.readline().strip()
+        if not self.address:
+            raise RuntimeError((self.base / "log.txt").read_text(encoding="utf-8")[-3000:])
+
+    def do(self, name: str, /, _language: str = "en", _door: str = "page", **given: Any) -> dict[str, Any]:
+        asked = Request(f"{self.address}/underlight/do/{name}?language={_language}", json.dumps(given).encode(), {"X-Underlight": "1", "X-Underlight-Door": _door, "Content-Type": "application/json"})
+        with urlopen(asked, timeout=60) as answer:
+            told: dict[str, Any] = json.load(answer)
+        return told
+
+    def hold(self, gate: str) -> None:
+        with urlopen(Request(f"{self.address}/stand/{gate}", b""), timeout=60):
+            pass
+
+    def lay(self) -> None:
+        """What a desk holds after a week: a row of pictures, a change, a wall, one that failed."""
+        for idea in ("a lighthouse in fog", LONG):
+            made = self.do("draw", idea=idea)["result"]
+            self.done(made["sheet"])
+
+    def done(self, sheet: str) -> None:
+        end = time.monotonic() + 60
+        while any(one["state"] in ("waiting", "drawing") for paper in self.do("list_sheets")["result"]["sheets"] if paper["id"] == sheet for one in paper["versions"]):
+            if time.monotonic() > end:
+                raise RuntimeError(f"{sheet} is not drawn")
+            time.sleep(0.05)
+
+    def faults(self, fresh: bool = False) -> list[str]:
+        """What ended in a Python error on the way, or with `fresh` since the last look."""
+        every = self._faults()
+        new, self.told = every[self.told if fresh else 0:], len(every)
+        return new
+
+    def _faults(self) -> list[str]:
+        lines, found, way = (self.base / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines(), [], []
+        for before, line in zip(["", *lines], lines):
+            if line.startswith("Traceback"):
+                way = []
+            elif own := re.match(r'\s+File ".*?/underlight/(?!cards/tour/)(.*?)", line (\d+), in (.*)', line.replace("\\", "/")):
+                way.append(f"{own[1]}:{own[2]} {own[3]}")
+            elif before.startswith("  ") and re.match(r"[\w.]*(?:Error|Exception|Interrupt|Timeout)\b", line) and not LACKS.search(line) and "from here" not in line and "nothing is" not in line and "no program" not in line:
+                found.append(f"{line[:200]} at {' < '.join(way[:-5:-1])}")
+        return found
+
+    def close(self) -> None:
+        assert self.program.stdin and self.program.stdout
+        self.program.stdin.close()
+        try:
+            self.program.wait(10)
+        except subprocess.TimeoutExpired:
+            self.program.kill()
+            self.program.wait(10)
+        self.program.stdout.close()
+        self.said.close()
+        shutil.rmtree(self.base, ignore_errors=True)
+
+
+@dataclass(frozen=True)
+class Press:
+    where: str
+    nth: int
+    says: str
+
+
+@dataclass
+class View:
+    start: str
+    way: tuple[Press, ...]
+    number: int = 0
+    wrong: list[tuple[str, str, str]] = field(default_factory=list)
+    offers: list[Press] = field(default_factory=list)
+    broken: str = ""
+
+    def __str__(self) -> str:
+        return " > ".join([self.start, *(one.says or one.where for one in self.way)])
+
+
+STARTS = {
+    "the desk": "/underlight/", "on its way": "/underlight/", "refused": "/underlight/", "one picture": "/underlight/#{sheet}", "the training": "/underlight/training/",
+}
+GATES = {"on its way": "hold", "refused": "refuse"}
+"""What ComfyUI does with the drawing that was asked for just before the page opened."""
+
+
+class Sweep:
+    def __init__(self, share: tuple[int, int] = (1, 1), hands: int = 4, shots: Path | None = None, starts: dict[str, str] | None = None) -> None:
+        self.share, self.hands, self.shots, self.starts = share, hands, shots, starts or STARTS
+        self.first = Stand()
+        self.first.lay()
+        self.sheet = self.first.do("list_sheets")["result"]["sheets"][0]["id"]
+        self.ready: deque[Future[Stand]] = deque()
+        self.makers = ThreadPoolExecutor(hands)
+        self.own = local()
+        self.browsers: list[Browser] = []
+        self.lock = Lock()
+
+    def stand(self) -> Stand:
+        with self.lock:
+            self.ready.append(self.makers.submit(Stand, self.first.base))
+            next_one = self.ready.popleft() if len(self.ready) > self.hands else self.makers.submit(Stand, self.first.base)
+        return next_one.result()
+
+    def browser(self) -> Browser:
+        if not hasattr(self.own, "browser"):
+            self.own.browser = Browser()
+            self.own.browser.ask("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+            self.own.browser.ask("Browser.grantPermissions", permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
+            self.browsers.append(self.own.browser)
+        return self.own.browser
+
+    def go(self, browser: Browser, stand: Stand, view: View, language: str) -> bool:
+        path, _, sheet = self.starts[view.start].format(sheet=self.sheet).partition("#")
+        browser.open(f"{stand.address}{path}?language={language}" + (f"#{sheet}" if sheet else ""))
+        browser.until("return document.body && !document.body.classList.contains('opening') && document.body.innerText.trim().length > 40", what="the page")
+        browser.js(STILL)
+        for press in view.way:
+            with contextlib.suppress(PageFailed):  # On a busy computer an answer takes a moment.
+                browser.until(CONTROLS + "return found.some(one => one.where === given[0] && one.nth === given[1])", press.where, press.nth, seconds=4)
+            if not browser.js(CONTROLS + "const it = found.find(one => one.where === given[0] && one.nth === given[1]); if (!it) return false; it.one.scrollIntoView({ block: 'nearest' }); it.one.focus?.(); it.one.click(); return true", press.where, press.nth):
+                return False
+            browser.js(STILL)
+        return True
+
+    def visit(self, view: View, language: str, look: dict[str, str], widths: tuple[tuple[int, int], ...]) -> View:
+        browser, stand = self.browser(), self.stand()
+        try:
+            if look:
+                stand.do("choose", **look)
+            if view.start in GATES:
+                stand.hold(GATES[view.start])
+                stand.do("draw", idea=LONG)
+            browser.ask("Emulation.setDeviceMetricsOverride", width=980, height=1163, deviceScaleFactor=1, mobile=False)
+            if not self.go(browser, stand, view, language):
+                view.broken = "the way there is gone"
+                return view
+            view.offers = [Press(**one) for one in browser.js(CONTROLS + "return found.map(({ where, nth, says }) => ({ where, nth, says }))")]
+            for wide, high in widths:
+                browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
+                browser.js(STILL)
+                for kind, where, words in browser.js(LOOK):
+                    view.wrong.append((kind, where, f"{words} [{wide} {language}{' ' + '/'.join(look.values()) if look else ''}]"))
+                if self.shots:
+                    browser.shot(self.shots / f"{view.number:03}-{language}-{wide}.png")
+            view.wrong += [("server", said, str(view)) for said in stand.faults()]
+            view.wrong += [("script", said.split("\n")[0][:160], str(view)) for said in browser.said]
+        except (PageFailed, TimeoutError) as error:
+            view.broken = f"{type(error).__name__}: {error}"
+        finally:
+            self.makers.submit(stand.close)
+        return view
+
+    def run(self) -> list[View]:
+        """In widening circles: what one view offers for the first time is pressed in the next."""
+        met: set[tuple[str, str]] = set()
+        every: list[View] = []
+        ring = [View(start, ()) for start in self.starts]
+        with ThreadPoolExecutor(self.hands) as pool:
+            for deep in range(DEEP + 1):
+                for view in ring:
+                    view.number = len(every)
+                    every.append(view)
+                seen = [*pool.map(lambda view: self.visit(view, "en", {}, WIDTHS[2:3]), ring)]
+                ring = []
+                for view in seen if deep < DEEP else ():
+                    alike: dict[str, int] = {}
+                    for press in view.offers:
+                        alike[press.where] = alike.get(press.where, 0) + 1
+                        if alike[press.where] <= ALIKE and (press.where, press.says) not in met:
+                            met.add((press.where, press.says))
+                            ring.append(View(view.start, (*view.way, press)))
+            mine = [view for view in every if not view.broken and view.number % self.share[1] == self.share[0] - 1]
+
+            def again(view: View) -> View:
+                for look in (LOOKS[view.number % len(LOOKS)], {}):  # The glass skin shows some buttons only under a pointer.
+                    other = View(view.start, view.way, view.number)
+                    self.visit(other, LANGUAGES[1 + view.number % 4], look, WIDTHS)
+                    if not other.broken:
+                        break
+                view.wrong += other.wrong
+                view.broken = view.broken or other.broken and f"in {LANGUAGES[1 + view.number % 4]}: {other.broken}"
+                return view
+
+            [*pool.map(again, mine)]
+        return every
+
+    def close(self) -> None:
+        for browser in self.browsers:
+            browser.close()
+        while self.ready:
+            self.ready.popleft().result().close()
+        self.makers.shutdown()
+        self.first.close()
+
+
+def main() -> int:
+    import argparse
+
+    asked = argparse.ArgumentParser(prog="python -m underlight.cards.tour.sweep", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    asked.add_argument("--share", default="1/1")
+    asked.add_argument("--hands", type=int, default=min(4, os.cpu_count() or 1))
+    asked.add_argument("--shots", type=Path, help="a folder for a picture of every view")
+    asked.add_argument("--count", action="store_true", help="write known.json anew")
+    asked.add_argument("--start", action="append", choices=[*STARTS])
+    given = asked.parse_args()
+    mine, _, of = given.share.partition("/")
+    with contextlib.closing(Sweep((int(mine), int(of)), given.hands, given.shots, {name: STARTS[name] for name in given.start} if given.start else None)) as sweep:
+        every = sweep.run()
+    return told(every, given.count) if not given.start else told(every, None)
+
+
+def lost(every: list[View]) -> bool:
+    """A sweep that hardly gets anywhere has seen nothing, and that is no good news."""
+    away = sum(bool(view.broken) for view in every)
+    if len(every) < 60 or away > len(every) / 4:
+        print(f"the sweep did not get around: {away} of {len(every)} views were not reached")
+        return True
+    return False
+
+
+def told(every: list[View], count: bool | None) -> int:
+    """Whether something is wrong that was not known. A place that is well again may leave the list, and says so."""
+    found: dict[str, list[str]] = {}
+    for view in every:
+        for kind, where, words in view.wrong:
+            found.setdefault(f"{kind} {where}", []).append(f"{words} in {view.number:03} {view}")
+    if count:
+        KNOWN.write_text(json.dumps(sorted(found), indent=1) + "\n", encoding="utf-8", newline="\n")
+    known = {*json.loads(KNOWN.read_text(encoding="utf-8"))} if KNOWN.is_file() else set()
+    new = sorted({*found} - known)
+    for key in new:
+        print(f"{key}  ({len(found[key])})\n    {found[key][0]}")
+    if count is not None and (well := known - {*found}):
+        print("no longer seen, and may leave known.json: " + ", ".join(sorted(well)))
+    for view in every:
+        if view.broken:
+            print(f"BROKEN {view}: {view.broken}")
+    print(f"{len(every)} views, {sum(bool(view.broken) for view in every)} not reached, {len(new)} new faults, {len(found) - len(new)} known")
+    return 1 if new or lost(every) else 0

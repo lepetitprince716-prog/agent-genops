@@ -273,7 +273,7 @@ def read(call: Call, sheet: str = "") -> Sheet:
     if not sheet:
         return _last(call)
     path = _folder(call) / f"{sheet}.json"
-    if not sheet.isalnum() or not path.is_file():
+    if not (sheet.isascii() and sheet.isalnum() and len(sheet) < 40) or not path.is_file():
         raise Trouble("unknown_sheet", given=sheet, known=", ".join(dict.fromkeys(s.title.rstrip(".。") if call.door == "page" else f"{s.id} ({s.title})" for s in recent(call, 5))) or "-")
     return _open(path)
 

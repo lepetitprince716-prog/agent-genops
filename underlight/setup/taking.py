@@ -186,7 +186,7 @@ def take(
         size = piece.write(ready)
         came, stayed = before.bring(target, ready)
         older = placing.exchanged(ready, target)
-    said = call.say("setup.taken.page" if piece.page else "setup.taken", parts=", ".join(piece.asked), others=len(piece.parts - {*piece.asked}), size=told_size(size), folder=str(target))
+    said = call.say("setup.taken.page" if piece.page else "setup.taken", parts=piece.asked, others=len(piece.parts - {*piece.asked}), size=told_size(size), folder=str(target))
     return Answer({
         "said": said, "folder": str(target), "came_along": sorted(piece.parts - {*piece.asked}), "cards": list(piece.cards), "older_one": str(older or ""),
         **({"yours": call.say("setup.taken.yours", files=_listed(came))} if came else {}), **({"yours_not_taken_over": call.say("setup.taken.changed", files=_listed(stayed), folder=str(older))} if stayed else {}),

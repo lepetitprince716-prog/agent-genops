@@ -114,6 +114,8 @@ their own README with the build and test commands, run from inside the folder. T
 aside, which needs Bun and Pillow) and `lab/cwc/` use only the Python standard library; the two
 Rust projects use crates, and a new crate needs a reason too. A pull request that touches a module or a tool runs its workflow in
 `.github/workflows/` where it has one, and `./check changed` runs the suites its paths select.
+Every pull request also runs the types, lint rules and scans of [`tools/guards`](../tools/guards/README.md) over the whole repository:
+`python tools/guards --setup` once, then `python tools/guards`.
 
 ---
 
@@ -169,4 +171,4 @@ Rust projects use crates, and a new crate needs a reason too. A pull request tha
 
 优先用标准库。新增依赖要在 pull request 里说明理由。和机器打交道的代码，主机、路径、凭据都从配置里读，不写死在代码里。
 
-仓库分五个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/`、`midjourney/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。前四个模块的测试各在自己的 `tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行；`midjourney/` 还要装 Bun 和 Pillow。`lab/perf/` 和 `lab/training/` 的脚本由根目录的 `tests/` 来测。工具（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能（`midjourney/` 除外，它要用 Bun 和 Pillow）和 `lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。
+仓库分五个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/`、`midjourney/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。前四个模块的测试各在自己的 `tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行；`midjourney/` 还要装 Bun 和 Pillow。`lab/perf/` 和 `lab/training/` 的脚本由根目录的 `tests/` 来测。工具（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能（`midjourney/` 除外，它要用 Bun 和 Pillow）和 `lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。每个 pull request 还会对整个仓库运行 [`tools/guards`](../tools/guards/README.md) 里的类型检查、lint 规则和扫描：先执行一次 `python tools/guards --setup`，之后运行 `python tools/guards`。

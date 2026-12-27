@@ -7,3 +7,7 @@ declare namespace Served {
 
 interface Window { LiteGraph: any, comfyAPI: any, [scene: `__${string}`]: any }
 interface HTMLElement { leave?: () => void, [own: `_${string}`]: any }
+/** What a selector finds is there: the page builds it itself, and the sweep in the browser sees it when it is not. */
+interface ParentNode { querySelector(selectors: string): any, querySelectorAll(selectors: string): NodeListOf<any> }
+interface Document { getElementById(id: string): any }
+interface Element { closest(selectors: string): any }

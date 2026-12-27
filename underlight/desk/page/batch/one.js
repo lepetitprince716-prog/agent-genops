@@ -28,7 +28,7 @@ export function one(version, number) {
   const lying = picturesOf(version), piece = lying[number - 1], chosen = desk.cards.find(({ id }) => id === version.card)?.models.find(({ id }) => id === version.choice), seed = piece?.facts.seed ?? version.settings.seed
   const away = Boolean(piece?.away), before = seenAs(here(version), number)
   /** Whoever looks at one of four mostly looks at the next. */
-  const next = () => { for (const by of [1, -1]) if (lies(lying[number - 1 + by])) ahead(here(version), lying[number - 1 + by].file, number + by, lying.length) }
+  const next = () => { if (desk.sheet) for (const by of [1, -1]) if (lies(lying[number - 1 + by])) ahead(here(version), lying[number - 1 + by].file, number + by, lying.length) }
   let from = null, swiped = -Infinity
   const nearer = () => {
     const near = number => ({ number, src: addressOf(version, number), small: addressOf(version, number, largest()), alt: lying[number - 1]?.facts.prompt || version.idea, wide: lying[number - 1]?.width || version.width, high: lying[number - 1]?.height || version.height })

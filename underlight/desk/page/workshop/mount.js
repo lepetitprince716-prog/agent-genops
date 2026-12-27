@@ -58,6 +58,7 @@ async function follow() {
   asked = key
   const answer = await ask('steps_on', { sheet: desk.sheet.id })
   if (!answer.ok || asked !== key) return
+  if (!desk.sheet || nameOf(desk.sheet.id, top()?.id) !== key) return
   desk.running = { sheet: desk.sheet.id, steps: answer.result.steps, keep: answer.result.could_keep, brought: answer.result.begins_with }
   waitForHand()
   show()

@@ -85,7 +85,7 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .deals > .deal { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: var(--row, 42px); position: relative }
 .dealt .name { color: var(--quiet); white-space: nowrap }
 .dealt .name small { display: block; font: var(--type-small); color: var(--here) }
-.dealt .control { min-width: 0; display: flex; align-items: center; gap: 2px 4px }
+.dealt .control { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px }
 .dealt .value { text-align: end; padding-inline-start: 8px; font: var(--type-number); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--here) }
 .dealt .opt { flex: none; min-width: 0; height: 36px; padding: 4px 11px; justify-content: center }
 .dealt .control > .opt:first-child { margin-inline-start: -11px }
@@ -98,7 +98,6 @@ body.batch #table { --side: 356px; --cell: 8px; --edge: 12px; flex: 1 1 0; min-h
 .dealt .deal:not(.columns):where(.columns + *) { margin-top: 4px }
 .dealt .chip { flex: 0 1 auto; & span { overflow: hidden; text-overflow: ellipsis; max-width: 100% } }
 .dealt .plus { justify-self: end; width: 40px; height: 40px; margin-inline-end: -11px; display: grid; place-items: center; border-radius: 3px }
-.dealt .control:has(> .act + .act) { flex-wrap: wrap }
 .dealt .does { min-height: 36px; padding: 0 7px; white-space: nowrap; border-radius: 3px }
 .dealt .control > .does:first-child { margin-inline-start: -7px }
 .dealt :is(.does, .plus):hover { background: color-mix(in srgb, var(--here) 12%, transparent) }

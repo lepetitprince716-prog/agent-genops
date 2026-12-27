@@ -1,5 +1,6 @@
 """Run the tests of every part at once: `python underlight/check.py [--share 1/2] [part ...]`.
 
+In the whole repository the types, lint rules and scans of `tools/guards` come first.
 A part's `test_*.py` files are found in its packages. A `tests` folder with a `__main__.py` brings its own runner.
 `--share 1/5` takes a fifth of the work, so that five computers do what one would. Together they run every suite once.
 """
@@ -114,9 +115,14 @@ def main() -> int:
     asked = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     asked.add_argument("parts", nargs="*", metavar="part")
     asked.add_argument("--share", type=share, default=(1, 1), metavar="1/5")
+    asked.add_argument("--no-guards", action="store_true", help="leave out tools/guards, which looks at the whole repository")
     asked = asked.parse_args()
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
+    guards = HERE.parent / "tools" / "guards"
+    if guards.is_dir() and not (asked.parts or asked.no_guards or os.environ.get("CI")):
+        if subprocess.run([sys.executable, "-B", str(guards)], cwd=HERE.parent, timeout=900, check=False).returncode:
+            failed.append("guards")
     with called_underlight(), ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
         for name, seconds, good, text in pool.map(run, dealt([suite for part in parts for suite in suites(part)], *asked.share)):
             print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)

@@ -128,6 +128,8 @@ def main() -> int:
     if given.setup:
         setup()
         return 0
+    if (own := BIN / ("python.exe" if os.name == "nt" else "python")).is_file() and Path(sys.prefix).resolve() != (HERE / ".venv").resolve():
+        return subprocess.run([str(own), "-B", str(HERE), *sys.argv[1:]], check=False, timeout=900).returncode
     counts: dict[str, dict[str, int]] = json.loads(COUNTS.read_text(encoding="utf-8")) if COUNTS.is_file() else {}
     in_ci, red, away = bool(os.environ.get("CI")), [], []
 
@@ -135,6 +137,8 @@ def main() -> int:
         began = time.monotonic()
         try:
             return name, time.monotonic() - began, CHECKS[name]()
+        except ModuleNotFoundError:
+            return name, time.monotonic() - began, Missing()
         except Exception as error:
             return name, time.monotonic() - began, error
 

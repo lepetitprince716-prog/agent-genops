@@ -2,7 +2,7 @@
   "compilerOptions": {
     "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": true,
     "target": "es2024", "lib": ["es2024", "dom", "dom.iterable", "dom.asynciterable", "esnext"], "module": "esnext", "moduleResolution": "bundler",
-    "types": [], "strict": false, "strictBindCallApply": true, "noImplicitThis": true, "allowUnreachableCode": false, "noFallthroughCasesInSwitch": true, "noPropertyAccessFromIndexSignature": false,
+    "types": [], "strict": false, "strictNullChecks": true, "strictBindCallApply": true, "noImplicitThis": true, "allowUnreachableCode": false, "noFallthroughCasesInSwitch": true, "noPropertyAccessFromIndexSignature": false,
     "baseUrl": ".", "ignoreDeprecations": "6.0",
     "paths": { "/scripts/*": ["types/comfy.d.ts"], "/underlight/fonts/*": ["../../underlight/fonts/*"], "/underlight/page/*": ["../../underlight/desk/page/*"], "/underlight/editor/*": ["../../underlight/editor/*"] }
   },
