@@ -20,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 480
 # Suites run side by side, so none of them may take every core for its arithmetic.
 THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
+# A test that needs a certain computer pretends it itself. All others see this small one, so that they say the same on every desk and in the cloud.
+COMPUTER = {"UNDERLIGHT_TESTS": "1", "UNDERLIGHT_PRETEND": '{"card": "a small card", "card_gb": 3, "memory_gb": 4, "model_folders": []}'}
 WATCHED = """
 import faulthandler, os, sys, unittest
 faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True)
@@ -92,7 +94,7 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     # A file instead of a pipe: a program that a test left behind would keep a pipe open for ever.
     with tempfile.TemporaryFile() as told:
         try:
-            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**THREADS, **os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
+            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**THREADS, **COMPUTER, **os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
         except subprocess.TimeoutExpired:
             code = None
         told.seek(0)

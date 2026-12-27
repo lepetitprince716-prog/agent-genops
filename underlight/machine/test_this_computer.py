@@ -53,6 +53,7 @@ class Summary(unittest.TestCase):
             self.assertEqual((computer().card_gb, model_folders()), (3, []))
         with mock.patch.dict(os.environ, pretended), mock.patch(f"{MODULE}._once", lambda *a, **k: "read"):
             os.environ.pop("UNDERLIGHT_DEV", None)
+            os.environ.pop("UNDERLIGHT_TESTS", None)
             self.assertEqual(computer(), "read")
 
     def test_a_folder_that_is_shown_names_nobody(self):

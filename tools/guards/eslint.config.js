@@ -17,7 +17,8 @@ module.exports = [
       'no-unexpected-multiline': 'error', 'no-unreachable': 'error', 'no-unreachable-loop': 'error', 'no-unsafe-finally': 'error', 'no-unsafe-negation': 'error', 'no-unsafe-optional-chaining': 'error',
       'no-unused-private-class-members': 'error', 'no-use-before-define': ['error', { functions: false, classes: false, variables: false }], 'no-useless-backreference': 'error', 'use-isnan': 'error', 'valid-typeof': 'error',
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }], 'eqeqeq': ['error', 'always', { null: 'ignore' }], 'array-callback-return': 'error',
-      'no-shadow-restricted-names': 'error', 'no-redeclare': 'error', 'no-empty-character-class': 'error', 'no-control-regex': 'off', 'no-implied-eval': 'error', 'radix': 'off',
+      'no-shadow-restricted-names': 'error', 'no-redeclare': 'error', 'no-empty-character-class': 'error', 'no-control-regex': 'off', 'no-implied-eval': 'error',
+      'no-restricted-syntax': ['error', { selector: 'MemberExpression[property.name="isComposing"]', message: 'Safari has ended the word by then: ask composes() of dom.js' }],
     },
   },
   // The tour puts the functions of this file into a page by their names.
