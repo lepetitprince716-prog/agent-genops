@@ -126,7 +126,7 @@ export function panel(door) {
     return el('label', 'knob-choice', el('span', 'knob-quiet', knob.name), one.element)
   }
 
-  const stylesRow = left => button('knob-choice', () => door.openStyles(), el('span', 'knob-quiet', 'LoRA'), el('span', 'knob-chosen', left ? say('knobs.left', { styles: left.join(', ') }) : say('desk.none')), sign('more'))
+  const stylesRow = left => button('knob-choice', () => door.openStyles(), el('span', 'knob-quiet', 'LoRA'), el('span', 'knob-chosen', left ? say('knobs.left', { styles: left }) : say('desk.none')), sign('more'))
 
   /** Everything there is, with its value. A touch puts it on the sheet, another one takes it back. */
   function openOthers(anchor) {

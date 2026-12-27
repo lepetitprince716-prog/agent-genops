@@ -24,17 +24,19 @@ from urllib.request import Request, urlopen
 from underlight.cards.tour.browser import Browser, PageFailed
 
 HERE = Path(__file__).resolve().parent
-LOOK = (HERE / "look.js").read_text(encoding="utf-8").removesuffix("look()\n") + "return look()"
+LOOK = (HERE / "look.js").read_text(encoding="utf-8").removesuffix("look([])\n") + "return look(given[0])"
 KNOWN = HERE / "known.json"
 LACKS = re.compile(r"No module named '(torch|av|comfy|comfy_api|comfy_extras|comfy_execution|nodes|execution|kornia|safetensors|transformers|psutil)\b")
 """What only a real ComfyUI brings. A step that needs it cannot be judged here."""
-WIDTHS = ((390, 844), (760, 1000), (980, 1163), (1440, 900), (2560, 1300))
+FIRST = ((980, 1163),)
+WIDTHS = ((390, 844), (760, 1000), (1180, 600), (1440, 900), (2560, 1300))
 LANGUAGES = ("en", "zh-Hans", "ja", "ko", "zh-Hant")
 USUAL = {"skin": "handmade", "theme": "underlight", "when": "night"}
 LOOKS: tuple[dict[str, str], ...] = (USUAL, {**USUAL, "skin": "glass"}, {**USUAL, "theme": "graphite", "when": "day"}, {"skin": "glass", "theme": "vermilion", "when": "day"})
 DEEP, ALIKE = 3, 2
 """How many presses one after the other, and how many of the presses that look alike in one view."""
 LONG = "a snail that carries a house over a wet road at night while seventeen lanterns swing in the wind"
+IDEAS = ("a lighthouse in fog", LONG)
 
 CONTROLS = """
 const own = [...document.querySelectorAll('dialog[open], [popover]:popover-open')].at(-1) ?? document
@@ -87,7 +89,7 @@ class Stand:
 
     def lay(self) -> None:
         """What a desk holds after a week: a row of pictures, a change, a wall, one that failed."""
-        for idea in ("a lighthouse in fog", LONG):
+        for idea in IDEAS:
             made = self.do("draw", idea=idea)["result"]
             self.done(made["sheet"])
 
@@ -214,7 +216,7 @@ class Sweep:
             for wide, high in widths:
                 browser.ask("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
                 browser.js(STILL)
-                for kind, where, words in browser.js(LOOK):
+                for kind, where, words in browser.js(LOOK, IDEAS):
                     view.wrong.append((kind, where, f"{words} [{wide} {language}{'' if look == USUAL else ' ' + '/'.join(look.values())}]"))
                 if self.shots:
                     browser.shot(self.shots / f"{view.number:03}-{language}-{wide}.png")
@@ -239,7 +241,7 @@ class Sweep:
                 for view in ring:
                     view.number = len(every)
                     every.append(view)
-                seen = [*pool.map(lambda view: self.visit(view, "en", USUAL, WIDTHS[2:3]), ring)]
+                seen = [*pool.map(lambda view: self.visit(view, "en", USUAL, FIRST), ring)]
                 ring = []
                 for view in seen if deep < DEEP else ():
                     alike: dict[str, int] = {}

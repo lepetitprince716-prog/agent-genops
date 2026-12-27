@@ -455,7 +455,7 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
             function(job.call)
         answer = job.call.running().post("/prompt", {"prompt": _under_its_own_name(job), "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
     except Refused as refused:
-        trouble = explained(job.call, _refusal(job, refused.body))
+        trouble = explained(job.call, refusal(job.graph, refused.body))
     except Trouble as told:
         trouble = told
     except Exception as error:
@@ -463,7 +463,7 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
         trouble = Trouble("our_fault", Repair("draw_again", {"sheet": job.sheet, "version": job.version}), operation="draw", detail=f"{type(error).__name__}: {error}")
     else:
         # Accepted, although a second output of the graph may have been refused: that explains it if nothing arrives.
-        _set(job, accepted=True, blocked=_refusal(job, answer) if answer.get("node_errors") else None)
+        _set(job, accepted=True, blocked=refusal(job.graph, answer) if answer.get("node_errors") else None)
         return
     _end(job, state="failed", trouble=trouble.told(job.call.language))
     raise trouble
@@ -610,12 +610,13 @@ def _failure(job: Job, data: dict[str, Any]) -> Failure:
     )
 
 
-def _refusal(job: Job, body: Any) -> Failure:
+def refusal(graph: dict[str, Any], body: Any) -> Failure:
+    """What ComfyUI says when it does not take a graph."""
     if not isinstance(body, dict):
-        return Failure("refused", str(body), graph=job.graph)
+        return Failure("refused", str(body), graph=graph)
     wrong = body.get("node_errors") or {}
     details = [f"{node.get('class_type')}: {error.get('message')} {error.get('details', '')}".strip() for node in wrong.values() for error in node.get("errors", [])]
     error = body.get("error") if isinstance(body.get("error"), dict) else {"message": str(body.get("error") or body)}
     first = next(iter(wrong), "") or str((error.get("extra_info") or {}).get("node_id", ""))
-    node = job.graph.get(first, {}).get("class_type", "")
-    return Failure("refused", "; ".join(details) or str(error.get("message")), node=node, graph=job.graph, node_id=first)
+    node = graph.get(first, {}).get("class_type", "")
+    return Failure("refused", "; ".join(details) or str(error.get("message")), node=node, graph=graph, node_id=first)

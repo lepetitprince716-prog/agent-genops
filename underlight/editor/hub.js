@@ -10,7 +10,7 @@ export async function loadWords() {
   words = (await (await api.fetchApi(`/underlight/texts/${language()}`)).json()).texts
 }
 
-export const say = (key, facts = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => facts[name] ?? '')
+export const say = (key, facts = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => Array.isArray(facts[name]) ? facts[name].join(/^(zh|ja)/.test(language()) ? '、' : ', ') : facts[name] ?? '')
 
 // The editor reads the name of a menu entry once, when an extension registers, so the words have to be there before that.
 await loadWords().catch(() => {})

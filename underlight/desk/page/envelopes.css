@@ -24,7 +24,7 @@
 .front b { font: var(--type-name); font-family: var(--hand); font-weight: 500; white-space: nowrap }
 .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-top: 2px; font: var(--type-small); color: var(--bag-soft) }
 .names button { position: relative; white-space: nowrap; line-height: inherit }
-.names button::before { content: ''; position: absolute; inset: 0 -4px }
+.names button::before { content: ''; position: absolute; inset: -2px -4px }
 .names button:hover { color: var(--bag-text); text-decoration: underline 2px; text-underline-offset: 3px }
 .opener { position: absolute; inset: 0; z-index: -1 }
 .peek, .front { pointer-events: none }

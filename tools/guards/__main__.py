@@ -1,8 +1,8 @@
 """Everything a machine can find without running the desk: `python tools/guards [check ...]`.
 
 `--setup` fetches the pinned developer tools into this folder once (Python 3.12 and Node.js are needed). Without them the
-checks that need none still run and the others say so. `--count` writes counts.json anew after findings were mended: what
-stood in the code when a check came is counted there by file, and a count may only fall.
+checks that need none still run and the others say so. `--count` writes the lower numbers into counts.json after findings were mended:
+what stood in the code when a check came is counted there by file, and a count may only fall. `--count --new <check>` writes them for a check that is new.
 """
 from __future__ import annotations
 
@@ -124,6 +124,7 @@ def main() -> int:
     asked.add_argument("checks", nargs="*", choices=[*CHECKS, []], metavar="check", help=" ".join(CHECKS))
     asked.add_argument("--setup", action="store_true")
     asked.add_argument("--count", action="store_true")
+    asked.add_argument("--new", action="append", default=[], metavar="check", help="a check that is counted for the first time")
     given = asked.parse_args()
     if given.setup:
         setup()
@@ -152,10 +153,10 @@ def main() -> int:
                 red.append(name)
                 print(f"RED  {name}: {type(found).__name__}: {found}")
                 continue
-            if given.count:
+            more, less = over(found, counts.get(name, {}))
+            if given.count and (not more or name in given.new):
                 counts[name] = dict(sorted(Counter(f"{file} {rule}" for file, _, rule, _ in found).items()))
                 continue
-            more, less = over(found, counts.get(name, {}))
             for file, line, rule, said in more:
                 print(f"{file}:{line}: {rule}: {said}")
             if less:

@@ -1,6 +1,6 @@
 // What is wrong with the page as it stands, seen from the boxes the browser made of it. Runs in the page and answers [[kind, where, words]].
 // It knows no view and no part by name, so a new one is looked at from its first day.
-function look() {
+function look(THEIRS) {
   const wide = innerWidth, high = innerHeight, wrong = []
   const up = one => one.parentElement ?? one.getRootNode().host ?? null
   const all = [], collect = root => { for (const one of root.querySelectorAll('*')) { all.push(one); if (one.shadowRoot) collect(one.shadowRoot) } }
@@ -116,7 +116,30 @@ function look() {
     }
   }
 
-  // 4. Every picture came, and no name of an element is given twice.
+  // 4. In a language with letters of its own no sentence is left in English. What the person wrote, and names, may be.
+  const own = { zh: /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, ko: /\p{Script=Hangul}/u }[document.documentElement.lang.slice(0, 2)]
+  const told = new Set(lines.map(({ one }) => one))
+  if (own) for (const one of told) {
+    const words = one.innerText?.trim() ?? ''
+    if (!own.test(words) && /[a-z]+ (?:[a-z]+ ){2,}[a-z]+/.test(words) && !one.closest('[lang], [data-theirs]') && !THEIRS.some(theirs => theirs.includes(words.replace(/[….]+$/, '')))) say('english', one, words)
+  }
+
+  // 5. A picture keeps its shape, and a sheet of paper has something on it.
+  for (const one of all) {
+    if (one.tagName === 'IMG' && one.naturalWidth && shown(one) && style(one).objectFit === 'fill') {
+      const at = box(one), shape = one.offsetWidth / one.offsetHeight / (one.naturalWidth / one.naturalHeight)
+      if (at.width > 24 && at.height > 24 && Math.abs(shape - 1) > .04) say('squeezed', one, shape.toFixed(2))
+    }
+    if (/^(P|DIV|SECTION|LI|ASIDE|HEADER|FOOTER)$/.test(one.tagName) && one.offsetWidth > 80 && one.offsetHeight > 7 && shown(one) && !kept(one) && !one.innerText?.trim() && alpha(style(one).backgroundColor) > .5 && style(one).backgroundImage === 'none') {
+      if (!one.querySelector('img, svg, canvas, video, input, textarea, button') && !['::before', '::after'].some(part => getComputedStyle(one, part).content !== 'none') && !one.shadowRoot) say('empty', one, `${one.offsetWidth} x ${one.offsetHeight}`)
+    }
+    if (one.tagName === 'BUTTON' && shown(one) && !kept(one) && wide < 800) {
+      const at = box(one), x = (at.left + at.right) / 2, y = (at.top + at.bottom) / 2
+      if (Math.min(at.width, at.height) < 24 && Math.max(at.width, at.height) < 32 && top(x, y) && holds(one, top(x, y)) && [[0, -11.5], [0, 11.5], [-11.5, 0], [11.5, 0]].some(([right, down]) => !holds(one, top(x + right, y + down)))) say('small', one, `${Math.round(at.width)} x ${Math.round(at.height)}`)
+    }
+  }
+
+  // 6. Every picture came, and no name of an element is given twice.
   for (const one of all) if (one.tagName === 'IMG' && shown(one) && one.src && one.complete && !one.naturalWidth) say('picture', one, one.getAttribute('src'))
   const ids = all.filter(one => one.id && one.getRootNode() === document).map(one => one.id)
   for (const id of new Set(ids.filter((id, n) => ids.indexOf(id) !== n))) wrong.push(['twice', `#${id}`, ''])
@@ -124,4 +147,4 @@ function look() {
   return wrong
 }
 
-look()
+look([])

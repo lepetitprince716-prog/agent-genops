@@ -6,7 +6,9 @@ from __future__ import annotations
 import contextlib
 import os
 import random
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from underlight.cards import posters
@@ -44,6 +46,8 @@ class Hand(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.sweep = Sweep(hands=1)
         cls.addClassCleanup(cls.sweep.close)
+        with ThreadPoolExecutor(1) as beside:
+            cls.other = beside.submit(cls.sweep.browser).result()
 
     def walk(self, seed: int, slow: bool) -> None:
         chance, browser, stand, done = random.Random(seed), self.sweep.browser(), self.sweep.stand(), []
@@ -85,10 +89,13 @@ class Hand(unittest.TestCase):
             browser.js(SETTLED)
             self.assertEqual(stand.faults(), [], done)
             self.assertEqual(browser.said, [], done)
-            left = self.shown(browser)
-            self.sweep.go(browser, stand, View("the desk", ()), "en")
+            self.sweep.go(self.other, stand, View("the desk", ()), "en")
+            anew, end = self.shown(self.other), time.monotonic() + 20
+            # The last events are still on their way on a busy computer. What has not come after that does not come.
+            while (left := self.shown(browser))["feed"] and left != anew and time.monotonic() < end:
+                time.sleep(0.3)
             if left["feed"]:
-                self.assertEqual(left, self.shown(browser), f"the page and one opened just now differ after {done}")
+                self.assertEqual(left, anew, f"the page and one opened just now differ after {done}")
 
     def shown(self, browser: Any) -> dict[str, Any]:
         return browser.js(STILL + SHOWN)

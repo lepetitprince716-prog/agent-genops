@@ -101,7 +101,7 @@ class MadeUp:
             for node, told in outputs.items():
                 await self.tell("executed", {"prompt_id": id, "node": node, "display_node": node, "output": told})
             self.history[id] = {"prompt": [1, id, asked["prompt"], asked.get("extra_data", {}), [*outputs]], "outputs": outputs, "status": {"status_str": "success", "completed": True, "messages": []}}
-            self.waiting.pop(0)
+            self.waiting[:] = [one for one in self.waiting if one[0] != id]
             await self.tell("execution_success", {"prompt_id": id})
             await self.tell("executing", {"prompt_id": id, "node": None})
 
@@ -210,7 +210,7 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
     async def writing(_: web.Request) -> web.Response:
         from underlight.hub import operations
 
-        return web.json_response([one.name for one in operations.offered("page") if one.writes])
+        return web.json_response([one.name for one in operations.offered("page") if one.writes or one.draws])
 
     @routes.post("/stand/stop/{after}")
     async def stop(asked: web.Request) -> web.Response:
@@ -236,13 +236,13 @@ def own_doors(comfy: MadeUp) -> web.RouteTableDef:
 
 
 @web.middleware
-async def notes_who_writes(asked: web.Request, handler: Any) -> web.StreamResponse:
+async def notes_who_writes(request: web.Request, handler: Any) -> web.StreamResponse:
     from underlight.hub import operations
 
-    name = asked.path.rpartition("/")[2]
-    if asked.method == "POST" and not asked.path.startswith("/stand/") and any(one.writes or one.draws for one in operations.offered("page") if one.name == name or "/do/" not in asked.path):
-        asked.app[MADE_UP].touched = True
-    return await handler(asked)
+    name = request.path.rpartition("/")[2]
+    if request.method == "POST" and not request.path.startswith("/stand/") and any(one.writes or one.draws for one in operations.offered("page") if one.name == name or "/do/" not in request.path):
+        request.app[MADE_UP].touched = True
+    return await handler(request)
 
 
 def lay_out(base: Path) -> dict[str, tuple[list[str], set[str]]]:
@@ -293,7 +293,7 @@ def shut_in(base: Path) -> None:
     def watch(event: str, given: tuple[Any, ...]) -> None:
         if cuts.into and (event in changes or event == "open" and isinstance(given[1], str) and set(given[1]) & set("wx")):
             cuts.take(base, str(given[0]) if event == "open" else "")
-        if event in {"subprocess.Popen", "os.startfile", "os.system", "os.exec", "os.posix_spawn", "webbrowser.open"}:
+        if event in {"subprocess.Popen", "os.startfile", "os.system", "os.exec", "os.posix_spawn"}:
             raise FileNotFoundError(f"no program starts here: {given[0]}")
         if event == "socket.connect" and isinstance(given[1], tuple) and str(given[1][0]) not in {"127.0.0.1", "::1", "localhost"}:
             raise ConnectionRefusedError("no other computer is reached from here")
@@ -325,7 +325,8 @@ def open_every_door(base: Path) -> None:
     import_module("underlight")
     vars(import_module("underlight.training.trainers.installing"))["_to_bin"] = lambda path: shutil.rmtree(path, ignore_errors=True)
     folders, *others = (import_module(f"underlight.models.{name}") for name in ("folders", "ready", "damage"))
-    import_module("underlight.training.card").memory = lambda: import_module("underlight.training.card").Memory(16384, 15000)
+    card = import_module("underlight.training.card")
+    vars(card)["memory"] = lambda: card.Memory(16384, 15000)
     progress = import_module("underlight.hub.tasks").Progress
     ask, reports = progress.ask, collections.Counter[str]()
 

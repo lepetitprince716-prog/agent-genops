@@ -32,7 +32,7 @@ python tools/guards css docs  # some of them
 
 ## Findings that were there before
 
-`counts.json` holds, by file and rule, what each check found when it came. More than that is red. Fewer is red too until the lower number is written down with `python tools/guards --count`, so a count only falls.
+`counts.json` holds, by file and rule, what each check found when it came. More than that is red. Fewer is red too until the lower number is written down with `python tools/guards --count`, so a count only falls. A check that is new is counted with `--count --new <check>`.
 
 A finding that is right as it is gets its reason at the end of the line: `# noqa: RULE - why` for ruff, `// eslint-disable-line rule -- why` for eslint, `# guards: why` for the scans.
 
