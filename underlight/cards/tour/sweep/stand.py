@@ -48,7 +48,7 @@ class Cuts:
                 self.count += 1
                 if self.count <= 40:
                     shutil.copytree(base / "user", self.into / f"{self.count:02}", ignore=lambda _, names: [one for one in names if not one.endswith((".json", ".jsonl", ".txt")) and "." in one])
-                if written.endswith(".json") and written.startswith(str(base / "user")) and Path(written).is_file():
+                if written.endswith(".json") and Path(written).is_relative_to(base / "user") and Path(written).is_file():
                     self.in_place.append(Path(written).relative_to(base).as_posix())
         finally:
             self.busy.now = False
