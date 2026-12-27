@@ -8,6 +8,7 @@ These folders have a licence or a notice of their own:
                                 the code and the pictures that come from others
   underlight/canvas/cwc/        Apache-2.0. Files it makes from a workflow belong to whoever owns that workflow,
                                 see underlight/canvas/cwc/LICENSE-OUTPUTS.md
+  lab/cwc/                      Apache-2.0, the same rule for the files it makes, see lab/cwc/LICENSE-OUTPUTS.md
   prompt-qa/visual-2afc-eye/    MIT, see the LICENSE there
   lab/rdbg/                     Apache-2.0 or MIT, as you choose, see LICENSE-APACHE and LICENSE-MIT there
   lab/artfetch/                 Apache-2.0, see the LICENSE there

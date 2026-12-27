@@ -21,7 +21,7 @@ _AROUND = ("desk", "doctor", "drawers", "editor", "fonts", "setup", "skills")
 """What the page and the chat need, whatever they show."""
 _FIRST = "text_to_picture"
 """An empty table begins with this card, so the page never goes without it."""
-_SKILL_OF = {"lora-training": "training"}
+_SKILL_OF = {"train-a-style": "training"}
 _ROOT = ("__init__.py", "nodes.py", "prestartup_script.py", "LICENSE", "NOTICE")
 _DESK = ("cli.py", "PRIVACY.md")
 _WHOLE_LIES_AT = "https://github.com/lepetitprince716-prog/agent-genops/blob/main/"

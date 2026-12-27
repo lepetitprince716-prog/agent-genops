@@ -44,13 +44,13 @@ or they stop matching the input.
 - Prompts, size, seed and sampler: as in `../sdxl-txt2img/README.md`; the second pass has its
   own `seed`, `steps`, `cfg`, `sampler_name` and `scheduler`.
 
-Compile from the `underlight/canvas/` folder of this repository:
+Compile from the `lab/cwc/` folder of this repository:
 
 ```
-python3 -m cwc compile ../../workflows/sdxl-hires-fix/sdxl-hires-fix.json -o <scratch folder>
+PYTHONPATH=src python3 -m cwc compile ../../workflows/sdxl-hires-fix/sdxl-hires-fix.json -o <scratch folder>
 ```
 
-The preset is set in the input.
+(after `pip install -e .` you can leave out `PYTHONPATH=src`; the preset is set in the input).
 Copy only the `.ui.json` and `.api.json` files back; the `.report.json` stays out of the
 repository. Then run `python3 tools/workflow_policy.py` from the repository root.
 

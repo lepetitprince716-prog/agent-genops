@@ -2,20 +2,17 @@
 
 One line per change: what changed, the key number, the verdict.
 
-- 2026-12-26: first release of Underlight Sketchiii 0.1.0, a desk for making pictures with ComfyUI on your own computer, in `underlight/`. For somebody who used the toolbox before:
+- 2026-12-26: first release of Underlight Sketchiii 0.1.0, a drawing desk that makes part of this toolbox simple to use, in `underlight/`. It is a front beside the toolbox and does not replace it. The two are maintained and installed apart, and the state before it joined is tagged v0.2.0.
   - One press brings four pictures, and a dial, Variety, says how different they are. The first is always drawn from the plain words.
   - Drafts, twenty small ones at once, standard and 4K. On an RTX 5080 a 4K picture took about 18 s with MOSS-Image Turbo and 32 s with Krea 2 Turbo from a cold start.
   - A set for wallpapers draws 9:16, 16:9 or 21:9 at up to 3840 pixels, and one press starts again from an older picture with its prompt and settings.
   - The gallery grows and shrinks with a slider, Ctrl and the wheel, or two fingers, and a picture opens over the whole window up to its own size.
   - The page at rest is a slip of paper and everything drawn so far, newest first, with menus for base model, LoRA and settings, sets of settings to keep, and two skins.
   - A button on the page calls the AI the person already has. It writes and draws, or moves the sliders and says why. Claude Code and Codex answer by themselves.
-  - workbench is gone. The desk's cards replace it, each a graph of its own, with fewer models. `cwc` still lays out any other graph and is now in `underlight/canvas/cwc/`.
-  - canvas-turbo is gone. At normal zoom, moving a graph of 200 nodes took 21 ms a frame with it and 18 without.
-  - image-prompt is now prompt-check and only checks finished words. picture-prompt, one of the desk's skills, turns an idea into a prompt.
-  - The lora-training skill moved to the desk's skills. model-picker reads the desk's list of models.
-  - The marketplace has three plugins: `underlight-sketchiii`, `agent-genops` 0.3.0 without the skills that moved, and `genops-comfyui`.
+  - Nothing of the toolbox was moved or taken out. The desk carries its own copy of cwc, and its skill for training a style is called train-a-style beside the toolbox's lora-training.
+  - The marketplace has a third plugin, `underlight-sketchiii`.
 - 2026-12-24: the secret scan of the whole history reads each object once. It copied the rest of the output for every object, and at 12,626 file versions (158 MB) that step alone ran past the 10-minute limit of the Privacy scan workflow; it now takes under 0.1 s. What is scanned does not change.
-- 2026-12-24: page 2 is a short page about machine roles and what to record about your own machines; the other pages and the agent-genops references keep rules with their reasons and say what to do with a plain ComfyUI. The scanner notes for contributors move from PRIVACY.md to tools/README.md. The README of artfetch opens with what it does, and cwc installs from this repository. Three speed-up factors in the style-LoRA table now use the 20.792 s baseline printed in the same table (3.92x, 5.84x, 12.87x).
+- 2026-12-24: page 2 is a short page about machine roles and what to record about your own machines; the other pages and the agent-genops references keep rules with their reasons and say what to do with a plain ComfyUI. The scanner notes for contributors move from PRIVACY.md to tools/README.md. The READMEs of artfetch and the workbench open with what they do, and cwc installs from this repository. Three speed-up factors in the style-LoRA table now use the 20.792 s baseline printed in the same table (3.92x, 5.84x, 12.87x).
 - 2026-12-22: the privacy guard no longer takes the four-part version in a Python wheel file name for an IPv4 address. Only the version of a complete wheel name is spared; private-range addresses are refused there too, and every other address is still found.
 - 2026-12-22: the privacy guard accepts WOFF2 web fonts, so a page can carry the small font its titles are lettered with. Every byte of the file must belong to the header, the table directory, the compressed data or at most 3 zero bytes of padding; metadata, private data, font collections and renamed files are refused.
 - 2026-12-22: the doc-links step of `./check changed` also checks the heading a link names, by GitHub's anchor rules, and reads every Markdown file, because a renamed heading breaks links in files that did not change. It finds the 8 dead links below and skips code blocks.
@@ -34,7 +31,7 @@ One line per change: what changed, the key number, the verdict.
 - 2026-11-18: the repo becomes a monorepo: cwc (274 files), rdbg (33) and artfetch (13) move in as folders of their own, with four new workflows (one per project plus a manual cwc sweep); the root hooks and scanner cover all three and the folders carry no guard of their own.
 - 2026-11-05: page 13 gains the frozen training set: a set handed to training is not rebuilt, and additions go under a new version name.
 - 2026-10-29: pages 2 and 13 gain two web-app cases: new feed rows stuck at opacity 0 on 2 of 3 own submissions, fixed with a CSS entrance that a lost flag can only cut short; a uvicorn restart held open by a browser tab's event stream, where the client is found before forcing the exit.
-- 2026-10-29: page 7 gains an upper bound for a GeForce unlock and a GEMM probe under the power cap, plus tools/kernel_classes.py and tools/gemm_probe.py; the unlock is worth at most 1.00 to 1.14x on the setups in use, so it was left out.
+- 2026-10-29: page 7 gains an upper bound for a GeForce unlock and a GEMM probe under the power cap, plus tools/kernel_classes.py and tools/gemm_probe.py; the unlock is worth at most 1.00 to 1.14x on the Box B lines in use, not pursued.
 - 2026-10-22: the AI-look step gains a plausibility check; prop nouns and verbs drew indoor umbrellas and steam on 3/3 seeds, cleared after the fix.
 - 2026-10-22: page 10 and the prompt-rules reference gain the per-image AI-look step: 5 decisions, a lint before rendering, 8 signals after.
 - 2026-10-21: first public version: 14 pages in English and Chinese, the agent-genops skill with 13 references, templates, and the privacy guard with hooks and CI.

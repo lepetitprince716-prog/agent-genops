@@ -54,13 +54,14 @@ or they stop matching the input.
   to this repository, as a bare file name.
 - Everything else: as in `../sdxl-txt2img/README.md`.
 
-Compile from the `underlight/canvas/` folder of this repository:
+Compile from the `lab/cwc/` folder of this repository:
 
 ```
-python3 -m cwc compile ../../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
+PYTHONPATH=src python3 -m cwc compile ../../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
 ```
 
-The `bento` preset is set in the input. Copy only the `.ui.json` and `.api.json` files back; the `.report.json` stays out of
+(after `pip install -e .` you can leave out `PYTHONPATH=src`; the `bento` preset is set in the
+input). Copy only the `.ui.json` and `.api.json` files back; the `.report.json` stays out of
 the repository. Then run `python3 tools/workflow_policy.py` from the repository root.
 
 `tests/test_workflow_policy.py` compiles this graph again and checks that the canvas exports the same API

@@ -2,7 +2,7 @@
 
 A drawing desk for the AI you already use. Say an idea, and your AI writes it out for the image model. Your own graphics card draws four pictures from it with ComfyUI, and each opens as a node graph.
 
-This page is for people who want to build on it. Everybody else: [the first page](https://github.com/lepetitprince716-prog/agent-genops#readme). For an AI that sets it up for somebody: [INSTALL.md](INSTALL.md).
+This page is for people who want to build on it. Everybody else: [the first page](https://github.com/lepetitprince716-prog/agent-genops/tree/main/docs/sketchiii). For an AI that sets it up for somebody: [INSTALL.md](INSTALL.md).
 
 It runs inside ComfyUI 0.46 or newer. It was tried on Windows 11 with an RTX 5080; Linux, Macs and AMD cards have not been tried.
 

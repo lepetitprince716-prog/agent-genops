@@ -6,7 +6,7 @@ What an AI reads before it helps somebody with pictures. Each folder is one skil
 |---|---|---|
 | `underlight` | How the desk is used, from a wish to a saved picture | The tools of the desk |
 | `picture-prompt` | How an idea becomes a prompt for one picture model | Nothing. The first page and one file of `models/` can be pasted into any chat |
-| `lora-training` | How a style of one's own is trained in an evening, and how to tell that it was not learnt | A trainer. The desk's is optional |
+| `train-a-style` | How a style of one's own is trained in an evening, and how to tell that it was not learnt | A trainer. The desk's is optional |
 
 `connect_ai` copies every folder that holds a `SKILL.md` into the person's AI program.
 

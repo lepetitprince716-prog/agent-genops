@@ -2,21 +2,17 @@ name: hardware
 
 on:
   push:
-    branches: [main, underlight]
+    branches: [main]
     paths:
       - "hardware/**"
       - "comfyui/skills/comfyui/scripts/**"
       - "comfyui/skills/comfyui/data/**"
-      - "underlight/models/models.json"
-      - "underlight/cards/text_to_picture/card.json"
       - ".github/workflows/hardware.yml"
   pull_request:
     paths:
       - "hardware/**"
       - "comfyui/skills/comfyui/scripts/**"
       - "comfyui/skills/comfyui/data/**"
-      - "underlight/models/models.json"
-      - "underlight/cards/text_to_picture/card.json"
       - ".github/workflows/hardware.yml"
 
 permissions:

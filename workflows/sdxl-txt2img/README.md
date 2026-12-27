@@ -45,13 +45,13 @@ or they stop matching the input.
   `_workflow` (or drop that entry if the file has no public download address).
 - Sampling: `seed`, `steps`, `cfg`, `sampler_name`, `scheduler` of the `sampler` node.
 
-Compile from the `underlight/canvas/` folder of this repository:
+Compile from the `lab/cwc/` folder of this repository:
 
 ```
-python3 -m cwc compile ../../workflows/sdxl-txt2img/sdxl-txt2img.json -o <scratch folder> --preset bento
+PYTHONPATH=src python3 -m cwc compile ../../workflows/sdxl-txt2img/sdxl-txt2img.json -o <scratch folder> --preset bento
 ```
 
-Copy only `sdxl-txt2img.ui.json` and
+(after `pip install -e .` you can leave out `PYTHONPATH=src`). Copy only `sdxl-txt2img.ui.json` and
 `sdxl-txt2img.api.json` back; the `.report.json` stays out of the repository. Then run
 `python3 tools/workflow_policy.py` from the repository root, and register any new node type or
 model name in `tools/workflow_policy.json`.

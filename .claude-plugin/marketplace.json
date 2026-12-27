@@ -3,22 +3,22 @@
   "owner": {
     "name": "lepetitprince716-prog"
   },
-  "description": "A drawing desk for the AI you already use, with pictures drawn on your own computer, and a toolbox for people who run image models with agents.",
+  "description": "Agent skills for local image generation: ComfyUI upkeep, prompts, picture checks, model picks and LoRA training.",
   "plugins": [
-    {
-      "name": "underlight-sketchiii",
-      "source": "./underlight",
-      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a drawing desk for the AI you already use. With them your AI sets the desk up on Windows, writes the words an image model draws from, and trains a style from your pictures."
-    },
     {
       "name": "agent-genops",
       "source": "./",
-      "description": "The toolbox, for ComfyUI on servers and several machines: comfyui, model-picker, prompt-check, image-qa and the agent-genops method."
+      "description": "Every skill: comfyui, image-prompt, image-qa, model-picker, agent-genops and lora-training."
     },
     {
       "name": "genops-comfyui",
       "source": "./comfyui",
-      "description": "Only the comfyui skill of the toolbox: check, run, tune and fix a ComfyUI server with exact next commands, known errors and tested settings per model family."
+      "description": "Check, run, tune and fix a ComfyUI server: exact next commands, known errors and fixes, tested settings per model family."
+    },
+    {
+      "name": "underlight-sketchiii",
+      "source": "./underlight",
+      "description": "The skills of Underlight Sketchiii, a drawing desk for the AI you already use: your AI sets the desk up on Windows, writes the words an image model draws from, and trains a style from your pictures. It works without the other plugins."
     }
   ]
 }
