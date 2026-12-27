@@ -1,6 +1,6 @@
 // Says when a view is finished: opened, everything it asked for is there, and nothing in it has changed since. `eye.wait()` gives that moment, on the clock of the page.
 (() => {
-const eye = window.eye = { asked: 0, answered: 0, changed: 0, troubles: [], went: [], roots: [] }
+const eye = window.eye = { asked: 0, answered: 0, changed: 0, went: [], roots: [] }
 const QUIET = 250, LONGEST = 15000
 const watched = { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['src', 'hidden'] }
 const isSeen = place => Boolean((place.host ?? (place.nodeType === Node.ELEMENT_NODE ? place : place.parentElement))?.checkVisibility({ visibilityProperty: true }))
@@ -14,11 +14,7 @@ const { attachShadow } = Element.prototype, { fetch } = window
 Element.prototype.attachShadow = function (given) { const root = attachShadow.call(this, given); watch(root); return root }
 window.fetch = async (...given) => {
   eye.asked++
-  try {
-    const answer = await fetch(...given)
-    if (String(given[0]).includes('/underlight/do/')) answer.clone().json().then(({ ok, trouble }) => { if (!ok) eye.troubles.push(`${given[0]}: ${trouble.say}`) })
-    return answer
-  } finally { setTimeout(() => { eye.asked--; eye.answered = performance.now() }) }
+  try { return await fetch(...given) } finally { setTimeout(() => { eye.asked--; eye.answered = performance.now() }) }
 }
 const all = css => eye.roots.flatMap(root => root.isConnected ? [...root.querySelectorAll(css)] : [])
 const inSight = one => {
@@ -38,7 +34,7 @@ eye.wait = async () => {
     if (!still()) since = 0
     else if (!since || seen !== eye.changed) { since = performance.now(); seen = eye.changed }
     else if (!eye.asked && performance.now() - Math.max(since, eye.answered) > QUIET) {
-      if (eye.troubles.length) throw new Error(`a trouble instead of the view: ${eye.troubles.join(', ')}`)
+      if (document.body.matches('.noted')) throw new Error(`the page tells of a trouble: ${document.querySelector('#notes')?.innerText}`)
       return since
     }
   }
