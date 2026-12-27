@@ -28,6 +28,9 @@ BIN = HERE / ".venv" / ("Scripts" if os.name == "nt" else "bin")
 Found = list[tuple[str, int, str, str]]
 """File, line, rule and what is wrong."""
 
+NEVER = re.compile(r"TS(1\d{3}|2304|2305|2307|2552|2614|2724|18004)|F82[12]|reportUndefinedVariable|no-undef|syntax|invalid-syntax|syntax-check")
+"""Rules that are never right: a name or a module that does not exist, a file that cannot be read. No count forgives them."""
+
 
 class Missing(Exception):
     pass
@@ -107,7 +110,7 @@ CHECKS: dict[str, Callable[[], Found]] = {"ruff": ruff, "types": types, "page_ty
 def over(found: Found, known: dict[str, int]) -> tuple[Found, list[str]]:
     """What is more than was counted, and what is less. Which one of several alike is the new one nobody can say, so all are shown."""
     now = Counter(f"{file} {rule}" for file, _, rule, _ in found)
-    more = [one for one in found if now[f"{one[0]} {one[2]}"] > known.get(f"{one[0]} {one[2]}", 0)]
+    more = [one for one in found if NEVER.fullmatch(one[2]) or now[f"{one[0]} {one[2]}"] > known.get(f"{one[0]} {one[2]}", 0)]
     return more, [key for key, count in known.items() if now[key] < count]
 
 
@@ -154,9 +157,11 @@ def main() -> int:
                 print(f"RED  {name}: {type(found).__name__}: {found}")
                 continue
             more, less = over(found, counts.get(name, {}))
-            if given.count and (not more or name in given.new):
-                counts[name] = dict(sorted(Counter(f"{file} {rule}" for file, _, rule, _ in found).items()))
-                continue
+            if given.count and (name in given.new or all(NEVER.fullmatch(one[2]) for one in more)):
+                counts[name] = dict(sorted(Counter(f"{file} {rule}" for file, _, rule, _ in found if not NEVER.fullmatch(rule)).items()))
+                more, less = [one for one in more if NEVER.fullmatch(one[2])], []
+                if not more:
+                    continue
             for file, line, rule, said in more:
                 print(f"{file}:{line}: {rule}: {said}")
             if less:
